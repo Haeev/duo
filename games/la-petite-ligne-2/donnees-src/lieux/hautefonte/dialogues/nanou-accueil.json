@@ -58,7 +58,7 @@
       "speaker": "nanou",
       "text": "Pressés ? Ça se soigne. Tenez, le plan est offert. Le ticket de tram, lui, c'est cinquante centimes: je le vends ici.",
       "emote": null,
-      "next": "note"
+      "next": "heure"
     },
     "n2": {
       "kind": "line",
@@ -93,7 +93,7 @@
       "speaker": "nanou",
       "text": "Non, gardez votre euro. Gardez le plan aussi. Les gardes ne paient pas le premier plan.",
       "emote": "joy",
-      "next": "note"
+      "next": "heure"
     },
     "dortoir": {
       "kind": "line",
@@ -101,6 +101,40 @@
       "text": "Et pour la nuit: le dortoir des cheminots, 14 rue de la Lampisterie, c'est gratuit. On y ronfle à l'heure.",
       "emote": null,
       "next": "fin"
+    },
+    "heure": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "weekday_is",
+              "weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday"]
+            },
+            {
+              "type": "time_is",
+              "from": 360,
+              "to": 510
+            }
+          ],
+          "next": "tot"
+        }
+      ],
+      "otherwise": "note"
+    },
+    "tot": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Le guichet ouvre à la demie de huit heures. Avant, il n'y a que la porte.",
+      "emote": null,
+      "next": "tot-table"
+    },
+    "tot-table": {
+      "kind": "line",
+      "speaker": "nanou",
+      "text": "Prenez une table chez Suzon, rue de la Lampisterie : les chaises y sont réveillées dès sept heures.",
+      "emote": null,
+      "next": "note"
     },
     "note": {
       "kind": "effects",
