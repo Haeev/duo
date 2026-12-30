@@ -592,11 +592,14 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     const sim = afterStory(content, []);
     const { memory } = sim.world.progress;
     const today = sim.world.common.day;
-    const free = placeOf(content).dialogues.find((d) => d.id === 'colette-hygiene');
+    const free = placeOf(content).dialogues.find((d) => d.id === 'colette-souvenir-pluie');
     if (free === undefined) throw new Error('conversation libre');
     // Deux « entendu » qu'aucun récit ne reprend, d'un jour passé: les seuls à pouvoir s'oublier.
     for (const player of [0, 1] as const)
       memory[heardKey(AUBRUNE, free, player)] = { v: 1, by: player, day: today - 1 };
+    // Le plus vieux de tous, mais relu par « colette-souvenir-savon »: lui se garde.
+    const reread = 'entendu.aubrune.colette-hygiene.j0';
+    memory[reread] = { v: 1, by: 0, day: today - 2 };
     for (let i = 0; Object.keys(memory).length < RULES.memory.maxFacts; i++)
       memory[`ventes.essai.objet-${String(i)}.j1`] = { v: 1, by: 1, day: today - 1 };
     const page = installDom();
@@ -623,6 +626,7 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
       book.frame(sim.world, 1);
       expect(mark(), key).toBe(shown);
     }
+    expect(memory[reread], 'un fait relu ne s’oublie pas').toBeDefined();
     book.dispose();
   });
 

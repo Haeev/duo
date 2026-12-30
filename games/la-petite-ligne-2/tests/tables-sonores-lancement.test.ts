@@ -13,7 +13,8 @@ import { choose, type MusicContext } from '../src/audio/musique/choix';
 import raw from '../src/audio/musique/donnees/musique.json';
 import timbresRaw from '../src/audio/musique/donnees/timbres.json';
 import { createGameMusic, type GameMusicOptions } from '../src/audio/musique/index';
-import { playableMusicTable, playableTimbres } from '../src/audio/musique/lancement';
+import { playableMusicTable } from '../src/audio/musique/lancement';
+import { playableTimbres } from '../src/audio/musique/timbres';
 import { parseTables } from '../src/audio/table';
 import { lotPlaces } from '../src/donnees/lots';
 import { gameContent, newSim } from './aides';
@@ -165,7 +166,7 @@ describe('timbres de la musique jouée (IF05)', () => {
   it('createGameStage démarre et le dit au journal', async () => {
     vi.resetModules();
     vi.doMock('../src/audio/musique/donnees/timbres.json', () => ({ default: { fallback: 1 } }));
-    const fresh = await import('../src/audio/musique/index');
+    const fresh = await import('../src/audio/musique/jouee');
     const audio = fakeAudio().host as unknown as Audio;
     const warn = vi.fn();
     const played = fresh.createGameStage({

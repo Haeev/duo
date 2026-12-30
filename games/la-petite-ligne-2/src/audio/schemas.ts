@@ -14,20 +14,23 @@ const Db = v.pipe(FiniteSchema, v.minValue(-60), v.maxValue(12));
 /** Chemin d'un fichier sous `assets/commun/son/` (`effets/page.ogg`). */
 export const SoundFileSchema = v.pipe(v.string(), v.regex(/^[a-z0-9-]+\/[a-z0-9-]+\.ogg$/));
 
+/** Les champs qui ont une valeur par défaut ne s'écrivent dans `sons.json` que s'ils en ont une autre. */
 export const SoundDefSchema = v.strictObject({
   /** Variantes tirées sans répétition immédiate. */
   files: v.pipe(v.array(SoundFileSchema), v.minLength(1), v.maxLength(8)),
-  category: CategorySchema,
+  /** Défaut: un effet. */
+  category: v.exactOptional(CategorySchema, 'effects'),
   volumeDb: Db,
-  /** Écart de hauteur tiré à chaque lecture (0,04 = plus ou moins 4 %). */
-  pitchVariation: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(0.2)),
-  gainVariationDb: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(6)),
+  /** Écart de hauteur tiré à chaque lecture (0,04 = plus ou moins 4 %). Défaut: aucun. */
+  pitchVariation: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0), v.maxValue(0.2)), 0),
+  /** Écart de niveau tiré à chaque lecture (dB). */
+  gainVariationDb: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0), v.maxValue(6)), 0.5),
   /** 1 jamais coupé, 4 coupé en premier. */
-  priority: v.picklist([1, 2, 3, 4]),
+  priority: v.exactOptional(v.picklist([1, 2, 3, 4]), 2),
   /** Lectures simultanées au plus de ce son. */
-  maxVoices: v.pipe(IntSchema, v.minValue(1), v.maxValue(8)),
+  maxVoices: v.exactOptional(v.pipe(IntSchema, v.minValue(1), v.maxValue(8)), 1),
   /** Délai minimal entre deux lectures (ms): deux joueurs qui font le même geste ne doublent pas. */
-  minIntervalMs: v.pipe(IntSchema, v.minValue(0), v.maxValue(2000)),
+  minIntervalMs: v.exactOptional(v.pipe(IntSchema, v.minValue(0), v.maxValue(2000)), 0),
   /** Système sans lequel il ne sert pas (`arrivees.ts`): ses fichiers se chargent avec lui. */
   system: v.exactOptional(IdSchema),
   /**
@@ -71,10 +74,11 @@ export const EventRuleSchema = v.strictObject({
   /**
    * `own`: seul l'acteur l'entend (retour privé); `both`: les deux, l'autre un peu plus bas;
    * `other`: seulement l'autre joueur (l'acteur a déjà eu son signal immédiat de l'interface).
+   * Défaut: les deux.
    */
-  audience: v.picklist(['own', 'both', 'other']),
-  /** Joué à la position de l'acteur (écoute placée) ou sans position. */
-  placed: v.boolean(),
+  audience: v.exactOptional(v.picklist(['own', 'both', 'other']), 'both'),
+  /** Joué à la position de l'acteur (écoute placée) ou sans position (le défaut). */
+  placed: v.exactOptional(v.boolean(), false),
   /** Fait taire `sound` (un son tenu) au lieu de le jouer. */
   stop: v.exactOptional(v.boolean()),
   /** Départ différé (s) après l'événement: l'impact d'une boule arrive quand elle arrive (quilles). */
@@ -228,6 +232,11 @@ export const TuningSchema = v.strictObject({
   maxVoices: v.pipe(IntSchema, v.minValue(4)),
   /** Fondu (s) d'un son tenu qu'une règle `stop` fait taire (la sonnerie s'éteint, pas de coupure). */
   heldFadeSeconds: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0.02), v.maxValue(3)), 0.4),
+  /** Fichier illisible: attente (s) avant chaque nouvel essai; après le dernier, le journal le dit. */
+  retrySeconds: v.exactOptional(
+    v.pipe(v.array(v.pipe(FiniteSchema, v.minValue(0.1), v.maxValue(60))), v.maxLength(5)),
+    [2, 6, 15],
+  ),
   /** Sons tenus réglés par une valeur du monde. */
   held: v.exactOptional(v.array(HeldSchema), []),
   /** Joints de rail des véhicules de voie; absent: aucun. */

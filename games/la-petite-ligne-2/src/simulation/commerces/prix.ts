@@ -125,13 +125,24 @@ function hash(text: string): number {
   return h >>> 0;
 }
 
-/** Le besoin du jour écrit à la craie devant la boutique, tiré de la graine de la partie et du jour. */
+/**
+ * Le besoin du jour écrit à la craie devant la boutique, tiré de la graine de la partie et du jour,
+ * jamais le même deux jours de suite s'il y a le choix: les jours impairs se tirent, un jour pair se
+ * tire parmi ce que ses deux voisins laissent (à deux besoins, un jour sur deux).
+ */
 export function dailyNeed(look: ShopLook, shop: ShopDef): string | null {
   const candidates =
     shop.dailyNeeds ?? shop.buys.flatMap((line) => ('item' in line ? [line.item] : []));
   if (candidates.length === 0) return null;
-  const pick = hash(`${String(look.world.seed)}:${String(look.world.common.day)}:${shop.id}`);
-  return candidates[pick % candidates.length] ?? null;
+  const { seed, common } = look.world;
+  const count = candidates.length;
+  const draw = (day: number): number => hash(`${String(seed)}:${String(day)}:${shop.id}`);
+  const { day } = common;
+  if (count === 2) return candidates[(draw(0) + day) % 2] ?? null;
+  const odd = (d: number): string | undefined => candidates[draw(d) % count];
+  if (count === 1 || day % 2 === 1) return odd(day) ?? null;
+  const left = candidates.filter((item) => item !== odd(day - 1) && item !== odd(day + 1));
+  return left[draw(day) % left.length] ?? null;
 }
 
 /**

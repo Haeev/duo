@@ -2,21 +2,29 @@
 // commerce s'ouvre, vend chaque article et rachète chaque objet de sa liste; aucune boucle
 // d'argent (acheter puis revendre, cuisiner puis revendre, fabriquer puis revendre), au pire des
 // bonus (besoin du jour, amitié, repas); la maison se paie aux prix du cahier.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { Content, PlaceContent } from '../src/donnees/charger';
 import type { ShopDef } from '../src/donnees/schemas/commerce';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
+import { DATA_SCHEMA, type ReadonlyWorld } from '../src/etat/monde';
+import { createHost } from '../src/reseau/hote';
+import { createGuest } from '../src/reseau/invite';
+import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
 import { nearShop } from '../src/simulation/commerces';
-import { basePrice, isOpen, offerFor } from '../src/simulation/commerces/prix';
+import { basePrice, dailyNeed, isOpen, offerFor } from '../src/simulation/commerces/prix';
 import { SHOP_TUNING } from '../src/simulation/commerces/reglages';
-import type { Sim } from '../src/simulation/noyau/pas';
+import { idleInput } from '../src/simulation/noyau/entrees';
+import { createSim, type Sim } from '../src/simulation/noyau/pas';
 import { applyEffect } from '../src/simulation/regles/effets';
 import { forget, recall, remember } from '../src/simulation/regles/memoire';
 import { RULES } from '../src/simulation/regles/reglages';
 import { addItem, countItem } from '../src/simulation/sac/inventaire';
 import { act, contentWith, contextOf, wait } from './aides-l3';
 import { visit, visitObject } from './aides-visite';
-import { newSim } from './aides';
+import { MEMBERS, newSim } from './aides';
+import { createVirtualLink, memoryLog } from './aides-reseau';
 
 type Json = Record<string, unknown>;
 
@@ -247,9 +255,86 @@ describe('commerces d’Aubrune', () => {
       act(sim, 0, { type: 'shop_sell', shop: basile.id, item: 'buche', count: 1 });
     expect(me.money).toBeGreaterThan(0);
     expect(me.money).toBeLessThanOrEqual(cap);
+    // Au prix d'un jour ordinaire, les 25 bûches font le plafond tout juste: il lui en faut une de plus.
+    expect(addItem(content, me, 'buche', 1)).toBe(0);
     expect(
       refusals(act(sim, 0, { type: 'shop_sell', shop: basile.id, item: 'buche', count: 1 })),
     ).toEqual([`shop-cap-reached (${basile.id})`]);
+  });
+});
+
+describe('besoin du jour', () => {
+  it('un commerce qui en a plusieurs n’écrit jamais le même deux jours de suite, et les écrit tous', () => {
+    const several = Object.values(aubrune().shops).filter((s) => (s.dailyNeeds?.length ?? 0) > 1);
+    expect(several.map((s) => s.id)).toContain('menuiserie-cornu');
+    for (const seed of [1, 7, 42, 2026]) {
+      const sim = newSim(content, seed);
+      for (const shop of several) {
+        const needs = Array.from({ length: 120 }, (_, i) => {
+          sim.world.common.day = i + 1;
+          return dailyNeed(sim, shop);
+        });
+        const again = needs.slice(0, 30).filter((n, i) => i > 0 && n === needs[i - 1]);
+        expect(again, `${shop.id}, graine ${String(seed)}`).toEqual([]);
+        expect(new Set(needs), shop.id).toEqual(new Set(shop.dailyNeeds));
+      }
+    }
+  });
+
+  it('la même ardoise chez l’hôte et l’invité, et après une reprise en pleine journée', () => {
+    const boards = (world: ReadonlyWorld): (string | null)[] =>
+      Object.values(aubrune().shops).map((shop) => dailyNeed({ world, content }, shop));
+    const file = new URL('./donnees/sauvegardes-0.24.0/commande-pendant.json', import.meta.url);
+    const saved: unknown = JSON.parse(readFileSync(fileURLToPath(file), 'utf8'));
+    const old = restoreWorld(content, { dataSchema: 2, data: saved }, MEMBERS);
+    if (!old.ok) throw new Error(old.reason);
+    const sim = createSim(content, old.world);
+    let now = 0;
+    const link = createVirtualLink({ latencyMs: 20, jitterMs: 0, lossPercent: 0 }, 3, () => now);
+    const host = createHost(sim, link.host, memoryLog(), 0);
+    const guest = createGuest(content, link.guest, MEMBERS[1].id, { now: () => now });
+    host.sendAll();
+    for (const day of [5, 6, 7]) {
+      sim.world.common.day = day;
+      contextOf(sim).touch('common');
+      const morning = boards(sim.world);
+      for (let i = 0; i < 40; i++) {
+        now += 1000 / 30;
+        link.deliver(now);
+        host.step(idleInput(0));
+        guest.step(idleInput(day * 100 + i));
+        link.deliver(now);
+      }
+      const seen = guest.world();
+      if (seen === null) throw new Error('invité sans état');
+      expect(seen.common.day).toBe(day);
+      expect(boards(seen), `jour ${String(day)}`).toEqual(morning);
+      const data: unknown = JSON.parse(JSON.stringify(snapshotOf(sim.world).data));
+      const back = restoreWorld(content, { dataSchema: DATA_SCHEMA, data }, MEMBERS);
+      if (!back.ok) throw new Error(back.reason);
+      expect(back.world.common.day).toBe(day);
+      expect(boards(back.world), `jour ${String(day)}, reprise`).toEqual(morning);
+    }
+  });
+
+  it('Basile paie la bûche 1,40 € un jour ordinaire, 2,10 € le jour où il l’écrit (GA01, GA02)', () => {
+    const basile = aubrune().shops['menuiserie-cornu'];
+    if (basile === undefined) throw new Error('menuiserie-cornu');
+    const sim = newSim(content, 7);
+    const paid = new Set<string>();
+    for (let day = 1; day <= 30; day++) {
+      sim.world.common.day = day;
+      const offer = offerFor(sim, basile, 'buche', 0);
+      const written = dailyNeed(sim, basile) === 'buche';
+      expect(offer?.need).toBe(written);
+      expect(offer?.unit, `jour ${String(day)}`).toBe(written ? 210 : 140);
+      paid.add(String(offer?.unit));
+    }
+    expect([...paid].sort()).toEqual(['140', '210']);
+    const said = Object.values(
+      aubrune().dialogues.find((d) => d.id === 'basile-boutique')?.nodes ?? {},
+    );
+    expect(JSON.stringify(said)).toContain('Un euro quarante');
   });
 });
 
