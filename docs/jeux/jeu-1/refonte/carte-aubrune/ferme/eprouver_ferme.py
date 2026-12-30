@@ -33,7 +33,7 @@ ERREURS = [
     ('pan de clôture retiré', ote('cloture-1'), 'ne ferme pas'),
     ('vantail loin de son gond', bouge('barriere-ouverte', y=164.5), 'gond'),
     ('vantail en travers', bouge('barriere-ouverte', x=161, y=169.5), 'bouche le passage'),
-    ('barrière ouverte la nuit', condition('barriere-ouverte', plages=[[465, 510], [1095, 465]]), 'la barrière ouverte'),
+    ('barrière ouverte la nuit', condition('barriere-ouverte', plages=[[480, 540], [1065, 480]]), 'la barrière ouverte'),
     ('barrière fermée au passage', lambda d, e: (d['conditions']['barriere-ouverte'].update(plages=[[600, 615]]), d['conditions']['barriere-fermee'].update(plages=[[615, 600]])), 'les bêtes passent'),
     ('pré sans eau', ote('pompe-du-pre'), "pas de point d'eau"),
     ('étable sans eau', ote('auge-de-l-etable-2'), "à l'étable, son mufle"),
@@ -66,7 +66,7 @@ ERREURS = [
     ('cordes croisées', lambda d, e: (e['marquise'].update(piquet=[305.5, 168.5]), e['piquet-de-marquise'].update(x=305.5, y=168.5)), 'se croisent'),
     ('nichoir dans le cercle de corde', bouge('nichoir-du-pre-bas', x=303.5, y=163.5), "s'enroule"),
     ('un lien pour deux bêtes', lambda d, e: d['fiches_neuves']['paquerette'].update(lien='noisette'), 'deux par jour'),
-    ('heure hors de la table', condition('laitieres-au-pre', plages=[[500, 1110]]), 'celles de la table'),
+    ('heure hors de la table', condition('laitieres-au-pre', plages=[[500, 1080]]), 'celles de la table'),
     ("poste d'un habitant à une autre heure", lambda d, e: next(h for h in d['horaires'] if h['id'] == 'paulin-soir').update(de=1080), 'paulin'),
     ('étable plus large que la grange', bouge('etable', x=189.5), 'dépasse du bâtiment'),
     ('ardoise devant un portillon', bouge('ardoise-du-troupeau', x=162.5, y=162.5), 'bouche portillon-nord'),
@@ -99,6 +99,11 @@ ERREURS = [
     ('indice que Lune porte toujours', lambda d, e: (d['indices'][0].update(signe='couchee'), d['fiches_neuves']['lune'].update(couchee=True)), 'le porte déjà tous les jours'),
     ('soin aux pieds de Paulin', bouge('poireaux-1', x=232.5, y=172.5), 'à moins de 1,5 m'),
     ('soin aux pieds de Paulin, épouvantail', bouge('epouvantail-champs', x=233.5, y=174.5), 'à moins de 1,5 m'),
+    # Version 8
+    ('vaches trop lentes pour la traite', lambda d, e: d['marche'].update(pas=1.0), 'à leur stalle quand la traite'),
+    ('barrière refermée avant la file', lambda d, e: next(h for h in d['horaires'] if h['id'] == 'passage-du-soir').update(a=1083), 'la barrière est fermée quand'),
+    ('raison qui cite un objet ailleurs', lambda d, e: d['vides'][-1].update(cite=['duchesse-au-pre']), "n'est pas dans ce vide"),
+    ("« rien n'y mène » au bord d'un chemin", lambda d, e: [v.update(decision="friche: rien n'y mène") for v in d['vides']], "dit que rien n'y mène"),
 ]
 
 
