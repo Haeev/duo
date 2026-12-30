@@ -3,6 +3,7 @@
 // quêtes de chaque lieu, le repère (`target`) doit mener là où l'action se fait:
 // - une étape finie par le sommeil vise un point au pied d'un lit;
 // - une étape finie en atteignant un point vise ce point (ou un point dans son rayon);
+//   deux points tenus à la fois ont chacun leur repère, parmi celui de l'étape et ceux de ses lignes;
 // - une étape finie quand des objets sont récoltés vise un point près de l'un d'eux;
 // - un point visé dans un intérieur s'atteint par ses portes depuis le dehors, et le repère du
 //   coup d'œil mène d'abord à la porte d'entrée, pas à travers les murs.
@@ -26,11 +27,10 @@ interface Spot {
   readonly y: number;
 }
 
-function steps(): {
-  where: string;
-  place: string;
-  step: (typeof content.places)[string]['quests'][string]['chapters'][number]['steps'][number];
-}[] {
+type StepDef =
+  (typeof content.places)[string]['quests'][string]['chapters'][number]['steps'][number];
+
+function steps(): { where: string; place: string; step: StepDef }[] {
   const out = [];
   for (const [place, data] of Object.entries(content.places))
     for (const quest of Object.values(data.quests))
@@ -47,6 +47,36 @@ function targetSpot(
   if (target === null || !('point' in target)) return null;
   const at = content.places[place]?.map.points[target.point];
   return at === undefined ? null : { where: target.point, x: at.x, y: at.y };
+}
+
+/**
+ * Ce qui manque aux repères d'une étape qu'on finit en atteignant un point. Plusieurs points tenus à
+ * la fois, un joueur à chacun: chaque point a son repère à lui, celui de l'étape ou d'une ligne.
+ */
+function reachProblems(where: string, place: string, step: StepDef): string[] {
+  const reaches = step.done.flatMap((c) => (c.type === 'reach' ? [c] : []));
+  const points = content.places[place]?.map.points;
+  const inReach = (c: (typeof reaches)[number], spot: Spot): boolean => {
+    const goal = points?.[c.point];
+    return goal !== undefined && Math.hypot(goal.x - spot.x, goal.y - spot.y) <= (c.radius ?? 2.5);
+  };
+  if (reaches.length > 1 && reaches.every((c) => c.who === 'one')) {
+    const spots = [step.target, ...(step.objectives ?? []).map((o) => o.target ?? null)].flatMap(
+      (target) => targetSpot(place, target) ?? [],
+    );
+    const left = [...new Map(spots.map((spot) => [spot.where, spot])).values()];
+    return reaches.flatMap((c) => {
+      const mine = left.findIndex((spot) => inReach(c, spot));
+      if (mine < 0) return [`${where}: aucun repère à lui pour ${c.point}`];
+      left.splice(mine, 1);
+      return [];
+    });
+  }
+  return reaches.flatMap((c) => {
+    const spot = targetSpot(place, step.target);
+    if (points?.[c.point] === undefined || spot === null) return [`${where}: pas de point visé`];
+    return inReach(c, spot) ? [] : [`${where}: vise ${spot.where}, l'étape attend ${c.point}`];
+  });
 }
 
 describe('objectifs et repères', () => {
@@ -77,20 +107,41 @@ describe('objectifs et repères', () => {
   });
 
   it('atteindre un point: le repère est ce point, ou dans son rayon', () => {
-    const wrong: string[] = [];
-    for (const { where, place, step } of steps())
-      for (const c of step.done) {
-        if (c.type !== 'reach') continue;
-        const goal = content.places[place]?.map.points[c.point];
-        const spot = targetSpot(place, step.target);
-        if (goal === undefined || spot === null) {
-          wrong.push(`${where}: pas de point visé`);
-          continue;
-        }
-        if (Math.hypot(goal.x - spot.x, goal.y - spot.y) > (c.radius ?? 2.5))
-          wrong.push(`${where}: vise ${spot.where}, l'étape attend ${c.point}`);
-      }
-    expect(wrong).toEqual([]);
+    expect(steps().flatMap(({ where, place, step }) => reachProblems(where, place, step))).toEqual(
+      [],
+    );
+  });
+
+  it('deux points tenus à la fois: chacun son repère, jamais le même pour deux', () => {
+    const rope = steps().find((s) => s.where === 'aubrune/la-veille-du-toit/longueur');
+    const line = rope?.step.objectives?.[0];
+    if (rope === undefined || line === undefined) throw new Error('la corde de Basile');
+    const problems = (target: StepDef['target'], other?: StepDef['target']): string[] =>
+      reachProblems('factice', 'aubrune', {
+        ...rope.step,
+        target,
+        objectives: [{ when: line.when, text: line.text, ...(other && { target: other }) }],
+      });
+    const [near, far] = [{ point: 'jd' }, { point: 'maison-coin-so' }];
+    expect(problems(far, near)).toEqual([]);
+    expect(problems(near, far)).toEqual([]);
+    // Un des deux points sans repère: pas de second repère, deux fois le même, ou un point ailleurs.
+    expect(problems(near)).toEqual(['factice: aucun repère à lui pour maison-coin-so']);
+    expect(problems(far)).toEqual(['factice: aucun repère à lui pour jd']);
+    expect(problems(near, near)).toEqual(['factice: aucun repère à lui pour maison-coin-so']);
+    expect(problems(near, { point: 'pl' })).toEqual([
+      'factice: aucun repère à lui pour maison-coin-so',
+    ]);
+    // Deux points voisins ne se partagent pas un repère, même à portée des deux.
+    const twice = rope.step.done.filter((c) => c.type === 'reach' && c.point === 'jd');
+    expect(
+      reachProblems('factice', 'aubrune', {
+        ...rope.step,
+        done: [...twice, ...twice],
+        target: near,
+        objectives: [{ when: line.when, text: line.text, target: near }],
+      }),
+    ).toEqual(['factice: aucun repère à lui pour jd']);
   });
 
   it('récolter des objets: le repère est près de l’un d’eux', () => {

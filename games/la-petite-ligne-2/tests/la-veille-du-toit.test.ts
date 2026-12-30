@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { startTalk, talkView } from '../src/simulation/dialogues/conversation';
 import type { Sim } from '../src/simulation/noyau/pas';
-import { glanceTarget } from '../src/simulation/quetes/lecture';
+import { glanceTarget, journal } from '../src/simulation/quetes/lecture';
 import { activeSteps } from '../src/simulation/quetes/moteur';
 import { countItem } from '../src/simulation/sac/inventaire';
 import { act, contextOf, wait } from './aides-l3';
@@ -82,10 +82,14 @@ describe('la corde de Basile', () => {
         if (story !== undefined) story.tracked[p] = Q;
         moveTo(sim, p, 'pl');
         const point = content.places.aubrune?.map.points[p === 1 ? 'jd' : far];
-        expect(glanceTarget(sim.world, content, p)?.target).toMatchObject({
-          x: point?.x,
-          y: point?.y,
-        });
+        const def = quests[Q]?.chapters.flatMap((c) => c.steps).find((s) => s.id === step);
+        const text = p === 1 ? def?.objectives?.[0]?.text : def?.objective;
+        const glance = glanceTarget(sim.world, content, p);
+        expect(glance?.target).toMatchObject({ x: point?.x, y: point?.y });
+        // La même ligne au coup d'œil et au carnet, celle de son bout à lui.
+        expect(glance?.objective).toBe(text);
+        const page = journal(sim.world, content, p).find((e) => e.quest === Q);
+        expect(page?.steps.map((s) => s.objective)).toEqual([text]);
       }
       moveTo(sim, 0, far);
       moveTo(sim, 1, 'jd');
