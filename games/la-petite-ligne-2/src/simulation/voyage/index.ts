@@ -273,6 +273,8 @@ export const travelSystem: GameSystem = {
       // Dans le train, la touche d'action vote pour passer la scène; il faut les deux voix.
       const travel = common.travel;
       if (common.phase !== 'travel' || travel === null) return;
+      // Train déjà à quai: la bulle ne propose rien, l'appui ne vote pas.
+      if (travel.arrival?.berthed === true) return;
       // L'appui nommait une cible du quai: il date d'avant le départ.
       if (typeof intent.target === 'string') return;
       const skip = travel.skip ?? [false, false];

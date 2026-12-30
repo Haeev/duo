@@ -2,6 +2,8 @@
 // secondes d'autorail qui roule. Un trajet ordinaire ne change pas.
 import { describe, expect, it } from 'vitest';
 import type { TripArrival } from '../src/donnees/schemas/trajet';
+import { promptModel } from '../src/interface/modeles';
+import { TEXTS } from '../src/interface/textes';
 import { TRIP_SETTINGS } from '../src/rendu/voyage/reglages';
 import { createTripFrame, tripFrame, type TripFrame } from '../src/rendu/voyage/sequence';
 import { SIM_HZ } from '../src/simulation/noyau/constantes';
@@ -85,5 +87,17 @@ describe('train déjà à quai', () => {
       type: 'train_arrived',
       place: HALT,
     });
+  });
+
+  it('rien à passer: ni bulle « Passer le trajet », ni vote compté sans le dire', () => {
+    const keys = { act: 'Espace', board: 'E', confirm: 'Entrée' };
+    const bubble = (sim: ReturnType<typeof leave>) =>
+      promptModel(content, sim.world, 0, null, keys);
+    const berthed = leave(BERTHED, [0, 1]);
+    expect(bubble(berthed)).toBeNull();
+    for (const player of [0, 1] as const) send(berthed, player, { type: 'act' });
+    expect(berthed.world.common.phase).toBe('travel');
+    expect(berthed.world.common.travel?.skip).toBeUndefined();
+    expect(bubble(leave({ kind: 'at', minute: 480 }, [0, 1]))?.verb).toBe(TEXTS.prompt.skipTrip);
   });
 });
