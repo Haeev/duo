@@ -17,6 +17,10 @@
 | `nuit-chasseur` | chasseur de la Brasserie, en livrée | debout, (168,3; 353,5) | feu (169,5; 353,5), la chaussée devant lui | 19 h à 23 h 30 | lève le bras vers les fiacres | il appelle les voitures pour ceux qui sortent de table |
 | `nuit-receveur` | receveur des tramways | debout, (197,5; 362,7) | feu (197,5; 361,5) | 20 h à 23 h 30 | se chauffe les mains, regarde sa montre | les rames s'espacent: il dit aux derniers voyageurs combien il reste à attendre |
 
+**Dette du lot Foule: neuf feux brûlent encore seuls** (`GM05`). Leur figure est au tableau, pas encore en jeu: cochers, chantier de Belair, siège, rempailleur, cour de la loge, balayeurs, chef de manœuvre du quai 9, chasseur de la Brasserie, receveur des tramways. Les quatre autres ont la leur (Bastien, Honoré à deux feux, Yvonne). De jour, le marchand de marrons de la place manque aussi à son brasero: il ne brûle plus que de 8 h à 20 h, ses heures. Si une figure ne vient pas, son feu s'en va.
+
+**Autre dette du lot Foule: 20 h 45.** Rue de la Lampisterie, 22 % seulement des cadres tiennent, entre le dernier rideau (20 h 30) et la nuit: il y manque des gens arrêtés, pas des meubles.
+
 Un laitier (3 h à 6 h, rue du Buffet) attend son modèle de charrette à bidons: avec la charrette du livreur, au même endroit, on ne voyait pas de différence.
 
 ## Le dortoir
