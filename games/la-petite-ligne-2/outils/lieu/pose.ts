@@ -120,6 +120,23 @@ export const ReglesSchema = v.strictObject({
    * de `portes.degagement`. Hors de `regles`, dont chaque règle se juge sur un intérieur ou une zone.
    */
   portes_dehors: ReglageRegle,
+  /** Autres abords à garder libres au dehors (`coherence-abords.ts`), par règle. */
+  abords_dehors: v.strictObject({
+    /** Un objet moins haut est à fleur du sol: on marche dessus (m). */
+    fleur: Metres,
+    /** De chaque côté d'un passage piéton, la place d'une épaule (m). */
+    marge: Metres,
+    vitrine: ReglageRegle,
+    /** Les devantures peintes des immeubles de ville. */
+    devanture: v.strictObject({
+      /** Pied de la vitre (m): celui que peint `paintShop` (`devantures-peintes.ts`). */
+      appui: Metres,
+      /** Familles de pose du mobilier d'un commerce, à sa place devant sa vitrine. */
+      commerce: v.array(Nom),
+    }),
+    debouche: ReglageRegle,
+    'axe-de-chemin': ReglageRegle,
+  }),
   points: v.strictObject({
     /**
      * Rôles dont le point se pose sur le meuble même, s'il a l'une de ces briques (un siège sur

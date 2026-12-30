@@ -23,7 +23,7 @@ import { placeGroundField } from './terrain-rendu';
 import { lockVolumes } from './verrous';
 import { propsOnTop } from '../../simulation/logement/pose';
 import { poseRuleOf } from '../../simulation/logement/familles';
-import type { PropDef } from '../../donnees/schemas/meuble';
+import type { Coat, PropDef } from '../../donnees/schemas/meuble';
 import type { ClockPace } from '../../donnees/schemas/horloge';
 import { DECO_VIEW } from '../deco/reglages';
 
@@ -65,6 +65,8 @@ export interface SceneVolume {
   readonly cutHeight?: number;
   /** Horloge qui a sa marche à elle (`clock` du meuble); absente: l'heure du monde. */
   readonly clock?: ClockPace;
+  /** Robe d'une bête (`coat` de sa fiche, `robes.ts`); absente: les teintes du modèle. */
+  readonly coat?: Coat;
   /** Peut cacher un personnage: il s'efface quand il est entre la caméra et le joueur. */
   readonly occludes: boolean;
   /**
@@ -276,15 +278,18 @@ export function describePlace(
       height: DECOR_MANIFEST.models[prop.model]?.size.h ?? settings.propHeight,
       shape: 'box',
       ...(prop.clock === undefined ? {} : { clock: prop.clock }),
+      ...(prop.coat === undefined ? {} : { coat: prop.coat }),
       // Une lampe sur son fût ne cache personne: effacée, elle éteindrait sa lanterne à l'écran.
       // Un objet posé sur un meuble (champ `on`) est du décor: il ne cache personne et ne se vise
       // pas, la cible de la touche d'action reste celle de son porteur.
       // Un tronçon d'obstacle de verrou non plus: on bute contre lui, il reste toujours visible.
+      // Un être vivant non plus (`neverFades`): une vache ne devient pas un fantôme.
       occludes:
         !isPosed(object) &&
         !locked.pieces.has(object.id) &&
         DECOR_MANIFEST.models[prop.model]?.light === undefined &&
-        !slenderModel(prop.model),
+        !slenderModel(prop.model) &&
+        prop.neverFades !== true,
       aimable: !isPosed(object),
       ...(floats(prop) ? { floats: true } : {}),
     });
