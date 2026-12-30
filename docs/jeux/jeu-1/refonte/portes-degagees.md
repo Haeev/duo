@@ -9,7 +9,7 @@ Aucune pose n'a été corrigée ici: chaque lieu a son équipe. Un cas « voulu 
 | Lieu            | Portes contrôlées       | `porte-batiment` | `vitrine`                | `debouche`           | `axe-de-chemin`        | Planche                                                                               |
 | --------------- | ----------------------- | ---------------- | ------------------------ | -------------------- | ---------------------- | ------------------------------------------------------------------------------------- |
 | Aubrune         | 27                      | 2                | 1                        | aucun passage piéton | 0 (2 entrées)          | [portes-aubrune.webp](captures/2026-12-30-portes/portes-aubrune.webp)                 |
-| Hautefonte      | 65 + les portes peintes | 14               | 59                       | 8, pour 7 objets     | 0 (3 entrées)          | [portes-hautefonte.webp](captures/2026-12-30-portes/portes-hautefonte.webp)           |
+| Hautefonte      | 65 + les portes peintes | 14               | 65                       | 8, pour 7 objets     | 0 (3 entrées)          | [portes-hautefonte.webp](captures/2026-12-30-portes/portes-hautefonte.webp)           |
 | Combe-Veilleuse | 21                      | 6                | à l'œil (donnée absente) | aucun passage piéton | aucune entrée de place | [portes-combe-veilleuse.webp](captures/2026-12-30-portes/portes-combe-veilleuse.webp) |
 
 Lire une planche: une vignette par porte à la caméra du jeu, l'identifiant du bâtiment en titre, un cercle sur la porte, titre rouge s'il y a un cas. Une porte au nord ou à l'est est cachée par son propre bâtiment: le jeu l'efface, on voit alors le sol devant la porte, pas la porte. Moment des planches: jour 1, printemps, midi, acte 1.
@@ -72,7 +72,7 @@ Image: [debouches-hautefonte.webp](captures/2026-12-30-portes/debouches-hautefon
 
 `ardoise-fournil` (234,5; 106,5), 0,93 m de haut devant une vitrine dont l'appui est à 0,85 m: à regarder, un pas de côté suffit. Seul cas de la règle.
 
-### Hautefonte: 59 alertes
+### Hautefonte: 65 alertes
 
 L'outil lit la place des 857 devantures par le calcul même du rendu (`outils/lieu/travees.ts` appelle `buildingsByTile`; `tests/travees-outil.test.ts` compare chaque pan et chaque travée). Décision de la maître (30 décembre): ce qui atteint l'enseigne (3,17 m) sort toujours; ce qui dépasse le pied de la vitre (0,42 m) sort aussi, sauf le mobilier du commerce, reconnu à sa famille de pose (`devanture.commerce`: comptoir, étal, panneau, siège, table). Image: [vitrines-hautefonte.webp](captures/2026-12-30-portes/vitrines-hautefonte.webp). La liste entière: `pnpm coherence hautefonte`.
 
@@ -80,7 +80,7 @@ L'outil lit la place des 857 devantures par le calcul même du rendu (`outils/li
 - **Bancs adossés à une vitrine, défauts (15)**: `banc-aiguilleurs`, `banc-terminus-ouest`, `banc-terminus-est`, `banc-lampisterie-cite`, `terminus-est-banc`, `ville-tramways-banc`, et neuf bancs semés (`ville-horloge-`, `ville-voyageurs-`, `ville-terminus-`, `ville-aiguilleurs-`, `ville-lampisterie-banc-*`).
 - **À regarder**: `ville-lamp-horloge-cite` (2,95 m) et `ville-tramways-plan` (2,62 m) passent sous l'enseigne mais masquent la vitrine; deux pompes, une boîte aux lettres, trois braseros, deux objets de livraison.
 - **Voulus à déclarer**: neuf palissades (elles ferment la rue de travers), et la marchandise que sa famille ne dit pas marchande (pots et seaux du fleuriste, caisses, tonneau du bazar, boîte à livres, journaux).
-- **Ce que la règle ne dit pas**: la famille `panneau` réunit les ardoises des commerces et des avis publics. Six avis restent donc muets devant une vitrine: `affiche-palissade-aiguilleurs`, `affiche-palissade-terminus`, `ville-avis-palissade-compagnie`, `ville-tramways-tarifs`, `ville-tramways-avis`, `ville-dortoir-avis`.
+- **Avis publics devant une vitrine, défauts (6)**: `affiche-palissade-aiguilleurs`, `affiche-palissade-terminus`, `ville-avis-palissade-compagnie`, `ville-tramways-tarifs`, `ville-tramways-avis`, `ville-dortoir-avis`. Ils ont leur famille de pose, `avis`, à part des ardoises de commerce (`panneau`).
 
 ### Combe-Veilleuse, relevé à l'œil
 

@@ -80,6 +80,7 @@ describe('abords dégagés au dehors', () => {
         ['chaise-bistrot', { model: 'banc', ...cases(1, 1) }],
         ['etal-de-tourtes', { model: 'banc', ...cases(1, 1) }],
         ['ardoise-de-cafe', { model: 'banc', ...cases(1, 1) }],
+        ['avis-de-belair', { model: 'banc', ...cases(1, 1) }],
         ['colonne-d-affiches', { model: 'colonne', ...cases(1, 1) }],
       ]),
       tailles: new Map([
@@ -100,6 +101,10 @@ describe('abords dégagés au dehors', () => {
     expect(boutique('banc').map((d) => d.regle)).toEqual(['vitrine']);
     for (const type of ['chaise-bistrot', 'etal-de-tourtes', 'ardoise-de-cafe'])
       expect(boutique(type)).toEqual([]);
+  });
+
+  it('un avis public n’est pas l’ardoise du commerce: devant une vitrine, il sort', () => {
+    expect(boutique('avis-de-belair').map((d) => d.regle)).toEqual(['vitrine']);
   });
 
   it('à cheval sur deux devantures: une seule alerte', () => {
