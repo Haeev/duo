@@ -11,7 +11,14 @@
  * dialogues; un objet au sol se ramasse parce qu'il est au sol.
  */
 import * as v from 'valibot';
-import { CountSchema, FiniteSchema, IdSchema, IntSchema, NeedIdSchema } from './communs';
+import {
+  CountSchema,
+  FiniteSchema,
+  IdSchema,
+  IntSchema,
+  ItemIdSchema,
+  NeedIdSchema,
+} from './communs';
 import { HARVEST_BRICK_SCHEMAS } from './recolte-briques';
 import { SHELTER_BRICK_SCHEMAS } from './elevage';
 import { STREET_BRICK_SCHEMAS } from './rue-briques';
@@ -36,7 +43,7 @@ export const BRICK_SCHEMAS = [
     verb: Verb,
     clip: IdSchema,
     seconds: GestureSeconds,
-    gives: v.strictObject({ item: IdSchema, count: v.pipe(CountSchema, v.minValue(1)) }),
+    gives: v.strictObject({ item: ItemIdSchema, count: v.pipe(CountSchema, v.minValue(1)) }),
     /** Usages avant épuisement et retour, en minutes de jeu; `null`: sans limite. */
     stock: v.nullable(
       v.strictObject({

@@ -1135,6 +1135,31 @@ describe('écrans à la demande: lot perdu', () => {
     expect(consigne(m)).toBe('Annoncée: quille devant à droite');
   });
 
+  it.each([0, 1])(
+    'FH05: une annonce déjà affichée quand le lancer se perd revient après, %i autre en attente',
+    (more) => {
+      const { m, down } = alone();
+      m.emit(started([0, 1]));
+      m.frames(3);
+      down.add('act');
+      m.keys.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space' }));
+      m.frames(12);
+      m.emit(announcedPin(1, '3'));
+      m.frames(6);
+      expect(consigne(m)).toBe('Annoncée: quille devant à droite');
+      down.clear();
+      m.keys.dispatchEvent(new Event('blur'));
+      m.frames(3);
+      expect(consigne(m)).toBe('Lancer annulé: dose de nouveau');
+      // Retirée entre-temps: c'est la dernière nouvelle qui se lit.
+      if (more > 0) m.emit(announcedPin(1, null));
+      m.frames(75);
+      expect(consigne(m)).toBe(more > 0 ? 'Aucune annonce' : 'Annoncée: quille devant à droite');
+      m.frames(30 * 7);
+      expect(m.shows('.lpl-quilles-consigne'), 'une fois').toBe(false);
+    },
+  );
+
   it('pause pendant le dosage: « Lancer annulé » se dit aussi', () => {
     const { m, down } = alone();
     m.emit(started([0, 1]));

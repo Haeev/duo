@@ -39,6 +39,8 @@ export interface MissingGame {
   readonly name: string | null;
   /** Le catalogue, lu, ne permet pas de l'installer. */
   readonly unavailable: boolean;
+  /** Ce qui l'empêche, quand un fichier n'y changerait rien. */
+  readonly why?: 'disk-full' | 'held' | 'stuck' | 'unsupported';
 }
 
 /** Ce que la bibliothèque attend de la plateforme. */
@@ -49,6 +51,10 @@ export interface LibraryHost {
   announceInstalled(outcome: Installed): void;
   announceRepaired(name: string, version: string): void;
   announceUnreadable(name: string): void;
+  /** Un fichier choisi par le joueur se contrôle et se pose. */
+  setImporting?(working: boolean): void;
+  /** Posé, mais tenu par un autre programme: il se montrera de lui-même. */
+  announceSettling?(name: string, version: string): void;
   /** Jeu installé, sans copie de secours pour le réparer sans Internet. */
   announceNoArchive?(name: string): void;
   /** Ce que la bibliothèque dit des jeux abîmés a changé. */
@@ -96,7 +102,9 @@ export interface GameLibrary {
   /** « Réessayer »: réparation locale, puis en ligne. */
   retry(): void;
   /** Un jeu a échoué en cours de route: ses fichiers se relisent dès que Duo est au repos. */
-  recheck(): void;
+  recheck(id?: string, deep?: boolean): void;
+  /** Le joueur préfère l'ancienne, saine, à la récente abîmée: le dernier fichier refusé se pose. */
+  installOlder(): Promise<InstallOutcome | null>;
   missing(id: string): MissingGame;
   /** Le catalogue a mieux, pour un Duo plus récent seulement. */
   needsNewerDuo(id: string): boolean;
@@ -229,6 +237,8 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       if (outcome?.ok !== true) release(id);
       note(id, outcome);
       if (outcome?.ok !== true) return outcome === null ? false : 'again';
+      // Le compte reste: repris aussitôt, il est abîmé, et non à relire encore une minute et demie.
+      shelf.absolve(id);
       journal.write('info', 'games', 'game-repaired', { id, version: outcome.version });
       return { version: outcome.version };
     },
@@ -264,6 +274,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
   /** Vrai si la bibliothèque montre ce qui vient d'être posé. */
   const afterInstall = async (outcome: InstallOutcome): Promise<boolean> => {
     if (outcome.ok) {
+      shelf.renew(outcome.id);
       await shelf.refresh();
       if (isShown(outcome)) {
         mended(outcome.id, outcome.version);
@@ -309,6 +320,41 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
           journal,
         });
 
+  /** Fichier plus ancien que le jeu abîmé, refusé tant que le joueur ne l'a pas choisi. */
+  let olderFile: string | null = null;
+  const importFile = async (file: string, older = false): Promise<InstallOutcome | null> => {
+    host().setImporting?.(true);
+    try {
+      const outcome = await installer.install({ archive: file, move: false, again: true, older });
+      if (!outcome.ok) release();
+      journal.write(outcome.ok ? 'info' : 'warn', 'games', 'import', {
+        ok: outcome.ok,
+        ...(outcome.ok
+          ? { id: outcome.id, version: outcome.version }
+          : { reason: outcome.reason, ...('detail' in outcome ? { detail: outcome.detail } : {}) }),
+      });
+      olderFile = !outcome.ok && outcome.reason === 'not-newer' ? file : null;
+      // Une nouvelle pose vaut une nouvelle chance, et un nouvel avis si l'antivirus la reprend.
+      if (outcome.ok) shelf.forget(outcome.id);
+      const seen = await afterInstall(outcome);
+      if (!outcome.ok || seen) return outcome;
+      if (unshown.has(outcome.id)) host().announceSettling?.(outcome.name, outcome.version);
+      return null;
+    } finally {
+      host().setImporting?.(false);
+    }
+  };
+
+  const obstacle = (
+    id: string,
+    offer: ReturnType<GameUpdater['offer']>,
+  ): Pick<MissingGame, 'why'> => {
+    if (offer?.usable === false && offer.name !== null) return { why: 'unsupported' };
+    const cause = causes.get(id);
+    if (cause === 'disk-full' || cause === 'stuck') return { why: cause };
+    return cause === 'locked' || cause === 'taken' ? { why: 'held' } : {};
+  };
+
   return {
     updater,
     first: async (limitMs) => {
@@ -326,20 +372,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       installer.close();
     },
     rootOf: (id) => roots.get(id) ?? null,
-    importFile: async (file) => {
-      const outcome = await installer.install({ archive: file, move: false, again: true });
-      if (!outcome.ok) release();
-      journal.write(outcome.ok ? 'info' : 'warn', 'games', 'import', {
-        ok: outcome.ok,
-        ...(outcome.ok
-          ? { id: outcome.id, version: outcome.version }
-          : { reason: outcome.reason, ...('detail' in outcome ? { detail: outcome.detail } : {}) }),
-      });
-      // Une nouvelle pose vaut une nouvelle chance, et un nouvel avis si l'antivirus la reprend.
-      if (outcome.ok) shelf.forget(outcome.id);
-      const seen = await afterInstall(outcome);
-      return outcome.ok && !seen ? null : outcome;
-    },
+    importFile: (file) => importFile(file),
     resume: () => {
       for (const [id, version] of [...unswept]) {
         unswept.delete(id);
@@ -353,8 +386,24 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       void seek(updater?.retry());
       shelf.retry();
     },
-    recheck: () => {
-      shelf.recheck();
+    recheck: (id, deep = false) => {
+      if (id === undefined || !deep) {
+        shelf.recheck();
+        return;
+      }
+      // Même taille, autre contenu: seule l'empreinte le voit, et elle coûte une lecture entière.
+      void installer.isIntact(id).then((intact) => {
+        if (!intact) {
+          journal.write('error', 'games', 'game-files-altered', { id });
+          shelf.condemn(id);
+        }
+        shelf.recheck();
+      });
+    },
+    installOlder: async () => {
+      const file = olderFile;
+      olderFile = null;
+      return file === null ? null : importFile(file, true);
     },
     missing: (id) => {
       const offer = updater?.offer(id) ?? null;
@@ -364,6 +413,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
         name: known === id ? (offer?.name ?? null) : known,
         unavailable:
           offer !== null && (!offer.usable || (causes.has(id) && causes.get(id) !== 'download')),
+        ...obstacle(id, offer),
       };
     },
     needsNewerDuo: (id) => {
@@ -372,13 +422,21 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     },
     offeredVersion: (id) => updater?.offer(id)?.version,
     settlingVersion: (id) => unshown.get(id)?.version ?? null,
-    folder: () => (shelf.isBroken('*') ? 'unreadable' : shelf.isReading('*') ? 'reading' : null),
+    folder: () =>
+      shelf.isBroken('*')
+        ? 'unreadable'
+        : shelf.isReading('*') || shelf.isWaiting()
+          ? 'reading'
+          : null,
     brokenGames: () => shelf.brokenGames(),
     brokenDetails: () =>
       shelf.brokenGames().map(({ id, mending }) => {
         const online = updater?.isOnline() === true;
         const offer = updater?.offer(id) ?? null;
-        const local = causes.get(id) ?? null;
+        const noted = causes.get(id) ?? null;
+        // Rien d'autre n'a échoué: c'est bien qu'un programme le tient.
+        const local =
+          shelf.isHeldNow(id) && NETWORK_ONLY.has(noted ?? 'no-copy') ? 'locked' : noted;
         // Le catalogue a répondu: ce n'est plus Internet qui manque.
         const cause: BrokenCause | null =
           !online || !NETWORK_ONLY.has(local ?? 'no-copy')

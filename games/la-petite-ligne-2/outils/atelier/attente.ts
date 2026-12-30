@@ -7,6 +7,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
 import * as v from 'valibot';
 import type { SourceOperation } from '../../src/atelier/types';
 import { insister } from '../lieu/ecriture.ts';
@@ -58,23 +59,94 @@ const OperationSchema = v.variant('op', [
     jumeaux: v.exactOptional(v.literal(true)),
   }),
 ]);
-const AttenteSchema = v.union([
-  v.object({
-    schema: v.literal(1),
-    branche: v.nullable(v.string()),
-    operations: v.array(OperationSchema),
-  }),
-  // Première version de l'outil: la liste seule, sans sa branche.
+const Branche = v.nullable(v.string());
+/** Une opération et la branche où elle a été faite; `null`: pas notée (premières versions). */
+const EnAttenteSchema = v.object({ branche: Branche, op: OperationSchema });
+const surUneBranche = (
+  branche: string | null,
+  operations: readonly SourceOperation[],
+): EnAttente[] => operations.map((op) => ({ branche, op }));
+const FileSchema = v.union([
+  v.pipe(
+    // `branches`: celle de chaque opération, au même rang.
+    v.object({
+      schema: v.literal(2),
+      branches: v.array(Branche),
+      operations: v.array(OperationSchema),
+    }),
+    v.check((lu) => lu.branches.length === lu.operations.length, 'une branche par opération'),
+    v.transform((lu): EnAttente[] =>
+      lu.operations.map((op, i) => ({ branche: lu.branches[i] ?? null, op })),
+    ),
+  ),
+  // Une seule branche pour toute la liste, puis la liste seule: les versions d'avant.
+  v.pipe(
+    v.object({
+      schema: v.literal(1),
+      branche: Branche,
+      operations: v.array(OperationSchema),
+    }),
+    v.transform((lu): EnAttente[] => surUneBranche(lu.branche, lu.operations)),
+  ),
   v.pipe(
     v.array(OperationSchema),
-    v.transform((operations) => ({ schema: 1 as const, branche: null, operations })),
+    v.transform((operations): EnAttente[] => surUneBranche(null, operations)),
   ),
 ]);
 
-export interface Attente {
-  /** Celle où elles ont été faites, `null`: pas notée (première version de l'outil). */
+export interface EnAttente {
   readonly branche: string | null;
-  readonly operations: readonly SourceOperation[];
+  readonly op: SourceOperation;
+  /** Faite sur une autre branche, elle ne tient pas ici: gardée, pas montrée, retentée plus tard. */
+  readonly dort?: true;
+}
+
+/** Les opérations reçues d'une page ouverte à la main, contrôlées comme celles du disque. */
+export function lireOperations(recu: unknown): SourceOperation[] {
+  const lu = v.safeParse(v.array(OperationSchema), recu);
+  if (lu.success) return lu.output;
+  const [issue] = lu.issues;
+  throw new Error(`opérations illisibles: ${v.getDotPath(issue) ?? ''} ${issue.message}`);
+}
+
+/** Lesquelles de ces opérations la page montre encore: les siennes en sont une suite, dans l'ordre. */
+export function encoreLa(
+  file: readonly EnAttente[],
+  page: readonly SourceOperation[],
+): readonly boolean[] {
+  let rang = 0;
+  return file.map(({ op, dort }) => {
+    if (dort === true || !isDeepStrictEqual(op, page[rang])) return false;
+    rang += 1;
+    return true;
+  });
+}
+
+/**
+ * La file après un geste dans la page: chaque opération garde sa branche, les neuves prennent celle
+ * d'aujourd'hui, celles qui dorment restent à leur place.
+ */
+export function suivre(
+  file: readonly EnAttente[],
+  page: readonly SourceOperation[],
+  ici: string,
+): EnAttente[] {
+  const la = encoreLa(file, page);
+  const connues = la.filter(Boolean).length;
+  return [
+    ...file.filter(({ dort }, i) => dort === true || la[i] === true),
+    ...surUneBranche(ici, page.slice(connues)),
+  ];
+}
+
+/** Ce qu'il faut savoir avant d'enregistrer: des opérations viennent d'une autre branche. */
+export function alerteDeBranche(file: readonly EnAttente[], ici: string): string | null {
+  const autres = file.filter(({ branche, dort }) => dort !== true && branche !== ici);
+  if (autres.length === 0) return null;
+  const noms = [...new Set(autres.map(({ branche }) => branche))].map((branche) =>
+    branche === null ? 'une branche qui n’a pas été notée' : `la branche ${branche}`,
+  );
+  return `ATTENTION, ${String(autres.length)} opération(s) en attente faites sur ${noms.join(' et ')}, tu es sur ${ici}: les enregistrer les écrirait ici`;
 }
 
 /** La branche de l'arbre de travail, ou le début du commit s'il n'y en a pas. */
@@ -108,17 +180,17 @@ function mettreDeCote(file: string, cote: string): void {
   });
 }
 
-export interface Lecture {
-  readonly attente: Attente | null;
+export interface Lecture<T> {
+  readonly lu: T | null;
   /** Le contenu inattendu, mis de côté sous ce chemin. */
   readonly illisible: string | null;
   /** Le fichier est là et n'a pu être ni lu ni mis de côté: ne rien écrire par-dessus. */
   readonly refus: string | null;
 }
 
-/** Ce qui attendait. Un fichier tenu un instant (Windows) n'est pas un contenu illisible. */
-export function lireAttente(file: string): Lecture {
-  const rien: Lecture = { attente: null, illisible: null, refus: null };
+/** Un fichier gardé d'une session à l'autre. Tenu un instant (Windows), il n'est pas illisible. */
+export function lireGarde<T>(file: string, schema: v.GenericSchema<unknown, T>): Lecture<T> {
+  const rien: Lecture<T> = { lu: null, illisible: null, refus: null };
   if (!existsSync(file)) return rien;
   let texte = '';
   try {
@@ -129,8 +201,8 @@ export function lireAttente(file: string): Lecture {
     return { ...rien, refus: messageDe(error) };
   }
   try {
-    const lu = v.safeParse(AttenteSchema, JSON.parse(texte));
-    if (lu.success) return { ...rien, attente: lu.output };
+    const lu = v.safeParse(schema, JSON.parse(texte));
+    if (lu.success) return { ...rien, lu: lu.output };
   } catch {
     // Texte coupé ou étranger: mis de côté comme le reste.
   }
@@ -146,8 +218,49 @@ export function lireAttente(file: string): Lecture {
   }
 }
 
-/** Une opération qui ne tient plus, et pourquoi. */
+export const lireAttente = (file: string): Lecture<EnAttente[]> => lireGarde(file, FileSchema);
+
+/**
+ * Écrit un texte en entier ou pas du tout: à côté, puis renommé. Une écriture coupée (machine
+ * éteinte, disque plein) laisse l'ancien fichier.
+ */
+export function ecrireEntier(file: string, texte: string): void {
+  const essai = `${file}.${String(process.pid)}.essai`;
+  mkdirSync(path.dirname(file), { recursive: true });
+  try {
+    writeFileSync(essai, texte);
+    insister(() => {
+      renameSync(essai, file);
+    });
+  } catch (error) {
+    rmSync(essai, { force: true });
+    throw error;
+  }
+}
+
+const PagesSchema = v.object({
+  schema: v.literal(1),
+  pages: v.record(v.string(), v.object({ quand: v.string(), file: v.array(EnAttenteSchema) })),
+});
+/** Les opérations de chaque page ouverte à la main, par page, et quand elle les a envoyées. */
+export type Pages = v.InferOutput<typeof PagesSchema>['pages'];
+/** Leur fichier, à côté de celui de la session. */
+export const fichierDesPages = (memoire: string): string => aCote(memoire, 'page');
+export const lirePages = (file: string): Lecture<Pages> => {
+  const { lu, ...reste } = lireGarde(file, PagesSchema);
+  return { ...reste, lu: lu?.pages ?? null };
+};
+export function garderPages(file: string, pages: Pages): void {
+  if (Object.keys(pages).length === 0)
+    insister(() => {
+      rmSync(file, { force: true });
+    });
+  else ecrireEntier(file, JSON.stringify({ schema: 1, pages }));
+}
+
+/** Une opération qui ne tient plus, sa branche, et pourquoi. */
 export interface Tombee {
+  readonly branche: string | null;
   readonly op: SourceOperation;
   readonly why: string;
 }
@@ -158,7 +271,6 @@ export interface Tombee {
  */
 export function garderTombees(
   file: string,
-  branche: string | null,
   tombees: readonly Tombee[],
 ): { readonly fichier: string } | { readonly echec: string } {
   const fichier = aCote(file, 'tombees');
@@ -178,11 +290,13 @@ export function garderTombees(
       }
     }
     const quand = new Date().toISOString();
-    const ajout = tombees.map(({ op, why }) => ({ quand, branche, raison: why, operation: op }));
-    insister(() => {
-      mkdirSync(path.dirname(fichier), { recursive: true });
-      writeFileSync(fichier, `${JSON.stringify([...avant, ...ajout], null, 2)}\n`);
-    });
+    const ajout = tombees.map(({ branche, op, why }) => ({
+      quand,
+      branche,
+      raison: why,
+      operation: op,
+    }));
+    ecrireEntier(fichier, `${JSON.stringify([...avant, ...ajout], null, 2)}\n`);
     return { fichier };
   } catch (error) {
     return { echec: messageDe(error) };
@@ -190,15 +304,17 @@ export function garderTombees(
 }
 
 /** Garde ce qui attend; rend pourquoi cela n'a pas pu se faire, ou `null`. */
-export function garderAttente(file: string, { branche, operations }: Attente): string | null {
+export function garderAttente(file: string, attente: readonly EnAttente[]): string | null {
   try {
-    insister(() => {
-      if (operations.length === 0) rmSync(file, { force: true });
-      else {
-        mkdirSync(path.dirname(file), { recursive: true });
-        writeFileSync(file, JSON.stringify({ schema: 1, branche, operations }));
-      }
-    });
+    if (attente.length === 0)
+      insister(() => {
+        rmSync(file, { force: true });
+      });
+    else {
+      const branches = attente.map(({ branche }) => branche);
+      const operations = attente.map(({ op }) => op);
+      ecrireEntier(file, JSON.stringify({ schema: 2, branches, operations }));
+    }
     return null;
   } catch (error) {
     return messageDe(error);

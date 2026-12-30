@@ -113,6 +113,29 @@ describe('IU07: mis de côté, puis écriture ratée', () => {
     await store.save(memoryOf('2'));
     expect(store.remade?.()).toBe(true);
   });
+
+  it('tenu, relu abîmé, écriture ratée: « refait » attend toujours le neuf', async () => {
+    const file = await folder();
+    await writeFile(file, '{ abîmé');
+    // Ni lu ni déplacé, deux lancements de suite.
+    held.add('reseau.json');
+    await createFileStore(file, { heldMs: 20 }).load();
+    const store = createFileStore(file, { heldMs: 20 });
+    await store.load();
+    expect(store.held?.()).toBe(true);
+    held.clear();
+    await store.recover?.();
+    expect([store.held?.(), store.spoilt?.()]).toEqual([false, true]);
+    held.add('reseau.json.tmp');
+    await expect(store.save(memoryOf('2'))).rejects.toThrow();
+    expect(store.remade?.()).not.toBe(true);
+    await store.recover?.();
+    expect(store.spoilt?.()).toBe(true);
+    held.clear();
+    await store.save(memoryOf('2'));
+    expect(store.remade?.()).toBe(true);
+    expect(await readFile(`${file}.abime`, 'utf8')).toBe('{ abîmé');
+  });
 });
 
 describe('SH02: tenu, puis relu abîmé', () => {
