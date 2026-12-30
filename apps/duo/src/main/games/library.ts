@@ -482,9 +482,10 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       // D'abord: elle oublie les paquets écartés, et laisse de côté ce qui se répare d'ici.
       causes.clear();
       returns.waive();
+      // Elle revient peut-être d'une archive d'ici: la recherche en ligne attend de le savoir.
+      returning = bringBack().catch(() => undefined);
       void seek(updater?.retry());
       shelf.retry();
-      void bringBack();
     },
     recheck: (id, deep = false) => {
       shelf.recheck();

@@ -1,10 +1,17 @@
 // Retours ratés d'une version récente (ADR 0010): le joueur l'a remplacée par une plus ancienne, elle est
 // revenue d'elle-même, et s'est encore abîmée. Le compte passe d'un lancement à l'autre.
-import { readFile, rm } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import * as v from 'valibot';
 import { SemverSchema, compareVersions } from '@duo/paquet';
-import { isAbsent, patiently, watch, within, writeFileSafe } from '../data/safe-write';
+import {
+  isAbsent,
+  patiently,
+  removeFileSafe,
+  watch,
+  within,
+  writeFileSafe,
+} from '../data/safe-write';
 import type { Journal } from '../journal';
 
 /** Au-delà, elle ne revient plus sans que le joueur le demande. */
@@ -119,7 +126,7 @@ export class ReturnLog {
       const text = JSON.stringify({ schema: 1, games: Object.fromEntries(this.games) });
       const work =
         this.games.size === 0
-          ? rm(this.file, { force: true })
+          ? removeFileSafe(this.file)
           : writeFileSafe(this.file, text, { backup: false });
       await within(watch(work), SAVE_PATIENCE_MS);
     } catch (error) {

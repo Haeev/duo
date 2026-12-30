@@ -16,7 +16,7 @@
  * lissée que la teinte du sol; le décalage est nul dans et contre tout sol rigide.
  */
 import { Hillsides } from './coteau';
-import { storeysOf, type Storeys } from './porte-etages';
+import { type SmoothRoads, type Storeys, storeysOf } from './porte-etages';
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { EdgeField } from './lisieres';
 import {
@@ -83,6 +83,8 @@ export interface Slab {
    * le rectangle. Absent: le rectangle.
    */
   readonly outline?: readonly [number, number, number, number, number, number, number, number];
+  /** Pavé taillé par un bord lissé: son dessus seul, un polygone convexe (x, z). */
+  readonly cut?: readonly (readonly [number, number])[];
   readonly bottom: number;
   readonly tone: number;
 }
@@ -297,6 +299,10 @@ export class Relief {
   readonly shore: ShoreField;
   /** Chemins lissés: décalage de plus du point lu au bord d'un chemin, relief et teinte. */
   readonly paths: EdgeField;
+  /** Bords lissés des routes en biais d'un lieu en étages; `null` ailleurs. */
+  readonly roads: SmoothRoads | null;
+  /** Le sol où se posent les pavés: celui-ci, ou ses routes élargies sous leurs bords lissés. */
+  readonly laid: Relief;
   private readonly flats: Flat[] = [];
   private readonly flatCells = new Map<number, number[]>();
   private readonly spans: readonly { span: number; weight: number }[];
@@ -523,6 +529,18 @@ export class Relief {
       pathEdges.settings,
     );
 
+    this.roads =
+      this.base?.roads(
+        {
+          ...source,
+          straight: (index) => rigid(index) || nearWater[index] === 1,
+          base: this.edges,
+        },
+        (index) => distinct[kinds[index] ?? 0]?.paving !== undefined,
+        (s, e) => new EdgeField(s, e),
+      ) ?? null;
+    this.laid = this.roads === null ? this : this.widened(this.roads.spread);
+
     // Rives arrondies: la berge se pose sur une rive lissée, pas sur les marches de la grille.
     this.shore = new ShoreField(
       {
@@ -545,6 +563,25 @@ export class Relief {
       : null;
   }
 
+  /** Le même sol, ses routes débordant sur les cases de `spread`, sans la bordure qui les couvre. */
+  private widened(spread: ReadonlyMap<number, number>): Relief {
+    const kinds = this.kinds.slice();
+    const lookOf = this.lookOf.slice();
+    const profiles = [...this.profiles];
+    for (const [to, from] of spread) {
+      const kind = this.kinds[from] ?? 0;
+      kinds[to] = kind;
+      lookOf[to] = this.lookOf[from] ?? 0;
+      const own = profiles[kind];
+      if (own?.kerb === undefined) continue;
+      const bare: { kerb?: KerbProfile } & ReliefProfile = { ...own };
+      delete bare.kerb;
+      profiles[kind] = bare;
+    }
+    const wide = Object.create(Relief.prototype) as Relief;
+    return Object.assign(wide, this, { kinds, lookOf, profiles });
+  }
+
   /**
    * Décalage total du point lu par la teinte du sol (limites adoucies et chemins lissés), noeud
    * par noeud du treillis, rangé sur deux octets à la pleine échelle de `GROUND_SHIFT_SPAN`: la
@@ -552,6 +589,7 @@ export class Relief {
    */
   groundShiftBytes(): Uint8Array {
     const { edges, paths } = this;
+    const roads = this.roads?.field ?? null;
     const count = edges.columns * edges.rows;
     const out = new Uint8Array(count * 2);
     const same = paths.columns === edges.columns && paths.rows === edges.rows;
@@ -562,7 +600,9 @@ export class Relief {
     for (let vi = 0; vi < count * 2; vi++) {
       const own = ((edges.bytes[vi] ?? 128) - 128) * ke;
       const path = same ? ((paths.bytes[vi] ?? 128) - 128) * kp : 0;
-      out[vi] = encode(own + path);
+      const road =
+        roads === null ? 0 : (((roads.bytes[vi] ?? 128) - 128) * GROUND_SHIFT_SPAN) / 127;
+      out[vi] = encode(own + path + road);
     }
     return out;
   }
@@ -575,9 +615,11 @@ export class Relief {
   shownLookAt(x: number, y: number): GroundLook | null {
     this.edges.sample(x, y);
     this.paths.sample(x, y);
+    const road = this.roads?.field;
+    road?.sample(x, y);
     return this.lookAt(
-      Math.floor(x + this.edges.sx + this.paths.sx),
-      Math.floor(y + this.edges.sy + this.paths.sy),
+      Math.floor(x + this.edges.sx + this.paths.sx + (road?.sx ?? 0)),
+      Math.floor(y + this.edges.sy + this.paths.sy + (road?.sy ?? 0)),
     );
   }
 
