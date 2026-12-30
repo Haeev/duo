@@ -16,7 +16,7 @@ import {
   controlerArbres,
   lireEssences,
   lireExceptions,
-  lireGrilles,
+  lireTailles,
   type CarteArbres,
   type DiagnosticArbre,
   type FicheArbre,
@@ -137,7 +137,7 @@ async function arbresDuPlan(
     { ...carte, soutenements },
     fiches,
     lireEssences(paquet),
-    lireGrilles(paquet),
+    lireTailles(paquet),
   );
   return accepter(trouves, lireExceptions(lieu, paquet)).diagnostics;
 }
