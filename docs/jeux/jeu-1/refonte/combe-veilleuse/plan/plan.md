@@ -289,6 +289,10 @@ Planches: `captures/2026-12-30-combe-contenu/`, sur le sol en étages: quai, esc
 
 **Limites, dites.** Les façades comptent dans la grille comme signes d'abandon; ici elles ne comptent pas, parce qu'en jeu les maisons ont encore l'air intactes (modèles à faire). La règle des trois verbes différents dans deux cadres voisins (13-densite 5.4) n'est pas tenue partout: sept choses se lisent maintenant (horaire, tableau des habitants, affiche, avis, deux boîtes, borne), il en faudrait encore. Certains cadres montrent trois herbes, buissons, pierres ou branches du même modèle, toujours des plantes et des débris, jamais trois meubles, sauf la clôture du chef de gare, qui est une seule clôture.
 
+**À savoir en regardant les planches.** Une tache pâle près de la table du déménagement: c'est l'armoire, que le jeu efface quand elle cache le joueur. Le bloc gris entre l'auberge et le tabac: le petit mur qui rattrape la différence de niveau; il ferme un interstice de 1 m, sans marche ni passage, et l'objet couché à côté est un tonnelet. `nuit-noire-avant-fait-apercu`: la troisième colonne est un aperçu sans les lampes de porte des maisons provisoires, qui dépendent du rendu; ce n'est pas l'état du jeu.
+
+**La nuit est noire.** Les douze veilleuses sont éteintes au début: un poteau nu en attendant le modèle du réverbère éteint (`ambiance.md`, section 9). On les allume une à une, jusqu'à l'aube (`rallumer-d-un-geste`).
+
 **Vide voulu: la friche du heurtoir** (x 112 à 160, y 182 à 218). La route la longe avec, à ses bords, l'abri du cantonnier, un lorry et des blocs d'ardoise; l'intérieur reste nu pour que la file des lanternes de la voie de brume se lise d'un trait (section 4.1). Un geste reste toujours à moins de 6 m sur la route.
 
 **Ce qu'il y a autour** (défaut vu par le client le 2026-12-30: des veilleuses plantées sur les seuils). Le script refuse maintenant: rien devant une porte (2 m de profondeur, 0,4 m de chaque côté du vantail), rien de plus haut que l'appui devant une fenêtre, rien de haut devant une enseigne à venir, aucun meuble plein à moins de 0,75 m de l'axe d'un chemin. Il contrôle aussi les façades à venir (maisons abandonnées à l'étude), dont les portes, les fenêtres et les vitrines ne sont pas au même endroit: chaque pose convient aux deux. Pour la place des portes, ce plan fait foi (fruitière x 142, tabac x 97), pas l'étude des maisons; le contrôle sur l'étude reste une marge. Les 12 veilleuses gardent le bord amont, à un angle de maison ou entre deux façades quand il y en a un, sinon entre deux ouvertures (auberge, poste); 5 à 12 m entre deux poteaux au lieu de 8 partout. Le brasero de la trouée brûlait seul dans l'herbe, en plein jour: il est maintenant froid, entre la chaise et le banc, ses bûches à côté; celui du haut de la rue est froid aussi (03, G9); un geste « Rallumer » les allume jusqu'à l'aube, en données (`combe-brasero-froid`, conditions `brasero-*-froid` et `brasero-*-rallume`), et l'activité des veilleuses n'aura qu'à changer ces conditions. Seul brûle celui de la placette: c'est la braise que Barthélemy montre pour prendre la première flamme (D-12). Chaque porte a été regardée (`rue-portes-jour` et `rue-portes-nuit`).
@@ -316,7 +320,7 @@ Planches: `captures/2026-12-30-combe-contenu/`, sur le sol en étages: quai, esc
 | enseigne « FRUITI » | au mur, au-dessus de la vitrine à venir (143,3, 149); rien devant l'une ni l'autre | le métier de la maison, à demi effacé |
 <!-- genere:reserves:fin -->
 
-Ce qui a été posé (405 éléments, chacun avec son « pourquoi » dans `mobilier.json` et `nature.json`), par groupe:
+Ce qui a été posé (417 éléments, dont 14 flammes qui n'apparaissent qu'une fois allumées, chacun avec son « pourquoi » dans `mobilier.json` et `nature.json`), par groupe:
 
 | Groupe (début des identifiants) | Ce qu'on y trouve | Qui l'a laissé, pourquoi ici |
 |---|---|---|

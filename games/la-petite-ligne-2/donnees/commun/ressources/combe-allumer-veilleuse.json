@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "combe-allumer-veilleuse",
+  "name": "Veilleuse éteinte",
+  "kind": "pick",
+  "verb": "Allumer",
+  "clip": "reach",
+  "seconds": 1.5,
+  "tool": null,
+  "minTier": 0,
+  "work": 2,
+  "dirty": false,
+  "effort": 0,
+  "after": "gone",
+  "respawnDays": 1,
+  "toGround": false,
+  "rolls": 1,
+  "loot": [],
+  "feedback": {
+    "particles": {
+      "shape": "chip",
+      "colors": ["#e0662b", "#f2b04a"]
+    }
+  }
+}
