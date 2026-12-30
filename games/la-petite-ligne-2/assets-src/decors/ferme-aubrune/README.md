@@ -16,14 +16,15 @@ duo-python assets-src/decors/ferme-aubrune/etude_ferme.py --sortie <dossier> --l
 
 ## Budgets et poids
 
-| Modèle       | Triangles | Budget | Prévu au plan        | Octets | Octets, normales en 16 bits | Pourquoi ce budget                                                                             |
-| ------------ | --------- | ------ | -------------------- | ------ | --------------------------- | ---------------------------------------------------------------------------------------------- |
-| `cow`        | 414       | 460    | 520                  | 34 932 | 30 876                      | cinq au plus dans une vue: 2 070 triangles. Le corps en prend 108, les jambes 160, la tête 110 |
-| `calf`       | 328       | 360    | 0 (la vache réduite) | 26 928 | 23 808                      | un seul au monde; mêmes pièces, sans cornes ni pis                                             |
-| `beehives`   | 188       | 240    | 300                  | 13 736 | 12 160                      | deux bancs côte à côte                                                                         |
-| `bee-smoker` | 108       | 120    | absent               | 8 840  | 7 816                       | tenu en main ou posé à la cabane                                                               |
+| Modèle       | Triangles | Budget | Prévu au plan | Octets | Octets, normales en 16 bits | Pourquoi ce budget                                                                             |
+| ------------ | --------- | ------ | ------------- | ------ | --------------------------- | ---------------------------------------------------------------------------------------------- |
+| `cow`        | 414       | 460    | 414           | 34 932 | 30 876                      | cinq au plus dans une vue: 2 070 triangles. Le corps en prend 108, les jambes 160, la tête 110 |
+| `calf`       | 328       | 360    | 328           | 26 928 | 23 808                      | un seul au monde; mêmes pièces, sans cornes ni pis                                             |
+| `beehives`   | 212       | 240    | 224           | 15 416 | 13 648                      | deux bancs côte à côte; dessus ouvert compris                                                  |
+| `bee-smoker` | 108       | 120    | 108           | 8 840  | 7 816                       | tenu en main                                                                                   |
+| `hive-frame` | 24        | 40     | 24            | 1 680  | 1 488                       | tenu à deux mains                                                                              |
 
-Octets des données de sommets et d'index; le fichier des quatre pèse 94 160 octets, en-têtes compris (9 692 de JSON). Une vache coûte 84 octets par triangle: ses facettes ont chacune leurs sommets.
+Octets des données de sommets et d'index; le fichier des cinq pèse 101 760 octets, en-têtes compris (14 080 de JSON), ou 91 600 avec les normales en 16 bits. Chaque pièce mobile ajoute environ 750 octets d'en-tête: les oreilles de la vache en coûtent 1 500, et aucun triangle. Une vache coûte 84 octets par triangle: ses facettes ont chacune leurs sommets.
 
 Le veau à part coûte 26 928 octets. Sans lui, la vache réduite à 57 % est gratuite, mais elle se lit comme une vache lointaine: tête petite, pattes courtes, cornes et pis.
 
@@ -45,6 +46,19 @@ Pas de clip ni de squelette: chaque jambe est un fût à part du ventre, hanche 
 
 - Foulée de 1,45 m (veau: 0,8 m). À 1,2 m/s, les 44 m de la barrière à l'étable durent 37 s.
 - La tête (`<modèle>-tete`, axe x) se baisse de 74 degrés pour brouter; la queue (`<modèle>-queue`, axe z) se balance (`src/rendu/lieu/betes.ts`, pas encore branché dans le moteur). Trois appels de dessin par vache, comme prévu au plan.
+
+## Les pièces des gestes à deux
+
+Demandées par `gameplay.md` du plan. Origine de chaque pièce: là où elle tourne, ou là où la main la prend.
+
+| Pièce                                    | Où                                                               | Pour quoi                                                                                                                                                |
+| ---------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cow-…-oreille-g`, `-d`                  | à la racine, portées par la tête (axe y)                         | la vache agitée: en avant, tranquille; en arrière, elle va bouger. `betes.ts` n'y touche pas, le geste les bouge. Celles du veau font corps avec sa tête |
+| `beehives-toit-1` à `-3`, d'ouest en est | au milieu du dessous du toit                                     | il se soulève et s'appuie contre le banc; dessous, un creux sombre et trois têtes de cadre                                                               |
+| `hive-frame`                             | au milieu de la barre du haut                                    | tiré à deux mains, une à chaque bout                                                                                                                     |
+| `bee-smoker`                             | au milieu du soufflet, pouce en haut (+y), bec vers l'avant (+z) | main droite, le repère des outils en main (`assets-src/objets/en_main.py`)                                                                               |
+
+L'enfumoir et le cadre se tiennent en main: à la livraison ils iront avec les objets, pas avec les décors.
 
 ## À décider ou à faire avant de livrer
 

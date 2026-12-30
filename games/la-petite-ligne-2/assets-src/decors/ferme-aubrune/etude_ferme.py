@@ -3,7 +3,7 @@
     duo-python etude_ferme.py --sortie <dossier> [--poses | --livrable]
 
 Écrit `aubrune-ferme.glb` (un nœud par modèle; la vache et le veau, une fois par robe) et `ferme.json`,
-leurs entrées de manifeste. `--poses`: en plus, la tête baissée et quatre temps du pas, cuits. `--livrable`: une seule
+leurs entrées de manifeste. `--poses`: en plus, la tête baissée quatre temps du pas, les oreilles couchées et une ruche ouverte, cuits. `--livrable`: une seule
 vache, pour peser ce que le jeu chargerait. Échoue sur un budget dépassé ou un modèle qui descend sous le sol.
 """
 
@@ -27,6 +27,17 @@ from ferme import ALLURE, SORTES, Robe  # noqa: E402
 from ville import Teintes  # noqa: E402
 
 
+def porter(ob, s):
+    """Accroche chaque partie qui a un `porteur` (une oreille) à cette partie (la tête): elle la suit."""
+    enfants, pivots = {c.name: c for c in ob.children}, {n[0]: n[3] for n in s.noeuds}
+    for nom, _, _, pivot, reglages in s.noeuds:
+        if "porteur" in reglages:
+            x, y, z = (a - b for a, b in zip(pivot, pivots[reglages["porteur"]]))
+            enfants[nom].parent = enfants[reglages["porteur"]]
+            enfants[nom].location = (x, -z, y)
+    return ob
+
+
 def poser(s, sorte: str, foulee: float | None, tete: float, queue: float = 0.0):
     """Cuit une pose dans les triangles, pour la planche: la tête et la queue tournent à leur pivot, les
     jambes suivent la même loi que `poseGait` (`src/rendu/circulation/allure.ts`), allure établie.
@@ -34,6 +45,10 @@ def poser(s, sorte: str, foulee: float | None, tete: float, queue: float = 0.0):
     a = ALLURE[sorte]
     dans = {}
     for nom, debut, fin, pivot, reglages in s.noeuds:
+        # Les oreilles suivent la tête qui les porte.
+        porteur = next((n for n in s.noeuds if n[0] == reglages.get("porteur")), None)
+        if porteur is not None:
+            nom, _, _, pivot, reglages = porteur
         angle = math.radians(tete if nom.endswith("tete") else queue)
         for i in range(debut, fin):
             dans[i] = (pivot, reglages["axe"], angle)
@@ -78,6 +93,40 @@ def poser(s, sorte: str, foulee: float | None, tete: float, queue: float = 0.0):
     s.noeuds = []
 
 
+def tourner(s, debut, fin, pivot, matrice, vers=None):
+    """Tourne une pièce autour de son pivot, puis la pose en `vers` (à défaut, sur place)."""
+    m = np.array(matrice)
+    for i in range(debut, fin):
+        mat, p, n, c = s.tris[i]
+        s.tris[i] = (mat, (p - np.array(pivot)) @ m.T + np.array(vers or pivot), n @ m.T, c)
+
+
+def en_y(degres):
+    c, s = math.cos(math.radians(degres)), math.sin(math.radians(degres))
+    return [[c, 0, s], [0, 1, 0], [-s, 0, c]]
+
+
+def en_x(degres):
+    c, s = math.cos(math.radians(degres)), math.sin(math.radians(degres))
+    return [[1, 0, 0], [0, c, -s], [0, s, c]]
+
+
+def coucher_oreilles(s):
+    """Oreilles en arrière: elle va bouger."""
+    for nom, debut, fin, pivot, _ in s.noeuds:
+        if "-oreille-" in nom:
+            tourner(s, debut, fin, pivot, en_y(55 if nom.endswith("-g") else -55))
+    s.noeuds = []
+
+
+def ouvrir_ruche(s):
+    """La ruche du milieu ouverte: son toit appuyé contre le pied du banc, derrière, à droite."""
+    for nom, debut, fin, pivot, _ in s.noeuds:
+        if nom.endswith("-toit-2"):
+            tourner(s, debut, fin, pivot, np.array(en_x(70)) @ np.array(en_y(-45)), (-0.6, 0.23, -0.35))
+    s.noeuds = []
+
+
 # Poses de la planche: (nom, foulée, tête, queue). Tête positive: elle descend.
 POSES = [("broute", None, 74.0, 8.0), ("pas-1", 0.0, 12.0, 0.0), ("pas-2", 0.25, 16.0, 10.0), ("pas-3", 0.5, 12.0, 0.0), ("pas-4", 0.75, 16.0, -10.0)]
 
@@ -102,25 +151,33 @@ def main():
             fautes = []
             if s.triangles > e["budget"]:
                 fautes.append(f"{s.triangles} triangles pour un budget de {e['budget']}")
-            if bas[1] < -1e-6:
+            if bas[1] < -1e-6 and not e.get("tenu"):
                 fautes.append(f"descend sous le sol ({bas[1]:.3f} m)")
             erreurs += bool(fautes)
-            taille = {"w": round(float(haut[0] - bas[0]), 3), "d": round(float(haut[2] - bas[2]), 3), "h": round(float(haut[1]), 3)}
+            taille = {"w": round(float(haut[0] - bas[0]), 3), "d": round(float(haut[2] - bas[2]), 3), "h": round(float(haut[1] - (bas[1] if e.get("tenu") else 0.0)), 3)}
             print(f"FERME {ident:<16} {s.triangles:>4} tri (budget {e['budget']})  {taille}  {'; '.join(fautes) or 'ok'}")
-            objets.append(objet(s, ident))
+            objets.append(porter(objet(s, ident), s))
             fiche = {"file": "aubrune-ferme.glb", "family": "mobilier", "size": taille, "bottom": 0.0, "triangles": s.triangles, "budget": e["budget"], "trianglesParMateriau": s.triangles_par_materiau(), "source": "ferme-aubrune", "pourquoi": e["pourquoi"]}
             if s.noeuds:
-                fiche["nodes"] = {nom: {"pivot": [round(c, 4) for c in pivot], **reglages} for nom, _, _, pivot, reglages in s.noeuds}
+                fiche["nodes"] = {nom: {"pivot": [round(c, 4) for c in pivot], **{k: v for k, v in reglages.items() if k != "porteur"}} for nom, _, _, pivot, reglages in s.noeuds}
             fiches[ident] = fiche
-            if "--poses" in args and s.noeuds:
+            if "--poses" in args and r is not None:
                 for nom, foulee, tete, queue in POSES:
                     pose = SORTES[e["sorte"]]({**e, "ident": f"{ident}-{nom}"}, t, Robe(robes[r], t))
                     poser(pose, e["sorte"], foulee, tete, queue)
                     objets.append(objet(pose, f"{ident}-{nom}"))
                     fiches[f"{ident}-{nom}"] = {k: v for k, v in fiche.items() if k != "nodes"}
+            autre = {"vache": ("inquiete", coucher_oreilles), "ruches": ("ouvertes", ouvrir_ruche)}.get(e["sorte"])
+            if "--poses" in args and autre is not None:
+                nom, changer = autre
+                pose = SORTES[e["sorte"]]({**e, "ident": f"{ident}-{nom}"}, t, None if r is None else Robe(robes[r], t))
+                changer(pose)
+                objets.append(objet(pose, f"{ident}-{nom}"))
+                fiches[f"{ident}-{nom}"] = {k: v for k, v in fiche.items() if k != "nodes"}
     os.makedirs(sortie, exist_ok=True)
     chemin = os.path.join(sortie, "aubrune-ferme.glb")
-    exporter(objets, chemin)
+    # Les têtes aussi: l'export ne prend que les enfants directs de ce qu'on lui donne.
+    exporter(objets + [c for ob in objets for c in ob.children], chemin)
     with open(os.path.join(sortie, "ferme.json"), "w", encoding="utf8") as f:
         json.dump({"models": fiches, "allure": ALLURE}, f, ensure_ascii=False, indent=1)
     print(f"ETUDE ferme-aubrune: {len(fiches)} modèles, {os.path.getsize(chemin)} octets, {erreurs} erreur(s)")

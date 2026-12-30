@@ -19,6 +19,7 @@ ruche_ocre = ["#DDB04E"]
 toit_ruche = ["#8A9296", "#737B80"]
 entree = ["#2B2320"]
 fer_blanc = ["#B9BDB8", "#969B98"]
+cire = ["#D9A441"]
 cuir = ["#8A5A38", "#6E4529"]
 laiton = ["#C79A45"]
 
@@ -58,7 +59,16 @@ pourquoi = "banc de trois ruches de bois, chacune de sa couleur (les abeilles y 
 
 [[modeles]]
 id = "bee-smoker"
+tenu = true
 sorte = "enfumoir"
 graine = 5041
 budget = 120
 pourquoi = "enfumoir de fer-blanc à soufflet de cuir, 28 cm de haut: l'un enfume, l'autre lève le cadre"
+
+[[modeles]]
+id = "hive-frame"
+sorte = "cadre"
+tenu = true
+graine = 5051
+budget = 40
+pourquoi = "le cadre de cire que l'on tire à deux mains de la ruche ouverte, jusqu'à la poitrine"

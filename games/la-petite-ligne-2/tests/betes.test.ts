@@ -37,6 +37,7 @@ const manifest: DecorManifest = {
       nodes: {
         tete: { pivot: [0, 1, 1], axe: 'x', baissee: 74, levee: 0 },
         queue: { pivot: [0, 1, -1], axe: 'z', debattement: 35 },
+        oreille: { pivot: [0.1, 1, 1], axe: 'y' },
       },
     },
   },
@@ -59,7 +60,7 @@ function meadow(): { layer: BeastLayer; objects: Map<string, Group> } {
   const shown = new Map(
     posed.map(([id]) => {
       const object = new Group();
-      for (const name of ['tete', 'queue']) {
+      for (const name of ['tete', 'queue', 'oreille']) {
         const part = new Group();
         part.name = name;
         object.add(part);
@@ -114,6 +115,14 @@ describe('bêtes sur place', () => {
         expect(guest.layer.angleOf(id, 'tete')).toBe(host.layer.angleOf(id, 'tete'));
       }
     }
+  });
+
+  it('ne touche pas aux oreilles: le geste qui calme la bête les bouge lui-même', () => {
+    const { layer, objects } = meadow();
+    const ear = objects.get('a')?.getObjectByName('oreille');
+    ear?.rotation.set(0, 0.5, 0);
+    layer.update(1 / 60, 600, lookup(objects));
+    expect(ear?.rotation.y).toBe(0.5);
   });
 
   it('le troupeau broute surtout, et ne se relève pas d’un bloc', () => {
