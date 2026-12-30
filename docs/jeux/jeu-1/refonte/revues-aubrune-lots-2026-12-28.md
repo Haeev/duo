@@ -15416,3 +15416,27 @@ Relecture de la tranche 35 de Duo (trois relecteurs, trois contradicteurs, lectu
 | LE17 | mineur | démenti | tests/unit/revue-lot-h-37.test.ts:303 | L'affirmation de LD03 est trop large: elle vérifie que `.retours.json` existe, pas qu'il contient le nouveau compte. Or l'essai écrit lui-même ce fichier au départ. |
 | LE18 | mineur | confirmé | tests/unit/revue-lot-h-37.test.ts:229 | Le garde-fou de LD04 (salon sur la version fournie, qui doit rester ouvert) attend 300 ms fixes puis affirme que rien n'a changé. Rien ne prouve que la relecture a eu lieu. |
 | LE19 | mineur | confirmé | src/main/games/shelf.ts:187 | La copie `new Set(this.condemned)`, ajoutée pour un jeu condamné pendant une lecture, n'a aucun essai qui provoque ce moment. Dans LD04, la lecture des empreintes est ralentie de 400 ms: la condamnation arrive donc après la relecture, pas pendant. |
+
+## Contrôles rapides sur la fournée 100, trois lots de plus, essai à l'aveugle du conseil, originalité de Combe (15 h 28)
+
+**Contrôles rapides sur 88a83c51bd42** (fin 15 h 25): 25 sur 25 à 0. Duo 64 fichiers, 893 essais; face à un vrai 0.4.0, 7 sur 7. Démarrage 2 627 787 octets en 49 lots, reste 72 213 (plafond 2 700 000 inchangé; 1 691 octets de plus qu'à 15 h 01). Données 3 344 471, marge 325 545. Ils ne couvrent pas les trois lots ci-dessous. Les essais du jeu ne sont pas dans ces contrôles: la suite complète reste due sur l'ensemble.
+
+**Entrés ensuite** (fusions à blanc: 0 conflit, 0 lien, aucun plafond touché):
+
+| Lot | Sha | Contrôle fait par la maître |
+|---|---|---|
+| Tramway, JD06: le trait de lumière entoure le seul marchepied visé | 21743017c | 7 fichiers. L'essai « liseré » de `tests/rendu/tramway-rames.test.ts` perd 55 lignes (tour des deux caisses) et prend le tour du marchepied visé, suivi aux quatre portières: réalignement sur une spécification changée par décision (JD06), lu ligne à ligne. Planche 48 regardée. Six fichiers d'essais du tramway rejoués sur le résultat fusionné: 120 sur 120, le plus long 6,0 s. Non vérifié: de nuit, caméra tournée, marchepied à demi sorti (demandé). |
+| Histoire de Combe-Veilleuse, passe 2 quater et fiche du prototype S1 | cd4f1b1cf | 2 fichiers de documents. Fiche lue en entier. |
+| Histoire d'Aubrune, fiche de la tranche 1 réduite | c15631b97 | 1 fichier. Lue en entier. Condition relevée: publier d'abord le jeu actuel seul (passage du format 2 au format 3), puis la tranche 1. |
+
+**Non entré**: lot H 6d022b4407 (porte une version de `revue-lot-h-15.test.ts` que l'équipe défait pour tenir les fichiers par chemin complet, constat LE15). Quatre changements de lignes d'essais existants de Duo accordés d'avance, décrits un par un par l'équipe: h-15 (chemin complet, mêmes affirmations, mêmes 2 000 ms), h-37 (attente fixe de 300 ms remplacée par l'attente bornée de la preuve), une ligne ajoutée (`isReturnAsked`), le faux pont de `mise-a-jour-ratee.spec.ts` qui avance sur ordre.
+
+**Garde interne dont le critère change** (lot I, accordé, pas encore entré): dans `tests/sons-fichiers.test.ts`, la limite de 40 s vaudra pour un fichier déclaré comme couche d'ambiance, et non plus pour un dossier; tout autre effet reste à 10 s. Aucun seuil ne bouge. Condition: un cas qui refuse un effet de 11 s non déclaré.
+
+**Essai à l'aveugle de la fiche du conseil d'Hautefonte** (document: `hautefonte/13-essai-a-l-aveugle-fiche-conseil.md`). Douze lecteurs neufs, une moitié de l'information chacun. Neuf moitiés sur quatorze se devinent seul; aux questions 5, 6 et 8, personne n'a besoin de l'autre. La fiche repart en récriture; le prototype se construit sur la forme, textes à part. Le premier prototype de l'équipe (ef5d2391f, non entré) avait rendu « pas amusant »: un poste attend 72 % du temps.
+
+**Contrôle d'originalité de Combe-Veilleuse** (document: `combe-veilleuse/14-controle-originalite-2026-12-30.md`). Trois lecteurs et trois contradicteurs. Le prototype S1 peut être construit tel quel. Quatre ressemblances proches confirmées dans la suite de l'histoire (une main dans le noir, un départ de train, des coups mal compris, et une date qui rappelle un fait réel): huit décisions, envoyées à l'équipe.
+
+**Inscrit à la liste d'avant l'ouverture d'Hautefonte**: le champ partagé des scènes passées pour la foule (avis du réseau: tranche « lieu », 7 118 octets de reste au pire, 130 à 160 octets pour huit scènes, calculé et non mesuré), avec GE03.
+
+**Images regardées**: route en biais de Combe (rampe lisible, pieds visibles au muret); place d'Aubrune six vues (vide de 6,9 m confirmé à l'oeil; le tilleul a son carré de terre); placette de Combe à 14 h, 18 h 30 et 23 h; portes de la rue et autres portes de Combe (aucun objet devant un seuil; les lampes de porte et les réverbères encore allumés sont l'état d'avant la décision de nuit noire). À revoir sur la tête: la planche de la rampe du contenu date d'avant la route en biais et montre neuf alertes d'emprise d'arbres du talus.
