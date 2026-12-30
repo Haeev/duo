@@ -598,6 +598,8 @@ export class GameInstaller {
       versions.push(...versions.splice(versions.indexOf(aside), 1));
     let last: InstallOutcome | null = null;
     for (const version of versions) {
+      // L'ancienne a peut-être seulement été tenue: une autre tentative vaut mieux que de la remplacer.
+      if (version === aside && last !== null) return last;
       const archive = path.join(gameDir, `${version}${PACKAGE_EXTENSION}`);
       // Muette, elle bloquerait la file des installations.
       const refused = await patiently(

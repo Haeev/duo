@@ -29,10 +29,12 @@ import { DEFAULT_GRAPHICS_OPTIONS, type GraphicsPreset } from '../rendu/options'
 import { lyingOn } from '../rendu/personnages/allonge';
 import {
   assembledCharacters,
+  type CharacterLibrary,
   CHARACTER_SETTINGS,
   defaultPlayerLook,
   loadCharacterLibrary,
 } from '../rendu/personnages/index';
+import { type HeldToolLibrary, loadHeldTools } from '../rendu/personnages/outils-en-main';
 import type { GameInterface } from '../interface/index';
 import type { GameView } from '../session';
 import { aimOf } from '../simulation/briques/visee';
@@ -268,10 +270,19 @@ const view: GameView = {
 };
 
 const library = loadCharacterLibrary(content.catalogue, content.morphologies);
-/** Modèles du décor, bâtiments et personnages chargés: rien ne s'affiche en forme provisoire. */
-const assets = Promise.all([gameDecorModels().ready, loadCityCode(), loadStoreys(), library]).then(
-  () => undefined,
-);
+/** Outils tenus dans un geste; illisibles, il se joue mains nues, comme dans le jeu. */
+const tools = loadHeldTools().catch(() => null);
+/** Ce qui est déjà chargé, donné tel quel au moteur: une promesse, même tenue, attend une image. */
+let cast: [CharacterLibrary, HeldToolLibrary | null] | null = null;
+/** Décor, bâtiments, personnages et outils en main chargés: rien ne s'affiche en forme provisoire. */
+const assets = Promise.all([
+  Promise.all([library, tools]),
+  gameDecorModels().ready,
+  loadCityCode(),
+  loadStoreys(),
+]).then(([loaded]) => {
+  cast = loaded;
+});
 
 function requireSpace(): OpenSpace {
   if (space === null)
@@ -488,7 +499,8 @@ function ensureRenderer(): GameRenderer {
     style: 'encre',
     characters: assembledCharacters({
       view,
-      library: () => library,
+      library: () => cast?.[0] ?? library,
+      tools: () => (cast === null ? loadHeldTools() : cast[1]),
       gestureTime: () => heldGesture,
     }),
     graphics: { ...DEFAULT_GRAPHICS_OPTIONS, preset, neverReduce: true },
@@ -648,6 +660,8 @@ async function ready(frozen = false): Promise<Diagnostic> {
   try {
     const started = performance.now();
     await assets;
+    // Le délai ne compte que la stabilisation: un chargement lent ne rend pas une image noire.
+    const loaded = performance.now();
     const scn = ensureWorld();
     const r = ensureRenderer();
     applySize();
@@ -676,7 +690,7 @@ async function ready(frozen = false): Promise<Diagnostic> {
       calm = busy ? 0 : calm + 1;
       if (frames >= need && calm >= (frozen ? need : Math.min(need, s.calmFrames))) break;
       const now = performance.now();
-      if (frames >= s.maxFrames || now - started > s.maxMs) {
+      if (frames >= s.maxFrames || now - loaded > s.maxMs) {
         alerts.push(
           `image pas stabilisée après ${String(frames)} images: elle peut montrer un fondu en cours`,
         );

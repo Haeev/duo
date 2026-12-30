@@ -437,7 +437,7 @@ export class Platform {
   private readonly historyWrites = new Set<Promise<void>>();
   /** Vraies fins qui n'ont pas pu s'inscrire: le marqueur les garde, et elles se redemandent. */
   /** Jeu que l'autre ordinateur vient de dire abîmé: la raison de son départ, qui suit. */
-  private peerBroken: string | null = null;
+  private peerBroken: { readonly game: string; readonly held: boolean } | null = null;
   private readonly unwritten = new Map<string, HistoryEntry>();
   /** Démarrages ratés de suite, par jeu. */
   private readonly loadFailures = new Map<string, number>();
@@ -1342,7 +1342,7 @@ export class Platform {
   async setGames(games: readonly GameEntry[]): Promise<void> {
     const before = this.games;
     this.games = new Map(games.map((game) => [game.manifest.id, game]));
-    this.leaveBrokenSalon();
+    this.leaveBrokenSalon(before);
     this.tellGames();
     await this.refreshSaveSummaries();
     // Un jeu arrivé ou mis à jour depuis la connexion n'a pas été comparé (ou pas avec le plafond
@@ -1369,21 +1369,30 @@ export class Platform {
   }
 
   /** Son jeu ne peut plus se lancer ici: le salon se ferme chez les deux, et la réparation peut commencer. */
-  private leaveBrokenSalon(): void {
+  private leaveBrokenSalon(before: ReadonlyMap<string, GameEntry>): void {
     const active = this.active();
     const id = active?.session.salon?.game.id;
     if (active === null || id === undefined || active.session.match !== null) return;
-    if (this.games.has(id) && this.brokenGame(id) === null) return;
+    // La version fournie avec Duo vient de prendre le relais: salon ouvert, la récente ne se réparerait
+    // pas, et les deux joueurs resteraient face à face avec deux versions.
+    const replaced =
+      before.get(id)?.source === 'installed' && this.games.get(id)?.source === 'bundled'
+        ? (this.deps.brokenGames?.().find((game) => game.id === id) ?? null)
+        : null;
+    const broken = this.brokenGame(id) ?? replaced;
+    if (this.games.has(id) && broken === null) return;
+    const retained = broken?.held === true ? { held: true as const } : {};
     // « Retour au salon » serait faux: il se ferme.
     if (this.notice === null || this.notice.kind === 'load-failed')
       this.notice = {
         kind: 'game-broken',
-        gameName: this.brokenGame(id)?.name ?? this.games.get(id)?.manifest.name ?? id,
+        ...retained,
+        gameName: broken?.name ?? this.games.get(id)?.manifest.name ?? id,
       };
     else if (this.notice.kind === 'game-crashed' && this.notice.where === 'self')
-      this.notice = { ...this.notice, salonClosed: true };
+      this.notice = { ...this.notice, ...retained, salonClosed: true };
     if (compareVersions(this.peer?.appVersion ?? '0.0.0', SHARES_SAVES_SINCE) >= 0)
-      this.deps.liaison.sendSave({ k: 'broken', game: id });
+      this.deps.liaison.sendSave({ k: 'broken', game: id, ...retained });
     if (active.role === 'host') this.deps.liaison.closeSalon();
     else this.deps.liaison.leaveSalon();
   }
@@ -1464,7 +1473,8 @@ export class Platform {
             version: outcome.offered,
             broken: outcome.version,
             peer: this.peerCopy(outcome.id),
-            playing: served?.manifest.version ?? null,
+            playing:
+              served?.source === 'bundled' && served.compatible ? served.manifest.version : null,
           };
           this.publish();
           break;
@@ -1516,13 +1526,24 @@ export class Platform {
     this.gameToast('game-repaired', name, version);
   }
 
-  announceUnreadable(name: string): void {
+  /** Retenu par un autre programme, il s'ouvre de nouveau. */
+  announceReleased(id: string, name: string): void {
+    const waiting = this.sessions.peer?.salon?.game.id === id;
+    this.gameToast(waiting ? 'game-released-join' : 'game-released', name, '');
+  }
+
+  announceUnreadable(name: string, held = false): void {
     // Une version plus ancienne, fournie avec Duo, se joue à sa place.
     const played = [...this.games.values()].find(
       ({ source, manifest }) => source === 'bundled' && manifest.name === name,
     );
-    if (played === undefined) this.gameToast('game-unreadable', name, '');
-    else this.gameToast('game-newer-unreadable', name, played.manifest.version);
+    if (played === undefined) this.gameToast(held ? 'game-held' : 'game-unreadable', name, '');
+    else
+      this.gameToast(
+        held ? 'game-newer-held' : 'game-newer-unreadable',
+        name,
+        played.manifest.version,
+      );
     this.publish();
   }
 
@@ -2166,9 +2187,10 @@ export class Platform {
   private newerOf(newer: BrokenGame | undefined): Partial<GameSummary> {
     if (newer === undefined) return {};
     const view = this.brokenView(newer);
+    const retained = newer.held === true ? { newerHeld: true as const } : {};
     return view.state === 'mending'
-      ? { newerBroken: 'mending' }
-      : { newerBroken: 'waiting', newerView: view };
+      ? { newerBroken: 'mending', ...retained }
+      : { newerBroken: 'waiting', newerView: view, ...retained };
   }
 
   private peerView(): PeerView {
@@ -2497,12 +2519,12 @@ export class Platform {
     return this.brokenList().find((game) => game.id === id) ?? null;
   }
 
-  private brokenView({ id, name, mending, cause }: BrokenGame): BrokenGameView {
+  private brokenView({ id, name, mending, cause, held }: BrokenGame): BrokenGameView {
     const update = this.updateOf(id);
     const coming = update !== null && update.kind !== 'failed' && update.kind !== 'done';
     // Toute première recherche: on ne sait pas encore ce qui manque.
     const first = this.updates.check.kind === 'checking' && this.lastCheck === 'never';
-    const view = { id, name, update: coming ? update : null };
+    const view = { id, name, update: coming ? update : null, ...(held ? { held } : {}) };
     if (mending || coming || first) return { ...view, state: 'mending' };
     switch (cause) {
       case 'disk-full':
@@ -2538,6 +2560,7 @@ export class Platform {
       gameName: broken?.name ?? missing?.name ?? null,
       broken: broken !== null,
       reason: this.blockedReason(salon.game.id, broken, missing),
+      ...(broken?.held === true ? { held: true as const } : {}),
       ...(broken === null && missing?.why !== undefined ? { why: missing.why } : {}),
     };
   }
@@ -2750,7 +2773,7 @@ export class Platform {
         this.historySync.receive(message);
         return;
       case 'broken':
-        this.peerBroken = message.game;
+        this.peerBroken = { game: message.game, held: message.held === true };
         return;
       case 'clock': {
         const before = this.heardAheadMs();
@@ -2807,7 +2830,13 @@ export class Platform {
         !ownAfter.guestJoined &&
         after.own.lastEnd === before.own.lastEnd
       ) {
-        this.toast(this.peerBroken === ownBefore.game.id ? 'left-broken' : 'left-salon');
+        this.toast(
+          this.peerBroken?.game !== ownBefore.game.id
+            ? 'left-salon'
+            : this.peerBroken.held
+              ? 'left-held'
+              : 'left-broken',
+        );
         this.peerBroken = null;
       }
       // « Jouer sans elle » était convenu avec le joueur présent.
@@ -2828,7 +2857,13 @@ export class Platform {
     const peerAfter = after.peer?.salon ?? null;
     const peerMatchActive = before.peer?.match !== null && before.peer?.match !== undefined;
     if (peerBefore !== null && peerAfter === null && !peerMatchActive && this.peer !== null) {
-      this.toast(this.peerBroken === peerBefore.game.id ? 'closed-broken' : 'closed-salon');
+      this.toast(
+        this.peerBroken?.game !== peerBefore.game.id
+          ? 'closed-salon'
+          : this.peerBroken.held
+            ? 'closed-held'
+            : 'closed-broken',
+      );
       this.peerBroken = null;
     }
     if (peerBefore !== null && peerAfter?.guestJoined === true) {
