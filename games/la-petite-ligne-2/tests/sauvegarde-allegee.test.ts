@@ -3,6 +3,7 @@
 // tout ce que la carte ne connaît pas reste écrit. Et le jeu prévient avant le mur de 1 Mio.
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import type { SaveSnapshot } from '@duo/sdk';
 import { createMemoryStore, startLocalDuo } from '@duo/sdk-dev';
 import { describe, expect, it } from 'vitest';
 import manifest from '../duo-game.json';
@@ -19,7 +20,6 @@ import { SAVE_TEXTS } from '../src/sauvegarde/textes';
 import { createSession } from '../src/session';
 import { idleInput } from '../src/simulation/noyau/entrees';
 import { createSim, fingerprint } from '../src/simulation/noyau/pas';
-import { createWorld } from '../src/simulation/noyau/monde';
 import { gameContent, gameDataFiles, MEMBERS } from './aides';
 import { createVirtualLink, memoryLog } from './aides-reseau';
 import { livedWorld } from './aides-sauvegarde';
@@ -174,47 +174,65 @@ describe('une sauvegarde d’un format plus récent', () => {
   });
 });
 
-describe('le mur de la sauvegarde se voit venir (GB02)', () => {
-  it('une ligne au journal dès 90 %, une seule fois par séance', () => {
-    const told: unknown[] = [];
-    const world = createWorld(gameContent(), 7, MEMBERS);
-    const snapshot = snapshotOf(world);
-    const bytes = byteLength(snapshot.data);
+describe('le poids de la sauvegarde se voit venir (GB02, GK01, GK02)', () => {
+  it('le journal à 90 % du budget, les joueurs à 90 % du mur seulement, une fois chacun', () => {
+    const told: string[] = [];
     const watch = (max: number | undefined): ReturnType<typeof createWeightWatch> =>
-      createWeightWatch(max, (message, details) => told.push([message, details]));
-    // Loin du mur, puis sans mur déclaré: rien.
-    expect(watch(bytes * 2)(snapshot)).toBe(snapshot);
-    watch(undefined)(snapshot);
+      createWeightWatch({
+        ...{ max, budget: 1000 },
+        warn: (message) => told.push(message),
+        tell: () => told.push('joueurs'),
+      });
+    const weigh = watch(2000);
+    weigh(899);
     expect(told).toEqual([]);
-    const near = watch(Math.floor(bytes / 0.9));
-    expect(near(snapshot)).toBe(snapshot);
-    near(snapshot);
-    expect(told).toEqual([
-      ['sauvegarde proche de sa taille maximale', { bytes, max: Math.floor(bytes / 0.9) }],
-    ]);
+    weigh(900);
+    weigh(1799);
+    expect(told).toEqual(['sauvegarde proche du budget du studio']);
+    weigh(1800);
+    weigh(1900);
+    expect(told.slice(1)).toEqual(['sauvegarde proche de sa taille maximale', 'joueurs']);
+    told.length = 0;
+    watch(undefined)(5000);
+    expect(told).toEqual(['sauvegarde proche du budget du studio']);
   });
 
-  it('la séance de l’hôte pèse ses écritures avec le mur du manifeste', async () => {
+  it('la séance pèse aussi les écritures que Duo demande, et les deux joueurs le lisent', async () => {
     const trial = gameContent();
     const small = { ...manifest, saves: { ...manifest.saves, maxBytes: 4000 } };
     const duo = await startLocalDuo<GameAction>({ manifest: small, seed: 5 });
     try {
       await duo.start();
-      const log = memoryLog();
-      const hostGame = Object.create(duo.hostGame, { log: { value: log } }) as typeof duo.hostGame;
+      const theirs = duo.hostGame;
+      if (theirs.role !== 'host') throw new Error('hôte attendu');
+      const provided: (() => SaveSnapshot | null)[] = [];
+      const saves = Object.create(theirs.saves, {
+        provide: { value: (provider: () => SaveSnapshot | null) => provided.push(provider) },
+      }) as typeof theirs.saves;
+      const hostGame = Object.create(theirs, {
+        saves: { value: saves },
+      }) as typeof theirs;
       const host = createSession({ duo: hostGame, content: trial });
-      const near = (): number =>
-        log.entries.filter((e) => e.message === 'sauvegarde proche de sa taille maximale').length;
+      const guest = createSession({ duo: duo.guestGame, content: trial });
+      const read: string[] = [];
+      host.onAlert((alert) => read.push(`hôte: ${alert.text}`));
+      guest.onAlert((alert) => read.push(`invité: ${alert.text}`));
       await host.saveNow();
-      expect(near()).toBe(0);
+      expect(read).toEqual([]);
       const sim = host.hostSim();
       if (sim === null) throw new Error('hôte sans simulation');
       for (let i = 0; i < 20; i++)
         sim.world.progress.memory[`essai-gare.fait-${String(i)}.vu`] = { v: true, by: 0, day: 1 };
+      // Ce que Duo demande toutes les 300 s, à la pause et à la sortie.
+      const snapshot = provided[0]?.();
+      if (snapshot === undefined || snapshot === null) throw new Error('aucun fournisseur');
+      await theirs.saves.write('auto', snapshot);
+      await expect.poll(() => read.length).toBe(2);
       await host.saveNow();
-      await host.saveNow();
-      expect(near()).toBe(1);
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      expect(read.sort()).toEqual([`hôte: ${SAVE_TEXTS.heavy}`, `invité: ${SAVE_TEXTS.heavy}`]);
       host.dispose();
+      guest.dispose();
     } finally {
       duo.dispose();
     }

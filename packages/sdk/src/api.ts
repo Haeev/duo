@@ -247,6 +247,11 @@ export interface SaveSnapshot {
   /** Version du format des données, entier à partir de 1 (migrations du jeu). */
   readonly dataSchema: number;
   readonly data: unknown;
+  /**
+   * Facultatif: reçoit les octets de `data` une fois sérialisé, à chaque écriture, même refusée
+   * (`too-large`). Pour voir venir `maxBytes` sans sérialiser deux fois. Ne part pas vers Duo.
+   */
+  readonly weighed?: (bytes: number) => void;
 }
 
 /** Sauvegarde choisie au salon. `data` est le JSON relu: le jeu le valide et le migre. */

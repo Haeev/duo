@@ -62,6 +62,9 @@ const evenements = lireJson(path.join(JEU, 'src/audio/donnees/evenements.json'))
 const ambiances = lireJson(path.join(JEU, 'src/audio/donnees/ambiances.json'));
 const voix = lireJson(path.join(JEU, 'src/audio/donnees/voix.json'));
 const musique = lireJson(path.join(JEU, 'src/audio/musique/donnees/musique.json'));
+// Le jeu n'écrit pas les valeurs par défaut de ses tables (`schemas.ts`): on les remet.
+for (const regle of [...evenements.rules, ...(musique.jingleRules ?? [])])
+  regle.audience ??= 'both';
 const documentSonore = readFileSync(path.join(RACINE, CONFIG.documentSonore), 'utf8');
 
 function fichiersSous(dossier, extension) {
@@ -238,8 +241,15 @@ function ouEffet(id) {
   const morceaux = [];
   // Règles au modèle commun ({scene}, {event}) regroupées: « pendant la scène « A » ou « B » ».
   const groupes = new Map();
+  // Un son aux nombreuses règles jumelles (les quilles, une par force): une phrase pour toutes.
+  const seule = CONFIG.phrasesSons?.[id];
   for (const r of evenements.rules) {
     if (r.sound !== id) continue;
+    if (seule) {
+      if (!morceaux.some((m) => m.public === r.audience))
+        morceaux.push({ texte: seule, public: r.audience });
+      continue;
+    }
     const { modele, exact } = modeleEvenement(r);
     const valeurs = nomsVises(r);
     const cle = Object.keys(valeurs)[0];
@@ -277,6 +287,8 @@ function phraseRegleMusique(r) {
   for (const [cle, sorte, modele] of [
     ['events', 'event', M.evenement],
     ['scenes', 'scene', M.scene],
+    ['seen', 'scene', M.dejaVecue],
+    ['past', 'scene', M.depuis],
   ]) {
     const ids = w[cle] ?? [];
     if (!ids.length) continue;
@@ -284,6 +296,9 @@ function phraseRegleMusique(r) {
     const essai = ids.every((x) => enEssai(sorte, x)) ? ` (${M.essai})` : '';
     parts.push(remplir(modele, { [sorte]: liste(noms, 'ou') }) + essai);
   }
+  // `fromBeat` dit seulement de quels coups on attend la fin.
+  if (w.afterSeconds !== undefined) parts.push(M.apresCoups);
+  if (w.ending) parts.push(M.fin);
   const phases = (w.phases ?? []).map((p) => M.phases[p] ?? p);
   if (phases.length) parts.push(liste(phases, 'et'));
   const lieux = (w.places ?? []).filter((p) => !CONFIG.lieuxEssai.includes(p));
@@ -301,6 +316,15 @@ function phraseRegleMusique(r) {
         w.zones.map((z) => M.zones[z] ?? z),
         'ou',
       ),
+    );
+  if (w.outside)
+    parts.push(
+      remplir(M.horsDe, {
+        zone: liste(
+          w.outside.map((z) => M.zones[z] ?? z),
+          'ou',
+        ),
+      }),
     );
   if (w.weathers)
     parts.push(
@@ -337,12 +361,25 @@ function phraseRegleMusique(r) {
   }
   for (const cle of Object.keys(w))
     if (
-      !['events', 'scenes', 'phases', 'places', 'zones', 'weathers', 'seasons', 'bands'].includes(
-        cle,
-      )
+      ![
+        'events',
+        'scenes',
+        'phases',
+        'places',
+        'zones',
+        'weathers',
+        'seasons',
+        'bands',
+        'seen',
+        'past',
+        'fromBeat',
+        'afterSeconds',
+        'ending',
+        'outside',
+      ].includes(cle)
     )
       erreurs.push(`condition de musique inconnue « ${cle} » (règle ${r.id})`);
-  const rythme = M.rythmes[r.pacing];
+  const rythme = M.rythmes[r.pacing ?? 'steady'];
   return `${parts.join(' ')}${rythme ? `, ${rythme}` : ''}`;
 }
 function ouMorceau(id) {

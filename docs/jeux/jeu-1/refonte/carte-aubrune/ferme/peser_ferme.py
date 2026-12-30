@@ -8,6 +8,9 @@ Aubrune, puis on relève:
 - les données, comme `tests/poids-paquet.test.ts`;
 - le démarrage et le lot « fichiers », en fabriquant le jeu (`vite build`), avec le compte de `vite.config.ts`;
 - la sauvegarde et le réseau, avec `tests/tailles-reelles.test.ts` et `tests/tailles.test.ts`;
+- les triangles et les appels de dessin d'une vue de 28 m, avec le compteur du jeu (`buildPlaceView`), plus ceux de la
+  ferme, comptés pour la scène et pour l'ombre;
+- la place des modèles neufs sous le plafond des décors, à 80 octets par triangle (les fichiers du jeu: 57 à 90);
 - les meubles à briques et à état, comptés par le chargeur du jeu.
 Les fiches qui portent une brique à coder sont pesées telles qu'on les veut (`contenu`), et chargées dans leur version
 d'aujourd'hui (`essai`): la différence est ajoutée à la pesée. Le code à écrire, lui, s'estime dans `couts.md`.
@@ -267,6 +270,59 @@ def meubles_a_briques(jeu):
     return d
 
 
+VUES = (('étable', 188.5, 179), ('barrière', 166.5, 168), ('cour', 203, 162), ('pré', 150, 172), ('rucher', 276, 175), ('pré bas', 304, 172), ('labour', 236, 170))
+ESSAI_VUES = """import { writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { gameContent } from '../aides';
+import { buildPlaceView } from './vue-aubrune';
+it('vues', { timeout: 100000 }, async () => {
+  const view = await buildPlaceView(gameContent(), 'aubrune');
+  const out: unknown[] = [];
+  for (const [nom, x, y] of %s as [string, number, number][])
+    for (const m of [720, 1110]) {
+      let triangles = 0;
+      let calls = 0;
+      for (const c of view.spin(x, y, 28, m)) { triangles = Math.max(triangles, c.triangles); calls = Math.max(calls, c.calls); }
+      out.push([nom, x, y, m, Math.round(triangles), calls]);
+    }
+  writeFileSync('vues.json', JSON.stringify(out));
+});
+"""
+
+
+def vues(jeu):
+    """Le pire d'un tour de caméra, aujourd'hui; puis tout ce que la ferme poserait à moins de 18 m, sans tri: un majorant."""
+    p = os.path.join(jeu, 'tests', 'rendu', 'ferme-vue.test.ts')
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(ESSAI_VUES % json.dumps(VUES, ensure_ascii=False))
+    r = subprocess.run(['node_modules/.bin/vitest', 'run', 'tests/rendu/ferme-vue.test.ts'], cwd=jeu, capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(r.stdout + r.stderr)
+    modeles = lire(jeu, 'assets', 'commun', 'decors', 'decors.json')
+    modeles = modeles.get('models') or modeles
+    tri = lambda m: FICHES['modeles'][m]['fiche']['triangles'] if m in FICHES['modeles'] else modeles.get(m, {}).get('triangles', 0)
+    out = []
+    for nom, x, y, minute, triangles, appels in lire(jeu, 'vues.json'):
+        vus, plus, betes = set(), 0, 0
+        for e in FERME['elements']:
+            q = FERME['conditions'].get(e.get('quand') or '', {})
+            la = any(a <= minute < b if a <= b else minute >= a or minute < b for a, b in q.get('plages', [[0, 1440]]))
+            if la and (e['x'] - x) ** 2 + (e['y'] - y) ** 2 < 18 ** 2:
+                c = 'donnees/commun/meubles/%s.json' % e['type']
+                f = FICHES['fichiers'][c]['contenu'] if c in FICHES['fichiers'] else lire(jeu, c)
+                plus += 2 * tri(f['model'])
+                vus.add(f['model'])
+                betes += f['model'] == 'cow'
+        # Deux matières par modèle, dans la scène et dans l'ombre; une bête animée: corps, tête et queue, dans les deux.
+        out.append({'vue': nom, 'minute': minute, 'aujourd_hui': [triangles, appels], 'avec_la_ferme': [triangles + plus, appels + 4 * len(vus - {'cow'}) + 6 * betes], 'betes': betes})
+    return out
+
+
+def decors_libres():
+    d = os.path.join(RACINE, JEU, 'assets', 'commun', 'decors')
+    return int(8.5 * 1024 * 1024) - sum(os.path.getsize(os.path.join(d, f)) for f in os.listdir(d) if f.endswith('.glb') and not f.startswith('ville-'))
+
+
 def famille(p):
     if p.endswith('aubrune/plan.json'):
         return 'plan.json (objets)'
@@ -295,10 +351,19 @@ if __name__ == '__main__':
                     'meubles_a_briques': dict(meubles_a_briques(jeu), ferme=compte(tranche)),
                     'reste_sous_le_plafond': int(PLAFOND - sum(apres.values()) - ecart), 'lots': lots(jeu), 'tailles': tailles(jeu), 'fabrication': dit}
         print(nom, json.dumps(out[nom], ensure_ascii=False, indent=1), flush=True)
+        if not tranche:
+            VUES_DU_JEU = vues(jeu)
         if '--garder' in sys.argv:
             print('copie:', jeu)
         else:
             shutil.rmtree(base)
+    libre, cumul = decors_libres(), 0
+    out['vues'] = VUES_DU_JEU
+    out['decors'] = {'libre': libre, 'reste': {}}
+    for t in (1, 2, 3):
+        cumul += 80 * sum(m['fiche']['triangles'] for m in FICHES['modeles'].values() if m['tranche'] == t)
+        out['decors']['reste'][t] = libre - cumul
+    print('Décors:', out['decors'])
     if '--json' in sys.argv:
         with open(os.path.join(ICI, 'poids.json'), 'w', encoding='utf-8', newline='\n') as f:
             json.dump(out, f, ensure_ascii=False, indent=1)
