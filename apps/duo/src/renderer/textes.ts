@@ -868,6 +868,8 @@ export const t = {
     arreter: 'Arrêter la partie',
   },
   arretJeu: {
+    titreVersions: fr`Versions différentes`,
+    versions: fr`Vous n'avez pas la même version du jeu : la partie n'a pas commencé.`,
     titre: fr`Le jeu s'est arrêté`,
     texte: (game: string): string => fr`${game} a rencontré un problème et s'est fermé.`,
     echecChargement: (game: string, name: string | null): string =>

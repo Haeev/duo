@@ -300,6 +300,27 @@ function scenarioState(name: string | null): AppState {
           save: null,
         },
       };
+    case 'salon-versions-hote':
+    case 'salon-versions-invite':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          role: name === 'salon-versions-hote' ? 'host' : 'guest',
+          selfReady: false,
+          peerReady: false,
+          versionGap:
+            name === 'salon-versions-hote'
+              ? { kind: 'peer-older', peerVersion: '1.0.0', selfVersion: '1.1.0' }
+              : { kind: 'self-older', peerVersion: '1.1.0', selfVersion: '1.0.0' },
+        },
+      };
+    case 'versions-refusees':
+      return {
+        ...BASE,
+        salon: SALON,
+        notice: { kind: 'versions-differ', gameName: GAME.name },
+      };
     case 'salon-hote':
       return { ...BASE, salon: SALON };
     case 'salon-attente':

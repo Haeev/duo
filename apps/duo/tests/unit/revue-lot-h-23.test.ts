@@ -18,6 +18,8 @@ import type { UpdatesSnapshot } from '../../src/main/games/updater';
 import type { Journal } from '../../src/main/journal';
 import {
   bootMachine,
+  openSalon,
+  play,
   shutdown,
   tempDir,
   together,
@@ -126,6 +128,8 @@ interface Bench {
   readonly downloads: () => number;
   readonly updates: () => UpdatesSnapshot | null;
   readonly shown: () => string[];
+  /** États de la recherche publiés à l'écran. */
+  readonly checks: string[];
 }
 
 const eventually = (check: () => void | Promise<void>): Promise<void> =>
@@ -149,6 +153,7 @@ async function bench(online: Partial<Net> = {}, host?: () => LibraryHost): Promi
   let downloads = 0;
   let shown: readonly GameEntry[] = [];
   let updates: UpdatesSnapshot | null = null;
+  const checks: string[] = [];
   const journal: Journal = {
     write: (_level, _scope, event) => {
       log.push(event);
@@ -163,6 +168,7 @@ async function bench(online: Partial<Net> = {}, host?: () => LibraryHost): Promi
     },
     setUpdates: (snapshot) => {
       updates = snapshot;
+      checks.push(snapshot.check.kind);
     },
     announceInstalled: ({ version }) => told.push(`installé ${version}`),
     announceRepaired: (_name, version) => told.push(`réparé ${version}`),
@@ -222,6 +228,7 @@ async function bench(online: Partial<Net> = {}, host?: () => LibraryHost): Promi
     searches: () => searches,
     downloads: () => downloads,
     updates: () => updates,
+    checks,
     shown: () => shown.map((game) => game.manifest.version),
   };
 }
@@ -289,7 +296,12 @@ describe('Internet promis: une recherche par minute, sans bruit, et seulement po
     // Chaque essai raté reste muet: ni journal, ni « vérification » à l'écran.
     expect(duo.log.filter((event) => event === 'awaiting-network')).toHaveLength(1);
     expect(duo.log).not.toContain('update-failed');
-    expect(duo.updates()?.check.kind).toBe('unreachable');
+    duo.checks.length = 0;
+    const known = duo.searches();
+    await eventually(() => {
+      expect(duo.searches()).toBeGreaterThan(known + 2);
+    });
+    expect(duo.checks).not.toContain('checking');
     duo.net.up = true;
     await eventually(() => {
       expect(duo.shown()).toEqual(['1.1.0']);
@@ -316,6 +328,7 @@ describe('Internet promis: une recherche par minute, sans bruit, et seulement po
     await pause(300);
     expect(duo.searches()).toBe(before);
     expect(duo.log.filter((event) => event === 'awaiting-network-over')).toHaveLength(1);
+    expect(duo.log).not.toContain('update-failed');
   });
 
   it('jeu sain et pas d’Internet: aucune recherche de plus', async () => {
@@ -492,5 +505,19 @@ describe('l’invité, et le salon', () => {
     await settled(duo, 'no-copy');
     await b.platform.handleIntent('library:install-file', null);
     expect(b.state().toasts.at(-1)).toMatchObject({ kind: 'install-older', version: '1.1.0' });
+  });
+
+  it('FP05: un jeu qui plante se fait relire', async () => {
+    const recheckGames = vi.fn();
+    const net = new SimNetwork({ seed: 9 });
+    const a = await bootMachine(net, 'Camille', await tempDir('A'), { deps: { recheckGames } });
+    const b = await bootMachine(net, 'Sacha', await tempDir('B'));
+    duos.push({ net, machines: [a, b] });
+    await together(net, a, b);
+    await openSalon(net, a, b);
+    await play(net, a, b);
+    expect(recheckGames).not.toHaveBeenCalled();
+    a.platform.gameEvents.failure({ reason: 'crashed', detail: '' });
+    expect(recheckGames).toHaveBeenCalledOnce();
   });
 });

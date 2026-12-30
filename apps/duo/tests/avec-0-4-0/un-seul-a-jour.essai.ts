@@ -239,3 +239,76 @@ describe('un seul ordinateur mis à jour', () => {
     expect(await counts(dir)).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 });
+
+describe('deux versions du même jeu, et un seul Duo à jour (VL02)', () => {
+  /** `updated` a le Duo d'aujourd'hui; Camille héberge en 1.1.0, Sacha a la 1.0.0. */
+  async function meet(updated: Name): Promise<{ net: SimNetwork; a: Machine; b: Machine }> {
+    const net = new SimNetwork({ seed: 10 });
+    const boot = async (name: Name): Promise<Machine> =>
+      (updated === name ? update : stay)(net, name, await restore(name));
+    const a = await boot('Camille');
+    const b = await boot('Sacha');
+    running = { net, machines: [a, b] };
+    await together(net, a, b);
+    return { net, a, b };
+  }
+  async function join(net: SimNetwork, a: Machine, b: Machine): Promise<void> {
+    await a.platform.handleIntent('salon:open', { gameId: GAME_ID });
+    await until(net, 'invitation', () => b.state().invitation !== null);
+    await b.platform.handleIntent('salon:join', null);
+    await until(net, 'au salon', () => a.state().salon?.peerSeat === 'joined');
+  }
+
+  it('invité à jour, hôte en 0.4.0: l’hôte a beau rappuyer, rien ne part', async () => {
+    const { net, a, b } = await meet('Sacha');
+    await a.platform.setGames([gameEntry('1.1.0')]);
+    await join(net, a, b);
+    for (let turn = 0; turn < 3; turn += 1) {
+      await a.platform.handleIntent('salon:ready', { ready: true });
+      await settle(net, 5000);
+      expect([a.state().match, b.state().match]).toEqual([null, null]);
+    }
+    expect(b.state().salon?.versionGap).toEqual({
+      kind: 'self-older',
+      peerVersion: '1.1.0',
+      selfVersion: '1.0.0',
+    });
+    expect(a.state().salon?.peerReady).toBe(false);
+  });
+
+  it('barrière finale face à un hôte 0.4.0: il lit l’échec de démarrage qu’il connaît', async () => {
+    const { net, a, b } = await meet('Sacha');
+    await join(net, a, b);
+    await eventually(net, 'décompte', async () => {
+      for (const machine of [a, b])
+        if (machine.state().salon?.selfReady === false)
+          await machine.platform.handleIntent('salon:ready', { ready: true });
+      return (b.state().salon?.countdownEndsAt ?? null) !== null;
+    });
+    const guest = b.platform as unknown as {
+      games: Map<string, unknown>;
+      withdrawReady(): void;
+    };
+    guest.games.set(GAME_ID, gameEntry('1.1.0'));
+    guest.withdrawReady = () => undefined;
+    await until(net, 'refus', () => b.state().notice !== null);
+    await until(net, 'dit à l’hôte', () => a.state().notice !== null);
+    expect(b.state().notice).toMatchObject({ kind: 'versions-differ' });
+    expect(a.state().notice).toMatchObject({ kind: 'load-failed', where: 'peer' });
+    expect([a.state().match, b.state().match]).toEqual([null, null]);
+  });
+
+  it('hôte à jour, invité en 0.4.0: l’invité lit l’écart, l’hôte ne peut pas le savoir', async () => {
+    const { net, a, b } = await meet('Camille');
+    await a.platform.setGames([gameEntry('1.1.0')]);
+    await join(net, a, b);
+    await settle(net, 1000);
+    // Un Duo 0.4.0 n'annonce aucune version: limite connue, le jeu compare lui-même une fois lancé.
+    expect(a.state().salon?.versionGap).toBeNull();
+    expect(b.state().salon?.versionGap).toMatchObject({ kind: 'self-older' });
+    // Le salon qui change de version, jeu mis à jour en cours de route, se comprend aussi.
+    await a.platform.setGames([gameEntry('1.0.0')]);
+    await until(net, 'accordés', () => b.state().salon?.versionGap === null);
+    await play(net, a, b);
+  });
+});

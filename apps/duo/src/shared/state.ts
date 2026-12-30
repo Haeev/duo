@@ -326,13 +326,12 @@ export interface SalonView {
   readonly peerSeat: PeerSeatState;
   readonly countdownEndsAt: number | null;
   /**
-   * Versions différentes entre l'hôte et cette machine, `null` si identiques.
-   * `host-stale`: l'hôte a installé une version plus récente depuis l'ouverture du salon.
-   * `self-older` et `host-older`: vu de l'invité.
+   * Versions différentes du jeu entre les deux machines; `null` si identiques, ou si l'autre Duo, trop
+   * ancien, n'annonce pas la sienne.
    */
   readonly versionGap: {
-    readonly kind: 'host-stale' | 'self-older' | 'host-older';
-    readonly hostVersion: string;
+    readonly kind: 'self-older' | 'peer-older';
+    readonly peerVersion: string;
     readonly selfVersion: string;
   } | null;
 }
@@ -453,7 +452,9 @@ export type NoticeView =
       /** Son disque ne répond pas: il n'a rien à choisir. */
       readonly stuck: boolean;
     }
-  | { readonly kind: 'load-failed'; readonly gameName: string; readonly where: 'self' | 'peer' };
+  | { readonly kind: 'load-failed'; readonly gameName: string; readonly where: 'self' | 'peer' }
+  /** Refusée au départ: les deux ordinateurs n'ont pas la même version du jeu. */
+  | { readonly kind: 'versions-differ'; readonly gameName: string };
 
 /** Notification: le texte est choisi par l'interface (fichier de textes unique, ADR 0012). */
 export type ToastKind =

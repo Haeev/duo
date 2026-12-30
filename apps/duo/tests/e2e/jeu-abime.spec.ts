@@ -243,3 +243,30 @@ test('à la taille du PC, texte agrandi: la carte tient', async () => {
   await fits(page, 'jeu-abime-texte-agrandi');
   await page.close();
 });
+
+for (const [scenario, text] of [
+  [
+    'salon-versions-hote',
+    /Tu as la version 1\.1\.0, Sacha a la version 1\.0\.0\. Sacha doit mettre/,
+  ],
+  ['salon-versions-invite', /Tu as la version 1\.0\.0, Sacha a la version 1\.1\.0\. Mets ton jeu/],
+] as const)
+  test(`${scenario}: l’écart se lit, et « C’est parti » ne part pas`, async () => {
+    const page = await open(scenario);
+    await expect(page.getByTestId('salon-versions')).toContainText(text);
+    await expect(page.getByTestId('salon-pret')).toHaveAttribute('aria-disabled', 'true');
+    await page.getByTestId('salon-pret').click({ force: true });
+    expect(await intentions(page)).not.toContain('salon:ready');
+    await fits(page, scenario);
+    await page.close();
+  });
+
+test('partie refusée entre deux versions: la raison, sans parler d’un jeu en panne', async () => {
+  const page = await open('versions-refusees');
+  await expect(page.getByTestId('versions-differentes')).toContainText(
+    /Vous n.avez pas la même version du jeu\s: la partie n.a pas commencé\./,
+  );
+  await expect(page.getByText(/s.est arrêté/)).toHaveCount(0);
+  await fits(page, 'versions-refusees');
+  await page.close();
+});
