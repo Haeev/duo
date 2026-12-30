@@ -33,6 +33,7 @@ export interface CellRect {
  * relief fin gardent leur forme.
  */
 export function liftGround(geometry: BufferGeometry, field: AltitudeField): BufferGeometry {
+  clearWalls(geometry, field);
   const position = geometry.getAttribute('position');
   const normal = geometry.getAttribute('normal');
   const e = STOREY_LOOK.slopeSpan;
@@ -54,6 +55,39 @@ export function liftGround(geometry: BufferGeometry, field: AltitudeField): Buff
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   return geometry;
+}
+
+/**
+ * Ôte du sol les cases de mur: elles y montent en pente d'un étage à l'autre, et perceraient le pied
+ * du mur qui les recouvre.
+ */
+function clearWalls(geometry: BufferGeometry, field: AltitudeField): void {
+  const { index } = geometry;
+  const walls = wallCells(field);
+  if (index === null || walls.size === 0) return;
+  const position = geometry.getAttribute('position');
+  const kept: number[] = [];
+  for (let i = 0; i + 2 < index.count; i += 3) {
+    const [a, b, c] = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
+    const x = Math.floor((position.getX(a) + position.getX(b) + position.getX(c)) / 3);
+    const z = Math.floor((position.getZ(a) + position.getZ(b) + position.getZ(c)) / 3);
+    if (!walls.has(z * field.width + x)) kept.push(a, b, c);
+  }
+  if (kept.length < index.count) geometry.setIndex(kept);
+}
+
+const wallSets = new WeakMap<AltitudeField, ReadonlySet<number>>();
+
+/** Cases de mur d'un lieu (y * largeur + x). */
+function wallCells(field: AltitudeField): ReadonlySet<number> {
+  const known = wallSets.get(field);
+  if (known !== undefined) return known;
+  const cells = new Set<number>();
+  for (const wall of field.def.walls ?? [])
+    for (const [x0, y, n] of wall.rows)
+      for (let x = x0; x < x0 + n; x++) cells.add(y * field.width + x);
+  wallSets.set(field, cells);
+  return cells;
 }
 
 /** Normale d'une face plane, d'après trois de ses points (sens trigonométrique vu de la face). */
@@ -186,7 +220,10 @@ export function stairGeometry(
   builder.piece(0);
 }
 
-/** Les volées et les paliers d'un escalier: lignes du nez des marches, de bout en bout. */
+/**
+ * Les volées et les paliers d'un escalier: lignes du nez des marches, d'un seul tenant (une volée
+ * part de la hauteur de son palier: limon et main courante n'ont pas de cassure).
+ */
 function flightsOf(stair: StairDef): { from: number; to: number; low: number; high: number }[] {
   const { riser, going } = stairMeasures(stair);
   const out: { from: number; to: number; low: number; high: number }[] = [];
@@ -198,7 +235,7 @@ function flightsOf(stair: StairDef): { from: number; to: number; low: number; hi
     out.push({
       from,
       to: from + run,
-      low: stair.low + riser * (done + 1),
+      low: stair.low + riser * Math.max(1, done),
       high: stair.low + riser * end,
     });
     const flat = going + (end === stair.steps ? 0 : stair.landing);
@@ -220,8 +257,9 @@ function railGeometry(
   const aside = stair.width / 2 - STOREY_LOOK.stairs.stringer.width / 2;
   builder.setInk(LAYER.plain);
   color.set(r.color);
+  const runs = flightsOf(stair);
   for (const side of [-1, 1])
-    for (const run of flightsOf(stair)) {
+    for (const run of runs) {
       builder.part(r.step);
       bar(
         builder,
@@ -235,9 +273,14 @@ function railGeometry(
       );
       const length = run.to - run.from;
       const count = Math.max(1, Math.round(length / r.step));
-      for (let k = 0; k < count; k++) {
-        const along = run.from + (length * (k + 0.5)) / count;
-        const foot = run.low + ((run.high - run.low) * (k + 0.5)) / count;
+      // Un poteau à chaque bout: la main courante ne finit jamais dans le vide.
+      const last = run === runs.at(-1) ? count : count - 1;
+      for (let k = 0; k <= last; k++) {
+        const along = Math.min(
+          run.to - r.post / 2,
+          Math.max(run.from + r.post / 2, run.from + (length * k) / count),
+        );
+        const foot = run.low + ((run.high - run.low) * (along - run.from)) / length;
         builder.part(0.5);
         bar(
           builder,
@@ -319,7 +362,7 @@ function wallCell(
   builder.part(null);
   polygon(
     builder,
-    crest.map((p) => [p.x, p.high ? p.y : p.y - w.bury, p.z] as const),
+    crest.map((p) => [p.x, p.y, p.z] as const),
     color,
   );
   color.set(w.copingColor);
@@ -468,6 +511,7 @@ export function storeysFor(map: StoreyMap): Storeys {
   const rise = new FocusRise();
   return {
     standAt: (x, y) => field.standAt(x, y),
+    walled: (x, y) => wallCells(field).has(Math.floor(y) * field.width + Math.floor(x)),
     lift: (geometry) => void liftGround(geometry, field),
     parts: (builder, tint, rect) => storeyGeometry(builder, tint, field, rect),
     raise: (shape) => raiseBuilding(shape, map.buildings?.[shape.id]?.door ?? null, field),

@@ -1421,7 +1421,8 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
       // Une touffe ou un caillou tiré dans une case ne pousse que là où sa nature se montre: pas
       // d'herbe sur un chemin dont le bord lissé a gagné sur le pré, ni l'inverse.
       const shown = (x: number, z: number): boolean =>
-        relief.shownLookAt(x, z) === relief.lookAt(Math.floor(x), Math.floor(z));
+        relief.shownLookAt(x, z) === relief.lookAt(Math.floor(x), Math.floor(z)) &&
+        relief.base?.walled(x, z) !== true;
       semis.pebbles = semis.pebbles.filter((p) => shown(p.x, p.z));
       semis.tufts = semis.tufts.filter((t) => shown(t.x, t.z));
       for (const pebble of semis.pebbles) pebble.y += relief.heightAt(pebble.x, pebble.z);

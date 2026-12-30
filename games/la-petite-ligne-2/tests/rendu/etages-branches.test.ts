@@ -97,7 +97,15 @@ describe('étages dans le rendu', () => {
       for (const [x0, y, n] of wall.rows)
         for (let x = x0 - 1; x <= x0 + n; x += 3) {
           const ray = new Raycaster(new Vector3(x + 0.5, 60, y + 0.5), down);
-          const top = ray.intersectObjects(ground, false)[0]?.point.y ?? Number.NEGATIVE_INFINITY;
+          const [hit] = ray.intersectObjects(ground, false);
+          const top = hit?.point.y ?? Number.NEGATIVE_INFINITY;
+          // Pas de sol sous un mur: il en percerait le pied.
+          const under = ray.intersectObjects(
+            ground.filter((mesh) => mesh.name === 'sol'),
+            false,
+          );
+          if (x >= x0 && x < x0 + n && under.length > 0)
+            above.push(`${wall.id} (${String(x)}; ${String(y)}): du sol dessous`);
           if (top > counted(x + 0.5, y + 0.5) + 0.2)
             above.push(`${wall.id} (${String(x)}; ${String(y)}): ${top.toFixed(2)} m`);
         }

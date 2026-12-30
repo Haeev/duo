@@ -19,6 +19,8 @@ interface Rect {
 export interface Storeys {
   /** Altitude (m) de ce qui est posé en (x, y), marches comprises. */
   standAt(x: number, y: number): number;
+  /** Ce point est-il dans un mur de soutènement ? Rien n'y pousse. */
+  walled(x: number, y: number): boolean;
   /** Lève sur place une géométrie construite à plat. */
   lift(geometry: BufferGeometry): void;
   /** Escaliers et murs de soutènement d'une tuile, dans un constructeur vide; `null`: aucun. */

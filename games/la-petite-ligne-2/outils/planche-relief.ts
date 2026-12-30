@@ -55,7 +55,7 @@ const VUES: Readonly<Record<string, ReliefShot>> = {
   'pres-escalier-pied': jeu(42, 182, { width: 7 }),
   'pres-escalier-palier': jeu(42, 176, { yawDeg: 315, width: 7 }),
   'pres-escalier-haut': jeu(42, 166.5, { yawDeg: 315, width: 7 }),
-  'pres-mur-placette': libre(30, 170, { yawDeg: 45, width: 16 }),
+  'pres-mur-placette': libre(36, 170, { yawDeg: 0, width: 16 }),
   'pres-mur-grand-rue': libre(80, 170, { yawDeg: 0, width: 16 }),
   'pres-mur-grand-rue-est': libre(130, 168, { yawDeg: 0, width: 16 }),
   'pres-mur-rampe': libre(100, 183, { yawDeg: 0, width: 16 }),
