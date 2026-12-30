@@ -4,8 +4,8 @@
   "title": "En attendant la demie",
   "together": false,
   "roles": {
-    "a": "Aux définitions",
-    "b": "À la grille"
+    "a": "À l'horizontale",
+    "b": "À la verticale"
   },
   "draw": true,
   "trigger": {
@@ -50,80 +50,11 @@
       "seconds": null
     },
     {
-      "do": "say",
-      "who": "narrator",
-      "text": "Sept lettres. On y attend son tour, et il ferme quand le tour arrive.",
-      "emote": null,
-      "sound": null,
-      "to": "a",
-      "seconds": null
-    },
-    {
-      "do": "say",
-      "who": "narrator",
-      "text": "Sept cases. G au début, T à la fin.",
-      "emote": null,
-      "sound": null,
-      "to": "b",
-      "seconds": null
-    },
-    {
-      "do": "await",
-      "parts": [
-        {
-          "role": "b",
-          "hint": "Quel mot écris-tu ? Demande la définition à ta moitié.",
-          "done": [],
-          "gesture": {
-            "type": "choose",
-            "options": [
-              {
-                "label": "Gobelet",
-                "says": {
-                  "a": "Suzon sourit. La définition, encore une fois : sept lettres. On y attend son tour, et il ferme quand le tour arrive.",
-                  "b": "Le mot entre dans les cases. Suzon sourit : la définition n'est pas d'accord."
-                }
-              },
-              {
-                "label": "Gourmet",
-                "says": {
-                  "a": "Suzon sourit. La définition, encore une fois : sept lettres. On y attend son tour, et il ferme quand le tour arrive.",
-                  "b": "Le mot entre dans les cases. Suzon sourit : la définition n'est pas d'accord."
-                }
-              },
-              {
-                "label": "Guichet"
-              }
-            ],
-            "answer": 2
-          }
-        }
-      ]
-    },
-    {
-      "do": "say",
-      "who": "narrator",
-      "text": "Vous échangez. À toi la grille. Cinq cases. D au début, E à la fin.",
-      "emote": null,
-      "sound": null,
-      "to": "a",
-      "seconds": null
-    },
-    {
-      "do": "say",
-      "who": "narrator",
-      "text": "Vous échangez. À toi la définition. Cinq lettres. Elle sonne une seule fois, entre deux heures.",
-      "emote": null,
-      "sound": null,
-      "to": "b",
-      "seconds": null
-    },
-    {
       "do": "await",
       "parts": [
         {
           "role": "a",
-          "hint": "Quel mot écris-tu ? Demande la définition à ta moitié.",
+          "hint": "Ta grille : cinq cases, D au début, E à la fin. À lire à ta moitié : « Sept lettres. On y attend son tour, et il ferme quand le tour arrive. »",
           "done": [],
           "gesture": {
             "type": "choose",
@@ -131,8 +62,8 @@
               {
                 "label": "Dette",
                 "says": {
-                  "b": "Suzon sourit. La définition, encore une fois : cinq lettres. Elle sonne une seule fois, entre deux heures.",
-                  "a": "Le mot entre dans les cases. Suzon sourit : la définition n'est pas d'accord."
+                  "a": "Le mot entre dans les cases. Suzon sourit : la définition n'est pas d'accord.",
+                  "b": "Suzon sourit. Relis ta définition à ta moitié, sans te presser."
                 }
               },
               {
@@ -141,12 +72,40 @@
               {
                 "label": "Drame",
                 "says": {
-                  "b": "Suzon sourit. La définition, encore une fois : cinq lettres. Elle sonne une seule fois, entre deux heures.",
-                  "a": "Le mot entre dans les cases. Suzon sourit : la définition n'est pas d'accord."
+                  "a": "Le mot entre dans les cases. Suzon sourit : la définition n'est pas d'accord.",
+                  "b": "Suzon sourit. Relis ta définition à ta moitié, sans te presser."
                 }
               }
             ],
             "answer": 1
+          }
+        },
+        {
+          "role": "b",
+          "hint": "Ta grille : sept cases, G au début, T à la fin. À lire à ta moitié : « Cinq lettres. Elle sonne une seule fois, entre deux heures. »",
+          "done": [],
+          "gesture": {
+            "type": "choose",
+            "options": [
+              {
+                "label": "Gobelet",
+                "says": {
+                  "a": "Suzon sourit. Relis ta définition à ta moitié, sans te presser.",
+                  "b": "Le mot entre dans les cases. Suzon sourit : la définition n'est pas d'accord."
+                }
+              },
+              {
+                "label": "Gourmet",
+                "says": {
+                  "a": "Suzon sourit. Relis ta définition à ta moitié, sans te presser.",
+                  "b": "Le mot entre dans les cases. Suzon sourit : la définition n'est pas d'accord."
+                }
+              },
+              {
+                "label": "Guichet"
+              }
+            ],
+            "answer": 2
           }
         }
       ]

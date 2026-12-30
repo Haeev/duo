@@ -1,5 +1,5 @@
 // L'attente devant le guichet fermé (GM03): Nanou dit l'heure, l'objectif propose le café, et les mots
-// croisés de Suzon se font à deux, l'un la définition, l'autre la grille. Rien n'y bloque la suite.
+// croisés de Suzon se font à deux, chacun sa grille et la définition de l'autre. Rien n'y bloque la suite.
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
@@ -63,29 +63,26 @@ describe('avant l’ouverture du guichet', () => {
     expect(now(sim)).toBe(ID);
     const a = sim.world.common.story?.scene?.roleA ?? 0;
     const b: PlayerIndex = a === 0 ? 1 : 0;
-    const heard: [string[], string[]] = [[], []];
-    const note = (p: PlayerIndex): string => sceneCardModel(sim.world, content, p)?.note ?? '';
+    const card = (p: PlayerIndex): ReturnType<typeof sceneCardModel> =>
+      sceneCardModel(sim.world, content, p);
+    const hint = (p: PlayerIndex): string =>
+      card(p)?.rows.find((row) => row.who === 'me')?.text ?? '';
     const tea = [owned(sim, 0, TEA), owned(sim, 1, TEA)];
-    const choosing = (): boolean =>
-      sceneCardModel(sim.world, content, 0) !== null && awaiting(sim)();
-    read(sim, choosing, [0, 1], 90, heard);
-    // Chacun sa moitié: la définition à l'un, les cases à l'autre.
-    expect(heard[a].join()).toContain('On y attend son tour');
-    expect(heard[a].join()).not.toContain('Sept cases');
-    expect(heard[b].join()).toContain('Sept cases');
-    expect(heard[b].join()).not.toContain('On y attend son tour');
-    // Qui a la définition n'écrit pas; un mot qui entre dans les cases ne suffit pas.
-    act(sim, a, { type: 'scene_choose', option: 2 });
+    read(sim, awaiting(sim));
+    // Chacun garde sous les yeux sa grille, et la définition du mot de l'autre seulement.
+    expect(hint(a)).toMatch(/cinq cases.*On y attend son tour/);
+    expect(hint(a)).not.toContain('entre deux heures');
+    expect(hint(b)).toMatch(/sept cases.*entre deux heures/);
+    expect(hint(b)).not.toContain('On y attend son tour');
+    // Un mot qui entre dans les cases ne suffit pas: chacun lit ce que cela veut dire pour lui.
     act(sim, b, { type: 'scene_choose', option: 0 });
-    expect(awaiting(sim)()).toBe(true);
-    expect(note(a)).toContain('On y attend son tour');
-    expect(note(b)).toContain("la définition n'est pas d'accord");
+    expect(card(b)?.note).toContain("la définition n'est pas d'accord");
+    expect(card(a)?.note).toContain('Relis ta définition');
+    // Un seul mot trouvé: la scène attend l'autre.
     act(sim, b, { type: 'scene_choose', option: 2 });
-    expect(awaiting(sim)()).toBe(false);
-    // On échange.
-    read(sim, choosing, [0, 1], 90, heard);
-    expect(heard[a].join()).toContain('Cinq cases');
-    expect(heard[b].join()).toContain('entre deux heures');
+    wait(sim, 1);
+    expect(awaiting(sim)()).toBe(true);
+    expect([owned(sim, 0, TEA), owned(sim, 1, TEA)]).toEqual(tea);
     act(sim, a, { type: 'scene_choose', option: 1 });
     read(sim, () => now(sim) === null);
     expect([owned(sim, 0, TEA), owned(sim, 1, TEA)]).toEqual(tea.map((n) => n + 1));
