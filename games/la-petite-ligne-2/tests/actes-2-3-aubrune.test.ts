@@ -163,7 +163,15 @@ function afterActOne(): Sim {
 // 20 s dès que la machine est chargée. Le garde-temps reste entier pour le reste de la suite.
 vi.setConfig({ testTimeout: 90_000 });
 
+/** La partie laissée par la première moitié d'un acte: la seconde la reprend. */
+function suiteDe(partie: Sim | undefined): Sim {
+  if (partie === undefined) throw new Error('la première moitié n’a pas tourné');
+  return partie;
+}
+
 describe('écriture des actes 2 et 3 d’Aubrune', () => {
+  const parties: { acte2?: Sim; acte3?: Sim } = {};
+
   it('chaque page tient dans le bandeau et chaque étape nomme un lieu ou un habitant', () => {
     const place = aubruneContent().places[AUBRUNE];
     if (place === undefined) throw new Error(AUBRUNE);
@@ -269,6 +277,12 @@ describe('écriture des actes 2 et 3 d’Aubrune', () => {
     carry(sim, 0, { radis: 6, oeuf: 4, goujon: 3, buche: 5 });
     expect(talk(sim, 0, 'firmin')[0]).toBe('firmin-radis-merci#a1');
     expect(sim.world.progress.quests[ACT_2]?.chapter).toBe('le-premier-train');
+
+    parties.acte2 = sim;
+  });
+
+  it('l’acte 2, suite: le premier train, la lettre de Rosalie, les adieux', () => {
+    const sim = suiteDe(parties.acte2);
 
     // Le premier train: la pendule repart, trois voyageurs descendent, la lettre de Rosalie.
     talk(sim, 0, 'firmin', 'cafe');
@@ -376,6 +390,12 @@ describe('écriture des actes 2 et 3 d’Aubrune', () => {
     playScene(sim, 'midi-moins-dix');
     expect(talk(sim, 0, 'firmin')).toContain('firmin-vingt#fin');
     expect(openZones(sim)).toEqual(['b', 'c', 'f', 'm', 'r', 't', 'v']);
+
+    parties.acte3 = sim;
+  });
+
+  it('l’acte 3, suite: la coutume, la halte de nuit, 5 h 12, départ', () => {
+    const sim = suiteDe(parties.acte3);
 
     // La coutume: le lumignon, la dalle, le pot-au-feu dos à dos, le train d'Honorine.
     talk(sim, 0, 'marthe', 'crois');
