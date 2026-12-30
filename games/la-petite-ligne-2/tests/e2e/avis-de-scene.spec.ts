@@ -98,6 +98,83 @@ test('l’avis d’une scène tient en trois lignes et ne couvre rien', async ({
   await duo.close();
 });
 
+// Les mêmes plus longs textes, à chaque place que l'avis peut prendre pendant une scène (`haut`, `sous`,
+// `sous-gauche`), la carte des consignes au centre ou contre un bord: trois lignes au plus, dans la
+// fenêtre, et jamais sur la carte ni sur l'horloge, les besoins ou le souffle.
+test('les plus longs avis tiennent à toutes les places d’une scène', async ({ browser }) => {
+  test.setTimeout(400_000);
+  const duo = await startDuo(browser, 'avis-aux-places', { save: 'aubrune-recette' });
+  const { guest } = duo;
+  await settle(duo, 'aubrune');
+  const gi = await guest.local();
+  for (const need of ['hunger', 'sleep', 'hygiene'] as const) await duo.setNeed(gi, need, 0);
+  await expect(guest.game().locator('.lpl-ui .need--zero')).toHaveCount(3, { timeout: 20_000 });
+  await guest.game().evaluate(() => {
+    const layer = document.querySelector('.lpl-ui');
+    if (layer?.querySelector(':scope > .scene-missed') === null)
+      layer.insertAdjacentHTML('beforeend', '<p class="scene-missed" hidden></p>');
+    layer?.insertAdjacentHTML(
+      'beforeend',
+      '<div class="scene-layer"><section class="scene-card" style="height: 11.125rem"></section></div>',
+    );
+    if (layer === null) return;
+    const toggle = layer.classList.toggle.bind(layer.classList);
+    toggle('lpl-ui--scene', true);
+    Object.defineProperty(layer.classList, 'toggle', {
+      configurable: true,
+      value: (c: string, force?: boolean) => (c === 'lpl-ui--scene' ? true : toggle(c, force)),
+    });
+  });
+  const all: string[] = [];
+  const longest = Math.max(...Object.values(LONGEST).map((t) => t.length));
+  for (const width of [960, 1280, 1536])
+    for (const zoom of [1, 1.15]) {
+      await guest.page.setViewportSize({ width, height: Math.round((width * 9) / 16) });
+      await scaleTo(guest, zoom);
+      await pin(guest, { rappel: false, fête: false, endurance: true, barre: true });
+      await pin(guest, { 'avis de scène': true });
+      await pin(guest, { consignes: true });
+      for (const place of ['haut', 'sous', 'sous-gauche'])
+        for (const side of ['centre', 'gauche', 'droite'])
+          for (const [name, text] of Object.entries(LONGEST)) {
+            const { lines, inside } = await guest.game().evaluate(
+              ([said, where, edge]) => {
+                const node = document.querySelector<HTMLElement>('.lpl-ui > .scene-missed');
+                const card = document.querySelector<HTMLElement>('.scene-layer > .scene-card');
+                if (node === null || card === null) return { lines: 99, inside: false };
+                node.dataset.place = where;
+                card.dataset.side = edge;
+                node.textContent = said;
+                const range = document.createRange();
+                range.selectNodeContents(node);
+                const box = node.getBoundingClientRect();
+                return {
+                  lines: new Set([...range.getClientRects()].map((r) => Math.round(r.bottom))).size,
+                  inside:
+                    box.left >= 0 &&
+                    box.top >= 0 &&
+                    box.right <= innerWidth &&
+                    box.bottom <= innerHeight,
+                };
+              },
+              [text, place, side] as const,
+            );
+            const at = `${place}, carte ${side}, ${String(width)} x${String(zoom)} ${name}`;
+            if (lines > 3) all.push(`${at}: ${String(lines)} lignes`);
+            if (!inside) all.push(`${at}: hors de la fenêtre`);
+            // Le croisement se mesure lentement: au texte le plus long, qui prend le plus de place.
+            if (text.length < longest) continue;
+            const parts: Part[] = ['avis de scène', 'horloge', 'besoins', 'endurance', 'consignes'];
+            for (const pair of await crossings(guest, gi, parts))
+              if (pair.includes('avis de scène')) all.push(`${at}: ${pair}`);
+          }
+      await guest.shot(`places-${String(width)}-${String(zoom)}`);
+    }
+  expect(all).toEqual([]);
+  expect(duo.errors).toEqual([]);
+  await duo.close();
+});
+
 // Le vrai avis, posé par le jeu, au milieu du bourg réuni sur le quai: aucune tête cachée, ni joueur ni
 // habitant, et rien d'affiché dessous (A3, EL04).
 for (const { save, at, says } of [
