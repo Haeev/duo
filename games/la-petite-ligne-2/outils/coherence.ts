@@ -26,6 +26,10 @@
  * `{ "schema": 1, "exceptions": [{ "regle": "arbre", "sujet": "<id>", "place": [x, y],
  * "faute": "<texte du diagnostic>", "raison": "..." }] }`: elle ne vaut que pour cette règle, cet
  * arbre, à cette place et pour cette faute.
+ *
+ * Les mêmes cibles contrôlent les portes des bâtiments (`lieu/coherence-portes.ts`, réglage
+ * `portes_dehors` de `regles.json`). Règle `porte-batiment` (alerte tant que les lieux ont des cas):
+ * un objet au sol sur la case d'arrivée d'une porte ou devant elle. Même fichier d'exceptions.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -42,6 +46,8 @@ import {
 } from './lieu/releve-coherence.ts';
 import { assisesDe, calculerEtages, direEtages } from './lieu/etages.ts';
 import { ErreurPlan, ExceptionSchema } from './lieu/schema.ts';
+import { controlerPortes, REGLE_PORTE } from './lieu/coherence-portes.ts';
+import { chargerDonneesPose } from './lieu/source-pose.ts';
 import { chargerContexte, chargerVoies, dossierPlan, lirePlan, PAQUET } from './lieu/source.ts';
 import { direMesure, mesurerVoiesHautes, type MesureHaute } from './lieu/voies-hautes.ts';
 
@@ -165,6 +171,10 @@ export interface CarteArbres {
     readonly x: number;
     readonly y: number;
     readonly rotation: number;
+    /** Son porteur, quand il est posé sur un autre meuble. */
+    readonly on?: unknown;
+    /** Sa condition de présence. */
+    readonly when?: unknown;
   }[];
 }
 
@@ -572,8 +582,9 @@ export async function carteDuLieu(lieu: string): Promise<{
 export async function arbresDuLieu(
   lieu: string,
   zone: string | null = null,
+  lue?: Awaited<ReturnType<typeof carteDuLieu>>,
 ): Promise<ReleveArbres & { readonly arbres: number }> {
-  const { plan, carte, fiches } = await carteDuLieu(lieu);
+  const { plan, carte, fiches } = lue ?? (await carteDuLieu(lieu));
   const essences = lireEssences();
   const poly = zone === null ? undefined : plan.zones.zones[zone]?.poly;
   const ici = (o: { x: number; y: number }): boolean =>
@@ -582,8 +593,41 @@ export async function arbresDuLieu(
   const trouves = controlerArbres(carte, fiches, essences).filter(ici);
   // Une exception d'une autre zone n'est pas « inutile »: on ne garde que celles d'ici.
   const dehors = new Set(arbres.filter((o) => !ici(o)).map((o) => o.id));
-  const exceptions = lireExceptions(lieu).filter((e) => !dehors.has(e.sujet));
+  const exceptions = lireExceptions(lieu).filter(
+    (e) => e.regle !== REGLE_PORTE && !dehors.has(e.sujet),
+  );
   return { ...accepter(trouves, exceptions), arbres: arbres.filter(ici).length };
+}
+
+/** Les largeurs de porte que les fiches de bâtiment du lieu donnent (portail, porte charretière). */
+export function largeursDesPortes(lieu: string, paquet: string = PAQUET): Map<string, number> {
+  const dossier = path.join(paquet, 'donnees', 'lieux', lieu, 'batiments');
+  const Fiche = v.object({ porte: v.optional(v.object({ largeur: v.optional(v.number()) })) });
+  const noms = existsSync(dossier) ? readdirSync(dossier).filter((f) => f.endsWith('.json')) : [];
+  return new Map(
+    noms.flatMap((nom) => {
+      const lu = v.parse(Fiche, JSON.parse(readFileSync(path.join(dossier, nom), 'utf8')));
+      const largeur = lu.porte?.largeur;
+      return largeur === undefined ? [] : [[nom.slice(0, -'.json'.length), largeur] as const];
+    }),
+  );
+}
+
+/** Ce qui gêne les portes des bâtiments d'un lieu (ou d'une de ses zones): `coherence-portes.ts`. */
+export async function portesDuLieu(
+  lieu: string,
+  zone: string | null = null,
+  lue?: Awaited<ReturnType<typeof carteDuLieu>>,
+): Promise<ReleveArbres> {
+  const { plan, carte } = lue ?? (await carteDuLieu(lieu));
+  const poly = zone === null ? undefined : plan.zones.zones[zone]?.poly;
+  const ici = (o: { x: number; y: number }): boolean =>
+    poly === undefined || dansPolygone(poly, o.x, o.y);
+  const trouves = controlerPortes(carte, chargerDonneesPose(), largeursDesPortes(lieu)).filter(ici);
+  const exceptions = lireExceptions(lieu).filter(
+    (e) => e.regle === REGLE_PORTE && ici({ x: e.place[0], y: e.place[1] }),
+  );
+  return accepter(trouves, exceptions);
 }
 
 function compte(diagnostics: readonly DiagnosticArbre[]): { erreurs: number; alertes: number } {
@@ -591,12 +635,15 @@ function compte(diagnostics: readonly DiagnosticArbre[]): { erreurs: number; ale
   return { erreurs, alertes: diagnostics.length - erreurs };
 }
 
-export function texteArbres({ diagnostics, acceptes }: ReleveArbres): string {
+export function texteArbres(
+  { diagnostics, acceptes }: ReleveArbres,
+  titre = 'arbres du dehors',
+): string {
   const { erreurs, alertes } = compte(diagnostics);
   const ligne = (d: DiagnosticArbre): string =>
     `${d.regle}  ${d.id} (${String(d.x)}; ${String(d.y)}): ${d.raison}`;
   return [
-    `\narbres du dehors: ${String(erreurs)} erreur(s), ${String(alertes)} alerte(s), ${String(acceptes.length)} exception(s) acceptée(s)`,
+    `\n${titre}: ${String(erreurs)} erreur(s), ${String(alertes)} alerte(s), ${String(acceptes.length)} exception(s) acceptée(s)`,
     ...diagnostics.map((d) => `  ${d.gravite === 'erreur' ? 'ERREUR' : 'alerte'}  ${ligne(d)}`),
     ...acceptes.map((d) => `  accepté ${ligne(d)} (raison: ${d.accepte})`),
   ].join('\n');
@@ -659,12 +706,20 @@ async function main(args: readonly string[]): Promise<number> {
   const json = args.includes('--json');
   const zone =
     cible?.startsWith(PREFIXE_DEHORS) === true ? cible.slice(PREFIXE_DEHORS.length) : null;
-  // Un intérieur seul n'a pas d'arbres.
-  const arbres = cible === undefined || zone !== null ? await arbresDuLieu(lieu, zone) : null;
+  // Un intérieur seul n'a ni arbres ni porte de bâtiment.
+  const lue = cible === undefined || zone !== null ? await carteDuLieu(lieu) : null;
+  const arbres = lue === null ? null : await arbresDuLieu(lieu, zone, lue);
+  const portes = lue === null ? null : await portesDuLieu(lieu, zone, lue);
   if (json) {
     const lu = JSON.parse(jsonReleve(releve)) as Record<string, unknown>;
     const tout =
-      arbres === null ? lu : { ...lu, arbres: { ...arbres, total: compte(arbres.diagnostics) } };
+      arbres === null || portes === null
+        ? lu
+        : {
+            ...lu,
+            arbres: { ...arbres, total: compte(arbres.diagnostics) },
+            portes: { ...portes, total: compte(portes.diagnostics) },
+          };
     process.stdout.write(`${JSON.stringify(tout, null, 1)}\n`);
   } else dire(texteReleve(releve));
   const hautes = cible === undefined ? voiesHautes(lieu) : [];
@@ -685,6 +740,7 @@ async function main(args: readonly string[]): Promise<number> {
   if (relief.length > 0 && !json)
     dire(['\nrelief en étages:', ...relief.map((ligne) => `  ${ligne}`)].join('\n'));
   if (arbres !== null && !json) dire(texteArbres(arbres));
+  if (portes !== null && !json) dire(texteArbres(portes, 'portes des bâtiments'));
   if (args.includes('--releve')) {
     if (cible !== undefined)
       throw new ErreurPlan(['--releve porte sur le lieu entier: retire la cible']);
@@ -694,6 +750,7 @@ async function main(args: readonly string[]): Promise<number> {
     hautes.some((m) => !m.tenu) ||
     relief.some((ligne) => ligne.startsWith('ERREUR')) ||
     arbres?.diagnostics.some((a) => a.gravite === 'erreur') === true ||
+    portes?.diagnostics.some((p) => p.gravite === 'erreur') === true ||
     releve.rapports.some((r) => r.diagnostics.some((d) => d.gravite === 'erreur'));
   // En JSON, ces mesures ne sont pas dans le relevé: leurs erreurs se disent à côté, sur la sortie d'erreur.
   if (json) for (const ligne of erreursHorsJson(hautes, relief)) process.stderr.write(`${ligne}\n`);
