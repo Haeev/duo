@@ -695,7 +695,8 @@ describe('qui a cuisiné le plat remis: une seule règle (AC01 à AC04)', () => 
     (how) => {
       const { sim, cook, give, bring } = table(SOUP);
       cook(0);
-      cook(1);
+      // L'autre en garde une: sans la règle, le porteur passerait pour l'avoir faite.
+      cook(1, 2);
       if (how === 'mangé') {
         const { toolbar } = sim.world.players[0];
         const slot = toolbar.findIndex((s) => s?.item === SOUP);
@@ -707,17 +708,23 @@ describe('qui a cuisiné le plat remis: une seule règle (AC01 à AC04)', () => 
         act(sim, 0, { type: 'eat', from });
         wait(sim, 2);
       } else {
-        removeItem(sim.world.players[0], SOUP, 1);
-        const sold = {
-          type: 'shop_sold',
-          player: 0,
+        // Une vraie vente: au zinc, Colette derrière, le joueur côté salle.
+        const zinc = sim.content.places.aubrune?.map.objects.find((o) => o.id === 'cafe-comptoir');
+        const colette = sim.world.places.aubrune?.villagers.colette;
+        if (zinc === undefined || colette?.life === undefined) throw new Error('café');
+        remember(contextOf(sim), 'aubrune.acte2.train', true, 'duo');
+        colette.life.presence = 'here';
+        Object.assign(colette.body, { x: zinc.x, y: zinc.y - 0.6 });
+        wait(sim, 2);
+        Object.assign(sim.world.players[0].body, { x: zinc.x, y: zinc.y + 1 });
+        const sold = act(sim, 0, {
+          type: 'shop_sell',
           shop: 'cafe-de-la-halte',
           item: SOUP,
           count: 1,
-          cents: 100,
-          need: false,
-        } as const;
-        noteWork({ ...contextOf(sim), events: [sold] });
+        });
+        expect(sold).toContainEqual(expect.objectContaining({ type: 'shop_sold', item: SOUP }));
+        wait(sim, 0.3);
       }
       expect(countItem(sim.world.players[0], SOUP)).toBe(0);
       give(1);

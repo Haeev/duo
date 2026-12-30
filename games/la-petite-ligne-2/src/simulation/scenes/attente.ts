@@ -174,6 +174,8 @@ interface Presence {
   nearby: number;
   /** Dernier pas où quelqu'un faisait le geste demandé. */
   gesture: number;
+  /** L'attente (`run.since`) où une arrivée au point a déjà compté; `null`: aucune. */
+  arrived: number | null;
   /** Temps de retour (s) laissé en plus à qui revient d'une autre scène (`walkBack`). */
   walk: number;
 }
@@ -186,6 +188,7 @@ function presenceOf(look: Look, run: SceneRun): Presence {
     here: look.world.tick,
     nearby: look.world.tick,
     gesture: look.world.tick,
+    arrived: null,
     walk: 0,
   };
   presences.set(run, fresh);
@@ -194,13 +197,33 @@ function presenceOf(look: Look, run: SceneRun): Presence {
 
 /** Quelqu'un commence le geste (relâché, peut-être, avant le prochain contrôle) ou tente un choix. */
 export function noteGesture(look: Look, run: SceneRun): void {
-  presenceOf(look, run).gesture = look.world.tick;
+  const seen = presenceOf(look, run);
+  const def = look.content.places[run.place]?.scenes[run.id];
+  const parts = (def === undefined ? null : awaitOf(def, run))?.parts ?? [];
+  // Arriver à son point (`stand`, pas encore daté) compte une fois par attente: entrer et sortir en
+  // boucle figerait l'heure.
+  const arrives = parts.some((p, i) => {
+    const g = run.gestures?.[i];
+    return p.gesture?.type === 'stand' && g?.down === true && g.since === null;
+  });
+  if (arrives && seen.arrived === run.since) return;
+  if (arrives) seen.arrived = run.since;
+  seen.gesture = look.world.tick;
 }
 
-/** Quelqu'un fait-il le geste demandé ? Se tenir au point (`stand`) n'en est pas un: on y reste. */
+/**
+ * Quelqu'un fait-il le geste demandé ? Se tenir au point (`stand`) n'en est pas un: on y reste. Ni un
+ * geste déjà réussi, chacun pour soi: plus personne ne le suit.
+ */
 function inGesture(def: SceneDef, run: SceneRun): boolean {
-  const parts = awaitOf(def, run)?.parts ?? [];
-  return parts.some((p, i) => p.gesture?.type !== 'stand' && run.gestures?.[i]?.down === true);
+  const beat = awaitOf(def, run);
+  const parts = beat?.parts ?? [];
+  return parts.some(
+    (p, i) =>
+      p.gesture?.type !== 'stand' &&
+      run.gestures?.[i]?.down === true &&
+      (run.parts[i] !== true || beat?.together !== undefined),
+  );
 }
 
 /** À appeler à chaque contrôle: note si quelqu'un est à son poste, sur place, ou fait le geste. */
@@ -295,6 +318,12 @@ export function dayItClosed(look: Place, def: SceneDef): number {
   return sinceDawn < minutesPast(look, def) ? day - 1 : day;
 }
 
+/** L'heure (minute du jour) où une scène rangée derrière une autre cesse d'attendre son tour. */
+export function waitsUntil(look: Place, def: SceneDef): number {
+  const closed = look.world.minutes - minutesPast(look, def);
+  return (((Math.round(closed) + SCENE_WAITING.onStageMinutes) % 1440) + 1440) % 1440;
+}
+
 /** Cette attente peut-elle s'abandonner ? Elle a un lieu, et rien d'écrit avant elle. */
 function canMiss(def: SceneDef, run: Pick<SceneRun, 'beat'>): boolean {
   const somewhere = awaitOf(def, run)?.parts.some(
@@ -386,6 +415,8 @@ export type WayBack =
       readonly hint: string;
       /** La scène en cours, que l'autre tient à son poste: tant qu'il y est, rien ne reprend. */
       readonly heldBy: SceneDef | null;
+      /** La scène en cours, que ce joueur-ci tient à son poste. */
+      readonly holding: SceneDef | null;
     }
   | {
       readonly kind: 'other';
@@ -406,8 +437,14 @@ export function wayBack(look: Place, def: SceneDef, run: Called, me: PlayerIndex
   if (!canCutIn(look, run, beat))
     return playing === undefined ? { kind: 'over' } : { kind: 'after', current: playing };
   const mine = pendingParts(run, beat, me)[0];
-  if (mine !== undefined) return { kind: 'mine', hint: mine.hint, heldBy: heldByOther(look, me) };
   const other = me === 0 ? 1 : 0;
+  if (mine !== undefined)
+    return {
+      kind: 'mine',
+      hint: mine.hint,
+      heldBy: heldByOther(look, me),
+      holding: heldByOther(look, other),
+    };
   const theirs = pendingParts(run, beat, other)[0];
   return theirs === undefined
     ? { kind: 'over' }

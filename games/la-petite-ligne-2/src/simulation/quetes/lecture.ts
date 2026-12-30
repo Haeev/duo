@@ -21,11 +21,10 @@ import { eventsOn } from '../monde/agenda';
 import { eventDayKey, minutesSinceDawn } from '../monde/calendrier';
 import { recall } from '../regles/memoire';
 import { formatEuros } from '../sac/argent';
-import { lastCallRuns } from '../scenes/attente';
 import { evaluateStepAll } from './conditions';
 import { choiceOf, decisionState } from './decisions';
 import { sceneSeenOn } from './faits';
-import { dateText, openingOf, returnOf, returnText } from './retour';
+import { dateText, hourText, openingOf, returnOf, returnText } from './retour';
 import { activeSteps, currentChapter, findQuest } from './moteur';
 import { STORY } from './reglages';
 
@@ -133,14 +132,6 @@ export const OBJECTIVE_TOKENS: Readonly<Record<string, ObjectiveToken>> = {
   },
 };
 
-/** « 15 h », « 15 h 30 » (espaces insécables). */
-function hourText(minutes: number): string {
-  const nbsp = String.fromCharCode(0xa0);
-  const h = `${String(Math.floor(minutes / 60))}${nbsp}h`;
-  const m = minutes % 60;
-  return m === 0 ? h : `${h}${nbsp}${String(m).padStart(2, '0')}`;
-}
-
 /** L'objectif de l'étape là où elle en est (`objectives`), avant remplacement de ses mots. */
 function currentObjective(
   world: ReadonlyWorld,
@@ -216,7 +207,7 @@ function checklistOf(
 const RESTING_TEXT = '{nom}\u00a0: c’est fini pour cette fois. {retour}.';
 /** Le matin de la fête, avant qu'elle commence. */
 const TODAY_TEXT = '{nom}\u00a0: c’est aujourd’hui, {date}. {retour}.';
-/** Le dernier appel de l'ouverture court: son heure limite est passée. */
+/** L'ouverture se joue ou attend, son heure limite passée. */
 const OVERTIME_TEXT =
   '«\u00a0{titre}\u00a0»\u00a0: l’heure est passée, finissez vite ce qui est commencé.';
 
@@ -295,10 +286,21 @@ export function feastMissed(
   event: CalendarEventDef,
   place: string,
 ): boolean {
-  const { day } = world.common;
   const opening = openingOf(content, place, event);
-  if (opening === null || sceneSeenOn(world, place, opening.id) === day) return false;
+  if (opening === null) return false;
+  if (sceneSeenOn(world, place, opening.id) === world.common.day) return false;
   if (sceneStillToday(world, content, opening)) return false;
+  return feastOpenToDuo(world, content, event, place);
+}
+
+/** Cette fête a lieu aujourd'hui, et l'histoire du duo la lui a ouverte. */
+export function feastOpenToDuo(
+  world: ReadonlyWorld,
+  content: Content,
+  event: CalendarEventDef,
+  place: string,
+): boolean {
+  const { day } = world.common;
   return (
     recall(world, eventDayKey(place, event.id))?.v === day ||
     eventsOn({ world, content }, place, day).some((e) => e.id === event.id)
@@ -332,7 +334,7 @@ type FeastSteps =
   | {
       readonly kind: 'open';
       readonly steps: readonly QuestStepDef[];
-      /** Le dernier appel de son ouverture court: l'objectif écrit donne une limite déjà passée. */
+      /** Son ouverture se finit après l'heure: l'objectif écrit donne une limite déjà passée. */
       readonly overtime?: { readonly step: string; readonly scene: SceneDef };
     };
 
@@ -369,16 +371,16 @@ function feastSteps(
     opening !== undefined &&
     scene !== undefined &&
     run !== undefined &&
-    lastCallRuns({ world, content }, scene, run)
+    hoursOver(world, content, scene)
       ? { overtime: { step: opening.id, scene } }
       : {};
+  // Les scènes lancées qui attendent encore, même si une étape d'avant elles manque.
+  const waiting = line.chapters
+    .flatMap((c) => c.steps)
+    .filter((step) => !passed.includes(step.id) && sceneIsOpen(world, awaited(step)));
   if (!feastIsOn(world, content, event, place)) {
-    // La fête est finie, mais une scène lancée à temps attend encore: revenir suffit, même si une
-    // étape d'avant elle manque.
-    const late = line.chapters
-      .flatMap((c) => c.steps)
-      .filter((step) => !passed.includes(step.id) && sceneIsOpen(world, awaited(step)));
-    return late.length === 0 ? resting : { kind: 'open', steps: late, ...overtime };
+    // La fête est finie, mais une scène lancée à temps attend encore: revenir suffit.
+    return waiting.length === 0 ? resting : { kind: 'open', steps: waiting, ...overtime };
   }
   // Une clôture veut l'ouverture du même jour: manquée, elle ne se lancera plus cette année.
   const lost = (step: QuestStepDef): boolean => {
@@ -399,6 +401,8 @@ function feastSteps(
     !steps.includes(opening) &&
     sceneStillToday(world, content, scene);
   const list = again ? [opening, ...steps] : steps;
+  // La clôture se joue ou attend, même si une étape d'avant elle manque: elle se finit d'abord ou après.
+  for (const step of waiting) if (!list.includes(step)) list.push(step);
   return list.length === 0 ? resting : { kind: 'open', steps: list, ...overtime };
 }
 

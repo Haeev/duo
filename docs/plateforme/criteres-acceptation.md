@@ -94,7 +94,7 @@ Le cahier v0.2 laisse ces points ouverts, ou les tranche autrement que l'archite
 | H-18 | Machine réinstallée ou remplacée | À la première connexion, après confirmation des deux joueurs, l'autre machine lui recopie toutes les données du duo, et la nouvelle machine prend la place de l'ancienne dans le duo. Non prévu par l'architecture, où une machine réinstallée formerait un nouveau duo. | F07 | 059 |
 | H-19 | Date et durée dans l'historique | Date et heure de début, en heure locale; durée de jeu hors pauses et hors attentes de reconnexion. | F08 | 060 |
 | H-20 | Jeux sans fin de partie | Le jeu déclare s'il a des parties (avec un résultat) ou des sessions (sans résultat). Une session est inscrite quand on la quitte, avec la progression atteinte; la bibliothèque affiche alors la durée typique d'une session. | F04, F08, F09 | 065 |
-| H-21 | Modèle de score | Chaque jeu se range dans l'un des deux modes du manifeste, même s'il est asymétrique ou en coopétition: affrontement (un vainqueur ou une égalité) ou coopération (progression commune, dernière valeur déclarée par le jeu). | F04, F09 | 029, 068 |
+| H-21 | Modèle de score | Chaque jeu se range dans l'un des deux modes du manifeste, même s'il est asymétrique ou en coopétition: affrontement (un vainqueur ou une égalité) ou coopération (nombre de parties; une séance compte dès 5 minutes, question 66 du suivi, décision du client du 29 décembre 2026). La progression se dit au salon, hors du score: proposé par le studio, question 77 au suivi, en attente de la réponse du client. | F04, F09 | 029, 068 |
 | H-22 | Volumes | De 0 à 100 % par pas de 5 % (Origine et Fin: 0 et 100 %); gain effectif d'une catégorie = volume général × volume de la catégorie. | F10 | 069 |
 | H-23 | Plein écran | Aussi par raccourci: F11 sous Windows, Ctrl+Cmd+F sous macOS (UX 0.5). | F10 | 071 |
 | H-24 | Taille de l'interface | 100, 125 ou 150 %, appliquée au lanceur et aux surcouches de la plateforme; les jeux reçoivent la valeur par le SDK. | F10 | 072 |
@@ -377,6 +377,18 @@ Chaque message attendu par un critère a un identifiant. Son texte exact est cel
 - Étant donné un jeu dont le manifeste exige une version du SDK plus récente que celle de l'application,
 - quand on ouvre la bibliothèque,
 - alors le jeu est marqué indisponible avec M-13 et ne peut pas être choisi pour un salon.
+- Vérification: U, E. Jalon: alpha.
+
+**CA-PF-133. Jeu abîmé**
+- Étant donné un jeu installé dont un fichier manque, est vide ou ne se lit plus,
+- quand on ouvre la bibliothèque,
+- alors sa carte reste en place et ne lance rien; elle dit la vraie cause parmi celles d'E07 (UX 7.5) et, dans tous les états, « Tes sauvegardes ne sont pas touchées. »; « Réessayer » et « Installer depuis un fichier » restent visibles, sans effet pendant la réparation, et gardent le focus du clavier, qui passe à la carte saine une fois le jeu réparé. Internet n'est promis que s'il manque: Duo cherche alors chaque minute, et reprend son rythme ordinaire dès que le jeu est remis.
+- Vérification: U, E. Jalon: alpha.
+
+**CA-PF-134. Invitation que cet ordinateur ne peut pas suivre**
+- Étant donné un salon ouvert en face pour un jeu qui est ici abîmé, en cours de lecture, en téléchargement ou absent,
+- quand l'invitation s'affiche,
+- alors elle dit laquelle de ces raisons empêche de rejoindre et quoi faire, « Rejoindre » reste inactif, et elle laisse place à l'invitation ordinaire dès que le jeu est là.
 - Vérification: U, E. Jalon: alpha.
 
 ### F05 Cycle de vie d'un jeu
@@ -915,6 +927,12 @@ Chaque message attendu par un critère a un identifiant. Son texte exact est cel
 
 Les cas de base sont décrits en F13 (CA-PF-090 à CA-PF-093, CA-PF-125, CA-PF-126) et en F07 (CA-PF-124); ce critère couvre toutes les combinaisons.
 
+**CA-PF-135. Deux versions du même jeu**
+- Étant donné deux ordinateurs en Duo 0.5.0 ou plus récent, avec deux versions différentes du même jeu,
+- quand l'un rejoint le salon de l'autre,
+- alors chacun lit les deux versions et qui doit mettre son jeu à jour, « C'est parti » est retiré et inactif chez les deux, et aucune partie ne commence; une version changée au dernier instant fait refuser la partie, sans rien inscrire à l'historique. Face à un Duo 0.4.0 qui héberge, l'ordinateur à jour refuse de même.
+- Vérification: U, EL. Jalon: alpha.
+
 **CA-PF-107. Toutes les combinaisons de versions**
 - Étant donné les combinaisons suivantes: protocole de session identique ou différent; API du pont de chaque machine suffisante ou non pour le SDK exigé par le jeu; jeu identique, plus ancien chez l'invité, plus ancien chez l'hôte, ou absent chez l'invité; jeu en lockstep avec des versions d'Electron différentes,
 - quand les deux machines tentent de jouer ensemble,
@@ -1022,7 +1040,7 @@ Les cas de base sont décrits en F13 (CA-PF-090 à CA-PF-093, CA-PF-125, CA-PF-1
 | F01 Profil | CA-PF-001 à CA-PF-006 | U, E, EL | alpha | H-01, H-02, H-03 |
 | F02 Découverte et connexion | CA-PF-007 à CA-PF-021, CA-PF-118, CA-PF-119, CA-PF-131 | U, E, EL, CI, M | prototype (007, 008, 010, 118) | H-04 à H-07, H-34, H-35 |
 | F03 Salon | CA-PF-022 à CA-PF-028, CA-PF-120 | U, E, EL, M | prototype (022, 023, 024) | H-08 |
-| F04 Bibliothèque | CA-PF-029 à CA-PF-032 | U, E, EL | alpha | H-20, H-21 |
+| F04 Bibliothèque | CA-PF-029 à CA-PF-032, CA-PF-133, CA-PF-134 | U, E, EL | alpha | H-20, H-21 |
 | F05 Cycle de vie d'un jeu | CA-PF-033 à CA-PF-043, CA-PF-130, CA-PF-132 | E, EL, M | prototype (033, 037) | H-09 à H-13, H-33 |
 | F06 Déconnexion | CA-PF-044 à CA-PF-050 | EL, M | alpha | H-09, H-14, H-15 |
 | F07 Sauvegardes | CA-PF-051 à CA-PF-059, CA-PF-123, CA-PF-124 | U, E, EL, CI, M | alpha | H-16, H-17, H-18, H-32 |
@@ -1031,7 +1049,7 @@ Les cas de base sont décrits en F13 (CA-PF-090 à CA-PF-093, CA-PF-125, CA-PF-1
 | F10 Réglages | CA-PF-069 à CA-PF-075 | U, E, EL, M | alpha | H-22 à H-25 |
 | F11 Installation | CA-PF-076 à CA-PF-083, CA-PF-127 | E, CI, D, M | alpha (083, 127), bêta | H-26, H-27 |
 | F12 Nouveaux jeux | CA-PF-084 à CA-PF-089 | E, EL, M | alpha | H-28 |
-| F13 Compatibilité | CA-PF-090 à CA-PF-093, CA-PF-125, CA-PF-126, CA-PF-107 | U, E, EL | alpha | H-29, H-32 |
+| F13 Compatibilité | CA-PF-090 à CA-PF-093, CA-PF-125, CA-PF-126, CA-PF-107, CA-PF-135 | U, E, EL | alpha | H-29, H-32 |
 
 ### 7.2 Exigences transverses vers les critères
 
@@ -1104,3 +1122,4 @@ Les autres critères à vérifier chez le client (pare-feu et autorisations refu
 | 2026-10-30 | 0.1 | Première version, d'après le cahier des charges v0.1 (décisions Q2 et Q3 incluses) | qa-testeur |
 | 2026-10-30 | 0.2 | Alignement sur le cahier v0.2 (F02, F06, F13, section 6, Q5, Q6), sur l'architecture v0.1 (compatibilité, copie des jeux, chaîne de révisions, budgets) et sur la spécification UX v0.1 (reprise des deux côtés, fin de partie, échange de touches, présence, tailles d'écran); critères CA-PF-118 à CA-PF-132 ajoutés; hypothèses H-32 à H-35 ajoutées | qa-testeur |
 | 2026-12-30 | 0.3 | H-11 et CA-PF-062: séances comptées dès 5 minutes (question 66 du suivi, décision du client du 29 décembre 2026) et fins qui disent « interrompue »; CA-PF-038 accordé à H-11. CA-PF-068: progression dite au salon, hors du score: proposé par le studio, question 77 au suivi, en attente de la réponse du client | client (question 66), studio (question 77) |
+| 2026-12-30 | 0.4 | CA-PF-133 à CA-PF-135 ajoutés: jeu abîmé, invitation bloquée, deux versions du même jeu; H-21 accordée à la question 66 | qa-testeur |
