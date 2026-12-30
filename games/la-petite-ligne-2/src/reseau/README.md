@@ -95,6 +95,8 @@ Préférer un dictionnaire par identifiant à un grand tableau sans `id`: il par
 | sauvegarde, lieux livrés, au jour 999           | 448 636 |             | budget d'essai 524 288                                                |
 | la même, avec Hautefonte                        | 525 205 |             | 917 au-dessus du budget d'essai, sous le mur du manifeste (1 048 576) |
 
+Mur des 64 morceaux (`MAX_PARTS`): la progression l'atteindrait vers 8 900 faits, près du double du pire d'aujourd'hui. Au-delà, l'invité refuse la révision et garde son dernier état; s'il relance son jeu, il n'est jamais prêt. Il lit une fois l'alerte générale d'un message refusé (`session.ts`), qui n'en dit pas la cause. L'hôte le journalise dès 58 morceaux, puis en erreur au-delà de 64, une fois par séance (`tests/reseau-murs.test.ts`). Rien ne le dit encore au joueur qui héberge.
+
 Le nombre de clés possibles est fini: passé trente jours où tout se fait, la progression ne grossit plus que des chiffres du jour. Les 32 768 octets de `BUDGET_BYTES.progress` et `BUDGET_BYTES.place`, et les 65 536 de `PLACE_OBJECTS_STATE_BYTES`, ne gardent donc que les états fabriqués de `tailles.test.ts` et de `grands-lieux.test.ts`, pas une vraie fin de partie; aucun message n'a cette taille.
 
 ## Débit

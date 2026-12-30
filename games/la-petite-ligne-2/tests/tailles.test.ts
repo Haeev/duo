@@ -2,6 +2,7 @@
 import * as v from 'valibot';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { SceneRun, StoryState } from '../src/donnees/schemas/scene';
+import { isDish } from '../src/simulation/quetes/auteurs';
 import { isCalling, missedItsHour } from '../src/simulation/scenes/attente';
 import { SCENE_WAITING } from '../src/simulation/scenes/reglages';
 import { SLICES, WorldSchema } from '../src/etat/monde';
@@ -435,8 +436,18 @@ describe('tailles des messages', () => {
     const without = size();
     for (const { line, steps } of busiest) {
       const quest = quests[line.id];
-      if (quest !== undefined) quest.work = Object.fromEntries(steps.map((id) => [id, [0, 1]]));
+      // Les plats attendus en remise ont leur propre clé, chacun le sien (`plat:`).
+      const open = line.chapters.flatMap((c) => c.steps).filter((s) => steps.includes(s.id));
+      const dishes = open
+        .flatMap((s) => s.done)
+        .flatMap((c) =>
+          c.type === 'deliver' && isDish(content, c.item) ? [`plat:${c.item}`] : [],
+        );
+      const keys = [...steps, ...dishes];
+      if (quest !== undefined) quest.work = Object.fromEntries(keys.map((id) => [id, [0, 1]]));
     }
+    const kept = Object.values(quests).flatMap((quest) => Object.keys(quest.work ?? {}));
+    expect(kept.filter((key) => key.startsWith('plat:')).length).toBeGreaterThan(0);
     expect(v.safeParse(WorldSchema, sim.world).success).toBe(true);
     const share = size() - without;
     expect(lines.length).toBeGreaterThan(15);
