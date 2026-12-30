@@ -62,6 +62,9 @@ const evenements = lireJson(path.join(JEU, 'src/audio/donnees/evenements.json'))
 const ambiances = lireJson(path.join(JEU, 'src/audio/donnees/ambiances.json'));
 const voix = lireJson(path.join(JEU, 'src/audio/donnees/voix.json'));
 const musique = lireJson(path.join(JEU, 'src/audio/musique/donnees/musique.json'));
+// Le jeu n'écrit pas les valeurs par défaut de ses tables (`schemas.ts`): on les remet.
+for (const regle of [...evenements.rules, ...(musique.jingleRules ?? [])])
+  regle.audience ??= 'both';
 const documentSonore = readFileSync(path.join(RACINE, CONFIG.documentSonore), 'utf8');
 
 function fichiersSous(dossier, extension) {
@@ -342,7 +345,7 @@ function phraseRegleMusique(r) {
       )
     )
       erreurs.push(`condition de musique inconnue « ${cle} » (règle ${r.id})`);
-  const rythme = M.rythmes[r.pacing];
+  const rythme = M.rythmes[r.pacing ?? 'steady'];
   return `${parts.join(' ')}${rythme ? `, ${rythme}` : ''}`;
 }
 function ouMorceau(id) {
