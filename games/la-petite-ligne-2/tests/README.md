@@ -2,6 +2,8 @@
 
 Suite rapide (`pnpm test`): un fichier court par nouveauté, au plus 60 s de jeu simulées, moins de 5 s; un test de plus de 20 s échoue. `aides.ts`: contenu, partie neuve, données modifiables; les tests partent de la gare d'essai (`TEST_START`), le vrai départ du jeu (prologue) se lit par `gameDataFiles`.
 
+Durées de fabrication des tuiles (`rendu/etapes-tuiles.test.ts`): chaque étape est jugée sur son meilleur temps de six passages, bâtiments neufs à chaque fois. Le premier passage, à froid, ne compte pas: en jeu, la toute première découpe d’un bâtiment peut prendre plus (3,6 ms relevées une fois, isolée, le 2026-12-30), une seule fois par bâtiment.
+
 - `donnees.test.ts`: validateurs. `gabarits.test.ts`: un exemplaire factice par gabarit paraît en jeu sans code.
 - `pas.test.ts`: pas de simulation, unions, sauvegarde. `tailles.test.ts`: budgets des messages sur l'état au pire.
 - `reseau.test.ts`: deux instances du SDK en mémoire. `reconnexion-activites.test.ts`: coupure de la liaison en pleine activité, une par activité, sur le banc `aides-coupure.ts` (2 s sans l'autre, pause, retour).

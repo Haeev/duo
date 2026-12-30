@@ -306,6 +306,11 @@ export interface GameRenderer {
    */
   veiled(): boolean;
   /**
+   * Le lot de code du tram n'a pas pu être lu: un voyageur ne verra pas sa rame tant qu'il ne se lit
+   * pas. Un modèle de rame manquant ne compte pas: la rame se montre alors en forme simple.
+   */
+  rideFailed(): boolean;
+  /**
    * Le joueur ne voit pas ce que ses touches viseraient: au noir (`veiled`), ou pendant qu'une porte
    * ou la nuit change la vue (`passing`). L'interface, elle, ne se ferme que sur `veiled`.
    */
@@ -512,6 +517,7 @@ class Engine implements GameRenderer {
   /** Tramway du lieu (`tramway/`, lot chargé à l'entrée), et la scène du voyage de ce joueur. */
   private trams: TramLayer | null = null;
   private tramsLoading = false;
+  private tramsFailed = false;
   /** Secondes avant de redemander un lot qui ne s'est pas lu. */
   private tramsRetry = Infinity;
   private tramKit: TramRender | null = null;
@@ -679,6 +685,8 @@ class Engine implements GameRenderer {
   };
   /** Temps restant du fondu de sommeil (s), 0: aucun. */
   private sleepFade = 0;
+  /** Lumière du fondu de sommeil à cette image (0 à 1). */
+  private sleepLight = 1;
   /** Espaces du lieu (le dehors et ses pièces), `null` pour un lieu sans pièce. */
   private spaces: Spaces | null = null;
   /** Espace dessiné: la pièce du joueur local, `null` dehors; `undefined`: pas encore posé. */
@@ -810,14 +818,13 @@ class Engine implements GameRenderer {
 
   /** Exposition du fondu de sommeil: 1 hors fondu, descend à 0, tient, puis remonte. */
   private fadeExposure(dt: number): number {
-    if (this.sleepFade <= 0) return 1;
     this.sleepFade = Math.max(0, this.sleepFade - dt);
     const { seconds, holdPart } = RENDER_SETTINGS.sleepFade;
     const progress = 1 - this.sleepFade / seconds;
     const ramp = (1 - holdPart) / 2;
-    if (progress < ramp) return 1 - progress / ramp;
-    if (progress < ramp + holdPart) return 0;
-    return (progress - ramp - holdPart) / ramp;
+    // Descend, tient, remonte: la plus claire des deux pentes, jamais sous 0.
+    this.sleepLight = Math.max(0, 1 - progress / ramp, (progress - ramp - holdPart) / ramp);
+    return this.sleepLight;
   }
 
   /** Passe au noir dès cette image, même si son exposition est déjà calculée. */
@@ -952,6 +959,7 @@ class Engine implements GameRenderer {
       ([kit]) => {
         this.tramsLoading = false;
         this.tramsRetry = Infinity;
+        this.tramsFailed = false;
         this.tramKit = kit;
         if (this.disposed || this.place?.description.id !== id || this.trams !== null) return;
         this.placeTrams(kit, place);
@@ -961,6 +969,7 @@ class Engine implements GameRenderer {
         // Le lot ne s'est pas lu: la partie continue sans ses rames, et on le redemande.
         this.tramsLoading = false;
         this.tramsRetry = TRAM_RETRY_SECONDS;
+        this.tramsFailed = true;
       },
     );
   }
@@ -1618,15 +1627,18 @@ class Engine implements GameRenderer {
     return (this.ink?.warm() ?? true) && !this.tramsLoading;
   }
 
+  rideFailed(): boolean {
+    return this.tramsFailed;
+  }
+
   lit(): boolean {
     return !this.cut.running && !this.veiled() && !this.passage.running && this.sleepFade <= 0;
   }
 
   passing(): boolean {
     if (this.passage.blind) return true;
-    const { seconds, holdPart } = RENDER_SETTINGS.sleepFade;
-    // La nuit: jusqu'au milieu de la remontée.
-    return this.sleepFade > (seconds * (1 - holdPart)) / 4;
+    // La nuit: seulement tant que l'image ne se lit pas (0,7 s sur 1,6).
+    return this.sleepLight < RENDER_SETTINGS.sleepFade.readable;
   }
 
   blind(): boolean {
