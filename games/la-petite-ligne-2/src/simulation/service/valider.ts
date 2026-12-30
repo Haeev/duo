@@ -1,7 +1,7 @@
 /**
- * Contrôles croisés des services, appelés par `donnees/valider.ts`: chaque meuble nommé est dans la
- * salle, chaque plat et chaque client existent, le tour de types suffit aux couverts, et l'ardoise
- * se remplit dès le premier jour. Une faute nomme son fichier.
+ * Contrôles croisés des services, appelés par `donnees/valider.ts` quand le moteur est là: chaque
+ * meuble nommé est dans la salle, chaque plat et chaque client existent, le tour de types suffit aux
+ * couverts, et l'ardoise se remplit dès le premier jour. Une faute nomme son fichier.
  */
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { ServiceDef } from '../../donnees/schemas/service';

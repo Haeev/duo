@@ -55,6 +55,8 @@ import type { Feat } from './evenements';
 import { SERVICE } from './reglages';
 import { serviceAim } from './visee';
 
+export { validateServices } from './valider';
+
 const PLAYERS = [0, 1] as const;
 /** Entrés, ni servis ni partis: ceux qu'on n'a pas encore vus n'attendent rien. */
 const STILL_WAITING: ReadonlySet<ServiceClient['state']> = new Set([

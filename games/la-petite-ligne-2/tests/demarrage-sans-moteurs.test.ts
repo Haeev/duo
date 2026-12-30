@@ -17,7 +17,7 @@ const AT_STARTUP: Readonly<Record<string, readonly string[]>> = {
   tramway: ['porte.ts', 'places.ts', 'evenements.ts'],
   foule: ['porte.ts'],
   // Fichiers légers, déjà importés avant la porte: visée, geste et registre des briques, intentions,
-  // événements, validateurs, repas, rapprochements. `moteur.ts` et `approche.ts` attendent le lieu.
+  // événements, faits, repas, rapprochements. `moteur.ts`, `approche.ts` et `valider.ts` attendent le lieu.
   service: [
     'porte.ts',
     'briques.ts',
@@ -28,7 +28,6 @@ const AT_STARTUP: Readonly<Record<string, readonly string[]>> = {
     'offres.ts',
     'plats.ts',
     'reglages.ts',
-    'valider.ts',
     'visee.ts',
   ],
 };

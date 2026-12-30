@@ -12,7 +12,9 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 | `briques.ts`            | brique `apron`: le crochet où l'on prend son poste                                                       |
 | `faits.ts`              | faits écrits: `services.<id>.faits`, `.jour`, `.servis`, `.record`, `.reussis`, `.cloche`, `.don-<don>`  |
 | `reglages.ts`           | toutes les durées et les parts, communes aux services                                                    |
-| `valider.ts`            | contrôles au chargement: meubles, plats, clients, créneau, assez de types pour les couverts              |
+| `valider.ts`            | contrôles à l'entrée du lieu, avec le moteur: meubles, plats, clients, créneau, types pour les couverts  |
+
+**Contrôle tardif**: `valider.ts` arrive avec le moteur, donc à l'entrée dans la ville. Sur la machine des joueurs, la partie `service` des plats communs (`commun/recettes`) et les crochets de tablier ne sont plus contrôlés avant; les essais, moteurs donnés d'avance, contrôlent toujours tout. Une fiche fausse ou un moteur absent tient le lieu fermé, avec son message (`tests/service-fiche-fausse.test.ts`).
 
 État: `etat/service.ts`, dans le lieu (`place.service`), entier sur les deux machines et dans la sauvegarde. La séparation des informations se fait à la lecture: l'interface et le rendu passent par `serviceView`, jamais par l'état. Rien à déclarer pour les coupures: la pause suspend, la reprise d'une sauvegarde rend le geste en cours (ticket à refaire) et garde tout le reste.
 
