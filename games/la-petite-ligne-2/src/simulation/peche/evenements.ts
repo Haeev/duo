@@ -49,6 +49,8 @@ export const FISHING_EVENTS = [
     reason: v.picklist(['missed', 'escaped', 'cancelled', 'invalid']),
     /** Rangée par l'hôte: elle attendait depuis trop longtemps (joueur parti de son clavier). */
     late: v.exactOptional(v.literal(true)),
+    /** Pêche à deux, ratée à cause d'une absence: l'appât est rendu. */
+    baitBack: v.exactOptional(v.literal(true)),
   }),
   /** Pêche à deux: ce joueur a quitté son clavier (`away`), ou y est revenu. L'autre le lit. */
   v.strictObject({

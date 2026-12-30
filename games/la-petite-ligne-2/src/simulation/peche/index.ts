@@ -56,6 +56,12 @@ type FishingIntent = Extract<Intent, { type: `fish_${string}` }>;
  */
 const castAt = new WeakMap<DeepReadonly<FishingLine>, number>();
 
+/** Qui a quitté son clavier pendant un combat à deux, et les pas joués ainsi (hôte seulement). */
+const absences = new WeakMap<
+  DeepReadonly<FishingLine>,
+  { readonly away: [boolean, boolean]; ticks: number }
+>();
+
 /** Secondes depuis le lancer de cette ligne, chez l'hôte. */
 function sinceCast(sim: SimContext, line: DeepReadonly<FishingLine>): number {
   return hostSecondsSince(sim.world, { tick: line.tick, atMs: castAt.get(line) ?? null });
@@ -364,13 +370,24 @@ function stepPairLine(
     if (elapsed >= line.approach + plunge) hookPair(sim, player, line);
     return false;
   }
+  const absence = absences.get(line);
+  if (absence?.away.includes(true) === true) absence.ticks += 1;
   const { changed, escaped } = stepPair(line, pair, sim.world.tick);
   if (changed) sim.touch('place');
   const netter = sim.world.players[pair.netter].body;
   const gone = Math.hypot(netter.x - line.stanceX, netter.y - line.stanceY) > FISHING.pair.radius;
   if (!escaped && !gone) return false;
+  // Le temps continue pendant une absence, mais elle ne coûte pas l'appât (décision, 30 décembre 2026).
+  const excused =
+    escaped &&
+    line.bait !== undefined &&
+    (absence?.ticks ?? 0) * SIM_DT >= FISHING.pair.awaySeconds;
+  if (excused) giveBack(sim, player, line);
   endLine(sim, fishing, player, true);
-  sim.emit({ type: 'fish_lost', player, reason: 'escaped' });
+  sim.emit({
+    ...{ type: 'fish_lost', player, reason: 'escaped' },
+    ...(excused ? { baitBack: true } : {}),
+  });
   return true;
 }
 
@@ -429,8 +446,13 @@ export const fishingSystem: GameSystem = {
       plungeNet(sim, player, intent.lane, intent.tick);
     } else if (intent.type === 'fish_away') {
       const fishing = placeOf(sim)?.fishing;
-      if (fishing !== undefined && pairRole(fishing.lines, player) !== null)
-        sim.emit({ type: 'fish_away', player, away: intent.away });
+      const role = fishing === undefined ? null : pairRole(fishing.lines, player);
+      const line = role === null ? null : (fishing?.lines[role.angler] ?? null);
+      if (line === null) return;
+      const absence = absences.get(line) ?? { away: [false, false], ticks: 0 };
+      absence.away[player] = intent.away;
+      absences.set(line, absence);
+      sim.emit({ type: 'fish_away', player, away: intent.away });
     } else if (intent.type === 'fish_cancel') {
       const fishing = placeOf(sim)?.fishing;
       if (fishing === undefined || fishing.lines[player] === null) return;

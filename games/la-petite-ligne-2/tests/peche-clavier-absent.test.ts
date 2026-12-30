@@ -205,7 +205,7 @@ describe('pêche seul', () => {
 
 describe('pêche à deux', () => {
   /** La carpe à deux est ferrée: l'hôte à la canne, l'invité à l'épuisette. */
-  function pair(): Table {
+  function pair(bait: string | null = null, leftEarly = false): Table {
     const sim = pond(
       contentWith((files) => {
         files['commun/prises/vieille-carpe.json'] = {
@@ -217,19 +217,22 @@ describe('pêche à deux', () => {
             ...{ feints: 1, sizeCm: { min: 60, max: 70 }, shadow: 'huge' },
           },
           unique: {
-            ...{ spot: 'etang', when: [], bait: null, crew: 'pair' },
+            ...{ spot: 'etang', when: [], bait, crew: 'pair' },
             ...{ fact: 'essai-gare.carpe.sortie', toBag: true },
           },
         };
       }),
     );
     rodInHand(sim, 1, { ...BANK, x: BANK.x + 2 });
+    if (bait !== null) sim.world.players[0].toolbar[0] = { item: bait, count: 1 };
     remember(contextOf(sim), 'essai-gare.carpe.affut', true, 'duo');
     const at = table(sim);
     at.frames(2);
     at.tap(0);
     at.frames(1);
     at.tap(0);
+    at.frames(5);
+    if (leftEarly) leave(at, 0);
     at.frames(1500, () => phase(at.sides[1]) === 'pair-epuisette');
     at.frames(2);
     expect(phase(at.sides[0])).toBe('pair-canne');
@@ -316,6 +319,38 @@ describe('pêche à deux', () => {
     at.frames(2);
     expect(says(rod), 'la consigne revient').toContain('Tiens');
   });
+
+  it('FF03: parti avant la touche: le combat commence sans lui, l’autre le lit aussi', () => {
+    const at = pair(null, true);
+    at.frames(5);
+    expect(says(at.sides[1])).toBe(FISHING_TEXTS.mateAway.rod.replace('{nom}', name(at, 0)));
+  });
+
+  const LONG = FISHING.pair.awaySeconds + 2;
+  it.each([
+    ['la canne absente longtemps', 0, LONG, 1],
+    ['l’épuisette absente longtemps', 1, LONG, 1],
+    ['une absence d’un instant', 0, 2, 0],
+    ['personne d’absent', null, 0, 0],
+  ] as const)(
+    'appât d’une prise ratée, %s: rendu seulement si c’est l’absence',
+    (_, who, seconds, back1) => {
+      const at = pair('pomme');
+      const mine = (): number => countItem(at.sim.world.players[0], 'pomme');
+      expect(mine(), 'mangé à la touche').toBe(0);
+      if (who !== null) leave(at, who);
+      at.frames(3);
+      at.hostOnly(seconds);
+      back(at);
+      at.frames(3);
+      at.hostOnly(FISHING.pair.maxSeconds);
+      at.frames(2);
+      expect(line(at.sim)).toBeNull();
+      expect(mine()).toBe(back1);
+      const word = back1 === 1 ? FISHING_TEXTS.pairEscapedAway : FISHING_TEXTS.pairEscaped;
+      for (const side of at.sides) expect(says(side)).toBe(word);
+    },
+  );
 
   it('pause: la canne se dit lâchée, personne n’est donné pour absent', () => {
     const at = pair();

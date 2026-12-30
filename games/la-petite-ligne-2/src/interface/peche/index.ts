@@ -507,7 +507,7 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
       // À l'épuisette d'une pêche à deux: l'eau, sans la canne.
       const role = world === null || me === null ? null : pairOf(world, me);
       if (role === null) toldAway = mateAway = false;
-      else if (!away) tellAway(false);
+      else tellAway(away);
       if (role?.role === 'net' && world !== null && feastLeft <= 0) {
         if (!netting) {
           netting = true;
@@ -570,7 +570,11 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
         if (event.player === me) game = null;
         netting = false;
         if (event.reason === 'escaped' && (mine || wasNetting))
-          say(FISHING_TEXTS.pairEscaped, NOTICE_ESCAPED_S, true);
+          say(
+            event.baitBack === true ? FISHING_TEXTS.pairEscapedAway : FISHING_TEXTS.pairEscaped,
+            NOTICE_ESCAPED_S,
+            true,
+          );
         else if (event.late === true && event.player === me)
           say(FISHING_TEXTS.putAway, NOTICE_PUT_AWAY_S, true);
         root.dataset.phase = feastLeft > 0 ? 'fete' : noticeLeft > 0 ? 'avis' : 'closed';

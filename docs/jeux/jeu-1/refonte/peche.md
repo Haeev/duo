@@ -19,7 +19,7 @@ Espace (lancer, ferrer, mouliner), Q et D (viser, contrer), Retour arrière (ran
 Clavier parti (autre fenêtre, carnet de séance, pause), décisions du 29 décembre 2026:
 
 - **Seul**: ce qui était tenu se lâche et la ligne attend, jusqu'au premier appui de jeu après le retour; cet appui reprend, il ne lance ni ne ferre. Si l'absence dure au point que l'hôte range la ligne, un message le dit au retour et l'appât mangé revient au sac (l'ombre n'est pas effrayée).
-- **À deux**: le temps continue. L'autre lit « {nom} a lâché sa canne. » ou « {nom} a posé l'épuisette. » jusqu'au retour. « Elle a filé » attend le retour pour s'effacer; un plongeon raté ne masque pas « Canne lâchée »; à l'épuisette, on ne parle pas de canne.
+- **À deux**: le temps continue. L'appât d'une prise ratée est rendu si l'un des deux a manqué au moins 10 s en tout (décision du 30 décembre 2026); ratée autrement, il reste perdu. L'autre lit « {nom} a lâché sa canne. » ou « {nom} a posé l'épuisette. » jusqu'au retour. « Elle a filé » attend le retour pour s'effacer; un plongeon raté ne masque pas « Canne lâchée »; à l'épuisette, on ne parle pas de canne.
 
 ## Pourquoi c'est amusant dix fois de suite
 

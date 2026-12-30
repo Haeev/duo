@@ -33,6 +33,8 @@ export const FISHING_TEXTS = {
   },
   /** Elle a cassé la ligne: aucune punition, on peut réessayer. */
   pairEscaped: 'Elle a filé. Elle reviendra: réessayez ce soir ou demain.',
+  /** La même, parce que l'un des deux avait quitté son clavier. */
+  pairEscapedAway: 'Elle a filé pendant l’absence: l’appât est rendu. Réessayez ce soir ou demain.',
 } as const;
 
 /** Taille en centimètres, à la française: « 23,4 cm ». */
