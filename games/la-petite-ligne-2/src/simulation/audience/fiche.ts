@@ -44,7 +44,8 @@ export const CouncilSheetSchema = v.strictObject({
         things: v.tuple([Thing, Thing, Thing]),
         /** Des papiers sur la table, ou des gens sur le banc. */
         from: v.picklist(['table', 'bench']),
-        replies: v.strictObject({ both: Line, thing: Line, line: Line, none: Line }),
+        /** Paire juste; l'apport manque; la phrase manque. Les deux manquent: l'apport, puis la phrase. */
+        replies: v.strictObject({ both: Line, noThing: Line, noLine: Line }),
       }),
     ),
     v.length(4),

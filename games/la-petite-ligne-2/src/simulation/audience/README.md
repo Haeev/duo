@@ -2,7 +2,7 @@
 
 **Verdict: la forme tient à deux; ce n'est pas encore un jeu de mains.** Avec les questions refaites,
 chacun a besoin de l'autre et les deux postes travaillent. Mais on y lit la moitié du temps, et un
-joueur très lent fait attendre l'autre 47 à 74 s selon la variante, au lieu de 30. Le prototype
+joueur très lent fait attendre l'autre 50 à 77 s selon la variante, au lieu de 30. Le prototype
 s'arrête là: le reste se juge à deux, avec de vraies personnes.
 
 Hors du jeu: sa porte n'est dans aucun registre, aucun lieu ne le déclare, aucune quête ne s'en sert.
@@ -54,7 +54,7 @@ joueur 1 / joueur 2. Écouter un autre siège compte comme une attente. Seuil de
 | pupitre | 47 % | 16 %  | 7 %       | 4 %                         | 25 %   |
 | salle   | 50 % | 10 %  | 7 %       | 20 %                        | 13 %   |
 
-**Chacun a-t-il besoin de l'autre ?** « Seuls »: chaque moitié devine au taux du second essai à
+**Chacun a-t-il besoin de l'autre ?** « Seuls »: chaque moitié devine au taux des essais à
 l'aveugle de la session principale (des modèles, pas des humains). 200 manches, `une`. L'attente va de
 la fin de ses propres lectures à l'arrivée de l'indice.
 
@@ -70,7 +70,7 @@ qu'une reprise), 200 manches:
 
 |                                           | Duo qui se parle           | Duo muet                    |
 | ----------------------------------------- | -------------------------- | --------------------------- |
-| le siège dit quelle moitié manque (`une`) | 1,2 à 1,3 essai, 4 au pire | 2,7 à 3,1 essais, 4 au pire |
+| le siège dit quelle moitié manque (`une`) | 1,2 à 1,3 essai, 4 au pire | 2,2 à 2,3 essais, 4 au pire |
 | le siège juge la paire (`paire`)          | 1,2 à 1,3 essai, 5 au pire | 9 à 10 essais, 56 au pire   |
 
 Le duo muet de `paire` retire au sort: un duo méthodique épuiserait les neuf paires en neuf essais.
@@ -78,8 +78,10 @@ Le duo muet de `paire` retire au sort: un duo méthodique épuiserait les neuf p
 ## Ce qu'on en retient
 
 - À chaque question, chacun dit une chose utile à l'autre: 3 à 6 s de parole par indice.
-- Dire quelle moitié manque aide beaucoup le duo muet: trois essais suffisent. Avec une seule reprise,
-  il échoue quand même le plus souvent. Ne pas en accorder davantage.
+- **La réplique d'erreur redonne l'indice à voix haute** (« je vous avais demandé un imprimé »): après
+  elle, plus besoin de l'autre. Un duo muet manque tout au premier passage, puis réussit presque
+  toujours à la reprise: environ 2,3 questions gagnées sur 4 sans un mot. Pour l'éviter, dire la
+  réplique d'une moitié au joueur de l'autre moitié seulement. Non essayé.
 - Pour un duo qui se parle, `paire` ne coûte presque rien de plus et raccourcit l'attente: à la
   minute libre, les deux moitiés sont à refaire. Dans les autres, un seul des deux a du travail.
 - Joueur très lent: le seuil est dépassé partout, surtout avec `deux`. Écouter les autres sièges ne
@@ -88,10 +90,10 @@ Le duo muet de `paire` retire au sort: un duo méthodique épuiserait les neuf p
 - L'aide à 80 s vise la moitié qui n'a pas bougé, même si elle n'attend que l'indice de l'autre: elle
   peut donc aider le mauvais joueur. À préciser dans la fiche.
 - Un joueur peut dicter: l'autre lui lit ses choix et obéit. Rien ne l'empêche, et la manche se gagne
-  aussi bien (190 s au lieu de 176).
+  aussi bien (194 s au lieu de 178).
 - Au pupitre, les mains font peu: la molette et trois phrases.
-- L'Indicateur et le registre servent aux questions 1 et 2: ouvertes ensemble, chaque papier n'est
-  qu'une fois sur la table et vaut pour les deux sièges.
+- L'Indicateur sert aux questions 1 et 2: ouvertes ensemble, il n'est qu'une fois sur la table et vaut
+  pour les deux sièges.
 
 ## Le témoin
 

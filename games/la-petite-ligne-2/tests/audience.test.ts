@@ -42,17 +42,17 @@ interface Played {
 }
 
 /**
- * Second essai à l'aveugle du 2026-12-30, fait par la session principale sur ces textes: des lecteurs
+ * Essais à l'aveugle du 2026-12-30 (le troisième; le deuxième pour les questions 4 et 6), faits par la session principale sur ces textes: des lecteurs
  * neufs (des modèles, pas des humains), chacun avec sa seule moitié. Réussites sur six.
  */
 const READERS = new Map(
   Object.entries({
-    'un.phrase': 3 / 6,
-    'deux.phrase': 1 / 6,
+    'un.phrase': 5 / 6,
+    'deux.phrase': 0 / 6,
     'quatre.phrase': 0 / 6,
     'six.phrase': 0 / 6,
     'un.chose': 0 / 6,
-    'deux.chose': 5 / 6,
+    'deux.chose': 0 / 6,
     'quatre.chose': 0 / 6,
     'six.chose': 0 / 6,
   }),
@@ -270,6 +270,28 @@ describe('audience (prototype)', () => {
       Object.assign(council.bodies[1], ROOM.seats[seat]);
       stepCouncil(council, [STILL, { ...STILL, act: true }], SIM_DT);
       expect(council.open[seat]?.halves.thing.ready).toBe(true);
+    }
+  });
+
+  it('après une erreur, le siège nomme chaque moitié manquante, l’apport d’abord, et l’on garde la réplique', () => {
+    const [un] = sheet.questions;
+    if (un === undefined) throw new Error('aucune question');
+    const { noThing, noLine } = un.replies;
+    for (const [line, thing, reply] of [
+      [0, 1, noThing],
+      [1, 0, noLine],
+      [1, 1, `${noThing} ${noLine}`],
+    ] as const) {
+      const council = createCouncil(sheet, 'une', 1);
+      council.phase = 'questions';
+      stepCouncil(council, [STILL, STILL], SIM_DT);
+      Object.assign(council.open[0]?.halves.line ?? {}, { choice: line });
+      stepCouncil(council, [{ ...STILL, confirm: true }, STILL], SIM_DT);
+      council.held[1] = un.things[thing].name;
+      Object.assign(council.bodies[1], ROOM.seats[0]);
+      stepCouncil(council, [STILL, { ...STILL, act: true }], SIM_DT);
+      expect(viewOf(council, 1).speech?.text).toBe(reply);
+      expect(council.answers[un.id]?.reply).toBe(reply);
     }
   });
 

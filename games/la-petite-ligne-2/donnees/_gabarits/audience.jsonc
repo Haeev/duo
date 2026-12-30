@@ -3,8 +3,8 @@
 // Source: docs/jeux/jeu-1/refonte/hautefonte/13-fiche-prototype-conseil.md (elle fait foi).
 // Pas encore de `pnpm nouveau audience`: ni lieu ni quête ne s'en sert. Schéma et contrôles:
 // src/simulation/audience/fiche.ts. Essai: voir le README de ce même dossier.
-// TEXTES DE TRAVAIL. Viennent de la fiche: questions, cornets, notes, phrases, choses. Ajoutés pour
-// l'essai, à écrire par l'histoire: les secondes formulations, les répliques et les sièges au repos.
+// TEXTES DE TRAVAIL. Viennent de la fiche: questions, cornets, notes, phrases, choses, répliques d'erreur. Ajoutés pour
+// l'essai, à écrire par l'histoire: les secondes formulations, les répliques de paire juste et les sièges au repos.
 {
   "schema": 1,
   // À quoi sert la manche dans l'histoire.
@@ -40,9 +40,9 @@
         "De l'encre d'imprimerie, rien d'autre.",
       ],
       // Sur sa feuille, pour la salle: quoi RÉPONDRE, par un aspect. Puis redit autrement.
-      "note": ["« l'ordre : arrivé quand ? »", "Il a dessiné une pendule sur l'ordre."],
+      "note": ["« la séance : finie à quelle heure ? »", "Une pendule, et sept chaises vides."],
       // Le juste d'abord; le jeu les mélange. Trois phrases vraies, polies, de même longueur.
-      "lines": ["L'ordre est arrivé à 23 h 40.", "La séance a été levée à 22 h 15.", "La séance a ouvert à 20 h 30."],
+      "lines": ["La séance a été levée à 22 h 15.", "L'ordre est arrivé à 23 h 40.", "La séance a ouvert à 20 h 30."],
       // Le juste d'abord. `read`: ce qu'on lit dessus une fois en main.
       "things": [
         { "name": "l'Indicateur de 1987", "read": "Horaire imprimé : « Ligne N, 5 h 12. Hautefonte. S'il est à l'heure. »" },
@@ -51,12 +51,12 @@
       ],
       // "table": des papiers; "bench": des gens, sur le banc de la galerie.
       "from": "table",
-      // Il dit quelle moitié manque, sans souffler l'indice de l'autre.
+      // Paire juste; l'apport manque; la phrase manque. L'erreur nomme ce qu'il attendait, jamais la
+      // réponse. Si les deux manquent, le jeu dit les deux, l'apport d'abord.
       "replies": {
-        "both": "Trop tard pour un vote, donc. Bien.",
-        "thing": "Le papier, oui. L'heure, non.",
-        "line": "L'heure, oui. Le papier, non.",
-        "none": "Ni le papier, ni l'heure.",
+        "both": "Séance levée, et l'horaire court toujours. Bien.",
+        "noThing": "C'est intéressant. C'est écrit à la main. Je vous avais demandé un imprimé.",
+        "noLine": "C'est exact, et je le note. Moi, je cherche à quelle heure ils sont allés se coucher.",
       },
     },
     {
@@ -71,15 +71,14 @@
       "lines": ["Il est crème.", "On compte neuf fenêtres.", "Il passe à 5 h 12."],
       "things": [
         { "name": "vos deux cartes de ligne", "read": "Vos deux noms, un trou chacune." },
+        { "name": "l'agrandissement en couleurs de Lucie", "read": "La même photo, en grand et en couleurs, signée au dos." },
         { "name": "l'Indicateur de 1987", "read": "Horaire imprimé : « Ligne N, 5 h 12. Hautefonte. S'il est à l'heure. »" },
-        { "name": "le registre de la halte d'Aubrune", "read": "À la main : « 5 h 12, passé », chaque nuit." },
       ],
       "from": "table",
       "replies": {
         "both": "La Marée n'est pas crème. Je retire.",
-        "thing": "Le papier, oui. Le détail, non.",
-        "line": "Le détail, oui. Le papier, non.",
-        "none": "Ni le papier, ni le détail.",
+        "noThing": "Je veux bien le croire. Mais aucun contrôleur ne l'a percé.",
+        "noLine": "C'est juste. Mais mes wagons sont toujours sans couleur.",
       },
     },
     {
@@ -97,9 +96,8 @@
       "from": "bench",
       "replies": {
         "both": "Bon. À lundi, alors.",
-        "thing": "Lui, oui. Le guichet, non.",
-        "line": "Le guichet, oui. Mais pas cette personne-là.",
-        "none": "Ni la personne, ni le guichet.",
+        "noThing": "Toi, je n'ai rien contre toi. C'est pas toi qui as écrit le mot.",
+        "noLine": "Le quatre ? J'y suis allée quarante fois.",
       },
     },
     {
@@ -121,9 +119,8 @@
       "from": "table",
       "replies": {
         "both": "Trois cent douze. Je ne les avais pas comptés ainsi.",
-        "thing": "Le papier, oui. La réponse, non.",
-        "line": "La réponse, oui. Le papier, non.",
-        "none": "Ni le papier, ni la réponse.",
+        "noThing": "Je l'ai lu. Il n'y a personne, là-dedans.",
+        "noLine": "Ça, c'est si elle ferme. Et si elle ne ferme pas ? Je gèle au moment du vote ; vous avez jusque-là.",
       },
     },
   ],

@@ -150,7 +150,8 @@ export function createRobot(
           const left = ranks.filter((r) => !wrongs.has(r));
           const bad = left.filter((r) => r !== 0);
           const alone = attempt === 0 ? (guess.get(key) ?? 1 / 3) : 1 / Math.max(1, left.length);
-          const miss = informed ? Math.min(who.slip, 1 - alone) : 1 - alone;
+          // Le conseiller a nommé ce qu'il attendait: l'indice, l'autre n'a plus à le dire.
+          const miss = informed || missed ? Math.min(who.slip, 1 - alone) : 1 - alone;
           const from = bad.length > 0 && random() < miss ? bad : [0];
           wanted.set(now, from[Math.floor(random() * from.length)] ?? 0);
         },

@@ -15,8 +15,8 @@ export const HELP = {
   strike: 80,
 } as const;
 
-/** Une réplique reste affichée ce temps-là, et la question suivante attend qu'elle soit lue. */
-export const SPEECH = 5;
+/** Une réplique reste affichée le temps de la lire (s), et la question suivante attend. */
+export const speechSeconds = (text: string): number => Math.max(5, text.length / 12);
 /** Une réponse au plus se rattrape par question; la 6 à part, deux autres au plus. */
 export const FREE_MAX = 2;
 /** Tours de cornet de l'ouverture; le dernier est imposé par la fiche. */

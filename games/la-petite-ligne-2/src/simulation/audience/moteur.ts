@@ -7,7 +7,7 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { GameSystem } from '../noyau/systemes';
 import type { CouncilSheet, Question } from './fiche';
 import { draw } from './hasard';
-import { BLOWS, FREE_MAX, HELP, ROOM, SPEECH, type Variant } from './reglages';
+import { BLOWS, FREE_MAX, HELP, ROOM, speechSeconds, type Variant } from './reglages';
 
 export { parseCouncil, validateCouncil } from './fiche';
 
@@ -165,7 +165,7 @@ function note(council: Council, player: PlayerIndex | null, what: string): void 
   council.log.push({ at: council.time, player, what });
 }
 function say(council: Council, seat: number, text: string): void {
-  council.speech = { seat, text, until: council.time + SPEECH };
+  council.speech = { seat, text, until: council.time + speechSeconds(text) };
 }
 const seatOf = (council: Council, id: string): number =>
   council.sheet.seats.findIndex((s) => s.id === id);
@@ -232,8 +232,11 @@ function resolve(council: Council, open: OpenQuestion): void {
   const thing = halves.thing.choice === 0;
   const { replies } = question;
   const which = line && thing ? 'both' : thing ? 'thing' : line ? 'line' : 'none';
-  const blunt = council.variant === 'paire' && which !== 'both';
-  const reply = blunt ? council.sheet.mismatch : replies[which];
+  const named = [thing ? '' : replies.noThing, line ? '' : replies.noLine]
+    .filter(Boolean)
+    .join(' ');
+  const reply =
+    which === 'both' ? replies.both : council.variant === 'paire' ? council.sheet.mismatch : named;
   say(council, open.seat, reply);
   council.answers[question.id] = {
     line,
