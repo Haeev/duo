@@ -17,6 +17,20 @@ export const STARS_AT = { 1: 0, 2: 2, 3: 4, 4: 7, 5: 11 } as const;
 export type Stars = keyof typeof STARS_AT;
 
 /**
+ * Hautefonte dont il ne reste que les meubles autour de la brasserie: même carte, mêmes habitants,
+ * même salle, cinq fois moins de calcul. Pour un service dont personne ne sort; qu'il s'y joue à
+ * l'identique est gardé par `service-brasserie-seule.test.ts`.
+ */
+export function brasserieOnly(content: Content): Content {
+  const place = content.places[HAUTEFONTE];
+  const pass = place?.map.objects.find((o) => o.id === place.services[SERVICE_ID]?.room.pass);
+  if (place === undefined || pass === undefined) throw new Error('brasserie absente');
+  const objects = place.map.objects.filter((o) => Math.hypot(o.x - pass.x, o.y - pass.y) < 30);
+  const map = { ...place.map, objects };
+  return { ...content, places: { ...content.places, [HAUTEFONTE]: { ...place, map } } };
+}
+
+/**
  * Hautefonte un mardi à cette heure, les quatre premières étapes de la suite franchies, l'étape du
  * visa ouverte, les deux joueurs dans la brasserie. `briefed`: Léonce a déjà donné sa consigne.
  */

@@ -18,6 +18,7 @@ import type { ShownTarget } from './cible-montree';
 import type { PressJournal } from './journal-des-touches';
 import { INPUT_TUNING, type InputTuning } from './reglages';
 import {
+  type Allowed,
   DarkPresses,
   handKeyOf,
   slotAfter,
@@ -79,6 +80,8 @@ export interface Controls {
   step(): StepInput;
   /** Pause, reprise, fenêtre quittée: l'appui retenu au noir est oublié. */
   readonly forget: () => void;
+  /** Au noir: une touche retenue partirait si l'image revenait maintenant. À dire au joueur. */
+  readonly kept: () => boolean;
 }
 
 /** Au-delà (ms), l'écart entre deux pas est une image figée, pas de l'attente. */
@@ -188,6 +191,7 @@ export function createControls(options: ControlsOptions): Controls {
   });
   /** Les appuis pas encore lus ne comptent plus: pause, fenêtre quittée, écran de chargement. */
   let deaf = false;
+  let kept = false;
   /** L'appui que la scène demandait au pas précédent (scène et temps), `null`: aucun. */
   let pressAsked: string | null = null;
   let wasDown = false;
@@ -199,7 +203,9 @@ export function createControls(options: ControlsOptions): Controls {
       held.clear();
       waiting = null;
       deaf = true;
+      kept = false;
     },
+    kept: () => kept,
     step() {
       seq += 1;
       const world = view.world();
@@ -290,11 +296,24 @@ export function createControls(options: ControlsOptions): Controls {
         (held.has('hand') ||
           (held.has('act') && (lit || hands.length > 0)) ||
           (act && hands.length > 0));
+      const bar = { selected: me?.selected ?? null, count: me?.toolbar.length ?? 0 };
+      const may: Allowed = {
+        hands: !choosing,
+        act: () => !blindAct(view, world, local),
+        target,
+        tool: (slot) => {
+          const item = slot === null ? undefined : me?.toolbar[slot]?.item;
+          return item !== undefined && (view.content.items[item]?.tool ?? null) !== null;
+        },
+        busy: (me?.gesture ?? null) !== null,
+      };
+      kept = false;
       // Un écran qui a la touche, ou qui vient de la rendre, l'a déjà prise pour lui.
       if (nowCaptured || screenHeld) held.clear();
       else if (veiled) {
         holdTyped(() => true);
         act = false;
+        kept = held.wouldPlay(time, livedMs, darkMs, here, bar, may);
       } else if (fresh && !joins) {
         held.replace(hands.length > 0);
         // En plein fondu, elle ne répond pas non plus à ce qui commence à peine à se voir.
@@ -310,17 +329,7 @@ export function createControls(options: ControlsOptions): Controls {
         if (joins) holdTyped((key) => key !== 'act' || !blind);
         act = false;
         if (lit) {
-          const bar = { selected: me?.selected ?? null, count: me?.toolbar.length ?? 0 };
-          played = held.play(time, livedMs, darkMs, here, bar, {
-            hands: !choosing,
-            act: () => !blindAct(view, world, local),
-            target,
-            tool: (slot) => {
-              const item = slot === null ? undefined : me?.toolbar[slot]?.item;
-              return item !== undefined && (view.content.items[item]?.tool ?? null) !== null;
-            },
-            busy: (me?.gesture ?? null) !== null,
-          });
+          played = held.play(time, livedMs, darkMs, here, bar, may);
           act = played.includes('act');
         }
       }

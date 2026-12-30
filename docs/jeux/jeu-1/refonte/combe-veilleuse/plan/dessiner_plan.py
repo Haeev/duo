@@ -68,6 +68,9 @@ ETAGES = [
 TALUS = [(24, 26, 60), (70, 72, 24), (100, 106, 0), (132, 138, 0), (163, 183, 0)]
 # Murs de soutènement du prototype: ce que le talus ne peut pas tenir (donnees-src, etages.json).
 MURS = [('mur de la Grand-Rue', [(54, 165.5), (128.5, 165.5), (129.5, 163.5), (160, 163.5)]),
+        ('mur de la placette', [(27.5, 156), (27.5, 166.5), (37.5, 166.5)]),
+        ('marche entre auberge et tabac', [(92.5, 138.5), (92.5, 149.5)]),
+        ('marche entre fournil et D2', [(64.5, 156.5), (64.5, 163.5)]),
         ('muret aval de la rampe', [(72, 173.9), (96, 178.9), (138, 185)])]
 # Hors jeu: rochers et pentes de la combe (flancs ouest et nord-ouest).
 HORS_JEU = [
@@ -210,7 +213,8 @@ BRASEROS = [(49.0, 160.0), (99.0, 159.0), (139.0, 158.5)]   # bas (placette), mi
 POTAGER = [(64.5 + 3.3 * i, 189.6) for i in range(8)]       # 8 bacs de 2 x 1,2 m (T11)
 # Un puits au prototype: le seul modèle de fontaine est une fontaine de ville, réservée à Hautefonte.
 PUITS = (38.0, 152.0)
-TILLEUL_PLACETTE = (32.0, 147.0)
+TILLEUL_PLACETTE = (32.5, 147.5)
+ILOT_TILLEUL = (31, 146, 3, 3)   # carré de terre défoncé, sans grille ni pavé: l'arbre se meurt
 KIOSQUE = (19.0, 84.0, 4.5)
 TERRASSE_KIOSQUE = (8, 75, 20, 20)
 PLACETTE = (28, 144, 24, 22)
@@ -1149,7 +1153,11 @@ def dessiner_fond(o, K, ox, oy, w, h, et, prototype=False):
         (kx - ox) * K, (ky - oy) * K, kr * K, ENCRE))
     o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#8FA6A8" stroke="%s" stroke-width="1"/>' % (
         (PUITS[0] - ox) * K, (PUITS[1] - oy) * K, 1.5 * K, ENCRE))
-    o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#7E8C6A" stroke="%s" stroke-width="0.8"/>' % (
+    ix, iy, iw, ih = ILOT_TILLEUL
+    o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#8A6E4E" stroke="%s" stroke-width="0.8" stroke-dasharray="4 2"/>' % (
+        (ix - ox) * K, (iy - oy) * K, iw * K, ih * K, ENCRE))
+    # Houppier translucide: on voit la terre dessous.
+    o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#7E8C6A" fill-opacity="0.45" stroke="%s" stroke-width="0.8"/>' % (
         (TILLEUL_PLACETTE[0] - ox) * K, (TILLEUL_PLACETTE[1] - oy) * K, 3.0 * K, ENCRE))
     o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#8A6E4E" stroke="%s" stroke-width="0.8"/>' % (
         (PONTON[0] - ox) * K, (PONTON[1] - oy) * K, PONTON[2] * K, PONTON[3] * K, ENCRE))
@@ -1404,7 +1412,8 @@ def dessiner_prototype(m):
         (76, 203.2, 'wagon (30 m²)'), (83, 193.6, 'bout de quai, 8 bacs'), (113, 195.5, "château d'eau"),
         (40, 214, 'halle'), (26, 216.5, 'bureau'), (15, 214, 'maison du chef'), (16, 176, 'remise'),
         (34, 186, 'cabine'), (14, 201.8, 'plaque'), (47, 178, 'escalier A: 47 marches'), (100, 178.5, 'rampe de la gare (9 %)'),
-        (36, 147, 'placette'), (84, 145, 'auberge du Relais'), (97, 152.2, 'Grand-Rue 7 m, 24 veilleuses'),
+        (32.5, 143, 'tilleul mourant'),
+        (45, 149, 'placette'), (84, 145, 'auberge du Relais'), (97, 152.2, 'Grand-Rue 7 m, 24 veilleuses'),
         (112, 145, 'poste'), (97, 145, 'tabac'), (129, 145, 'dispensaire'), (142, 145, 'fruitière'), (69, 162, 'D2'),
         (60, 162, 'fournil'), (99, 163, 'trouée'), (117, 161.5, 'D3'), (104, 145, 'D1'),
         (126, 214.5, 'route de la vallée'), (139, 140, 'escalier B'), (122, 222.3, 'ruisseau'),

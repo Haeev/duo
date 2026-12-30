@@ -174,6 +174,8 @@ describe('le moteur passe au noir', () => {
     tell({ type: 'day_started', day: 2, slept: true });
     const night = until();
     expect(night.blind).toBeGreaterThan(0.6);
+    // Sans contrôle seulement tant que l'image ne se lit pas, sur 1,6 s de fondu.
+    expect(night.blind).toBeLessThan(0.75);
     expect(night.dim).toBeGreaterThan(0);
     engine.dispose();
   });

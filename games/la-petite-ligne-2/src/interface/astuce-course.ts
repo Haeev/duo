@@ -7,6 +7,7 @@
 import type { Content } from '../donnees/charger';
 import type { PlayerIndex } from '../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../etat/monde';
+import { mayRunAt } from '../simulation/noyau/marches';
 
 export interface RunHintTuning {
   /** Marche continue (s, temps de l'interface) avant le rappel. */
@@ -79,7 +80,8 @@ export function createRunHint(
   return {
     frame(dt, world, me, busy) {
       if (done) return false;
-      const indoor = content.places[world.common.place]?.def.ambience?.indoor === true;
+      const place = content.places[world.common.place];
+      const indoor = place?.def.ambience?.indoor === true;
       const now = gait(content, world, me, tuning);
       if (now === 'run') {
         remember();
@@ -90,8 +92,10 @@ export function createRunHint(
         return false;
       }
       still = now === 'still' ? still + dt : 0;
+      const { x, y } = world.players[me].body;
       if (still > tuning.stillSeconds) walked = 0;
-      else walked += dt;
+      // Dans des marches on ne court pas: ces secondes ne comptent pas, sans rien effacer.
+      else if (place === undefined || mayRunAt(place.map, x, y)) walked += dt;
       if (walked < tuning.walkSeconds) return false;
       remember();
       return true;
