@@ -15535,3 +15535,10 @@ Restes vus sur les planches, pour la reprise: la chaise de l'aiguilleur est seul
 - **Rejoué par la maître:** les trois fichiers d'essais touchés ou neufs, 34 sur 34 en 24 s; `pnpm typecheck` de l'application à 0; contrôle du dépôt et tirets à 0.
 - **Annoncé par l'équipe, non rejoué par la maître:** série complète verte sur 8b1134b88 (application 903 sur 903, bout en bout 195 sur 195, face à une vraie 0.4.0 7 sur 7); non rejouée sur le sha final, qui n'ajoute que la fusion de la tête.
 - **Non commencé, pour la reprise:** GP04 et GF03 (deux essais de bout en bout), la limite de LE05 (si la version récente retombe, Duo ne propose pas encore de lui-même l'ancienne gardée: à trancher, un choix proposé au joueur et jamais un retour automatique), la relecture de cette tranche par des tiers. Duo 0.5.0 n'est donc pas prête à publier.
+
+## Place d'Aubrune (petites tâches, tâche 39): entrée (16 h 11)
+
+- **34151afa989f: entré.** L'équipe a fusionné la tête et refabriqué `catalogue.md` par sa commande: fusion à blanc sans conflit. Trois objets au plan, chacun avec son pourquoi: l'abreuvoir des bêtes à un mètre de la pompe (le bac de la pompe reste aux seaux des habitants), le panneau des avis du bourg au bord nord (sorti du feuillage qui le cachait), l'étal de l'épicerie sous la condition « café rouvert ». Deux fiches de meubles neuves sur des modèles existants. Aucun essai touché, aucun plafond.
+- **Rejoué par la maître:** essais du catalogue et des gabarits 42 sur 42; cohérence d'Aubrune 0 erreur, portes et abords 0 alerte (les 6 alertes d'intérieurs sont antérieures, le lot ne touche que le dehors); `lieu aubrune --verifier` 0 erreur; contrôle du dépôt et tirets à 0.
+- **Planches regardées:** les trois objets de près, et six vues de la place à 8 h, 12 h et 18 h, au printemps et en hiver. Rien devant une porte ni sur une allée. Vide annoncé de 6,9 à 5,6 m (au sud-est, vers le banc), non remesuré.
+- **Signalé par l'équipe, pour la reprise:** constat du catalogue « haut non déclaré » sur `etal-de-l-epicerie` (hérité de l'étal dont il reprend le modèle); la fête de la soupe non vue avec ces objets (dégagements calculés seulement).
