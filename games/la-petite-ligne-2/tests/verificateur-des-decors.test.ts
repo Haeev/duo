@@ -151,6 +151,36 @@ describe.runIf(python)('le vérificateur des décors', () => {
     );
   });
 
+  it('QJ02: un modèle décrit dans les gabarits ne disparaît pas du manifeste, un modèle retiré n’y reste pas', () => {
+    for (const perdu of [
+      'wardrobe',
+      'apple-tree-b',
+      'hedge-corner',
+      'oak-tree-b-winter',
+      'coin-box',
+    ]) {
+      const chaine = perdu === 'coin-box' ? 'reperes-communs' : 'recoltables-aubrune';
+      refuse(
+        (m) => {
+          modele(m, perdu);
+          Reflect.deleteProperty(m.models, perdu);
+        },
+        new RegExp(`ERREUR ${perdu}: décrit dans .*, absent du manifeste`),
+        ['--source', chaine],
+      );
+    }
+    refuse((m) => {
+      m.models['vieux-coffre'] = modele(m, 'barrel');
+    }, /ERREUR vieux-coffre: au manifeste, mais plus dans recoltables.toml/);
+  });
+
+  it('PQ08: la raison d’être d’un repère passe jusqu’au manifeste', () => {
+    const { models } = JSON.parse(readFileSync(path.join(DECORS, 'decors.json'), 'utf8')) as {
+      models: Record<string, { pourquoi?: string }>;
+    };
+    expect(models['coin-box']?.pourquoi).toMatch(/^tronc à fente/);
+  });
+
   /** Les fiches communes, avec un meuble retouché (ou neuf). */
   function donneesAvec(meuble: string, retouche: Record<string, unknown>): string {
     const dossier = mkdtempSync(path.join(tmpdir(), 'commun-'));

@@ -1213,7 +1213,7 @@ def repere(entree: dict, ctx: Contexte) -> list[dict]:
 
         with s.groupe(at(echelle=1.35)):
             boite_a_fente(s, ctx)
-        return [_modele(entree["id"], s, states={}, variants=[])]
+        return [_modele(entree["id"], s, states={}, variants=[], pourquoi=entree.get("pourquoi"))]
     if sorte == "peche":
         # Coin de pêche: une touffe de roseaux larges et de massettes, un piquet d'amarre usé.
         roseau = ctx.tons("roseau")
@@ -1234,7 +1234,7 @@ def repere(entree: dict, ctx: Contexte) -> list[dict]:
         # haut, il flottait au-dessus): rouge et blanc, c'est lui qui dit « on pêche ici ».
         s.octa(0.09, 0.06, 0.09, at(0.26, 0.71, 0.07), "fleur", ctx.un("ombelle"))
         s.octa(0.08, 0.085, 0.08, at(0.26, 0.79, 0.07), "fleur", ctx.un("coquelicot"))
-        return [_modele(entree["id"], s, states={}, variants=[])]
+        return [_modele(entree["id"], s, states={}, variants=[], pourquoi=entree.get("pourquoi"))]
     if sorte == "insectes":
         # Coin à insectes: une touffe de fleurs des champs de 30 à 40 cm (genou d'un adulte),
         # ombelles blanches de 12 à 17 cm de large au bout de tiges fines, là où butinent les

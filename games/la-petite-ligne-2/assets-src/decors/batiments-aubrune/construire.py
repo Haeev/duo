@@ -192,6 +192,7 @@ def main():
         with open(chemin_manifeste, encoding="utf8") as f:
             manifeste = json.load(f)
     erreurs = 0
+    trouves = set()
     # `--fiches` accepte aussi une seule fiche (le gabarit commenté, pour le test factice).
     seule = os.path.isfile(opt["fiches"])
     for nom in [os.path.basename(opt["fiches"])] if seule else sorted(os.listdir(opt["fiches"])):
@@ -201,6 +202,7 @@ def main():
         ident = fiche["id"]
         if seulement and ident not in seulement:
             continue
+        trouves.add(ident)
         try:
             s, notice = batir(fiche, nuancier)
         except assembleur.FicheInvalide as erreur:
@@ -237,6 +239,10 @@ def main():
         print(f"BATIMENT {ident}: {s.triangles} triangles (budget {notice['budget']}, économie {notice['economie']}), {os.path.getsize(chemin) // 1024} Ko, {etat}")
         if s.triangles > notice["budget"]:
             erreurs += 1
+    # Un nom mal écrit ne construit rien: le dire, au lieu de finir sur les anciens fichiers.
+    for ident in sorted((seulement or set()) - trouves):
+        print(f"BATIMENT {ident}: aucune fiche de ce nom")
+        erreurs += 1
     with open(chemin_manifeste, "w", encoding="utf8") as f:
         json.dump(manifeste, f, ensure_ascii=False, indent=1, sort_keys=True)
         f.write("\n")

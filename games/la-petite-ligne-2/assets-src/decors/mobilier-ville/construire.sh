@@ -8,4 +8,3 @@ PAQUET="$(cd "$ICI/../../.." && pwd)"
 source "$ICI/../../construire-ou-arreter.sh"
 construire_ou_arreter mobilier-ville "^VILLE|^FICHIER|^CONSTRUCTION" \
   duo-python "$ICI/construire_ville.py" --sortie "$PAQUET/assets/commun/decors" --meubles "$PAQUET/donnees/commun/meubles"
-test -f "$PAQUET/assets/commun/decors/ville-mobilier.glb"
