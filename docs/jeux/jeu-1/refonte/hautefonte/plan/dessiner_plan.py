@@ -2510,6 +2510,7 @@ POSTES = {
     'poste-porteur': ((129.5, 333.4), 'G', "au feu des porteurs, devant le parvis"),
     'poste-veilleur': ((198.5, 382.5), 'G', "au feu du marché"),
     'poste-cheminote': ((126.6, 439.7), 'G', "au feu de la Cité"),
+    'poste-ronde': ((116.4, 395.5), 'G', "au feu de la Lampisterie, où passe la ronde du veilleur du marché"),
 }
 POSTES_RELAIS = {'trottoir-boulangerie': ((69.6, 415.2), 'G', None), 'mur-guichets': ((139.5, 331.7), 'G', None),
                  'buvette-bout': ((141.5, 303.6), 'Q', None), 'buvette-devant': ((141.5, 306.5), 'Q', None)}
@@ -2519,7 +2520,7 @@ POSTES_ARETES = [
     ('trottoir-boulangerie', 'comp-terminus'), ('poste-marche-n', 'arret-tp-e'), ('poste-marche-s', 'arret-tp-e'),
     ('poste-tourtes-parvis', 'mur-guichets'), ('mur-guichets', 'guichets'), ('poste-tourtes-lampisterie', 'lamp-404'),
     ('poste-marchande', 'place-so'), ('poste-buvette', 'buvette-bout'), ('buvette-bout', 'buvette-devant'), ('buvette-devant', 'quai-9'),
-    ('poste-porteur', 'hall-porte'), ('poste-veilleur', 'bd-arret'), ('poste-cheminote', 'lamp-terminus'),
+    ('poste-porteur', 'hall-porte'), ('poste-veilleur', 'bd-arret'), ('poste-cheminote', 'lamp-terminus'), ('poste-ronde', 'lamp-404'),
 ]
 PROTO_ARETES = [
     ('comp-terminus', 'passage-comp-n', 'rue', 'trottoir nord de la rue du Terminus'), ('passage-comp-n', 'passage-comp-s', 'rue', 'passage piéton du refuge de la rue du Terminus'),
@@ -3030,8 +3031,6 @@ POSES_DENSITE = [
      "les voyageurs qui sortent avec leurs malles; son cheval boit à l'abreuvoir voisin"),
     ('fiacre-2', 'fiacre', 108, 366, 2,
      "second fiacre de la file, derrière le premier: une station de gare attend toujours deux ou trois voitures"),
-    ('banc-fiacres', 'banc', 103.5, 362.5, 1,
-     "banc face à la station de fiacres (tourné vers l'est): on y attend sa voiture, on regarde les chevaux"),
     ('colonne-parvis-o', 'colonne-d-affiches', 102.5, 337.5, 0,
      "colonne d'affiches à l'angle du parvis et de la rue de la Compagnie, sur le chemin de qui sort de l'aile des bagages "
      "(E21): à la sortie d'une gare, la ville s'annonce"),
@@ -3044,8 +3043,6 @@ POSES_DENSITE = [
     ('fontaine-place-o', 'fontaine-de-ville', 102, 344.5, 0,
      "borne-fontaine de fonte au coin nord-ouest de la place, entre la boîte jaune et la station de fiacres: cochers et "
      "voyageurs y boivent (la soif se soulage); à 2 m du chemin des fiacres: qui boit n'est pas dans la file"),
-    ('banc-place-o-2', 'banc', 97.5, 362.5, 1,
-     "banc du bord ouest de la place, tourné vers elle (est): on y lit son journal en attendant le train, au soleil de l'après-midi"),
     # Le parvis: le kiosque, la colonne de la sortie et les bancs y sont déjà; on ajoute ce qui attend les voyageurs.
     ('colonne-parvis-e', 'colonne-d-affiches', 150.5, 337.5, 0,
      "colonne d'affiches au bout est du parvis, au pied de la tour de l'Horloge, à l'entrée de la rue de l'Horloge: la "
@@ -3154,8 +3151,6 @@ POSES_DENSITE += [
      "pigeons de la place, au pied de la borne-fontaine du terre-plein, devant le banc: on leur émiette du pain assis à deux pas (E34)"),
     ('avis-objets-trouves', 'panneau-d-affichage', 155.5, 334.5, 3,
      "avis des objets trouvés contre la face ouest de la tour de l'Horloge (vue): le guichet est derrière, sur le quai 9"),
-    ('ardoise-terrasse', 'ardoise-de-boutique', 137.5, 361.5, 3,
-     "ardoise de la terrasse de la brasserie, devant ses jardinières, tournée vers la place (ouest): le plat du jour"),
     ('direction-place-so', 'poteau-indicateur', 117.5, 377.5, 0,
      "poteau de direction au bas de la place, avant la façade qui cache la suite: rue de la Compagnie à gauche, Lampisterie tout droit"),
     ('plan-place', 'panneau-d-affichage', 117.5, 350.5, 0,
@@ -3201,7 +3196,6 @@ POSES_DENSITE += [
     ('sud-candelabre', 'candelabre', 199.5, 428.5, 0, "candélabre du terre-plein, au sud de la rue du Terminus"),
     ('sud-voiture', 'fiacre', 196, 437, 2, "voiture du chantier Belair, le long du terre-plein, tournée vers la ville (nord): elle a livré les sacs et attend de repartir"),
     ('station-banc-1', 'banc-de-ville', 199.5, 401.5, 3, "banc du terre-plein, tourné vers les tilleuls (ouest), au bout de la traversée du dépôt: on y attend sa voiture"),
-    ('station-banc-2', 'banc-de-ville', 199.5, 407, 3, "second banc du terre-plein, entre le tilleul et la borne-fontaine"),
     ('sud-banc', 'banc-de-ville', 199.5, 431, 3, "banc du terre-plein sud, tourné vers les tilleuls (ouest)"),
     ('sud-sacs-1', 'sacs-de-farine', 199.5, 439.5, 0, "sacs de plâtre du chantier Belair, déchargés au bout du boulevard barré par la palissade"),
     ('sud-sacs-2', 'sacs-de-farine', 200.5, 439.5, 0, "seconde pile de sacs de plâtre du chantier"),
@@ -3299,7 +3293,6 @@ POSES_DENSITE += [
     ('parvis-o-malle-1', 'caisse', 105.5, 338.5, 0, "malle descendue de la voiture, au pied du chariot"),
     ('parvis-o-malle-2', 'caisse', 105.5, 337.5, 0, "seconde malle descendue de la voiture"),
     ('parvis-o-sacs', 'sacs-de-farine', 108.5, 338.5, 0, "ballots du voyageur, de l'autre côté du chariot"),
-    ('parvis-o-banc', 'banc-de-ville', 98.5, 339, 1, "banc du parvis ouest, tourné vers la voiture et le porche: on y attend celui qui est à la consigne"),
     # Rue du Terminus, au débouché de la rue de la Compagnie (cadre 90; 420): le refuge et sa colonne.
     ('terminus-refuge-colonne', 'colonne-d-affiches', 97.5, 420, 0, "colonne du refuge, au milieu de la rue du Terminus: elle se lit des deux trottoirs et annonce le carrefour aux voitures"),
     ('terminus-refuge-candelabre', 'candelabre', 93.5, 420, 0, "candélabre du refuge, à la tête du passage piéton: les cochers voient le refuge la nuit"),
@@ -3401,6 +3394,8 @@ CARREFOURS_ECLAIRES = [
     ('horloge-buffet', 178.5, 353.5, "au coin de la rue de l'Horloge et de la contre-allée du Buffet: les fiacres y tournent pour prendre la file"),
     ('horloge-bd', 198.5, 351.5, "sur le terre-plein, au débouché de la rue de l'Horloge: le boulevard, la rampe du tram et les cochers se croisent là"),
     ('lampisterie-voyageurs', 125.3, 396.5, "à trois pas du coin de la Lampisterie et de la rue des Voyageurs, au ras de la bordure: le flot qui va au tram tourne à cet angle; la foule passe encore au travers du mât, faute de le lire (lot Foule)"),
+    ('lampisterie-no', 114.6, 412.4, "à l'angle nord-ouest du carrefour de la Lampisterie, contre l'immeuble et hors du flot: il éclaire la table à journaux, le tonneau du bazar et le passage ouest, que la lampe du refuge laissait dans le noir"),
+    ('station-fiacres', 103.5, 367.5, "au bout du banc de la station: la nuit, les chevaux et ceux qui attendent une voiture étaient dans le noir"),
     ('voyageurs-buffet', 185.5, 386.5, "au coin de la rue des Voyageurs et de la contre-allée: le dernier carrefour avant l'arrêt, on y court la nuit"),
     ('terminus-aiguilleurs', 51.5, 415.5, "au coin des rues du Terminus et des Aiguilleurs, en face du poteau des directions: il se lit d'un trottoir à l'autre"),
     ('terminus-buffet', 185.5, 415.5, "au coin de la rue du Terminus et de la contre-allée, sous les tilleuls: la sortie de la station de fiacres"),
@@ -3452,6 +3447,12 @@ CONDITIONS = {
                                'when': [{'type': 'time_is', 'from': 360, 'to': 1260}]},
     'depot-de-pain-ouvert': {'pourquoi': "la table d'Eustache sort garnie à 6 h 30, avec la première fournée, et rentre à 19 h: posée, elle vend",
                              'when': [{'type': 'time_is', 'from': 390, 'to': 1140}]},
+    'a-qui-veut': {'pourquoi': "ce qui se vend rentre à 19 h; ce qui se donne reste dehors jusqu'à minuit, pour ceux qui sortent de la brasserie et du dernier tram: les fleurs d'hier, la ficelle que le chiffonnier n'a pas prise",
+                   'when': [{'type': 'time_is', 'from': 480, 'to': 0}]},
+    'feu-du-chasseur': {'pourquoi': "le chasseur de la brasserie se tient dehors de 19 h à 23 h 30: il appelle les fiacres pour ceux qui sortent de table",
+                        'when': [{'type': 'time_is', 'from': 1140, 'to': 1410}]},
+    'feu-du-dernier-tram': {'pourquoi': "les tramways laissent un feu à l'arrêt de 20 h à 23 h 30: les rames s'espacent, on attend plus longtemps",
+                            'when': [{'type': 'time_is', 'from': 1200, 'to': 1410}]},
     'kiosque-ouvert': {'pourquoi': "Nanou sort son ardoise en ouvrant le kiosque, à 5 h 30, et la rentre à 21 h",
                        'when': [{'type': 'time_is', 'from': 330, 'to': 1260}]},
     'terrasses-servies': {'pourquoi': "l'ardoise d'un café sort et rentre avec ses chaises: de 7 h à 23 h, comme toutes les terrasses de la ville",
@@ -3468,7 +3469,7 @@ A_LIRE = {
     'avis-palissade-compagnie': 'avis-de-belair', 'aiguilleurs-avis': 'avis-de-belair', 'bd-n-avis': 'avis-de-la-compagnie',
     'avis-bout-quai': 'avis-de-la-compagnie', 'depot-service': 'avis-des-tramways', 'tramways-tarifs': 'avis-des-tramways',
     'tramways-avis': 'avis-des-tramways', 'avis-remise': 'avis-de-la-cour', 'ardoise-lessive': 'ardoise-de-lessive',
-    'ardoise-terrasse': 'ardoise-de-cafe', 'buffet-ardoise': 'ardoise-de-cafe', 'kiosque-ardoise': 'ardoise-de-magasin',
+    'buffet-ardoise': 'ardoise-de-cafe', 'kiosque-ardoise': 'ardoise-de-magasin',
     'ardoise-marchande': 'ardoise-de-marche', 'gateaux-ardoise': 'ardoise-de-marche', 'marche-ardoise-1': 'ardoise-de-marche',
     'marche-ardoise-2': 'ardoise-de-marche', 'ardoise-buvette': 'ardoise-de-marche', 'compagnie-ardoise-soir': 'ardoise-de-marche',
     'direction-porche': 'poteau-de-rue', 'direction-place-so': 'poteau-de-rue', 'direction-lampisterie': 'poteau-de-rue',
