@@ -185,11 +185,11 @@ describe('ce que la rue rentre et sort', () => {
   });
 
   it.each([
-    ['lampisterie-quinquet', 'lampiste', [8.9], [9.2, 18.9], [19.2]],
+    ['lampisterie-quinquet', 'lampiste', [8.9], [9.2, 18.9, 20.4], [20.7]],
     ['cafe-de-la-lampisterie', 'cafetiere', [6.9], [7.2, 12, 23.5, 0.5], [1.2, 4]],
     ['boulangerie-du-terminus', 'boulanger', [6.4], [6.7, 12, 18.9], [19.2]],
     ['marche-du-terre-plein', 'maraicher', [6.9], [7.2, 12.9, 13.2, 18.9], [19.2]],
-    ['tourtes-de-paulette', 'tourtiere', [10.9], [11.2, 18.9, 20.2, 22.9], [19.5, 23.2]],
+    ['tourtes-de-paulette', 'tourtiere', [10.9], [11.2, 18.1, 19.2, 20.2, 22.9], [18.7, 23.2]],
     ['buvette-du-quai-9', 'buvetier', [4.9], [5.2, 9.9, 17.2, 19.9], [12, 20.2]],
   ])(
     '%s: ouvert quand on y trouve son commerçant, fermé sinon',
