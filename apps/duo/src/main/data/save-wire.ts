@@ -54,7 +54,12 @@ export const SaveMessageSchema = v.variant('k', [
   /** Travail long en cours (rangement, lecture lente): ne pas conclure du silence. */
   v.object({ k: v.literal('busy') }),
   /** Le jeu du salon est abîmé ici: ce qui suit, départ ou fermeture, n'est pas un choix du joueur. */
-  v.object({ k: v.literal('broken'), game: Game }),
+  v.object({
+    k: v.literal('broken'),
+    game: Game,
+    /** Retenu par un autre programme, et non abîmé. */
+    held: v.optional(v.literal(true)),
+  }),
   /**
    * Cette machine a une partie de ce jeu faite avec un autre ordinateur: en cours, ou mise de côté à
    * l'instant (`aside`) par celle des deux joueurs présents. `kept`: reprise exprès, celle des deux

@@ -87,7 +87,7 @@ describe('avant l’ouverture du guichet', () => {
     read(sim, () => now(sim) === null);
     expect([owned(sim, 0, TEA), owned(sim, 1, TEA)]).toEqual(tea.map((n) => n + 1));
     // Une fois par partie, et aucune étape ne l'attendait.
-    expect(recall(sim.world, `scenes.${HAUTEFONTE}.${ID}`)).toBeDefined();
+    expect(recall(sim.world, `scenes.${HAUTEFONTE}.${ID}`)?.v).toBe(MONDAY);
     wait(sim, 3);
     expect(now(sim)).toBeNull();
     expect(JSON.stringify(content.places[HAUTEFONTE]?.quests)).not.toContain(ID);
@@ -102,13 +102,30 @@ describe('avant l’ouverture du guichet', () => {
     expect(new Set(drawn)).toEqual(new Set([0, 1]));
   });
 
+  it('l’invitation et la scène s’arrêtent à la même minute; assis à 8 h 29, elle se joue en entier (JP05)', () => {
+    const sim = atGuichet(h(8, 28));
+    sit(sim);
+    expect(sim.world.minutes).toBeGreaterThan(h(8, 28));
+    expect(sim.world.minutes).toBeLessThan(h(8, 30));
+    expect(objective(sim)).toContain('En attendant');
+    expect(now(sim)).toBe(ID);
+    read(sim, awaiting(sim));
+    const a = sim.world.common.story?.scene?.roleA ?? 0;
+    act(sim, a, { type: 'scene_choose', option: 1 });
+    act(sim, a === 0 ? 1 : 0, { type: 'scene_choose', option: 2 });
+    read(sim, () => now(sim) === null);
+    expect(recall(sim.world, `scenes.${HAUTEFONTE}.${ID}`)?.v).toBe(MONDAY);
+    // L'horloge les a attendus: ils n'ont pas manqué l'ouverture.
+    expect(sim.world.minutes).toBeLessThan(h(8, 32));
+  });
+
   it('un seul assis, trop tard, le guichet fait, ou en fin de semaine: rien', () => {
     const alone = atGuichet(h(7, 20));
     sit(alone, [0]);
     expect(now(alone)).toBeNull();
     const done = atGuichet(h(7, 20));
     remember(contextOf(done), 'hautefonte.acte1.guichet', 'fait', 'duo');
-    for (const sim of [atGuichet(h(8, 16)), done, atGuichet(h(7, 20), 6), atGuichet(h(7, 20), 7)]) {
+    for (const sim of [atGuichet(h(8, 30)), done, atGuichet(h(7, 20), 6), atGuichet(h(7, 20), 7)]) {
       sit(sim);
       expect(now(sim)).toBeNull();
     }

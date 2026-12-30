@@ -18,6 +18,14 @@ const done = (clip: string): GameEvent => ({
   target: 'potager',
 });
 
+const alarm = (answer: 'set' | 'off' | 'sleep' | 'waits' | 'rings' | 'both'): GameEvent => ({
+  type: 'alarm_set',
+  player: 0,
+  target: 'lit',
+  answer,
+  minutes: 300,
+});
+
 /** Ce que les deux joueurs entendent: `player` agit, l'autre l'entend placé et plus bas. */
 const SHARED: readonly (readonly [string, GameEvent, readonly string[]])[] = [
   ['semer', done('sow'), ['geste-cueillette-sol']],
@@ -74,6 +82,33 @@ const SHARED: readonly (readonly [string, GameEvent, readonly string[]])[] = [
     },
     ['meuble-ranger'],
   ],
+  ['manger', { type: 'ate', player: 0, item: 'pomme' }, ['geste-cueillette-main']],
+  [
+    'cadeau à un habitant',
+    {
+      type: 'villager_gift',
+      villager: 'firmin',
+      player: 0,
+      item: 'pomme',
+      taste: 'liked',
+      points: 1,
+    },
+    ['poser'],
+  ],
+  [
+    'outil amélioré',
+    { type: 'tool_upgraded', player: 0, from: 'hache', to: 'hache-forgee' },
+    ['reussite'],
+  ],
+  [
+    'matériaux apportés au chantier',
+    { type: 'room_supplied', player: 0, room: 'cuisine', item: 'planche', count: 4 },
+    ['meuble-poser'],
+  ],
+  ['réveil remonté', alarm('set'), ['peche-moulinet']],
+  ['réveil coupé', alarm('off'), ['poser']],
+  ['réveil qui sonne pour un seul dormeur', alarm('rings'), ['reveil']],
+  ['sac changé', { type: 'bag_changed', player: 0, bag: 'besace' }, ['meuble-ranger']],
   ['objet donné', { type: 'item_given', from: 0, to: 1, item: 'pomme', count: 1 }, ['poser']],
 ];
 
@@ -92,6 +127,13 @@ describe('gestes qui étaient muets', () => {
     const mail: GameEvent = { type: 'mail_taken', player: 0, place: 'aubrune', letters: ['une'] };
     expect(heard(mail, 0)).toEqual(['page']);
     expect(heard(mail, 1)).toEqual([]);
+  });
+
+  it('dormir sans réveil, ou attendre l’autre: rien', () => {
+    expect(heard(alarm('sleep'), 0)).toEqual([]);
+    expect(heard(alarm('waits'), 0)).toEqual([]);
+    // Les deux au lit: la nuit passe, et c'est elle qui joue le réveil (`day_started`).
+    expect(heard(alarm('both'), 0)).toEqual([]);
   });
 
   it('un geste sans son propre garde le tintement général', () => {

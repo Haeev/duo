@@ -9,9 +9,11 @@ import { ALL_DATA_FILES } from '../../donnees/fichiers-outils';
 import type { WorldState } from '../../etat/monde';
 import type { GameView } from '../../session';
 import { createPlaceState, createWorld } from '../../simulation/noyau/monde';
-import { createRenderer, gameDecorModels, type RenderStats } from '../index';
+import { markLookRevealed } from '../../simulation/regles/apparence';
+import { createRenderer, gameDecorModels, type GameRenderer, type RenderStats } from '../index';
 import { loadStoreys } from '../lieu/porte-etages';
 import { DEFAULT_GRAPHICS_OPTIONS } from '../options';
+import { assembledCharacters, loadCharacterLibrary } from '../personnages/index';
 
 export interface ReliefShot {
   /** Point visé (m). */
@@ -41,8 +43,11 @@ declare global {
 }
 
 const SEED = 7;
-/** Images posées avant la photo: fondus, tuiles et ambiance arrivés à leur terme. */
-const SETTLE = { frames: 90, dt: 1 / 20 } as const;
+/**
+ * Images posées avant la photo: fondus et ambiance arrivés à leur terme; puis, `most` au plus, jusqu'à
+ * ce que les tuiles soient bâties et tous les programmes mis en route.
+ */
+const SETTLE = { frames: 90, most: 600, dt: 1 / 20 } as const;
 
 const canvas = document.getElementById('scene');
 const panel = document.getElementById('panneau');
@@ -65,6 +70,8 @@ world.places[given.place] = createPlaceState(content, place);
 world.common.place = given.place;
 world.common.phase = 'day';
 world.common.travel = null;
+// Le lieu de départ attend une photo pour montrer les visages: sans cela, deux silhouettes noires.
+for (const player of [0, 1] as const) markLookRevealed(world, player);
 
 const view: GameView = {
   content,
@@ -77,14 +84,26 @@ const view: GameView = {
   onEvent: () => () => undefined,
 };
 
-await Promise.all([gameDecorModels().ready, loadStoreys()]);
+// Attendus ici, pas pendant la photo: le jeu montre des mannequins tant qu'ils chargent.
+const [library] = await Promise.all([
+  loadCharacterLibrary(content.catalogue, content.morphologies),
+  gameDecorModels().ready,
+  loadStoreys(),
+]);
 const renderer = createRenderer({
   canvas,
   view,
   playerColors: ['#d9654f', '#4f8fd9'],
+  characters: assembledCharacters({ view, library: () => library }),
   graphics: { ...DEFAULT_GRAPHICS_OPTIONS, preset: 'auto' },
 });
 if (renderer === null) throw new Error('WebGL2 indisponible');
+
+/** Une tuile en construction, ou une famille de maillages pas encore mise en route. */
+function busy(engine: GameRenderer): boolean {
+  const { warm, tiles } = engine.stats();
+  return !warm || (tiles?.pending ?? 0) > 0;
+}
 
 window.demoRelief = {
   ready: true,
@@ -105,7 +124,10 @@ window.demoRelief = {
         width: shot.width,
         hidePlayers: [false, false],
       });
-    for (let i = 0; i < SETTLE.frames; i++) renderer.frame(SETTLE.dt);
+    for (let i = 0; i < SETTLE.frames || busy(renderer); i++) {
+      if (i >= SETTLE.most) throw new Error('image pas stabilisée');
+      renderer.frame(SETTLE.dt);
+    }
     // Lue dans la même tâche que le dessin: après, le tampon est vidé.
     const png = canvas.toDataURL('image/png');
     return { png, stats: renderer.stats() };

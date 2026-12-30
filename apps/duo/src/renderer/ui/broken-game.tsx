@@ -11,7 +11,7 @@ export function explain(game: BrokenGameView): string {
   const { state, name } = game;
   switch (state) {
     case 'mending':
-      return t.abime.repare(name);
+      return game.held === true ? t.abime.ouvre(name) : t.abime.repare(name);
     case 'disk-full':
       return t.abime.disquePlein(name);
     case 'offline':
@@ -84,14 +84,15 @@ export function BrokenGameCard({
   const text = `${testId}-texte`;
   const safe = `${testId}-sauvegardes`;
   const waiting = game.state === 'mending';
+  const mention = game.held === true ? t.abime.mentionTenu : t.abime.mention;
   return (
-    <div class="vignette-cadre" data-abime={game.id}>
+    <div class="vignette-cadre" data-carte={game.id}>
       <div
         class="vignette vignette-abimee"
         role="group"
         tabIndex={0}
         ref={focusRef as Ref<HTMLDivElement>}
-        aria-label={`${game.name}, ${t.abime.mention}`}
+        aria-label={`${game.name}, ${mention}`}
         aria-describedby={`${text} ${safe}`}
         data-testid={testId}
         data-etat={game.state}
@@ -100,7 +101,7 @@ export function BrokenGameCard({
           <Icon name="warning" />
         </span>
         <span class="vignette-nom">{game.name}</span>
-        <span class="petit texte-second">{t.abime.mention}</span>
+        <span class="petit texte-second">{mention}</span>
       </div>
       <p id={text} class="petit" role="status" data-testid={text}>
         {explain(game)}

@@ -15,7 +15,8 @@ const REPAIRS = 3;
 export type RepairResult = boolean | 'again' | { readonly version: string };
 
 export interface ShelfDeps {
-  readonly scan: () => Promise<Catalog>;
+  /** `condemned`: installés, et dont les empreintes sont fausses. */
+  readonly scan: (condemned: ReadonlySet<string>) => Promise<Catalog>;
   /** Publie les jeux lus. */
   readonly show: (catalog: Catalog) => Promise<void>;
   /** Faux pendant une partie: la bibliothèque ne change pas sous les joueurs. */
@@ -151,6 +152,11 @@ export class GameShelf {
     return this.held.has(id);
   }
 
+  /** Abîmé en apparence seulement: un autre programme retient ses fichiers, et rien ne dit qu'ils sont faux. */
+  isRetained(id: string): boolean {
+    return this.isBroken(id) && this.held.has(id) && !this.spoilt.has(id);
+  }
+
   private mayBeHeld(id: string): boolean {
     return this.late || this.held.has(id) || this.held.has('*');
   }
@@ -177,7 +183,7 @@ export class GameShelf {
 
   /** Relit tout, sans rien publier. Un jeu tenu garde ce que l'on savait de lui: il ne disparaît pas. */
   async read(counting = false): Promise<Catalog> {
-    const scanned = await this.deps.scan();
+    const scanned = await this.deps.scan(this.condemned);
     const catalog: Catalog = {
       ...scanned,
       games: scanned.games.filter(

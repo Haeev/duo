@@ -265,7 +265,9 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
             ? texts.versionInconnue(notice.version)
             : notice.peer.version === notice.version
               ? texts.memeVersion(notice.peer.name, notice.version)
-              : texts.autreVersion(notice.peer.name, notice.peer.version, notice.version)}
+              : notice.peer.version === notice.playing
+                ? texts.dejaEnsemble(notice.peer.name, notice.peer.version, notice.version)
+                : texts.autreVersion(notice.peer.name, notice.peer.version, notice.version)}
         </p>
         <p class="texte-second">
           {texts.suite} {t.abime.sauvegardes}
@@ -280,7 +282,9 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
         notice.kind === 'versions-differ'
           ? t.arretJeu.titreVersions
           : notice.kind === 'game-broken'
-            ? t.arretJeu.titreAbime
+            ? notice.held === true
+              ? t.arretJeu.titreTenu
+              : t.arretJeu.titreAbime
             : t.arretJeu.titre
       }
       message="M-14"
@@ -292,7 +296,13 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
           <SaveFate view={notice} prefix="arret-jeu" peerName={peerName ?? ''} />
           {notice.salonClosed === true && (
             <p data-testid="arret-jeu-abime">
-              {t.arretJeu.abimeFerme(notice.gameName)} {broken !== undefined && explain(broken)}
+              {notice.held === true ? (
+                t.arretJeu.tenuFerme(notice.gameName)
+              ) : (
+                <>
+                  {t.arretJeu.abimeFerme(notice.gameName)} {broken !== undefined && explain(broken)}
+                </>
+              )}
             </p>
           )}
           <StudioDetail text={notice.detail} />
@@ -301,9 +311,11 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
         <p data-testid="versions-differentes">{t.arretJeu.versions}</p>
       ) : notice.kind === 'game-broken' ? (
         <p data-testid="jeu-trouve-abime">
-          {broken === undefined
-            ? t.arretJeu.abime(notice.gameName)
-            : `${t.arretJeu.abimeFerme(notice.gameName)} ${explain(broken)}`}{' '}
+          {notice.held === true
+            ? t.arretJeu.tenuFerme(notice.gameName)
+            : broken === undefined
+              ? t.arretJeu.abime(notice.gameName)
+              : `${t.arretJeu.abimeFerme(notice.gameName)} ${explain(broken)}`}{' '}
           {t.abime.sauvegardes}
         </p>
       ) : (

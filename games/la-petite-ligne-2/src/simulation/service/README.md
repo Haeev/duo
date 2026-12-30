@@ -126,6 +126,7 @@ Deux étoiles est remesuré le 2026-12-30 à 12 clients au lieu de 14. À 14, un
 
 | Date       | Commit    | `service-rythme` | `service-tenue` | Durée  |
 | ---------- | --------- | ---------------- | --------------- | ------ |
+| 2026-12-30 | 5cc84ef21 | 18 sur 18        | 13 sur 13       | 38 min |
 | 2026-12-30 | ff9768dfb | 18 sur 18        | 13 sur 13       | 56 min |
 
 Commande: `npx vitest run --config vitest.longues.config.ts tests/longues/service-rythme.longue.ts tests/longues/service-tenue.longue.ts`.

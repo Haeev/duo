@@ -87,9 +87,12 @@ export const TRAM_TEXTS = {
     /** Une scène qu'aucune étape n'attend: seul, on peut avancer. */
     momentKept:
       'Un moment à deux vous attend ici quand {nom} sera là. Tu peux continuer sans [[elle|lui]]',
+    momentKeptShut: 'Un moment à deux vous attend ici quand {nom} sera là. {porte}',
     /** Les mêmes, dits à celui qui est en tram. */
     awaitsYou: '{nom} t’attend pour continuer l’histoire. Tu descends à {heure}',
     momentAwaitsYou: '{nom} t’attend pour un moment à deux. Tu descends à {heure}',
+    awaitsYouShut: '{nom} t’attend pour continuer l’histoire. {porte}',
+    momentAwaitsYouShut: '{nom} t’attend pour un moment à deux. {porte}',
     otherHurry: '{nom} aimerait que l’heure file',
     otherHurryAshore: '{nom} veut faire filer l’heure: il ne manque que toi, sous l’abri du tram',
     otherHurryKept:

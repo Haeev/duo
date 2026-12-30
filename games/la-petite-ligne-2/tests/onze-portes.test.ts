@@ -1,14 +1,19 @@
 // « Onze portes », la scène du cinquième: elle ne se joue qu'à deux, chacun a sa moitié du compte, et la
 // conclusion attend les deux réponses (GC04, GC05, GC06). Deux ouvertures: avant et après Corbière.
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import type { StepCondition } from '../src/donnees/schemas/quete';
+import * as screens from '../src/interface/histoire/ecrans';
 import { sceneCardModel } from '../src/interface/histoire/modele';
+import { createSceneOverlay } from '../src/interface/histoire/scene';
 import type { Sim } from '../src/simulation/noyau/pas';
+import { createPlaceState } from '../src/simulation/noyau/monde';
 import { recall, remember } from '../src/simulation/regles/memoire';
+import { choiceTakesKeys } from '../src/simulation/scenes/attente';
+import { installDom } from './aides-dom';
 import { act, contextOf, wait } from './aides-l3';
-import { awaiting, countDoors, HAUTEFONTE, read } from './aides-hautefonte';
+import { awaiting, countDoors, HAUTEFONTE, read, resumed } from './aides-hautefonte';
 import { inTown, tramContent } from './aides-tram';
 
 const BEFORE = 'onze-portes';
@@ -80,7 +85,7 @@ describe('le compte des portes', () => {
     act(sim, b, { type: 'scene_choose', option: 1 });
     expect(now(sim).beat).toBe(beat + 1);
     read(sim, () => sim.world.common.story?.scene === null);
-    expect(recall(sim.world, `scenes.${HAUTEFONTE}.${BEFORE}`)).toBeDefined();
+    expect(recall(sim.world, `scenes.${HAUTEFONTE}.${BEFORE}`)?.v).toBe(sim.world.common.day);
     // Une seule des deux ouvertures par partie.
     remember(contextOf(sim), STAIRS, 'fait', 'duo');
     for (const p of [0, 1] as const) goTo(sim, p, 'palier-cinquieme');
@@ -107,24 +112,134 @@ describe('le compte des portes', () => {
     expect(now(sim).id).toBe(AFTER);
     expect(texts(AFTER)[0]).toContain('Vous repassez devant les portes');
     countDoors(sim);
-    expect(recall(sim.world, `scenes.${HAUTEFONTE}.${AFTER}`)).toBeDefined();
+    expect(recall(sim.world, `scenes.${HAUTEFONTE}.${AFTER}`)?.v).toBe(sim.world.common.day);
     wait(sim, 1.5);
     expect(sim.world.common.story?.scene?.id).not.toBe(BEFORE);
   });
 
-  it('laissée en plein compte pour voir Corbière, elle reprend: la seconde ne s’ajoute pas', () => {
+  /** À l'attente des deux réponses: le compteur au bout du couloir, l'autre sur le palier. */
+  function counting(): { sim: Sim; a: PlayerIndex; b: PlayerIndex } {
     const sim = upstairs('ouvert');
     read(sim, awaiting(sim));
-    remember(contextOf(sim), STAIRS, 'fait', 'duo');
-    for (const p of [0, 1] as const) goTo(sim, p, 'arret-gare');
-    wait(sim, 5);
-    for (const p of [0, 1] as const) goTo(sim, p, 'palier-cinquieme');
+    const a = now(sim).roleA;
+    goTo(sim, a, 'couloir-511');
+    wait(sim, 0.1);
+    return { sim, a, b: a === 0 ? 1 : 0 };
+  }
+  const card = (sim: Sim, p: PlayerIndex): ReturnType<typeof sceneCardModel> =>
+    sceneCardModel(sim.world, content, p);
+  const waiting = (sim: Sim): string[] =>
+    (sim.world.common.story?.paused ?? []).map((run) => run.id);
+
+  it('les deux se trompent, dans un ordre ou dans l’autre: chacun lit l’indice de sa propre erreur (GV02)', () => {
+    for (const first of ['a', 'b'] as const) {
+      const { sim, a, b } = counting();
+      const order = first === 'a' ? [a, b] : [b, a];
+      for (const p of order) act(sim, p, { type: 'scene_choose', option: 0 });
+      expect(card(sim, a)?.note).toContain('Il en manque une, tout au bout');
+      expect(card(sim, b)?.note).toContain('Il reste un carré après celui-là');
+      // Il réessaie avant que l'autre ait trouvé: son indice change.
+      act(sim, b, { type: 'scene_choose', option: 2 });
+      expect(card(sim, b)?.note).toContain('le dessinateur a tracé un mur');
+      // Le plan trouvé d'abord: celui qui l'a lu voit alors ce que l'autre cherche encore.
+      act(sim, b, { type: 'scene_choose', option: 1 });
+      expect(card(sim, b)?.note).toContain('un doigt recompte');
+      expect(card(sim, a)?.note).toContain('Il en manque une');
+    }
+  });
+
+  it('une réponse juste est acquise: plus d’options, plus d’erreur, et les touches sont rendues (GV03)', () => {
+    const { sim, a, b } = counting();
+    const look = { world: sim.world, content };
+    expect(choiceTakesKeys(look, a)).toBe(true);
+    act(sim, a, { type: 'scene_choose', option: 1 });
+    expect(now(sim).parts).toEqual([true, false]);
+    expect(choiceTakesKeys(look, a)).toBe(false);
+    expect(choiceTakesKeys(look, b)).toBe(true);
+    const mine = card(sim, a)?.rows.find((row) => row.who === 'me');
+    expect(mine).toMatchObject({ done: true, gesture: { options: [] } });
+    const events = act(sim, a, { type: 'scene_choose', option: 2 });
+    expect(events.map((e) => e.type)).not.toContain('scene_gesture');
+    expect(now(sim).gestures?.[0].tried).toBe(1);
+    expect([card(sim, a)?.note, card(sim, b)?.note]).toEqual([null, null]);
+  });
+
+  it('la carte dessinée perd ses options avec la réponse juste, celle de l’autre garde les siennes (GV03)', () => {
+    const page = installDom();
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    const { sim, a, b } = counting();
+    const drawn = ([0, 1] as const).map((me) => {
+      const root = document.createElement('div');
+      page.body.append(root as never);
+      const cards = createSceneOverlay(
+        { root, content, keyLabel: (code) => code, keyTarget: window, busy: () => false },
+        { get: () => screens, load: () => undefined, lost: () => false },
+      );
+      return (now: number): string[] => {
+        cards.frame(sim.world, me, now);
+        return [...root.querySelectorAll('.scene-choice__label')].map((node) => node.textContent);
+      };
+    });
+    expect(drawn[a]?.(0)).toEqual(['Dix portes', 'Onze portes', 'Douze portes']);
+    expect(drawn[b]?.(0)).toEqual(['510', '511', '512']);
+    act(sim, a, { type: 'scene_choose', option: 1 });
+    expect(drawn[a]?.(100)).toEqual([]);
+    expect(drawn[b]?.(100)).toEqual(['510', '511', '512']);
+  });
+
+  it('laissée en plein compte: rangée dès que personne n’est au cinquième, rendue aux deux sur le palier (GV01)', () => {
+    const { sim, a, b } = counting();
+    act(sim, a, { type: 'scene_choose', option: 1 });
+    // Au milieu du couloir, loin des deux points, on est encore au cinquième.
+    const { x, y } = content.places[HAUTEFONTE]?.map.points['palier-cinquieme'] ?? { x: 0, y: 0 };
+    for (const p of [0, 1] as const) Object.assign(sim.world.players[p].body, { x: x + 14, y });
     wait(sim, 2);
-    const story = sim.world.common.story;
-    expect(story?.scene?.id).toBe(BEFORE);
-    expect([...(story?.queue ?? []), ...(story?.paused ?? []).map((r) => r.id)]).not.toContain(
-      AFTER,
-    );
+    expect(now(sim).id).toBe(BEFORE);
+    // L'un en ville, l'autre au pied de l'escalier: tout près du palier sur la carte, mais en bas.
+    goTo(sim, a, 'arret-gare');
+    Object.assign(sim.world.players[b].body, { x: x - 6, y });
+    wait(sim, 1);
+    expect(sim.world.common.story?.scene ?? null).toBeNull();
+    expect([card(sim, 0), card(sim, 1)]).toEqual([null, null]);
+    expect(waiting(sim)).toEqual([BEFORE]);
+    // Corbière vu entre-temps, puis un seul revenu: rien ne reprend, rien ne s'ajoute.
+    remember(contextOf(sim), STAIRS, 'fait', 'duo');
+    goTo(sim, a, 'palier-cinquieme');
+    wait(sim, 2);
+    expect(sim.world.common.story?.scene ?? null).toBeNull();
+    goTo(sim, b, 'palier-cinquieme');
+    wait(sim, 1);
+    // Elle reprend où elle en était, la réponse trouvée gardée.
+    expect(now(sim)).toMatchObject({ id: BEFORE, roleA: a, parts: [true, false] });
+    expect([...waiting(sim), ...(sim.world.common.story?.queue ?? [])]).toEqual([]);
+    act(sim, b, { type: 'scene_choose', option: 1 });
+    read(sim, () => sim.world.common.story?.scene === null);
+    expect(recall(sim.world, `scenes.${HAUTEFONTE}.${BEFORE}`)?.v).toBe(sim.world.common.day);
+  });
+
+  it('quitter Hautefonte pendant le compte ne la perd pas, partie rouverte comprise (GV07)', () => {
+    const { sim: before, a } = counting();
+    act(before, a, { type: 'scene_choose', option: 1 });
+    const other = content.places.aubrune;
+    if (other === undefined) throw new Error('aubrune');
+    before.world.places.aubrune = createPlaceState(content, other);
+    const spot = other.map.points[other.def.station.arrival];
+    if (spot === undefined) throw new Error('quai');
+    before.world.common.place = 'aubrune';
+    for (const p of [0, 1] as const) Object.assign(before.world.players[p].body, spot);
+    wait(before, 1.5);
+    expect(waiting(before)).toContain(BEFORE);
+    const sim = resumed(before);
+    wait(sim, 1.5);
+    expect(sim.world.common.story?.scene?.id).not.toBe(BEFORE);
+    const { story } = sim.world.common;
+    if (story !== undefined) story.scene = null;
+    sim.world.common.place = HAUTEFONTE;
+    for (const p of [0, 1] as const) goTo(sim, p, 'palier-cinquieme');
+    wait(sim, 1);
+    expect(now(sim)).toMatchObject({ id: BEFORE, roleA: a, parts: [true, false] });
   });
 
   it('« Aux portes » ne revient pas toujours à l’hôte: la graine tire, et le même tirage se refait', () => {
