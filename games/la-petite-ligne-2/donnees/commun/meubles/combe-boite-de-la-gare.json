@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "combe-boite-de-la-gare",
+  "name": "Boîte aux lettres de la gare",
+  "model": "letter-box",
+  "pourquoi": "La boîte de la gare, levée pour le train.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "combe",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Regarder la boîte",
+      "title": "Boîte de la gare",
+      "rotation": "season",
+      "texts": [
+        "DERNIÈRE LEVÉE\u00a0: 14\u00a0H\nLe courrier part par le train.\n\nCoincé dans la fente, le coin d'une carte postale dépasse."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "exterieur"
+  }
+}
