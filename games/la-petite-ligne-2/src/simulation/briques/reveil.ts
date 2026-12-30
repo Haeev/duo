@@ -8,6 +8,7 @@ import type { Brick } from '../../donnees/schemas/briques';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import { SIM_HZ } from '../noyau/constantes';
 import { canSkipNight, EARLY_WAKE_KEY } from '../noyau/horloge';
+import { feastAtStake } from '../quetes/fetes';
 import { STORY } from '../quetes/reglages';
 import { playerFactKey, recall, remember } from '../regles/memoire';
 import {
@@ -52,6 +53,13 @@ function justLain(
 ): boolean {
   const at = lainAt.get(sim.world)?.[player] ?? -Infinity;
   return sim.world.tick - at < seconds * SIM_HZ;
+}
+
+/** Une scène de fête reste à jouer et le second vient de se coucher: le temps de le lire. */
+export function feastStillRead(sim: SimContext): boolean {
+  const { feastReadSeconds } = STORY;
+  if (!justLain(sim, 0, feastReadSeconds) && !justLain(sim, 1, feastReadSeconds)) return false;
+  return feastAtStake(sim.world, sim.content) !== null;
 }
 
 /** L'appui qui couche ou qui coupe le réveil, ou son double, ne répond pas à la question. */

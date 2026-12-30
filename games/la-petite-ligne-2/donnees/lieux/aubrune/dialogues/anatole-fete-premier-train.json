@@ -4,16 +4,8 @@
   "villager": "anatole",
   "priority": 45,
   "when": [
-    {
-      "type": "event_is",
-      "events": ["veillee-du-premier-train"],
-      "when": "begun"
-    },
-    {
-      "type": "time_is",
-      "from": 300,
-      "to": 360
-    }
+    { "type": "event_is", "events": ["veillee-du-premier-train"], "when": "begun" },
+    { "type": "time_is", "from": 300, "to": 360 }
   ],
   "once": null,
   "start": "tour",
@@ -22,23 +14,11 @@
       "kind": "branch",
       "cases": [
         {
-          "when": [
-            {
-              "type": "remembered",
-              "key": "aubrune.tour-fete.anatole",
-              "equals": 1
-            }
-          ],
+          "when": [{ "type": "remembered", "key": "aubrune.tour-fete.anatole", "equals": 1 }],
           "next": "e2"
         },
         {
-          "when": [
-            {
-              "type": "remembered",
-              "key": "aubrune.tour-fete.anatole",
-              "equals": 2
-            }
-          ],
+          "when": [{ "type": "remembered", "key": "aubrune.tour-fete.anatole", "equals": 2 }],
           "next": "e3"
         }
       ],
@@ -47,14 +27,9 @@
     "e1": {
       "kind": "effects",
       "effects": [
-        {
-          "type": "remember",
-          "key": "aubrune.tour-fete.anatole",
-          "value": 1,
-          "by": "duo"
-        }
+        { "type": "remember", "key": "aubrune.tour-fete.anatole", "value": 1, "by": "duo" }
       ],
-      "next": "l1"
+      "next": "ouverture-l1"
     },
     "l1": {
       "kind": "line",
@@ -65,12 +40,7 @@
     "e2": {
       "kind": "effects",
       "effects": [
-        {
-          "type": "remember",
-          "key": "aubrune.tour-fete.anatole",
-          "value": 2,
-          "by": "duo"
-        }
+        { "type": "remember", "key": "aubrune.tour-fete.anatole", "value": 2, "by": "duo" }
       ],
       "next": "l2"
     },
@@ -83,12 +53,7 @@
     "e3": {
       "kind": "effects",
       "effects": [
-        {
-          "type": "remember",
-          "key": "aubrune.tour-fete.anatole",
-          "value": 0,
-          "by": "duo"
-        }
+        { "type": "remember", "key": "aubrune.tour-fete.anatole", "value": 0, "by": "duo" }
       ],
       "next": "l3"
     },
@@ -96,6 +61,31 @@
       "kind": "line",
       "speaker": "anatole",
       "text": "Il y avait une part en bout de table, côté voie. Personne n'a su me dire pour qui. Je l'ai prise. J'étais en retard, de toute façon.",
+      "next": null
+    },
+    "ouverture-l1": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.l-appel-du-registre",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l1-manquee"
+        }
+      ],
+      "otherwise": "l1"
+    },
+    "l1-manquee": {
+      "kind": "line",
+      "speaker": "anatole",
+      "text": "Un quai allumé, une tourte. Pas de lanterne levée. Pas de cloche. J'ai noté: gardes absents, sans motif. Je laisse la case libre pour l'an prochain.",
       "next": null
     }
   }

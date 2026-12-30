@@ -122,3 +122,48 @@ export async function crossings(
     ] as const,
   );
 }
+
+/**
+ * Les têtes (les deux joueurs, chaque habitant dehors) que cet élément cache, et le reste de l'écran
+ * qu'il croise. Lit les corps à l'image même où la boîte se mesure.
+ */
+export async function hiddenBy(
+  side: Side,
+  selector: string,
+  others: readonly string[],
+): Promise<string[]> {
+  const world = await side.world();
+  if (world === null) throw new Error('monde');
+  const villagers = Object.entries(world.places[world.common.place]?.villagers ?? {});
+  const bodies = [
+    ...world.players.map((p, i) => ({ name: `joueur ${String(i)}`, body: p.body })),
+    ...villagers
+      .filter(([, v]) => v.life?.presence !== 'away' && v.life?.presence !== 'inside')
+      .map(([name, v]) => ({ name, body: v.body })),
+  ];
+  const heads: { name: string; x: number; top: number; bottom: number }[] = [];
+  for (const { name, body } of bodies) {
+    const [low, high] = [
+      (await probeCall(side, 'project', body.x, body.y, 1.4)) as { x: number; y: number } | null,
+      (await probeCall(side, 'project', body.x, body.y, 1.9)) as { x: number; y: number } | null,
+    ];
+    if (low !== null && high !== null) heads.push({ name, x: high.x, top: high.y, bottom: low.y });
+  }
+  return await side.game().evaluate(
+    ([css, seen, rest]) => {
+      const box = document.querySelector(css)?.getBoundingClientRect();
+      if (box === undefined || box.height < 5) throw new Error('avis sans taille');
+      const inside = seen.filter(
+        (h) => h.x > box.left && h.x < box.right && h.bottom > box.top && h.top < box.bottom,
+      );
+      const crossed = rest.filter((one) => {
+        const node = document.querySelector<HTMLElement>(one);
+        const b = node?.getBoundingClientRect();
+        if (node === null || node.hidden || b === undefined || b.width === 0) return false;
+        return b.left < box.right && box.left < b.right && b.top < box.bottom && box.top < b.bottom;
+      });
+      return [...inside.map((h) => `tête de ${h.name}`), ...crossed];
+    },
+    [selector, heads, others] as const,
+  );
+}

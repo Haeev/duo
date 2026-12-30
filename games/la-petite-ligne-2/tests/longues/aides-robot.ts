@@ -301,6 +301,19 @@ class Route {
     this.legs.push({ kind: 'walk', x: goal.x, y: goal.y, radius: this.radius });
   }
 
+  /**
+   * L'appui du pas qui vient: `true` quand il pousse une porte depuis une seconde sans passer (son
+   * partenaire est dans l'embrasure) et que la bulle la propose (« Sortir »). Un joueur appuie.
+   */
+  presses(): boolean {
+    const leg = this.legs[0];
+    if (this.status !== 'moving' || leg?.kind !== 'door') return false;
+    if (this.doorSteps === 0 || this.doorSteps % SIM_HZ !== 0) return false;
+    const aim = this.robot.aim(this.player);
+    const door = this.robot.place.map.doors?.[leg.door];
+    return aim !== null && aim.refusal === null && aim.id === door?.object;
+  }
+
   /** La commande du pas qui vient. */
   next(): Held {
     if (this.status !== 'moving') return {};
@@ -447,9 +460,7 @@ class Route {
 
 /** Ce qu'il faut atteindre dans un dialogue: un nœud, ou un effet (don, fait retenu). */
 export type TalkGoal =
-  | { readonly node: string }
-  | { readonly effect: (effect: Effect) => boolean }
-  | null;
+  { readonly node: string } | { readonly effect: (effect: Effect) => boolean } | null;
 
 export interface TalkResult {
   /** `null`: la conversation s'est ouverte. */
@@ -610,7 +621,14 @@ export class Robot {
       for (const player of BOTH)
         all.push({ player, intent: { type: 'place_loaded', place: sim.world.common.place } });
     const tick = sim.world.tick;
-    step(sim, [{ ...idleInput(tick), ...held[0] }, { ...idleInput(tick), ...held[1] }], all);
+    step(
+      sim,
+      [
+        { ...idleInput(tick), ...held[0] },
+        { ...idleInput(tick), ...held[1] },
+      ],
+      all,
+    );
     this.steps += 1;
     const events = [...sim.events];
     for (const event of events) {
@@ -738,7 +756,10 @@ export class Robot {
       }
       const held: [Held, Held] = [{}, {}];
       for (const route of routes) held[route.player] = route.next();
-      const events = this.step(held);
+      const intents = routes
+        .filter((route) => route.presses())
+        .map(({ player }): AuthoredIntent => ({ player, intent: { type: 'act' } }));
+      const events = this.step(held, intents);
       for (const route of routes) route.observe(events);
     }
     for (const route of routes) {
@@ -781,8 +802,7 @@ export class Robot {
     const villager = this.state.villagers[id];
     if (villager !== undefined) return { x: villager.body.x, y: villager.body.y, hw: 0, hh: 0 };
     const prop =
-      this.place.map.objects.find((o) => o.id === id) ??
-      this.state.placed.find((o) => o.id === id);
+      this.place.map.objects.find((o) => o.id === id) ?? this.state.placed.find((o) => o.id === id);
     if (prop !== undefined) {
       const def = this.content.props[prop.type];
       const size = def === undefined ? { w: 1, h: 1 } : footprintOf(def, prop.rotation);
@@ -1147,7 +1167,9 @@ export class Robot {
   cheatItem(player: P, item: string, count: number, blocker: string): void {
     const given = giveItem(this.context_(), player, item, count);
     if (given === 0) {
-      this.note(`triche sans effet: ${item} ne tient pas dans les poches du joueur ${String(player)} (pleines)`);
+      this.note(
+        `triche sans effet: ${item} ne tient pas dans les poches du joueur ${String(player)} (pleines)`,
+      );
       return;
     }
     this.cheat('objet', `${String(given)} × ${item} donné(s) au joueur ${String(player)}`, blocker);
@@ -1183,14 +1205,19 @@ export class Robot {
 
   cheatClock(minute: number, blocker: string): void {
     this.world.minutes = minute;
-    this.cheat('heure', `horloge mise à ${String(Math.floor(minute / 60))} h ${String(minute % 60)}`, blocker);
+    this.cheat(
+      'heure',
+      `horloge mise à ${String(Math.floor(minute / 60))} h ${String(minute % 60)}`,
+      blocker,
+    );
   }
 
   /** Franchit l'étape de force (dernier recours: la partie continue, le blocage reste consigné). */
   cheatPass(quest: string, stepId: string, blocker: string): void {
     const line = findQuest(this.content, quest)?.line;
     const step = line?.chapters.flatMap((c) => c.steps).find((s) => s.id === stepId);
-    if (line === undefined || step === undefined) throw new Error(`étape ${quest}.${stepId} absente`);
+    if (line === undefined || step === undefined)
+      throw new Error(`étape ${quest}.${stepId} absente`);
     passStep(this.context_(), line, step, 0, HOOKS);
     this.cheat('etape', `étape ${quest}.${stepId} franchie de force`, blocker);
   }
