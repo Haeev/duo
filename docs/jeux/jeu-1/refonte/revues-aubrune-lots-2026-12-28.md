@@ -15354,3 +15354,21 @@ Trois écarts au plan de la placette, jugés: pas de charrette bâchée (accept�
 Les 25 contrôles rapides ont fini à 0 sur la tête 356bd7950ef8 (14 h 31; Duo: 63 fichiers, 886 essais; démarrage 2 625 915 octets, reste 74 085).
 
 Second contrôle des passes 2 bis par six relecteurs: Combe-Veilleuse 7, 7 et 6,5 (30 constats M01 à M30, 5 bloquants, dans `combe-veilleuse/14-passe-2-bis-contradiction.md`); Aubrune 6, 7 et 7 (30 constats B01 à B30, 1 bloquant, dans `histoire-aubrune-passe-2-bis-contradiction.md`). Une passe 2 ter est demandée aux deux équipes.
+
+### Entrée du lot K (pied des pièces mobiles) et troisième contrôle de l'histoire d'Hautefonte
+
+Lot K, fa4e103383ee: fusion à blanc sans conflit, 4 fichiers, aucun plafond touché. Le liseré du pied d'une pièce mobile se compte maintenant depuis le bas de son modèle (`INK_RISE`). Planche avant et après regardée: la barrière du passage à niveau retrouve ses bandes rouges et blanches, et elle barre la route, pas la voie; la draisine, l'ardoise du marché et la rame de tramway ne changent pas. Essai neuf `tests/rendu/pied-des-pieces.test.ts` (3 cas) et `tests/rendu/tramway-rames.test.ts` (13 cas) rejoués: 16 sur 16, plus long 4,9 s.
+
+Garde interne élargie, par décision de la maître: `tests/demarrage-sans-moteurs.test.ts` admettra `primes.ts` au démarrage (fichier pur de 35 lignes, 432 octets, annoncé par le réseau avant d'y toucher; le plafond de démarrage reste 2 700 000). Deux autres lignes d'essais existants accordées, la spécification ayant changé par décision: `tests/rendu/gare-et-voirie.test.ts` l. 241 (seuls le heurtoir et les traverses ont droit au fichier commun, et doivent y être) et `tests/rendu/tramway-rames.test.ts` l. 83 à 135 (le liseré entoure la portière visée et son marchepied). Une ligne ajoutée accordée dans `tests/reseau-etat-partage.test.ts` (valeur du champ neuf `hush`).
+
+Histoire d'Hautefonte, passe 2 ter (b4d0f9e29ac2, proposition): script des votes extrait et relancé, sortie identique au document. Deux relecteurs: 7 et 6,5; 24 constats T01 à T24, 3 bloquants, dans `hautefonte/13-passe-2-ter-contradiction.md`.
+
+### Entrée de la lanterne du tunnel, tour des portes d'Aubrune, troisièmes passes d'histoire (14 h 47)
+
+Petites tâches, 37 (9889325e0): une lanterne de paroi à 2 m au nord de la plaque du tunnel. Fusion à blanc sans conflit, 5 fichiers. Planche regardée (jour, nuit, vue large, caméra à 135 degrés): la flèche se lit et la lanterne ne la masque pas. Une exception `piece-adaptee` écrite avec sa raison (une applique du dehors dans une galerie). Rejoué: `pnpm coherence aubrune` 0 erreur, 0 alerte, 1 exception; `pnpm lieu aubrune --verifier` 0 erreur; 5 fichiers d'essais du tunnel et du catalogue, 80 cas sur 80 en 11 s.
+
+Tour des portes d'Aubrune par la maître (demande du client du 30 décembre): une planche de l'Atelier autour de chacune des 16 portes de `carte.json` (rayon 7 m, 10 h, jour 1), regardées une par une. Aucun objet sur un seuil. Deux présences voulues, raison écrite au plan: `moulin-friche-1` (l'herbe au pied de la porte du moulin tant que la vanne est fermée, exception déjà acceptée) et `jardin-tonneau` (le tonneau d'eau de pluie contre la guérite du cantonnier). Les neuf alertes « emprises » que l'Atelier affiche sur chaque planche (ronces, pierre de l'étang, boîte de Lucie, murets de l'édicule, escalier du tunnel) sont des emprises posées sur une case de mur: lues, aucune ne gêne un passage.
+
+Histoire, passes 2 ter entrées comme propositions: Combe-Veilleuse 45127e20b2c2, Aubrune a4b09767912e (un fichier chacune). Relecture par quatre tiers et deux contradicteurs en cours.
+
+Vu sur les planches de l'équipe des plans d'Hautefonte (d61f8d4422, pas entré): la maison des Tramways devenue une longue façade grise, la cour des voyageurs presque vide à 12 h 15, une pile de traverses contre un candélabre. Renvoyé. La branche contient encore bd4b33b62, retenu.
