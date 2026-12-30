@@ -1,6 +1,6 @@
 # Économie d'Aubrune: ce que rapporte la cueillette
 
-Étude du 2026-12-29. L'étude ne change rien au jeu. **Suite**: le 29 décembre 2026, le client a tranché (question 71 du suivi): « Le cahier suit le jeu (19 et 32) »; le cahier (4.6) retient ces jours. Chiffres: `python3 -I docs/jeux/jeu-1/simulations/economie_aubrune.py --avec-cueillette` (`--help` pour les réglages d'essai, `--jeu <dossier>` pour une autre version de la carte). Sans l'option, la sortie du script ne change pas.
+Étude du 2026-12-29. L'étude ne change rien au jeu. **Suite**: le 29 décembre 2026, le client a tranché (question 71 du suivi): « Le cahier suit le jeu (19 et 32) »; le cahier (4.6) retient ces jours. **Correction du 30 décembre** (question 78): le script ne compte plus une chose qu'à partir de l'acte où l'on peut l'atteindre, et la troisième pièce passe au jour 20 (tranquille 25, appliqué 19), l'étage reste au jour 32; les chiffres ci-dessous sont ceux d'avant cette correction. Chiffres: `python3 -I docs/jeux/jeu-1/simulations/economie_aubrune.py --avec-cueillette` (`--help` pour les réglages d'essai, `--jeu <dossier>` pour une autre version de la carte). Sans l'option, la sortie du script ne change pas.
 
 **Réponse courte.** Avec la cueillette, le duo médian paie sa troisième pièce au jour **19** (cahier d'alors: 21) et son étage au jour **32** (cahier d'alors: 34). La friche neuve n'y change rien: 19 et 32 avec ou sans elle.
 

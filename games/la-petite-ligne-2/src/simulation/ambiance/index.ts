@@ -43,6 +43,7 @@ export class HostCalm {
   private holdUntil = 0;
   private slot = Number.NaN;
   private calm: Calm = [];
+  private paused = false;
   private last: { readonly context: MusicContext; readonly time: number } | null = null;
 
   constructor(
@@ -58,6 +59,12 @@ export class HostCalm {
   /** Le thème d'arrivée: 0, il attend; sinon l'heure de session (s) où il part; `undefined`: rien. */
   get theme(): number | undefined {
     return this.welcome.told;
+  }
+
+  /** Duo met la partie en pause: les pas s'arrêtent sur les deux machines (`GameSystem.interrupt`). */
+  pause(): void {
+    this.paused = true;
+    this.welcome.pause();
   }
 
   /** À chaque pas; `time`: heure de session (s). Ne recalcule qu'à la cadence de la régie. */
@@ -99,9 +106,11 @@ export class HostCalm {
    */
   private replay(time: number): void {
     const { tickSeconds } = this.table.timing;
+    const { paused } = this;
+    this.paused = false;
     if (this.last === null || time - this.last.time <= 2 * tickSeconds) return;
     const { context } = this.last;
-    if (this.last.time < this.holdUntil) {
+    if (paused && this.last.time < this.holdUntil) {
       // Le thème d'arrivée a attendu la fin de la pause (`regie.ts`): la musique garantie aussi.
       this.holdUntil += time - this.last.time;
       this.shared.arrive();
@@ -154,5 +163,8 @@ export const ambienceSystem: GameSystem = {
     if (calm.length === 0) delete place.calm;
     else place.calm = calm.map(([from, to]) => [from, to]);
     sim.touch('place');
+  },
+  interrupt(sim, _player, why) {
+    if (why === 'pause') hosts.get(sim.world)?.pause();
   },
 };

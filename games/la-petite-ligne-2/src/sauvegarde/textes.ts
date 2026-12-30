@@ -42,10 +42,13 @@ export const SAVE_TEXTS = {
     'La sauvegarde n’a pas pu être écrite chez l’hôte ({nom}). La partie continue, mais la place libre est à vérifier sur son disque.',
   /**
    * Le service en cours ne peut plus reprendre: lui seul est perdu. `{where}`: « à la brasserie » et
-   * son espace, ou rien; `{kept}`: `keptTips` ou `keptRest`.
+   * son espace, ou rien; `{next}`: l'un des trois suivants et son espace, ou rien; `{kept}`: `keptTips` ou `keptRest`.
    */
-  lostService:
-    'Le service en cours{where} n’a pas pu être repris. Reprenez vos tabliers, ou revenez demain s’il est trop tard. {kept}',
+  lostService: 'Le service en cours{where} n’a pas pu être repris.{next} {kept}',
+  /** Quand en refaire un (`{next}`), d'après la fiche et l'heure; rien si le restaurant n'ouvre plus. */
+  nextNow: 'Reprenez vos tabliers pour en commencer un autre.',
+  nextToday: 'Le prochain commence aujourd’hui à {heure}.',
+  nextTomorrow: 'Revenez demain pour en faire un autre.',
   keptTips: 'Vos pourboires sont gardés, comme le reste de la partie.',
   keptRest: 'Le reste de la partie est intact.',
   /** Même joueur, ordinateur remplacé ou dossier de Duo refait. */

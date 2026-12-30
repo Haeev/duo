@@ -53,6 +53,8 @@ Trois trous fermés ce jour-là, à ne pas rouvrir:
 
 Ce qui reste hors de l'état, donc hors de cette garantie: les activités en cours tenues dans la mémoire de l'hôte (récital, ouvrage à l'établi, sonnerie de la cloche), que l'invité suit par les événements. Un invité qui revient au milieu de l'une d'elles ne la retrouve pas.
 
+Suites de quêtes: à l'envoi (`progressDoc` avec le contenu), les étapes franchies (`passed`) et les mains (`work`) partent par leur rang dans la fiche, une étape et ses mains en un seul nombre (`rang * 4 + mains`). Un plat, une étape que la fiche n'a plus, une suite dont le lieu n'est pas ouvert ou pas chargé gardent leur nom. L'invité garde la forme reçue et la déplie quand les fiches des lieux ouverts sont là. L'état et la sauvegarde ne changent pas. `NET_PROTOCOL` 3. Tests: `tests/progression-envoyee.test.ts`.
+
 Progression, détail: `album` est un objet à champs fixes (`f`, `h`); il s'aplatit en chemins (`album.f`, `album.h`) pour qu'une prise de plus parte seule (192 octets) et non avec tout l'album (7,2 Ko au pire des 98 entrées). La progression ne repart complète qu'au filet (`NET_SETTINGS.progress.fullEveryTicks`, 30 s), comme le lieu: avant, elle repartait entière toutes les 5 s.
 
 ## État lent du lieu: par différences et par morceaux (mission M3)

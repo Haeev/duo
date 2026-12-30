@@ -10,7 +10,8 @@
  *   pnpm coherence aubrune --json          le relevé en JSON (propositions et opérations comprises)
  *   pnpm coherence aubrune --releve        réécrit la partie produite du relevé des documents
  *                                          (`coherence-<lieu>.md` dans les documents du lieu)
- *   pnpm coherence aubrune --strict        code 1 s'il reste une erreur (sinon toujours 0)
+ *   pnpm coherence aubrune --strict        code 1 s'il reste une erreur, ou des vitrines
+ *                                          non jugées faute de manifeste (sinon toujours 0)
  *
  * Le lieu entier dit aussi les hauteurs de ses voies de tram (`lieu/voies-hautes.ts`).
  * Règles, gravités et réglages: `donnees-src/pose/regles.json`. Module: `lieu/coherence.ts`.
@@ -47,9 +48,12 @@ import {
   texteReleve,
 } from './lieu/releve-coherence.ts';
 import { assisesDe, calculerEtages, direEtages } from './lieu/etages.ts';
-import { ErreurPlan, ExceptionSchema } from './lieu/schema.ts';
+import { ErreurPlan, ExceptionSchema, type PlanSource } from './lieu/schema.ts';
 import { controlerAbords, REGLES_ABORDS, type Vitrage } from './lieu/coherence-abords.ts';
-import { controlerPortes, REGLE_PORTE } from './lieu/coherence-portes.ts';
+import { devanturesDeLaCarte, type Devantures } from './lieu/travees.ts';
+import { vitrinesNonJugees, type NonJugees } from './lieu/vitrines-non-jugees.ts';
+import type { DonneesPose } from './lieu/pose.ts';
+import { controlerPortes, REGLE_PORTE, type PortePeinte } from './lieu/coherence-portes.ts';
 import { chargerDonneesPose } from './lieu/source-pose.ts';
 import {
   chargerContexte,
@@ -168,7 +172,9 @@ export interface CarteArbres {
     readonly tunnel?: boolean;
   }[];
   /** Un bâtiment sans porte (`door: null`) est une plateforme: elle se marche. */
-  readonly buildings?: Readonly<Record<string, { readonly rect: Rect; readonly door?: unknown }>>;
+  readonly buildings?: Readonly<
+    Record<string, { readonly rect: Rect; readonly door?: unknown; readonly form?: unknown }>
+  >;
   /** Cases (y * largeur + x) d'un mur de soutènement, que la carte peint en `talus`. */
   readonly soutenements?: ReadonlySet<number>;
   /** Les repères du plan; ceux d'un modèle livré occupent le sol. */
@@ -629,15 +635,25 @@ const VitragesSchema = v.object({
   ),
 });
 
+/** Les bâtiments du manifeste livré du lieu; `null`: il n'en a pas. */
+function manifesteDuLieu(
+  lieu: string,
+  paquet: string,
+): v.InferOutput<typeof VitragesSchema>['batiments'] | null {
+  const file = path.join(paquet, 'assets', 'lieux', lieu, 'batiments', 'batiments.json');
+  return existsSync(file)
+    ? v.parse(VitragesSchema, JSON.parse(readFileSync(file, 'utf8'))).batiments
+    : null;
+}
+
 /** Les ouvertures vitrées du rez-de-chaussée, au manifeste des bâtiments livrés du lieu. */
 export function vitragesDuLieu(
   lieu: string,
   carte: CarteArbres,
   paquet: string = PAQUET,
 ): Vitrage[] {
-  const file = path.join(paquet, 'assets', 'lieux', lieu, 'batiments', 'batiments.json');
-  if (!existsSync(file)) return [];
-  const { batiments } = v.parse(VitragesSchema, JSON.parse(readFileSync(file, 'utf8')));
+  const batiments = manifesteDuLieu(lieu, paquet);
+  if (batiments === null) return [];
   return Object.entries(batiments).flatMap(([batiment, { fenetres, lueurs }]) => {
     const rect = carte.buildings?.[batiment]?.rect;
     if (rect === undefined) return [];
@@ -656,23 +672,72 @@ export function vitragesDuLieu(
   });
 }
 
+/** Les devantures et les portes que le rendu peint sur les immeubles de ville. */
+export async function facadesDuLieu(
+  carte: CarteArbres,
+  reglage: DonneesPose['regles']['abords_dehors']['devanture'],
+): Promise<{
+  readonly vitrages: readonly Vitrage[];
+  readonly portes: readonly PortePeinte[];
+  readonly sansTravees: Devantures['sansTravees'];
+}> {
+  // La carte sort de la chaîne, déjà validée par le schéma du jeu.
+  const { pans, bandeau, sansTravees } = await devanturesDeLaCarte(
+    carte as unknown as Parameters<typeof devanturesDeLaCarte>[0],
+  );
+  const vitrages: Vitrage[] = [];
+  const portes: PortePeinte[] = [];
+  for (const p of pans) {
+    const longueur = Math.hypot(p.x1 - p.x0, p.y1 - p.y0);
+    for (const { genre, milieu, largeur } of p.travees) {
+      const place = {
+        batiment: p.batiment,
+        x: p.x0 + ((p.x1 - p.x0) * milieu) / longueur,
+        y: p.y0 + ((p.y1 - p.y0) * milieu) / longueur,
+      };
+      const peinte = (o: { readonly largeur: number; readonly piedroits: number }): number =>
+        Math.min(o.largeur, largeur - o.piedroits);
+      const baie = p.sorte === 'commerce' ? null : reglage.baies[p.sorte];
+      const vers = { ...place, nx: p.nx, ny: p.ny, peinte: true };
+      if (genre === null)
+        portes.push({
+          ...place,
+          largeur: peinte(baie?.porte ?? { largeur: reglage.porte, piedroits: reglage.piedroits }),
+        });
+      else if (baie !== null) vitrages.push({ ...vers, largeur: peinte(baie), appui: baie.appui });
+      else
+        vitrages.push({
+          ...{ ...vers, largeur, appui: reglage.appui },
+          ...{ enseigne: bandeau * p.rez, genre },
+        });
+    }
+  }
+  return { vitrages, portes, sansTravees };
+}
+
 /** Portes et abords d'une carte fabriquée, avant les exceptions du lieu. */
-export function controlerDegagements(
+export async function controlerDegagements(
   carte: CarteArbres,
   fiches: ReadonlyMap<string, FicheArbre>,
-  lieu: string,
+  { lieu, mobilier }: Pick<PlanSource, 'lieu' | 'mobilier'>,
   paquet: string = PAQUET,
-): DiagnosticArbre[] {
+): Promise<DiagnosticArbre[]> {
   const donnees = chargerDonneesPose(paquet);
   const passage = chargerRues(paquet)?.passage;
+  const facades = await facadesDuLieu(carte, donnees.regles.abords_dehors.devanture);
   return [
-    ...controlerPortes(carte, donnees, largeursDesPortes(lieu, paquet)),
+    ...controlerPortes(carte, donnees, largeursDesPortes(lieu.id, paquet), facades.portes),
     ...controlerAbords(carte, {
       donnees,
       fiches,
       tailles: lireTailles(paquet),
-      vitrages: vitragesDuLieu(lieu, carte, paquet),
+      vitrages: [...vitragesDuLieu(lieu.id, carte, paquet), ...facades.vitrages],
       ...(passage === undefined ? {} : { passage }),
+      commerces: new Map(
+        mobilier.meubles.flatMap((m) =>
+          m.commerce === undefined ? [] : [[m.id, m.commerce] as const],
+        ),
+      ),
     }),
   ];
 }
@@ -696,16 +761,24 @@ export async function portesDuLieu(
   lieu: string,
   zone: string | null = null,
   lue?: Awaited<ReturnType<typeof carteDuLieu>>,
-): Promise<ReleveArbres> {
+): Promise<ReleveArbres & { readonly nonJugees: NonJugees }> {
   const { plan, carte, fiches } = lue ?? (await carteDuLieu(lieu));
   const poly = zone === null ? undefined : plan.zones.zones[zone]?.poly;
   const ici = (o: { x: number; y: number }): boolean =>
     poly === undefined || dansPolygone(poly, o.x, o.y);
-  const trouves = controlerDegagements(carte, fiches, lieu).filter(ici);
+  const trouves = (await controlerDegagements(carte, fiches, plan)).filter(ici);
   const exceptions = lireExceptions(lieu).filter(
     (e) => REGLES_DEGAGEES.includes(e.regle) && ici({ x: e.place[0], y: e.place[1] }),
   );
-  return accepter(trouves, exceptions);
+  // Ce qui n'a pas été jugé se dit pour le lieu entier, même quand on n'en regarde qu'une zone.
+  const manifeste = manifesteDuLieu(lieu, PAQUET);
+  const { devanture } = chargerDonneesPose().regles.abords_dehors;
+  const nonJugees = vitrinesNonJugees(
+    carte,
+    manifeste === null ? null : new Set(Object.keys(manifeste)),
+    (await facadesDuLieu(carte, devanture)).sansTravees,
+  );
+  return { ...accepter(trouves, exceptions), nonJugees };
 }
 
 function compte(diagnostics: readonly DiagnosticArbre[]): { erreurs: number; alertes: number } {
@@ -818,7 +891,11 @@ async function main(args: readonly string[]): Promise<number> {
   if (relief.length > 0 && !json)
     dire(['\nrelief en étages:', ...relief.map((ligne) => `  ${ligne}`)].join('\n'));
   if (arbres !== null && !json) dire(texteArbres(arbres));
-  if (portes !== null && !json) dire(texteArbres(portes, 'portes et abords'));
+  if (portes !== null && !json) {
+    dire(texteArbres(portes, 'portes et abords'));
+    for (const manque of portes.nonJugees.manques) dire(`  NON JUGÉ  ${manque}`);
+    for (const dite of portes.nonJugees.dites) dire(`  à savoir  ${dite}`);
+  }
   if (args.includes('--releve')) {
     if (cible !== undefined)
       throw new ErreurPlan(['--releve porte sur le lieu entier: retire la cible']);
@@ -832,7 +909,9 @@ async function main(args: readonly string[]): Promise<number> {
     releve.rapports.some((r) => r.diagnostics.some((d) => d.gravite === 'erreur'));
   // En JSON, ces mesures ne sont pas dans le relevé: leurs erreurs se disent à côté, sur la sortie d'erreur.
   if (json) for (const ligne of erreursHorsJson(hautes, relief)) process.stderr.write(`${ligne}\n`);
-  return args.includes('--strict') && erreurs ? 1 : 0;
+  // Une règle qui n'a pas pu juger n'a pas dit que tout va bien: le mode strict échoue aussi.
+  const nonJuge = (portes?.nonJugees.manques.length ?? 0) > 0;
+  return args.includes('--strict') && (erreurs || nonJuge) ? 1 : 0;
 }
 
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {

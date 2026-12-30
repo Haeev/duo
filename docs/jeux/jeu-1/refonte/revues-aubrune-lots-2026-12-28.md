@@ -15184,3 +15184,85 @@ Six lots confirmés par leurs équipes, fusionnés sur 0082e66683dd, chacun à 0
 **Contrôles rapides sur la tête fusionnée** (`c93.txt`, finis à 12 h 29) : 25 sur 25 à code 0. Duo 869 sur 869, liaison 131 sur 131, paquet 18 sur 18. Démarrage 2 611 706 octets en 48 lots, reste 88 294 sous 2 700 000 (412 octets de plus qu'à la fournée 92). Données 3 336 729 octets, marge 333 287 sous 3 670 016, inchangées. Économie : troisième pièce 24, 19, 19 et étage 41, 32, 30 avec la cueillette, comme à la fournée 92 : le script n'est pas encore corrigé pour la question 78, le cahier le dit (« en attente du script corrigé »), le lot B l'alignera. Cohérence des trois lieux à 0 erreur.
 
 `node outils/verifier-depot.mjs` : 7 771 fichiers, aucun problème. Tirets interdits : 0. Pas de suite complète depuis c9ac6591a7a7 (10 h 35) : vingt-sept lots sont entrés depuis.
+
+## Entrée de la fournée 94 (30 décembre, contrôles finis à 12 h 47)
+
+Six lots confirmés par leurs équipes, fusionnés sur 93b9e135be7e, chacun à 0 conflit en fusion à blanc, sans lien symbolique.
+
+| Lot | Sha | Ce qui entre | Contrôle de la maître |
+|---|---|---|---|
+| Petites tâches, tâche 36 | 46d40ed1a | quatre objets d'Aubrune ôtés des portes (tonnelet du logis, ardoise de la ferme, ardoise du fournil, lumignon de la forge), `donnees-src/lieux/aubrune/plan/dehors/exceptions.json` (l'herbe au pied de la porte du moulin, avec sa raison), carte et plan refabriqués, une planche | 5 fichiers ; `pnpm coherence aubrune` rejoué : « portes et abords » 0 erreur, 1 alerte, 1 exception acceptée (3 alertes avant) ; l'alerte restante est `vitrine ardoise-fournil (235,5 ; 106,5)` : l'ardoise a quitté la porte mais reste devant une vitre, et la planche la montre à l'entrée de la ruelle ; renvoyée (tâche 36 bis) ; planche regardée ligne par ligne, la vue de la forge ne montre pas le lumignon |
+| Lot A | 6d417f5d6 | carte des consignes des scènes à deux, corrections GV01, GV03, GU01 à GU06, `src/simulation/scenes/portee.ts`, ligne « L'heure repart », essais des fêtes et de l'heure arrêtée raccourcis avec leurs versions entières dans `tests/longues` | 28 fichiers ; lignes retirées lues : `fetes-aubrune.test.ts` déplacé tel quel vers `tests/aides-fetes-jouees.ts` et `tests/longues/fetes-aubrune.longue.ts` (531 lignes distinctes, 32 absentes à l'identique qui sont des déclarations devenues exportées) ; aucun titre de cas disparu dans `fetes-aubrune`, `heure-arretee`, `fetes-manquees`, `fetes-perdues`, `manger-en-main` ; dans `heure-arretee`, deux contenus passés par `stationOnly` ; aucun plafond touché (`SCENE_WAITING.struggleSeconds` reste 300, un essai neuf l'affirme) ; capture regardée, une question posée (un bandeau dépasse au-dessus de la carte sur trois vignettes sur quatre) |
+| Portes dégagées, travées d'Hautefonte | fb3bb74317a8 | `outils/lieu/travees.ts` (le calcul du rendu appelé depuis l'outil), `outils/analyse/crochets.ts` (glob JSON), règle `vitrine` étendue aux devantures de ville, réglage `abords_dehors.devanture`, `tests/travees-outil.test.ts` | 12 fichiers ; lignes retirées des outils lues (trois lignes de `crochets.ts` remplacées, `controlerDegagements` réécrit, `aire` retiré de `coherence.ts`) ; rien dans `src/` ; « mêmes pans, mêmes travées, mêmes places que le rendu » vert en 7,2 s seul |
+| Lot H, tranche 32 | eb22f1b4d77c | `apps/duo/src/main/games/installer.ts` : ligne de journal `game-files-checked` (identifiant, version, résultat, durée), un paragraphe à la recette | 4 fichiers ; les trois lignes de `aides-jeux.ts` lues, conformes à l'annonce ; `revue-lot-h-34` 6 sur 6 |
+| Lot K | dcab9e888279 | bêtes du rendu (`src/rendu/lieu/betes.ts`, `robes.ts`, `oreilles.ts`), allure du pas, schéma et gabarit du meuble, étude de la ferme, cinq planches ; aucun modèle livré | 24 fichiers, aucun essai existant modifié ; cinq fichiers d'essais neufs rejoués ; planche des oreilles regardée : à la distance du jeu on ne distingue pas les oreilles, un V sombre au cou d'une vache qui broute (cause trouvée par l'équipe dans `src/rendu/encre/matiere.ts:1290`, correctif confié pour après le relief) |
+| Ambiance de Combe | 256a2aa88ab1 | quatre fiches `combe-*` dans `src/rendu/encre/ambiances.json` (ajout seul, une ligne changée pour la virgule), `donnees-src/lieux/combe-veilleuse/climat.json`, l'étude `combe-veilleuse/ambiance.md`, sept planches | 10 fichiers ; planches regardées (Grand-Rue aux cinq heures, variantes de midi, brume, placette) ; la placette est vide et une veilleuse touche le seuil de l'auberge : renvoyés à l'équipe du contenu |
+
+**Essais rejoués par la maître** (cache Vitest et dossiers fabriqués retirés avant) : lot A et cohérence, 11 fichiers, 99 sur 99, le plus long 5,5 s ; travées, abords, portes, bêtes, oreilles, allure, gabarit, 8 fichiers, 41 sur 41, le plus long 7,2 s ; rendu encré et ambiances, 6 fichiers, 75 sur 75 ; Duo `revue-lot-h-34`, 6 sur 6. Tous à code 0, aucun cas au-dessus de 8 s.
+
+**Décisions données pendant la fournée.** Ambiance de Combe : la fiche livrée est retenue ; le soleil fixe et bas devient une intention d'histoire (à Combe l'heure s'est arrêtée) ; brume comptée depuis l'étage et réveil par quartier acceptés sur le principe, après le travail du relief ; un modèle de veilleuse éteinte est demandé. Lot B : le script de l'économie ne compte plus les objets derrière un verrou d'acte ; le cahier s'aligne partout sur ce seul calcul (tableau sans cueillette et épargne à l'arrivée à Hautefonte compris), dans le cadre de la question 78, avec une ligne d'historique ; `HANDS_MAX` n'est pas relevé (question 80 posée au client). Réseau : forme envoyée plus courte acceptée, les mesures existantes de `tests/tailles.test.ts` ne bougent pas, un essai neuf pèse ce qui part. Plan de la ferme : aucun signe d'un jeu à deux ne passe par le son seul ; la version 8.3 doit rattraper une cible manquée avec le script corrigé (duo tranquille, étage au jour 43 pour 41). Portes dégagées : avis publics à séparer des ardoises de commerce dans les fiches.
+
+**Relecture par des tiers** du code des fournées 93 et 94 (trois relecteurs en lecture seule, puis un vérificateur par relecteur chargé de réfuter) : six constats, six confirmés, aucun important.
+
+| Constat | Gravité | Où | Confié à |
+|---|---|---|---|
+| LB01 : la carte des consignes, restée affichée quand un joueur s'éloigne du geste, recouvre au centre l'invite « Manger » et les bulles à deux réponses, que ce lot rend justement à ce joueur ; la touche d'action mange sans que l'invite ait été vue | moyen | `src/interface/histoire/consignes.ts:759`, `histoire.css:151` | lot A |
+| LB02 : « L'heure repart, elle s'arrêtera dès que vous essaierez » s'affiche aussi quand l'heure repart après 300 s d'essais sans progrès, cas où un nouvel essai ne l'arrête pas | mineur | `consignes.ts:313`, `tenue.ts:75` | lot A |
+| LB03 : le schéma du meuble accepte une robe et `neverFades` sur un meuble posable ; une bête posée par un joueur perdrait sa robe, s'effacerait devant lui et resterait figée ; aucune fiche livrée n'est touchée | mineur | `src/donnees/schemas/meuble.ts:67`, `description.ts:505` | lot K |
+| LB04 : faux vert : les portes peintes des immeubles d'Hautefonte (163, dont 112 loin de la porte déclarée) ne sont jugées par aucune règle ; cinq objets sont aujourd'hui devant l'une d'elles | moyen | `outils/lieu/coherence.ts:669` | portes dégagées |
+| LB05 : sans manifeste des bâtiments (Combe-Veilleuse aujourd'hui), la règle des vitrines ne juge rien et le relevé ne le dit pas | moyen | `outils/lieu/coherence.ts:640` | portes dégagées |
+| LB06 : les façades d'édifice et les ailes de la gare d'Hautefonte (12 bâtiments) n'ont pas de travées et sont sautées sans être dites | mineur | `outils/lieu/travees.ts:69` | portes dégagées |
+
+**Contrôles rapides sur la tête fusionnée** (`c94.txt`, finis à 12 h 47) : 25 contrôles sur 25 à code 0. Duo 870 essais sur 870 (61 fichiers), liaison 131 sur 131, paquet 18 sur 18, types et lint de Duo et du jeu verts. Démarrage 2 619 612 octets en 48 lots, reste 80 388 sous le plafond de 2 700 000 (88 294 à la fournée 93 : la carte des consignes et les bêtes coûtent 7 906 octets). Données 3 336 772 octets, 1 773 fichiers, marge 333 244 sous 3 670 016. Économie d'Aubrune inchangée (24, 19, 19 et 41, 32, 30). Sons et décors verts. Arbre propre après les contrôles.
+
+**Portes et abords, rejoués par la maître sur la tête fusionnée.** Aubrune : 0 erreur, 1 alerte, 1 exception acceptée (3 alertes à la fournée 93). Combe-Veilleuse : 0 erreur, 6 alertes de porte (les corrections sont sur la branche du contenu, pas encore entrée). Hautefonte : 0 erreur, 68 alertes (9 à la fournée 93). Cette hausse n'est pas une régression : l'outil lit désormais les vitrines des immeubles de ville, qu'il ne voyait pas ; ce sont 59 objets devant une devanture que personne ne signalait. Ils reviennent à l'équipe des plans d'Hautefonte.
+
+`node outils/verifier-depot.mjs` : 7 792 fichiers, aucun problème. Tirets interdits : 0. Pas de suite complète depuis c9ac6591a7a7 (10 h 35) : trente-trois lots sont entrés depuis. Elle part aussitôt cette fournée poussée.
+
+## Entrée de la fournée 95 (30 décembre, essais rejoués finis à 13 h 22)
+
+Avant elle, la suite complète a été jouée d'un seul tenant sur la tête de la fournée 94 (96bb18a987b7): 550 fichiers, 5 497 essais, aucun rouge, code 0, fin à 13 h 16.
+
+Douze lots entrés, tous « SHA CONFIRMÉ » par leur équipe, fusion à blanc sans conflit, aucun lien symbolique, aucun plafond touché (vérifié par la maître dans le diff de chaque fusion).
+
+| Lot | Sha | Ce qui entre | Contrôle de la maître |
+|---|---|---|---|
+| B, économie | 02eb8e91c | `economie_aubrune.py` ne compte chaque chose qu'à partir de l'acte où l'on peut l'atteindre; cahier 0.5.4 aligné (question 78); essai neuf `ca-40-objets-atteignables` | lignes retirées du script, du cahier et de l'essai lues; le script rend 25, 20, 19 avec la cueillette |
+| Plan de la ferme | 6a1ceaea6ee9 | version 8.3: un banc de ruches donne 3 pots; règle « aucun signe à deux par le son seul » | plan regardé; `economie_ferme.py` rejoué: « Cibles tenues », code 0 (tranquille 25 et 41 sans ferme, 24 et 40 glanée) |
+| Relief | 54d215adf3d9 | QC03, le bleu pâle hors carte au bord de la rivière | `table-hors-carte`, `friche-du-tunnel` rejoués |
+| Réseau | 2a082b7a7d89 | envoi compact de la progression (`NET_PROTOCOL` 3), JC01, JC03, JC04, JC05 | `tests/tailles.test.ts` inchangé (aucune ligne); `HANDS_MAX` 2 560 repris tel quel par l'essai neuf `progression-envoyee`; phrases JC05 affirmées mot pour mot |
+| H, Duo | 662646b583f4 | tranche 33, version affichée à l'accueil | essais de Duo par les contrôles rapides |
+| Portes dégagées | 0fd6ac8af5c8 | LB04, LB05, LB06; famille « avis » (17 fiches); champ « commerce »; baies des édifices | relevés rejoués, voir plus bas |
+| Ambiance de Combe | 5772c3ef7647 | fiches d'ambiance dans les aides d'essai, `outils/planche-relief.ts` | `combe-relief`, `batiment-livre-etages`, `etages-branches` rejoués |
+| I, sons | adbd43cd | JQ01, JP06: annonce du thème gelée | `theme-gel` rejoué, 10 essais |
+| Midi pile | 5cc84ef21358 | JP01, JP02, JP03, JP07, JP04 à 18 s | l'essai de l'ordre des étoiles est découpé par graine et garde la même affirmation (une étoile au moins aussi réussie que deux, deux que trois); le reste est un changement d'imports |
+| J, rendu | 6836b88a8e3b | arbres d'hiver, JQ03 (tri des semis sous abri), JQ04, JZ08 | le cas des plafonds du décor de la ville est découpé en trois, chacun tenant les mêmes plafonds et la moyenne sous 1,7 |
+| Poids | 64ec8ed9e | GW01 à GW07, vue figée de l'Atelier; une fabrication refusée renomme sa page d'entrée | `STARTUP_BUDGET` et `OTHER_CHUNK_BUDGET` inchangés; `budget-code`, `poids-paquet`, `atelier-pages` rejoués |
+| K, bêtes | acee949d660b | LB03: le schéma refuse robe et `neverFades` sur un meuble posable | `bete-gabarit` rejoué; aucun `it.fails` dans le lot |
+
+Resté dehors: le contenu du prototype de Combe (b5d77758f449), en conflit dans `docs/production/atelier/catalogue.md` avec l'index refait par les portes dégagées. Fusion annulée, renvoyé à son équipe. La tâche 36 bis (ardoise du fournil) est restée dehors aussi: à 0,5 m d'un nœud de chemin des habitants, renvoyée.
+
+**Essais rejoués par la maître sur l'ensemble fusionné**: 35 fichiers, 286 essais sur 286, code 0 (les 30 fichiers neufs ou modifiés, plus `tailles`, `combe-relief`, `batiment-livre-etages`, `etages-branches`, `atelier-catalogue`). Plus long cas: 7,1 s (`etages-branches`), sous la limite de 8 s.
+
+**Portes et abords, rejoués sur l'ensemble**: Aubrune 0 erreur, 1 alerte (ardoise du fournil, renvoyée), 1 exception; Combe-Veilleuse 0 erreur, 6 alertes de porte, et l'outil dit maintenant « NON JUGÉ » pour les vitrines de ses 21 bâtiments sans manifeste; Hautefonte 0 erreur, 114 alertes (92 vitrine, 14 porte, 8 débouché), contre 68 avant: l'outil juge à présent les portes peintes, les avis et les baies de la gare, du siège et du dépôt. Aucune alerte ancienne n'a disparu d'après l'équipe; les 114 vont à l'équipe des plans.
+
+**Relecture par des tiers des tranches 29 à 33 de Duo** (trois relecteurs, trois vérificateurs chargés de réfuter): 12 constats, 12 confirmés à la lecture du code, aucun important. Confiés au lot H, le plus gênant d'abord.
+
+| N° | Gravité | Fichier (sous `apps/duo/src`) | Constat |
+|---|---|---|---|
+| LC01 | moyen | `main/games/library.ts:240` | la réparation locale de l'ancienne version ramène seule la version récente mise en attente, puis le ménage efface l'ancienne: plus de repli |
+| LC02 | moyen | `main/games/installer.ts:354` | `current.json` illisible: l'archive récente gardée fait refuser l'archive saine de l'ancienne version; jeu injouable hors ligne |
+| LC03 | moyen | `main/games/returns.ts:97` | l'écriture de `.retours.json` n'a pas de délai alors que le démarrage l'attend avant d'ouvrir la fenêtre |
+| LC04 | moyen | `main/platform.ts:3867`, `games/shelf.ts:184` | un seul plantage en partie condamne la version installée et le jeu entier disparaît, même quand une version fournie avec Duo se jouerait |
+| LC05 | moyen | `renderer/ui/update-banner.tsx:178` | au salon, « Mettre à jour maintenant » inactif et sans raison quand un statut accepté survit à un catalogue injoignable |
+| LC06 | moyen | `renderer/screens/home.tsx:259` | « Réessayer » de la version en attente fait disparaître message et bouton même si l'essai échoue |
+| LC07 | mineur | `main/games/library.ts:246` | une version revenue par la réparation locale n'est jamais notée « de retour » |
+| LC08 | mineur | `main/games/library.ts:352` | la remise locale et la recherche en ligne ramènent la même version en même temps; fausse cause « absent du catalogue » |
+| LC09 | mineur | `main/versions.ts:258` | « Aucune version plus récente de Duo n'est publiée » reste affiché d'après une lecture ancienne |
+| LC10 | mineur | `main/platform.ts:1464` | l'avis « version plus ancienne » conseille un fichier qui sera ensuite refusé |
+| LC11 | mineur | `renderer/screens/home.tsx:267` | focus clavier perdu en activant « Réessayer » de la version en attente |
+| LC12 | mineur | `renderer/screens/home.tsx:196` | à l'accueil, « Jouer quand même » démonte le bandeau qui porte le focus |
+
+**Histoire et quêtes**: la critique demandée par le client est dans `critique-histoire-2026-12-30.md` (notes de 6 à 6,5 sur 10 après contradiction). Trois réécritures sont lancées, une par chapitre, chacune dans un fichier à part.
+
+Non vérifié: rien n'a été joué à l'écran ni sur deux machines; les parcours e2e de Duo n'ont pas été rejoués par la maître; la suite complète n'a pas encore été rejouée sur cet ensemble.

@@ -31,6 +31,7 @@ const SAFE: MusicTable = {
     arrivalPlaySeconds: 60,
     jingleCooldownSeconds: 0,
     trainStopSeconds: 0,
+    themeNoticeSeconds: 0.5,
     jingleGroupSeconds: 0,
     jingleCutSeconds: 0.05,
     otherPlayerDb: 0,

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { DialogueDef } from '../src/donnees/schemas/dialogue';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { eventDayKey } from '../src/simulation/monde/calendrier';
-import { openingOf } from '../src/simulation/quetes/retour';
+import { closingOf, openingOf } from '../src/simulation/quetes/retour';
 import { evaluateAll } from '../src/simulation/regles/conditions';
 import { remember } from '../src/simulation/regles/memoire';
 import { contextOf } from './aides-l3';
@@ -58,7 +58,13 @@ function said(sim: Sim, def: DialogueDef, turn: number): { id: string; text: str
   throw new Error(`${def.id}: aucune ligne`);
 }
 
-function feastDay(feast: string, day: number, minutes: number, seen: boolean): Sim {
+function feastDay(
+  feast: string,
+  day: number,
+  minutes: number,
+  seen: boolean,
+  closingMissed = false,
+): Sim {
   const sim = quietAubrune(content, minutes, day, ['acte3.fini', 'soupe.fini', 'veillee.premiere']);
   sim.world.minutes = minutes;
   remember(contextOf(sim), eventDayKey(AUBRUNE, feast), day, 'duo');
@@ -66,6 +72,10 @@ function feastDay(feast: string, day: number, minutes: number, seen: boolean): S
   const opening = event === undefined ? null : openingOf(content, AUBRUNE, event);
   if (opening === null) throw new Error(feast);
   if (seen) remember(contextOf(sim), `scenes.${AUBRUNE}.${opening.id}`, day, 'duo');
+  // À 5 h, la clôture a eu lieu: jouée, elle aussi (GU06, l'essai du dessous la dit manquée).
+  const closing = closingOf(content, AUBRUNE, opening);
+  if (seen && minutes < 360 && closing !== null && !closingMissed)
+    remember(contextOf(sim), `scenes.${AUBRUNE}.${closing.id}`, day, 'duo');
   return sim;
 }
 
@@ -119,4 +129,13 @@ it('chaque réplique de rendez-vous manqué se dit, et chaque exception sert', (
   expect(written.length).toBeGreaterThan(20);
   const known = new Set(feastLines.flatMap((d) => Object.keys(d.nodes).map((n) => `${d.id}#${n}`)));
   expect(Object.keys(HARMLESS).filter((id) => !known.has(id))).toEqual([]);
+});
+
+it('ouverture vue, clôture manquée: Anatole ne félicite pas pour un lumignon jamais posé (GU06)', () => {
+  const def = feastLines.find((d) => d.id === 'anatole-fete-lumignons');
+  if (def === undefined) throw new Error('Anatole');
+  const line = (missed: boolean) =>
+    said(feastDay('nuit-des-lumignons', 27, 310, true, missed), def, 1)?.id;
+  expect(line(true)).toBe('anatole-fete-lumignons#l2-manquee');
+  expect(line(false)).toBe('anatole-fete-lumignons#l2');
 });

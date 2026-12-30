@@ -1,16 +1,18 @@
-# La ferme d'Aubrune remplie (version 8.2)
+# La ferme d'Aubrune remplie (version 8.3)
+
+**Règle de tout jeu à deux ici: aucun signe ne passe par le son seul.** Les deux joueurs sont dans la même pièce: un son joué chez l'un s'entend chez l'autre. Un signe donné à un seul se **voit,** sur son écran et sur le sien seul; le son l'accompagne, discret, et ne dit rien de plus. Le contrôle refuse un geste à deux ou un indice de l'ardoise qui n'aurait rien à voir.
 
 ## En dix lignes
 
 1. **À la ferme, on s'occupe de quatre vaches qui ont un nom.** On les nourrit, elles rentrent à l'étable en marchant, on les trait à deux, on cuisine leur lait.
 2. Une vache nourrie le jour même donne un bol crémeux. Chacune a sa gourmandise: trouve-la, dis-la à l'autre, elle en donne un de plus.
-3. **Tranche 1, le lait:** le pré, l'étable, la cour de Margot, le quai aux bidons, trois soins qui se voient (le linge, l'auge, l'ornière) et un petit panier chaque semaine. Elle vaut le détour seule.
+3. **Tranche 1, le lait:** le pré, l'étable, la cour de Margot, le quai aux bidons, trois soins qui se voient (le linge, l'auge, l'ornière) et un petit panier chaque semaine. Elle ne se montre pas seule comme « la ferme finie ».
 4. **Tranche 2, le rucher et les champs:** du miel, l'osier, quatre bêtes de plus, un carré de betterave, et cinq façons de plus de gagner le panier.
 5. **Tranche 3, le soir:** ramener les vaches à deux, l'un à l'ardoise et l'autre au pré, et un soir de brume à la recherche de Paulin.
 6. **La ferme paie son temps:** la tournée du jour rapporte 28,85 € en deux minutes et trois quarts à deux, soit 98 % de ce que ce temps rapporte ailleurs. Les quatre premiers jours, sans recette, c'est 86 %. La maison se paie aux mêmes jours, à un jour près.
 7. **On ne marche plus dans un désert:** à la caméra du jeu, 10,6 % des écrans sont sans rien à voir ni à faire, contre 66,5 % aujourd'hui, et le plus grand vide fait 258 m². **Il faut les trois tranches:** la première seule en laisse 50,2 %, la deuxième remplit l'est, la troisième donne une raison d'y venir le soir. À la mesure la plus sévère, qui ne compte que les gestes variés, il reste 76,2 % de vide.
-8. **Chacun son rôle:** chaque soir, une vache ne tient pas en place; l'un la calme et voit ses oreilles, l'autre trait sans rien voir. Au rucher, l'un enfume et entend les abeilles, l'autre lève le cadre.
-9. **Tout tient, sauf le meuglement,** à condition que deux chantiers entrent avant: le poids par lieu pour la tranche 1, la sauvegarde compacte pour la tranche 2.
+8. **Chacun son rôle:** chaque soir, une vache ne tient pas en place; l'un la calme et voit qu'elle s'agite, l'autre trait sans rien voir. Au rucher, l'un enfume et voit monter les abeilles, l'autre lève le cadre.
+9. **Tout tient, sans un seul son neuf.** Le plafond des données, l'allègement des modèles et la sauvegarde compacte sont entrés dans le jeu. Il ne manque que le code des bêtes (lot K), déjà écrit.
 10. **Rien n'est construit.** La vache, le veau, les ruches et l'enfumoir ont été dessinés à l'essai et regardés à la caméra du jeu. La tranche 1 se construit en onze étapes et quatre lots, écrits dans `tranche-1.md`: la première est une seule vache.
 
 ![Les trois tranches](plan.png)
@@ -59,25 +61,48 @@ Les jours se comptent depuis que la ferme est habitée, au onzième jour de la p
 
 - **Le vide à la mesure sévère.** 76,2 % au printemps, 79,3 % en hiver; la tranche 1 seule, 86,3 et 87,5 %. La version 6 annonçait 67,7 et 83,1 %: elle comptait nourrir Duchesse et nourrir Lune comme deux gestes. Descendre vraiment demanderait des gestes différents. **La règle, elle, est l'écran du jeu sans rien à voir ni à faire:** 50,2 % avec la tranche 1, 10,6 % avec les deux premières, 10,6 % avec les trois. **Les trois tranches sont donc nécessaires, pour deux raisons différentes:** la deuxième remplit tout l'est, que la première laisse en friche; la troisième n'enlève pas de vide, elle apporte la rentrée à deux et l'histoire de Paulin.
 - **Les quatre premiers jours** ne paient pas leur temps: ni recette, ni gourmandise connue. 20,60 € la tournée, 86 % pour le duo médian, 73 % pour le tranquille. C'est le temps d'apprendre les vaches; ensuite, 98 %.
-- **Le duo tranquille,** s'il fait la tournée tous les jours, garde ses dates à la tranche 1 (24 et 41, comme sans la ferme). Avec le tour des champs de la tranche 2, l'étage vient un jour plus tard. En deux voyages au lieu d'un, la tournée ne vaut que 89 %.
-- **Le code** se charge avec Aubrune (ADR 0031): il reste au démarrage 4 581, 5 060 puis 6 160 octets, à l'estime, pour 18 202 libres.
+- **Le duo tranquille,** s'il fait la tournée tous les jours, garde la date de sa pièce et paie l'étage un jour plus tard, à la tranche 1 comme à la tranche 2 (25 et 42, au lieu de 25 et 41). En deux voyages au lieu d'un, la tournée ne vaut que 89 %.
+- **Le code** se charge avec Aubrune (ADR 0031): il reste au démarrage 5 251, 5 730 puis 6 830 octets, à l'estime, pour 88 294 libres.
 - **La quête de la brume passe sous la garde:** 2 558 octets pour 2 560, mesurés. Les quatre étapes sont devenues deux: « parler à Margot, sonner et trouver Paulin » (`aller`), puis « le ramener à la cour » (`cour`). On perd deux lignes d'objectif dans le carnet, aucune réplique ni aucun geste.
-- **Les sons:** seul le lait dans le seau tient. Ni meuglement, ni ronron des ruches.
-- **Les modèles** tiennent, dès que le poids par lieu est entré: 1 560 488 octets libres dans les décors d'Aubrune, les trois tranches en prennent 178 913. Sans lui, il n'en reste que 150 116.
+- **Les sons:** aucun son neuf (décidé). Il reste 795 octets. La cloche fêlée du jeu va au cou des vaches; le lait dans le seau reprend le jet de la pompe, plus aigu, à écouter avant de promettre. Ni meuglement, ni ronron.
+- **Les modèles** tiennent: 1 560 488 octets libres dans les décors d'Aubrune, les trois tranches en prennent 178 913.
 - **Deux moments vraiment à deux,** décidés et comptés: la vache agitée à la tranche 1, le cadre de miel à la tranche 2 (`gameplay.md`, « Chacun son rôle »).
 - **La brique « soigner »,** la gourmandise, la cloche qui sonne et la rentrée sont à coder. Les essais ont joué les gestes avec les briques d'aujourd'hui.
-- **La sauvegarde** attend la version compacte du réseau: sans elle, la tranche 2 fait échouer un essai de prévision. Avec elle, il reste 132 323 octets, ville meublée au plafond et ferme entière.
+- **La sauvegarde** tient: il reste 132 430 octets, ville meublée au plafond et ferme entière.
 - **Le joueur poussé de côté** par une vache en marche: accepté, à quatre conditions, écrites plus bas (« Une vache en marche et un joueur »).
 
 ## Les trois tranches
 
 | | Ce qu'elle apporte | Éléments | Données | Sans rien à voir ni à faire | Vrai vide, printemps | Le code neuf |
 |---|---|---|---|---|---|---|
-| **1. Le lait** | pré des laitières, étable, cour, quai; Duchesse, Réglisse, Biscotte, Lune, et la vieille Comtesse; nourrir, traire à deux, deux recettes, trois soins, la vache agitée, le petit panier | 59 | 78 027 octets | 50,2 % | 86,3 % | robes, lait crémeux, gourmandises, soigner, chacun son rôle, compte des soins, du pré à l'étable |
-| **2. Le rucher et les champs** | rucher, oseraie, chemin des Champs, carré prêté, pré bas, orée; le goûter au miel, le cadre de miel à deux, six soins, cinq paniers de plus | +75 | +69 373 | 10,6 % | 77,0 % | cordes, abeilles, champ d'une seule culture |
+| **1. Le lait** | pré des laitières, étable, cour, quai; Duchesse, Réglisse, Biscotte, Lune, et la vieille Comtesse; nourrir, traire à deux, deux recettes, trois soins, la vache agitée, le petit panier | 59 | 78 114 octets | 50,2 % | 86,3 % | robes, lait crémeux, gourmandises, soigner, chacun son rôle, compte des soins, du pré à l'étable |
+| **2. Le rucher et les champs** | rucher, oseraie, chemin des Champs, carré prêté, pré bas, orée; le goûter au miel, le cadre de miel à deux, six soins, cinq paniers de plus | +75 | +69 404 | 10,6 % | 77,0 % | cordes, abeilles, champ d'une seule culture |
 | **3. Le soir** | la rentrée à l'ardoise, la cloche, « La brume » | +2 | +10 133 | 10,6 % | 76,2 % | la rentrée, la brique « sonner » |
 
 **Les trois sont nécessaires**: voir plus haut. Chacune se livre seule: le contrôle refuse un objet dont la fiche, la récolte ou le modèle arriverait plus tard. La petite version des plans passés est abandonnée.
+
+### Ce que chaque tranche enlève au vide
+
+À la caméra du jeu, un midi de printemps. **C'est la tranche 2 qui comble l'est;** la tranche 3 n'enlève rien, elle apporte le soir à deux.
+
+| | Écrans sans rien à voir ni à faire | Le plus grand, d'un tenant | Où | En hiver |
+|---|---|---|---|---|
+| Aujourd'hui | 66,5 % | 8 217 m² | (239 ; 180) | 66,5 %, 8 217 m² |
+| Tranche 1 | 50,2 % | 5 803 m² | (274 ; 180) | 50,2 %, 5 803 m² |
+| Tranches 1 et 2 | 10,6 % | 258 m² | (326 ; 195) | 10,9 %, 290 m² |
+| Tranches 1 à 3 | 10,6 % | 258 m² | (326 ; 195) | 10,9 %, 290 m² |
+
+| Zone | Éléments | Ce que la tranche 2 y met |
+|---|---|---|
+| Le chemin et les champs | 22 | 6 x piquet au ruban rouge; 3 x ruban défait, à resserrer; 2 x liseron en fleur dans le rang; 3 x poireaux à butter; 2 x ornière du chemin; le carré que Paulin prête, pour les bêtes; branches mortes; épouvantail des Delmas; banc de ferme; tas de pierres; nichoir à garnir |
+| Le pré bas | 15 | pompe à eau; Noisette, génisse rousse à taches blanches; 4 x piquet et corde de 3 m; Marquise, vache sans lait, beige; auge à remplir; seau; Pâquerette, génisse blanche à taches noires; Grisette, vache sans lait, grise à taches blanches; meule, on y prend du foin; touffe de trèfle (herbe sèche l'hiver); flaque du pré bas; nichoir à garnir |
+| L'oseraie | 13 | 3 x saule; 2 x banc de ferme; panneau du rucher; touffe de trèfle (herbe sèche l'hiver); ronces; branches mortes; 2 x plumes au bord de l'eau; laisse de crue; nichoir à garnir |
+| Le rucher | 11 | coquelicots; 2 x banc de trois ruches; 4 x noisetier du coupe-vent; cabane du rucher; eau des abeilles; banc de ferme; touffe de trèfle (herbe sèche l'hiver) |
+| L'orée du sud | 6 | rocher; 2 x buisson; ronces; 2 x noisetier |
+| Le long du chemin | 5 | 5 x lanterne de quai |
+| La barrière | 2 | 2 x piquet de clôture à relier |
+| La cour | 1 | cageot du laitier |
+| **Total** | **75** | la tranche 3 en ajoute deux: l'ardoise à la barrière, la cloche dans la cour |
 
 ## Les lieux, et pourquoi là
 
@@ -245,6 +270,19 @@ Comptés avec le vrai vide: on y voit donc des choses, mais on n'y fait que des 
 | chemin des Champs, de (264 ; 158) à (302 ; 156) | 100,0 % | 74,6 % | 74,6 % |
 | chemin des Champs, de (302 ; 156) à (316 ; 151) | 100,0 % | 35,4 % | 35,4 % |
 
+## Ce que la 8.3 change
+
+| Point | Correction |
+|---|---|
+| Le signe de la vache agitée | tout le corps: la tête secoue, elle piétine, la queue fouette. À 18 m, des oreilles couchées ne se distinguent pas d'oreilles dressées (constat du lot K) |
+| Le signe du rucher | les abeilles qui montent, à voir; plus rien ne dépend du ronron |
+| L'indice de la cloche fêlée, à l'ardoise | il se voit: une cloche au cou et trois traits d'encre à chaque tintement. Il ne faisait que tinter |
+| Les sons | aucun neuf |
+| Le miel | trois pots par banc au lieu de deux: avec le calcul corrigé par le lot B, le duo tranquille manquait sa cible d'un jour (`couts.md`) |
+| Les vides | mesurés après chaque tranche, avec les 75 éléments de la tranche 2 par zone |
+| Les pesées | refaites sur la vraie tête du jeu (`93b9e135b`), et non plus sur un clone |
+| Le dossier | un `README.md`: chaque script et sa durée |
+
 ## Ce que la 8.2 change
 
 | Constat | Correction |
@@ -270,7 +308,7 @@ Comptés avec le vrai vide: on y voit donc des choses, mais on n'y fait que des 
 | Veau, robes | une vache réduite | un vrai veau; la robe est un champ de la fiche (`coat`), un seul modèle |
 | Prix neufs, à cause du temps en plus | crémeux 2,40 €, miel 3,00, caillé 4,50, crème 4,30, goûter 4,90 | 3,00 €, 3,80 €, 5,70 €, 5,50 €, 6,00 €. Le geste à deux et la marche plus lente coûtent 21 s à chacun |
 | Démarrage | la tranche 3 dépassait | la ferme arrive avec le lieu, jamais au démarrage |
-| Décors, sauvegarde | la tranche 2 ne tenait pas | tient, une fois entrés le poids par lieu et la sauvegarde compacte; mesuré sur un clone |
+| Décors, sauvegarde | la tranche 2 ne tenait pas | tient |
 | La brume | quatre étapes, 2 591 octets pour 2 560 | deux étapes, 2 558 octets, et rejouée jusqu'au bout |
 | Tranche 1 | une liste d'éléments | onze étapes, quatre lots, leurs fichiers: `tranche-1.md` |
 
@@ -294,11 +332,11 @@ Comptés avec le vrai vide: on y voit donc des choses, mais on n'y fait que des 
 
 ## Contrôles
 
-- `controler_ferme.py`: 0 faute sur les trois tranches. `eprouver_ferme.py`: 77 erreurs refusées sur 77. `ardoise.py`: 2 304 soirs, une solution et une seule. `economie_ferme.py`: cibles tenues.
+- `controler_ferme.py`: 0 faute sur les trois tranches. `eprouver_ferme.py`: 78 erreurs refusées sur 78. `ardoise.py`: 2 304 soirs, une solution et une seule. `economie_ferme.py`: cibles tenues, avec le calcul corrigé par le lot B.
 - **Sur une copie du jeu, trois tranches posées:** les gestes, les huit paniers et les étapes tardives ont été joués aux versions 6 et 7; depuis, seuls des prix, des tailles et des modèles y ont changé. La brume raccourcie, elle, a été rejouée jusqu'au bout à la 8.1: jour clair, brume suivante, Paulin trouvé avant que l'autre soit à la cloche, retour à deux.
-- **Vérifié sur le clone:** les onze étapes, posées l'une après l'autre avec les fiches `essai`, se fabriquent sans erreur, et 111 essais du jeu passent à chacune (données, accès, commerces, cuisine, friche, dialogues). Les fiches `contenu` ne se chargent pas encore: leurs champs attendent le lot C.
+- **Vérifié sur la tête `93b9e135b`:** les onze étapes, posées l'une après l'autre avec les fiches `essai`, se fabriquent sans erreur, et 111 essais du jeu passent à chacune (données, accès, commerces, cuisine, friche, dialogues). Les fiches `contenu` ne se chargent pas encore: leurs champs attendent le lot C.
 - `marche_ferme.py`: les quatre vaches à leur stalle à temps, la barrière ouverte tout du long.
-- **Essais du jeu sur la copie:** 149 verts (données, accès, commerces, cuisine, verrous, friche, habitants, quêtes, dialogues; l'essai des habitants devant connaître les faits `rue.lien.*` et `rue.soin.*`). Tailles: 24 sur 24 aux trois tranches, sur le clone où les branches prêtes sont réunies.
+- **Essais du jeu sur la copie:** 149 verts (données, accès, commerces, cuisine, verrous, friche, habitants, quêtes, dialogues; l'essai des habitants devant connaître les faits `rue.lien.*` et `rue.soin.*`). Tailles: 24 sur 24 aux trois tranches.
 - **Regardé:** `plan-t1.png` et `plan.png`, en entier et de près.
 
 ## Non vérifié

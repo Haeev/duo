@@ -12,6 +12,10 @@ export interface HistoireSettings {
   readonly togetherHoldMs: number;
   /** Message d'un geste raté (ms). */
   readonly gestureMessageMs: number;
+  /** Sans avancer depuis cela (ms), l'heure est tenue pour arrêtée (l'invité la reçoit par à-coups). */
+  readonly clockStoodMs: number;
+  /** « L'heure repart »: deux phrases à lire (ms). */
+  readonly clockLineMs: number;
   /** Titre de la scène montré à son début (ms). */
   readonly sceneTitleMs: number;
   /** Fondu au noir ou retour quand la durée n'est pas lue dans la scène (ms). */
@@ -42,6 +46,8 @@ export const HISTOIRE_SETTINGS: HistoireSettings = {
   earlyTapMs: 34,
   togetherHoldMs: 1400,
   gestureMessageMs: 2200,
+  clockStoodMs: 3000,
+  clockLineMs: 8000,
   sceneTitleMs: 3500,
   fadeFallbackMs: 600,
   missedMs: 10_000,

@@ -225,31 +225,31 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `ardoise-de-lessive` | Ardoise de lessive | panneau | 0,55 x 0,62 x 0,93 | 1 x 1 | read | 0 | 1 |
 | `ardoise-de-magasin` | Ardoise de magasin | panneau | 0,55 x 0,62 x 0,93 | 1 x 1 | read | 0 | 1 |
 | `ardoise-de-marche` | Ardoise de marché | panneau | 0,55 x 0,62 x 0,93 | 1 x 1 | read | 0 | 1 |
-| `avis-de-belair` | Avis de Belair | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
-| `avis-de-l-ascenseur` | Avis de l'ascenseur | panneau | 0,66 x 0,06 x 1,93 | 1 x 1 | read | 0 | 0 |
-| `avis-de-la-compagnie` | Avis de la Compagnie | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
-| `avis-de-la-cour` | Avis de la cour | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
-| `avis-de-la-derniere-rame` | Avis de la dernière rame | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
-| `avis-de-la-ville` | Avis de la ville | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
-| `avis-des-tramways` | Avis des Tramways | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
-| `avis-du-dortoir` | Avis du dortoir | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
-| `avis-du-tram` | Avis de la voie du tram | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
-| `buste-du-fondateur` | Buste du fondateur | panneau | 0,68 x 0,68 x 1,82 | 1 x 1 | read | 0 | 0 |
-| `combe-affiche-du-bal` | Affiche du dernier bal | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
-| `combe-affiche-reunion` | Affiche de la réunion publique | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
-| `combe-avis-de-la-placette` | Avis de la placette | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
-| `combe-horaire-du-quai` | Horaire du quai | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
-| `combe-tableau-des-habitants` | Tableau des habitants | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
-| `liste-du-guichet` | Liste des objets trouvés | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `manchette-du-kiosque` | Manchette du kiosque | panneau | 0,76 x 0,74 x 1,17 | 1 x 1 | read | 0 | 0 |
-| `panneau-d-affichage` | Panneau d'affichage | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | - | 2 | 0 |
-| `plan-du-cinquieme` | Plan de l'étage | panneau | 1,04 x 0,06 x 1,85 | 1 x 1 | read | 0 | 0 |
-| `plaque-du-carillon` | Plaque du carillon | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `presentoir-de-cartes` | Présentoir de cartes | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
-| `tableau-des-trains` | Tableau des trains | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
-| `tableau-du-personnel` | Tableau du personnel | panneau | 1,04 x 0,06 x 1,96 | 1 x 1 | read | 0 | 0 |
-| `tarifs-de-la-consigne` | Tarifs de la consigne | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `trophee-tenues` | Mannequin de couture | panneau | 0,5 x 0,5 x 1,6 | 1 x 1 | - | 0 | 0 |
+| `avis-de-belair` | Avis de Belair | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `avis-de-l-ascenseur` | Avis de l'ascenseur | avis | 0,66 x 0,06 x 1,93 | 1 x 1 | read | 0 | 0 |
+| `avis-de-la-compagnie` | Avis de la Compagnie | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `avis-de-la-cour` | Avis de la cour | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `avis-de-la-derniere-rame` | Avis de la dernière rame | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `avis-de-la-ville` | Avis de la ville | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `avis-des-tramways` | Avis des Tramways | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `avis-du-dortoir` | Avis du dortoir | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `avis-du-tram` | Avis de la voie du tram | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `buste-du-fondateur` | Buste du fondateur | avis | 0,68 x 0,68 x 1,82 | 1 x 1 | read | 0 | 0 |
+| `combe-affiche-du-bal` | Affiche du dernier bal | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `combe-affiche-reunion` | Affiche de la réunion publique | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `combe-avis-de-la-placette` | Avis de la placette | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `combe-horaire-du-quai` | Horaire du quai | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `combe-tableau-des-habitants` | Tableau des habitants | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `liste-du-guichet` | Liste des objets trouvés | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `panneau-d-affichage` | Panneau d'affichage | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | - | 2 | 0 |
+| `plan-du-cinquieme` | Plan de l'étage | avis | 1,04 x 0,06 x 1,85 | 1 x 1 | read | 0 | 0 |
+| `plaque-du-carillon` | Plaque du carillon | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `tableau-des-trains` | Tableau des trains | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `tableau-du-personnel` | Tableau du personnel | avis | 1,04 x 0,06 x 1,96 | 1 x 1 | read | 0 | 0 |
+| `tarifs-de-la-consigne` | Tarifs de la consigne | avis | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `angle-de-caisse` | Angle de caisse | structure | 0,14 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `arche-du-porche` | Arche du porche | structure | 7,16 x 0,31 x 6,62 | 8 x 1 | - | 0 | 0 |
 | `ascenseur-a-grille` | Ascenseur à grille | structure | 1,94 x 0,8 x 2,81 | 2 x 1 | - | 0 | 0 |
