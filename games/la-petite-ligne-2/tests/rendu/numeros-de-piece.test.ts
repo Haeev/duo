@@ -5,12 +5,8 @@ import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { expect, it } from 'vitest';
 import { inkCode } from '../../src/rendu/encre/couches';
 import { DecorModels } from '../../src/rendu/lieu/decors';
-import {
-  DECOR_MANIFEST,
-  type DecorManifest,
-  pieceOf,
-  SHIPPED_MODELS,
-} from '../../src/rendu/lieu/decors-manifeste';
+import { DECOR_MANIFEST, type DecorManifest } from '../../src/rendu/lieu/decors-manifeste';
+import { pieceOf, SHIPPED_MODELS } from '../../src/rendu/lieu/numeros-de-piece';
 
 const MATERIAL = Object.keys(DECOR_MANIFEST.materials ?? {})[0] ?? '';
 

@@ -25,7 +25,7 @@ Un modèle ne passe ici que si deux lieux au moins le montrent. Un modèle d'un 
 
 ### Numéro de pièce: rien à faire
 
-Le trait entre deux décors voisins et la teinte d'un buisson viennent d'un numéro propre à chaque **modèle** (`pieceOf`, `src/rendu/lieu/decors-manifeste.ts`):
+Le trait entre deux décors voisins et la teinte d'un buisson viennent d'un numéro propre à chaque **modèle** (`pieceOf`, `src/rendu/lieu/numeros-de-piece.ts`):
 
 - un modèle de l'image livrée au 2026-12-28 garde le sien, écrit dans `src/rendu/lieu/pieces-livrees.json`. Cette liste est figée: on n'y ajoute rien, on n'en retire rien, même si le modèle change de fichier;
 - un modèle neuf tire le sien de son `id`. Le renommer change donc un peu son trait.
