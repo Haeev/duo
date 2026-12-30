@@ -8,6 +8,7 @@ import type { GameView } from '../session';
 import { soundUrl } from './fichiers';
 import { createAudioEngine, type AudioEngine } from './moteur';
 import { playableTables } from './lancement';
+import { LISTENING } from './musique/contexte';
 import { RAW_TABLES } from './table';
 
 export interface GameAudioOptions {
@@ -27,7 +28,7 @@ export interface GameAudioOptions {
 /** Crée le son du jeu avec les tables et les fichiers du paquet. Une faute se dit au journal, sans rien arrêter. */
 export function createGameAudio(options: GameAudioOptions): AudioEngine {
   const { tables, problems } = playableTables(RAW_TABLES);
-  for (const problem of problems) options.warn?.(`son: ${problem}`);
+  for (const problem of [...problems, ...LISTENING.problems]) options.warn?.(`son: ${problem}`);
   return createAudioEngine({
     host: options.audio,
     view: options.view,
