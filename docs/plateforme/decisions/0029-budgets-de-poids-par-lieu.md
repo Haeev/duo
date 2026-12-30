@@ -147,3 +147,21 @@ Décors: 5 Mo pour la ville entière, trois quartiers de plus compris. Fiches: c
 ## Amendement du 2026-12-30: le garde-fou pèse les fichiers écrits
 
 Le refus de la fabrication pesait les lots avant que Vite les complète (adresses des lots tardifs): environ 3 200 octets de moins que ce que lit la machine du joueur, au démarrage. Il pèse maintenant les fichiers écrits (`outils/budget-code.ts`), et chaque fabrication imprime « démarrage: N octets écrits en M lots, marge X ». Aucun plafond ne change: la règle est plus sévère. Le refus tombe après l'écriture: `dist/` existe alors, mais la commande sort en erreur; le `dist/` d'une fabrication en erreur ne se publie jamais. Les relevés d'avant cette date, dont le relevé d'origine du démarrage (2 676 346), sont pris avant complétion.
+
+## Amendement du 2026-12-30: plafond des données et total du paquet
+
+Deux décisions du client, questions 73 et 74 du suivi, répondues le 30 décembre 2026. Ces deux valeurs remplacent celles citées plus haut; aucun autre plafond ne bouge.
+
+- Question 73, « Aubrune: les vaches et le miel ne tiennent pas dans le plafond des données. Où leur faire de la place ? ». Réponse: « Relever le plafond des données ». Le client n'a pas donné de chiffre; le manager fixe 3,5 Mo et le lui a dit.
+- Question 74, « Le poids total du jeu: Hautefonte ne tiendra pas sous les 56 Mo ». Réponse: « plafond plus haut possible, jusqu'à 200mo si réellement justifié ». Le manager applique le plus petit relèvement qui suffit et le lui a dit.
+
+| Garde-fou (`tests/poids-paquet.test.ts`) | Avant | Après |
+|---|---|---|
+| données (même mesure) | 3,2 Mo (3 355 443 octets) | 3,5 Mo (3 670 016 octets) |
+| total, aucun lieu à lots monté | 56 Mo | 56 Mo |
+| total, lieux montés | 56 Mo | 56 Mo, plus 10 Mo par lieu monté en entier (66 avec Hautefonte, 76 avec Combe-Veilleuse) |
+| part d'Aubrune et du socle | non vérifiée à part | 56 Mo |
+| part de chaque lieu | non vérifiée à part | 10 Mo |
+| limite absolue | aucune | 200 Mo |
+
+Pourquoi 3,5 Mo: la ferme pleine est chiffrée à 67 767 octets, la marge était de 20 756. Pourquoi des parts vérifiées: un lieu trop lourd ne se cache pas derrière les autres. Un lieu monté à moitié n'ouvre pas ses 10 Mo. Les 200 Mo sont une borne, pas un budget: tout relèvement au-delà de 56 Mo plus 10 par lieu demande une raison écrite ici et l'accord du manager.
