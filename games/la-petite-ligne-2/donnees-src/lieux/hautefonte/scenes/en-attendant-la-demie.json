@@ -8,6 +8,7 @@
     "b": "À la verticale"
   },
   "draw": true,
+  "optional": true,
   "trigger": {
     "at": null,
     "when": [

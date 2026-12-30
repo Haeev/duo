@@ -241,6 +241,51 @@ describe('chacun sait où est l’autre', () => {
     expect(sim.world.common.story?.scene?.id).toBe('onze-portes-apres');
   });
 
+  it('un moment à deux, le siège fermé à l’heure du retour: chacun lit ce que dit la porte (GV05)', () => {
+    const { sim, seats } = alone(h(17, 29), real);
+    expect(plain(seats[1].screen.frame(sim.world, 1, false)?.text() ?? '')).toMatch(
+      /^Un moment à deux vous attend ici quand Ada sera là\. Le siège ouvre de 8 h 30/,
+    );
+    expect(plain(seats[0].screen.frame(sim.world, 0, false)?.text() ?? '')).toMatch(
+      /^Zoé t’attend pour un moment à deux\. Le siège ouvre de 8 h 30/,
+    );
+  });
+
+  it('celui qui attend va et vient d’une scène à l’autre: le voyageur n’est prévenu qu’une fois (GV06)', () => {
+    const { sim, seats } = alone(h(10, 5), real);
+    remember(contextOf(sim), 'hautefonte.acte1.escalier', 'fait', 'duo');
+    atStep(sim, 'visa-brasserie', ['visas', 'escalier']);
+    const points = real.places[HAUTEFONTE]?.map.points ?? {};
+    const told: string[][] = [[], []];
+    const kept: (string | undefined)[] = [];
+    for (const name of [
+      'palier-cinquieme',
+      'corbiere-511',
+      'arret-gare',
+      'palier-cinquieme',
+      'corbiere-511',
+    ]) {
+      const at = points[name];
+      if (at === undefined) throw new Error(name);
+      put(sim, 1, at.x, at.y, 0);
+      kept.push(sceneKept({ content: real, world: sim.world }, 1)?.scene);
+      for (const p of [0, 1] as const) {
+        const notice = seats[p].screen.frame(sim.world, p, false);
+        if (notice !== null) told[p]?.push(plain(notice.text()));
+      }
+    }
+    expect(kept).toEqual([
+      'onze-portes-apres',
+      'le-the-de-corbiere',
+      undefined,
+      'onze-portes-apres',
+      'le-the-de-corbiere',
+    ]);
+    expect(told[0]).toEqual(['Zoé t’attend pour un moment à deux. Tu descends à 10 h 52']);
+    // Lui, une fois par endroit: ce n'est pas la même scène.
+    expect(told[1]).toHaveLength(2);
+  });
+
   it('l’autre au noir: on dit qu’il attend son écran, on ne le presse pas (GC07)', () => {
     const sim = inTown(content, h(10, 5));
     const seats = screens(sim);

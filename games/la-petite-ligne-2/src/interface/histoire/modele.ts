@@ -71,7 +71,7 @@ export interface GestureModel {
     readonly radius: number;
     readonly distance: number;
   } | null;
-  /** `choose`: les options, dans l'ordre des touches 1 à 4; vide chez l'autre joueur, et ailleurs. */
+  /** `choose`: les options, dans l'ordre des touches 1 à 4; vide chez l'autre joueur, une fois trouvé, et ailleurs. */
   readonly options: readonly string[];
 }
 
@@ -192,7 +192,9 @@ function rowsFor(
         seconds: def?.type === 'hold' || def?.type === 'stand' ? def.seconds : null,
         target,
         options:
-          def?.type === 'choose' && who === 'me' ? def.options.map((option) => option.label) : [],
+          def?.type === 'choose' && who === 'me' && !hint.done
+            ? def.options.map((option) => option.label)
+            : [],
       };
     }
     const active = gesture !== null && (gesture.down || gesture.progress > 0);

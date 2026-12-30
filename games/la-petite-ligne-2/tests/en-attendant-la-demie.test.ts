@@ -87,7 +87,7 @@ describe('avant l’ouverture du guichet', () => {
     read(sim, () => now(sim) === null);
     expect([owned(sim, 0, TEA), owned(sim, 1, TEA)]).toEqual(tea.map((n) => n + 1));
     // Une fois par partie, et aucune étape ne l'attendait.
-    expect(recall(sim.world, `scenes.${HAUTEFONTE}.${ID}`)).toBeDefined();
+    expect(recall(sim.world, `scenes.${HAUTEFONTE}.${ID}`)?.v).toBe(MONDAY);
     wait(sim, 3);
     expect(now(sim)).toBeNull();
     expect(JSON.stringify(content.places[HAUTEFONTE]?.quests)).not.toContain(ID);
