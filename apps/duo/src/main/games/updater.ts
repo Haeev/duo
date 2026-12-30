@@ -491,7 +491,7 @@ export class GameUpdater {
       }
       // Fichier tenu ou disque plein un instant: le paquet, bon, resservira au prochain essai.
       const passing = !outcome.ok && outcome.reason === 'io';
-      if (!passing) await rm(archive, { force: true }).catch(() => undefined);
+      if (!passing) await this.discard(archive);
       // Un antivirus peut reprendre le même fichier après chaque pose: une fois suffit.
       // Refusé une fois, le même contenu le sera toujours, jeu abîmé ou non.
       const refused =
@@ -570,10 +570,13 @@ export class GameUpdater {
       (): string[] => [],
     );
     for (const name of names) {
-      if (keep.has(name.replace(/\.part$/, ''))) continue;
-      const rest = path.join(dir, name);
-      await patiently(`ménage ${rest}`, () => rm(rest, { force: true }), 0).catch(() => undefined);
+      if (!keep.has(name.replace(/\.part$/, ''))) await this.discard(path.join(dir, name));
     }
+  }
+
+  /** Tenu, ou disque muet, il s'effacera une autre fois: rien n'attend après lui. */
+  private async discard(file: string): Promise<void> {
+    await patiently(`ménage ${file}`, () => rm(file, { force: true }), 0).catch(() => undefined);
   }
 
   /** Taille du fichier; `null` s'il n'est pas là. */
@@ -630,7 +633,7 @@ export class GameUpdater {
   /** Le contenu vient d'être jugé bon: une panne d'ici là n'accuse ni lui, ni Internet. */
   private async place(partial: string, target: string): Promise<string> {
     try {
-      await withRetries(() => rename(partial, target), HELD_PATIENCE_MS);
+      await patiently(`pose ${target}`, () => rename(partial, target), HELD_PATIENCE_MS);
       return target;
     } catch (error) {
       throw new NotPlaced(error);
@@ -756,9 +759,7 @@ export class GameUpdater {
       const cut =
         controller.signal.aborted ||
         (failureOf(error) === 'download' && !(error instanceof WrongContent));
-      // Tenu, il s'effacera une autre fois: ce qui compte est la cause de l'échec.
-      if (!cut || entry.sha256 === undefined)
-        await rm(partial, { force: true }).catch(() => undefined);
+      if (!cut || entry.sha256 === undefined) await this.discard(partial);
       const { reason } = controller.signal as { reason: unknown };
       if (reason === stall || writeFailureOf(reason) === 'stuck') throw reason;
       if (controller.signal.aborted) throw new Busy('téléchargement interrompu');
