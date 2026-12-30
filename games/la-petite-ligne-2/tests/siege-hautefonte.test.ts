@@ -87,8 +87,13 @@ function atDesk(sim: Sim, player: PlayerIndex, choice: string): string[] {
 /** Monte au cinquième et va jusqu'au bout du couloir parler à Corbière. */
 function atCorbiere(sim: Sim, readers: readonly PlayerIndex[]): string[] {
   const { body } = sim.world.players[readers[0] ?? 0];
-  Object.assign(body, place.map.points['palier-cinquieme']);
-  read(sim, () => recall(sim.world, 'scenes.hautefonte.onze-portes') !== undefined, readers, 200);
+  const landing = place.map.points['palier-cinquieme'];
+  Object.assign(body, landing);
+  // « Onze portes » veut les deux sur le palier: seul, on passe, et Corbière reçoit quand même.
+  if (readers.length > 1) {
+    Object.assign(sim.world.players[1].body, landing);
+    read(sim, () => recall(sim.world, 'scenes.hautefonte.onze-portes') !== undefined, readers, 200);
+  } else read(sim, () => passed(sim.world).includes('visas'), readers);
   visit(sim, readers[0] ?? 0, 'corbiere');
   return converse(sim, readers[0] ?? 0, 'cherche');
 }
@@ -126,6 +131,8 @@ describe('le guichet des badges et le cinquième, à deux', () => {
     const bond = sim.world.progress.bonds['j1-corbiere'] ?? 0;
     expect(atCorbiere(sim, BOTH).at(-1)).toContain('archives');
     expect(playerInterior(sim, 0)).toBe('siege-cinquieme');
+    // Corbière n'a encore servi personne.
+    expect([owned(sim, 0, 'tasse-de-the'), owned(sim, 1, 'tasse-de-the')]).toEqual([0, 0]);
     // Le thé se prend chez lui, à deux: l'autre les rejoint au bout du couloir.
     Object.assign(sim.world.players[1].body, place.map.points['couloir-511']);
     read(sim, () => recall(sim.world, 'scenes.hautefonte.le-the-de-corbiere') !== undefined);

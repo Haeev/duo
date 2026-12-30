@@ -415,8 +415,10 @@ export function createKitchen(
       case 'service_changed':
       case 'service_rushed':
       case 'service_client':
+      case 'service_dropped':
       case 'service_ended':
       case 'service_opened':
+      case 'service_orphan':
       case 'service_ready':
       case 'service_served':
       case 'service_shout':

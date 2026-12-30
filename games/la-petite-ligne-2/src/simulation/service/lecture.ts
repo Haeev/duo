@@ -77,6 +77,52 @@ export function levelOf(look: ServiceLook, def: ServiceDef): ServiceLevelDef {
   return level;
 }
 
+function count(world: ReadonlyWorld, def: ServiceDef, key: string): number | null {
+  const found = recall(world, serviceKey(def.id, key))?.v;
+  return typeof found === 'number' ? found : null;
+}
+
+/**
+ * Les étoiles que le patron propose: une de plus que le dernier service réussi, parmi celles qui sont
+ * ouvertes (elles ne se perdent jamais); une de moins que le dernier joué après deux ratés de suite.
+ */
+export function proposedStars(
+  look: ServiceLook,
+  def: ServiceDef,
+): { stars: number; eased: boolean } {
+  const m = SERVICE.memory;
+  const open = levelOf(look, def).stars;
+  const played = count(look.world, def, m.played);
+  if (played !== null && (count(look.world, def, m.failed) ?? 0) >= SERVICE.easeAfter) {
+    const stars = Math.max(1, Math.min(open, played - 1));
+    return { stars, eased: stars < played };
+  }
+  const won = count(look.world, def, m.won);
+  return { stars: won === null ? open : Math.min(open, won + 1), eased: false };
+}
+
+/** L'étoile suivante et les services réussis qui y manquent, `null`: tout est ouvert. */
+export function nextStar(
+  look: ServiceLook,
+  def: ServiceDef,
+): { readonly stars: number; readonly wins: number } | null {
+  const open = levelOf(look, def).stars;
+  const next = def.levels.find((l) => l.stars > open);
+  const key = serviceKey(def.id, SERVICE.memory.success);
+  const wanted = next?.when.find((c) => c.type === 'fact_at_least' && c.key === key);
+  if (next === undefined || wanted?.type !== 'fact_at_least') return null;
+  const won = count(look.world, def, SERVICE.memory.success) ?? 0;
+  return { stars: next.stars, wins: Math.max(0, wanted.value - won) };
+}
+
+/** Un client attend encore ce plat-là, à la garniture près: l'assiette sert à quelqu'un. */
+export function isWanted(state: ReadonlyService, ticket: DeepReadonly<ServiceTicket>): boolean {
+  if (!ticket.orphan) return true;
+  return state.clients.some(
+    (c) => c.state === 'waiting' && c.dish === ticket.dish && c.plain === ticket.plain,
+  );
+}
+
 /** Ce créneau a-t-il lieu aujourd'hui (niveau atteint, jour, conditions) ? */
 function isHeld(look: ServiceLook, def: ServiceDef, session: ServiceSessionDef): boolean {
   const { content, world } = look;
@@ -178,6 +224,35 @@ export function moodOf(client: DeepReadonly<ServiceClient>, tick: number): Mood 
   return left > calm ? 'calm' : left > uneasy ? 'uneasy' : 'angry';
 }
 
+// ---------- Ce qui se choisit
+
+/** Les tickets à commencer à ce genre de poste, le plus ancien d'abord. */
+export function ticketsToStart(
+  content: Content,
+  state: ReadonlyService,
+  station: DishStation,
+): number[] {
+  return state.tickets
+    .filter((t) => {
+      const recipe = content.recipes[t.dish];
+      return t.state === 'todo' && recipe !== undefined && dishStation(recipe) === station;
+    })
+    .map((t) => t.id);
+}
+
+/** Les assiettes du passe-plat: celles qu'on attend, puis celles dont le client est parti. */
+export function platesToTake(state: ReadonlyService): number[] {
+  const out = state.tickets.filter((t) => t.state === 'pass');
+  return [...out.filter((t) => isWanted(state, t)), ...out.filter((t) => !isWanted(state, t))].map(
+    (t) => t.id,
+  );
+}
+
+/** Ce que l'appui prendra: ce qu'on a choisi s'il est encore là, sinon le premier. */
+export function chosenOf(ids: readonly number[], pick: number | null): number | null {
+  return pick !== null && ids.includes(pick) ? pick : (ids[0] ?? null);
+}
+
 // ---------- Ce que voit la salle
 
 export interface SalleClient {
@@ -186,6 +261,8 @@ export interface SalleClient {
   readonly name: string;
   readonly state: 'reading' | 'calling' | 'waiting' | 'eating';
   readonly mood: Mood;
+  /** Patience qui lui reste (1: toute), pour qui attend. */
+  readonly left: number;
   /** Ce qu'il dit en ce moment. */
   readonly says: string | null;
   /** La vignette, une fois la commande prise. */
@@ -214,16 +291,26 @@ interface CommonView {
   /** Patience des clients allongée par l'aide partagée (%), 0: aucune aide. */
   readonly assist: number;
   readonly board: readonly BoardLine[];
+  /** Ce que l'ardoise annonce à ce niveau (la carte du grand jour), `null`: rien. */
+  readonly card: string | null;
   /** L'assiette oubliée attend au passe-plat, sous sa cloche. */
   readonly bell: boolean;
   /** Avancement du service, de 0 à 1, et secondes réelles qui restent. */
   readonly progress: number;
   readonly secondsLeft: number;
   readonly partner: PlayerIndex;
+  /** Un joueur est sorti de la salle: qui (`mine`: soi), et les secondes avant que le service s'arrête. */
+  readonly away: { readonly mine: boolean; readonly seconds: number } | null;
+  /** Au passe-plat, les assiettes dont le client est parti. */
+  readonly stale: readonly number[];
   /** Échange demandé: par soi (`mine`) ou par l'autre, et les secondes qui restent. */
   readonly swap: { readonly mine: boolean; readonly seconds: number } | null;
   /** Mi-service passée sans échange: le crochet appelle. */
   readonly swapDue: boolean;
+  /** L'invitation vient d'être criée: elle se dit en grand, puis se fait petite au crochet. */
+  readonly swapCall: boolean;
+  /** La dernière demi-minute: on range. */
+  readonly closing: boolean;
 }
 
 export interface SalleView extends CommonView {
@@ -233,6 +320,8 @@ export interface SalleView extends CommonView {
   readonly door: number;
   /** Les assiettes du passe-plat: leur numéro, rien d'autre. */
   readonly pass: readonly number[];
+  /** Celle que l'appui prendra, parmi plusieurs (les flèches en changent), `null`: pas de choix. */
+  readonly take: number | null;
   readonly carry:
     | { readonly what: 'plate'; readonly ticket: number }
     | { readonly what: 'dirty' }
@@ -260,10 +349,16 @@ export interface CuisineTicket {
   /** Garniture du plat, et si l'assiette l'a reçue. */
   readonly garnish: string;
   readonly garnished: boolean;
+  /** « Sans beurre »: il n'en veut pas. */
+  readonly plain: boolean;
   /** Le client a changé d'avis: le papier n'est plus celui d'avant. */
   readonly changed: boolean;
-  /** La salle l'a relancé: à faire avant les autres. */
+  /** La salle l'a relancé: elle voudrait qu'il parte avant les autres. */
   readonly rushed: boolean;
+  /** Le client est parti, et personne d'autre n'attend ce plat. */
+  readonly orphan: boolean;
+  /** C'est lui que l'appui lancera, parmi plusieurs (les flèches en changent). */
+  readonly chosen: boolean;
 }
 
 export interface CuisineView extends CommonView {
@@ -299,6 +394,24 @@ function clientSays(
   return tick < half ? (type.served ?? null) : type.departure;
 }
 
+/** Le pas où le patron annonce l'échange de postes. */
+export function halfTick(state: ReadonlyService, def: ServiceDef): number {
+  const half = def.levels.find((l) => l.stars === state.stars)?.half ?? SERVICE.half;
+  return state.start + (state.end - state.start) * half;
+}
+
+/** Qui est dehors, et le temps qu'il lui reste pour revenir: le premier qui ferait tout arrêter. */
+function awayOf(state: ReadonlyService, player: PlayerIndex, tick: number): CommonView['away'] {
+  const out = ([0, 1] as const).flatMap((p) => {
+    const since = state.outSince[p];
+    return since === null ? [] : [{ p, since }];
+  });
+  const first = out.sort((a, b) => a.since - b.since)[0];
+  if (first === undefined) return null;
+  const seconds = SERVICE.leaveSeconds - (tick - first.since) / SIM_HZ;
+  return { mine: first.p === player, seconds: Math.max(0, seconds) };
+}
+
 /** Ce que ce joueur voit du service, d'après son poste; `null`: il n'y est pas. */
 export function serviceView(look: ServiceLook, player: PlayerIndex): ServiceView | null {
   const found = serviceOf(look);
@@ -322,10 +435,13 @@ export function serviceView(look: ServiceLook, player: PlayerIndex): ServiceView
     stars: state.stars,
     assist: Math.round((state.patience - 1) * 100),
     board,
+    card: def.levels.find((l) => l.stars === state.stars)?.card ?? null,
     bell: state.bell?.state === 'pass',
     progress,
     secondsLeft: Math.max(0, (state.end - tick) / SIM_HZ),
     partner: player === 0 ? 1 : 0,
+    away: awayOf(state, player, tick),
+    stale: state.tickets.filter((t) => t.state === 'pass' && !isWanted(state, t)).map((t) => t.id),
     swap:
       state.swap === null
         ? null
@@ -334,12 +450,27 @@ export function serviceView(look: ServiceLook, player: PlayerIndex): ServiceView
             seconds: Math.max(0, (state.swap.until - tick) / SIM_HZ),
           },
     swapDue: state.halfTold && state.tally.swaps === 0,
+    swapCall:
+      state.halfTold &&
+      state.tally.swaps === 0 &&
+      tick < halfTick(state, def) + SERVICE.swap.call * SIM_HZ,
+    closing: state.closing,
   };
   const onPass = state.tickets.filter((t) => t.state === 'pass').map((t) => t.id);
   const carry = state.carry[player];
   return post === 'salle'
-    ? salleView(look, state, def, common, onPass, carry)
-    : cuisineView(content, state, def, common, onPass, carry, tick, state.carry[common.partner]);
+    ? salleView(look, state, def, common, onPass, carry, state.pick[player])
+    : cuisineView(
+        content,
+        state,
+        def,
+        common,
+        onPass,
+        carry,
+        tick,
+        state.carry[common.partner],
+        state.pick[player],
+      );
 }
 
 function salleView(
@@ -349,6 +480,7 @@ function salleView(
   common: CommonView,
   pass: readonly number[],
   carry: ReadonlyService['carry'][number],
+  pick: number | null,
 ): SalleView {
   const place = world.common.place;
   const types = content.places[place]?.clients ?? {};
@@ -376,6 +508,7 @@ function salleView(
       name,
       state: at,
       mood: moodOf(client, world.tick),
+      left: at === 'calling' || at === 'waiting' ? patienceLeft(client, world.tick) : 1,
       says: clientSays(content, place, client, changed, world.tick),
       order: ordered ? order : null,
     };
@@ -391,6 +524,7 @@ function salleView(
     })),
     door: state.clients.filter((c) => c.state === 'door').length,
     pass,
+    take: pass.length > 1 ? chosenOf(platesToTake(state), pick) : null,
     carry:
       carry === null
         ? null
@@ -412,9 +546,12 @@ function cuisineView(
   carry: ReadonlyService['carry'][number],
   tick: number,
   taken: ReadonlyService['carry'][number],
+  pick: number | null,
 ): CuisineView {
   const cookTicks = cookSeconds(def, state.stars) * SIM_HZ;
   const tickets: CuisineTicket[] = [];
+  const starts = (['cook', 'prep'] as const).map((at) => ticketsToStart(content, state, at));
+  const chosen = starts.flatMap((ids) => (ids.length > 1 ? [chosenOf(ids, pick)] : []));
   for (const t of state.tickets) {
     const recipe = content.recipes[t.dish];
     if (recipe === undefined || t.state === 'pass') continue;
@@ -435,8 +572,11 @@ function cuisineView(
       over: t.state === 'cooking' && tick > t.until + SERVICE.dish.over * SIM_HZ,
       garnish: recipe.service?.garnish ?? '',
       garnished: t.garnished,
+      plain: t.plain,
       changed: t.changed,
       rushed: t.rushed,
+      orphan: !isWanted(state, t),
+      chosen: chosen.includes(t.id),
     });
   }
   return {

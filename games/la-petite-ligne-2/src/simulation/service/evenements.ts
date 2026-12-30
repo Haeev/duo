@@ -21,7 +21,22 @@ export const SHOUTS = [
   'lost',
   'bell',
   'toast',
+  'smaller',
+  'closing',
 ] as const;
+
+/** Ce qu'un joueur a le mieux fait, et combien de fois. */
+export const FEATS = [
+  'smiles',
+  'served',
+  'orders',
+  'perfect',
+  'dishes',
+  'washed',
+  'steady',
+] as const;
+const FeatSchema = v.strictObject({ what: v.picklist(FEATS), n: Count });
+export type Feat = v.InferOutput<typeof FeatSchema>;
 
 export const SERVICE_EVENTS = [
   /** Un tablier pris (`post`) ou rendu (`null`) avant l'ouverture: l'autre peut prendre le sien. */
@@ -57,6 +72,8 @@ export const SERVICE_EVENTS = [
     kind: IdSchema,
     table: Ticket,
   }),
+  /** Une assiette jetée (touche X): son plat est à refaire. */
+  v.strictObject({ type: v.literal('service_dropped'), ticket: Ticket }),
   /** Un ticket part en cuisine. */
   v.strictObject({ type: v.literal('service_ticket'), ticket: Ticket, to: PlayerIndexSchema }),
   /** « Ticket 5 prêt ! »: une assiette au passe-plat (cloche). */
@@ -81,8 +98,15 @@ export const SERVICE_EVENTS = [
     /** Le joueur en cuisine: son papier a changé. */
     to: PlayerIndexSchema,
   }),
-  /** La salle relance la cuisine: ce ticket passe en tête. */
-  v.strictObject({ type: v.literal('service_rushed'), ticket: Ticket, to: PlayerIndexSchema }),
+  /** La salle relance la cuisine: ce ticket est marqué, la cuisine le prend si elle veut. */
+  v.strictObject({
+    type: v.literal('service_rushed'),
+    ticket: Ticket,
+    table: Ticket,
+    to: PlayerIndexSchema,
+  }),
+  /** Le client de ce ticket est parti; `started`: son plat est commencé, l'assiette n'attend plus personne. */
+  v.strictObject({ type: v.literal('service_orphan'), ticket: Ticket, started: v.boolean() }),
   /** L'assiette oubliée ressort au passe-plat; quelqu'un qui n'a rien commandé la mange. */
   v.strictObject({ type: v.literal('service_bell'), what: v.literal('out') }),
   v.strictObject({
@@ -118,6 +142,9 @@ export const SERVICE_EVENTS = [
     expected: Count,
     tips: CentsSchema,
     bonus: CentsSchema,
+    /** `bonus`: toutes les primes. Dont le rangement de la dernière demi-minute, et la prime à quatre mains. */
+    tidy: CentsSchema,
+    hands: CentsSchema,
     shares: v.tuple([CentsSchema, CentsSchema]),
     record: v.boolean(),
     stars: Stars,
@@ -125,5 +152,17 @@ export const SERVICE_EVENTS = [
     rise: v.nullable(Stars),
     /** Ce que le client qui écrit a pensé, `null`: il n'est pas venu, ou n'a pas mangé. */
     review: v.nullable(v.strictObject({ type: IdSchema, good: v.boolean() })),
+    /** Réussi ? et les clients qu'il fallait servir. */
+    success: v.boolean(),
+    needed: Count,
+    /** Encore à table, ou debout à la porte, à la fermeture. */
+    left: Count,
+    /** L'étoile suivante et les services réussis qu'elle attend encore, `null`: aucune. */
+    next: v.nullable(v.strictObject({ stars: Stars, wins: Count })),
+    /** Une ligne de fierté pour chacun. */
+    feats: v.tuple([FeatSchema, FeatSchema]),
+    /** Interrompu: qui a quitté la salle, et peut-on reprendre un tablier aujourd'hui ? */
+    leaver: v.nullable(PlayerIndexSchema),
+    again: v.boolean(),
   }),
 ] as const;
