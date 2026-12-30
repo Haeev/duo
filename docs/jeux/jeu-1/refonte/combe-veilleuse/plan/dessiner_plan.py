@@ -1085,7 +1085,7 @@ def altitude_posee(x, y):
 
 def au_debut(poses):
     """Sans ce qui n'existe qu'après un geste des joueurs (un brasero rallumé)."""
-    return [m for m in poses if not m.get('quand', '').endswith('-rallume')]
+    return [m for m in poses if not m.get('quand', '').endswith(('-rallume', '-allumee'))]
 
 
 def emprises_posees():

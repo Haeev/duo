@@ -3,7 +3,7 @@
 import '../../src/rendu/tramway/emprunts';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { Box3, type Mesh, MeshStandardMaterial, type Object3D, Vector3 } from 'three';
+import { Box3, type Mesh, MeshStandardMaterial, type Object3D } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Content } from '../../src/donnees/charger';
@@ -17,6 +17,8 @@ import { letterShape } from '../../src/rendu/tramway/girouette';
 import { rideMoment } from '../../src/rendu/tramway/moment';
 import { TramLayer } from '../../src/rendu/tramway/rames';
 import type { Sim } from '../../src/simulation/noyau/pas';
+import { type DoorSpot, eachDoor } from '../../src/simulation/tramway/rames';
+import { TRAMWAY } from '../../src/simulation/tramway/reglages';
 import { act, wait } from '../aides-l3';
 import { HAUTEFONTE } from '../aides-hautefonte';
 import { atDoor, inTown, tramContent, until } from '../aides-tram';
@@ -80,66 +82,41 @@ describe('la rame visée', () => {
     handle?.traverse((o) => {
       if (isMesh(o)) lit.push(o);
     });
-    // Les deux caisses de la rame à quai, chacune sur toute sa longueur et sa hauteur.
-    expect(lit).toHaveLength(2);
-    layer.root.updateMatrixWorld(true);
-    // Mesuré dans la rue: d'un bout à l'autre des deux caisses, attelage compris, et tout autour.
-    const rim = new Box3();
-    const parts = lit.map((node) => new Box3().setFromObject(node));
-    for (const part of parts) rim.union(part);
-    const hulls = new Box3();
-    const hull = (car: Object3D): Box3 => {
-      const box = new Box3();
-      car.children
-        .filter((child) => child.name !== 'lisere' && child.name !== 'pantographe')
-        .forEach((child) => box.expandByObject(child));
-      return box;
-    };
-    const atQuay = (quay?.vehicles ?? []).map((v) => near(layer, v.y));
-    expect(atQuay).toHaveLength(2);
-    for (const car of atQuay) if (car !== undefined) hulls.union(hull(car));
-    expect(rim.min.z).toBeLessThan(hulls.min.z);
-    expect(rim.max.z).toBeGreaterThan(hulls.max.z);
-    expect(hulls.min.z - rim.min.z).toBeLessThan(0.4);
-    expect(rim.max.z - hulls.max.z).toBeLessThan(0.4);
-    const [a, b] = parts.sort((p, q) => p.min.z - q.min.z);
-    if (a === undefined || b === undefined) throw new Error('liseré');
-    expect(b.min.z - a.max.z, 'trou à l’attelage').toBeLessThan(0.1);
-    // Hors de la tôle (il ne la blanchit pas quand la rame s'efface), sans trou: une tranche tous les
-    // 0,5 m, d'un bout à l'autre, a sa ligne sur les deux flancs.
-    expect(rim.max.x - rim.min.x).toBeGreaterThan(2.6);
-    const flanks = { east: new Set<number>(), west: new Set<number>() };
-    const middle = (rim.min.x + rim.max.x) / 2;
-    const corners = [new Vector3(), new Vector3(), new Vector3()];
-    for (const node of lit) {
-      if (!isMesh(node)) continue;
-      const points = node.geometry.getAttribute('position');
-      const { index } = node.geometry;
-      const count = index?.count ?? points.count;
-      for (let i = 0; i < count; i += 3) {
-        corners.forEach((c, k) =>
-          c.fromBufferAttribute(points, index?.getX(i + k) ?? i + k).applyMatrix4(node.matrixWorld),
-        );
-        const xs = corners.map((c) => c.x);
-        const zs = corners.map((c) => c.z);
-        const side = Math.min(...xs) > middle ? 'east' : Math.max(...xs) < middle ? 'west' : null;
-        if (side === null) continue;
-        for (let z = Math.floor(Math.min(...zs) * 2); z <= Math.floor(Math.max(...zs) * 2); z += 1)
-          flanks[side].add(z);
+    // Le tour d'un seul marchepied, rien d'autre de la rame.
+    expect(lit).toHaveLength(1);
+    const line = content.time.trams[HAUTEFONTE]?.lines.ceinture;
+    if (quay === undefined || line === undefined) throw new Error('rame');
+    const doors: DoorSpot[] = [];
+    eachDoor(line, quay, TRAMWAY.doorSide, (door) => doors.push({ ...door }));
+    expect(doors).toHaveLength(4);
+    const step = quay.quay.doors === 'left' ? 'marchepied-gauche' : 'marchepied-droite';
+    // Il suit le joueur d'une portière à l'autre, sans que la cible change de nom ni d'objet.
+    for (const door of doors) {
+      show(layer, sim, h(10, 18), [{ x: door.x + door.nx, y: door.y + door.ny }]);
+      expect(layer.aimable('tram-ceinture-gare')?.object).toBe(handle);
+      layer.root.updateMatrixWorld(true);
+      const rim = new Box3();
+      for (const node of lit) rim.expandByObject(node);
+      for (const other of doors) {
+        const inside = other.y > rim.min.z && other.y < rim.max.z;
+        expect(inside, `portière à ${String(other.y)}`).toBe(other === door);
       }
+      // Autour du marchepied sorti, au plus près, à sa hauteur.
+      const car = quay.vehicles.find((v) => Math.abs(v.y - door.y) < v.front);
+      const foot = near(layer, car?.y ?? 0)?.getObjectByName(step);
+      if (foot === undefined) throw new Error('marchepied');
+      const tread = new Box3().setFromObject(foot);
+      const edge = (box: Box3): number => (door.nx > 0 ? box.max.x : -box.min.x);
+      expect(edge(rim) - edge(tread)).toBeGreaterThan(0.05);
+      expect(edge(rim) - edge(tread)).toBeLessThan(0.15);
+      expect(rim.max.z - rim.min.z).toBeGreaterThan(0.95);
+      expect(rim.max.z - rim.min.z).toBeLessThan(1.3);
+      expect(rim.min.y).toBeLessThan(tread.min.y + 0.05);
+      expect(rim.max.y).toBeGreaterThan(tread.max.y - 0.05);
+      expect(rim.max.y).toBeLessThan(0.5);
     }
-    for (const side of ['east', 'west'] as const)
-      for (let z = Math.ceil(hulls.min.z * 2); z < Math.floor(hulls.max.z * 2); z += 1)
-        expect(flanks[side], `${side} à ${String(z / 2)}`).toContain(z);
-    // Les portes restent repérables: vantaux ouverts, marchepieds sortis au-delà du liseré.
-    const step = near(layer, quay?.vehicles[0]?.y ?? 0)?.getObjectByName(
-      quay?.quay.doors === 'left' ? 'marchepied-gauche' : 'marchepied-droite',
-    );
-    if (step === undefined) throw new Error('marchepied');
-    const foot = new Box3().setFromObject(step);
-    expect(Math.max(foot.max.x - rim.max.x, rim.min.x - foot.min.x)).toBeGreaterThan(0.2);
     // Le rebond de la visée ne fait pas gonfler treize mètres de tôle.
-    const car = near(layer, quay?.vehicles[0]?.y ?? 0);
+    const car = near(layer, quay.vehicles[0]?.y ?? 0);
     handle?.scale.setScalar(1.08);
     layer.root.updateMatrixWorld(true);
     expect(car?.matrixWorld.getMaxScaleOnAxis()).toBeCloseTo(1, 6);

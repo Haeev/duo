@@ -4,6 +4,7 @@
  */
 import * as v from 'valibot';
 import { FiniteSchema, IdSchema, IntSchema } from '../donnees/schemas/communs';
+import { PlacesSchema } from '../simulation/ambiance/lieux';
 
 /** Réglage joueur par catégorie; la plateforme garde ses propres bus par-dessus. */
 export const CATEGORIES = ['effects', 'interface', 'babble', 'ambience'] as const;
@@ -164,6 +165,10 @@ export const AmbienceTableSchema = v.strictObject({
    * scènes `stopped` et après elles: le train ne repart plus, on entend la couche `outside`.
    */
   aboard: v.record(IdSchema, v.strictObject({ stopped: v.array(IdSchema), outside: IdSchema })),
+  /** Ce que chaque lieu fait entendre. Un lieu absent est muet: il n'emprunte rien. */
+  places: PlacesSchema,
+  /** Fondu (s) d'un silence écrit: court, sinon l'ambiance ne serait pas partie quand il finit. */
+  hushFadeSeconds: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0.1), v.maxValue(5)), 0.6),
 });
 export type AmbienceTable = v.InferOutput<typeof AmbienceTableSchema>;
 
