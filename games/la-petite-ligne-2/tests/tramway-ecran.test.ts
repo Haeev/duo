@@ -15,11 +15,15 @@ import { installDom, type FakeElement } from './aides-dom';
 import { HAUTEFONTE } from './aides-hautefonte';
 import { act, contextOf, wait } from './aides-l3';
 import { put } from './aides-noyau';
-import { atDoor, inTown, putByStop, tramContent, until } from './aides-tram';
+import { atDoor, inTown, putByStop, tramContent, until, landingForOne } from './aides-tram';
 
+/** « Onze portes » y part pour un seul: la scène d'exemple des avis. */
 let content: Content;
+/** Le jeu tel qu'il est. */
+let real: Content;
 beforeAll(async () => {
-  content = await tramContent();
+  content = await tramContent(landingForOne);
+  real = await tramContent();
 }, 60_000);
 const h = (hours: number, minutes = 0): number => hours * 60 + minutes;
 const NAMES = ['Ada', 'Zoé'] as const;
@@ -47,7 +51,7 @@ function screens(sim: Sim): readonly [Seat, Seat] {
   const seat = (): Seat => ({
     screen: createTramScreen({
       root: root as unknown as HTMLElement,
-      content,
+      content: sim.content,
       keyLabel: (code) => code,
       openGuardMs: 0,
       nameOf: (player) => NAMES[player],
@@ -132,7 +136,7 @@ describe('chacun sait où est l’autre', () => {
   });
 
   /** Le joueur 1 au palier du cinquième, le joueur 0 en tram depuis un quart d'heure de jeu. */
-  function alone(minutes: number): { sim: Sim; seats: readonly [Seat, Seat] } {
+  function alone(minutes: number, content: Content): { sim: Sim; seats: readonly [Seat, Seat] } {
     const sim = inTown(content, minutes);
     const at = content.places[HAUTEFONTE]?.map.points['palier-cinquieme'];
     if (at === undefined) throw new Error('palier');
@@ -148,7 +152,7 @@ describe('chacun sait où est l’autre', () => {
   }
 
   it('seul au palier pendant que l’autre roule: on lui dit une fois ce que la scène attend (RA01)', () => {
-    const { sim, seats } = alone(h(10, 5));
+    const { sim, seats } = alone(h(10, 5), content);
     const notice = seats[1].screen.frame(sim.world, 1, false);
     expect(plain(notice?.text() ?? '')).toBe(
       'L’histoire attend Ada pour continuer ici : son tram arrive à 10 h 52',
@@ -161,7 +165,7 @@ describe('chacun sait où est l’autre', () => {
   });
 
   it('une scène à deux sur place: on dit qu’il doit te rejoindre, l’heure du tram n’est qu’un repère (AF01)', () => {
-    const { sim, seats } = alone(h(10, 5));
+    const { sim, seats } = alone(h(10, 5), content);
     const at = content.places[HAUTEFONTE]?.map.points['salle-brasserie'];
     if (at === undefined) throw new Error('salle');
     remember(contextOf(sim), 'hautefonte.acte1.visa-brasserie', 'ouvert', 'duo');
@@ -180,8 +184,23 @@ describe('chacun sait où est l’autre', () => {
     expect(sim.world.common.story?.scene?.id).toBe('leonce-sans-vous');
   });
 
+  it('« Onze portes » dans le jeu: l’avis dit qu’Ada doit rejoindre Zoé, pas que la scène part à la descente (RC06)', () => {
+    const { sim, seats } = alone(h(10, 5), real);
+    expect(plain(seats[1].screen.frame(sim.world, 1, false)?.text() ?? '')).toBe(
+      'L’histoire continue ici à deux : Ada doit te rejoindre, son tram arrive à 10 h 52',
+    );
+    until(sim, h(10, 54));
+    wait(sim, 2);
+    expect(sim.world.common.story?.scene ?? null).toBeNull();
+    const at = real.places[HAUTEFONTE]?.map.points['palier-cinquieme'];
+    if (at === undefined) throw new Error('palier');
+    put(sim, 0, at.x + 2, at.y, 0);
+    wait(sim, 1.2);
+    expect(sim.world.common.story?.scene?.id).toBe('onze-portes');
+  });
+
   it('l’heure dite est celle où la scène commence: dès que l’autre descend (RC06)', () => {
-    const { sim, seats } = alone(h(10, 5));
+    const { sim, seats } = alone(h(10, 5), content);
     const told = /à (\d+) h (\d+)$/.exec(
       plain(seats[1].screen.frame(sim.world, 1, false)?.text() ?? ''),
     );
@@ -199,7 +218,7 @@ describe('chacun sait où est l’autre', () => {
   });
 
   it('la scène déjà commencée: aucun avis (RD02)', () => {
-    const { sim, seats } = alone(h(10, 5));
+    const { sim, seats } = alone(h(10, 5), content);
     const { story } = sim.world.common;
     if (story === undefined) throw new Error('histoire');
     story.scene = {
@@ -217,7 +236,7 @@ describe('chacun sait où est l’autre', () => {
   });
 
   it('là où une scène l’attend, on ne l’envoie pas sous l’abri (RC05, RD04)', () => {
-    const { sim, seats } = alone(h(10, 5));
+    const { sim, seats } = alone(h(10, 5), content);
     const said = (): string =>
       plain(seats[1].screen.onEvent({ type: 'tram_hurry', player: 0, on: true }, 1, 0)?.text ?? '');
     // Une seule consigne, et l'histoire n'est pas perdue pour autant.
@@ -229,7 +248,7 @@ describe('chacun sait où est l’autre', () => {
   });
 
   it('le siège fermé à l’heure du retour: pas d’heure, mais ce que dit sa porte (RD03)', () => {
-    const { sim, seats } = alone(h(17, 29));
+    const { sim, seats } = alone(h(17, 29), content);
     const text = plain(seats[1].screen.frame(sim.world, 1, false)?.text() ?? '');
     expect(text).toMatch(/^L’histoire attend Ada pour continuer ici\. Le siège ouvre de 8 h 30/);
   });
@@ -322,7 +341,7 @@ describe('chacun sait où est l’autre', () => {
     play(seats, sim, act(sim, 1, { type: 'act' }));
     for (const strip of strips()) expect(strip).toContain('L’heure file');
     // L'un est descendu, devant une scène: ce que lit l'un répond encore à ce que lit l'autre.
-    const { sim: apart, seats: both } = alone(h(10, 5));
+    const { sim: apart, seats: both } = alone(h(10, 5), content);
     until(apart, h(10, 24));
     play(both, apart, act(apart, 0, { type: 'act' }));
     expect(plain(root.querySelectorAll('.lpl-tram-strip').at(-2)?.textContent ?? '')).toContain(

@@ -165,21 +165,6 @@
         {
           "id": "escalier",
           "objective": "Monte voir l'étage 5: l'ascenseur ne s'y arrête plus, prends l'escalier (au fond du hall du siège, à droite des guichets).",
-          "objectives": [
-            {
-              "when": [
-                {
-                  "type": "remembered",
-                  "key": "hautefonte.acte1.corbiere-visite",
-                  "equals": "fait"
-                }
-              ],
-              "text": "Corbière t'a reçu, mais personne n'a compté les portes: reviens sur le palier de l'étage 5, en haut de l'escalier.",
-              "target": {
-                "point": "palier-cinquieme"
-              }
-            }
-          ],
           "doneText": "Corbière l'a dit: le bureau 512 n'est pas au plan.",
           "target": {
             "villager": "corbiere"
@@ -190,10 +175,6 @@
               "type": "remembered",
               "key": "hautefonte.acte1.corbiere-visite",
               "equals": "fait"
-            },
-            {
-              "type": "scene_seen",
-              "scene": "onze-portes"
             }
           ],
           "together": false,
