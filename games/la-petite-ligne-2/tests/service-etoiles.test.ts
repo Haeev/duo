@@ -32,7 +32,14 @@ import { tipFor } from '../src/simulation/service/moteur';
 import { HAUTEFONTE, hautefonteFiles, resumed } from './aides-hautefonte';
 import { act, contextOf, wait } from './aides-l3';
 import { createBench, FAST } from './aides-machine-lente';
-import { brasserieAt, SERVICE_ID, STARS_AT, takeAprons, type Stars } from './aides-midi';
+import {
+  brasserieAt,
+  brasserieOnly,
+  SERVICE_ID,
+  STARS_AT,
+  takeAprons,
+  type Stars,
+} from './aides-midi';
 import { ATTENTIVE, playService, standAt } from './aides-service';
 
 const NOON = 720;
@@ -48,19 +55,6 @@ beforeAll(async () => {
   files = await hautefonteFiles();
   content = loadContent(files);
 }, 30_000);
-
-/**
- * Hautefonte dont il ne reste que les meubles autour de la brasserie: même carte, mêmes habitants,
- * même salle. Pour un service entier, dont personne ne sort.
- */
-function brasserieOnly(): Content {
-  const place = content.places[HAUTEFONTE];
-  const pass = place?.map.objects.find((o) => o.id === def().room.pass);
-  if (place === undefined || pass === undefined) throw new Error('brasserie absente');
-  const objects = place.map.objects.filter((o) => Math.hypot(o.x - pass.x, o.y - pass.y) < 30);
-  const map = { ...place.map, objects };
-  return { ...content, places: { ...content.places, [HAUTEFONTE]: { ...place, map } } };
-}
 
 type Of<T extends GameEvent['type']> = Extract<GameEvent, { type: T }>;
 const of = <T extends GameEvent['type']>(events: readonly GameEvent[], type: T): Of<T>[] =>
@@ -530,7 +524,7 @@ describe('à deux machines', () => {
   }, 20_000);
 
   it('trois étoiles, l’invité mène: sauvé en plein coup de feu, repris au même point, fini à 14 h', () => {
-    const start = opened(3, { salle: 1, seed: 3, from: brasserieOnly() });
+    const start = opened(3, { salle: 1, seed: 3, from: brasserieOnly(content) });
     const first = playService(start, ATTENTIVE, (s) => {
       const state = serviceOf(s)?.state;
       return state !== undefined && state.tickets.length >= 2 && state.tally.served >= 6;

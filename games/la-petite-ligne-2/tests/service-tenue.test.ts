@@ -1,19 +1,19 @@
 // La difficulté de Midi pile, gardée par la simulation sur ses 80 premières secondes: à une étoile,
-// deux débutants ne perdent aucun client; à cinq, un duo attentif tient l'ouverture. Les services
-// entiers, sur 28 graines, et l'écart entre quatre et cinq étoiles:
-// `tests/longues/service-tenue.longue.ts`.
+// deux débutants ne perdent aucun client; à cinq, un duo attentif tient l'ouverture. Joué dans la
+// brasserie seule (`brasserieOnly`). Les services entiers, dans le lieu entier, sur 28 graines, et
+// l'écart entre quatre et cinq étoiles: `tests/longues/service-tenue.longue.ts`.
 import { beforeAll, expect, it } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import { serviceOf } from '../src/simulation/service/lecture';
 import { openHautefonte } from './aides-hautefonte';
-import { brasserieAt, STARS_AT, takeAprons, type Stars } from './aides-midi';
+import { brasserieAt, brasserieOnly, STARS_AT, takeAprons, type Stars } from './aides-midi';
 import { playService } from './aides-service';
 import { sliced } from './aides-tenue';
 import { ATTENTIVE, BEGINNER, HESITANT, type RobotSettings } from './robots-service';
 
 let content: Content;
 beforeAll(async () => {
-  content = await openHautefonte();
+  content = brasserieOnly(await openHautefonte());
 }, 30_000);
 
 function opening(stars: Stars, seed: number, duo: RobotSettings): { served: number; lost: number } {
