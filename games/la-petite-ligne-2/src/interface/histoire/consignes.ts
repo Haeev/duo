@@ -18,6 +18,7 @@ import { feastOfScene, feastSceneLeft, type FeastScene } from '../../simulation/
 import { canSkipNight } from '../../simulation/noyau/horloge';
 import { sceneIsOpen } from '../../simulation/quetes/lecture';
 import { allAtGesture, gestureInReach } from '../../simulation/scenes/portee';
+import { SCENE_WAITING } from '../../simulation/scenes/reglages';
 import { dayItClosed, sceneIsStale } from '../../simulation/scenes/attente';
 import { watchKeys } from '../clavier-perdu';
 import { el, setAttr, setText, toggle } from '../dom';
@@ -76,6 +77,9 @@ interface RowNodes {
 
 /** Lit ce que la scène demande (`sceneCardModel`), `null`: pas d'attente en cours. */
 export type ReadCard = (world: ReadonlyWorld, me: PlayerIndex) => SceneCardModel | null;
+
+/** L'essai se voit un peu après l'hôte, ou finit un peu après avoir commencé (s). */
+const CLOCK_SLACK = 5;
 
 /** Ce qui ne se coupe pas en bout de ligne: un titre de scène, une date, le numéro du jour, une heure. */
 const UNBROKEN =
@@ -170,8 +174,10 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   let seated: string | null = null;
   /** L'heure du jeu, et depuis quand elle ne bouge pas, chacun à son geste; `null`: pas ce cas. */
   let stood: { readonly minutes: number; readonly at: number } | null = null;
-  /** L'heure repart: à dire dès qu'aucun écran ne couvre la carte. */
-  let clockRuns = false;
+  /** L'heure repart: ce qui est à dire dès qu'aucun écran ne couvre la carte; `null`: rien. */
+  let clockLine: string | null = null;
+  /** Le dernier essai vu d'ici, de l'un ou de l'autre (`performance.now` de l'image). */
+  let triedAt = Number.NEGATIVE_INFINITY;
   /** Un raté vient d'arriver: la zone reste vide une image, sinon le même texte ne s'entendrait pas. */
   let hush = false;
   /** Le chemin dit au début de ce temps. */
@@ -301,17 +307,22 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   }
 
   /**
-   * Chacun est à son geste, l'heure était arrêtée et elle avance: personne n'essayait plus. Lu de
-   * l'heure elle-même, donc pareil chez l'hôte et l'invité.
+   * Chacun est à son geste, l'heure était arrêtée et elle avance: personne n'essayait plus, ou les
+   * essais ratés ont assez duré, et la ligne ne promet alors rien du prochain. Lu de l'heure
+   * elle-même, donc pareil chez l'hôte et l'invité.
    */
   function watchClock(world: ReadonlyWorld, now: number): void {
     if (world.common.phase !== 'day' || !allAtGesture({ world, content: options.content })) {
       stood = null;
-      clockRuns = false;
+      clockLine = null;
       return;
     }
+    if (world.common.story?.scene?.gestures?.some((g) => g.down) === true) triedAt = now;
     if (stood?.minutes === world.minutes) return;
-    if (stood !== null && now - stood.at >= HISTOIRE_SETTINGS.clockStoodMs) clockRuns = true;
+    if (stood !== null && now - stood.at >= HISTOIRE_SETTINGS.clockStoodMs) {
+      const idle = now - triedAt >= (SCENE_WAITING.untriedSeconds - CLOCK_SLACK) * 1000;
+      clockLine = idle ? T.events.clockRuns : T.events.clockRunsOn;
+    }
     stood = { minutes: world.minutes, at: now };
   }
 
@@ -660,9 +671,9 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
           heldAt = mine.gesture?.type === 'hold' ? performance.now() : null;
         wasThere = there;
         frozen = model;
-        if (clockRuns && !busy()) {
-          clockRuns = false;
-          message.textContent = T.events.clockRuns;
+        if (clockLine !== null && !busy()) {
+          message.textContent = clockLine;
+          clockLine = null;
           messageUntil = now + HISTOIRE_SETTINGS.clockLineMs;
         }
       }
@@ -728,6 +739,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       }
       if (latest !== null) showNotice(now);
       if (event.type !== 'scene_gesture') return;
+      triedAt = now;
       const name = world?.players[event.player].name ?? '';
       if (event.state === 'done') {
         doneBy.add(event.player);
