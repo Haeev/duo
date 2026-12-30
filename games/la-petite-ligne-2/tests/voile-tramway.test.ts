@@ -53,11 +53,11 @@ function dark(
     view,
     async after(seconds: number): Promise<string> {
       for (let t = 0; t < seconds; t += 0.5) {
-        veil.frame(true, 0.5, view, rideFailed);
+        veil.frame(true, 0.5, view, { rideFailed });
         await Promise.resolve();
         await Promise.resolve();
       }
-      veil.frame(true, 0, view, rideFailed);
+      veil.frame(true, 0, view, { rideFailed });
       expect(document.body.querySelector('.voile-dit')?.textContent).toBe(sign.textContent);
       return sign.textContent.replaceAll('\u00a0', ' ');
     },

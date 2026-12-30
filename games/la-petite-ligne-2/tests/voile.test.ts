@@ -33,3 +33,18 @@ it('a sa propre classe, avec le style du signe d’attente des écrans: les deux
   const css = readFileSync(new URL('../src/interface/interface.css', import.meta.url), 'utf8');
   expect(css).toMatch(/\.lpl-ui \.lpl-attente,\s*\.lpl-ui \.lpl-voile \{/);
 });
+
+it('ajoute une ligne quand une touche est notée, et l’ôte dès qu’elle ne l’est plus', () => {
+  const veil = createVeil(document.body);
+  const sign = document.body.querySelector<HTMLElement>('.lpl-voile');
+  if (sign === null) throw new Error('voile');
+  veil.frame(true, 0.5, undefined, { kept: true });
+  const [first, second] = sign.textContent.split('\n');
+  expect(first).toBe('On prépare le décor...');
+  expect(second).toMatch(/^C’est noté/);
+  expect(document.body.querySelector('.voile-dit')?.textContent).toBe(sign.textContent);
+  veil.frame(true, 0.1, undefined, { kept: false });
+  expect(sign.textContent).toBe(first);
+  const css = readFileSync(new URL('../src/interface/interface.css', import.meta.url), 'utf8');
+  expect(css, 'le retour à la ligne se voit').toMatch(/\.lpl-voile \{[^}]*white-space: pre;/);
+});

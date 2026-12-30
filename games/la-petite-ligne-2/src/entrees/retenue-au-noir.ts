@@ -124,6 +124,19 @@ export class DarkPresses {
   }
 
   /**
+   * Si l'image s'éclairait maintenant, une de ces touches partirait-elle ? La même règle que `play`,
+   * jouée sur une copie: ce qu'on en dit au joueur ne peut pas s'en écarter.
+   */
+  wouldPlay(...now: Parameters<DarkPresses['play']>): boolean {
+    if (this.queue.length === 0 && this.waiting === null && this.later === null) return false;
+    const copy = new DarkPresses(this.tuning);
+    copy.queue = [...this.queue];
+    copy.waiting = this.waiting;
+    copy.later = this.later;
+    return copy.play(...now).length > 0;
+  }
+
+  /**
    * L'image est éclairée: ce qui part à ce pas. `lived`: le temps vécu (ms), images figées
    * plafonnées.
    */
