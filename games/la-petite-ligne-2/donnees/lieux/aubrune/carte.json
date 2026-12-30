@@ -4768,6 +4768,14 @@
       "pourquoi": "l'auge des prés du Haut, au bord du sentier: les bêtes montaient ici l'été"
     },
     {
+      "id": "abreuvoir-de-la-place",
+      "type": "abreuvoir-de-pierre",
+      "x": 206,
+      "y": 113.5,
+      "rotation": 0,
+      "pourquoi": "l'auge de la place, à 1 m à l'ouest de la pompe et à 2 m de l'allée: les bêtes qui passent sur la Grand-Route boivent à la pompe de tous"
+    },
+    {
       "id": "fond-essieu",
       "type": "essieu-perdu",
       "x": 334.5,
@@ -4894,6 +4902,23 @@
       "y": 82,
       "rotation": 0,
       "pourquoi": "la planche du cantonnier: la terre bêchée se voit encore entre ses bordures"
+    },
+    {
+      "id": "etal-de-la-place",
+      "type": "etal-de-l-epicerie",
+      "x": 201,
+      "y": 113.5,
+      "rotation": 0,
+      "when": [{ "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }],
+      "pourquoi": "la charrette de légumes d'Odette, au bord ouest de l'allée du milieu et au nord de celle de l'épicerie, sans déborder sur aucune, au large du feuillage du tilleul: sortie quand le café a rouvert; face au sud, vers la place, hors des marmites de la fête de la soupe"
+    },
+    {
+      "id": "avis-de-la-place",
+      "type": "avis-du-bourg",
+      "x": 206,
+      "y": 110.5,
+      "rotation": 0,
+      "pourquoi": "les avis du bourg, au bord nord de la place contre la Grand-Route, à 2 m à l'est de l'allée: on les lit en traversant, face au sud; hors du houppier des tilleuls, qui les cachait, et de l'ardoise de la fête de la soupe"
     },
     {
       "id": "portillon-muret-e",
