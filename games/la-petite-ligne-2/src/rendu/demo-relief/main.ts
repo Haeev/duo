@@ -10,6 +10,7 @@ import type { WorldState } from '../../etat/monde';
 import type { GameView } from '../../session';
 import { createPlaceState, createWorld } from '../../simulation/noyau/monde';
 import { createRenderer, gameDecorModels, type RenderStats } from '../index';
+import { loadStoreys } from '../lieu/porte-etages';
 import { DEFAULT_GRAPHICS_OPTIONS } from '../options';
 
 export interface ReliefShot {
@@ -76,7 +77,7 @@ const view: GameView = {
   onEvent: () => () => undefined,
 };
 
-await gameDecorModels().ready;
+await Promise.all([gameDecorModels().ready, loadStoreys()]);
 const renderer = createRenderer({
   canvas,
   view,
@@ -84,12 +85,6 @@ const renderer = createRenderer({
   graphics: { ...DEFAULT_GRAPHICS_OPTIONS, preset: 'auto' },
 });
 if (renderer === null) throw new Error('WebGL2 indisponible');
-
-// Comme en jeu: le lieu attend le lot de ses étages, rien n'est dessiné avant.
-do {
-  renderer.frame(SETTLE.dt);
-  await new Promise((resolve) => setTimeout(resolve, 50));
-} while (renderer.stats().tiles === null);
 
 window.demoRelief = {
   ready: true,

@@ -37,10 +37,9 @@ let make: ((map: StoreyMap) => Storeys) | null = null;
 let loading: Promise<void> | null = null;
 let settled = false;
 
-/** Ce lieu peut-il se construire ? Sinon la lecture part. Illisible, le lieu se dessine à plat. */
-export function storeysReady(map: Partial<StoreyMap> | undefined): boolean {
-  if (settled || map?.altitude === undefined) return true;
-  loading ??= import('./etages')
+/** Lit le code des étages, une fois. Illisible, la partie continue: le lieu se dessine à plat. */
+export function loadStoreys(): Promise<void> {
+  return (loading ??= import('./etages')
     .then((lot) => {
       make = lot.storeysFor;
     })
@@ -48,7 +47,13 @@ export function storeysReady(map: Partial<StoreyMap> | undefined): boolean {
     .catch(console.error)
     .then(() => {
       settled = true;
-    });
+    }));
+}
+
+/** Ce lieu peut-il se construire ? Sinon la lecture part. */
+export function storeysReady(map: Partial<StoreyMap> | undefined): boolean {
+  if (settled || map?.altitude === undefined) return true;
+  void loadStoreys();
   return false;
 }
 
