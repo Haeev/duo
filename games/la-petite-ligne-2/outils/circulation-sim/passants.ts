@@ -38,7 +38,13 @@ export class Passants {
 
   constructor(private readonly bande: Bande) {}
 
-  releve(vrais: readonly PlaceVraie[], combien: number, ferme: (groupe: number) => boolean): void {
+  /** `fige`: l'heure ne court plus; comme dans le jeu, ce temps n'entre pas dans le retard. */
+  releve(
+    vrais: readonly PlaceVraie[],
+    combien: number,
+    ferme: (groupe: number) => boolean,
+    fige = false,
+  ): void {
     const dt = REGLAGES.dt * REGLAGES.foulePas;
     const r = REGLAGES.passant;
     for (const s of this.suivis.values()) s.vu = false;
@@ -56,7 +62,7 @@ export class Passants {
       }
       s.vu = true;
       s.vitesse = w.speed;
-      s.pas.push(w.x, w.y);
+      if (!fige) s.pas.push(w.x, w.y);
     }
     this.retenus.clear();
     // Ceux qui attendent déjà font la file: on les regarde du plus ancien au plus récent.
@@ -65,7 +71,7 @@ export class Passants {
     for (const [id, s] of ordre) {
       if (!s.vu) s.sorti = true;
       const dernier = s.pas.length / 2 - 1;
-      const ici = s.sorti ? dernier - s.retard : dernier - s.retard - (s.vu ? 1 : 0);
+      const ici = s.sorti ? dernier - s.retard : dernier - s.retard - (s.vu && !fige ? 1 : 0);
       // Un relevé de plus, et un peu de rattrapage.
       const gagne = s.retard > 0 ? (r.rattrape / Math.max(0.5, s.vitesse)) * 1 : 0;
       const voulu = Math.min(dernier, Math.max(0, ici) + 1 + gagne);

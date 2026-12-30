@@ -331,9 +331,9 @@
       "windows": [
         {
           "node": "lamp-voyageurs",
-          "offset": 3,
+          "offset": 7,
           "minutes": [1.2, 4],
-          "pourquoi": "Mercerie au rez-de-chaussée, côté ouest."
+          "pourquoi": "Le café des employés côté est, l'affiche et la caisse du chapelier côté ouest, après la rue des Voyageurs: jamais au milieu de sa chaussée."
         },
         {
           "node": "lamp-404",
@@ -591,12 +591,6 @@
           "offset": -3.5,
           "minutes": [1.2, 4],
           "pourquoi": "Le primeur et le bazar (au sud du nœud: ce couloir monte vers le nord)."
-        },
-        {
-          "node": "lamp-voyageurs",
-          "offset": -1,
-          "minutes": [1.2, 4],
-          "pourquoi": "Mercerie au rez-de-chaussée (au sud du nœud)."
         }
       ],
       "ends": {

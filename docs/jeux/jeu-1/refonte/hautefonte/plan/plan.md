@@ -815,6 +815,8 @@ Le plus grand cercle de chaussée vide, à midi: 14,4 m avant, **14,4 m après**
 - **Écarté**: les rails et les aiguilles (le tram ne passe pas ici, et la foule lit les rails comme une voie à ne pas longer); un sol différent pour la station (aucune nature de sol ne convient).
 - **Impossible sans modèle ni dessin neuf**: flaques, crottin, paille des Halles, marquage des stations. À rouvrir avec la question du plafond des décors.
 
+**L'îlot du parvis est** (2026-12-30, x 133 à 142, y 340 à 345): le tilleul du parvis poussait dans le pavé des voitures. Le triangle que laissent libre les allées du porche, des guichets et de la rue de l'Horloge reçoit une bordure; elle tient ensemble le tilleul, la borne-fontaine, les pigeons et les deux bancs. Aucune file de voitures n'en passe à moins de 26 m. Vue: `../../captures/2026-12-29-la-lampisterie/ilot-du-parvis.webp`.
+
 ### 5.9 La circulation comme jeu (proposition du 2026-12-29, sans code)
 
 1. **Prendre un fiacre**: à une place de repos ou à un arrêt, 1 €. On choisit entre les arrêts du tour, on monte à deux, le fiacre fait son vrai trajet; on descend où l'on veut quand il s'arrête.
