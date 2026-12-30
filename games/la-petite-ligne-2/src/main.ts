@@ -161,6 +161,7 @@ const music = createGameMusic({
   storage,
   sessionNow: () => duo.net.sessionTimeMs(),
   paused: () => session.paused(),
+  lit: () => renderer?.lit() ?? true,
   audio: duo.audio,
   view: session.view,
   random: duo.random('musique'),
@@ -310,6 +311,7 @@ let loadedFor: string | null = null;
 
 // Sinon le thème d'arrivée, demandé à la première image, ne serait pas encore décodé.
 await music.readyToOpen();
+await sound.readyToOpen();
 duo.loop.start({
   hz: SIM_HZ,
   step: () => {

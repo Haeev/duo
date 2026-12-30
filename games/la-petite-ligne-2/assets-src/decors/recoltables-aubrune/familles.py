@@ -966,15 +966,16 @@ JARDIN_DE_SAISON = ("spring", "summer", "autumn", "winter")
 
 
 def _jardin_de_saison(s: Atelier, ctx: Contexte, graine: float, saison: str):
-    """La planche du cantonnier à chaque saison, sur sa butte de terre noire: on voit ce qui s'y
+    """La planche du cantonnier à chaque saison, sur sa butte de terre noire (la terre
+    de la `planche-de-jardin` en couvre les 5 premiers cm): on voit ce qui s'y
     cueille (violettes, capucines, pommes de terre sous leurs fanes jaunies, poireaux)."""
     terre = ctx.tons("terre_mouillee")
-    s.octa(0.36, 0.07, 0.3, at(0, 0, 0, graine), "terre", terre[0], dessus=ctx.un("terre_mouillee_dessus"))
+    s.octa(0.36, 0.11, 0.3, at(0, 0, 0, graine), "terre", terre[0], dessus=ctx.un("terre_mouillee_dessus"))
 
     def pose(i, n, d):
         # Le pied est pris dans la terre: la butte descend vers ses bords, et sous elle le sol.
         a = graine + i / n * math.tau
-        return math.cos(a) * d, max(0.0, 0.066 - 0.31 * d), math.sin(a) * d, a
+        return math.cos(a) * d, max(0.0, 0.105 - 0.48 * d), math.sin(a) * d, a
 
     def tige_et_corolle(x, y, z, h, rayon, teintes, tige, i):
         px, pz = x + penche(graine + i, 0.05), z + penche(graine + i + 2, 0.05)
@@ -985,11 +986,11 @@ def _jardin_de_saison(s: Atelier, ctx: Contexte, graine: float, saison: str):
         # Coussin bas de feuilles en coeur, les violettes juste au-dessus.
         feuilles, violet = ctx.tons("feuille_potager"), [ton(t, 1.3) for t in ctx.tons("violette")]
         for i in range(8):
-            x, y, z, a = pose(i, 8, 0.1 if i % 2 else 0.2)
-            s.feuille((x, y, z), (math.cos(a), 0.45, math.sin(a)), 0.15, 0.14, "tige", feuilles[i % len(feuilles)], envers=ton(feuilles[0], 0.75), cambre=0.35)
+            x, y, z, a = pose(i, 8, 0.06 if i % 2 else 0.13)
+            s.feuille((x, y, z), (math.cos(a), 0.6, math.sin(a)), 0.22, 0.17, "tige", feuilles[i % len(feuilles)], envers=ton(feuilles[0], 0.75), cambre=0.35)
         for i in range(6):
             x, y, z, _ = pose(i + 0.5, 6, 0.0 if i == 0 else 0.23 if i % 2 else 0.15)
-            tige_et_corolle(x, y, z, 0.17 + 0.03 * (i % 3), 0.092, violet, feuilles[0], i)
+            tige_et_corolle(x, y, z, 0.2 + 0.03 * (i % 3), 0.092, violet, feuilles[0], i)
     elif saison == "summer":
         # Feuilles rondes étalées, qui courent hors de la butte; corolles orange par-dessus.
         feuilles, orange = ctx.tons("feuille_capucine"), ctx.tons("capucine")
@@ -1213,7 +1214,7 @@ def repere(entree: dict, ctx: Contexte) -> list[dict]:
 
         with s.groupe(at(echelle=1.35)):
             boite_a_fente(s, ctx)
-        return [_modele(entree["id"], s, states={}, variants=[])]
+        return [_modele(entree["id"], s, states={}, variants=[], pourquoi=entree.get("pourquoi"))]
     if sorte == "peche":
         # Coin de pêche: une touffe de roseaux larges et de massettes, un piquet d'amarre usé.
         roseau = ctx.tons("roseau")
@@ -1234,7 +1235,7 @@ def repere(entree: dict, ctx: Contexte) -> list[dict]:
         # haut, il flottait au-dessus): rouge et blanc, c'est lui qui dit « on pêche ici ».
         s.octa(0.09, 0.06, 0.09, at(0.26, 0.71, 0.07), "fleur", ctx.un("ombelle"))
         s.octa(0.08, 0.085, 0.08, at(0.26, 0.79, 0.07), "fleur", ctx.un("coquelicot"))
-        return [_modele(entree["id"], s, states={}, variants=[])]
+        return [_modele(entree["id"], s, states={}, variants=[], pourquoi=entree.get("pourquoi"))]
     if sorte == "insectes":
         # Coin à insectes: une touffe de fleurs des champs de 30 à 40 cm (genou d'un adulte),
         # ombelles blanches de 12 à 17 cm de large au bout de tiges fines, là où butinent les
