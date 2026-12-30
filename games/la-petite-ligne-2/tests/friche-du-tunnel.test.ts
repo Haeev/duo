@@ -67,7 +67,40 @@ describe('la friche du tunnel', () => {
   it('KJ07: le jardin est en terre bêchée, bordé des quatre côtés, le tonneau sous l’égout du toit', () => {
     for (const x of [325.5, 326.5, 327.5])
       for (const y of [81.5, 82.5]) expect(sol(x, y)).toBe('potager');
-    expect(map.objects.filter((o) => o.id.startsWith('jardin-bord-'))).toHaveLength(10);
+    // Une planche d'une pièce, posée sur la terre bêchée; sa terre atteint les quatre bords et les coins.
+    const planche = objet('jardin-planche');
+    const taille = content.props[planche.type]?.size ?? { w: 0, h: 0 };
+    expect([planche.x, planche.y, planche.rotation, taille.w, taille.h]).toEqual([
+      326.5, 82, 0, 3, 2,
+    ]);
+    const matieres = trianglesDe(
+      'aubrune-meubles.glb',
+      content.props[planche.type]?.model ?? 'aucun',
+    );
+    const terre = (matieres.get('terre') ?? []).flat();
+    const dessus = Math.max(...terre.map(([, y]) => y));
+    // Au-dessus du bourrelet que le rendu donne au bord d'un sol (`reglages-relief.ts`).
+    expect(dessus).toBeGreaterThan(0.035);
+    for (const [sx, sz] of [
+      [-1, -1],
+      [-1, 1],
+      [1, -1],
+      [1, 1],
+    ] as const)
+      expect(
+        terre.some(([x, y, z]) => y === dessus && x * sx > 1.5 - 0.03 && z * sz > 1 - 0.03),
+        `coin ${String(sx)}, ${String(sz)}`,
+      ).toBe(true);
+    // Les bordures (2,4 cm) touchent la terre: pas de jour entre les deux.
+    const bois = (matieres.get('bois') ?? []).flat();
+    expect(Math.max(...bois.map(([x]) => x))).toBeCloseTo(1.5, 2);
+    expect(Math.max(...bois.map(([, , z]) => z))).toBeCloseTo(1, 2);
+    // Ce qui y est planté y tient.
+    for (const id of ['jardin-epouvantail', 'jardin-beche-plantee', 'jardin-planche-1']) {
+      const o = objet(id);
+      expect(Math.abs(o.x - planche.x), id).toBeLessThan(1.3);
+      expect(Math.abs(o.y - planche.y), id).toBeLessThan(0.8);
+    }
     // KL04: comparé aux modèles livrés. Le bec de la gouttière tombe dans l'ouverture du tonneau
     // (25 cm de rayon en haut), sous le toit, et son ventre ne touche pas la façade.
     const [tonneau, guerite] = [objet('jardin-tonneau'), objet('guerite-du-cantonnier')];
@@ -353,7 +386,7 @@ describe('la friche du tunnel', () => {
   }
 
   it.each([45, 90, 135])(
-    'PN02: tout ramassé, au zoom de départ, le nord-ouest garde une raison d’y aller (lacet %i)',
+    'PN02: tout ramassé, dans une vue de 18 m, le nord-ouest garde une raison d’y aller (lacet %i)',
     (lacet) => {
       // Ce qui reste une fois tout pris: s'asseoir, lire.
       const permanents = map.objects.filter((o) =>
@@ -371,6 +404,19 @@ describe('la friche du tunnel', () => {
     expect(banc.rotation).toBe(0);
     expect(jardin.y - banc.y).toBeGreaterThan(5);
     expect(Math.abs(jardin.x - banc.x)).toBeLessThan(1);
+  });
+
+  it.each([45, 90, 135])('QJ04: assis sur ce banc, on voit le jardin (lacet %i)', (lacet) => {
+    const banc = objet('ouest-banc');
+    const [cos, sin] = [Math.cos((lacet * Math.PI) / 180), Math.sin((lacet * Math.PI) / 180)];
+    // La vue de départ (14 m), centrée sur le joueur: plus de la moitié de la planche de 3 x 2 m.
+    let vus = 0;
+    for (let i = 0; i <= 12; i++)
+      for (let j = 0; j <= 8; j++) {
+        const [dx, dy] = [325 + i / 4 - banc.x, 81 + j / 4 - banc.y];
+        if (Math.abs(dx * cos + dy * sin) <= 7 && Math.abs(dx * sin - dy * cos) <= 5.14) vus++;
+      }
+    expect(vus / (13 * 9)).toBeGreaterThan(0.5);
   });
 
   it('KS08: au sud-est, il y a de quoi faire à chaque saison', () => {

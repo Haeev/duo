@@ -23,6 +23,8 @@ export interface MusicContext {
   readonly ending?: boolean;
   /** Scènes du lieu vécues jusqu'au bout aujourd'hui. */
   readonly seen?: readonly string[];
+  /** Les mêmes, vécues n'importe quel jour. */
+  readonly past?: readonly string[];
   readonly events: readonly string[];
   /** Heure de début (min depuis minuit) des événements en cours, par identifiant. */
   readonly eventStarts?: Readonly<Record<string, number>>;
@@ -136,6 +138,7 @@ export function whenMatches(when: When, ctx: MusicContext, band: string | null):
     beatReached(when, ctx) &&
     (when.ending === undefined || ctx.ending === true) &&
     (when.seen === undefined || when.seen.some((id) => ctx.seen?.includes(id) === true)) &&
+    (when.past === undefined || when.past.some((id) => ctx.past?.includes(id) === true)) &&
     (when.events === undefined || when.events.some((id) => ctx.events.includes(id)))
   );
 }

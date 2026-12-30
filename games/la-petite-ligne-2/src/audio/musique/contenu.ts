@@ -57,7 +57,7 @@ export function contentFaults(
     };
     checkNames(when.zones, 'zone inconnue', hasZone);
     checkNames(when.outside, 'zone inconnue', hasZone);
-    for (const scenes of [when.scenes, when.seen])
+    for (const scenes of [when.scenes, when.seen, when.past])
       checkNames(
         scenes,
         'scène inconnue',
