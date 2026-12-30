@@ -660,6 +660,8 @@ async function ready(frozen = false): Promise<Diagnostic> {
   try {
     const started = performance.now();
     await assets;
+    // Le délai ne compte que la stabilisation: un chargement lent ne rend pas une image noire.
+    const loaded = performance.now();
     const scn = ensureWorld();
     const r = ensureRenderer();
     applySize();
@@ -688,7 +690,7 @@ async function ready(frozen = false): Promise<Diagnostic> {
       calm = busy ? 0 : calm + 1;
       if (frames >= need && calm >= (frozen ? need : Math.min(need, s.calmFrames))) break;
       const now = performance.now();
-      if (frames >= s.maxFrames || now - started > s.maxMs) {
+      if (frames >= s.maxFrames || now - loaded > s.maxMs) {
         alerts.push(
           `image pas stabilisée après ${String(frames)} images: elle peut montrer un fondu en cours`,
         );

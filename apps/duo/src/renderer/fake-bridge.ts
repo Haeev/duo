@@ -2,7 +2,7 @@
 // des scénarios nommés pour les tests d'interface et les captures. Il ne contient
 // aucune règle de la plateforme: juste assez pour parcourir les écrans.
 import type { DuoApi, IntentResult } from '../shared/ipc';
-import type { GameUpdateView, UpdateFailureReason } from '../shared/updates';
+import type { UpdateFailureReason } from '../shared/updates';
 import type {
   AppState,
   BlockedInvitationView,
@@ -301,6 +301,8 @@ function scenarioState(name: string | null): AppState {
     case 'recente-abimee-manquee':
     case 'recente-en-attente':
     case 'recente-en-attente-redemandee':
+    case 'recente-en-attente-sans-internet':
+    case 'recente-en-attente-echec':
     case 'maj-acceptee':
     case 'maj-acceptee-en-route':
     case 'maj-lente': {
@@ -410,6 +412,19 @@ function scenarioState(name: string | null): AppState {
                 },
           saveChoice: 'new',
           save: null,
+        },
+      };
+    case 'salon-maj-acceptee':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          selfReady: false,
+          peerReady: false,
+          game: {
+            ...GAME,
+            update: { kind: 'failed', version: '1.1.0', playAnyway: true, cause: 'download' },
+          },
         },
       };
     case 'salon-versions-hote':
@@ -1290,6 +1305,90 @@ function scenarioState(name: string | null): AppState {
   }
 }
 
+/** Scénarios où « Réessayer » suit pas à pas ce que publie la vraie recherche (updater.ts). */
+const REAL_RETRY = new Set([
+  'recente-en-attente',
+  'recente-en-attente-sans-internet',
+  'recente-en-attente-echec',
+  'invitation-maj-ratee',
+  'salon-versions-aboutit',
+  'salon-maj-acceptee',
+]);
+
+/** Vérification, annonce, téléchargement, installation; un accord donné tient jusqu'à l'installation. */
+function realRetry(scenario: string, read: () => AppState, write: (next: AppState) => void): void {
+  const version = '1.1.0';
+  /** Applique `change` au jeu partout où il se montre. */
+  const show = (
+    change: (game: GameSummary) => GameSummary,
+    updateCheck: AppState['updateCheck'] = { kind: 'ok' },
+    salon: Partial<SalonView> = {},
+  ): void => {
+    const state = read();
+    write({
+      ...state,
+      updateCheck,
+      games: state.games.map(change),
+      ...(state.invitation === null
+        ? {}
+        : { invitation: { ...state.invitation, game: change(state.invitation.game) } }),
+      ...(state.salon === null
+        ? {}
+        : { salon: { ...state.salon, ...salon, game: change(state.salon.game) } }),
+    });
+  };
+  const accepted = ({ update }: GameSummary): { readonly playAnyway?: true } =>
+    update !== null && 'playAnyway' in update && update.playAnyway ? { playAnyway: true } : {};
+  const steps: (() => void)[] = [
+    () => {
+      show((game) => (game.parkedVersion === undefined ? game : { ...game, returnAsked: true }), {
+        kind: 'checking',
+      });
+    },
+  ];
+  if (scenario.endsWith('sans-internet'))
+    steps.push(() => {
+      show((game) => game, { kind: 'unreachable' });
+    });
+  else {
+    steps.push(() => {
+      show((game) => ({
+        ...game,
+        update: accepted(game).playAnyway ? game.update : { kind: 'available', version },
+      }));
+    });
+    for (const progress of [0, 0.2, 0.4, 0.6, 0.8])
+      steps.push(() => {
+        show((game) => ({
+          ...game,
+          update: { kind: 'downloading', version, progress, ...accepted(game) },
+        }));
+      });
+    if (scenario.endsWith('echec'))
+      steps.push(() => {
+        show((game) => ({
+          ...game,
+          update: { kind: 'failed', version, playAnyway: false, cause: 'download' },
+        }));
+      });
+    else
+      steps.push(
+        () => {
+          show((game) => ({ ...game, update: { kind: 'installing', version } }));
+        },
+        () => {
+          show(() => ({ ...GAME, version, update: { kind: 'done', version } }), undefined, {
+            versionGap: null,
+          });
+        },
+      );
+  }
+  steps.forEach((step, index) => {
+    if (index === 0) step();
+    else setTimeout(step, index * 120);
+  });
+}
+
 export function createFakeBridge(scenario: string | null): DuoApi {
   let state = scenarioState(scenario);
   const listeners = new Set<(state: AppState) => void>();
@@ -1320,50 +1419,8 @@ export function createFakeBridge(scenario: string | null): DuoApi {
       (globalThis as { __fauxPontArguments?: unknown[] }).__fauxPontArguments?.push(arg);
       switch (channel) {
         case 'update:retry':
-          // Dans la bibliothèque et à l'accueil: téléchargée, puis installée.
-          if (scenario === 'recente-en-attente' || scenario === 'invitation-maj-ratee') {
-            const working: GameUpdateView = {
-              kind: 'downloading',
-              version: '1.1.0',
-              progress: 0.4,
-            };
-            const done: GameSummary = {
-              ...GAME,
-              version: '1.1.0',
-              update: { kind: 'done', version: '1.1.0' },
-            };
-            const { invitation } = state;
-            update({
-              ...state,
-              games: state.games.map((game) => ({ ...game, returnAsked: true, update: working })),
-              invitation: invitation && {
-                ...invitation,
-                game: { ...invitation.game, update: working },
-              },
-            });
-            setTimeout(() => {
-              update({
-                ...state,
-                games: state.games.map(() => done),
-                invitation: invitation && { ...invitation, game: done },
-              });
-            }, 400);
-          }
-          // Au salon, la mise à jour demandée passe par ses trois états, puis l'écart se referme.
-          if (scenario === 'salon-versions-aboutit' && state.salon !== null) {
-            const { salon } = state;
-            const step = (game: GameSummary, more: Partial<SalonView> = {}): void => {
-              if (state.salon !== null) update({ ...state, salon: { ...salon, ...more, game } });
-            };
-            step({ ...GAME, update: { kind: 'downloading', version: '1.1.0', progress: 0.4 } });
-            setTimeout(() => {
-              step({ ...GAME, update: { kind: 'installing', version: '1.1.0' } });
-            }, 200);
-            setTimeout(() => {
-              const update = { kind: 'done', version: '1.1.0' } as const;
-              step({ ...GAME, version: '1.1.0', update }, { versionGap: null });
-            }, 400);
-          }
+          if (scenario !== null && REAL_RETRY.has(scenario))
+            realRetry(scenario, () => state, update);
           // Premier essai raté, second réussi: ce qu'un joueur voit défiler sur la carte.
           if (scenario === 'jeu-abime-retenu' && state.brokenGames?.[0] !== undefined) {
             const game = state.brokenGames[0];

@@ -6,7 +6,7 @@ import type { AppState, Profile, SalonNews, SalonView } from '../../shared/state
 import { send } from '../bridge';
 import { durationRange, fr, t } from '../textes';
 import { ActionList, Chip, Dialog, Icon, PlayerCard, Sky, useCountdown } from '../ui/components';
-import { useEscape, useInitialFocus } from '../ui/keyboard';
+import { useEscape, useFocusKeeper, useInitialFocus } from '../ui/keyboard';
 import { FullHistoryDialog, HistoryBlock } from './history-block';
 import { ClockGap } from './clock-gap';
 import {
@@ -193,13 +193,19 @@ export function Salon({
     if (saveWindow === null) setSaveDialog(null);
   }, [saveWindow]);
 
-  // Le bouton qui avait le focus a disparu avec sa note (partie choisie, partie arrivée, mise à jour
-  // aboutie).
+  // Même chose pour les gestes de la mise à jour, à gauche.
+  const left = useRef<HTMLDivElement>(null);
+  useFocusKeeper(
+    () => left.current,
+    () => main.current,
+  );
+
+  // Le bouton qui avait le focus a disparu avec sa note (partie choisie, partie arrivée).
   const noteKind = salon.saveNote?.kind ?? null;
   const accepted = salon.saveNote?.kind === 'unreceived' && salon.saveNote.accepted;
   useEffect(() => {
     if (document.activeElement === document.body) main.current?.focus();
-  }, [noteKind, accepted, saveWindow, salon.saveSyncing, updatesHere]);
+  }, [noteKind, accepted, saveWindow, salon.saveSyncing]);
 
   // Départ libre malgré un choix à lire: un « Entrée » donné par habitude ne doit pas le sauter.
   // Le focus va au choix, qui ne répond pas à Entrée; « C'est parti » reste à une touche de là.
@@ -289,7 +295,7 @@ export function Salon({
         <h1 class="titre-2">{t.salon.entete(salon.game.name)}</h1>
       </header>
       <main class="contenu salon" data-testid={host ? 'ecran-salon-hote' : 'ecran-salon-invite'}>
-        <div class="salon-gauche">
+        <div class="salon-gauche" ref={left}>
           <div class="paire-joueurs">
             {selfCard}
             {peerCard}

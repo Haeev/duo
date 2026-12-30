@@ -32,6 +32,32 @@ export const STOREY_LOOK = {
     /** Sous cet écart (m), deux coins sont du même côté du mur. */
     flat: 0.35,
   },
+  /**
+   * Route en biais: son bord et ses murs sont un fil tendu à `reach` m au plus des cases, comme les
+   * chemins de terre (`PATH_EDGES`), mais sans ondulation: des pavés posés au cordeau. On ne marche
+   * toujours que sur les cases. `span`: pleine échelle de la texture que lit la teinte du sol.
+   */
+  roads: {
+    natures: ['route', 'rue'] as readonly string[],
+    /** Part des cases d'un mur qui touchent la route, à partir de laquelle il la borde. */
+    along: 0.3,
+    /** Herbe prise entre ce mur et la route: à tant de cases du mur au plus. */
+    gap: 2,
+    edges: {
+      pairs: [{ pourquoi: 'une route en biais n’a pas de marches', a: ['route', 'mur'], b: ['*'] }],
+      straight: [],
+      reach: 0.45,
+      ragged: 0.08,
+      steps: 2,
+      passes: 600,
+      across: true,
+      unfold: 0.25,
+      waves: [],
+      finish: 0,
+      carry: [0.9, 0.6, 0.3],
+      span: 0.5,
+    },
+  },
   /** Soubassement d'une maison posée sur une pente: teinte, débord (m). */
   plinth: { color: '#8b8272', out: 0.04, bury: 0.2 },
 } as const;

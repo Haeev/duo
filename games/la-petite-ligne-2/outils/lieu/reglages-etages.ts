@@ -14,6 +14,12 @@ export const REGLES_ETAGES = {
   seuil: 0.05,
   /** Écart permis entre un bout de liaison et l'arête du graphe qui la suit (m). */
   arete: 1,
+  /**
+   * Muret au bord d'une rampe: part de ses cases qui la touchent à partir de laquelle il la suit, et
+   * écart de cap (sinus) sous lequel une rampe est droite: ses cases font déjà un bord net.
+   */
+  borde: 0.3,
+  droite: 0.01,
   /** Sous les marches, le sol passe au-dessous de la rampe des pieds (m): il ne les perce pas. */
   sousMarches: 0.2,
   /** Tolérance des pentes (m par m): l'arrondi des altitudes, pas un talus plus raide. */

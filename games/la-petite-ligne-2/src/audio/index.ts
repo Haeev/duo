@@ -16,6 +16,8 @@ export interface GameAudioOptions {
   readonly view: GameView;
   readonly random: RandomSource;
   readonly cameraYaw: () => number;
+  /** Heure de session commune (`duo.net.sessionTimeMs`): les silences annoncés s'y calent. */
+  readonly sessionNow?: () => number;
   readonly surfaceAt?: (x: number, y: number) => string | null;
   /**
    * Réglages de cette machine (`plateforme/reglages-machine.ts`). `null`: rien n'est gardé (essais,
@@ -38,6 +40,7 @@ export function createGameAudio(options: GameAudioOptions): AudioEngine {
     cameraYaw: options.cameraYaw,
     storage: options.storage,
     ...(options.surfaceAt === undefined ? {} : { surfaceAt: options.surfaceAt }),
+    ...(options.sessionNow === undefined ? {} : { sessionNow: options.sessionNow }),
     ...(options.warn === undefined ? {} : { warn: options.warn }),
   });
 }

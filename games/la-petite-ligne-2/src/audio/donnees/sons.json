@@ -181,13 +181,6 @@
     "pitchVariation": 0.02,
     "minIntervalMs": 300
   },
-  "monnaie": {
-    "files": ["effets/monnaie.ogg"],
-    "category": "interface",
-    "volumeDb": -11,
-    "maxVoices": 2,
-    "minIntervalMs": 80
-  },
   "carnet-ouvre": {
     "files": ["effets/carnet-ouvre.ogg"],
     "category": "interface",
