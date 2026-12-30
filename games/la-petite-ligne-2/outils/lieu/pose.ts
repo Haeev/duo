@@ -127,6 +127,13 @@ export const ReglesSchema = v.strictObject({
     /** De chaque côté d'un passage piéton, la place d'une épaule (m). */
     marge: Metres,
     vitrine: ReglageRegle,
+    /** Les devantures peintes des immeubles de ville. */
+    devanture: v.strictObject({
+      /** Pied de la vitre (m): celui que peint `paintShop` (`devantures-peintes.ts`). */
+      appui: Metres,
+      /** Familles de pose du mobilier d'un commerce, à sa place devant sa vitrine. */
+      commerce: v.array(Nom),
+    }),
     debouche: ReglageRegle,
     'axe-de-chemin': ReglageRegle,
   }),
