@@ -1,7 +1,7 @@
 // La bulle d'action: une seconde ligne facultative, plus petite; jamais sur la tête du joueur; les deux
 // lignes dites au lecteur d'écran (constat du tramway, 30 décembre 2026).
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { crosses, stepOffHead, type Box } from '../src/interface/bulle-action';
+import { crosses, saidBy, stepOffHead, type Box } from '../src/interface/bulle-action';
 import { createHud } from '../src/interface/hud';
 import { azertyLabel } from '../src/interface/index';
 import type { PromptModel } from '../src/interface/modeles';
@@ -57,6 +57,35 @@ describe('elle s’écarte de la tête', () => {
     const best = stepOffHead(at, seen, 1000, null);
     const other = best?.side === 'up' ? 'right' : 'up';
     expect(stepOffHead(at, seen, 1000, other)?.side).toBe(other);
+  });
+});
+
+describe('les mots d’un écran pour sa cible (la portière d’un tram)', () => {
+  const sim = quietAubrune(content, 700, 3);
+  const aim = {
+    id: 'tram-ceinture-gare',
+    action: 'tram',
+    verb: 'Monter',
+    refusal: null,
+    x: 1,
+    y: 2,
+  };
+  const said = (words: Parameters<typeof saidBy>[1]) =>
+    saidBy(aim as Parameters<typeof saidBy>[0], words, sim.world, 0);
+
+  it('le verbe, et le détail s’il y en a un', () => {
+    expect(said({ verb: () => null })).toBe(aim);
+    expect(said({ verb: () => 'Monter, la Ceinture' })).toEqual({
+      ...aim,
+      verb: 'Monter, la Ceinture',
+    });
+    expect(said({ verb: () => 'Monter, la Ceinture', detail: () => '40 min de jeu' })).toEqual({
+      ...aim,
+      verb: 'Monter, la Ceinture',
+      detail: '40 min de jeu',
+    });
+    expect(said({ verb: () => 'Monter', detail: () => null })).not.toHaveProperty('detail');
+    expect(saidBy(null, { verb: () => 'Monter' }, sim.world, 0)).toBeNull();
   });
 });
 

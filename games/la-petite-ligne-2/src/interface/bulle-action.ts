@@ -3,6 +3,9 @@
  * est à côté de lui, donc une bulle large la mordait. Elle s'écarte du plus court, vers le haut ou de
  * côté, et sa pointe continue de montrer l'objet. Tout est en pixels de la page.
  */
+import type { PlayerIndex } from '../donnees/schemas/communs';
+import type { ReadonlyWorld } from '../etat/monde';
+import type { Aim } from '../simulation/briques/types';
 import type { ProjectToScreen } from './hud';
 
 export interface Box {
@@ -72,4 +75,27 @@ export function stepOffHead(
   const best = steps.reduce((a, b) => (length(b) < length(a) ? b : a));
   const kept = steps.find((s) => s.side === last);
   return kept !== undefined && length(kept) <= length(best) + STAY ? kept : best;
+}
+
+type Words = (
+  aim: string,
+  refusal: string | null,
+  world: ReadonlyWorld,
+  me: PlayerIndex,
+) => string | null;
+
+/**
+ * La cible, avec les mots d'un écran qui la connaît mieux (la portière d'un tram): son verbe, et sur la
+ * seconde ligne son détail s'il en donne un. `null` du verbe: ce n'est pas sa cible.
+ */
+export function saidBy(
+  aim: Aim | null,
+  words: { readonly verb: Words; readonly detail?: Words },
+  world: ReadonlyWorld,
+  me: PlayerIndex,
+): Aim | null {
+  const verb = aim === null ? null : words.verb(aim.id, aim.refusal, world, me);
+  if (aim === null || verb === null) return aim;
+  const detail = words.detail?.(aim.id, aim.refusal, world, me) ?? null;
+  return { ...aim, verb, ...(detail === null ? {} : { detail }) };
 }
