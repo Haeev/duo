@@ -61,7 +61,7 @@ Les jours se comptent depuis que la ferme est habitée, au onzième jour de la p
 
 - **Le vide à la mesure sévère.** 76,2 % au printemps, 79,3 % en hiver; la tranche 1 seule, 86,3 et 87,5 %. La version 6 annonçait 67,7 et 83,1 %: elle comptait nourrir Duchesse et nourrir Lune comme deux gestes. Descendre vraiment demanderait des gestes différents. **La règle, elle, est l'écran du jeu sans rien à voir ni à faire:** 50,2 % avec la tranche 1, 10,6 % avec les deux premières, 10,6 % avec les trois. **Les trois tranches sont donc nécessaires, pour deux raisons différentes:** la deuxième remplit tout l'est, que la première laisse en friche; la troisième n'enlève pas de vide, elle apporte la rentrée à deux et l'histoire de Paulin.
 - **Les quatre premiers jours** ne paient pas leur temps: ni recette, ni gourmandise connue. 20,60 € la tournée, 86 % pour le duo médian, 73 % pour le tranquille. C'est le temps d'apprendre les vaches; ensuite, 98 %.
-- **Le duo tranquille,** s'il fait la tournée tous les jours, garde ses dates à la tranche 1 (24 et 41, comme sans la ferme). Avec le tour des champs de la tranche 2, l'étage vient un jour plus tard. En deux voyages au lieu d'un, la tournée ne vaut que 89 %.
+- **Le duo tranquille,** s'il fait la tournée tous les jours, garde la date de sa pièce et paie l'étage un jour plus tard, à la tranche 1 comme à la tranche 2 (25 et 42, au lieu de 25 et 41). En deux voyages au lieu d'un, la tournée ne vaut que 89 %.
 - **Le code** se charge avec Aubrune (ADR 0031): il reste au démarrage 5 251, 5 730 puis 6 830 octets, à l'estime, pour 88 294 libres.
 - **La quête de la brume passe sous la garde:** 2 558 octets pour 2 560, mesurés. Les quatre étapes sont devenues deux: « parler à Margot, sonner et trouver Paulin » (`aller`), puis « le ramener à la cour » (`cour`). On perd deux lignes d'objectif dans le carnet, aucune réplique ni aucun geste.
 - **Les sons:** aucun son neuf (décidé). Il reste 795 octets. La cloche fêlée du jeu va au cou des vaches; le lait dans le seau reprend le jet de la pompe, plus aigu, à écouter avant de promettre. Ni meuglement, ni ronron.
@@ -278,6 +278,7 @@ Comptés avec le vrai vide: on y voit donc des choses, mais on n'y fait que des 
 | Le signe du rucher | les abeilles qui montent, à voir; plus rien ne dépend du ronron |
 | L'indice de la cloche fêlée, à l'ardoise | il se voit: une cloche au cou et trois traits d'encre à chaque tintement. Il ne faisait que tinter |
 | Les sons | aucun neuf |
+| Le miel | trois pots par banc au lieu de deux: avec le calcul corrigé par le lot B, le duo tranquille manquait sa cible d'un jour (`couts.md`) |
 | Les vides | mesurés après chaque tranche, avec les 75 éléments de la tranche 2 par zone |
 | Les pesées | refaites sur la vraie tête du jeu (`93b9e135b`), et non plus sur un clone |
 | Le dossier | un `README.md`: chaque script et sa durée |
@@ -331,7 +332,7 @@ Comptés avec le vrai vide: on y voit donc des choses, mais on n'y fait que des 
 
 ## Contrôles
 
-- `controler_ferme.py`: 0 faute sur les trois tranches. `eprouver_ferme.py`: 78 erreurs refusées sur 78. `ardoise.py`: 2 304 soirs, une solution et une seule. `economie_ferme.py`: cibles tenues.
+- `controler_ferme.py`: 0 faute sur les trois tranches. `eprouver_ferme.py`: 78 erreurs refusées sur 78. `ardoise.py`: 2 304 soirs, une solution et une seule. `economie_ferme.py`: cibles tenues, avec le calcul corrigé par le lot B.
 - **Sur une copie du jeu, trois tranches posées:** les gestes, les huit paniers et les étapes tardives ont été joués aux versions 6 et 7; depuis, seuls des prix, des tailles et des modèles y ont changé. La brume raccourcie, elle, a été rejouée jusqu'au bout à la 8.1: jour clair, brume suivante, Paulin trouvé avant que l'autre soit à la cloche, retour à deux.
 - **Vérifié sur la tête `93b9e135b`:** les onze étapes, posées l'une après l'autre avec les fiches `essai`, se fabriquent sans erreur, et 111 essais du jeu passent à chacune (données, accès, commerces, cuisine, friche, dialogues). Les fiches `contenu` ne se chargent pas encore: leurs champs attendent le lot C.
 - `marche_ferme.py`: les quatre vaches à leur stalle à temps, la barrière ouverte tout du long.

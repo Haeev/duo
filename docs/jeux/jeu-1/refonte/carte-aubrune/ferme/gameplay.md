@@ -117,23 +117,23 @@ Une seule ruche s'ouvre par banc et par visite, chacune son tour: ce n'est jamai
 
 | La tournée | Par jour | Temps, à deux | Rapport, médian | Tranquille: pièce, étage | Médian | Appliqué |
 |---|---|---|---|---|---|---|
-| **sans la ferme** | | | | 24 et 41 | 19 et 32 | 19 et 30 |
-| **une gourmandise, une fournée (le cas normal)** | 28,85 € | 164 s | 98 % | 24 et 41 | 19 et 32 | 19 et 30 |
-| les quatre premiers jours: ni recette ni gourmandise | 20,60 € | 154 s | 86 % | 25 et 43 | 19 et 32 | 19 et 30 |
-| partis une demi-heure trop tôt | 28,85 € | 227 s | 83 % | 27 et 46 | 20 et 33 | 19 et 30 |
-| aucune gourmandise | 25,85 € | 164 s | 93 % | 25 et 42 | 19 et 32 | 19 et 30 |
-| quatre gourmandises | 37,85 € | 164 s | 105 % | 23 et 39 | 19 et 31 | 19 et 30 |
-| aucune fournée | 23,60 € | 154 s | 92 % | 25 et 42 | 19 et 32 | 19 et 30 |
-| deux fournées | 34,10 € | 174 s | 102 % | 24 et 40 | 19 et 32 | 19 et 30 |
-| crème aux noisettes | 28,35 € | 164 s | 98 % | 24 et 41 | 19 et 32 | 19 et 30 |
-| goûter (tranche 2) | 32,60 € | 166 s | 102 % | 24 et 40 | 19 et 32 | 19 et 30 |
-| chacun de son côté, sans traire à deux | 22,85 € | 164 s | 88 % | 25 et 43 | 19 et 32 | 19 et 30 |
-| en deux voyages | 28,85 € | 200 s | 89 % | 25 et 44 | 19 et 32 | 19 et 30 |
-| sans nourrir | 6,20 € | 152 s | 37 % | 28 et 49 | 20 et 33 | 19 et 30 |
-| tranche 2, une semaine: printemps, été | 35,66 € | 202 s | 99 % | 24 et 42 | 19 et 32 | 19 et 30 |
-| tranche 2, une semaine: automne, hiver | 29,15 € | 184 s | 94 % | 24 et 42 | 19 et 32 | 19 et 30 |
-| tranche 3: la file réussie | 40,85 € | 204 s | 102 % | 24 et 40 | 19 et 31 | 19 et 30 |
-| glanée en passant, ni nourrie ni traite avec soin | | | | 24 et 40 | 19 et 32 | 18 et 29 |
+| **sans la ferme** | | | | 25 et 41 | 20 et 32 | 19 et 30 |
+| **une gourmandise, une fournée (le cas normal)** | 28,85 € | 164 s | 98 % | 25 et 42 | 20 et 32 | 19 et 30 |
+| les quatre premiers jours: ni recette ni gourmandise | 20,60 € | 154 s | 86 % | 26 et 44 | 20 et 33 | 19 et 30 |
+| partis une demi-heure trop tôt | 28,85 € | 227 s | 83 % | 27 et 47 | 20 et 33 | 19 et 31 |
+| aucune gourmandise | 25,85 € | 164 s | 93 % | 25 et 43 | 20 et 33 | 19 et 30 |
+| quatre gourmandises | 37,85 € | 164 s | 105 % | 24 et 39 | 20 et 32 | 19 et 30 |
+| aucune fournée | 23,60 € | 154 s | 92 % | 26 et 43 | 20 et 33 | 19 et 30 |
+| deux fournées | 34,10 € | 174 s | 102 % | 24 et 41 | 20 et 32 | 19 et 30 |
+| crème aux noisettes | 28,35 € | 164 s | 98 % | 25 et 42 | 20 et 32 | 19 et 30 |
+| goûter (tranche 2) | 32,60 € | 166 s | 102 % | 24 et 41 | 20 et 32 | 19 et 30 |
+| chacun de son côté, sans traire à deux | 22,85 € | 164 s | 88 % | 26 et 44 | 20 et 33 | 19 et 30 |
+| en deux voyages | 28,85 € | 200 s | 89 % | 26 et 44 | 20 et 33 | 19 et 30 |
+| sans nourrir | 6,20 € | 152 s | 37 % | 29 et 50 | 21 et 34 | 19 et 31 |
+| tranche 2, une semaine: printemps, été | 38,92 € | 202 s | 101 % | 25 et 42 | 20 et 32 | 19 et 30 |
+| tranche 2, une semaine: automne, hiver | 29,15 € | 184 s | 94 % | 25 et 42 | 20 et 32 | 19 et 30 |
+| tranche 3: la file réussie | 40,85 € | 204 s | 102 % | 24 et 41 | 20 et 32 | 19 et 30 |
+| glanée en passant, ni nourrie ni traite avec soin | | | | 24 et 40 | 20 et 32 | 19 et 30 |
 
 **Lecture.**
 - **Les quatre premiers jours** (du 11e au 14e jour de la partie), il n'y a ni recette, ni gourmandise connue, ni mûres: 20,60 €, soit 86 % pour le duo médian et 73 % pour le tranquille. Le premier soir, sans avoir nourri, 37 %.
@@ -141,14 +141,14 @@ Une seule ruche s'ouvre par banc et par visite, chacune son tour: ce n'est jamai
 - **La bûche et la pierre** prises en chemin (2,00 €) sont comptées: elles se vendent en ville, pas au café; les compter dans sa caisse défavorise la ferme.
 - **La cible est tenue** pour le duo médian: entre 90 et 110 % dans chaque tranche. La pêche rapporte 9,2 centimes par seconde de joueur, vente comprise; la tournée normale, 8,8.
 - **Aucun prix existant n'a bougé.** Les leviers sont le lait crémeux (3,00 € au lieu de 0,90), les trois plats et la portion de plus d'une fournée parfaite. Aucune durée de geste n'a été raccourcie.
-- **Ce qui ne paie pas:** traire sans avoir nourri (37 %, et la maison attend un jour chez le médian, quatre à huit chez le tranquille). C'est voulu: le jeu l'enseigne dès le premier soir. Deux voyages au lieu d'un non plus (89 %).
-- **Le duo tranquille** garde ses dates avec la tournée de tous les jours. Avec les quatre gourmandises, il gagne un jour sur la pièce et deux sur l'étage.
-- **Le duo appliqué** gagne un jour en glanant ce qui se ramasse (pierres, bois, pommes, coquelicots).
+- **Ce qui ne paie pas:** traire sans avoir nourri (37 %, et la maison attend un ou deux jours chez le médian, quatre à neuf chez le tranquille). C'est voulu: le jeu l'enseigne dès le premier soir. Deux voyages au lieu d'un non plus (89 %).
+- **Le duo tranquille** paie l'étage un jour plus tard avec la tournée de tous les jours, à la tranche 1 comme à la tranche 2. Avec les quatre gourmandises, il gagne un jour sur la pièce et deux sur l'étage.
+- **Le duo appliqué** garde ses dates, même en glanant ce qui se ramasse; l'étage n'attend un jour que s'il part trop tôt ou ne nourrit pas.
 - **Le carré prêté** prend 4,2 s par jour à deux, donne trois betteraves par jour et ne se revend pas: il ne peut plus servir de second potager.
 
 ## Tranche 2: le rucher et les champs
 
-- **Le miel:** deux bancs, tous les trois jours, au printemps et en été; deux visites par semaine, les deux joueurs au même banc. 3,80 € le pot, ou le goûter.
+- **Le miel:** deux bancs, trois pots chacun, tous les trois jours, au printemps et en été; deux visites par semaine, les deux joueurs au même banc. 3,80 € le pot, ou le goûter.
 - **Quatre bêtes sans lait** au pré bas: Noisette, Pâquerette, Marquise, Grisette.
 - **Le carré prêté:** de la betterave, pour les bêtes. Paulin donne la graine.
 - **L'osier,** l'hiver, aux saules: huit brins et un établi font un panier à poser chez soi.

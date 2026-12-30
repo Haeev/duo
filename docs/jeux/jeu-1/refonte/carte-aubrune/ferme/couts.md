@@ -71,7 +71,22 @@ Décision de la maître: elle se chiffre. **Mon avis: le coût est raisonnable, 
 
 ## Les prix neufs: des valeurs à rejouer
 
-Lait 0,60 €, crémeux 3,00 €, miel 3,80 €, caillé 5,70 €, crème 5,50 €, goûter 6,00 €. **Acceptés comme valeurs du plan, pas comme valeurs tenues.** Ils sortent d'`economie_ferme.py`, avec des durées de gestes supposées. Le lot B les rejoue à la construction: la troisième pièce et l'étage doivent tomber aux mêmes jours qu'aujourd'hui, **24, 19 et 19** puis **41, 32 et 30** (duo tranquille, médian, appliqué). Sinon, ce sont ces prix qui bougent, aucun autre.
+Lait 0,60 €, crémeux 3,00 €, miel 3,80 €, caillé 5,70 €, crème 5,50 €, goûter 6,00 €. **Acceptés comme valeurs du plan, pas comme valeurs tenues.** Ils sortent d'`economie_ferme.py`, avec des durées de gestes supposées. Le lot B les rejoue à la construction: la troisième pièce et l'étage doivent tomber aux mêmes jours qu'aujourd'hui, **25, 20 et 19** puis **41, 32 et 30** (duo tranquille, médian, appliqué), à un jour près. Ce sont les dates du calcul corrigé par le lot B (question 78): il ne compte une chose qu'à partir de l'acte où l'on peut l'atteindre. Sinon, ce sont ces prix qui bougent, aucun autre.
+
+### Le réglage de la tranche 2: trois pots par banc
+
+Avec le calcul corrigé, la semaine de la tranche 2 menait le duo tranquille à l'étage au jour 43, pour 41. **Un seul nombre change: un banc de ruches donne trois pots au lieu de deux,** un par cadre levé.
+
+| Duo | Sans la ferme: pièce, étage | Tranche 2, deux pots | Tranche 2, trois pots |
+|---|---|---|---|
+| tranquille | 25 et 41 | 25 et **43** | 25 et 42 |
+| médian | 20 et 32 | 20 et 32 | 20 et 32 |
+| appliqué | 19 et 30 | 19 et 30 | 19 et 30 |
+
+- **Ce que cela rapporte:** la semaine de printemps et d'été passe de 35,66 à 38,92 € par jour; 101 % pour le médian (99 avant), 103 % pour le tranquille (94 avant). L'automne et l'hiver ne bougent pas.
+- **Pourquoi pas plus petit.** Quinze centimes de plus par semaine suffisaient, mais une demi-seconde de plus par soir et par joueur faisait rebasculer. Avec trois pots, chacun peut mettre sept secondes de plus par soir sans manquer la cible: les durées des gestes à coder sont encore des suppositions.
+- **La ferme seulement glanée,** ni nourrie ni traite: le tranquille gagne un jour (24 et 40), les deux autres ne bougent pas.
+- **À savoir:** tant que la correction du lot B n'est pas entrée, `economie_ferme.py` se lance avec l'ancien calcul et signale une cible manquée (la ferme glanée avance d'un jour l'étage du médian). `economie.json` est écrit avec le calcul corrigé, commit `02eb8e91c`.
 
 ## Le code à écrire
 

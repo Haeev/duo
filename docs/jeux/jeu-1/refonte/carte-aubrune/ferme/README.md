@@ -25,7 +25,7 @@ Tous se lancent d'ici, avec `python3 -I <script>`. Durées relevées dans l'envi
 | `ardoise.py` | 20 s | une solution, une seule, pour chacun des 2 304 soirs |
 | `mesurer_ferme.py` | 30 s | les vides, tranche par tranche, à chaque saison |
 | `dessiner_ferme.py` | 40 s | refait les deux plans |
-| `economie_ferme.py` | un peu plus d'une minute | ce que la tournée rapporte; doit finir par « Cibles tenues » |
+| `economie_ferme.py` | un peu plus d'une minute | ce que la tournée rapporte; doit finir par « Cibles tenues » (avec le calcul corrigé par le lot B, question 78) |
 | `peser_ferme.py` | quatre minutes | chaque tranche posée sur une copie du jeu, face à tous les plafonds |
 | **`eprouver_ferme.py`** | **près de six minutes** | casse le plan de 78 façons et vérifie que le contrôle le voit |
 

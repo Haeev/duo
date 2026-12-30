@@ -1334,8 +1334,8 @@
     "loot": [
      {
       "item": "miel",
-      "min": 2,
-      "max": 2,
+      "min": 3,
+      "max": 3,
       "weight": 1,
       "rare": false,
       "hours": null,
