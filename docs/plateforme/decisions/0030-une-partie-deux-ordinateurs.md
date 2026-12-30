@@ -2,7 +2,7 @@
 
 | Champ               | Valeur                                                                                                                                                                                      |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Statut              | proposée. Décisions du manager du 2026-12-28 aux points 1 à 9, après relectures (HR01 à HR22, HV01 à HY10, HZ01 à HE07); définition du score (point 6): question 66 du suivi, décision du client du 29 décembre 2026     |
+| Statut              | acceptée. Décisions du manager du 2026-12-28 aux points 1 à 9, après relectures (HR01 à HR22, HV01 à HY10, HZ01 à HE07); définition du score (point 6): question 66 du suivi, décision du client du 29 décembre 2026 |
 | Date                | 2026-12-28                                                                                                                                                                                  |
 | Rédacteur           | lot H des corrections d'Aubrune (sauvegardes, historique et Duo)                                                                                                                            |
 | À relire par        | manager, dev-plateforme, dev-reseau, lot I (réglages du jeu, C26)                                                                                                                           |
@@ -129,6 +129,7 @@ L'hôte dit à l'invité ce qu'est devenue la sauvegarde de sortie (`exit`, apr�
 - **Plafond.** La fermeture dure 20 s au plus, quoi que fasse le disque; l'écran l'annonce. Les délais sont dans `config/delais.ts`.
 - **Arrêt du système.** Windows prévient la fenêtre (`query-session-end`), macOS l'application (`shutdown`): s'il reste quelque chose à ranger, Duo demande un délai et tente la même fin, sans question, en 4,5 s au plus. Windows propose de forcer l'arrêt d'une application qui le retient plus de 5 s.
 - **Veille.** Le capot fermé n'est pas du jeu: le compteur s'arrête et la partie se met en pause à la mise en veille. En filet, un battement toutes les 30 s: un écart de plus de 90 s entre deux battements ne compte pas, chez l'hôte comme chez l'invité.
+- **Durée jouée.** Elle se mesure sur l'horloge du processus, qu'une remise à l'heure du système ne recule pas, sans les pauses, les coupures ni les veilles. L'invité garde sa propre mesure quand celle de l'hôte la dépasse de plus de 5 s: un hôte en Duo 0.4.0 compte ses veilles. À la réunion de deux inscriptions de la même séance, la durée est celle de la fin retenue, sauf dans deux cas: une durée mesurée ainsi (`measured`) l'emporte sur celle d'un Duo 0.4.0; et de deux arrêts brutaux, la plus longue l'emporte, car chaque marqueur date de son dernier battement (30 s au plus).
 
 ### 8. Réglages gardés par un jeu
 
@@ -142,7 +143,7 @@ Ajouts: `init.storage`, `storageWrite`, `saveFailed`, `saveRefused`, `sessionPro
 | ------------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------ |
 | neuf                           | 0.24.0 (pont 1.2) | tourne; copie, confirmation et score marchent (côté Duo)                                                     |
 | 0.4 (pont 1.1)                 | neuf (pont 1.3)   | tourne; réglages gardés le temps d'une partie, échec dit par le jeu, pas de copie                            |
-| neuf d'un côté, 0.4 de l'autre |                   | on joue; la partie et l'historique ne se partagent pas, et le salon du Duo neuf le dit, qu'il héberge ou non |
+| neuf d'un côté, 0.4 de l'autre |                   | on joue; la partie et l'historique ne se partagent pas; le salon du Duo neuf le dit pour la partie, qu'il héberge ou non, et les historiques se réunissent une fois les deux à jour |
 
 ### 10. Rester lisible par Duo 0.4.0
 

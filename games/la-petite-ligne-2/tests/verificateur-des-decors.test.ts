@@ -187,7 +187,14 @@ describe.runIf(python)('le vérificateur des décors', () => {
     refuse(rien, /ERREUR meuble porte: .*sans_modele/, [], pourvu);
   });
 
-  it.each(['reperes-communs', 'recoltables-aubrune'])(
+  it.each([
+    'decors/reperes-communs',
+    'decors/recoltables-aubrune',
+    'decors/mobilier-ville',
+    'decors/batiments-aubrune',
+    'personnages',
+    'objets',
+  ])(
     'PQ01: %s, une construction qui échoue sort en erreur, sans contrôler les anciens fichiers',
     (chaine) => {
       // Un faux `duo-python` qui échoue comme une sorte mal écrite (`SystemExit`).
@@ -200,7 +207,7 @@ describe.runIf(python)('le vérificateur des décors', () => {
       );
       const { status, stdout, stderr } = spawnSync(
         'bash',
-        [path.join(PAQUET, 'assets-src/decors', chaine, 'construire.sh')],
+        [path.join(PAQUET, 'assets-src', chaine, 'construire.sh')],
         {
           encoding: 'utf8',
           timeout: 20_000,
@@ -209,7 +216,9 @@ describe.runIf(python)('le vérificateur des décors', () => {
       );
       expect(status).not.toBe(0);
       expect(stdout + stderr).toContain('sorte de repère inconnue « y »');
-      expect(stdout).not.toContain('VERIFICATION');
+      expect(stderr).toMatch(/CONSTRUCTION .*: échec, rien n'est contrôlé/);
+      // Rien n'est contrôlé derrière: la sortie ordinaire est vide.
+      expect(stdout).toBe('');
     },
   );
 });
