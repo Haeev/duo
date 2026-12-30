@@ -309,10 +309,13 @@ test('« Onze portes » à deux: l’un compte le couloir, l’autre lit le plan
     await duo.teleport(counts, landing.x + 28, landing.y);
     const says = (side: Side, wanted: string) => async (): Promise<boolean> =>
       (await card(side)).includes(wanted);
+    // Celui du plan se trompe le premier, puis celui des portes: chacun garde l'indice de son erreur.
+    await pressUntil(reader, 'Digit1', says(reader, 'Il reste un carré'));
     await pressUntil(walker, 'Digit1', says(walker, 'Il en manque une'));
     await shot(walker, 'cinquieme-compte');
-    expect(await card(reader)).toContain('un doigt recompte');
-    await walker.press('Digit2');
+    expect(await card(reader)).toContain('Il reste un carré');
+    // Trouvé: ses options s'en vont, ses touches 1 à 4 lui sont rendues.
+    await pressUntil(walker, 'Digit2', async () => !(await card(walker)).includes('Onze portes'));
     const bubble = async (side: Side): Promise<string> => uiText(side, '.lpl-ui');
     await pressUntil(reader, 'Digit2', async () => (await bubble(reader)).includes('Onze portes'));
     await shot(reader, 'cinquieme-conclusion');
