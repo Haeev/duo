@@ -30,14 +30,17 @@ import { describePlace } from '../../src/rendu/lieu/description';
 import { Spaces } from '../../src/rendu/lieu/espaces';
 import type { TiledPlace } from '../../src/rendu/lieu/grand-lieu';
 import { PlaceScene } from '../../src/rendu/lieu/lieu';
-import { fenceVolumes, markerVolumes } from '../../src/rendu/lieu/recoltes';
+import { fenceVolumes, markerVolumes, placeStates } from '../../src/rendu/lieu/recoltes';
 import { RELIEF_SETTINGS } from '../../src/rendu/lieu/reglages-relief';
 import { TILE_SETTINGS } from '../../src/rendu/lieu/reglages-tuiles';
 import { fenceRuns, placeGroundField } from '../../src/rendu/lieu/terrain-rendu';
 import { keySpan, lightDirection } from '../../src/rendu/lumiere';
 import { RENDER_SETTINGS } from '../../src/rendu/reglages';
 import { createTable } from '../../src/rendu/table';
-import { gameContent } from '../aides';
+import { SEASONS } from '../../src/donnees/schemas/temps';
+import type { ReadonlyWorld } from '../../src/etat/monde';
+import { createPlaceState } from '../../src/simulation/noyau/monde';
+import { gameContent, newSim } from '../aides';
 import { buildPlace } from './tuiles-aubrune';
 
 /** Fenêtre du PC de référence. */
@@ -432,15 +435,29 @@ function fill(
 }
 
 /** Monte Aubrune comme `moteur.ts` (`loadPlace`): meubles de la carte, table, tuiles à la vue. */
-export function buildAubruneView(): Promise<PlaceView> {
-  return buildPlaceView(gameContent(), 'aubrune');
+export function buildAubruneView(season?: { winter: boolean }): Promise<PlaceView> {
+  return buildPlaceView(gameContent(), 'aubrune', season);
 }
 
-/** Monte un grand lieu de `content` (la ville, assemblée en mémoire, passe par le même code). */
-export async function buildPlaceView(content: Content, id: string): Promise<PlaceView> {
+/** Une partie neuve, au premier jour de l'hiver. */
+function winterWorld(content: Content): ReadonlyWorld {
+  const { world } = newSim(content);
+  world.common.day = SEASONS.indexOf('winter') * content.settings.clock.seasonDays + 1;
+  return world;
+}
+
+/**
+ * Monte un grand lieu de `content` (la ville, assemblée en mémoire, passe par le même code). En
+ * hiver, les arbres posés sont à leur état d'hiver; `season` relue à chaque image par les tuiles.
+ */
+export async function buildPlaceView(
+  content: Content,
+  id: string,
+  season: { winter: boolean } = { winter: false },
+): Promise<PlaceView> {
   // Le matériau commun de l'encre naît avant ceux des tuiles: Three.js trie sur ce rang.
   const volume = new MeshStandardMaterial({ vertexColors: true });
-  const { place: tiled, models } = await buildPlace(content, id);
+  const { place: tiled, models } = await buildPlace(content, id, season);
   const place = content.places[id];
   if (place === undefined) throw new Error(`${id} absent du contenu`);
   const { map } = place;
@@ -460,6 +477,14 @@ export async function buildPlaceView(content: Content, id: string): Promise<Plac
     (x, y) => tiled.heightAt(x, y),
     (x, y) => tiled.waterSurfaceAt(x, y),
   );
+  if (season.winter)
+    scene.setStates(
+      placeStates(
+        { content, world: winterWorld(content) },
+        place,
+        createPlaceState(content, place),
+      ),
+    );
   const spaces = new Spaces(map, place.interiors);
   scene.groupFixed(tiled.eye, (v) => spaces.shows(null, v.x, v.y));
   scene.showWhere((v) => spaces.shows(null, v.x, v.y));

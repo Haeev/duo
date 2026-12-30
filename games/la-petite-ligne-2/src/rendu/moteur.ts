@@ -1313,7 +1313,14 @@ class Engine implements GameRenderer {
   private plants(): TilePlants | null {
     const models = this.options.models;
     if (models?.geometryOf === undefined) return null;
-    return { geometryOf: (model) => models.geometryOf?.(model) ?? null };
+    const { content } = this.options.view;
+    return {
+      geometryOf: (model) => models.geometryOf?.(model) ?? null,
+      winter: () => {
+        const day = this.options.view.world()?.common.day;
+        return day !== undefined && seasonOf(content.settings.clock, day) === 'winter';
+      },
+    };
   }
 
   private loadPlace(id: string): void {

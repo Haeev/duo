@@ -473,7 +473,13 @@ def raisons(version, els):
             if min(au_segment(p, a, b) - l for a, b, l in axes) > 0:
                 faute(version, 'le trajet des laitières sort du chemin en (%g ; %g)' % tuple(p))
     pre = {e['type'] for e in els if e['lieu'] == 'pre'}
+    # Les deux joueurs sont dans la même pièce: un signe donné à un seul doit se VOIR, sinon l'autre l'entend aussi.
+    for k, f in MF.MV.lire(MF.ICI, 'fiches.json')['fichiers'].items():
+        if '/gestes-a-deux/' in k and not f['contenu']['sign'].get('see'):
+            faute(version, '%s: un signe qui ne passe que par le son' % k.split('/')[-1])
     for i in F['indices']:
+        if not i.get('voir'):
+            faute(version, "l'indice « %s » ne passe que par le son" % i['mot'])
         for t in pre:
             if F['fiches_neuves'].get(t, {}).get(i['signe']):
                 faute(version, "l'indice « %s »: %s le porte déjà tous les jours" % (i['mot'], t))

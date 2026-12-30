@@ -49,6 +49,8 @@ export const HISTOIRE_TEXTS = {
       wrongMe: 'Pas celle-là. Parlez-en à deux.',
       /** Personne n'essaie le geste depuis un moment (question 75, mots validés par le client). */
       clockRuns: 'L’heure repart. Prenez votre temps, elle s’arrêtera dès que vous essaierez.',
+      /** De même après des minutes d'essais ratés: le prochain n'arrête pas forcément l'heure. */
+      clockRunsOn: 'L’heure repart, mais rien ne presse : continuez d’essayer.',
       wrongOther: '{nom} vient d’essayer : regarde ce que ça fait',
     },
     /**

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { soundsForEvent } from '../src/audio/regles';
 import { loadTables } from '../src/audio/table';
-import type { Content } from '../src/donnees/charger';
+import { loadContent, type Content } from '../src/donnees/charger';
 import { isDrowned, SHOUT } from '../src/interface/service/cri';
 import { SERVICE_TEXTS } from '../src/interface/service/textes';
 import { withClients } from '../src/rendu/service/clients';
@@ -15,9 +15,9 @@ import type { Sim } from '../src/simulation/noyau/pas';
 import { closedReason } from '../src/simulation/service/lecture';
 import { takeApron } from '../src/simulation/service/moteur';
 import { SERVICE } from '../src/simulation/service/reglages';
-import { HAUTEFONTE, openHautefonte } from './aides-hautefonte';
+import { HAUTEFONTE, hautefonteFiles } from './aides-hautefonte';
 import { act, contextOf, wait } from './aides-l3';
-import { brasserieAt, HOOKS, SERVICE_ID, takeAprons } from './aides-midi';
+import { brasserieAt, brasserieOnly, HOOKS, SERVICE_ID, takeAprons } from './aides-midi';
 import { ATTENTIVE, playService, standAt } from './aides-service';
 
 /** Les clips que porte vraiment le corps des personnages (en-tête JSON du GLB). */
@@ -30,10 +30,24 @@ function bodyClips(): string[] {
 }
 
 const { events: table } = loadTables();
+type Files = Awaited<ReturnType<typeof hautefonteFiles>>;
+/** Le lieu ne se fabrique qu'une fois pour tout le fichier; un essai en retouche une copie. */
+let files: Files;
 let content: Content;
+/** La brasserie seule: même service, cinq fois moins de calcul (`service-brasserie-seule`). */
+let alone: Content;
 beforeAll(async () => {
-  content = await openHautefonte();
+  files = await hautefonteFiles();
+  content = loadContent(files);
+  alone = brasserieOnly(content);
 }, 30_000);
+
+/** Le jeu avec Hautefonte ouvert, après cette retouche de ses fiches. */
+function edited(edit: (files: Files) => void): Content {
+  const copy = structuredClone(files);
+  edit(copy);
+  return loadContent(copy);
+}
 
 const def = (): NonNullable<Content['places'][string]>['services'][string] => {
   const found = content.places[HAUTEFONTE]?.services[SERVICE_ID];
@@ -46,7 +60,7 @@ const stateOf = (sim: Sim): NonNullable<Sim['world']['places'][string]['service'
   return found;
 };
 const opened = (): Sim => {
-  const sim = brasserieAt(content, 720);
+  const sim = brasserieAt(alone, 720);
   takeAprons(sim);
   return sim;
 };
@@ -95,8 +109,8 @@ it('S06: on prend encore son tablier à 13 h, et il reste du monde à servir', (
   expect(stateOf(sim).clients.length).toBeGreaterThanOrEqual(4);
 });
 
-it('S08: la file d’attente suit la fiche du service, pas la brasserie', async () => {
-  const moved = await openHautefonte((files) => {
+it('S08: la file d’attente suit la fiche du service, pas la brasserie', () => {
+  const moved = edited((files) => {
     const file = `lieux/${HAUTEFONTE}/services/${SERVICE_ID}.json`;
     const service = files[file] as { room: Record<string, unknown> };
     service.room.queue = { x: 4, y: 2, toward: 'east' };
@@ -152,18 +166,24 @@ it('S21: la même mauvaise assiette ne coûte sa patience qu’une fois, et la s
   }
 });
 
-it('S23: crochets inversés, meuble en double et service inconnu se refusent au chargement', async () => {
+it('S23: crochets inversés, meuble en double et service inconnu se refusent au chargement', () => {
   // Les trois fautes d'un coup: un chargement du contenu entier prend plusieurs secondes.
-  const refusal: unknown = await openHautefonte((files) => {
-    const { room } = files[`lieux/${HAUTEFONTE}/services/${SERVICE_ID}.json`] as {
-      room: Record<string, unknown>;
-    };
-    room.hooks = { salle: HOOKS.cuisine, cuisine: HOOKS.salle };
-    room.sink = 'brasserie-plan-1';
-    const hook = files['commun/meubles/crochet-a-tabliers-salle.json'] as { bricks: object[] };
-    hook.bricks = [{ brick: 'apron', service: 'service-fantome', post: 'salle' }];
-  }).catch((error: unknown) => error);
-  const text = String(refusal);
+  const refused = (): Content =>
+    edited((files) => {
+      const { room } = files[`lieux/${HAUTEFONTE}/services/${SERVICE_ID}.json`] as {
+        room: Record<string, unknown>;
+      };
+      room.hooks = { salle: HOOKS.cuisine, cuisine: HOOKS.salle };
+      room.sink = 'brasserie-plan-1';
+      const hook = files['commun/meubles/crochet-a-tabliers-salle.json'] as { bricks: object[] };
+      hook.bricks = [{ brick: 'apron', service: 'service-fantome', post: 'salle' }];
+    });
+  let text = '';
+  try {
+    refused();
+  } catch (error) {
+    text = String(error);
+  }
   expect(text).toContain('donne le poste « cuisine »');
   expect(text).toContain('nommé deux fois');
   expect(text).toContain('service inconnu « service-fantome »');

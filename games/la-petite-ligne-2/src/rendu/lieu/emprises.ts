@@ -14,6 +14,14 @@ export interface Footprint {
   readonly z1: number;
 }
 
+/** Le pas d'une porte: personne n'entre par un arbre. */
+export function doorstep(
+  door: { readonly x: number; readonly y: number },
+  reach: number,
+): Footprint {
+  return { x0: door.x - reach, z0: door.y - reach, x1: door.x + reach, z1: door.y + reach };
+}
+
 /** Emprises d'un lieu, rangées par case pour répondre vite (des milliers de tirages par tuile). */
 export class KeepOut {
   private readonly byCell = new Map<number, Footprint[]>();

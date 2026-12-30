@@ -83,6 +83,9 @@ const files: Record<string, unknown> = {
     readFileSync(path.join(plan, '..', 'lieu-du-jeu.json'), 'utf8'),
   ) as unknown,
 };
+const climat = path.join(plan, '..', 'climat.json');
+if (existsSync(climat))
+  files[`lieux/${LIEU}/climat.json`] = JSON.parse(readFileSync(climat, 'utf8')) as unknown;
 for (const [nom, texte] of fichiers) files[`lieux/${LIEU}/${nom}`] = JSON.parse(texte) as unknown;
 
 mkdirSync(dossier, { recursive: true });

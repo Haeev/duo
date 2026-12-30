@@ -87,6 +87,14 @@ const ReglageRegle = v.strictObject({
   dit: Texte,
 });
 
+/** Une ouverture peinte: sa largeur au plus, et ce que ses piédroits prennent à sa travée (m). */
+const Ouverture = { largeur: Metres, piedroits: Metres };
+const Baie = v.strictObject({
+  appui: Metres,
+  ...Ouverture,
+  porte: v.strictObject(Ouverture),
+});
+
 export const ReglesSchema = v.strictObject({
   schema: Version,
   grille: v.strictObject({
@@ -131,8 +139,14 @@ export const ReglesSchema = v.strictObject({
     devanture: v.strictObject({
       /** Pied de la vitre (m): celui que peint `paintShop` (`devantures-peintes.ts`). */
       appui: Metres,
+      /** Porte d'immeuble peinte (`entryCell`, `facades-peintes.ts`): sa largeur au plus, et ce que
+       * ses piédroits prennent à une travée plus étroite (m). */
+      porte: Metres,
+      piedroits: Metres,
       /** Familles de pose du mobilier d'un commerce, à sa place devant sa vitrine. */
       commerce: v.array(Nom),
+      /** Grandes baies d'un édifice (`hallCell`, `portalCell`) et d'une gare (`stationArch`). */
+      baies: v.strictObject({ edifice: Baie, gare: Baie }),
     }),
     debouche: ReglageRegle,
     'axe-de-chemin': ReglageRegle,

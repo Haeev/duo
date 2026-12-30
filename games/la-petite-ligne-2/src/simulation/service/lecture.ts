@@ -99,11 +99,11 @@ export function proposedStars(
   const m = SERVICE.memory;
   const open = levelOf(look, def).stars;
   const played = count(look.world, def, m.played);
+  const lowered = count(look.world, def, m.lowered) ?? 0;
   if (played !== null && (count(look.world, def, m.failed) ?? 0) >= SERVICE.easeAfter) {
-    const stars = Math.max(1, Math.min(open, played - 1));
+    const stars = Math.max(1, Math.min(open, lowered > 0 ? lowered : played - 1));
     return { stars, eased: stars < played };
   }
-  const lowered = count(look.world, def, m.lowered) ?? 0;
   if (lowered > 0) return { stars: Math.min(open, lowered), eased: false };
   const won = count(look.world, def, m.won);
   return { stars: won === null ? open : Math.min(open, won + 1), eased: false };
