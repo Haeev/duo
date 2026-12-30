@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "seasons": {
+    "spring": {
+      "weights": { "clear": 15, "overcast": 25, "rain": 15, "mist": 45 },
+      "ambience": "combe-printemps"
+    },
+    "summer": {
+      "weights": { "clear": 25, "overcast": 25, "rain": 10, "mist": 32, "storm": 8 },
+      "ambience": "combe-ete"
+    },
+    "autumn": {
+      "weights": { "clear": 10, "overcast": 25, "rain": 20, "mist": 45 },
+      "ambience": "combe-automne"
+    },
+    "winter": {
+      "weights": { "clear": 10, "overcast": 25, "rain": 5, "mist": 35, "snow": 25 },
+      "ambience": "combe-hiver"
+    }
+  },
+  "changeChance": 0.25
+}

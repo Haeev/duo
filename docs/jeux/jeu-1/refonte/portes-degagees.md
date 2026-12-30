@@ -2,13 +2,15 @@
 
 Demande du client (2026-12-30): « des éléments sont devant des portes, ou placés de manière incohérente ». Règle `porte-batiment` de `pnpm coherence <lieu>` (`games/la-petite-ligne-2/outils/lieu/coherence-portes.ts`): rien de posé au sol sur la case d'arrivée d'une porte ni dans le mètre devant elle. Elle sort en **alerte** tant que ce relevé a des cas; à zéro dans les trois lieux, `portes_dehors.gravite` de `donnees-src/pose/regles.json` passe à `erreur`.
 
+Trois règles voisines, elles aussi en alerte (`outils/lieu/coherence-abords.ts`, réglage `abords_dehors`): `vitrine` (rien de plus haut que l'appui d'une ouverture vitrée devant elle), `debouche` (le bout d'un passage piéton, sur deux mètres et une épaule de chaque côté des bandes), `axe-de-chemin` (l'axe d'un chemin là où il entre sur une place).
+
 Aucune pose n'a été corrigée ici: chaque lieu a son équipe. Un cas « voulu » se déclare dans `plan/dehors/exceptions.json` du lieu, avec sa raison. Distances: du centre de l'objet au milieu de la porte.
 
-| Lieu            | Portes | Cas | Planche                                                                               |
-| --------------- | ------ | --- | ------------------------------------------------------------------------------------- |
-| Aubrune         | 27     | 2   | [portes-aubrune.webp](captures/2026-12-30-portes/portes-aubrune.webp)                 |
-| Hautefonte      | 65     | 1   | [portes-hautefonte.webp](captures/2026-12-30-portes/portes-hautefonte.webp)           |
-| Combe-Veilleuse | 21     | 6   | [portes-combe-veilleuse.webp](captures/2026-12-30-portes/portes-combe-veilleuse.webp) |
+| Lieu            | Portes contrôlées | `porte-batiment` | `vitrine`                | `debouche`           | `axe-de-chemin`        | Planche                                                                               |
+| --------------- | ----------------- | ---------------- | ------------------------ | -------------------- | ---------------------- | ------------------------------------------------------------------------------------- |
+| Aubrune         | 27                | 2                | 1                        | aucun passage piéton | 0 (2 entrées)          | [portes-aubrune.webp](captures/2026-12-30-portes/portes-aubrune.webp)                 |
+| Hautefonte      | 65                | 1                | 59                       | 8, pour 7 objets     | 0 (3 entrées)          | [portes-hautefonte.webp](captures/2026-12-30-portes/portes-hautefonte.webp)           |
+| Combe-Veilleuse | 21                | 6                | à l'œil (donnée absente) | aucun passage piéton | aucune entrée de place | [portes-combe-veilleuse.webp](captures/2026-12-30-portes/portes-combe-veilleuse.webp) |
 
 Lire une planche: une vignette par porte à la caméra du jeu, l'identifiant du bâtiment en titre, un cercle sur la porte, titre rouge s'il y a un cas. Une porte au nord ou à l'est est cachée par son propre bâtiment: le jeu l'efface, on voit alors le sol devant la porte, pas la porte. Moment des planches: jour 1, printemps, midi, acte 1.
 
@@ -25,7 +27,7 @@ Lire une planche: une vignette par porte à la caméra du jeu, l'identifiant du 
 | `g3` (la poste)                | (112; 149)   | `veilleuse-16` | 0,71 m   | défaut à corriger: le mât est sur la marche      |
 | `g4` (le dispensaire)          | (129; 149)   | `veilleuse-20` | 0,71 m   | défaut à corriger: le mât coupe la porte en deux |
 
-Au bord, hors de la règle: `veilleuse-24` (`g6`) et `veilleuse-8` (`g2`), à 1,58 m, touchent la case d'arrivée sans mordre dessus. À regarder en déplaçant les autres.
+Au bord, hors de la règle des portes: `veilleuse-24` (`g6`) et `veilleuse-8` (`g2`), à 1,58 m, touchent la case d'arrivée sans mordre dessus. À regarder en déplaçant les autres.
 
 ### Hautefonte
 
@@ -45,6 +47,55 @@ Au bord, hors de la règle: `veilleuse-24` (`g6`) et `veilleuse-8` (`g2`), à 1,
 - Au mur d'après leur fiche (famille `mural`): `lanterne-halte`, `lanterne-epicerie`, `lanterne-cafe`. Aucune exception à écrire.
 - À côté de la porte, hors de sa bande: `ardoise-fournil`, `ardoise-ferme`, les lumignons `solange`, `honorine-1`, `honorine-2`, `achille`, `colette`, `ville-depot-caisse-1`, `lampe-etal-1` (posée sur son étal).
 
+## Débouchés de passages piétons (Hautefonte)
+
+Image: [debouches-hautefonte.webp](captures/2026-12-30-portes/debouches-hautefonte.webp).
+
+| Objet                              | Place          | Avis                                                                                           |
+| ---------------------------------- | -------------- | ---------------------------------------------------------------------------------------------- |
+| `ville-marche-candelabre-n`        | (200,5; 381,5) | défaut à corriger: au ras des bandes, sur le terre-plein du marché (cas signalé par la maître) |
+| `ville-lamp-candelabre-cite`       | (125,5; 428,5) | défaut à corriger: au milieu du débouché                                                       |
+| `tilleul-bd-o-106`                 | (189,5; 385,5) | défaut à corriger: le tronc est au milieu du débouché                                          |
+| `ville-terminus-refuge-candelabre` | (93,5; 420)    | à regarder: au bord des deux passages qui se rejoignent sur le refuge                          |
+| `ville-colonne-depot`              | (210,5; 411,5) | à regarder: au bout du passage devant la troisième halle, et devant son vantail                |
+| `ville-depot-traverses`            | (211,5; 402,7) | à regarder: les traverses bouchent la moitié de l'autre bout du même passage                   |
+| `ville-carrefour-lampisterie-no`   | (114,6; 412,4) | à regarder: au coin de l'immeuble, tout au bout de la bande; on passe devant                   |
+
+## Vitrines et enseignes
+
+### Aubrune
+
+`ardoise-fournil` (234,5; 106,5), 0,93 m de haut devant une vitrine dont l'appui est à 0,85 m: à regarder, un pas de côté suffit. Seul cas de la règle.
+
+### Hautefonte: 59 alertes
+
+L'outil lit la place des 857 devantures par le calcul même du rendu (`outils/lieu/travees.ts` appelle `buildingsByTile`; `tests/travees-outil.test.ts` compare chaque pan et chaque travée). Décision de la maître (30 décembre): ce qui atteint l'enseigne (3,17 m) sort toujours; ce qui dépasse le pied de la vitre (0,42 m) sort aussi, sauf le mobilier du commerce, reconnu à sa famille de pose (`devanture.commerce`: comptoir, étal, panneau, siège, table). Image: [vitrines-hautefonte.webp](captures/2026-12-30-portes/vitrines-hautefonte.webp). La liste entière: `pnpm coherence hautefonte`.
+
+- **Enseigne coupée, défauts (10)**: neuf colonnes d'affiches, `ville-terminus-colonne-32-133`, `-80-133`, `-128-133`, `-160-133`, `ville-voyageurs-colonne-166-104`, `ville-aiguilleurs-colonne-53-86`, `-53-150`, `ville-compagnie-s-colonne-95-117`, `ville-colonne-bd-s` (sans image); et le réverbère `ville-suite-aig-reverbere`.
+- **Bancs adossés à une vitrine, défauts (15)**: `banc-aiguilleurs`, `banc-terminus-ouest`, `banc-terminus-est`, `banc-lampisterie-cite`, `terminus-est-banc`, `ville-tramways-banc`, et neuf bancs semés (`ville-horloge-`, `ville-voyageurs-`, `ville-terminus-`, `ville-aiguilleurs-`, `ville-lampisterie-banc-*`).
+- **À regarder**: `ville-lamp-horloge-cite` (2,95 m) et `ville-tramways-plan` (2,62 m) passent sous l'enseigne mais masquent la vitrine; deux pompes, une boîte aux lettres, trois braseros, deux objets de livraison.
+- **Voulus à déclarer**: neuf palissades (elles ferment la rue de travers), et la marchandise que sa famille ne dit pas marchande (pots et seaux du fleuriste, caisses, tonneau du bazar, boîte à livres, journaux).
+- **Ce que la règle ne dit pas**: la famille `panneau` réunit les ardoises des commerces et des avis publics. Six avis restent donc muets devant une vitrine: `affiche-palissade-aiguilleurs`, `affiche-palissade-terminus`, `ville-avis-palissade-compagnie`, `ville-tramways-tarifs`, `ville-tramways-avis`, `ville-dortoir-avis`.
+
+### Combe-Veilleuse, relevé à l'œil
+
+Le plan n'a pas encore de devantures; celles de l'étude `captures/2026-12-30-combe-abandon/enseignes.webp` montrent ce qui gênera quand elles entreront:
+
+- `veilleuse-24` (`g6`, la fruitière): coupe l'enseigne en deux (« FRUIT », la lanterne, « ERE »). Défaut.
+- `veilleuse-8` (`g2`, l'auberge): contre le montant de la porte, elle touche presque l'enseigne à la caméra du jeu. Défaut.
+- `veilleuse-12` (`g5`, le tabac): devant la porte, et au bord du bandeau. Déjà un cas de porte.
+
+**Portes de l'étude et portes du plan**: les fiches de l'étude (`assets-src/decors/combe-veilleuse/maisons/`) mettent la porte de `g6` à x = 140 et celle de `g5` à x = 94,8; le plan, à 142 et 97. Le plan fait foi (ADR 0024): les fiches s'alignent sur lui.
+
+### Suite à faire: devantures closes et enseignes au manifeste
+
+Accordé sur le principe, à faire avec la livraison des maisons de Combe, pas avant. L'assembleur écrit au manifeste, à côté de `lueurs`, les devantures closes et les enseignes qu'il pose (place, largeur, bas, hauteur, normale); la règle `vitrine` les lit ensuite.
+
+- `assets-src/decors/batiments-aubrune/assembleur.py`: `lueurs` ne reçoit que les vitrines ouvertes; les enseignes (`_option`) n'y sont pas.
+- `src/donnees/schemas/batiment.ts`: le champ neuf du manifeste.
+- `assets/lieux/<lieu>/batiments/batiments.json`: à refabriquer. À vérifier: si les GLB sont à reconstruire.
+- `outils/coherence.ts` (`vitragesDuLieu`): lire le champ neuf.
+
 ## Autres incohérences de voisinage
 
 Sans règle: ce que montrent les planches, complété à Aubrune par la place calculée des fenêtres et des portes de service.
@@ -52,7 +103,6 @@ Sans règle: ce que montrent les planches, complété à Aubrune par la place ca
 ### Aubrune
 
 - `tonnelet-logis` (204,5; 146,5): **devant la porte de service** nord du logis de la ferme, contre sa marche. Défaut. Image: [voisinage.webp](captures/2026-12-30-portes/voisinage.webp), à gauche.
-- `ardoise-fournil` (234,5; 106,5): devant la vitrine est du fournil. Planche, vignette `fournil`.
 - `caisses-epicerie` (194,5; 113,5): devant la vitrine nord de l'épicerie, 0,6 m de haut. Voulu d'après son « pourquoi » (cageots de légumes). Vignette `epicerie`.
 - `ardoise-ferme` (206,5; 153,5): devant une fenêtre du logis, quand la ferme est habitée. `voisinage.webp`, au milieu.
 - `tonnelet-pension` (188,5; 121,5): sous une fenêtre sud de l'épicerie; bas (0,46 m), à regarder. Calculé, sans image.
@@ -63,11 +113,8 @@ Sans règle: ce que montrent les planches, complété à Aubrune par la place ca
 
 Tout est sur la planche, vignette entre parenthèses.
 
-- `ville-suite-aig-reverbere` (53,5; 456,5): réverbère collé à la façade, devant la vitrine de l'horlogerie, dont il coupe l'enseigne (`suite-g-terminus-2-o-s`). Défaut, au bord de la zone jouable.
-- Bancs adossés à des vitrines, qu'ils masquent en partie: `banc-aiguilleurs` devant la mercerie (`g-aiguilleurs-e-o`), `ville-horloge-banc-176-64` devant la mercerie (`hotel-voyageurs-o`), `ville-tramways-banc` devant la boulangerie (`maison-tramways-o`), `ville-lampisterie-banc-127-162` devant la pharmacie (`cite-o`), `ville-aiguilleurs-banc-53-160` devant le bazar (`g-terminus-2-o`). À regarder ensemble: une même habitude de pose.
 - `ville-banc-depot` (211,5; 400): contre le vantail ouvert de la deuxième halle du dépôt (`depot-trams-2`). À regarder.
 - `ville-depot-etabli` (211,5; 376,5) et `ville-depot-caisse-1` (211,5; 379,8): de part et d'autre de la porte de l'atelier, l'établi à moins d'un mètre du vantail (`depot-trams-atelier`). Le passage reste libre.
-- `ville-colonne-depot` (210,5; 411,5): colonne d'affiches plantée devant le vantail ouvert de la troisième halle (`depot-trams-3`). À regarder.
 - `ville-tablette-kiosque`: détachée du kiosque, au milieu du dallage (`kiosque`).
 
 ### Combe-Veilleuse
@@ -75,9 +122,13 @@ Tout est sur la planche, vignette entre parenthèses.
 - `veilleuse-10` (89,5; 149,5): devant une fenêtre de l'auberge `g2`. `voisinage.webp`, à droite. Défaut de la même famille: les veilleuses suivent un pas régulier le long du mur, sans tenir compte des façades.
 - `g8c`: la porte ouest donne sur la berge du torrent, sans chemin ni palier. C'est le plan, pas un objet: à regarder.
 
+## Le relief de Combe
+
+Planche refaite avec le relief en étages. Rien n'est posé en haut ni au pied de l'escalier, et aucune porte ne donne contre un mur de soutènement; les maisons du sud ouvrent à l'ouest, sur la cour ou le passage entre deux maisons. Vu à l'œil: l'accès à pied à chaque porte n'a pas été calculé.
+
 ## Limites
 
-- Une seule porte par bâtiment, celle du plan. Les portes de service d'Aubrune ont été contrôlées à part pour ce relevé (un cas, ci-dessus); les portes peintes des boutiques d'Hautefonte ne l'ont été qu'à l'œil.
+- Une seule porte par bâtiment, celle du plan. Les portes de service d'Aubrune ont été contrôlées à part pour ce relevé (un cas, ci-dessus); les portes peintes des boutiques d'Hautefonte comptent avec leur vitrine, pas comme des portes.
 - Largeur d'une porte: celle de la fiche du bâtiment, sinon une case. Les porches et les halles d'Hautefonte sont dessinés plus larges, et aucune donnée du plan ne le dit.
 - Les objets qui n'existent que sous condition sont jugés par la règle, mais la planche ne montre que ceux de son moment. `fete-lumignon-barnabe` n'a pas été vu en image.
 - La végétation semée par le rendu (touffes, cailloux) et les passants ne sont pas jugés.

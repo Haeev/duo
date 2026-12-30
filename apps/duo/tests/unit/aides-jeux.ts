@@ -80,7 +80,7 @@ export async function makeLibrary(options: {
   readonly host: () => LibraryHost;
   readonly bundled?: boolean;
   readonly online?: Partial<Online>;
-  readonly onEvent?: (event: string) => void;
+  readonly onEvent?: (event: string, data?: Readonly<Record<string, unknown>>) => void;
   readonly retryDelaysMs?: readonly number[];
   readonly downloadStallMs?: number;
   readonly awaitingMs?: number;
@@ -105,8 +105,8 @@ export async function makeLibrary(options: {
     ...options.online,
   };
   const journal: Journal = {
-    write: (_level, _scope, event) => {
-      options.onEvent?.(event);
+    write: (_level, _scope, event, data) => {
+      options.onEvent?.(event, data);
     },
     flush: () => Promise.resolve(),
   };
