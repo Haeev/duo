@@ -120,6 +120,9 @@ test('reconnexion de l’invité: coupure, retour, même état chez les deux', a
       essentials(after),
     );
     expect(Math.abs(seen.minutes - after.minutes)).toBeLessThan(2);
+    // Au noir de l'ouverture, l'interface est cachée (JW01, JT03): l'horloge se lit à la lumière.
+    await second.host.untilLit();
+    await second.guest.untilLit();
     const clocks = [
       await uiText(second.host, '.lpl-ui .hud-clock'),
       await uiText(second.guest, '.lpl-ui .hud-clock'),

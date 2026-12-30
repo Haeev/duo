@@ -10,6 +10,7 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { Look as BrickLook } from '../briques/types';
 import { evaluateStepAll } from '../quetes/conditions';
 import { STORY } from '../quetes/reglages';
+import { minutesSinceDawn } from '../monde/calendrier';
 import type { SimContext } from '../noyau/systemes';
 import { SCENE_WAITING } from './reglages';
 import { playerOfRole, type RoleHolder } from './roles';
@@ -173,6 +174,8 @@ interface Presence {
   nearby: number;
   /** Dernier pas où quelqu'un faisait le geste demandé. */
   gesture: number;
+  /** Temps de retour (s) laissé en plus à qui revient d'une autre scène (`walkBack`). */
+  walk: number;
 }
 const presences = new WeakMap<SceneRun, Presence>();
 
@@ -183,6 +186,7 @@ function presenceOf(look: Look, run: SceneRun): Presence {
     here: look.world.tick,
     nearby: look.world.tick,
     gesture: look.world.tick,
+    walk: 0,
   };
   presences.set(run, fresh);
   return fresh;
@@ -193,18 +197,24 @@ export function noteGesture(look: Look, run: SceneRun): void {
   presenceOf(look, run).gesture = look.world.tick;
 }
 
+/** Quelqu'un fait-il le geste demandé ? Se tenir au point (`stand`) n'en est pas un: on y reste. */
+function inGesture(def: SceneDef, run: SceneRun): boolean {
+  const parts = awaitOf(def, run)?.parts ?? [];
+  return parts.some((p, i) => p.gesture?.type !== 'stand' && run.gestures?.[i]?.down === true);
+}
+
 /** À appeler à chaque contrôle: note si quelqu'un est à son poste, sur place, ou fait le geste. */
 export function notePresence(look: Look, def: SceneDef, run: SceneRun): void {
   const beat = awaitOf(def, run);
   if (beat === null) return;
-  const busy = run.gestures?.some((g) => g.down) === true;
+  const busy = inGesture(def, run);
   if (busy) noteGesture(look, run);
   const here =
     busy ||
     peopleThere(look, run, beat) > 0 ||
     ([0, 1] as const).some((p) => onStage(look, def, run, p));
   const seen = presenceOf(look, run);
-  if (here) seen.here = look.world.tick;
+  if (here) Object.assign(seen, { here: look.world.tick, walk: 0 });
   if (here || ([0, 1] as const).some((p) => whereItBegan(look, def, p)))
     seen.nearby = look.world.tick;
 }
@@ -254,22 +264,35 @@ export function inWindow(minutes: number, at: number): boolean {
   return late < STORY.triggerLateMinutes;
 }
 
-/** Minutes de jeu écoulées depuis la fin de la fenêtre d'un déclencheur; 0: elle y est encore. */
-function minutesLate(look: Place, def: SceneDef): number {
-  const { trigger } = def;
+/** Minutes de jeu écoulées depuis la fin de ses heures, fête ou pas; 0: elle y est encore. */
+function minutesPast(look: Place, { trigger }: SceneDef): number {
   if (trigger === null) return 0;
   const ctx = { world: look.world, content: look.content, actor: null };
   const past = (end: number): number => (look.world.minutes - end + 1440) % 1440;
   let late = 0;
   if (trigger.at !== null && !inWindow(look.world.minutes, trigger.at))
     late = past(trigger.at + STORY.triggerLateMinutes);
-  for (const c of trigger.when) {
-    if (evaluateStepAll(ctx, [c])) continue;
-    if (c.type === 'time_is') late = Math.max(late, past(c.to));
-    // La fête est finie: rien à attendre d'elle avant la prochaine.
-    if (c.type === 'event_is') late = Number.POSITIVE_INFINITY;
-  }
+  for (const c of trigger.when)
+    if (c.type === 'time_is' && !evaluateStepAll(ctx, [c])) late = Math.max(late, past(c.to));
   return late;
+}
+
+/** Minutes de jeu écoulées depuis la fin de la fenêtre d'un déclencheur; 0: elle y est encore. */
+function minutesLate(look: Place, def: SceneDef): number {
+  const ctx = { world: look.world, content: look.content, actor: null };
+  // La fête est finie: rien à attendre d'elle avant la prochaine.
+  const over = def.trigger?.when.some((c) => c.type === 'event_is' && !evaluateStepAll(ctx, [c]));
+  return over === true ? Number.POSITIVE_INFINITY : minutesPast(look, def);
+}
+
+/**
+ * Le jour où ses heures ont fini: celui de la veille si l'aube est passée depuis (5 h 55, puis
+ * 6 h 01). Le dernier appel d'une même fois garde ainsi le même jour.
+ */
+export function dayItClosed(look: Place, def: SceneDef): number {
+  const { day } = look.world.common;
+  const sinceDawn = minutesSinceDawn(look.content, look.world.minutes);
+  return sinceDawn < minutesPast(look, def) ? day - 1 : day;
 }
 
 /** Cette attente peut-elle s'abandonner ? Elle a un lieu, et rien d'écrit avant elle. */
@@ -364,7 +387,12 @@ export type WayBack =
       /** La scène en cours, que l'autre tient à son poste: tant qu'il y est, rien ne reprend. */
       readonly heldBy: SceneDef | null;
     }
-  | { readonly kind: 'other'; readonly hint: string }
+  | {
+      readonly kind: 'other';
+      readonly hint: string;
+      /** La scène en cours, que ce joueur-ci tient à son poste: c'est lui qui bloque la reprise. */
+      readonly holding: SceneDef | null;
+    }
   | { readonly kind: 'after'; readonly current: SceneDef }
   | { readonly kind: 'over' };
 
@@ -375,13 +403,15 @@ export function wayBack(look: Place, def: SceneDef, run: Called, me: PlayerIndex
   if (beat === null || story?.departure !== undefined) return { kind: 'over' };
   const current = story?.scene ?? null;
   const playing = current === null ? undefined : defOf(look, current);
-  // Sans rendez-vous, y revenir ne la rouvre pas (`returningScene`): elle attend la fin de l'autre.
-  if (!hasMeeting(run, beat) || !stageCanYield(look))
+  if (!canCutIn(look, run, beat))
     return playing === undefined ? { kind: 'over' } : { kind: 'after', current: playing };
   const mine = pendingParts(run, beat, me)[0];
   if (mine !== undefined) return { kind: 'mine', hint: mine.hint, heldBy: heldByOther(look, me) };
-  const theirs = pendingParts(run, beat, me === 0 ? 1 : 0)[0];
-  return theirs === undefined ? { kind: 'over' } : { kind: 'other', hint: theirs.hint };
+  const other = me === 0 ? 1 : 0;
+  const theirs = pendingParts(run, beat, other)[0];
+  return theirs === undefined
+    ? { kind: 'over' }
+    : { kind: 'other', hint: theirs.hint, holding: heldByOther(look, other) };
 }
 
 function defOf(look: Place, run: Pick<SceneRun, 'id' | 'place'>): SceneDef | undefined {
@@ -399,6 +429,38 @@ function heldByOther(look: Place, me: PlayerIndex): SceneDef | null {
     (part) => playerOfRole(run, part.role) !== me && atPost(look, part, other) === true,
   );
   return held ? def : null;
+}
+
+/**
+ * Cette scène rangée peut-elle reprendre avant la fin de celle qui se joue ? Sans rendez-vous, y
+ * revenir ne la rouvre pas (`returningScene`).
+ */
+function canCutIn(look: Place, run: Pick<Called, 'parts'>, beat: AwaitBeat): boolean {
+  return hasMeeting(run, beat) && stageCanYield(look);
+}
+
+/** Cette scène est-elle rangée sans rien pouvoir faire d'autre qu'attendre la fin de l'autre ? */
+function waitsItsTurn(look: Place, def: SceneDef, run: SceneRun): boolean {
+  const { story } = look.world.common;
+  const beat = awaitOf(def, run);
+  if (beat === null || !story?.scene || story.departure !== undefined) return false;
+  return story.paused?.includes(run) === true && !canCutIn(look, run, beat);
+}
+
+/** Temps laissé (s) pour revenir à cette scène, compté du joueur le plus loin. */
+export function walkBack(look: Place, scene: string, beat: number): number {
+  const at = look.content.places[look.world.common.place];
+  const def = at?.scenes[scene];
+  const spots = (def === undefined ? [] : stageOf(def, beat)).flatMap(
+    (name) => at?.map.points[name] ?? [],
+  );
+  if (spots.length === 0) return 0;
+  const far = look.world.players.map(({ body }) =>
+    Math.min(...spots.map((spot) => Math.hypot(spot.x - body.x, spot.y - body.y))),
+  );
+  const { walkBackMargin, walkBackMaxSeconds } = SCENE_WAITING;
+  const seconds = (Math.max(...far) / look.content.settings.movement.runSpeed) * walkBackMargin;
+  return Math.min(seconds, walkBackMaxSeconds);
 }
 
 /** Cette attente envoie-t-elle encore quelqu'un quelque part ? */
@@ -457,9 +519,11 @@ export type Missed = 'away' | 'late';
  * L'heure de la scène (ou sa fête) est-elle passée pendant qu'elle attendait les joueurs quelque
  * part, à un rendez-vous ou pour un geste ? Alors on l'abandonne: son déclencheur la rejouera (pas
  * d'autorail en plein midi). Jamais après des effets (ils ne se rejouent pas), ni en plein geste.
- * Quelqu'un sur place la garde `onStageMinutes`, et plus tant qu'il essaie; quelqu'un dans le
+ * Quelqu'un sur place la garde `onStageMinutes`, et plus tant qu'il essaie (`untriedSeconds`); quelqu'un dans le
  * secteur, `nearbyMinutes`. Une partie acquise n'y change rien: sinon le guet de 23 h reprendrait à
- * midi. `null`: elle continue.
+ * midi. Rangée sans pouvoir reprendre avant la fin d'une autre, elle attend son tour, au plus
+ * `onStageMinutes`: l'absence ne se compte qu'ensuite, trajet du retour en plus. `null`: elle
+ * continue.
  */
 export function missedItsHour(
   look: Look & Pick<SimContext, 'touch'>,
@@ -469,16 +533,29 @@ export function missedItsHour(
   noteCall(look, def, run);
   if (!canMiss(def, run)) return null;
   const late = minutesLate(look, def);
-  if (late === 0 || run.gestures?.some((g) => g.down) === true) return null;
+  if (late === 0 || inGesture(def, run)) return null;
+  const seen = presenceOf(look, run);
+  // À l'horloge seule: la fête s'arrête parfois avec l'heure, l'attente ne fait que commencer.
+  const past = minutesPast(look, def);
+  if (past > 0 && past <= SCENE_WAITING.onStageMinutes && waitsItsTurn(look, def, run)) {
+    const { tick } = look.world;
+    Object.assign(seen, { here: tick, nearby: tick, walk: walkBack(look, run.id, run.beat) });
+    return null;
+  }
   // L'absence se compte depuis la fermeture: qui rentrait déjà garde le temps d'arriver.
   const closed = (late * look.content.settings.clock.secondsPerHour) / 60;
-  const away = (seconds: number): boolean => Math.min(seconds, closed) >= SCENE_WAITING.idleSeconds;
+  const patience = SCENE_WAITING.idleSeconds + seen.walk;
+  const away = (seconds: number): boolean => Math.min(seconds, closed) >= patience;
   if (!away(idleFor(look, run))) {
-    const trying = !away(since(look, run, presenceOf(look, run).gesture));
+    // Jamais tant que l'heure est encore arrêtée (`tenue.ts`): le même délai, et le même choix.
+    const beat = awaitOf(def, run);
+    const trying =
+      untriedFor(look, run) < SCENE_WAITING.untriedSeconds ||
+      (beat !== null && thinkingTogether(look, run, beat));
     return late > SCENE_WAITING.onStageMinutes && !trying ? 'late' : null;
   }
   if (late > SCENE_WAITING.nearbyMinutes) return 'away';
-  return away(since(look, run, presenceOf(look, run).nearby)) ? 'away' : null;
+  return away(since(look, run, seen.nearby)) ? 'away' : null;
 }
 
 /**

@@ -1,6 +1,7 @@
 /** Ce qu'on lit quand une scène à heure s'abandonne: laquelle, pourquoi, et quand elle revient. */
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
+import type { CalendarEventDef } from '../../donnees/schemas/temps';
 import type { Farewell } from '../../donnees/schemas/vie-habitant';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { isLeaving } from '../../simulation/habitants/depart';
@@ -9,7 +10,7 @@ import { evaluateAll } from '../../simulation/regles/conditions';
 import { lastCallRuns, wayBack } from '../../simulation/scenes/attente';
 import { agreeFor } from '../../simulation/dialogues/accords';
 import { fill } from '../textes';
-import { returnOf, returnText } from '../../simulation/quetes/retour';
+import { returnOf, returnText, type SceneReturn } from '../../simulation/quetes/retour';
 import { againKey } from './modele';
 import { HISTOIRE_TEXTS } from './textes';
 
@@ -91,11 +92,13 @@ export function pausedText(
   const way = wayBack({ world, content }, def, run, me);
   const other = me === 0 ? 1 : 0;
   const texts = HISTOIRE_TEXTS.scene.pausedCall;
-  const held = way.kind === 'mine' ? way.heldBy : null;
-  const back = returnOf(content, place, scene, world.common.day);
-  const call = held === null ? texts[way.kind] : texts.mineHeld;
-  // Une consigne finit déjà par son point.
-  const stop = way.kind === 'mine' && held === null ? '' : '.';
+  const held = way.kind === 'mine' ? way.heldBy : way.kind === 'other' ? way.holding : null;
+  const back = returnOf(content, place, scene, world.common.day, world);
+  let call: string = texts[way.kind];
+  if (held !== null) call = way.kind === 'other' ? texts.otherHeld : texts.mineHeld;
+  if (way.kind === 'after' && back !== null && back.date !== null) call = texts.afterFeast;
+  // Une consigne finit déjà par son point, entre guillemets aussi.
+  const stop = way.kind === 'other' || (way.kind === 'mine' && held === null) ? '' : '.';
   return fill(call + stop + HISTOIRE_TEXTS.scene.pausedAgain[againKey(back)], {
     autre: (way.kind === 'after' ? way.current : held)?.title ?? '',
     titre: def.title,
@@ -115,16 +118,30 @@ export function missedText(
   sceneId: string,
   why: 'away' | 'late' = 'away',
   day = 1,
+  world?: ReadonlyWorld,
 ): string {
   const scene = content.places[placeId]?.scenes[sceneId];
-  const back = returnOf(content, placeId, sceneId, day);
+  const back = returnOf(content, placeId, sceneId, day, world);
   if (scene === undefined || back === null) return '';
+  return fill(T[why], { titre: scene.title, suite: nextTime(back) });
+}
+
+/** La fête dont l'ouverture n'a jamais commencé, et quand elle revient; vide: aucune date. */
+export function neverText(
+  content: Content,
+  placeId: string,
+  sceneId: string,
+  event: Pick<CalendarEventDef, 'name'>,
+  day: number,
+): string {
+  const back = returnOf(content, placeId, sceneId, day);
+  return back === null ? '' : fill(T.never, { nom: event.name, suite: nextTime(back) });
+}
+
+function nextTime(back: SceneReturn): string {
   const retour = returnText(back);
-  return fill(T[why], {
-    titre: scene.title,
-    suite: fill(back.opens ? T.opening : T.again, {
-      retour,
-      Retour: retour.charAt(0).toUpperCase() + retour.slice(1),
-    }),
+  return fill(back.opens ? T.opening : T.again, {
+    retour,
+    Retour: retour.charAt(0).toUpperCase() + retour.slice(1),
   });
 }

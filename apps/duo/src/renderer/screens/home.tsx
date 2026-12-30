@@ -1,8 +1,14 @@
 // Accueil (E05), bibliothèque (E07) et bandeau d'invitation (E06), UX section 2.
 import { signal } from '@preact/signals';
-import type { JSX } from 'preact';
+import type { JSX, Ref } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import type { AppState, GameSummary, InvitationView, Profile } from '../../shared/state';
+import type {
+  AppState,
+  BlockedInvitationView,
+  GameSummary,
+  InvitationView,
+  Profile,
+} from '../../shared/state';
 import type { UpdateCheckView } from '../../shared/updates';
 import { send } from '../bridge';
 import { durationRange, t, when } from '../textes';
@@ -10,6 +16,7 @@ import { Icon, Logo, PlayerName, PlayerSymbol, Sky } from '../ui/components';
 import { FullscreenSetting } from '../ui/fullscreen-setting';
 import { markScreenChange, useEscape, useInitialFocus } from '../ui/keyboard';
 import { AppUpdateBanner } from '../ui/app-update-banner';
+import { BrokenGameCard } from '../ui/broken-game';
 import { UpdateBanner, gateFor, gateReason, majTextes } from '../ui/update-banner';
 import { ClockGap } from './clock-gap';
 import { PairingReminder } from './pairing-dialog';
@@ -149,7 +156,9 @@ function Home({ state, profile }: { state: AppState; profile: Profile }): JSX.El
           </h2>
           {invitation === null ? (
             <p class="texte-second" data-testid="rejoindre-vide">
-              {t.accueil.rejoindreVide(name)}
+              {state.blockedInvitation
+                ? blockedReason(state.blockedInvitation)
+                : t.accueil.rejoindreVide(name)}
             </p>
           ) : (
             <>
@@ -182,7 +191,7 @@ function Home({ state, profile }: { state: AppState; profile: Profile }): JSX.El
 }
 
 function Library({ state }: { state: AppState }): JSX.Element {
-  const first = useInitialFocus<HTMLButtonElement>('bibliotheque');
+  const first = useInitialFocus<HTMLElement>('bibliotheque');
   useEffect(() => {
     void send('library:opened', null);
   }, []);
@@ -191,14 +200,15 @@ function Library({ state }: { state: AppState }): JSX.Element {
     markScreenChange();
     tab.value = 'home';
   });
+  const broken = state.brokenGames ?? [];
   const name = peerName(state);
   const subtitle =
     state.peer.status === 'absent'
       ? t.bibliotheque.sousTitreAbsent(state.peer.profile.pseudo)
       : t.bibliotheque.sousTitre(name);
   const onArrow = (event: KeyboardEvent): void => {
-    const items = Array.from(grid.current?.querySelectorAll<HTMLButtonElement>('.vignette') ?? []);
-    const index = items.indexOf(document.activeElement as HTMLButtonElement);
+    const items = Array.from(grid.current?.querySelectorAll<HTMLElement>('.vignette') ?? []);
+    const index = items.indexOf(document.activeElement as HTMLElement);
     if (index === -1) return;
     const delta =
       event.key === 'ArrowRight' || event.key === 'ArrowDown'
@@ -215,7 +225,7 @@ function Library({ state }: { state: AppState }): JSX.Element {
       <h1 class="titre-1">{t.bibliotheque.titre}</h1>
       <p class="corps-grand texte-second">{subtitle}</p>
       <AppUpdateBanner update={state.appUpdate} />
-      {state.games.length === 0 ? (
+      {state.games.length === 0 && broken.length === 0 ? (
         <p class="carte" data-testid="bibliotheque-vide">
           {t.bibliotheque.vide}
         </p>
@@ -228,7 +238,7 @@ function Library({ state }: { state: AppState }): JSX.Element {
                 <button
                   type="button"
                   class="vignette"
-                  ref={index === 0 ? first : null}
+                  ref={index === 0 ? (first as Ref<HTMLButtonElement>) : null}
                   data-testid={`jeu-${game.id}`}
                   aria-label={`${game.name}, ${gameDetail(game)}`}
                   disabled={reason !== null}
@@ -250,6 +260,13 @@ function Library({ state }: { state: AppState }): JSX.Element {
               </div>
             );
           })}
+          {broken.map((game, index) => (
+            <BrokenGameCard
+              key={game.id}
+              game={game}
+              focusRef={index === 0 && state.games.length === 0 ? first : null}
+            />
+          ))}
         </div>
       )}
       {state.updateCheck.kind === 'unreachable' && (
@@ -366,6 +383,72 @@ export function InvitationBanner({
   );
 }
 
+/** Salon d'en face que cet ordinateur ne peut pas rejoindre: dire pourquoi, et où le régler. */
+function BlockedInvitationBanner({
+  invitation,
+}: {
+  invitation: BlockedInvitationView;
+}): JSX.Element | null {
+  const key = `bloquee:${invitation.from.pseudo}:${invitation.gameId}`;
+  const see = useInitialFocus<HTMLButtonElement>(key);
+  const dismiss = (): void => {
+    dismissedInvitation.value = key;
+  };
+  useEscape(dismissedInvitation.value === key ? null : dismiss);
+  if (dismissedInvitation.value === key) return null;
+  return (
+    <div
+      class="bandeau-invitation bandeau-bloque panneau"
+      role="dialog"
+      aria-labelledby="invitation-titre"
+      data-testid="invitation-bloquee"
+    >
+      <PlayerSymbol color={invitation.from.color} size={48} />
+      <div class="bandeau-texte">
+        <h2 id="invitation-titre" class="titre-3">
+          {t.invitation.titre(invitation.from.pseudo)}
+        </h2>
+        <p data-testid="invitation-bloquee-raison">{blockedReason(invitation)}</p>
+      </div>
+      <div class="bandeau-actions">
+        <button
+          type="button"
+          class="bouton bouton-principal"
+          ref={see}
+          data-testid="invitation-bibliotheque"
+          onClick={() => {
+            dismiss();
+            markScreenChange();
+            tab.value = 'library';
+          }}
+        >
+          {t.abime.voir}
+        </button>
+        <button
+          type="button"
+          class="bouton bouton-secondaire"
+          disabled
+          data-testid="invitation-rejoindre"
+        >
+          {t.invitation.rejoindre}
+        </button>
+        <button
+          type="button"
+          class="bouton bouton-secondaire"
+          data-testid="invitation-plus-tard"
+          onClick={dismiss}
+        >
+          {t.invitation.plusTard}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function blockedReason({ broken, gameName, from }: BlockedInvitationView): string {
+  return broken && gameName !== null ? t.abime.invitation(gameName, from.pseudo) : t.abime.absent;
+}
+
 export function Launcher({ state, profile }: { state: AppState; profile: Profile }): JSX.Element {
   return (
     <div class="scene scene-ciel">
@@ -383,6 +466,7 @@ export function Launcher({ state, profile }: { state: AppState; profile: Profile
       {state.invitation !== null && (
         <InvitationBanner invitation={state.invitation} check={state.updateCheck} />
       )}
+      {state.blockedInvitation && <BlockedInvitationBanner invitation={state.blockedInvitation} />}
     </div>
   );
 }

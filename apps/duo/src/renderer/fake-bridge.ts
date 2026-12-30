@@ -207,6 +207,51 @@ function scenarioState(name: string | null): AppState {
         ...BASE,
         peer: { status: 'absent', profile: { pseudo: 'Sacha', color: 'crescent' } },
       };
+    case 'jeu-abime-repare':
+    case 'jeu-abime-disque-plein':
+    case 'jeu-abime-hors-ligne':
+    case 'jeu-abime-retenu':
+    case 'jeu-abime-telecharge':
+      return {
+        ...BASE,
+        games: [],
+        updateCheck: { kind: name === 'jeu-abime-hors-ligne' ? 'unreachable' : 'ok' },
+        brokenGames: [
+          {
+            id: GAME.id,
+            name: GAME.name,
+            state:
+              name === 'jeu-abime-disque-plein'
+                ? 'disk-full'
+                : name === 'jeu-abime-hors-ligne'
+                  ? 'offline'
+                  : name === 'jeu-abime-retenu'
+                    ? 'failed'
+                    : 'mending',
+            update:
+              name === 'jeu-abime-telecharge'
+                ? { kind: 'downloading', version: GAME.version, progress: 0.4 }
+                : null,
+          },
+        ],
+      };
+    case 'invitation-jeu-abime':
+    case 'invitation-jeu-absent': {
+      const broken = name === 'invitation-jeu-abime';
+      return {
+        ...BASE,
+        games: [],
+        brokenGames: broken
+          ? [{ id: GAME.id, name: GAME.name, state: 'failed', update: null }]
+          : [],
+        blockedInvitation: {
+          from: { pseudo: 'Sacha', color: 'crescent' },
+          gameId: GAME.id,
+          gameName: broken ? GAME.name : null,
+          broken,
+        },
+      };
+    }
     case 'invitation':
       return {
         ...BASE,

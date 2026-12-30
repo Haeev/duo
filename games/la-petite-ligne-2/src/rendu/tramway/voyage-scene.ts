@@ -12,7 +12,7 @@ import type { DecorManifest } from '../lieu/decors-manifeste';
 import type { ModelSource } from '../lieu/lieu';
 import type { Vec3 } from '../occultation';
 import { borrowedTools } from './outils';
-import { type RideCast, seatsOf } from './equipage';
+import { type RideCast, type Seat, seatsOf } from './equipage';
 import { letterShape } from './girouette';
 import { Veil } from './voile';
 import type { Shape } from './voyage-formes';
@@ -37,7 +37,7 @@ import {
   createRideFrame,
   distantTowerFrom,
   driftOf,
-  outdoorShare,
+  outdoors,
   planRide,
   RIDE_SETTINGS,
   RideDecor,
@@ -125,6 +125,8 @@ interface Walker {
   readonly pace: number;
   /** Rang de 0 à 1: la nuit, les premiers seuls sont dehors. */
   readonly rank: number;
+  /** Dehors, ou rentré (`outdoors`): ne change que hors de l'image. */
+  out: boolean;
 }
 
 const PLAYERS = [0, 1] as const;
@@ -292,7 +294,12 @@ export class RideScene {
   private readonly motion: RideMotion = { distance: 0, speed: 0 };
   private readonly signs: { readonly node: Object3D; readonly letter: string }[] = [];
   private readonly bodies: Object3D[] = [];
-  private cast = '';
+  private cast: RideCast | null = null;
+  /** Qui l'on voit dans chaque caisse: en retard sur `cast` pendant qu'on descend et qu'on monte. */
+  private readonly aboard: (readonly Seat[])[] = [];
+  /** Secondes avant que le suivant ne descende ou ne monte. */
+  private nextChange = 0;
+  private walkedAt = Number.NaN;
   private plan: RidePlan | null = null;
   private leg = '';
   private legSeed = 0;
@@ -606,6 +613,7 @@ export class RideScene {
           z: lane.z,
           pace: lane.pace,
           rank: random(),
+          out: true,
         });
       }
     }
@@ -647,7 +655,7 @@ export class RideScene {
       this.farDrift = driftOf(plan, s.far);
       this.towerFrom = distantTowerFrom(plan, this.midDrift, s);
     }
-    if (moment.cast !== undefined && moment.cast.key !== this.cast) this.seat(moment.cast);
+    if (moment.cast !== undefined) this.changeRiders(moment.cast, moment.stopped, dt);
     const { distance } = rideMotion(moment.progress, moment.seconds, this.motion, s.motion);
     const width = viewWidth(plan, distance, s);
     this.placeCity(plan, distance);
@@ -671,17 +679,54 @@ export class RideScene {
     return this.frame;
   }
 
-  /** De nouveaux voyageurs à bord: seule la géométrie de l'intérieur change. */
-  private seat(cast: RideCast): void {
-    this.cast = cast.key;
-    const decor = new RideDecor(this.settings);
-    this.cars.forEach((car, i) => {
-      const old = car.inside.geometry;
-      const driver = i === 0 ? cast.driver : null;
-      car.inside.geometry = this.own(decor.carInterior(car.length, cast.cars[i] ?? [], driver));
-      this.owned.splice(this.owned.indexOf(old), 1);
-      old.dispose();
+  /**
+   * Les voyageurs du moment. À un arrêt, ceux du tronçon suivant s'installent portes ouvertes, un par
+   * un: d'abord ceux qui descendent, puis ceux qui montent. Repartie avant la fin, ou ailleurs qu'à un
+   * arrêt, tout le monde est à sa place d'un coup.
+   */
+  private changeRiders(cast: RideCast, stopped: boolean, dt: number): void {
+    const before = this.cast;
+    const same = (a: Seat, b: Seat): boolean => a.every((value, i) => value === b[i]);
+    const done = (i: number): boolean => this.aboard[i] === cast.cars[i];
+    if (before !== null && cast.cars.every((_, i) => done(i)) && before.key === cast.key) return;
+    if (before === null || !stopped || before.cars.length !== cast.cars.length) {
+      this.cast = cast;
+      cast.cars.forEach((seats, i) => {
+        this.seat(i, seats);
+      });
+      return;
+    }
+    this.cast = cast;
+    this.nextChange -= dt;
+    if (this.doorOpen < 1 || this.nextChange > 0) return;
+    this.nextChange = this.settings.riders.changeSeconds;
+    for (const leaving of [true, false])
+      for (const [i, goal] of cast.cars.entries()) {
+        const now = this.aboard[i] ?? [];
+        const [from, to] = leaving ? [now, goal] : [goal, now];
+        const next = from.find((seat) => !to.some((other) => same(seat, other)));
+        if (next === undefined) continue;
+        this.seat(i, leaving ? now.filter((seat) => seat !== next) : [...now, next]);
+        return;
+      }
+    // Plus personne ne bouge: chaque caisse a exactement ses gens.
+    cast.cars.forEach((seats, i) => {
+      this.aboard[i] = seats;
     });
+  }
+
+  /** De nouveaux voyageurs dans cette caisse: seule la géométrie de son intérieur change. */
+  private seat(rank: number, seats: readonly Seat[]): void {
+    const car = this.cars[rank];
+    this.aboard[rank] = seats;
+    if (car === undefined) return;
+    const old = car.inside.geometry;
+    const driver = rank === 0 ? (this.cast?.driver ?? null) : null;
+    car.inside.geometry = this.own(
+      new RideDecor(this.settings).carInterior(car.length, seats, driver),
+    );
+    this.owned.splice(this.owned.indexOf(old), 1);
+    old.dispose();
     clearBench();
   }
 
@@ -878,11 +923,14 @@ export class RideScene {
     const w = s.walkers;
     const seconds = minutes * w.secondsPerMinute;
     const foot = s.street.ground + s.street.kerb;
+    const jumped = !(Math.abs(minutes - this.walkedAt) < w.turn.jump);
+    this.walkedAt = minutes;
     for (const walker of this.walkers) {
       const mesh = this.crowd[walker.mesh];
       if (mesh === undefined) continue;
       const x = wrap(walker.home + walker.pace * seconds - distance, w.window) - w.window / 2;
-      const share = outdoorShare(minutes, walker.rank, s) * walkerShare(plan, x + distance, s);
+      if (jumped || Math.abs(x) > w.turn.unseen) walker.out = outdoors(minutes, walker.rank, s);
+      const share = walker.out ? walkerShare(plan, x + distance, s) : 0;
       const step = seconds * Math.abs(walker.pace) * 4.2 + walker.home;
       this.place.set(x, foot + Math.abs(Math.sin(step)) * 0.035, walker.z);
       this.turn.setFromAxisAngle(
