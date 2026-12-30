@@ -14533,7 +14533,7 @@ Tête 8c131c54, suite lancée à 7 h 46, seule sur la machine, finie à 8 h 15 :
 - Ce que la fusion à blanc ne voit pas : un conflit de sens sans conflit de texte. Retenu pour la suite : quand deux lots de la même fournée touchent la même règle (ici les arbres), leurs essais ciblés se rejouent ensemble avant la suite.
 - Renvoyé aux petites tâches (tâche 28) : l'essai plante lui-même un arbre factice sur une case pavée de chaque lieu, au lieu de dépendre d'un arbre réel que quelqu'un corrigera. Même force d'assertion.
 
-## Entrée de la fournée 86 (30 décembre, 8 h 35)
+## Entrée de la fournée 86 (30 décembre, 8 h 30)
 
 Six lots entrés sur 8c131c54, tous fusionnés à blanc en chaîne avant d'entrer (0 conflit, 0 lien symbolique), chaque ligne retirée d'un essai ou d'un outil existant lue par la maître.
 
