@@ -4,7 +4,7 @@
  *
  *   pnpm circulation                                une journée de 24 h, sans joueur
  *   pnpm circulation --jours 2 --graines 7,11,23    deux journées enchaînées, trois foules
- *   pnpm circulation --joueurs plantes              aucun, plantes, relais, marchent, parlent
+ *   pnpm circulation --joueurs plantes              aucun, plantes, relais, marchent, parlent, occupes
  *   pnpm circulation --cas fige                     normal, fige (scène à 18 h), file (heure x 12)
  *   pnpm circulation --de 8 --duree 60              une heure de jeu, comme après un chargement à 8 h
  *   pnpm circulation --delais                       refait delais.json, si la foule ou un tour change

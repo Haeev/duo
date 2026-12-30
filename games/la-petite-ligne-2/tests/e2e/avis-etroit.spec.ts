@@ -206,21 +206,37 @@ test('l’avis tient en trois lignes, et rien ne se croise en haut de l’écran
     }
   });
   const all: string[] = [];
-  // Au plus fort du battement, les médaillons voisins ne se touchent pas.
-  const gaps = await guest.game().evaluate(() => {
-    const nodes = [...document.querySelectorAll<HTMLElement>('.lpl-ui > .needs > .need')];
-    for (const node of nodes)
-      for (const beat of node.getAnimations())
-        if (beat instanceof CSSAnimation && beat.animationName === 'besoin-bat') {
-          beat.pause();
-          beat.currentTime = 300 + 800;
-        }
-    const boxes = nodes.map((node) => node.getBoundingClientRect());
-    for (const node of nodes) for (const beat of node.getAnimations()) beat.play();
-    return boxes.slice(1).map((b, i) => b.left - (boxes[i]?.right ?? 0));
-  });
-  expect(gaps).toHaveLength(2);
-  expect(Math.min(...gaps), 'entre deux médaillons').toBeGreaterThan(0);
+  // Au repos comme au plus fort du battement, les médaillons voisins ne se touchent pas.
+  for (const width of [960, 1280, 1536])
+    for (const zoom of [1, 1.15]) {
+      const at = `${String(width)} x${String(zoom)}`;
+      await guest.page.setViewportSize({ width, height: Math.round((width * 9) / 16) });
+      await scaleTo(guest, zoom);
+      const { beating, gaps } = await guest.game().evaluate(() => {
+        const nodes = [...document.querySelectorAll<HTMLElement>('.lpl-ui > .needs > .need')];
+        const beats = nodes.flatMap((node) =>
+          node.getAnimations().filter((a) => {
+            if (a instanceof CSSAnimation && a.animationName === 'besoin-bat') return true;
+            a.finish();
+            return false;
+          }),
+        );
+        const gaps = [300, 300 + 800].flatMap((time) => {
+          for (const beat of beats) {
+            beat.pause();
+            beat.currentTime = time;
+          }
+          const boxes = nodes.map((node) => node.getBoundingClientRect());
+          return boxes.slice(1).map((b, i) => b.left - (boxes[i]?.right ?? 0));
+        });
+        for (const beat of beats) beat.play();
+        return { beating: beats.length, gaps };
+      });
+      // Sans le battement attendu (renommé, retiré), l'écart serait celui d'un instant quelconque.
+      expect(beating, `${at}: médaillons qui battent`).toBe(3);
+      expect(gaps, at).toHaveLength(4);
+      expect(Math.min(...gaps), `${at}: entre deux médaillons`).toBeGreaterThan(0);
+    }
   const measure = async (shown: boolean): Promise<void> => {
     for (const width of [960, 1280, 1536])
       for (const zoom of [1, 1.15])
@@ -271,12 +287,24 @@ test('l’avis tient en trois lignes, et rien ne se croise en haut de l’écran
       await pin(guest, { rappel: true, fête: true, endurance: true });
       const parts = ['rappel', 'horloge', 'besoins', 'endurance', 'fête', 'personnage'] as const;
       for (const pair of await crossings(guest, gi, parts)) all.push(`${at}: ${pair}`);
-      const cut = await guest.game().evaluate(() =>
-        ['dit', 'tour'].filter((name) => {
-          const node = document.querySelector<HTMLElement>(`.lpl-ui .decision-rappel__${name}`);
-          return node === null || node.scrollWidth > node.clientWidth + 1 || node.offsetHeight < 8;
-        }),
-      );
+      const cut = await guest.game().evaluate(() => {
+        const banner = document.querySelector<HTMLElement>('.lpl-ui > .decision-rappel');
+        const box = banner?.getBoundingClientRect();
+        return ['dit', 'tour'].filter((name) => {
+          const node = banner?.querySelector(`.decision-rappel__${name}`);
+          const rows = [...(node?.getClientRects() ?? [])];
+          if (box === undefined || rows.length === 0) return true;
+          return rows.some(
+            (r) =>
+              r.width < 8 ||
+              r.height < 8 ||
+              r.left < box.left ||
+              r.right > box.right ||
+              r.top < box.top ||
+              r.bottom > box.bottom,
+          );
+        });
+      });
       for (const name of cut) all.push(`${at}: ${name} coupé`);
       if (zoom === 1) await guest.shot(`replie-${String(width)}`);
     }
@@ -323,6 +351,22 @@ test('quilles: l’avis laisse voir le niveau à bulle du lanceur', async ({ bro
     await placeAt(duo, journal, g.index, { x: 258, y: 112.6 }, 'au tonneau', Math.PI);
     for (const seat of [h, g])
       expect(await aimAt(duo, seat, barrel, barrel.id, journal), 'tonneau visé').toBe(true);
+    // Un seul appui, une fois l'interface prête: image éclairée, bulle du tonneau posée en entier.
+    for (const side of [host, guest]) {
+      await side.untilLit();
+      const bubble = side.game().locator('.lpl-ui .prompt');
+      await expect(bubble).toBeVisible({ timeout: 20_000 });
+      await expect
+        .poll(() =>
+          // Une pose finie reste listée (elle garde sa dernière image): seules comptent celles en cours.
+          bubble.evaluate(
+            (node) =>
+              node.getAnimations({ subtree: true }).filter((a) => a.playState !== 'finished')
+                .length,
+          ),
+        )
+        .toBe(0);
+    }
     await host.press('Space');
     await expect(guest.game().locator('.lpl-quilles-invitation')).toBeVisible({ timeout: 40_000 });
     await guest.press('Space');
@@ -352,12 +396,13 @@ test('quilles: l’avis laisse voir le niveau à bulle du lanceur', async ({ bro
         gain.style.setProperty('opacity', '1', 'important');
       });
       const parts: Part[] = ['avis', 'score', 'tronc', 'horloge', 'gain', 'besoins', 'endurance'];
-      if (role === 'lanceur') parts.push('niveau');
+      if (role === 'lanceur') parts.push('niveau', 'réplique', 'consigne', 'jauge');
       for (const width of [960, 1280, 1536])
         for (const zoom of [1, 1.15]) {
           await side.page.setViewportSize({ width, height: Math.round((width * 9) / 16) });
           await scaleTo(side, zoom);
           await pin(side, { avis: true, gain: true, endurance: true });
+          if (role === 'lanceur') await pin(side, { réplique: true, consigne: true, jauge: true });
           for (const pair of await crossings(side, seat.index, parts))
             all.push(`${role} ${String(width)} x${String(zoom)}: ${pair}`);
           await side.shot(`${role}-${String(width)}-${String(zoom)}`);

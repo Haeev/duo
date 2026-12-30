@@ -28,6 +28,8 @@ const OpSchema = v.union([
 type Op = v.InferOutput<typeof OpSchema>;
 
 const MAX_OPS = 2000;
+/** Morceaux d'une révision au plus: au-delà, l'invité la refuse et garde son dernier état. */
+export const MAX_PARTS = 64;
 
 export const KeyedPartSchema = v.strictObject({
   tick: TickSchema,
@@ -37,7 +39,7 @@ export const KeyedPartSchema = v.strictObject({
   /** Révision de départ; -1: révision complète, à partir d'un état vide. */
   base: v.pipe(IntSchema, v.minValue(-1)),
   part: v.pipe(IntSchema, v.minValue(0)),
-  parts: v.pipe(IntSchema, v.minValue(1), v.maxValue(64)),
+  parts: v.pipe(IntSchema, v.minValue(1), v.maxValue(MAX_PARTS)),
   ops: v.pipe(v.array(OpSchema), v.maxLength(MAX_OPS)),
 });
 export type KeyedPart = v.InferOutput<typeof KeyedPartSchema>;
