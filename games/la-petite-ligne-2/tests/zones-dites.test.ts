@@ -251,10 +251,8 @@ it('un autre habitant prend la parole: la voix dit son nom, pas « Toi » (DK05)
   );
   const zone = (name: string): string =>
     (root.querySelector(`.${name}`)?.textContent ?? '?').replaceAll('\u00a0', ' ');
-  const guest = content.places.aubrune?.dialogues
-    .flatMap((d) => Object.entries(d.nodes).map(([node, n]) => ({ d, node, n })))
-    .find(({ d, n }) => n.kind === 'line' && n.speaker !== 'player' && n.speaker !== d.villager);
-  if (guest?.n.kind !== 'line') throw new Error('aucune réplique d’un autre habitant');
+  // Une réplique factice: aucun dialogue livré ne fait plus parler un tiers (VN02).
+  const guest = { d: { villager: 'lucie' }, node: 'fin', n: { speaker: 'firmin' } };
   const nameOf = (id: string): string =>
     content.places.aubrune?.villagers.find((v) => v.id === id)?.name ?? '?';
   const view = (node: string, speaker: string, text: string, options: unknown[] = []): TalkView =>

@@ -124,7 +124,10 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
 
   // --- Fichiers ---------------------------------------------------------------------------
   const buffers = new Map<string, AudioBuffer>();
-  const missing: string[] = [];
+  const missing = new Set<string>();
+  /** Fichiers à redemander: essais ratés, et l'heure du prochain (s, comptées par les images). */
+  const retries = new Map<string, { tries: number; at: number }>();
+  let frameClock = 0;
   const load =
     options.load ??
     (async (url: string): Promise<AudioBuffer> => {
@@ -141,20 +144,33 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
   }
   for (const timbre of Object.values(tables.voices.timbres)) wanted.add(timbre.file);
   for (const layer of Object.values(tables.ambience.layers)) wanted.add(layer.file);
+  /** Une lecture ratée se redemande: sinon le son serait muet ici tout le séjour, et pas chez l'autre. */
+  function failed(file: string, reason: string): void {
+    missing.add(file);
+    const tries = (retries.get(file)?.tries ?? 0) + 1;
+    const wait = tables.tuning.retrySeconds[tries - 1];
+    if (tries === 1) warn(`audio: fichier illisible: ${file} (${reason})`);
+    if (wait !== undefined) retries.set(file, { tries, at: frameClock + wait });
+    else {
+      retries.delete(file);
+      warn(`audio: fichier perdu après ${String(tries)} essais: ${file}`);
+    }
+  }
   const fetchAll = (files: Iterable<string>): Promise<void> =>
     Promise.all(
       [...files].map(async (file) => {
         const url = options.assetUrl(file);
         if (url === null) {
-          missing.push(file);
+          missing.add(file);
           warn(`audio: fichier absent: ${file}`);
           return;
         }
         try {
           buffers.set(file, await load(url));
+          missing.delete(file);
+          retries.delete(file);
         } catch (error) {
-          missing.push(file);
-          warn(`audio: fichier illisible: ${file} (${String(error)})`);
+          failed(file, String(error));
         }
       }),
     ).then(() => undefined);
@@ -185,10 +201,24 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
         coming.push(fetchAll(files).then(() => void lateState.set(system, 'loaded')));
       } else if (state === 'loaded') {
         lateState.delete(system);
-        for (const file of files) if (!wanted.has(file)) buffers.delete(file);
+        for (const file of files) {
+          if (wanted.has(file)) continue;
+          buffers.delete(file);
+          retries.delete(file);
+          missing.delete(file);
+        }
       }
     }
     return coming.length === 0 ? DONE : Promise.all(coming).then(() => undefined);
+  }
+
+  /** Redemande ce qui a échoué, quand son attente est passée. */
+  function retryMissing(): void {
+    for (const [file, retry] of retries) {
+      if (frameClock < retry.at) continue;
+      retry.at = Number.POSITIVE_INFINITY;
+      void fetchAll([file]);
+    }
   }
 
   // --- Lecture ----------------------------------------------------------------------------
@@ -500,7 +530,9 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     if (disposed) return;
     const world = view.world();
     const local = view.localIndex();
+    frameClock += dt;
     void followPlace();
+    if (retries.size > 0) retryMissing();
     updateHeld(world);
     if (world === null || local === null) return;
     if (world.common.phase === 'day') {
@@ -547,11 +579,14 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
       applySettings();
       keepFields(storage, tables.tuning.storageKey, changed);
     },
-    stats: () => ({ loaded: buffers.size, missing, voices: active.size }),
+    stats: () => ({ loaded: buffers.size, missing: [...missing], voices: active.size }),
     ready: () => loading,
     async readyToOpen() {
       const place = view.world()?.common.place;
-      if (place === undefined) return;
+      if (place === undefined) {
+        warn('audio: état de la partie pas encore là, ses sons se chargeront avec lui');
+        return;
+      }
       if (![...late.keys()].some((system) => systemAt(system, view.content, place))) return;
       const wait = LISTENING.table.townWaitSeconds;
       const first = await Promise.race([

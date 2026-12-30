@@ -115,7 +115,7 @@ const SEASON_OF: Readonly<Record<Season, string>> = {
 };
 
 /** « 5 h 12 », « 23 h »: l'heure de jeu d'une minute du jour. */
-function hourText(minute: number): string {
+export function hourText(minute: number): string {
   const rest = minute % 60;
   const tail = rest === 0 ? '' : `\u00a0${String(rest).padStart(2, '0')}`;
   return `${String(Math.floor(minute / 60) % 24)}\u00a0h${tail}`;

@@ -13,6 +13,8 @@ export interface UpdateConfig {
   readonly doneVisibleMs: number;
   /** Nouveaux essais automatiques après un échec, en ms. */
   readonly retryDelaysMs: readonly number[];
+  /** Un jeu abîmé n'attend plus qu'Internet, et la bibliothèque le promet: une recherche par minute. */
+  readonly awaitingMs: number;
 }
 
 export const UPDATE_CONFIG: UpdateConfig = {
@@ -21,4 +23,5 @@ export const UPDATE_CONFIG: UpdateConfig = {
   staleAfterMs: 3 * 60 * 1000,
   doneVisibleMs: 6_000,
   retryDelaysMs: [60_000, 5 * 60_000, 15 * 60_000],
+  awaitingMs: 60_000,
 };

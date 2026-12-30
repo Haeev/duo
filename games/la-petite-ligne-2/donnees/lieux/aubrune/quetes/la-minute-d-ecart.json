@@ -1019,7 +1019,7 @@
         {
           "id": "veille-du-train",
           "objective": "Le train passe dans la matinée, entre 8 h et 13 h. D'ici là, sois reposé (au lit s'il le faut) et lavé (la pompe suffit).",
-          "doneText": "Un bon somme et une toilette : le train peut venir.",
+          "doneText": "Repos et toilette : à vous deux, le compte y est.",
           "target": {
             "point": "maison-lit-g"
           },

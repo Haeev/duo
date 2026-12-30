@@ -13,7 +13,7 @@ Fiches: `games/la-petite-ligne-2/donnees/lieux/aubrune/commerces/`. Chaque comme
 | Café de la Halte | Colette (acte 2) | comptoir au fond de la salle, à droite | 7 h à 22 h | soupe de légumes (plat du jour), omelette | poissons, légumes, œufs, plats cuisinés (le mieux payé) | 85 € |
 | Mercerie Mérigot | Solange | comptoir de la boutique, à l'ouest de la porte | 7 h à 19 h 30 | sac de toile (après les besaces), filet à insectes, savon parfumé (section 4.4) | coquelicots, vieilles pièces | 10 € |
 | Forge Cazals | Mado | râtelier de la forge | 7 h à 20 h | hache, bêche (pierre à aiguiser retirée de la vente le 5 décembre: on répare les outils à la meule, 2 €) | pierres, bûches | 8 € |
-| Menuiserie Cornu | Basile | en lui parlant, sous son auvent | 7 h à 20 h | planche (bourse ou coffre commun), marteau | bûches (le mieux payé) | 35 € |
+| Menuiserie Cornu | Basile | en lui parlant, sous son auvent | 7 h à 20 h | planche (bourse ou coffre commun), marteau | bûches (le mieux payé), bois flotté, pierres | 35 € |
 | Cour des Delmas | Margot (acte 3) | en lui parlant, dans la cour de la ferme | 7 h à 20 h | carotte, poireau, pomme de terre, grain, graines et plants (dont carotte, poireau, pomme de terre) moins chers qu'au bourg | mûres, coquelicots | 6 € |
 
 Raisons des emplacements. Les cinq comptoirs sont ceux que le plan dessinait « à créer »; ils deviennent cinq types de meubles (`comptoir-epicerie`, `comptoir-fournil`, `comptoir-cafe`, `comptoir-mercerie`, `ratelier-de-la-forge`). Faute de modèle de comptoir livré, ils montrent la table de ferme (`table-farm`), le tonneau (`barrel`, au café) et l'étagère (`shelf`, à la forge), trois modèles livrés: une ligne à changer dans chaque fiche quand les modèles `comptoir` et `ratelier` existeront. Deux ont bougé d'une case pour tenir sur la grille et laisser libre l'axe de la porte: le comptoir d'Odette (2,5; 3) et celui d'Achille, à l'est devant le four (5; 2,5). Celui de Colette garde sa case (4,5; 1,5) et n'en fait qu'une: large de deux, il fermait soit le passage derrière le comptoir, soit l'accès à la table de l'est. Le râtelier de la forge donnait une hache forgée gratuite par jour: il est devenu le comptoir de Mado. Basile et Margot vendent dehors, là où ils travaillent: pas de comptoir à inventer.
@@ -34,12 +34,12 @@ Prix de base en euros. « Meilleur rachat » dit où porter l'objet: c'est la le
 | Mûres | 0,50 (Fournil) | 0,40 (Café, Delmas), 0,30 (Épicerie) | |
 | Coquelicot | 0,60 (Mercerie) | 0,50 (Café, Delmas), 0,40 (Épicerie) | |
 | Bûche | 1,40 (Menuiserie) | 0,50 (Fournil), 0,40 (Forge) | |
-| Pierre | 0,60 (Forge) | | |
+| Pierre | 0,60 (Forge) | 0,50 (Menuiserie) | |
 | Vieille pièce | 2,00 (Mercerie) | | |
 | Coquille de rivière | 1,20 (Mercerie) | 0,60 (Café) | |
 | Coquille d'escargot d'eau | 0,40 (Mercerie) | | |
 | Galet veiné | 0,90 (Mercerie) | | |
-| Bois flotté | 0,70 (Mercerie) | 0,50 (Café) | |
+| Bois flotté | 0,70 (Mercerie) | 0,60 (Menuiserie), 0,50 (Café) | |
 | Tesson de faïence | 1,00 (Café) | | |
 | Plume de héron | 0,80 (Mercerie) | | |
 | Plume de martin-pêcheur | 2,40 (Mercerie) | | |
@@ -526,3 +526,4 @@ La brique n'existe pas: l'événement `collection_completed` part (`collections/
 | 2026-12-05 | Durées de la maison recalculées par `economie_aubrune.py`, réparé (salle d'eau de 120 € et rayon tournant lus dans les données): salle d'eau 9, 8, 8; chambre 15, 13, 13; troisième pièce 25, 21, 21; étage 42, 34, 34 (tranquille, médian, appliqué). Le jour 11 de la salle d'eau est corrigé en jour 8 (médian, appliqué) ou 9 (tranquille). | sections 4.4 et 4.6; les durées viennent du script; aucun prix ni gain du jeu changé. |
 | 2026-12-05 | Pierre à aiguiser retirée de la vente (décision du client): on répare les outils uniquement à la meule de la forge, 2 €. Retirée du rayon de la forge (section 1), de la ligne de prix (section 2), du bonus de la tourte (section 2), des offres du comptoir (section 5) et de la liste des objets vendus sans modèle (section 6). Aucun total recalculé. | décision du client du 2026-12-05. |
 | 2026-12-05 | Sections 3, 6.1, 8.2 et 8.3 recalculées sur la sortie des scripts réparés (`economie_aubrune.py`, `meubles_aubrune.py`): revenu brut du duo médian à l'acte 3 130,37 € (au lieu de 133,60), maison meublée au jour 42, 34, 34, ou 44, 36, 36 avec 30 % des bourses; confort final 84,5. | `meubles_aubrune.py` plantait (signature de `jours_de_la_maison` changée avec la salle d'eau): corrigé. Aucun prix ni gain du jeu changé. |
+| 2026-12-30 | Besoin du jour de la Menuiserie: bûche, bois flotté ou pierre, à tour de rôle (il n'avait que la bûche, payée 2,10 € tous les jours au lieu de 1,40); rachats de bois flotté 0,60 et de pierre 0,50. Aucun meilleur rachat ne change. Tous commerces: jamais le même besoin deux jours de suite s'il y en a plusieurs. | relecture du lot B, GA01, GA02, GA07 |

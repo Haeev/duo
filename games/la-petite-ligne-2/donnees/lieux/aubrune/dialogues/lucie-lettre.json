@@ -29,7 +29,7 @@
     "n3-firmin-1": {
       "kind": "line",
       "speaker": "lucie",
-      "text": "Il est derrière toi. Il lit par-dessus ton épaule depuis le début. Il fait celui qui regarde un nuage.",
+      "text": "Pas la peine: il l'a lue par-dessus mon épaule, à la tournée. Il faisait celui qui regarde un nuage.",
       "next": "fin"
     },
     "n3-hier-1": {
@@ -59,9 +59,8 @@
     },
     "fin": {
       "kind": "line",
-      "speaker": "firmin",
-      "text": "Celle-là, garde-la. Et dis-lui toi-même que la barrière est repeinte. Enfin, elle le sera demain.",
-      "emote": "sad",
+      "speaker": "lucie",
+      "text": "Firmin te fait dire: « Celle-là, garde-la. Et dis-lui toi-même que la barrière est repeinte. Enfin, elle le sera demain. »",
       "next": null
     }
   }

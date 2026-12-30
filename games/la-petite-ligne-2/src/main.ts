@@ -27,7 +27,8 @@ import { createSession } from './session';
 import { savedPlaces } from './sauvegarde/sauvegarde';
 import { createGameAudio } from './audio/index';
 import { createSurfaceLookup } from './audio/sol';
-import { createGameMusic, createGameStage } from './audio/musique/index';
+import { createLateStage } from './audio/musique/a-la-demande';
+import { createGameMusic } from './audio/musique/index';
 import { DEFAULT_UI_SETTINGS, memorySettings } from './interface/carnet/reglages-ui';
 import { loadUiSettings, saveUiSettings } from './interface/carnet/memoire';
 import { shakeSecondsFor, shakeWanted } from './interface/secousse';
@@ -168,8 +169,8 @@ const music = createGameMusic({
     duo.log.warn(message, data);
   },
 });
-// Musique jouée à l'instrument: l'accompagnement et les notes, calés sur l'heure de session.
-const stageSound = createGameStage({
+// Musique jouée à l'instrument, calée sur l'heure de session; son code vient après la première image.
+const stageSound = createLateStage({
   audio: duo.audio,
   music,
   sessionNow: () => duo.net.sessionTimeMs(),
@@ -309,8 +310,7 @@ duo.on('resume', picture.resync);
 let loadedFor: string | null = null;
 
 // Sinon le thème d'arrivée, demandé à la première image, ne serait pas encore décodé.
-await music.readyToOpen();
-await sound.readyToOpen();
+await Promise.all([music.readyToOpen(), sound.readyToOpen()]);
 duo.loop.start({
   hz: SIM_HZ,
   step: () => {
@@ -333,6 +333,7 @@ duo.loop.start({
       renderer.frame(frame.dt, frame.alpha);
       sound.frame(frame.dt);
       music.frame(frame.dt);
+      stageSound.frame();
       // Après le rendu: la projection lit la caméra de l'image qui vient d'être dessinée.
       // En pause, les pas sont arrêtés: l'interface arrête ses horloges avec eux (un combat de
       // pêche ou une cuisson joués ici continueraient seuls, et l'hôte refuserait le résultat).

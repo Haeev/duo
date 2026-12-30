@@ -117,7 +117,7 @@ describe('début de partie', () => {
 
   it('main.ts attend cette ouverture avant de lancer la boucle', () => {
     const main = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8');
-    const wait = main.indexOf('await music.readyToOpen()');
+    const wait = main.indexOf('await Promise.all([music.readyToOpen(), sound.readyToOpen()])');
     expect(wait).toBeGreaterThan(0);
     expect(wait).toBeLessThan(main.indexOf('duo.loop.start('));
   });
