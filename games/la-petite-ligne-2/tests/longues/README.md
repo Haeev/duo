@@ -10,6 +10,10 @@ Fichiers `*.longue.ts`, hors de `pnpm test`: parties de plus d'une journée de j
 
 `reprise-0-24.longue.ts`: deux parties de la 0.24.0 menées au bout de l'acte 1 et de l'acte 3. Journaux: `.atelier/robot/reprise-*.txt`.
 
+`tramway-passants.longue.ts`: l'heure figée à chacune des 44 minutes de pointe d'Hautefonte, la rame finit d'arriver sans traverser un passant (45 s). La suite rapide en joue une sur six.
+
+`visa-service.longue.ts`: le premier service de la brasserie joué jusqu'à son heure de fin (20 s). La suite rapide en compte trois d'avance et le ferme au sixième.
+
 `file-de-scenes.longue.ts`: combien de scènes passent par la file dans une partie entière du robot, derrière quoi et combien de temps. Relevé: `.atelier/robot/file-de-scenes.json`.
 
 `sans-etages.longue.ts`: la marche des joueurs et des habitants et tous les maillages d'Aubrune et d'Hautefonte, égaux au dernier bit près d'une version du code à l'autre (ADR 0028). Ne se lance que par `bash outils/comparer-sans-etages.sh <avant> [<après>]` (depuis `games/la-petite-ligne-2`; deux copies jetables, les données d'`<avant>` des deux côtés). À jouer avant d'accepter un lot qui touche à la marche ou au rendu du sol. Un écart n'est une faute que si le lot ne devait rien changer.
