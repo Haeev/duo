@@ -6,9 +6,11 @@ import { describe, expect, it, vi } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { createDecisionBanner, decisionReminderTexts } from '../src/interface/rappel-decision';
 import { UI_TUNING } from '../src/interface/reglages';
+import { noticeTime } from '../src/interface/temps-avis';
 import { aimOf } from '../src/simulation/briques/visee';
 import { talkView } from '../src/simulation/dialogues/conversation';
 import type { Sim } from '../src/simulation/noyau/pas';
+import { decisionKey } from '../src/simulation/quetes/decisions';
 import { remember } from '../src/simulation/regles/memoire';
 import { installDom, type FakeElement } from './aides-dom';
 import { act, contentWith, contextOf, wait } from './aides-l3';
@@ -221,6 +223,15 @@ describe('décision à deux au comptoir tenu', () => {
     expect(run(2000)).toBe('entier');
     expect(run(long)).toBe('replié');
     expect(heard).toHaveLength(2);
+    // Le coup d'œil le déplie, le temps qu'il est ouvert (DJ01).
+    noticeTime.glancing = true;
+    expect(run(100)).toBe('entier');
+    noticeTime.glancing = false;
+    expect(run(100)).toBe('replié');
+    // Des avis passent: déjà lu, il reste (DJ03).
+    notice.hidden = false;
+    expect(run(1000)).toBe('replié');
+    notice.hidden = true;
     const line = (name: string): string =>
       (root.querySelector(`.decision-rappel__${name}`)?.textContent ?? '').replaceAll(
         '\u00a0',
@@ -228,19 +239,37 @@ describe('décision à deux au comptoir tenu', () => {
       );
     const folded = (): string => ['suite', 'dit', 'tour'].map(line).join(' ').replace('  ', ' ');
     expect(folded()).toBe(
-      `La Baronne : ${sim.world.players[1].name} dit « On l'offre au café ». À toi.`,
+      `La Baronne : ${sim.world.players[1].name} dit « On l'offre au café ». À toi : vois Achille Pradel.`,
     );
+    // Changé pendant que des avis passent: il reste replié, à jour, et se déplie quand ils ont fini.
+    // Et tant qu'une conversation est ouverte, on écoute l'habitant: il ne se dit qu'ensuite (DK03).
+    const talk = document.createElement('div') as unknown as FakeElement;
+    talk.className = 'dialogue';
+    root.append(talk);
+    notice.hidden = false;
+    sayAtCounter(sim, 0, 'relacher');
+    expect(run(1000)).toBe('replié');
+    expect(folded()).toContain('pas d’accord');
+    notice.hidden = true;
+    expect(run(long)).toBe('entier');
+    expect(heard.at(-1)).toBe('');
+    talk.hidden = true;
+    expect(run(500)).toBe('entier');
+    expect(heard.at(-1)).toContain('un seul de vous deux suffit');
+    expect(run(long)).toBe('replié');
     // Changé pendant une scène: rien ne se dit tant qu'on ne le voit pas; entier quand il reparaît.
     root.classList.add('lpl-ui--scene');
     run(500);
-    sayAtCounter(sim, 0, 'relacher');
+    // Les deux avis s'échangent: toujours un désaccord, dit autrement.
+    remember(contextOf(sim), decisionKey('baronne', 0), 'friture', 0);
+    remember(contextOf(sim), decisionKey('baronne', 1), 'relachee', 1);
     run(1000);
     expect(heard.at(-1)).toBe('');
     root.classList.remove('lpl-ui--scene');
     expect(run(1000)).toBe('entier');
-    expect(heard.at(-1)).toContain('Toi : « On la relâche »');
+    expect(heard.at(-1)).toContain("Toi : « On l'offre au café »");
     expect(run(long)).toBe('replié');
-    expect(folded()).toBe('La Baronne : pas d’accord. Parlez-en.');
+    expect(folded()).toBe('La Baronne : pas d’accord. Parlez-en, puis vois Achille Pradel.');
     vi.unstubAllGlobals();
   });
 
@@ -250,7 +279,7 @@ describe('décision à deux au comptoir tenu', () => {
     expect(decisionReminderTexts(sim.world, sim.content, 1)[0]?.short).toEqual({
       title: 'La Baronne\u00a0:',
       said: "tu dis «\u00a0On l'offre au café\u00a0».",
-      turn: `À ${sim.world.players[0].name}.`,
+      turn: `À ${sim.world.players[0].name} de voir Achille Pradel.`,
     });
   });
 

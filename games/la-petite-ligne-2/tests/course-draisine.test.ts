@@ -2,7 +2,7 @@
 // la course du portail jouée à deux jusqu'au temps final, le rythme qui compte, l'abandon, la
 // reprise d'une sauvegarde, la même course chez l'invité (coupure comprise), et une course
 // factice tirée du gabarit. Tests courts, graine fixe.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import type { RailVehicleState } from '../src/etat/vehicules';
@@ -20,10 +20,12 @@ import { idleInput, type Intent, type StepInput } from '../src/simulation/noyau/
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import { step, type Sim } from '../src/simulation/noyau/pas';
 import { recall, remember } from '../src/simulation/regles/memoire';
+import { createVehicleGauge } from '../src/interface/vehicule';
 import { plan } from '../outils/nouveau';
 import { fileURLToPath } from 'node:url';
 import { MEMBERS, newSim } from './aides';
 import { cutBench, type Turn } from './aides-coupure';
+import { installDom } from './aides-dom';
 import { contentWith, contextOf } from './aides-l3';
 
 type Json = Record<string, unknown>;
@@ -291,5 +293,40 @@ describe('course: gabarit', () => {
     expect(broken((r) => (r.vehicle = 'velorail'))).toThrow(/véhicule inconnu/);
     expect(broken((r) => (r.via = ['moulin']))).toThrow(/arrêt « moulin »/);
     expect(broken((r) => (r.target = { seconds: 200, name: 'x' }))).toThrow(/limite/);
+  });
+
+  it('au lecteur d’écran: la règle, le départ, chaque passage; le chrono se tait', () => {
+    const sim = aboard();
+    const page = installDom();
+    const gauge = createVehicleGauge(
+      page.body as unknown as HTMLElement,
+      content,
+      (code) => code,
+      () => 'aubrune',
+    );
+    const heard: string[] = [];
+    const look = (): void => {
+      gauge.frame(sim.world.tick * 30, sim.world, 0, false);
+      const text = page.body.querySelector('.draisine-dite')?.textContent ?? '?';
+      if (text !== heard.at(-1)) heard.push(text);
+    };
+    look();
+    expect(heard[0]).toContain(content.places.aubrune?.races[RACE]?.lines.rule);
+    expect(page.body.querySelector('.rail')?.getAttribute('role')).toBe('group');
+    tick(sim, [{ player: 0, intent: TOGGLE }]);
+    look();
+    expect(heard).toHaveLength(2);
+    race(sim, 0.8, { seconds: 1 });
+    for (let i = 0; i < 6; i++) {
+      race(sim, 0.8, { seconds: 1 });
+      look();
+    }
+    // Six relevés du chrono, un seul message: le passage visé.
+    expect(heard).toHaveLength(3);
+    expect(heard[2]).toMatch(/^(Prochain passage|Arrivée)/u);
+    gauge.frame(0, sim.world, 0, true);
+    expect(page.body.querySelector('.draisine-dite')?.textContent).toBe('');
+    gauge.dispose();
+    vi.unstubAllGlobals();
   });
 });

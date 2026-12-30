@@ -15,6 +15,7 @@ import { fill } from '../textes';
 import { createKeyReader, type KeysOf } from '../touches';
 import { readCard, waitView, windowView, type ReadCard, type WindowView } from './modele';
 import { STREET_TEXTS as T } from './textes';
+import { createSpokenZone } from '../zone-dite';
 import './rue.css';
 
 export interface StreetScreen {
@@ -45,9 +46,11 @@ export function createStreetScreen(
   const isDown = (code: string): boolean => code === 'ArrowDown' || pad.is('down', code);
   const layer = el('div', { class: 'lpl-street-layer' });
   root.append(layer);
-  const countdown = el('div', { class: 'lpl-street-wait', role: 'status' });
+  const countdown = el('div', { class: 'lpl-street-wait', 'aria-hidden': 'true' });
   countdown.hidden = true;
-  root.append(countdown);
+  const waitSaid = createSpokenZone('attente-de-rue-dite');
+  root.append(countdown, waitSaid.node);
+  let waitedFor = '';
 
   let open: Open | null = null;
   let openedAt = 0;
@@ -158,6 +161,10 @@ export function createStreetScreen(
       if (wait !== null) lastWait = { target: wait.target, what: wait.what };
       countdown.hidden = wait === null;
       if (wait !== null && countdown.textContent !== wait.line) countdown.textContent = wait.line;
+      // Dite une fois au début: les minutes qui défilent se taisent, l'arrivée a son avis.
+      const awaited = wait === null ? '' : `${wait.target}|${wait.what}`;
+      if (awaited !== waitedFor) waitSaid.say(wait === null ? '' : wait.line);
+      waitedFor = awaited;
       if (open?.kind !== 'browse') return;
       view = windowView(content, world, me, open.shop);
       if (view === null) {
@@ -188,6 +195,7 @@ export function createStreetScreen(
     dispose() {
       layer.remove();
       countdown.remove();
+      waitSaid.node.remove();
     },
   };
 }

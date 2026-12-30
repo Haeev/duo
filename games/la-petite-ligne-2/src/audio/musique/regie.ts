@@ -48,6 +48,8 @@ export interface MusicOptions {
   readonly storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
   /** Heure de session commune aux deux machines (ms): la position des airs et les silences s'y calent. */
   readonly sessionNow: () => number;
+  /** Duo tient la partie en pause (les images continuent): un thème en attente ne part pas sans l'autre. */
+  readonly paused?: () => boolean;
   readonly warn?: (message: string, data?: unknown) => void;
   /** Arrivée dans un lieu (et au début de la partie). */
   readonly onPlace?: (place: string) => void;
@@ -90,7 +92,10 @@ export interface MusicDirector {
   listen(trackId: string): boolean;
   /** Arrête l'écoute (fermer le carnet, « Arrêter »); l'ambiance revient. Sans écoute: rien. */
   stopListening(): void;
-  /** Des coups de cloche à nu, ou un instrument à portée: `listen` ne lance rien d'ici leur fin. */
+  /**
+   * Des coups de cloche à nu, le thème d'un lieu où l'on descend, ou un instrument à portée:
+   * `listen` ne lance rien d'ici leur fin.
+   */
   waits(): boolean;
   /** Air écouté, `null`: aucun (l'écoute finie d'elle-même revient à `null`). */
   listening(): string | null;
@@ -131,8 +136,6 @@ interface Voice {
 
 const OPEN_HZ = 20000;
 const REMOVED_DB = -60;
-/** Un jingle à peine parti, repris par un plus important, s'éteint sans claquer (s). */
-const JINGLE_CUT_SECONDS = 0.05;
 /** Marge avant un départ (s): toutes les tiges partent au même instant. */
 const START_DELAY = 0.05;
 /** Un fondu de sortie est éteint après ce multiple de sa durée. */
@@ -142,6 +145,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   const { host, view, table } = options;
   const ctx = host.context;
   const warn = options.warn ?? ((): void => undefined);
+  const paused = options.paused ?? ((): boolean => false);
   const storage = options.storage ?? null;
   const timing = table.timing;
   let settings = loadMusicSettings(table, storage);
@@ -384,7 +388,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     if (last !== undefined && clock - last < timing.jingleCooldownSeconds) return false;
     if (recent !== null && clock - recent.at < timing.jingleGroupSeconds) {
       if (rankOf(recent.id) <= rankOf(id)) return false;
-      recent.fade(clock === recent.at ? 0 : JINGLE_CUT_SECONDS);
+      recent.fade(clock === recent.at ? 0 : timing.jingleCutSeconds);
     }
     lastJingle.set(id, clock);
     const t = ctx.currentTime;
@@ -455,7 +459,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       playJingle(id, own);
     }
     // Le thème passe après un petit air commencé: jamais deux mélodies à la fois.
-    if (theme !== null && clock >= theme.at && clock >= (recent?.until ?? 0)) {
+    if (theme !== null && !paused() && clock >= theme.at && clock >= (recent?.until ?? 0)) {
       const { id } = theme;
       theme = null;
       // Un thème qui ne part pas (pas encore décodé) ne fait pas attendre la musique.
@@ -495,6 +499,8 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   /** Dernier lieu où le duo a posé le pied: au départ du train, `place` est déjà celui d'arrivée. */
   let arrivedPlace: string | null = null;
   let riding = false;
+  /** Partie rejointe en cours (jeu relancé): on y entre en pause, avant d'avoir le moindre état. */
+  let joining = false;
   let holdUntil = 0;
   let lastChoice: MusicChoice = choose(table, {
     place: '',
@@ -510,8 +516,10 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   let heard: MusicContext | null = null;
   /** Des coups de cloche sonnent. L'air, lui, se tait dès le début de leur scène (`clearSeconds`). */
   const tolling = (): boolean => clock < tollEnds || (heard !== null && stillTolling(table, heard));
-  /** « Écouter » attend: des coups de cloche, ou un instrument joué à portée, passent d'abord. */
-  const waits = (): boolean => tolling() || hushed;
+  /** Le thème d'arrivée attend son tour, ou sonne: la musique du lieu ne vient qu'après. */
+  const welcoming = (): boolean => theme !== null || clock < holdUntil;
+  /** « Écouter » attend: des coups de cloche, le thème, un instrument joué à portée passent d'abord. */
+  const waits = (): boolean => tolling() || welcoming() || hushed;
   /** Le prochain départ est un recalage, ou l'ouverture d'une soirée: son fondu en dépend. */
   let resyncing = false;
   let opening = false;
@@ -551,7 +559,8 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     if (now.place !== arrivedPlace && !riding) {
       // On y descend: le train s'arrête, son thème court sonne, puis la musique reprend.
       arrivedPlace = now.place;
-      const id = table.arrivals[now.place];
+      const id = joining ? undefined : table.arrivals[now.place];
+      joining = false;
       if (id !== undefined)
         theme = { id, own: true, at: clock + (rode ? timing.trainStopSeconds : 0) };
     }
@@ -563,7 +572,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       if (lastChoice.clearSeconds !== null) clearAir(lastChoice.clearSeconds);
     }
     playQueued();
-    const held = theme !== null || clock < holdUntil;
+    const held = welcoming();
     const wanted = held ? null : lastChoice.track;
     quiet = !held && silent(now.place, lastChoice);
     if (active !== null && drifted(active, dt)) {
@@ -633,7 +642,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   }
 
   function pacerTrackNow(): string | null {
-    return quiet || clock < holdUntil || listened !== null || hushed ? null : lastChoice.track;
+    return quiet || welcoming() || listened !== null || hushed ? null : lastChoice.track;
   }
 
   function listen(trackId: string): boolean {
@@ -671,6 +680,10 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   function frame(dt: number): void {
     if (disposed) return;
     clock += dt;
+    if (paused()) {
+      if (view.world() === null) joining = true;
+      if (theme !== null) theme = { ...theme, at: theme.at + dt };
+    }
     playQueued();
     if (listened !== null && clock >= listened.endsAt) stopListening();
     tickClock += dt;

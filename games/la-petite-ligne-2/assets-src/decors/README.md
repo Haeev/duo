@@ -18,8 +18,8 @@ Chacune a son README (recette d'ajout sans code, contrôle, planche sur le rendu
 2. Une forme neuve: une `sorte` de plus dans `repere` (`recoltables-aubrune/familles.py`), puis l'entrée.
 3. `etats = ["bare"]` si le repère change une fois vidé: il lui faut les deux dessins.
 4. Une teinte ou un matériau de plus: une ligne dans `[teintes]` ou `[materiaux]`, sous le même nom que dans `recoltables.toml`.
-5. `bash games/la-petite-ligne-2/assets-src/decors/reperes-communs/construire.sh`: doit finir par `0 erreur(s)` (un nom de chaîne inconnu en est une).
-6. Branche la fiche du meuble: `"model": "<id>"`. Regarde-le: `pnpm atelier voir <lieu>`.
+5. `bash games/la-petite-ligne-2/assets-src/decors/reperes-communs/construire.sh`: doit finir par `0 erreur(s)`. Une `sorte` mal écrite arrête tout et montre le message; un nom de chaîne, une option ou un identifiant de `--seuls` inconnus sont des erreurs.
+6. Branche la fiche du meuble: `"model": "<id>"`. Un meuble dont le modèle n'existe pas est refusé (exceptions nommées: `[meubles.sans_modele]` de `recoltables-aubrune/recoltables.toml`). Regarde-le: `pnpm atelier voir <lieu>`.
 
 Un modèle ne passe ici que si deux lieux au moins le montrent. Un modèle d'un seul lieu reste dans la chaîne de ce lieu.
 

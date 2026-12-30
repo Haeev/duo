@@ -25,6 +25,12 @@ export const SHOP_TEXTS = {
   dailyShort: 'Du jour',
   daily: '{rayon} : aujourd’hui seulement',
   quantity: 'Quantité',
+  /** Pour un lecteur d'écran. */
+  quantitySaid: 'Quantité\u00a0: {n} sur {max}',
+  placeSaid: '{objet}. {i} sur {n}',
+  chestSaid: '{touche}\u00a0: {quoi}, {etat}',
+  yes: 'oui',
+  no: 'non',
   less: 'Moins',
   more: 'Plus',
   totalBuy: 'Total : {montant}',
