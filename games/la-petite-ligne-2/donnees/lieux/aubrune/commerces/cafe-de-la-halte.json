@@ -220,6 +220,32 @@
   ],
   "dailyBuyCap": 8500,
   "dailyNeeds": ["goujon", "ablette", "perche", "truite", "radis", "tomate", "oeuf"],
+  "needRules": {
+    "goujon": {
+      "says": "Aujourd'hui, je cherche du goujon, et je le paie mieux. La friture n'attend pas."
+    },
+    "ablette": {
+      "says": "Aujourd'hui, je cherche de l'ablette, et je la paie mieux. Bien frite, elle ne touche pas l'assiette."
+    },
+    "perche": {
+      "says": "Aujourd'hui, je cherche de la perche, et je la paie mieux. J'ai la poêle, il me manque le poisson."
+    },
+    "truite": {
+      "seasons": ["spring", "summer", "autumn"],
+      "says": "Aujourd'hui, je cherche une truite, et je la paie mieux. Au beurre, sans rien."
+    },
+    "radis": {
+      "seasons": ["spring", "autumn"],
+      "says": "Aujourd'hui, je cherche des radis, et je les paie mieux. Du sel, du pain, et on se tait."
+    },
+    "tomate": {
+      "seasons": ["spring", "summer"],
+      "says": "Aujourd'hui, je cherche des tomates, et je les paie mieux. Bien rouges, je ne discute pas."
+    },
+    "oeuf": {
+      "says": "Aujourd'hui, je cherche des œufs, et je les paie mieux. Mes omelettes ne se font pas avec des promesses."
+    }
+  },
   "friendship": [
     {
       "hearts": 3,

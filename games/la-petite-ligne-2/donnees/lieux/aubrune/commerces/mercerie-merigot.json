@@ -161,6 +161,18 @@
   ],
   "dailyBuyCap": 1000,
   "dailyNeeds": ["coquelicot", "coquille-de-riviere", "plume-de-heron"],
+  "needRules": {
+    "coquelicot": {
+      "seasons": ["spring", "summer"],
+      "says": "Aujourd'hui, je cherche des coquelicots, et je les paie mieux. Il me faut du rouge pour la scène."
+    },
+    "coquille-de-riviere": {
+      "says": "Aujourd'hui, je cherche des coquilles de rivière, et je les paie mieux. La nacre, sous les lampions: un triomphe."
+    },
+    "plume-de-heron": {
+      "says": "Aujourd'hui, je cherche des plumes de héron, et je les paie mieux. J'ai un chapeau qui attend son entrée."
+    }
+  },
   "friendship": [
     {
       "hearts": 3,

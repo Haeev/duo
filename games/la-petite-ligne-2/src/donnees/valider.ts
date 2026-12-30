@@ -378,9 +378,10 @@ function checkShop(content: Content, place: PlaceContent, shop: ShopDef, problem
   const at = `lieu ${place.def.id}, commerce ${shop.id}`;
   if (shop.unattended !== undefined) {
     // Un tronc: personne à qui parler, rien à lui vendre, aucune amitié à gagner.
-    const { keeper, buys, friendship, dailyNeeds, dailyBuyCap, refusal, lines, talk } = shop;
+    const { keeper, buys, friendship, dailyNeeds, needRules, dailyBuyCap, refusal, lines, talk } =
+      shop;
     if (keeper !== '') problems.push(`${at}: \`keeper\` ou \`unattended\`, pas les deux`);
-    const extra = { friendship, dailyNeeds, dailyBuyCap, refusal, lines, talk };
+    const extra = { friendship, dailyNeeds, needRules, dailyBuyCap, refusal, lines, talk };
     const spoken = Object.entries(extra).flatMap(([key, value]) =>
       value === undefined ? [] : key,
     );

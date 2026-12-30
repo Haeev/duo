@@ -10,9 +10,18 @@
       "equals": "ouvert"
     },
     {
-      "type": "days_since",
-      "key": "aubrune.soupe.truite",
-      "atLeast": 2
+      "type": "any",
+      "conditions": [
+        {
+          "type": "days_since",
+          "key": "aubrune.soupe.truite",
+          "atLeast": 2
+        },
+        {
+          "type": "season_is",
+          "seasons": ["winter"]
+        }
+      ]
     },
     {
       "type": "not",
@@ -31,8 +40,23 @@
     }
   ],
   "once": null,
-  "start": "n1",
+  "start": "saison",
   "nodes": {
+    "saison": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "season_is",
+              "seasons": ["winter"]
+            }
+          ],
+          "next": "n1-hiver"
+        }
+      ],
+      "otherwise": "n1"
+    },
     "n1": {
       "kind": "line",
       "speaker": "achille",
@@ -59,9 +83,29 @@
         {
           "id": "plus-tard",
           "text": "Je guette encore le ciel gris.",
-          "when": [],
+          "when": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "season_is",
+                "seasons": ["winter"]
+              }
+            }
+          ],
           "effects": [],
           "next": "plus-tard-1"
+        },
+        {
+          "id": "plus-tard-hiver",
+          "text": "Garde-la-moi encore un peu.",
+          "when": [
+            {
+              "type": "season_is",
+              "seasons": ["winter"]
+            }
+          ],
+          "effects": [],
+          "next": "plus-tard-2"
         }
       ]
     },
@@ -93,6 +137,25 @@
         }
       ],
       "next": "merci"
+    },
+    "n1-hiver": {
+      "kind": "line",
+      "speaker": "achille",
+      "text": "Mmh. Colette cherche une truite, et l'hiver elles dorment au fond. J'en ai une dans la glace, prise avant les grands froids.",
+      "emote": "idea",
+      "next": "n2-hiver"
+    },
+    "n2-hiver": {
+      "kind": "line",
+      "speaker": "achille",
+      "text": "Une truite, ça se mérite. Mais l'hiver, personne n'en prend, même en dormant. Prends celle-ci, une seule.",
+      "next": "choix"
+    },
+    "plus-tard-2": {
+      "kind": "line",
+      "speaker": "achille",
+      "text": "Elle est au frais, elle a tout l'hiver. Moi aussi, si on me laisse dormir.",
+      "next": null
     }
   }
 }

@@ -44,7 +44,7 @@
     "n3": {
       "kind": "line",
       "speaker": "margot",
-      "text": "Et je te prends tes mûres et tes coquelicots: confitures et bouquets partent par le train du samedi.",
+      "text": "Et je te prends mûres et coquelicots: confitures et bouquets partent par le train du samedi. Bûches et pierres aussi, pour la cour.",
       "next": "choix"
     },
     "choix": {

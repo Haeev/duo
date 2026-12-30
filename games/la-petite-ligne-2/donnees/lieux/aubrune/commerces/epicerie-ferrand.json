@@ -203,6 +203,10 @@
       "price": 200
     },
     {
+      "item": "goujon",
+      "price": 80
+    },
+    {
       "item": "soupe-de-legumes",
       "price": 150
     },
@@ -212,7 +216,29 @@
     }
   ],
   "dailyBuyCap": 2000,
-  "dailyNeeds": ["oeuf", "radis", "tomate", "mures"],
+  "dailyNeeds": ["oeuf", "radis", "tomate", "mures", "goujon"],
+  "needRules": {
+    "oeuf": {
+      "after": "aubrune.acte1.vendu-odette",
+      "says": "Aujourd'hui, je cherche des œufs, et je les paie mieux. Je sais déjà à qui je les revends."
+    },
+    "radis": {
+      "seasons": ["spring", "autumn"],
+      "says": "Aujourd'hui, je cherche des radis, et je les paie mieux. On me les demande depuis ce matin, et je sais pourquoi."
+    },
+    "tomate": {
+      "seasons": ["spring", "summer"],
+      "says": "Aujourd'hui, je cherche des tomates, et je les paie mieux. Elles partent plus vite que mes nouvelles."
+    },
+    "mures": {
+      "seasons": ["summer", "autumn"],
+      "says": "Aujourd'hui, je cherche des mûres, et je les paie mieux. C'est pour une confiture, et je ne dis pas laquelle."
+    },
+    "goujon": {
+      "seasons": ["winter"],
+      "says": "Aujourd'hui, je cherche du goujon, et je le paie mieux. L'hiver, tout le bourg veut sa soupe de poisson."
+    }
+  },
   "friendship": [
     {
       "hearts": 3,

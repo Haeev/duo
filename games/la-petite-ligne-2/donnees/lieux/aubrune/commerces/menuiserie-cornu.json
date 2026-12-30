@@ -189,6 +189,17 @@
   ],
   "dailyBuyCap": 3500,
   "dailyNeeds": ["buche", "bois-flotte", "pierre"],
+  "needRules": {
+    "buche": {
+      "says": "Aujourd'hui: des bûches. Je paie mieux."
+    },
+    "bois-flotte": {
+      "says": "Aujourd'hui: du bois flotté. Je paie mieux."
+    },
+    "pierre": {
+      "says": "Aujourd'hui: de la pierre. Je paie mieux."
+    }
+  },
   "friendship": [
     {
       "hearts": 3,

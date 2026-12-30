@@ -15,6 +15,7 @@ import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
 import { nearShop } from '../src/simulation/commerces';
 import { basePrice, dailyNeed, isOpen, offerFor } from '../src/simulation/commerces/prix';
 import { SHOP_TUNING } from '../src/simulation/commerces/reglages';
+import { calendarOf, occursOn } from '../src/simulation/monde/calendrier';
 import { idleInput } from '../src/simulation/noyau/entrees';
 import { createSim, type Sim } from '../src/simulation/noyau/pas';
 import { applyEffect } from '../src/simulation/regles/effets';
@@ -265,17 +266,36 @@ describe('commerces d’Aubrune', () => {
 
 describe('besoin du jour', () => {
   const base = newSim(content).world;
+  const sold = { v: true, by: 'duo', day: 0 } as const;
   const worldAt = (seed: number, day: number): ReadonlyWorld => ({
     ...base,
     seed,
     common: { ...base.common, day },
+    progress: {
+      ...base.progress,
+      memory: { 'aubrune.acte1.vendu-odette': sold, 'aubrune.acte1.vendu-achille': sold },
+    },
   });
+  /** Les besoins de cette saison, d'après la fiche. */
+  const seasonal = (shop: ShopDef, day: number): string[] => {
+    const { season } = calendarOf(content, day);
+    return (shop.dailyNeeds ?? []).filter(
+      (item) => shop.needRules?.[item]?.seasons?.includes(season) !== false,
+    );
+  };
+  const festive = (day: number): boolean =>
+    (content.time.events[AUBRUNE] ?? []).some(
+      (e) => e.closes !== undefined && occursOn(content, e, day),
+    );
 
   it('un commerce qui en a plusieurs n’écrit jamais le même deux jours de suite, et les écrit tous', () => {
     const several = Object.values(aubrune().shops).filter((s) => (s.dailyNeeds?.length ?? 0) > 1);
     expect(several.map((s) => s.id)).toContain('menuiserie-cornu');
     for (const seed of [1, 7, 42, 2026]) {
       const sim = newSim(content, seed);
+      // Les ventes d'œufs de l'histoire, faites la veille: l'œuf entre au tour.
+      for (const sold of ['vendu-odette', 'vendu-achille'])
+        sim.world.progress.memory[`aubrune.acte1.${sold}`] = { v: true, by: 'duo', day: 0 };
       for (const shop of several) {
         const needs = Array.from({ length: 120 }, (_, i) => {
           sim.world.common.day = i + 1;
@@ -289,32 +309,56 @@ describe('besoin du jour', () => {
   });
 
   it('à trois besoins ou plus, chacun paraît une fois par cycle, sur 300 graines (EK04)', () => {
-    const shops = Object.values(aubrune().shops).filter((s) => (s.dailyNeeds?.length ?? 0) > 2);
-    expect(shops.map((s) => s.id)).toContain('menuiserie-cornu');
+    // Chaque saison à son premier jour: Margot en a quatre, mais jamais plus de deux à la fois.
+    const shops = Object.values(aubrune().shops).filter((s) =>
+      [1, 15, 29, 43].some((day) => seasonal(s, day).length > 2),
+    );
+    expect(shops.map((s) => s.id).sort()).toEqual([
+      'cafe-de-la-halte',
+      'epicerie-ferrand',
+      'fournil-pradel',
+      'menuiserie-cornu',
+      'mercerie-merigot',
+    ]);
+    const days = Array.from({ length: 112 }, (_, i) => i + 1);
+    const open = days.map((day) => !festive(day));
     for (const shop of shops) {
-      const all = [...(shop.dailyNeeds ?? [])].sort();
       const orders = new Set<string>();
+      // Le tour va tant que la liste de saison est la même, sur les seuls jours ouverts.
+      const lists = days.map((day) => seasonal(shop, day).join());
+      const runOf = lists.map((list, i) => {
+        let start = i;
+        while (start > 0 && lists[start - 1] === list) start -= 1;
+        return `${String(start)}:${list}`;
+      });
       for (let seed = 1; seed <= 300; seed++) {
         const at = `${shop.id}, graine ${String(seed)}`;
-        const need = (day: number): string | null =>
-          dailyNeed({ content, world: worldAt(seed, day) }, shop);
-        const days = Array.from({ length: all.length * 10 }, (_, i) => need(all.length + i));
-        for (let i = 0; i < days.length; i += all.length) {
-          const cycle = days.slice(i, i + all.length);
-          expect([...cycle].sort(), at).toEqual(all);
-          orders.add(cycle.join());
-        }
+        const listed = days.map(
+          (day) => dailyNeed({ content, world: worldAt(seed, day) }, shop) ?? '',
+        );
         expect(
-          days.filter((n, i) => i > 0 && n === days[i - 1]),
+          listed.filter((n, i) => i > 0 && n === listed[i - 1]),
           at,
         ).toEqual([]);
-        // Jamais plus de 2 (n - 1) jours sans un besoin: quatre sans la bûche, chez Basile.
-        for (const item of all) {
-          const gaps = days
-            .join()
-            .split(item)
-            .map((gap) => gap.split(',').filter(Boolean).length);
-          expect(Math.max(...gaps), `${at}, ${item}`).toBeLessThanOrEqual(2 * (all.length - 1));
+        const runs = new Map(runOf.map((run) => [run, [] as string[]]));
+        for (const [i, need] of listed.entries())
+          if (open[i] === true) runs.get(runOf[i] ?? '')?.push(need);
+        for (const [run, seen] of runs) {
+          const all = (run.split(':')[1] ?? '').split(',').sort();
+          if (all.length < 3) continue;
+          for (let i = 0; i + all.length <= seen.length; i += all.length) {
+            const cycle = seen.slice(i, i + all.length);
+            expect([...cycle].sort(), at).toEqual(all);
+            orders.add(cycle.join());
+          }
+          // Jamais plus de 2 (n - 1) jours ouverts sans un besoin: quatre sans la bûche, chez Basile.
+          for (const item of all) {
+            const gaps = seen
+              .join()
+              .split(item)
+              .map((gap) => gap.split(',').filter(Boolean).length);
+            expect(Math.max(...gaps), `${at}, ${item}`).toBeLessThanOrEqual(2 * (all.length - 1));
+          }
         }
       }
       // L'ordre est vraiment mélangé: à trois besoins, les six ordres se voient.
@@ -328,6 +372,7 @@ describe('besoin du jour', () => {
         const shop = files['lieux/aubrune/commerces/menuiserie-cornu.json'];
         if (shop === undefined) throw new Error('menuiserie-cornu');
         shop.dailyNeeds = needs;
+        delete shop.needRules;
       });
     expect(() => load(['buche', 'buche', 'pierre'])).toThrow(/besoin du jour en double: buche/);
     expect(() => load(['buche', 'pierre'])).not.toThrow();
