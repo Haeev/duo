@@ -303,6 +303,7 @@ export const t = {
       fr`${name} n'est pas visible : tu peux ouvrir le salon, l'invitation partira dès que ${name} sera là.`,
     vide: fr`Aucun jeu n'est installé pour l'instant.`,
     enLecture: fr`Duo relit tes jeux. Attends un instant.`,
+    controle: fr`Duo contrôle le fichier et installe le jeu. Attends un instant.`,
     illisible: fr`Duo n'arrive pas à lire le dossier de tes jeux. Tes sauvegardes ne sont pas touchées. Redémarre l'ordinateur, puis relance Duo. Si cela recommence, regarde si ton antivirus bloque Duo.`,
     installerFichier: 'Installer un jeu depuis un fichier',
     retour: 'Retour',
@@ -896,6 +897,17 @@ export const t = {
     titreAbime: fr`Jeu abîmé`,
     abime: (game: string): string =>
       fr`${game} est abîmé sur cet ordinateur, et le salon s'est fermé. La bibliothèque dit quoi faire.`,
+    /** Suivi de la raison, quand elle est connue. */
+    abimeFerme: (game: string): string =>
+      fr`${game} est abîmé sur cet ordinateur, et le salon s'est fermé.`,
+    ancienne: {
+      titre: fr`Une version plus ancienne`,
+      texte: (game: string, broken: string, version: string): string =>
+        fr`La version ${broken} ${de(game)} est abîmée sur cet ordinateur. Ce fichier contient la version ${version}, plus ancienne : tu peux la remettre pour jouer en attendant.`,
+      suite: fr`Une partie commencée avec la version plus récente devra attendre qu'elle revienne.`,
+      remettre: (version: string): string => fr`Remettre la version ${version}`,
+      laisser: 'Laisser comme ça',
+    },
     titreVersions: fr`Versions différentes`,
     versions: fr`Vous n'avez pas la même version du jeu : la partie n'a pas commencé.`,
     titre: fr`Le jeu s'est arrêté`,
@@ -1072,6 +1084,8 @@ export function gameToastText(kind: GameToastKind, game: string, version: string
       return fr`Ferme le salon ou termine la partie avant d'installer un jeu.`;
     case 'install-failed':
       return fr`L'installation n'a pas abouti. Vérifie la place sur le disque, puis réessaie.`;
+    case 'install-settling':
+      return fr`${game} est installé (version ${version}), mais un autre programme retient ses fichiers, souvent l'antivirus. Duo le montrera dès qu'il pourra le lire.`;
     case 'install-held':
       return fr`L'installation n'a pas abouti : un autre programme retient les fichiers, souvent l'antivirus. Attends un instant, puis réessaie.`;
     case 'install-error':

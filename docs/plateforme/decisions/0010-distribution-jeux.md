@@ -86,6 +86,9 @@ Précisions du 2026-12-29 (constats SG01 à SG05):
 - Installer depuis un fichier n'attend que la fin de la partie, du décompte et du salon où l'on est: l'invitation de l'autre joueur ne l'empêche pas.
 - Le ménage interrompu par la fermeture de Duo reprend au lancement suivant, pour chaque jeu lu entier. Les dossiers de passage (`*.tmp`) s'effacent avant toute installation: sur un disque presque plein, leur place compte.
 - Une version posée au salon, mais tenue, se relit sans attendre que le salon se ferme.
+- Des fichiers à la bonne taille peuvent être faux: après deux démarrages ratés de suite, Duo contrôle leurs empreintes, et répare le jeu si l'une diffère.
+- Les relectures d'un fichier tenu se comptent par jeu, et repartent de zéro à la pose d'une version.
+- **Exception, au choix du joueur**: un jeu abîmé peut être remplacé par une version plus ancienne, choisie depuis un fichier. Duo ne le fait jamais de lui-même, le propose dans une fenêtre, et M-34 protège la partie écrite par la récente. Un jeu sain ne recule jamais.
 - « Jouer quand même » vaut jusqu'à ce que la nouvelle version s'installe: les essais automatiques continuent sans refermer le lancement, et « Réessayer » reste à l'écran.
 - Au lancement, si la version installée, plus récente, ne se lit pas encore, celle que Duo fournit ne se montre pas à sa place: Duo dit qu'il relit ses jeux, puis, s'il n'y arrive pas, montre l'ancienne en le disant.
 - Une mise à jour ratée d'un jeu sain dit sa cause: Internet seulement si le catalogue ne répond pas; sinon la place, les fichiers tenus, le paquet mauvais, ou un téléchargement qui n'a pas abouti.

@@ -451,12 +451,16 @@ async function start(shown: () => void): Promise<void> {
     offeredVersion: (id) => library.offeredVersion(id),
     settlingVersion: (id) => library.settlingVersion(id),
     gamesFolder: () => library.folder(),
-    recheckGames: () => {
-      library.recheck();
+    recheckGames: (id, deep) => {
+      library.recheck(id, deep);
     },
+    installOlder: () => library.installOlder(),
     updates: {
       checkIfStale: () => {
         updater?.checkIfStale();
+      },
+      search: () => {
+        void updater?.check();
       },
       // Sans recherche en ligne, la réparation locale marche encore.
       retry: () => {

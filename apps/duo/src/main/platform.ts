@@ -126,6 +126,7 @@ const HISTORY_SHOWN = 3;
 const HISTORY_FULL = 500;
 /** Relectures d'une séance tenue par un autre programme, de plus en plus espacées. */
 const DUO_SEEK_MS = 60_000;
+const LOAD_FAILURES = 2;
 const UNWRITTEN_RETRY_MS = 30_000;
 const HISTORY_RETRY_MS = 2000;
 const HISTORY_RETRY_MAX_MS = 60_000;
@@ -233,7 +234,9 @@ export interface PlatformDeps {
   /** Ce que la bibliothèque sait d'un jeu qu'elle ne montre pas. */
   readonly missingGame?: (id: string) => MissingGame;
   /** Un jeu a échoué en cours de route: ses fichiers sont à relire. */
-  readonly recheckGames?: () => void;
+  readonly recheckGames?: (id: string, deep: boolean) => void;
+  /** Pose le dernier fichier refusé comme trop ancien, à la place d'un jeu abîmé. */
+  readonly installOlder?: () => Promise<InstallOutcome | null>;
   /** Le catalogue a une version que ce Duo ne sait pas faire tourner. */
   readonly needsNewerDuo?: (id: string) => boolean;
   /** Version au dernier catalogue lu; `null`: aucune. `undefined`: aucun catalogue lu. */
@@ -264,6 +267,8 @@ export interface AppUpdateControls {
 export interface UpdateControls {
   /** Contrôle rapide si le dernier date de plus de quelques minutes. */
   checkIfStale(): void;
+  /** Recherche tout de suite, sans rien oublier de ce qui a échoué. */
+  search?(): void;
   retry(): void;
   playAnyway(gameId: string): void;
 }
@@ -430,6 +435,12 @@ export class Platform {
   /** Jeu que l'autre ordinateur vient de dire abîmé: la raison de son départ, qui suit. */
   private peerBroken: string | null = null;
   private readonly unwritten = new Map<string, HistoryEntry>();
+  /** Démarrages ratés de suite, par jeu. */
+  private readonly loadFailures = new Map<string, number>();
+  private importing = false;
+  /** Écart de version que le salon montre, et les recherches finies avant lui. */
+  private gapSeen: { readonly key: string; readonly after: number } | null = null;
+  private checksDone = 0;
   private unwrittenTimer: ReturnType<typeof setTimeout> | null = null;
   /** Résumés de fin qui attendent une écriture. */
   private readonly reports = new Set<Promise<void>>();
@@ -986,6 +997,7 @@ export class Platform {
       invitation: this.invitationView(),
       brokenGames: this.brokenList().map((game) => this.brokenView(game)),
       gamesFolder: this.deps.gamesFolder?.() ?? null,
+      importing: this.importing,
       blockedInvitation: this.blockedInvitationView(),
       match: this.matchView(),
       end: this.end,
@@ -1187,6 +1199,8 @@ export class Platform {
       case 'window:set-fullscreen':
         this.window?.setFullscreen((arg as IntentArgs['window:set-fullscreen']).fullscreen);
         return { ok: true };
+      case 'library:install-older':
+        return this.installOlder();
       case 'library:install-file':
         return this.installFromFile();
       case 'library:opened':
@@ -1284,6 +1298,7 @@ export class Platform {
   setUpdates(snapshot: UpdatesSnapshot): void {
     this.updates = snapshot;
     const { check } = snapshot;
+    if (check.kind !== 'checking' && this.updates.check.kind === 'checking') this.checksDone += 1;
     // Un serveur qui répond mal prouve qu'Internet marche.
     if (check.kind !== 'checking')
       this.lastCheck = check.kind === 'unreachable' && !isOffline(check) ? 'ok' : check.kind;
@@ -1355,6 +1370,8 @@ export class Platform {
         kind: 'game-broken',
         gameName: this.brokenGame(id)?.name ?? this.games.get(id)?.manifest.name ?? id,
       };
+    else if (this.notice.kind === 'game-crashed' && this.notice.where === 'self')
+      this.notice = { ...this.notice, salonClosed: true };
     if (compareVersions(this.peer?.appVersion ?? '0.0.0', SHARES_SAVES_SINCE) >= 0)
       this.deps.liaison.sendSave({ k: 'broken', game: id });
     if (active.role === 'host') this.deps.liaison.closeSalon();
@@ -1386,7 +1403,20 @@ export class Platform {
       this.gameToast('install-busy', '', '');
       return { ok: true };
     }
-    const outcome = await this.deps.installFromFile();
+    return this.tellImport(await this.deps.installFromFile());
+  }
+
+  private async installOlder(): Promise<IntentResult> {
+    if (this.notice?.kind !== 'older-package') return { ok: false, error: 'rien à installer' };
+    this.notice = null;
+    if (!this.canRereadGames() || !this.mayReplaceGames()) {
+      this.gameToast('install-busy', '', '');
+      return { ok: true };
+    }
+    return this.tellImport((await this.deps.installOlder?.()) ?? null);
+  }
+
+  private tellImport(outcome: InstallOutcome | null): IntentResult {
     if (outcome === null) return { ok: true };
     if (outcome.ok) {
       this.announceInstalled(outcome);
@@ -1397,6 +1427,22 @@ export class Platform {
         this.gameToast('install-invalid', '', '');
         break;
       case 'not-newer':
+        // La récente est abîmée, celle du fichier est entière: au joueur de choisir.
+        if (
+          this.deps.installOlder !== undefined &&
+          outcome.offered !== undefined &&
+          compareVersions(outcome.offered, outcome.version) < 0 &&
+          this.deps.brokenGames?.().some(({ id }) => id === outcome.id) === true
+        ) {
+          this.notice = {
+            kind: 'older-package',
+            gameName: outcome.name,
+            version: outcome.offered,
+            broken: outcome.version,
+          };
+          this.publish();
+          break;
+        }
         this.gameToast(
           this.brokenGame(outcome.id) === null ? 'install-not-newer' : 'install-older',
           outcome.name,
@@ -1422,6 +1468,15 @@ export class Platform {
         break;
     }
     return { ok: true };
+  }
+
+  setImporting(working: boolean): void {
+    this.importing = working;
+    this.publish();
+  }
+
+  announceSettling(name: string, version: string): void {
+    this.gameToast('install-settling', name, version);
   }
 
   announceRepaired(name: string, version: string): void {
@@ -1486,6 +1541,7 @@ export class Platform {
         const state = this.snapshot();
         this.window?.publish(state);
         this.seekDuo(state.salon?.versionGap?.needsDuo === true);
+        this.seekVersion(state.salon?.versionGap ?? null);
         const { salon } = this.sessions.own;
         if (salon !== null) this.sync.saySlot(salon.game.id);
         this.applyLayer();
@@ -2295,6 +2351,7 @@ export class Platform {
     const missing =
       offered !== undefined &&
       this.lastCheck === 'ok' &&
+      this.isSearched(peerVersion) &&
       (offered === null ||
         compareVersions(offered, peerVersion) < 0 ||
         // Le catalogue a dépassé la version d'en face: rien ne dit qu'elle, demande un autre Duo.
@@ -2310,6 +2367,19 @@ export class Platform {
         ? { settling: true as const }
         : {}),
     };
+  }
+
+  /** Le catalogue a été relu depuis que cet écart se montre: il a pu changer entre-temps. */
+  private isSearched(peerVersion: string): boolean {
+    if (this.deps.updates?.search === undefined) return true;
+    return this.gapSeen?.key === peerVersion && this.checksDone > this.gapSeen.after;
+  }
+
+  private seekVersion(gap: SalonView['versionGap']): void {
+    const key = gap?.kind === 'self-older' ? gap.peerVersion : null;
+    if (key === (this.gapSeen?.key ?? null)) return;
+    this.gapSeen = key === null ? null : { key, after: this.checksDone };
+    if (key !== null) this.deps.updates?.search?.();
   }
 
   /** Rejoindre vaut « C'est parti »: entre deux versions, ce oui se retire, autant de fois qu'il revient. */
@@ -2761,6 +2831,7 @@ export class Platform {
     if (current === null || match?.matchId !== current.matchId || this.gameHost === null) return;
     if (match.phase !== 'loading' && !current.started) {
       current.started = true;
+      this.loadFailures.delete(current.game.manifest.id);
       current.hintUntil = Date.now() + HINT_MS;
       // Départ tout de suite, en heure de session: celle de l'hôte, par l'écart que mesure
       // la liaison (ADR 0007, point 4), sur la même base que le SDK de la page.
@@ -3746,7 +3817,11 @@ export class Platform {
     this.stopTimers();
     this.gameHost?.destroy();
     this.deps.liaison.stopMatch(reason);
-    this.deps.recheckGames?.();
+    const { id } = running.game.manifest;
+    const failures = reason === 'load-failed' ? (this.loadFailures.get(id) ?? 0) + 1 : 0;
+    this.loadFailures.set(id, failures);
+    // Deux démarrages ratés: des fichiers à la bonne taille peuvent encore être faux.
+    this.deps.recheckGames?.(id, failures >= LOAD_FAILURES);
     void this.settleFailure(running);
     this.tellHostExit(running.matchId);
     this.publish();

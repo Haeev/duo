@@ -420,6 +420,8 @@ export type NoticeView =
       readonly kind: 'game-crashed';
       readonly gameName: string;
       readonly where: 'self' | 'peer';
+      /** Ses fichiers se sont révélés abîmés: le salon s'est fermé derrière cette fenêtre. */
+      readonly salonClosed?: true;
       /** Erreur que le jeu a transmise en se fermant, telle quelle. */
       readonly detail?: string;
     } & SaveFateView)
@@ -475,6 +477,13 @@ export type NoticeView =
     }
   /** Refusée au départ: les deux ordinateurs n'ont pas la même version du jeu. */
   | { readonly kind: 'versions-differ'; readonly gameName: string }
+  /** Fichier choisi plus ancien que le jeu, abîmé: l'ancienne peut le remplacer. */
+  | {
+      readonly kind: 'older-package';
+      readonly gameName: string;
+      readonly version: string;
+      readonly broken: string;
+    }
   /** Jeu trouvé abîmé ici: le salon s'est fermé. */
   | { readonly kind: 'game-broken'; readonly gameName: string };
 
@@ -523,6 +532,8 @@ export type GameToastKind =
   | 'install-busy'
   | 'install-failed'
   | 'install-held'
+  /** Posé, et tenu par un autre programme: il se montrera de lui-même. */
+  | 'install-settling'
   | 'install-error'
   /** Jeu abîmé, réinstallé depuis son archive locale. */
   | 'game-repaired'
@@ -604,6 +615,8 @@ export interface AppState {
   readonly brokenGames?: readonly BrokenGameView[];
   /** Le dossier entier des jeux ne se lit pas encore, ou plus. */
   readonly gamesFolder?: 'reading' | 'unreadable' | null;
+  /** Un fichier choisi par le joueur se contrôle et se pose. */
+  readonly importing?: boolean;
   readonly blockedInvitation?: BlockedInvitationView | null;
   readonly match: MatchView | null;
   readonly end: EndView | null;

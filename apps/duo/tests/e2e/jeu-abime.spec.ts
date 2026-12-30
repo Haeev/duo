@@ -273,7 +273,7 @@ test('partie refusée entre deux versions: la raison, sans parler d’un jeu en 
 
 for (const [scenario, reason] of [
   ['salon-versions-invite', null],
-  ['salon-versions-hors-ligne', /a besoin d.Internet pour mettre le jeu à jour, ou installe-le/],
+  ['salon-versions-hors-ligne', /il faut Internet\. Sinon, installe-le depuis un fichier/],
   ['salon-versions-echec', /plus de place sur le disque/],
 ] as const)
   test(`${scenario}: « Mettre à jour maintenant » est là, même après « Jouer quand même »`, async () => {
@@ -363,3 +363,47 @@ for (const [scenario, text, retry] of [
     await fits(page, scenario);
     await page.close();
   });
+
+test('serveur des jeux en panne: dit au salon, sans accuser Internet', async () => {
+  const page = await open('salon-versions-serveur');
+  const reason = page.getByTestId('salon-maj-raison');
+  await expect(reason).toContainText(
+    /Le serveur des jeux ne répond pas bien\. Réessaie dans quelques/,
+  );
+  await expect(reason).not.toContainText(/Internet/);
+  await page.close();
+});
+
+test('import en cours: dit, et le bouton attend sans perdre le focus', async () => {
+  const page = await library('import-en-cours');
+  const button = page.getByTestId('installer-fichier');
+  await expect(button).toHaveAttribute('aria-disabled', 'true');
+  await expect(button).toHaveAccessibleDescription(/Duo contrôle le fichier/);
+  await button.focus();
+  await page.waitForTimeout(350);
+  await page.keyboard.press('Enter');
+  await expect(button).toBeFocused();
+  expect(await intentions(page)).not.toContain('library:install-file');
+  await page.close();
+});
+
+test('fichier plus ancien que le jeu abîmé: proposé, avec ce que cela change', async () => {
+  const page = await open('fichier-plus-ancien');
+  await expect(page.getByTestId('ancienne-texte')).toContainText(/1\.1\.0.*abîmée.*1\.0\.0, plus/);
+  await expect(page.getByText(/Tes sauvegardes ne sont pas touchées/)).toBeVisible();
+  await fits(page, 'fichier-plus-ancien');
+  await page.waitForTimeout(350);
+  await page.getByTestId('ancienne-remettre').click();
+  expect(await intentions(page)).toContain('library:install-older');
+  await page.close();
+});
+
+test('jeu tombé en pleine partie, abîmé: la fenêtre le dit, avec la raison', async () => {
+  const page = await open('jeu-tombe-abime');
+  await expect(page.getByText(/a rencontré un problème et s.est fermé/)).toBeVisible();
+  await expect(page.getByTestId('arret-jeu-abime')).toContainText(
+    /le salon s.est fermé\. Duo a remis les fichiers/,
+  );
+  await fits(page, 'jeu-tombe-abime');
+  await page.close();
+});

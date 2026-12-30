@@ -63,8 +63,13 @@ export const majTextes = {
   maintenant: 'Mettre à jour maintenant',
   maintenantHorsLigne: (host: boolean): string =>
     host
-      ? fr`Cet ordinateur a besoin d'Internet pour mettre le jeu à jour, ou installe-le depuis un fichier : ferme le salon, puis ouvre la bibliothèque.`
-      : fr`Cet ordinateur a besoin d'Internet pour mettre le jeu à jour, ou installe-le depuis un fichier : quitte le salon, puis ouvre la bibliothèque.`,
+      ? fr`Pour mettre le jeu à jour, il faut Internet. Sinon, installe-le depuis un fichier : ferme le salon, puis ouvre la bibliothèque.`
+      : fr`Pour mettre le jeu à jour, il faut Internet. Sinon, installe-le depuis un fichier : quitte le salon, puis ouvre la bibliothèque.`,
+  /** Le serveur répond, mais mal: Internet marche. */
+  maintenantServeur: (host: boolean): string =>
+    host
+      ? fr`Le serveur des jeux ne répond pas bien. Réessaie dans quelques minutes, ou installe le jeu depuis un fichier : ferme le salon, puis ouvre la bibliothèque.`
+      : fr`Le serveur des jeux ne répond pas bien. Réessaie dans quelques minutes, ou installe le jeu depuis un fichier : quitte le salon, puis ouvre la bibliothèque.`,
   maintenantTenue: (version: string): string =>
     fr`La version ${version} est installée, mais un autre programme retient ses fichiers, souvent l'antivirus. Duo réessaie tout seul : attends un instant.`,
   maintenantIntrouvable: (version: string, host: boolean): string =>
@@ -145,6 +150,7 @@ function nowReason(
   if (gap.settling === true) return majTextes.maintenantTenue(gap.peerVersion);
   if (isOffline(check)) return majTextes.maintenantHorsLigne(host);
   if (game.update?.kind === 'failed') return failureText(game, game.update, check);
+  if (check.kind === 'unreachable') return majTextes.maintenantServeur(host);
   if (gap.notFound === true) return majTextes.maintenantIntrouvable(gap.peerVersion, host);
   return null;
 }
@@ -244,7 +250,7 @@ export function UpdateBanner({
       if (update.playAnyway)
         // Il a choisi de jouer: plus d'alerte, mais la cause et le geste restent.
         return (
-          <div class="bandeau-maj" data-testid={testId} data-etat="accepted">
+          <div class="bandeau-maj" data-testid={`${testId}-acceptee`}>
             <p id={`${testId}-raison`} class="petit texte-second">
               {failureText(game, update, check)}
             </p>

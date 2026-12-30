@@ -397,12 +397,16 @@ function scenarioState(name: string | null): AppState {
     case 'salon-versions-duo':
     case 'salon-versions-duo-trouve':
     case 'salon-versions-tenue':
+    case 'salon-versions-serveur':
     case 'salon-versions-introuvable':
     case 'salon-versions-refus':
     case 'salon-versions-refus-hors-ligne':
       return {
         ...BASE,
-        updateCheck: { kind: name.endsWith('hors-ligne') ? 'unreachable' : 'ok' },
+        updateCheck:
+          name === 'salon-versions-serveur'
+            ? { kind: 'unreachable', answered: true }
+            : { kind: name.endsWith('hors-ligne') ? 'unreachable' : 'ok' },
         ...(name === 'salon-versions-duo-trouve' ? { appUpdate: DUO_UPDATE } : {}),
         salon: {
           ...SALON,
@@ -434,6 +438,37 @@ function scenarioState(name: string | null): AppState {
                   ...(name === 'salon-versions-tenue' ? { settling: true } : {}),
                   ...(name === 'salon-versions-introuvable' ? { notFound: true } : {}),
                 },
+        },
+      };
+    case 'import-en-cours':
+      return { ...BASE, importing: true };
+    case 'fichier-plus-ancien':
+      return {
+        ...BASE,
+        games: [],
+        brokenGames: [{ id: GAME.id, name: GAME.name, state: 'offline', update: null }],
+        notice: {
+          kind: 'older-package',
+          gameName: GAME.name,
+          version: '1.0.0',
+          broken: '1.1.0',
+        },
+      };
+    case 'jeu-tombe-abime':
+      return {
+        ...BASE,
+        games: [],
+        brokenGames: [
+          { id: GAME.id, name: GAME.name, state: 'failed', why: 'taken', update: null },
+        ],
+        notice: {
+          kind: 'game-crashed',
+          gameName: GAME.name,
+          where: 'self',
+          salonClosed: true,
+          fate: 'lost',
+          saveTrouble: null,
+          lastSavedAt: TROUBLE.lastSavedAt,
         },
       };
     case 'jeu-erreur-nommee':
@@ -1334,6 +1369,9 @@ export function createFakeBridge(scenario: string | null): DuoApi {
           update({ ...state, fullscreen: (arg as { fullscreen: boolean }).fullscreen });
           break;
         case 'window:toggle-fullscreen':
+        case 'library:install-older':
+          update({ ...state, notice: null });
+          break;
         case 'library:install-file':
         case 'library:opened':
         case 'update:play-anyway':

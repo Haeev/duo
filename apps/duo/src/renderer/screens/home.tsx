@@ -356,12 +356,19 @@ function Library({ state }: { state: AppState }): JSX.Element {
           type="button"
           class="bouton bouton-secondaire"
           data-testid="installer-fichier"
+          aria-disabled={state.importing === true}
+          aria-describedby={state.importing === true ? 'import-en-cours' : undefined}
           onClick={() => {
-            void send('library:install-file', null);
+            if (state.importing !== true) void send('library:install-file', null);
           }}
         >
           {t.bibliotheque.installerFichier}
         </button>
+        {state.importing === true && (
+          <p id="import-en-cours" class="petit" role="status" data-testid="import-en-cours">
+            {t.bibliotheque.controle}
+          </p>
+        )}
       </div>
     </section>
   );

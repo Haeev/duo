@@ -184,7 +184,7 @@ test('version d’en face trop récente pour ce Duo: c’est Duo qu’il faut me
 test('« Jouer quand même » accepté: la cause et « Réessayer » restent, sans alerte', async () => {
   const page = await library('maj-acceptee');
   await expect(page.getByTestId('jeu-jeu-temoin')).toBeEnabled();
-  await expect(page.getByTestId('maj-jeu-temoin')).toHaveAttribute('data-etat', 'accepted');
+  await expect(page.getByTestId('maj-jeu-temoin-acceptee')).toBeVisible();
   const retry = page.getByTestId('maj-jeu-temoin-reessayer');
   await expect(retry).toHaveAccessibleDescription(/n.a pas abouti/);
   await expect(page.getByTestId('maj-jeu-temoin-jouer')).toHaveCount(0);
