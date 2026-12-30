@@ -142,10 +142,10 @@ const PairSchema = v.picklist([0, 1, 2, 3]);
  * « commun » tel qu'il voyage (`packCommon`, `tranches.ts`). Les annonces de demain y sont le rang
  * de leur fiche dans le calendrier du lieu, le même des deux côtés, comme les habitants du canal
  * rapide: en toutes lettres, elles prenaient à elles seules le quart du budget. Une annonce sans
- * fiche garde son nom. La scène en cours aussi est un rang, au lieu courant; ailleurs, ou sans fiche,
+ * fiche garde son nom. La scène en cours aussi est un rang; sans fiche,
  * elle garde son nom. La file, toujours vide pour l'invité, ne voyage pas. Ce que
  * la scène a de lu et de fait tient en deux chiffres: la place des scènes rangées (QF01) est prise
- * là. La scène et la rame ne disent leur lieu que s'il n'est pas le lieu courant.
+ * là. La scène ne dit pas son lieu: c'est toujours le lieu courant.
  */
 export const CommonWireSchema = v.strictObject({
   tick: TickSchema,
@@ -163,9 +163,8 @@ export const CommonWireSchema = v.strictObject({
         ...StoryEntries,
         scene: v.nullable(
           v.strictObject({
-            ...SceneRunSchema.entries,
+            ...v.omit(SceneRunSchema, ['place']).entries,
             id: v.union([RankSchema, IdSchema]),
-            place: v.exactOptional(IdSchema),
             read: PairSchema,
             parts: PairSchema,
           }),

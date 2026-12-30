@@ -19,7 +19,6 @@ import {
   type DecorManifest,
   type DecorMaterial,
   decorFiles,
-  firstPiece,
   jitterOf,
   LATE_DECORS,
   shownModel,
@@ -258,13 +257,13 @@ export class DecorModels implements ModelSource {
   }
 
   private async read(file: string): Promise<void> {
-    this.store(file, await this.load(file));
+    const [gltf, { pieceOf }] = await Promise.all([this.load(file), import('./numeros-de-piece')]);
+    this.store(gltf, pieceOf);
   }
 
-  /** Range les modèles d'un fichier; leur numéro de pièce ne dépend ni de son arrivée ni des autres. */
-  private store(file: string, gltf: GLTF): void {
+  /** Range les modèles d'un fichier; leur numéro de pièce tient à leur nom (`pieceOf`). */
+  private store(gltf: GLTF, pieceOf: (model: string) => number): void {
     const { manifest } = this;
-    let piece = firstPiece(file);
     floatAttributes(gltf.scene);
     // Deux modèles d'un même fichier peuvent nommer pareil leurs parties (les portières des deux
     // caisses d'une rame): le chargeur renomme la seconde, on lui rend son nom du manifeste.
@@ -281,7 +280,7 @@ export class DecorModels implements ModelSource {
           ? null
           : mergeNamed(
               node,
-              piece++,
+              pieceOf(node.name),
               manifest.materials,
               parts.map(([name]) => name),
               parts.filter(([, part]) => part.uv === true).map(([name]) => name),

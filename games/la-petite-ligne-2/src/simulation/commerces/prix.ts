@@ -126,23 +126,27 @@ function hash(text: string): number {
 }
 
 /**
- * Le besoin du jour écrit à la craie devant la boutique, tiré de la graine de la partie et du jour,
- * jamais le même deux jours de suite s'il y a le choix: les jours impairs se tirent, un jour pair se
- * tire parmi ce que ses deux voisins laissent (à deux besoins, un jour sur deux).
+ * Le besoin du jour écrit à la craie devant la boutique, à tour de rôle: chaque cycle fait paraître
+ * chaque besoin une fois, dans un ordre tiré de la graine et du cycle, jamais le même deux jours de
+ * suite. À deux besoins, un jour sur deux.
  */
 export function dailyNeed(look: ShopLook, shop: ShopDef): string | null {
-  const candidates =
-    shop.dailyNeeds ?? shop.buys.flatMap((line) => ('item' in line ? [line.item] : []));
-  if (candidates.length === 0) return null;
+  const needs = shop.dailyNeeds ?? shop.buys.flatMap((line) => ('item' in line ? [line.item] : []));
   const { seed, common } = look.world;
-  const count = candidates.length;
-  const draw = (day: number): number => hash(`${String(seed)}:${String(day)}:${shop.id}`);
-  const { day } = common;
-  if (count === 2) return candidates[(draw(0) + day) % 2] ?? null;
-  const odd = (d: number): string | undefined => candidates[draw(d) % count];
-  if (count === 1 || day % 2 === 1) return odd(day) ?? null;
-  const left = candidates.filter((item) => item !== odd(day - 1) && item !== odd(day + 1));
-  return left[draw(day) % left.length] ?? null;
+  const count = needs.length;
+  const draw = (of: string | number): number => hash(`${String(seed)}:${String(of)}:${shop.id}`);
+  if (count < 3) return needs[(draw(0) + common.day) % count] ?? null;
+  const cycle = Math.floor(common.day / count);
+  const shuffled = (of: number): string[] =>
+    needs
+      .map((item) => ({ item, key: draw(`${item}:${String(of)}`) }))
+      .sort((a, b) => a.key - b.key || a.item.localeCompare(b.item))
+      .map(({ item }) => item);
+  const order = shuffled(cycle);
+  // Le dernier du cycle d'avant n'ouvre pas celui-ci: les deux premiers s'échangent, jamais le dernier.
+  const [first = '', second = ''] = order;
+  if (first === shuffled(cycle - 1).at(-1)) order.splice(0, 2, second, first);
+  return order[common.day % count] ?? null;
 }
 
 /**

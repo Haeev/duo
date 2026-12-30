@@ -8,7 +8,7 @@ import { SIM_DT } from '../src/simulation/noyau/constantes';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { judgeNet, pairPhaseAt } from '../src/simulation/peche/a-deux';
 import { shadowsNow, spotById } from '../src/simulation/peche/lecture';
-import { gameSeconds, shadowPosition } from '../src/simulation/peche/ombres';
+import { shadowPosition, swimSeconds } from '../src/simulation/peche/ombres';
 import { FISHING } from '../src/simulation/peche/reglages';
 import { remember } from '../src/simulation/regles/memoire';
 import { countItem } from '../src/simulation/sac/inventaire';
@@ -91,7 +91,7 @@ describe('pêche: appâts', () => {
     for (let m = 600; m < 1080 && target === null; m += FISHING.waveMinutes) {
       sim.world.minutes = m;
       const shadows = shadowsNow(content, sim.world, spot);
-      const seconds = gameSeconds(content, sim.world.common.day, sim.world.minutes);
+      const seconds = swimSeconds(sim.world);
       const perch = shadows.find((s) => s.catch === 'perche');
       const other = shadows.find((s) => s.catch !== 'perche');
       if (perch === undefined || other === undefined) continue;

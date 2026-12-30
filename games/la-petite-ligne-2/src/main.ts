@@ -273,13 +273,13 @@ if (probed)
   void import('./plateforme/sonde-essai').then((m) => m.installTestProbe({ session, renderer }));
 const controls = createControls({
   input: duo.input,
-  journal: createPressJournal(duo.input),
+  journal: createPressJournal(duo.input, { passing: () => renderer?.passing() ?? false }),
   view: session.view,
   shownTarget: createShownTarget(session.view),
   camera: renderer,
   captured: () => ui?.capturing() ?? false,
   // Au noir, on ne marche ni n'agit à l'aveugle.
-  veiled: () => renderer?.veiled() ?? false,
+  veiled: () => renderer?.blind() ?? false,
   lit: () => renderer?.lit() ?? true,
   onLost: () => ui?.blink(),
 });

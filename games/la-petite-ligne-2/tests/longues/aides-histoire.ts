@@ -914,7 +914,7 @@ export class Story {
         reasons.push(`${id} ne vend pas encore ${item} (condition ${JSON.stringify(line.unlock)})`);
         continue;
       }
-      const duo = r.world.players[0].money + r.world.players[1].money + r.world.common.chest;
+      const duo = this.duoMoney();
       if (duo < cost) {
         reasons.push(
           `${id} vend ${item} à ${String(line.price)} c: il en faut ${String(missing)}, le duo a ${String(duo)} c`,
@@ -933,6 +933,12 @@ export class Story {
     }
     if (enough()) return OK;
     return tomorrow ? TOMORROW : `il manque ${String(count - r.count(player, item))} ${item}`;
+  }
+
+  /** Ce que le duo peut dépenser: les deux bourses et le coffre commun. */
+  private duoMoney(): number {
+    const { players, common } = this.robot.world;
+    return players[0].money + players[1].money + common.chest;
   }
 
   /** Réunit `cost` dans la bourse de `player`: le coffre commun, puis la bourse de l'autre (carnet). */
@@ -1161,6 +1167,17 @@ export class Story {
           );
           return TOMORROW;
         }
+        // Comme en boutique: les deux bourses, puis du bois vendu par qui en porte le plus.
+        const price = talkPrice(dialogue, item);
+        if (this.duoMoney() < price)
+          this.earn(r.count(other(player), WOOD) > r.count(player, WOOD) ? other(player) : player);
+        if (this.duoMoney() < price) {
+          reasons.push(
+            `${dialogue.villager} vend ${item} à ${String(price)} c, le duo a ${String(this.duoMoney())} c`,
+          );
+          return TOMORROW;
+        }
+        this.gatherMoney(player, price);
         const before = r.count(player, item);
         const said = this.say(
           dialogue,
@@ -2004,6 +2021,16 @@ const GIFT_ROOM = 3;
 /** Ce que le duo vend quand les bourses sont vides, et combien il en réunit. */
 const WOOD = 'buche';
 const EARN_LOGS = 6;
+
+/** Prix de `item` vendu en conversation: ce que prend le nœud qui le donne (centimes). */
+function talkPrice(dialogue: DialogueDef, item: string): number {
+  for (const node of Object.values(dialogue.nodes)) {
+    if (node.kind !== 'effects') continue;
+    if (!node.effects.some((e) => e.type === 'give_item' && e.item === item)) continue;
+    return node.effects.reduce((sum, e) => sum + (e.type === 'take_money' ? e.amount : 0), 0);
+  }
+  return 0;
+}
 
 /** Heure jusqu'à laquelle on attend un marchand de passage absent le matin (le train arrive à 10 h 04). */
 const PASSING_UNTIL = 11 * 60;

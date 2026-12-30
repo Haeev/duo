@@ -76,7 +76,7 @@ Ajouter une sorte de file ou une nature de repère (aucun code):
 2. File: copie l'entrée de `RUN_SORTS` la plus proche et donne-lui un nom; sa place dans la table est sa priorité.
 3. `on`, `near`, `notNear`, `every`: les cases qu'elle prend. `pourquoi`: sa raison d'être.
 4. `modules`: le droit d'abord, puis le bout et l'angle, chacun avec ses `links` (côtés où la file continue), `facing` et `mirror` si besoin; `scale` et `crest` pour la grossir ou varier sa hauteur.
-5. Repère: une entrée de `LANDMARK_LOOKS` du nom de sa nature (`kind` de la carte), avec `model`, `facing` (`toward-rail`, `along-rail`, `along-water`, `fixed`), `snap`, `sink`, `fitHeight`.
+5. Repère: une entrée de `LANDMARK_LOOKS` du nom de sa nature (`kind` de la carte), avec `model`, `facing` (`toward-rail`, `along-rail`, `along-water`, `fixed`), `snap`, `sink`, `fitHeight`, `forecourt` (le sol des abords va jusqu'au pied de l'ouvrage).
 6. `pnpm exec vitest run tests/rendu/files.test.ts` (une sorte et une nature factices y sont posées).
 7. Regarde-le: `pnpm exec vite build`, puis `LPL2_VUES=lisiere,moulin pnpm exec playwright test --config tests/rendu-encre/playwright.config.ts ensemble`.
 

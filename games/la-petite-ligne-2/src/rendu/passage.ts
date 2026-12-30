@@ -42,6 +42,16 @@ export class PassageFade {
     this.exposure = 1;
   }
 
+  /** Rien de la vue neuve ne se lit encore: l'image d'avant s'éteint, ou la suivante est trop sombre. */
+  get blind(): boolean {
+    return this.phase === 'closing' || (this.phase === 'opening' && this.exposure < 0.5);
+  }
+
+  /** L'image n'est pas à pleine lumière. */
+  get running(): boolean {
+    return this.phase !== 'idle';
+  }
+
   /** Une image: `jump`, le joueur local vient d'être déplacé d'un coup. */
   update(dt: number, jump: boolean): PassageStep {
     const s = this.settings;

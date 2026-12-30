@@ -15,6 +15,7 @@ import {
   controlerArbres,
   lireEssences,
   lireExceptions,
+  texteArbres,
   type CarteArbres,
   type FicheArbre,
 } from '../outils/coherence';
@@ -346,5 +347,78 @@ describe('le quai B, sur la vraie carte d’Aubrune', () => {
     const { carte: vraie } = await carteDuLieu('aubrune');
     const sur = controlerArbres({ ...vraie, objects: [arbre(190.5, 101.5)] }, FICHES);
     expect(sur.map((d) => d.regle)).not.toContain('arbre');
+    // Au bord ouest: le pied commence pile à la première colonne du quai.
+    const bord = controlerArbres({ ...vraie, objects: [arbre(186, 101.5)] }, FICHES);
+    expect(bord.map((d) => d.raison).join()).not.toContain('chaussée');
   }, 60_000);
+});
+
+describe('troisième relecture de la règle des arbres', () => {
+  const fiches = new Map<string, FicheArbre>([
+    ...FICHES,
+    ['gros', { model: 'great-oak-tree', size: { w: 2, h: 2 }, solid: true }],
+    ['cloture', { model: 'fence', size: { w: 2, h: 1 }, solid: true }],
+  ]);
+  const noms = (c: CarteArbres) => controlerArbres(c, fiches).map((d) => d.regle);
+  const quai = (nature: string, x = 1.5): CarteArbres => ({
+    width: 4,
+    height: 3,
+    terrain: { legend: [nature], runs: [0, 12] },
+    buildings: { q: { rect: { x: 1, y: 0, w: 3, h: 3 }, door: null } },
+    objects: [arbre(x, 1.5)],
+  });
+
+  it('ce qu’un quai porte et qui ne se marche pas reste: une grille de fer', () => {
+    expect(noms(quai('lisiere-grille'))).toEqual(['arbre']);
+    expect(noms(quai('trottoir'))).toEqual(['arbre-pave']);
+  });
+
+  it('la première colonne d’un quai est du quai pour le pied aussi', () => {
+    expect(noms(quai('route', 1.2 + 0.2))).toEqual(['arbre-pave']);
+  });
+
+  it('un gros arbre ne tient pas dans une grille: c’est son pied qui compte', () => {
+    const c = {
+      ...quai('place'),
+      buildings: {},
+      objects: [
+        { id: 'g', type: 'gros', x: 2, y: 1.5, rotation: 0 },
+        { id: 'f', type: 'grille', x: 2, y: 1.5, rotation: 0 },
+      ],
+    };
+    expect(noms(c)).toContain('arbre-pave');
+  });
+
+  it('dans une clôture posée en meuble: erreur; à 0,5 m d’elle: rien', () => {
+    const avec = (y: number) =>
+      noms({
+        width: 6,
+        height: 6,
+        terrain: { legend: ['herbe'], runs: [0, 36] },
+        objects: [arbre(3, y), { id: 'c', type: 'cloture', x: 3, y: 3, rotation: 0 }],
+      });
+    expect(avec(3)).toEqual(['arbre']);
+    expect(avec(3.3)).toEqual(['arbre-pied']);
+    expect(avec(3.5)).toEqual([]);
+  });
+
+  it('la sortie texte nomme la règle, et celle de l’exception inutile', () => {
+    const trouves = controlerArbres(carte([arbre(2.5, 2.5)]), FICHES);
+    const raison = 'voulu, pour l’essai';
+    const texte = texteArbres(accepter(trouves, [{ regle: 'arbre-pied', sujet: 'a', raison }]));
+    expect(texte).toContain('ERREUR  arbre  a (2.5; 2.5)');
+    expect(texte).toContain('exception « arbre-pied » qui ne sert plus');
+  });
+});
+
+describe('un arbre sur les vrais quais d’Hautefonte', () => {
+  it('pas « sur la chaussée » au bord, mais dans la grille de fer du quai 9', async () => {
+    const { carte: vraie } = await carteDuLieu('hautefonte');
+    const a = (x: number, y: number) =>
+      controlerArbres({ ...vraie, objects: [arbre(x, y)] }, FICHES).map((d) => d.raison);
+    expect(a(150.5, 302.5)).toEqual(['tronc dans une grille (lisiere-grille)']);
+    const q = vraie.buildings?.['quai-9']?.rect;
+    if (q === undefined) throw new Error('quai-9 absent');
+    expect(a(q.x + q.w / 2, q.y + q.h / 2).join()).not.toContain('chaussée');
+  }, 120_000);
 });

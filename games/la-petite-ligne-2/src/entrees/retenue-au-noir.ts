@@ -50,48 +50,82 @@ export function slotAfter(
   return at;
 }
 
+/** Ce que ce joueur peut faire partir à ce pas, et ce que son écran montre. */
+export interface Allowed {
+  /** La barre peut répondre (faux pendant un choix de scène). */
+  readonly hands: boolean;
+  /** L'action peut partir sans répondre à ce que le joueur n'a pas pu lire. */
+  readonly act: () => boolean;
+  /**
+   * La cible à l'écran; `null`: aucune. Ce qu'elle propose dépend de l'objet: l'action l'attend donc.
+   * Sans cible, l'hôte reçoit l'objet puis l'action, dans l'ordre: rien à attendre.
+   */
+  readonly target: string | null | undefined;
+  /** L'objet de cette place est-il un outil ? Son geste le veut en main jusqu'au bout. */
+  readonly tool: (slot: number | null) => boolean;
+  /** Un geste de ce joueur est en cours. */
+  readonly busy: boolean;
+}
+
+interface Held {
+  readonly key: HeldKey;
+  readonly at: number;
+  readonly dark: number;
+  readonly where: string;
+  /** Donnée sans rien voir: l'écran n'a pas dit ce que l'action ferait. */
+  readonly unseen: boolean;
+}
+
+const isHand = (key: HeldKey): key is HandKey => key !== 'act';
+
 export class DarkPresses {
-  private queue: {
-    readonly key: HeldKey;
-    readonly at: number;
-    readonly dark: number;
-    readonly where: string;
-  }[] = [];
+  private queue: Held[] = [];
   /**
    * L'action attend que la main tienne `wanted`, jusqu'à `until` (temps vécu) et jamais au-delà de
-   * `realMs` après l'appui (`at`); puis la main prend `then`.
+   * `realMs` après l'appui (`at`); puis la main prend `then`. Elle visait `target`: si l'écran montre
+   * autre chose quand l'objet arrive, elle renonce.
    */
   private waiting: {
     readonly wanted: number | null;
     readonly then: number | null | undefined;
+    readonly target: string | null | undefined;
     readonly until: number;
     readonly at: number;
     readonly where: string;
   } | null = null;
+  /** La place à prendre une fois fini le geste de l'outil que l'action vient de lancer. */
+  private later: { readonly slot: number | null; readonly where: string } | null = null;
 
   constructor(private readonly tuning: HoldTuning) {}
 
-  add(key: HeldKey, at: number, dark: number, where: string): void {
-    this.queue.push({ key, at, dark, where });
+  add(key: HeldKey, at: number, dark: number, where: string, unseen: boolean): void {
+    // L'action qui attend son objet vaut pour les Espace d'après, tant que la barre n'a pas rechangé.
+    if (key === 'act' && this.waiting !== null && !this.queue.some((p) => isHand(p.key))) return;
+    this.queue.push({ key, at, dark, where, unseen });
   }
 
   clear(): void {
     this.queue = [];
     this.waiting = null;
+    this.later = null;
+  }
+
+  /** Une touche neuve prend la place de celles d'avant; une action seule laisse la barre finir. */
+  replace(hands: boolean): void {
+    const { later } = this;
+    this.clear();
+    if (!hands) this.later = later;
   }
 
   /** Une touche de ce genre est-elle retenue, ou encore à jouer ? */
   has(kind: 'act' | 'hand'): boolean {
     if (kind === 'act' && this.waiting !== null) return true;
-    return this.queue.some(({ key }) => (key === 'act') === (kind === 'act'));
+    return this.queue.some(({ key }) => isHand(key) === (kind === 'hand'));
   }
 
   /**
-   * L'image est éclairée: ce qui part à ce pas. `hands`: la barre peut répondre (faux pendant un
-   * choix de scène); `act`: l'action peut partir sans répondre à ce que le joueur n'a pas pu lire.
-   * `aimed`: l'écran montre une cible; ce qu'elle propose dépend de l'objet, l'action l'attend donc.
-   * Sans cible, l'hôte reçoit l'objet puis l'action, dans l'ordre: rien à attendre.
-   * `lived`: le temps vécu (ms), images figées plafonnées.
+   * L'image est éclairée: ce qui part à ce pas. `lived`: le temps vécu (ms), images figées
+   * plafonnées.
    */
   play(
     now: number,
@@ -99,53 +133,105 @@ export class DarkPresses {
     dark: number,
     where: string,
     bar: Bar,
-    may: { readonly hands: boolean; readonly act: () => boolean; readonly aimed: boolean },
+    may: Allowed,
   ): readonly Played[] {
-    const { waiting } = this;
+    const { waiting, later } = this;
+    if (later !== null) {
+      if (may.busy && later.where === where) return [];
+      this.later = null;
+      if (later.where === where && may.hands) return [later.slot];
+    }
     if (waiting !== null) {
       const late =
         lived >= waiting.until || now - waiting.at >= this.tuning.realMs || waiting.where !== where;
       if (!late && bar.selected !== waiting.wanted) return [];
       this.waiting = null;
-      const out: Played[] = !late && may.act() ? ['act'] : [];
-      if (waiting.then !== undefined && waiting.where === where && may.hands)
-        out.push(waiting.then);
-      return out;
+      // Les touches de la barre données pendant l'attente suivent celles d'avant.
+      const next = this.queue.findIndex(({ key }) => !isHand(key));
+      const more = this.queue.splice(0, next < 0 ? this.queue.length : next);
+      const keys = more.map(({ key }) => key).filter(isHand);
+      const from = waiting.then === undefined ? waiting.wanted : waiting.then;
+      const moved = slotAfter(keys, from, bar.count);
+      const then = moved === undefined ? waiting.then : moved;
+      const acts = !late && waiting.target === may.target && may.act();
+      return this.finish(
+        acts ? ['act'] : [],
+        waiting.where === where && may.hands ? then : undefined,
+        waiting.wanted,
+        where,
+        may,
+      );
     }
     if (this.queue.length === 0) return [];
-    const kept = this.queue
-      .filter(
-        (press) =>
-          press.where === where &&
-          now - press.at < this.tuning.realMs &&
-          dark - press.dark < this.tuning.darkMs,
-      )
-      .filter(({ key }) => key === 'act' || may.hands);
-    const keys = kept.map(({ key }) => key);
-    this.queue = [];
-    const isHand = (key: HeldKey): key is HandKey => key !== 'act';
-    // Une action au plus: la dernière. Les touches d'avant choisissent son objet.
-    const acts = keys.lastIndexOf('act');
-    const wanted = slotAfter(
-      keys.slice(0, Math.max(acts, 0)).filter(isHand),
-      bar.selected,
-      bar.count,
+    const fresh = this.queue.map(
+      (press) =>
+        press.where === where &&
+        now - press.at < this.tuning.realMs &&
+        dark - press.dark < this.tuning.darkMs &&
+        (press.key === 'act' || may.hands),
     );
+    const { queue } = this;
+    this.queue = [];
+    // Une action au plus: la dernière. Les touches d'avant choisissent son objet: s'il en manque une
+    // qui comptait, l'action partirait avec un autre, elle est donc oubliée avec elle.
+    const last = queue.findLastIndex(({ key }, i) => key === 'act' && fresh[i] === true);
+    const acts = last >= 0 && knowsItsObject(queue.slice(0, last), fresh) ? last : -1;
+    const handsOf = (from: number, to: number): HandKey[] =>
+      queue
+        .filter((_, i) => i >= from && i < to && fresh[i] === true)
+        .map(({ key }) => key)
+        .filter(isHand);
+    if (acts < 0) {
+      const slot = slotAfter(handsOf(0, queue.length), bar.selected, bar.count);
+      return slot === undefined ? [] : [slot];
+    }
+    const wanted = slotAfter(handsOf(0, acts), bar.selected, bar.count);
     const then = slotAfter(
-      keys.slice(acts + 1).filter(isHand),
+      handsOf(acts + 1, queue.length),
       wanted === undefined ? bar.selected : wanted,
       bar.count,
     );
-    if (acts < 0) return then === undefined ? [] : [then];
+    // Sans cible, l'action se sert de l'objet en main (manger). Au noir, aucune bulle ne l'a dit au
+    // joueur: il faut qu'il ait choisi cet objet juste avant.
+    if (may.target === null && wanted === undefined && queue[acts]?.unseen === true)
+      return then === undefined ? [] : [then];
     const ready = wanted === undefined || wanted === bar.selected;
-    if (ready || !may.aimed) {
+    if (ready || may.target === null) {
       const out: Played[] = ready ? [] : [wanted];
       if (may.act()) out.push('act');
-      if (then !== undefined) out.push(then);
-      return out;
+      return this.finish(out, then, wanted === undefined ? bar.selected : wanted, where, may);
     }
-    const at = kept[acts]?.at ?? now;
-    this.waiting = { wanted, then, until: lived + this.tuning.waitMs, at, where };
+    const at = queue[acts]?.at ?? now;
+    const until = lived + this.tuning.waitMs;
+    this.waiting = { wanted, then, target: may.target, until, at, where };
     return [wanted];
   }
+
+  /** Ajoute la place demandée après l'action, ou la garde pour la fin du geste de l'outil. */
+  private finish(
+    out: Played[],
+    then: number | null | undefined,
+    used: number | null,
+    where: string,
+    may: Allowed,
+  ): readonly Played[] {
+    if (then === undefined) return out;
+    if (out.includes('act') && may.tool(used)) this.later = { slot: then, where };
+    else out.push(then);
+    return out;
+  }
+}
+
+/**
+ * Sait-on encore quel objet ces touches de la barre donnaient ? En remontant depuis l'action: une
+ * place (ou ranger) le dit à elle seule, « la suivante » dépend de celle d'avant.
+ */
+function knowsItsObject(before: readonly Held[], fresh: readonly boolean[]): boolean {
+  for (let i = before.length - 1; i >= 0; i--) {
+    const key = before[i]?.key;
+    if (key === undefined || !isHand(key)) continue;
+    if (fresh[i] !== true) return false;
+    if (key !== 'next') return true;
+  }
+  return true;
 }
