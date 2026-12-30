@@ -4098,10 +4098,10 @@
     {
       "id": "ardoise-fournil",
       "type": "ardoise-de-boutique",
-      "x": 235.5,
-      "y": 106.5,
+      "x": 234,
+      "y": 107.5,
       "rotation": 3,
-      "pourquoi": "l'ardoise du besoin du jour d'Achille, au pied de la façade sud du fournil, au bout est du mur, passé la porte et la vitrine laissées dégagées: face à l'ouest, tournée vers la porte, on la lit en remontant la Grand-Route; collée au mur, elle laisse les quatre mètres de la route libres",
+      "pourquoi": "l'ardoise du besoin du jour d'Achille, sortie le matin au bord du pavé, à 1,5 m de la façade du fournil, à l'est de la porte: la devanture n'a pas de mur plein; face à l'ouest, tournée vers la porte, hors de son seuil, des vitrines et de la ruelle, la route reste libre au sud",
       "shop": "fournil-pradel"
     },
     {
