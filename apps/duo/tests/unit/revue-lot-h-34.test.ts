@@ -120,16 +120,18 @@ describe('GP01: le jeu tombe en pleine partie', () => {
   });
 
   it('fichiers justes: le jeu n’est pas accusé, et le salon reste ouvert', async () => {
-    const { a, b } = await crash(() => Promise.resolve());
+    // Sans archive: condamné à tort, il ne se réparerait pas en silence.
+    const { a, b } = await crash((shelf) => rm(path.join(shelf.dir, '1.1.0.duogame')));
     await new Promise((resolve) => setTimeout(resolve, 500));
     expect(b.state().brokenGames).toEqual([]);
+    expect(b.state().salon).not.toBeNull();
     expect(a.state().salon?.peerSeat).toBe('joined');
   });
 
   it('contrôle muet: rien n’est condamné, et la file des installations se libère', async () => {
-    const { b, shelf } = await crash(() => {
+    const { b, shelf } = await crash((made) => {
       silent = path.join('1.1.0', 'jeu.js');
-      return Promise.resolve();
+      return rm(path.join(made.dir, '1.1.0.duogame'));
     });
     await new Promise((resolve) => setTimeout(resolve, 600));
     expect(b.state().brokenGames).toEqual([]);
