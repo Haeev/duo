@@ -88,6 +88,17 @@ ERREURS = [
     ('ruches livrées à la tranche 1', bouge('ruches-1', tranche=1), 'sa fiche arrive à la tranche 2'),
     ("celui qui tient, loin du vantail", lambda d, e: d['tenue'].update(x=170.5, y=171.5), "n'est pas au bout du vantail"),
     ('celui qui tient, dans un mur', lambda d, e: (e['pierres-de-la-route'].update(x=166.5, y=166.5)), 'case prise'),
+    # Version 7
+    ('fumier contre la pompe', bouge('tas-de-fumier', x=192, y=187), "d'un point d'eau"),
+    ('fumier au vent de la pompe', bouge('tas-de-fumier', x=180, y=189), 'sous son vent'),
+    ('banc du noyer en plein soleil', bouge('banc-du-noyer', x=156, y=190), 'sous aucun houppier'),
+    ('piquet loin de sa clôture', bouge('cloture-a-relier-2', x=175.5, y=194.5), 'un piquet sans clôture'),
+    ('pan de clôture isolé', lambda d, e: d['elements'].append(dict(e['cloture-1'], id='fin', x=182.5, y=200.5, rotation=0)), 'pan de clôture isolé'),
+    ('rien au bout du vantail ouvert', ote('pan-du-passage-1', 'pan-du-passage-2'), 'au bout du vantail ouvert'),
+    ('trajet dans le pré aux foins', lambda d, e: d['trajets'][0]['points'].__setitem__(3, [170.5, 172]), 'sort du chemin'),
+    ('indice que Lune porte toujours', lambda d, e: (d['indices'][0].update(signe='couchee'), d['fiches_neuves']['lune'].update(couchee=True)), 'le porte déjà tous les jours'),
+    ('soin aux pieds de Paulin', bouge('poireaux-1', x=232.5, y=172.5), 'à moins de 1,5 m'),
+    ('soin aux pieds de Paulin, épouvantail', bouge('epouvantail-champs', x=233.5, y=174.5), 'à moins de 1,5 m'),
 ]
 
 
