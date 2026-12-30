@@ -2,18 +2,18 @@
 
 Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3. Deux postes reliés par un passe-plat: la **salle** voit les gens, la **cuisine** voit les papiers, on se parle.
 
-| Fichier                 | Rôle                                                                                                     |
-| ----------------------- | -------------------------------------------------------------------------------------------------------- |
-| `porte.ts`              | la porte (ADR 0031): le moteur se charge avec le lieu qui déclare `"systems": ["service"]`               |
-| `moteur.ts`             | le système de l'hôte: tabliers, arrivées, travaux, pourboires, échange de postes, fermeture              |
-| `lecture.ts`            | pur: heures, humeur, et `serviceView`: ce que CE poste a le droit de voir (rien d'autre ne va à l'écran) |
-| `offres.ts`, `visee.ts` | purs: ce que la touche d'action offre à ce poste devant chaque meuble, et le meuble visé                 |
-| `plats.ts`              | purs: poste, geste raccourci (celui de `cuisine/minijeu.ts`), ticket et vignette d'une recette `service` |
-| `briques.ts`            | brique `apron`: le crochet où l'on prend son poste                                                       |
-| `faits.ts`              | faits écrits: `services.<id>.faits`, `.jour`, `.servis`, `.record`, `.reussis`, `.cloche`, `.don-<don>`  |
-| `arrivees.ts`           | combien de clients viendront, et si le service compterait                                                |
-| `reglages.ts`           | toutes les durées et les parts, communes aux services                                                    |
-| `valider.ts`            | contrôles à l'entrée du lieu, avec le moteur: meubles, plats, clients, créneau, types pour les couverts  |
+| Fichier                 | Rôle                                                                                                                                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `porte.ts`              | la porte (ADR 0031): le moteur se charge avec le lieu qui déclare `"systems": ["service"]`                                                                                                                         |
+| `moteur.ts`             | le système de l'hôte: tabliers, arrivées, travaux, pourboires, échange de postes, fermeture                                                                                                                        |
+| `lecture.ts`            | pur: heures, humeur, et `serviceView`: ce que CE poste a le droit de voir (rien d'autre ne va à l'écran)                                                                                                           |
+| `offres.ts`, `visee.ts` | purs: ce que la touche d'action offre à ce poste devant chaque meuble, et le meuble visé                                                                                                                           |
+| `plats.ts`              | purs: poste, geste raccourci (celui de `cuisine/minijeu.ts`), ticket et vignette d'une recette `service`                                                                                                           |
+| `briques.ts`            | brique `apron`: le crochet où l'on prend son poste                                                                                                                                                                 |
+| `faits.ts`              | faits écrits: `services.<id>.faits`, `.jour`, `.servis`, `.record-<étoiles>`, `.reussis`, `.jouee`, `.reussie`, `.rates`, `.baisse` (proposition abaissée), `.suite` (réussites de suite), `.cloche`, `.don-<don>` |
+| `arrivees.ts`           | combien de clients viendront, et si le service compterait                                                                                                                                                          |
+| `reglages.ts`           | toutes les durées et les parts, communes aux services                                                                                                                                                              |
+| `valider.ts`            | contrôles à l'entrée du lieu, avec le moteur: meubles, plats, clients, créneau, types pour les couverts                                                                                                            |
 
 **Contrôle tardif**: `valider.ts` arrive avec le moteur, donc à l'entrée dans la ville. Sur la machine des joueurs, la partie `service` des plats communs (`commun/recettes`) et les crochets de tablier ne sont plus contrôlés avant; les essais, moteurs donnés d'avance, contrôlent toujours tout. Une fiche fausse ou un moteur absent tient le lieu fermé, avec son message (`tests/service-fiche-fausse.test.ts`).
 
@@ -30,7 +30,7 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 - **Trop tard pour réussir** (`arrivees.ts`, `trainingAt`): quand il viendrait moins de clients que le seuil, le bandeau des tabliers le dit avant. Ce service est un entraînement: ni réussi ni raté, il ne change pas la proposition, et la carte de fin ne reproche rien.
 - **Prime et record par étoile**: `prime` du niveau (centimes) s'ajoute aux pourboires d'un service réussi; `record-<étoiles>` garde le meilleur de chaque niveau.
 - **Ce que dit l'ouverture**: le mot du créneau (`hello` à midi, `lines.start` d'un autre créneau), puis l'annonce du niveau (`start`).
-- **Image au noir** (`voyage/noir.ts`): une partie reprise suspend le service tant qu'un joueur est au noir (12 s au plus). Ses échéances partent d'autant plus tard, l'heure de fermeture aussi (`held`); un appui attend (`service-held`).
+- **Image au noir** (`voyage/noir.ts`): une partie reprise suspend le service tant qu'un joueur est au noir (12 s au plus). Ses échéances partent d'autant plus tard, l'heure de fermeture aussi (`held`); un appui attend (`service-held`). Un travail commencé garde son geste et finit après; une note de cuisine rendue pendant ce temps compte, et le plat cuit quand le service reprend.
 - **Aide partagée**: prise en plein service, elle vaut pour les attentes à venir. Après deux ratés de suite, la carte de fin rappelle qu'elle existe.
 - **Heures**: on prend son tablier de 12 h à 13 h (`lastStart`), le soir de 19 h à 20 h. Pris tard, il reste moins de clients, et la part se compte sur les clients du niveau: voir « Trop tard pour réussir ».
 - **Besoins**: un joueur à bout (faim, sommeil) ne peut pas prendre un tablier, mais un service commencé va au bout. La visée du service passe avant le contrôle des besoins, exprès: personne ne reste bloqué en plein coup de feu.
