@@ -11,11 +11,13 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { SceneRun } from '../../donnees/schemas/scene';
 import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import type { GameEvent } from '../../simulation/noyau/evenements';
-import { feastMissed } from '../../simulation/quetes/lecture';
+import { sceneSeenOn } from '../../simulation/quetes/faits';
+import { feastMissed, feastOpenToDuo } from '../../simulation/quetes/lecture';
 import { openingOf } from '../../simulation/quetes/retour';
 import { dayItClosed } from '../../simulation/scenes/attente';
 import { watchKeys } from '../clavier-perdu';
 import { el, setAttr, setText, toggle } from '../dom';
+import { sceneTitleUp } from '../haut-de-lecran';
 import type { ProjectToScreen } from '../hud';
 import { fill } from '../textes';
 import { closed, createSpokenZone } from '../zone-dite';
@@ -62,6 +64,17 @@ interface RowNodes {
 
 /** Lit ce que la scène demande (`sceneCardModel`), `null`: pas d'attente en cours. */
 export type ReadCard = (world: ReadonlyWorld, me: PlayerIndex) => SceneCardModel | null;
+
+/** Ce qui ne se coupe pas en bout de ligne: un titre de scène, une date, le numéro du jour, une heure. */
+const UNBROKEN =
+  /(«\s[^»]{1,40}\s»|l’an prochain|le\s\d+ (?:du |de l’)\p{L}+|\(jour\s\d+\)|à\s\d+\sh(?:\s\d+)?)/u;
+
+function unbroken(text: string): (string | HTMLElement)[] {
+  return text
+    .split(UNBROKEN)
+    .map((part, i) => (i % 2 === 1 ? el('span', { class: 'tenu', text: part }) : part))
+    .filter((part) => part !== '');
+}
 
 export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): SceneOverlay {
   const { root, keyLabel, keyTarget, projectToScreen, busy } = options;
@@ -144,7 +157,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   function showNotice(now: number): void {
     const text = notices.frame(now);
     missed.hidden = text === null;
-    if (text !== null) setText(missed, text);
+    if (text !== null && missed.textContent !== text) missed.replaceChildren(...unbroken(text));
     missedSaid.say(text ?? '');
   }
 
@@ -152,8 +165,9 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     return latest?.world.common.story?.scene ?? null;
   }
 
-  /** Une réplique se joue: une annonce la couvrirait. */
+  /** Une réplique se joue, ou le titre de la scène s'affiche: une annonce les couvrirait. */
   function talking(): boolean {
+    if (sceneTitleUp(root)) return true;
     const run = playing();
     if (run === null) return false;
     return options.content.places[run.place]?.scenes[run.id]?.beats[run.beat]?.do === 'say';
@@ -202,15 +216,20 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     for (const event of content.time.events[place] ?? []) {
       const opening = openingOf(content, place, event);
       if (opening === null) continue;
-      if (!feastMissed(world, content, event, place)) hoped.events.add(event.id);
-      else if (before.day === day && before.events.has(event.id)) {
-        const key = feastKey(opening.id, day);
+      const slept = before.day === day - 1 && before.events.has(event.id);
+      const over = feastMissed(world, content, event, place);
+      if (!over && feastOpenToDuo(world, content, event, place)) hoped.events.add(event.id);
+      if (slept || (over && before.day === day && before.events.has(event.id))) {
+        const held = slept ? before.day : day;
+        const key = feastKey(opening.id, held);
+        // Vue avant de dormir: rien n'est perdu.
+        if (sceneSeenOn(world, place, opening.id) === held) continue;
         if (begun.has(key) || told.has(key) || notices.waits(key)) continue;
-        const text = neverText(content, place, opening.id, event, day);
+        const text = neverText(content, place, opening.id, event, held);
         const missed = (): boolean => {
           const at = latest?.world;
           return (
-            at !== undefined && (at.common.day !== day || feastMissed(at, content, event, place))
+            at !== undefined && (at.common.day !== held || feastMissed(at, content, event, place))
           );
         };
         const ready = now + HISTOIRE_SETTINGS.feastWaitMs;

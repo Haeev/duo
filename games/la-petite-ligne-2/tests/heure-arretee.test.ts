@@ -293,6 +293,81 @@ describe('les écarts', () => {
     expect(sceneNow(sim)).toBeNull();
   });
 
+  it('le point quitté et repris en boucle ne fige pas l’heure: une arrivée compte, pas dix (GB04)', () => {
+    const sim = standing(null);
+    // Toutes les dix secondes, il sort du point et y revient.
+    for (let i = 0; i < 12; i++) {
+      Object.assign(sim.world.players[1].body, { x: sim.world.players[1].body.x + 8 });
+      wait(sim, 1);
+      moveTo(sim, 1, 'n2');
+      wait(sim, 9);
+    }
+    expect(sceneNow(sim)?.gestures?.[1].down, 'il est au point').toBe(true);
+    expect([sceneHolds(contextOf(sim)), clockStands(contextOf(sim))]).toEqual([false, false]);
+  });
+
+  /** La draisine à deux gestes chacun pour soi: le premier a fini le sien, le second ne fait rien. */
+  function halfDone(trigger: object | null): Sim {
+    const alone = aubruneContent((files) => {
+      const def = files['lieux/aubrune/scenes/la-draisine.json'];
+      const beats = def?.beats as Record<string, unknown>[] | undefined;
+      if (def === undefined || beats?.[4] === undefined) throw new Error('la draisine a changé');
+      delete beats[4].together;
+      if (trigger !== null) Object.assign(def, { trigger });
+    });
+    const sim = quietAubrune(stationOnly(alone), 700, 3);
+    queueScene(contextOf(sim), 'la-draisine', 0, HOOKS);
+    both(sim, 'n2');
+    playThrough(sim, 'la-draisine', { until: 4 });
+    both(sim, 'n2');
+    const first = sceneNow(sim)?.roleA ?? 0;
+    for (let i = 0; i < 80; i++) stepHeld(sim, [first]);
+    wait(sim, 0.5);
+    expect(sceneNow(sim)?.parts).toEqual([true, false]);
+    return sim;
+  }
+
+  it('un geste déjà réussi n’est plus un essai: l’heure repart (GB05)', () => {
+    const sim = halfDone(null);
+    const { minutes } = sim.world;
+    wait(sim, SCENE_WAITING.untriedSeconds - 5);
+    expect(sim.world.minutes).toBe(minutes);
+    wait(sim, 10);
+    expect(clockStands(contextOf(sim))).toBe(false);
+    expect(sim.world.minutes).toBeGreaterThan(minutes);
+  });
+
+  it.each(['restés', 'partis'])('ni une raison de garder la scène en retard: %s (GB05)', (how) => {
+    const when = [{ type: 'time_is', from: 600, to: 720 }];
+    const sim = halfDone({ at: null, when, repeat: 'daily' });
+    if (how === 'partis') both(sim, 'portail');
+    sim.world.minutes = 720 + SCENE_WAITING.onStageMinutes + 5;
+    wait(sim, SCENE_WAITING.untriedSeconds + 5);
+    expect(sceneNow(sim)).toBeNull();
+  });
+
+  it('l’heure arrêtée, qui est assis ne regagne pas de sommeil; repartie, si (GB06)', () => {
+    const sim = quietAubrune(stationOnly(content), 700, 3);
+    queueScene(contextOf(sim), 'la-draisine', 0, HOOKS);
+    both(sim, 'n2');
+    playThrough(sim, 'la-draisine', { until: 4 });
+    both(sim, 'n2');
+    // Un banc, tenu pour occupé: seule sa brique « s'asseoir » compte ici.
+    const place = sim.world.places[AUBRUNE];
+    const props = content.places[AUBRUNE]?.map.objects ?? [];
+    const bench = props.find((o) =>
+      content.props[o.type]?.bricks.some((b) => b.brick === 'sit' && b.restPerMinute > 0),
+    );
+    if (place === undefined || bench === undefined) throw new Error('aucun banc');
+    place.objects[bench.id] = { ...place.objects[bench.id], sit: [0, null] } as never;
+    sim.world.players[0].needs.sleep = 40;
+    wait(sim, 5);
+    expect(clockStands(contextOf(sim))).toBe(true);
+    expect(sim.world.players[0].needs.sleep).toBe(40);
+    wait(sim, SCENE_WAITING.untriedSeconds);
+    expect(sim.world.players[0].needs.sleep).toBeGreaterThan(40);
+  });
+
   it('un geste que personne n’essaie plus laisse repartir l’heure et les besoins', () => {
     const sim = quietAubrune(content, 600, 3);
     both(sim, 'quai');

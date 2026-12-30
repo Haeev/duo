@@ -6,6 +6,7 @@
  */
 import * as v from 'valibot';
 import { FiniteSchema, IdSchema } from '../../donnees/schemas/communs';
+import { readRepaired } from '../reparation';
 import timbres from './donnees/timbres.json';
 
 const Ms = v.pipe(FiniteSchema, v.minValue(1), v.maxValue(2000));
@@ -60,4 +61,41 @@ export function parseTimbres(raw: unknown): TimbreTable {
 
 export function loadTimbres(): TimbreTable {
   return parseTimbres(timbres);
+}
+
+const SAFE_TIMBRES: TimbreTable = {
+  fallback: 'simple',
+  countIn: { hz: 1320, accentHz: 1760, ms: 45, volumeDb: -14 },
+  timbres: {
+    simple: {
+      harmonics: [1, 0.5, 0.25],
+      attackMs: 30,
+      decayMs: 180,
+      sustain: 0.8,
+      releaseMs: 90,
+      lowpassHz: 4000,
+      volumeDb: -10,
+    },
+  },
+};
+
+/** Les timbres des instruments joués; il en reste toujours un, celui de repli. */
+export function playableTimbres(raw: unknown): {
+  readonly table: TimbreTable;
+  readonly problems: readonly string[];
+} {
+  const { table, problems } = readRepaired(TimbreTableSchema, 'timbres.json', raw, {
+    entries: { timbres: 2 },
+    safe: { ...SAFE_TIMBRES },
+  });
+  if (table.timbres[table.fallback] !== undefined) return { table, problems };
+  const text = `timbres.json: le timbre de repli « ${table.fallback} » n'existe pas`;
+  const [other] = Object.keys(table.timbres);
+  return {
+    table:
+      other === undefined
+        ? { ...table, fallback: SAFE_TIMBRES.fallback, timbres: SAFE_TIMBRES.timbres }
+        : { ...table, fallback: other },
+    problems: [...problems, text],
+  };
 }
