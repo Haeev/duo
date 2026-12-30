@@ -151,10 +151,13 @@ describe('sauvegarde', () => {
     const restored = restoreWorld(content, loaded, [MEMBERS[1], MEMBERS[0]]);
     const saved = snapshot.data as WorldState;
     expect(restored.ok && fingerprint(restored.world)).toBe(fingerprint(saved));
-    // Rien ne manque à l'enregistrement que les silences annoncés, donnée de séance.
+    // Rien ne manque à l'enregistrement que les silences et le thème annoncés, données de séance.
     const live = structuredClone(sim.world);
     expect(Object.values(live.places).some((place) => place.calm !== undefined)).toBe(true);
-    for (const place of Object.values(live.places)) delete place.calm;
+    for (const place of Object.values(live.places)) {
+      delete place.calm;
+      delete place.theme;
+    }
     expect(fingerprint(saved)).toBe(fingerprint(live));
   });
 

@@ -1864,7 +1864,9 @@ void main() {
       base = mix(base, seasonTint(base, grassTint) * mix(1.0, uSeason.x, uSeason.w), grassy);
       // Sous un toit, un auvent, un banc (carte d'abri): ni neige ni sol mouillé.
       float sky = openSky(vWorld);
-      float snowy = uSnow.a * uSeason.w * snowLayer(layer) * (1.0 - bank) * sky;
+      // Un talus de terre (coteau.ts) se peint comme une berge, mais au sec: au-dessus du pré, il blanchit.
+      float shoreline = bank * step(vWorld.y, ${S.shoreTop.toFixed(3)});
+      float snowy = uSnow.a * uSeason.w * snowLayer(layer) * (1.0 - shoreline) * sky;
       float drift = nA.r * 0.55 + nB.g * 0.45;
       float snowCap = step(0.001, snowy) * step(drift, ${snowEdgeGlsl('snowy')});
       base *= mix(1.0, ${S.wetShade.toFixed(3)}, uSeason.z * uSeason.w * sky * (1.0 - snowCap));
@@ -1919,15 +1921,20 @@ void main() {
       leafTint.a *= seasonal;
       vec4 stemTint = vec4(uGrassTint.rgb, uGrassTint.a * seasonal);
       base = mix(base, seasonTint(base, leafTint) * mix(1.0, uSeason.y, seasonal), leafy);
-      base = mix(base, seasonTint(base, stemTint) * mix(1.0, uSeason.x, seasonal), stem);
+      // L'herbe d'un modèle (matière gazon) aussi; sa terre, plus rouge que verte, garde sa teinte.
+      float turf = step(abs(layer - ${String(LAYER.grass)}.0), 0.5) * step(base.r, base.g);
+      base = mix(base, seasonTint(base, stemTint) * mix(1.0, uSeason.x, seasonal), max(stem, turf));
       // Dessus des pavés et des dalles du sol (ils gardent l'encre) et fond de leurs joints.
       float roof = step(abs(layer - ${String(LAYER.roof)}.0), 0.5);
       float stone = keepInk * ${S.pavedShare.toFixed(3)} + joint;
-      // Dessus en terre d'un meuble (planche de jardin): la même part que le sol en terre.
-      float soil = step(abs(layer - ${String(LAYER.dirt)}.0), 0.5) * ${(S.snowByLayer.dirt ?? 1).toFixed(3)};
+      // Terre et herbe d'un modèle (planche de jardin, coteau du portail): la même part que le sol, sur
+      // ce qui n'est pas plus raide qu'un toit.
+      float soil = (step(abs(layer - ${String(LAYER.dirt)}.0), 0.5) * ${(S.snowByLayer.dirt ?? 1).toFixed(3)}
+        + step(abs(layer - ${String(LAYER.grass)}.0), 0.5) * ${(S.snowByLayer.grass ?? 1).toFixed(3)})
+        * smoothstep(${S.roofUp[0].toFixed(3)}, ${S.roofUp[1].toFixed(3)}, N.y);
       float up = roof * smoothstep(${S.roofUp[0].toFixed(3)}, ${S.roofUp[1].toFixed(3)}, N.y)
         + leafy * smoothstep(${S.leafUp[0].toFixed(3)}, ${S.leafUp[1].toFixed(3)}, N.y)
-        + (stone + soil) * step(0.7, N.y);
+        + stone * step(0.7, N.y) + soil;
       float sky = openSky(vWorld);
       float snowy = uSnow.a * seasonal * sky;
       // Sur un dallage, la neige se loge d'abord dans les joints, puis tient en plaques au bord

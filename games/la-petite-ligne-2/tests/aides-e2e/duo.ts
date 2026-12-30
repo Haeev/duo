@@ -158,7 +158,10 @@ interface WindowWithProbe {
 /** Ce que le guetteur du noir relève dans la page du jeu. */
 interface DarkWatch {
   readonly lit: boolean;
-  /** Dernier noir, depuis que le lieu est construit (ms). */
+  /**
+   * Plus long noir depuis la dernière lecture (ms), compté depuis que le lieu est construit: une
+   * porte passée après une longue ouverture ne l'efface pas.
+   */
   readonly dark: number;
   /** Chargement d'avant ce noir (ms): du jeu montré par Duo, ou de l'image éteinte, au lieu construit. */
   readonly loading: number;
@@ -171,6 +174,7 @@ interface DarkWatch {
 function watchTheDark(): void {
   if (window === window.top) return;
   const watch = { lit: false, dark: 0, loading: 0 };
+  let loading = 0;
   (window as unknown as { __noir: typeof watch }).__noir = watch;
   let since = 0;
   let shown = false;
@@ -198,15 +202,18 @@ function watchTheDark(): void {
     }
     if (!lit && watch.lit) {
       since = now;
-      watch.loading = 0;
+      loading = 0;
     }
     // « Jeu prêt »: la première image qui suit la construction du lieu. Le noir se compte de là.
     if (built !== null && built !== place) {
-      watch.loading = now - since;
+      loading = now - since;
       since = now;
       place = built;
     }
-    if (!lit || !watch.lit) watch.dark = now - since;
+    if ((!lit || !watch.lit) && now - since >= watch.dark) {
+      watch.dark = now - since;
+      watch.loading = loading;
+    }
     watch.lit = lit;
     requestAnimationFrame(look);
   };
@@ -272,7 +279,14 @@ function side(page: Page, who: 'hôte' | 'invité', slug: string): Side {
           intervals: [100],
         })
         .toBe(true);
-      const watch = await read();
+      // Lu, donc jugé: le prochain compte repart de zéro.
+      const watch = await gameFrame(page).evaluate(() => {
+        const live = (window as unknown as { __noir: { dark: number; loading: number } }).__noir;
+        const seen = { dark: live.dark, loading: live.loading };
+        live.dark = 0;
+        live.loading = 0;
+        return seen;
+      });
       const seconds = watch.dark / 1000;
       appendFileSync(
         join(CAPTURES, 'mesures.txt'),
@@ -436,8 +450,8 @@ export async function startDuo(
    * on attend que cette machine l'ait vu, puis que son image soit revenue.
    */
   const afterJump = async (one: Side, player: number, x: number, y: number): Promise<void> => {
-    await one.game().evaluate(
-      async ({ player, x, y }) => {
+    const late = await one.game().evaluate(
+      async ({ player, x, y }): Promise<string | null> => {
         interface Probe {
           lit(): boolean;
           world(): { players: { body: { x: number; y: number } }[] } | null;
@@ -449,12 +463,16 @@ export async function startDuo(
           return body !== undefined && Math.hypot(body.x - x, body.y - y) < 0.5;
         };
         const started = performance.now();
-        while (!seen() && performance.now() - started < 3000) await image();
+        while (!seen() && performance.now() - started < 10_000) await image();
         for (let i = 0; i < 2; i++) await image();
+        if (!seen()) return 'le déplacement ne se voit pas après 10 s';
         while (probe?.lit() === false && performance.now() - started < 60_000) await image();
+        return probe?.lit() === false ? 'l’image est encore au noir après 60 s' : null;
       },
       { player, x, y },
     );
+    if (late !== null)
+      throw new Error(`déplacement du joueur ${String(player)} (${one.who}): ${late}`);
   };
   const duo: Duo = {
     host,
