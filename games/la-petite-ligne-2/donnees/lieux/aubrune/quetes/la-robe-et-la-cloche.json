@@ -4,13 +4,7 @@
   "kind": "side",
   "title": "La robe et la cloche",
   "giver": "marthe",
-  "requires": [
-    {
-      "type": "quest_step",
-      "quest": "ceux-qui-partent",
-      "step": "marthe-sonne"
-    }
-  ],
+  "requires": [{ "type": "quest_step", "quest": "ceux-qui-partent", "step": "marthe-sonne" }],
   "chapters": [
     {
       "id": "la-felee",
@@ -20,96 +14,42 @@
           "id": "felee",
           "objective": "Marthe est contrariée: une cloche sonne sans elle. Va la voir sur le parvis.",
           "doneText": "Marthe accuse Honorine de sonner la Fêlée.",
-          "target": {
-            "villager": "marthe"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "marthe-felee",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "marthe" },
+          "done": [{ "type": "talked", "dialogue": "marthe-felee", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.robe.felee",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.robe.felee", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.robe.felee",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.robe.felee", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "honorine",
           "objective": "Marthe accuse sa sœur. Va demander à Honorine ce qu'elle fait de ses nuits.",
           "doneText": "Honorine croit que Marthe a caché la robe de noces.",
-          "target": {
-            "villager": "honorine"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "honorine-cloche",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "honorine" },
+          "done": [{ "type": "talked", "dialogue": "honorine-cloche", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.robe.honorine",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.robe.honorine", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.robe.honorine",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.robe.honorine", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "version",
           "objective": "Quarante ans de brouille pour une robe: demande à Marthe sa version. Elle est courte.",
           "doneText": "Marthe croit qu'Honorine a vendu ou donné la robe.",
-          "target": {
-            "villager": "marthe"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "marthe-robe",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "marthe" },
+          "done": [{ "type": "talked", "dialogue": "marthe-robe", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.robe.version",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.robe.version", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.robe.version",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.robe.version", "value": "fait", "by": "duo" }
           ]
         },
         {
@@ -117,42 +57,19 @@
           "objective": "Cette nuit, de 22 h à 1 h, à deux sur le parvis: la Fêlée sonne toute seule, et Marthe veut un constat.",
           "objectives": [
             {
-              "when": [
-                {
-                  "type": "event_is",
-                  "events": ["nuit-des-lumignons"],
-                  "when": "today"
-                }
-              ],
+              "when": [{ "type": "event_is", "events": ["nuit-des-lumignons"], "when": "today" }],
               "text": "C'est la fête: la Fêlée attendra que le parvis soit vide. Revenez demain soir, dès 22 h."
             }
           ],
           "doneText": "La Fêlée a sonné trois coups dans la nuit.",
-          "target": {
-            "point": "pv"
-          },
-          "done": [
-            {
-              "type": "scene_seen",
-              "scene": "la-felee-sonne"
-            }
-          ],
+          "target": { "point": "pv" },
+          "done": [{ "type": "scene_seen", "scene": "la-felee-sonne" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.robe.guet",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.robe.guet", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.robe.guet",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.robe.guet", "value": "fait", "by": "duo" }
           ]
         }
       ]
@@ -164,84 +81,38 @@
         {
           "id": "clocher",
           "objective": "Au jour, à deux: par la nef et l'échelle du sonneur, jusqu'à la chambre des cloches.",
-          "target": {
-            "point": "clocher-vue"
-          },
-          "done": [
-            {
-              "type": "scene_seen",
-              "scene": "la-robe-dans-le-clocher"
-            }
-          ],
+          "target": { "point": "clocher-vue" },
+          "done": [{ "type": "scene_seen", "scene": "la-robe-dans-le-clocher" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.robe.clocher",
-              "value": "ouvert",
-              "by": "duo"
-            },
-            {
-              "type": "play_scene",
-              "scene": "la-robe-dans-le-clocher"
-            }
+            { "type": "remember", "key": "aubrune.robe.clocher", "value": "ouvert", "by": "duo" },
+            { "type": "play_scene", "scene": "la-robe-dans-le-clocher" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.robe.clocher",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.robe.clocher", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "jeanne",
           "objective": "Une ficelle, des miettes de biscuit, deux enfants qui regardent ailleurs: va parler à Jeanne.",
           "doneText": "Jeanne l'a dit : Léon tire la ficelle.",
-          "target": {
-            "villager": "jeanne"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "jeanne-ficelle",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "jeanne" },
+          "done": [{ "type": "talked", "dialogue": "jeanne-ficelle", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.robe.jeanne",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.robe.jeanne", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.robe.jeanne",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.robe.jeanne", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "mot-marthe",
           "objective": "Porte à Marthe le mot de sa mère, trouvé sur la robe.",
           "doneText": "Marthe l'a lu : leur mère a mis la robe au clocher.",
-          "target": {
-            "villager": "marthe"
-          },
+          "target": { "villager": "marthe" },
           "after": ["jeanne"],
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "marthe-mot",
-              "node": "fin"
-            }
-          ],
+          "done": [{ "type": "talked", "dialogue": "marthe-mot", "node": "fin" }],
           "together": false,
           "onStart": [
             {
@@ -252,29 +123,16 @@
             }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.robe.mot-marthe",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.robe.mot-marthe", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "mot-honorine",
           "objective": "Porte à Honorine le mot de sa mère, trouvé sur la robe.",
           "doneText": "Honorine cherche un prétexte : refondre la Fêlée.",
-          "target": {
-            "villager": "honorine"
-          },
+          "target": { "villager": "honorine" },
           "after": ["jeanne"],
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "honorine-mot",
-              "node": "fin"
-            }
-          ],
+          "done": [{ "type": "talked", "dialogue": "honorine-mot", "node": "fin" }],
           "together": false,
           "onStart": [
             {
@@ -303,114 +161,36 @@
           "id": "bois",
           "objective": "Un prétexte pour les réunir: refondre la Fêlée. Mado demande quatre bûches pour un feu de deux jours.",
           "doneText": "Mado a son bois pour refondre la Fêlée.",
-          "target": {
-            "villager": "mado"
-          },
-          "done": [
-            {
-              "type": "deliver",
-              "item": "buche",
-              "count": 4,
-              "villager": "mado"
-            }
-          ],
+          "target": { "villager": "mado" },
+          "done": [{ "type": "deliver", "item": "buche", "count": 4, "villager": "mado" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.robe.bois",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.robe.bois", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.robe.bois",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.robe.bois", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "coulee",
           "objective": "En journée, à deux à l'enclume de la forge: une personne au soufflet, l'autre à la louche. Les sœurs donnent la note.",
-          "target": {
-            "point": "mado-enclume"
-          },
-          "done": [
-            {
-              "type": "scene_seen",
-              "scene": "la-coulee"
-            }
-          ],
+          "target": { "point": "mado-enclume" },
+          "done": [{ "type": "scene_seen", "scene": "la-coulee" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.robe.coulee",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.robe.coulee", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.robe.coulee",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "marthe",
-              "points": 50,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "honorine",
-              "points": 50,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "mado",
-              "points": 20,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "jeanne",
-              "points": 20,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "leon",
-              "points": 20,
-              "to": "duo"
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.robe.fini",
-              "value": true,
-              "by": "duo"
-            },
-            {
-              "type": "give_entry",
-              "entry": "air-carillon-des-deux-soeurs"
-            },
-            {
-              "type": "give_item",
-              "item": "griffes-de-muguet",
-              "count": 1,
-              "to": "duo"
-            },
-            {
-              "type": "give_item",
-              "item": "cadre-portrait",
-              "count": 1
-            }
+            { "type": "remember", "key": "aubrune.robe.coulee", "value": "fait", "by": "duo" },
+            { "type": "change_bond", "villager": "marthe", "points": 50, "to": "duo" },
+            { "type": "change_bond", "villager": "honorine", "points": 50, "to": "duo" },
+            { "type": "change_bond", "villager": "mado", "points": 20, "to": "duo" },
+            { "type": "change_bond", "villager": "jeanne", "points": 20, "to": "duo" },
+            { "type": "change_bond", "villager": "leon", "points": 20, "to": "duo" },
+            { "type": "remember", "key": "aubrune.robe.fini", "value": true, "by": "duo" },
+            { "type": "give_entry", "entry": "air-carillon-des-deux-soeurs" },
+            { "type": "give_item", "item": "griffes-de-muguet", "count": 1, "to": "duo" },
+            { "type": "give_item", "item": "cadre-portrait", "count": 1 }
           ]
         }
       ]

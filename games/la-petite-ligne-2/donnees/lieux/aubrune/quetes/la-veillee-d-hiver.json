@@ -4,13 +4,7 @@
   "kind": "side",
   "title": "La Veillée du premier train",
   "giver": "firmin",
-  "requires": [
-    {
-      "type": "event_is",
-      "events": ["veillee-du-premier-train"],
-      "when": "begun"
-    }
-  ],
+  "requires": [{ "type": "event_is", "events": ["veillee-du-premier-train"], "when": "begun" }],
   "chapters": [
     {
       "id": "la-fete",
@@ -19,15 +13,8 @@
         {
           "id": "ouverture",
           "objective": "C'est la Veillée du premier train: retrouve ta moitié sur le quai avant 19 h, Firmin vous y attend pour l'appel du registre.",
-          "target": {
-            "point": "quai"
-          },
-          "done": [
-            {
-              "type": "scene_seen",
-              "scene": "l-appel-du-registre"
-            }
-          ],
+          "target": { "point": "quai" },
+          "done": [{ "type": "scene_seen", "scene": "l-appel-du-registre" }],
           "together": false,
           "onStart": [
             {
@@ -50,22 +37,11 @@
           "id": "pommes",
           "objective": "La table du quai manque de dessert: Odette a des pommes d'hiver. Fais-en cuire deux au réchaud et porte-les à Colette.",
           "doneText": "La table du quai a son dessert.",
-          "target": {
-            "villager": "colette"
-          },
+          "target": { "villager": "colette" },
           "after": ["ouverture"],
           "done": [
-            {
-              "type": "deliver",
-              "item": "pomme-cuite",
-              "count": 2,
-              "villager": "colette"
-            },
-            {
-              "type": "event_is",
-              "events": ["veillee-du-premier-train"],
-              "when": "begun"
-            }
+            { "type": "deliver", "item": "pomme-cuite", "count": 2, "villager": "colette" },
+            { "type": "event_is", "events": ["veillee-du-premier-train"], "when": "begun" }
           ],
           "together": false,
           "onStart": [
@@ -88,17 +64,9 @@
         {
           "id": "devise",
           "objective": "Quelle devise sous la ligne de 5 h 12 ? Décidez à deux, puis dis votre choix à Firmin.",
-          "target": {
-            "villager": "firmin"
-          },
+          "target": { "villager": "firmin" },
           "after": ["ouverture"],
-          "done": [
-            {
-              "type": "decision_is",
-              "decision": "devise-de-la-halte",
-              "state": "agreed"
-            }
-          ],
+          "done": [{ "type": "decision_is", "decision": "devise-de-la-halte", "state": "agreed" }],
           "decision": {
             "id": "devise-de-la-halte",
             "options": ["a-l-heure", "de-la-place"],
@@ -125,9 +93,7 @@
         {
           "id": "lanterne",
           "objective": "À partir de 19 h, à deux sur le quai: levez la lanterne et sonnez la cloche, comme les gardes d'autrefois.",
-          "target": {
-            "point": "quai"
-          },
+          "target": { "point": "quai" },
           "after": ["pommes", "devise"],
           "done": [
             {
@@ -152,36 +118,11 @@
               "value": "fait",
               "by": "duo"
             },
-            {
-              "type": "give_item",
-              "item": "tourte-du-quai",
-              "count": 1,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "firmin",
-              "points": 30,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "ambroise",
-              "points": 20,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "colette",
-              "points": 20,
-              "to": "duo"
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.premier-train.fini",
-              "value": true,
-              "by": "duo"
-            }
+            { "type": "give_item", "item": "tourte-du-quai", "count": 1, "to": "duo" },
+            { "type": "change_bond", "villager": "firmin", "points": 30, "to": "duo" },
+            { "type": "change_bond", "villager": "ambroise", "points": 20, "to": "duo" },
+            { "type": "change_bond", "villager": "colette", "points": 20, "to": "duo" },
+            { "type": "remember", "key": "aubrune.premier-train.fini", "value": true, "by": "duo" }
           ]
         }
       ]

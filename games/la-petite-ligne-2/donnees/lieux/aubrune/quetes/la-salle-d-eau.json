@@ -4,12 +4,7 @@
   "kind": "side",
   "title": "La salle d'eau",
   "giver": "basile",
-  "requires": [
-    {
-      "type": "remembered",
-      "key": "aubrune.maison.salle-d-eau"
-    }
-  ],
+  "requires": [{ "type": "remembered", "key": "aubrune.maison.salle-d-eau" }],
   "chapters": [
     {
       "id": "le-devis",
@@ -21,18 +16,13 @@
           "objectives": [
             {
               "when": [
-                {
-                  "type": "remembered",
-                  "key": "aubrune.maison-du-garde.salle-d-eau-payee"
-                }
+                { "type": "remembered", "key": "aubrune.maison-du-garde.salle-d-eau-payee" }
               ],
               "text": "La douche est payée. Finissez les travaux à l'ardoise: 2 planches, 6 pierres, puis le marteau, à deux si vous voulez."
             }
           ],
           "doneText": "La douche est montée dans la troisième pièce.",
-          "target": {
-            "villager": "basile"
-          },
+          "target": { "villager": "basile" },
           "done": [
             {
               "type": "remembered",

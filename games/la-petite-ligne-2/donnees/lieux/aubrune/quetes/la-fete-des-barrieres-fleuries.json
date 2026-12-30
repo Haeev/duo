@@ -4,13 +4,7 @@
   "kind": "side",
   "title": "La fête des barrières fleuries",
   "giver": "firmin",
-  "requires": [
-    {
-      "type": "event_is",
-      "events": ["fete-des-barrieres-fleuries"],
-      "when": "begun"
-    }
-  ],
+  "requires": [{ "type": "event_is", "events": ["fete-des-barrieres-fleuries"], "when": "begun" }],
   "chapters": [
     {
       "id": "la-fete",
@@ -19,15 +13,8 @@
         {
           "id": "ouverture",
           "objective": "C'est la fête des barrières fleuries: retrouve ta moitié au passage à niveau avant 17 h, Firmin vous y attend pour baisser les lisses.",
-          "target": {
-            "point": "pn-s"
-          },
-          "done": [
-            {
-              "type": "scene_seen",
-              "scene": "les-lisses-en-fleurs"
-            }
-          ],
+          "target": { "point": "pn-s" },
+          "done": [{ "type": "scene_seen", "scene": "les-lisses-en-fleurs" }],
           "together": false,
           "onStart": [
             {
@@ -50,16 +37,9 @@
           "id": "bouquet",
           "objective": "Les lisses du garde attendent leurs fleurs: porte trois coquelicots à Firmin. Faute de fleurs, trois radis du potager.",
           "doneText": "Les lisses du garde sont garnies.",
-          "target": {
-            "villager": "firmin"
-          },
+          "target": { "villager": "firmin" },
           "after": ["ouverture"],
-          "done": [
-            {
-              "type": "remembered",
-              "key": "aubrune.barrieres.garniture"
-            }
-          ],
+          "done": [{ "type": "remembered", "key": "aubrune.barrieres.garniture" }],
           "together": false,
           "onStart": [
             {
@@ -81,17 +61,9 @@
         {
           "id": "passage",
           "objective": "Qui passera en premier sous la barrière fleurie ? Décidez à deux, puis dis votre choix à Honorine.",
-          "target": {
-            "villager": "honorine"
-          },
+          "target": { "villager": "honorine" },
           "after": ["ouverture"],
-          "done": [
-            {
-              "type": "decision_is",
-              "decision": "premier-passage",
-              "state": "agreed"
-            }
-          ],
+          "done": [{ "type": "decision_is", "decision": "premier-passage", "state": "agreed" }],
           "decision": {
             "id": "premier-passage",
             "options": ["doyenne", "enfants"],
@@ -118,9 +90,7 @@
         {
           "id": "levee",
           "objective": "À partir de 17 h, à deux au passage à niveau: relevez les lisses fleuries. La belle saison attend dessous.",
-          "target": {
-            "point": "pn-s"
-          },
+          "target": { "point": "pn-s" },
           "after": ["bouquet", "passage"],
           "done": [
             {
@@ -139,46 +109,13 @@
             }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.barrieres.levee",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "give_recipe",
-              "recipe": "omelette-aux-herbes"
-            },
-            {
-              "type": "give_item",
-              "item": "omelette",
-              "count": 1,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "firmin",
-              "points": 30,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "honorine",
-              "points": 20,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "jeanne",
-              "points": 20,
-              "to": "duo"
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.barrieres.fini",
-              "value": true,
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.barrieres.levee", "value": "fait", "by": "duo" },
+            { "type": "give_recipe", "recipe": "omelette-aux-herbes" },
+            { "type": "give_item", "item": "omelette", "count": 1, "to": "duo" },
+            { "type": "change_bond", "villager": "firmin", "points": 30, "to": "duo" },
+            { "type": "change_bond", "villager": "honorine", "points": 20, "to": "duo" },
+            { "type": "change_bond", "villager": "jeanne", "points": 20, "to": "duo" },
+            { "type": "remember", "key": "aubrune.barrieres.fini", "value": true, "by": "duo" }
           ]
         }
       ]

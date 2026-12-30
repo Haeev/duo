@@ -3,18 +3,9 @@
   "id": "ceux-qui-partent",
   "kind": "main",
   "title": "Ceux qui partent",
-  "saga": {
-    "id": "aubrune",
-    "title": "Aubrune",
-    "act": 3
-  },
+  "saga": { "id": "aubrune", "title": "Aubrune", "act": 3 },
   "giver": "firmin",
-  "requires": [
-    {
-      "type": "quest_step",
-      "quest": "la-minute-d-ecart"
-    }
-  ],
+  "requires": [{ "type": "quest_step", "quest": "la-minute-d-ecart" }],
   "chapters": [
     {
       "id": "la-cave",
@@ -24,147 +15,59 @@
           "id": "chambre",
           "objective": "« Il reste la cave. » La maison n'en a pas. Demande à Basile, qui la refait pièce par pièce.",
           "doneText": "Basile refait la chambre, contre huit bûches.",
-          "target": {
-            "villager": "basile"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "basile-chambre",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "basile" },
+          "done": [{ "type": "talked", "dialogue": "basile-chambre", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.chambre",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.chambre", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.chambre",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.verrou.v5",
-              "value": true,
-              "by": "duo"
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.verrou.v6",
-              "value": true,
-              "by": "duo"
-            },
-            {
-              "type": "unlock_zone",
-              "zone": "c"
-            }
+            { "type": "remember", "key": "aubrune.acte3.chambre", "value": "fait", "by": "duo" },
+            { "type": "remember", "key": "aubrune.verrou.v5", "value": true, "by": "duo" },
+            { "type": "remember", "key": "aubrune.verrou.v6", "value": true, "by": "duo" },
+            { "type": "unlock_zone", "zone": "c" }
           ]
         },
         {
           "id": "coupe",
           "objective": "Monte à la coupe de Basile, sur la Côte, et rapporte-lui huit bûches pour le plancher de la chambre.",
           "doneText": "Basile a le bois du plancher.",
-          "target": {
-            "point": "c2"
-          },
-          "done": [
-            {
-              "type": "deliver",
-              "item": "buche",
-              "count": 8,
-              "villager": "basile"
-            }
-          ],
+          "target": { "point": "c2" },
+          "done": [{ "type": "deliver", "item": "buche", "count": 8, "villager": "basile" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.coupe",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.coupe", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.coupe",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.coupe", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "trappe",
           "objective": "À deux dans la chambre, sous la fenêtre: Basile lève le vieux plancher.",
-          "target": {
-            "point": "hd"
-          },
-          "done": [
-            {
-              "type": "scene_seen",
-              "scene": "la-trappe"
-            }
-          ],
+          "target": { "point": "hd" },
+          "done": [{ "type": "scene_seen", "scene": "la-trappe" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.trappe",
-              "value": "ouvert",
-              "by": "duo"
-            },
-            {
-              "type": "play_scene",
-              "scene": "la-trappe"
-            }
+            { "type": "remember", "key": "aubrune.acte3.trappe", "value": "ouvert", "by": "duo" },
+            { "type": "play_scene", "scene": "la-trappe" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.trappe",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.trappe", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "registre",
           "objective": "Montre le registre de nuit à Firmin. Surtout les six dernières semaines.",
           "doneText": "Firmin avoue : six semaines du registre, c'est lui.",
-          "target": {
-            "villager": "firmin"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "firmin-registre",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "firmin" },
+          "done": [{ "type": "talked", "dialogue": "firmin-registre", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.registre",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.registre", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.registre",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.registre", "value": "fait", "by": "duo" }
           ]
         }
       ]
@@ -177,46 +80,21 @@
           "id": "lucie",
           "objective": "Une lueur, ça se photographie. La factrice a un appareil et pas une minute: tente ta chance.",
           "doneText": "Lucie photographiera la voie à 5 h 12.",
-          "target": {
-            "villager": "lucie"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "lucie-veille",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "lucie" },
+          "done": [{ "type": "talked", "dialogue": "lucie-veille", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.lucie",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.lucie", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.lucie",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.lucie", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "pose-longue",
           "objective": "À 5 h 12, à la barrière, à deux, avec Lucie et son appareil. Veillez, ou couchez-vous à deux: le réveil sonnera à 5 h.",
-          "target": {
-            "point": "pn-s"
-          },
-          "done": [
-            {
-              "type": "scene_seen",
-              "scene": "la-pose-longue"
-            }
-          ],
+          "target": { "point": "pn-s" },
+          "done": [{ "type": "scene_seen", "scene": "la-pose-longue" }],
           "together": false,
           "onStart": [
             {
@@ -239,16 +117,8 @@
           "id": "developpement",
           "objective": "Au matin, retrouve Lucie sur la place: la photo est développée.",
           "doneText": "La photo est développée : neuf carrés clairs.",
-          "target": {
-            "villager": "lucie"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "lucie-photo",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "lucie" },
+          "done": [{ "type": "talked", "dialogue": "lucie-photo", "node": "fin" }],
           "together": false,
           "onStart": [
             {
@@ -265,52 +135,23 @@
               "value": "fait",
               "by": "duo"
             },
-            {
-              "type": "play_scene",
-              "scene": "des-fenetres"
-            }
+            { "type": "play_scene", "scene": "des-fenetres" }
           ]
         },
         {
           "id": "tirage",
           "objective": "Montre la photo à Firmin.",
           "doneText": "La clé de la grille est donnée, l'autorail reconnu.",
-          "target": {
-            "villager": "firmin"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "firmin-photo",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "firmin" },
+          "done": [{ "type": "talked", "dialogue": "firmin-photo", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.tirage",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.tirage", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.tirage",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.verrou.v8",
-              "value": true,
-              "by": "duo"
-            },
-            {
-              "type": "unlock_zone",
-              "zone": "t"
-            }
+            { "type": "remember", "key": "aubrune.acte3.tirage", "value": "fait", "by": "duo" },
+            { "type": "remember", "key": "aubrune.verrou.v8", "value": true, "by": "duo" },
+            { "type": "unlock_zone", "zone": "t" }
           ]
         }
       ]
@@ -323,49 +164,23 @@
           "id": "compte",
           "objective": "Vingt âmes au registre de la halte: demande à Firmin où en est le compte.",
           "doneText": "Firmin a compté : il manque cinq âmes.",
-          "target": {
-            "villager": "firmin"
-          },
+          "target": { "villager": "firmin" },
           "after": [],
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "firmin-compte",
-              "node": "fin"
-            }
-          ],
+          "done": [{ "type": "talked", "dialogue": "firmin-compte", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.compte",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.compte", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.compte",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.compte", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "nuit-du-train",
           "objective": "Le train des cinq est annoncé pour demain: va dormir.",
           "doneText": "La nuit est passée, le train est annoncé.",
-          "target": {
-            "point": "maison-lit-g"
-          },
-          "done": [
-            {
-              "type": "days_since",
-              "key": "aubrune.acte3.nuit-du-train",
-              "atLeast": 1
-            }
-          ],
+          "target": { "point": "maison-lit-g" },
+          "done": [{ "type": "days_since", "key": "aubrune.acte3.nuit-du-train", "atLeast": 1 }],
           "together": false,
           "onStart": [
             {
@@ -387,15 +202,8 @@
         {
           "id": "train-des-cinq",
           "objective": "En matinée, à deux sur le quai: le deuxième train amène cinq âmes.",
-          "target": {
-            "point": "quai"
-          },
-          "done": [
-            {
-              "type": "scene_seen",
-              "scene": "le-train-des-cinq"
-            }
-          ],
+          "target": { "point": "quai" },
+          "done": [{ "type": "scene_seen", "scene": "le-train-des-cinq" }],
           "together": false,
           "onStart": [
             {
@@ -418,90 +226,34 @@
           "id": "gue",
           "objective": "Paulin ne signera pas tant que sa charrette ne passe pas le gué: porte-lui six pierres plates.",
           "doneText": "Paulin a ses pierres pour le gué.",
-          "target": {
-            "villager": "paulin"
-          },
+          "target": { "villager": "paulin" },
           "after": ["train-des-cinq"],
-          "done": [
-            {
-              "type": "deliver",
-              "item": "pierre",
-              "count": 6,
-              "villager": "paulin"
-            }
-          ],
+          "done": [{ "type": "deliver", "item": "pierre", "count": 6, "villager": "paulin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.gue",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.gue", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.gue",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.verrou.v3",
-              "value": true,
-              "by": "duo"
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.verrou.v9",
-              "value": true,
-              "by": "duo"
-            },
-            {
-              "type": "unlock_zone",
-              "zone": "f"
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.decor.gue-refait",
-              "value": true,
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.gue", "value": "fait", "by": "duo" },
+            { "type": "remember", "key": "aubrune.verrou.v3", "value": true, "by": "duo" },
+            { "type": "remember", "key": "aubrune.verrou.v9", "value": true, "by": "duo" },
+            { "type": "unlock_zone", "zone": "f" },
+            { "type": "remember", "key": "aubrune.decor.gue-refait", "value": true, "by": "duo" }
           ]
         },
         {
           "id": "moulin",
           "objective": "Berthe signera quand sa meule aura tourné: ouvre la vanne du bief, au bout de l'Île, à l'ouest.",
           "doneText": "La vanne est ouverte : la roue tourne.",
-          "target": {
-            "point": "v1"
-          },
+          "target": { "point": "v1" },
           "after": ["train-des-cinq"],
-          "done": [
-            {
-              "type": "reach",
-              "point": "v1",
-              "who": "one",
-              "radius": 5
-            }
-          ],
+          "done": [{ "type": "reach", "point": "v1", "who": "one", "radius": 5 }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.moulin",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.moulin", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.moulin",
-              "value": "fait",
-              "by": "duo"
-            },
+            { "type": "remember", "key": "aubrune.acte3.moulin", "value": "fait", "by": "duo" },
             {
               "type": "remember",
               "key": "aubrune.decor.moulin-tourne",
@@ -514,118 +266,53 @@
           "id": "farine",
           "objective": "La roue tourne ! Retourne voir Berthe, dans la cour du moulin.",
           "doneText": "Berthe a signé le registre, avec un grand M.",
-          "target": {
-            "villager": "berthe"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "berthe-farine",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "berthe" },
+          "done": [{ "type": "talked", "dialogue": "berthe-farine", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.farine",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.farine", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.farine",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.farine", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "leon",
           "objective": "Firmin exige « toute âme sachant l'heure ». Léon a onze ans: va voir s'il la sait.",
           "doneText": "Léon ne sait pas lire l'heure.",
-          "target": {
-            "villager": "leon"
-          },
+          "target": { "villager": "leon" },
           "after": ["train-des-cinq"],
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "leon-heure",
-              "node": "fin"
-            }
-          ],
+          "done": [{ "type": "talked", "dialogue": "leon-heure", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.leon",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.leon", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.leon",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.leon", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "pari",
           "objective": "Il lui faut quelqu'un de sa taille. Jeanne parie sur tout: propose-lui un pari.",
           "doneText": "Jeanne a parié que Léon lira l'heure à midi.",
-          "target": {
-            "villager": "jeanne"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "jeanne-pari",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "jeanne" },
+          "done": [{ "type": "talked", "dialogue": "jeanne-pari", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.pari",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.pari", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.pari",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "play_scene",
-              "scene": "midi-moins-dix"
-            }
+            { "type": "remember", "key": "aubrune.acte3.pari", "value": "fait", "by": "duo" },
+            { "type": "play_scene", "scene": "midi-moins-dix" }
           ]
         },
         {
           "id": "registre-plein",
           "objective": "Les signatures y sont: porte le registre de la halte à Firmin.",
           "doneText": "Vingt âmes au registre : Firmin a compté.",
-          "target": {
-            "villager": "firmin"
-          },
+          "target": { "villager": "firmin" },
           "after": ["gue", "farine", "pari"],
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "firmin-vingt",
-              "node": "fin"
-            }
-          ],
+          "done": [{ "type": "talked", "dialogue": "firmin-vingt", "node": "fin" }],
           "together": false,
           "onStart": [
             {
@@ -648,92 +335,39 @@
           "id": "lumignon",
           "objective": "« Pour ceux qui partent »: demande à Marthe, sur le parvis, ce qu'était ce lumignon à la barrière.",
           "doneText": "Marthe a confié la clé du cimetière.",
-          "target": {
-            "villager": "marthe"
-          },
+          "target": { "villager": "marthe" },
           "after": [],
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "marthe-lumignon",
-              "node": "fin"
-            }
-          ],
+          "done": [{ "type": "talked", "dialogue": "marthe-lumignon", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.lumignon",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.lumignon", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.lumignon",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.verrou.v7",
-              "value": true,
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.lumignon", "value": "fait", "by": "duo" },
+            { "type": "remember", "key": "aubrune.verrou.v7", "value": true, "by": "duo" }
           ]
         },
         {
           "id": "dalle",
           "objective": "Monte au cimetière par la rue de l'Église et lis la dalle des Lacombe.",
           "doneText": "Sur la dalle des Lacombe, il manque un nom.",
-          "target": {
-            "point": "ci"
-          },
-          "done": [
-            {
-              "type": "reach",
-              "point": "ci",
-              "who": "one",
-              "radius": 4
-            }
-          ],
+          "target": { "point": "ci" },
+          "done": [{ "type": "reach", "point": "ci", "who": "one", "radius": 4 }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.dalle",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.dalle", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.dalle",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "play_scene",
-              "scene": "la-dalle-des-lacombe"
-            }
+            { "type": "remember", "key": "aubrune.acte3.dalle", "value": "fait", "by": "duo" },
+            { "type": "play_scene", "scene": "la-dalle-des-lacombe" }
           ]
         },
         {
           "id": "marthe-manque",
           "objective": "Dis à Marthe ce qui manque sur la dalle.",
           "doneText": "Émile n'est pas gravé : Marthe dit qu'on l'attend.",
-          "target": {
-            "villager": "marthe"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "marthe-manque",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "marthe" },
+          "done": [{ "type": "talked", "dialogue": "marthe-manque", "node": "fin" }],
           "together": false,
           "onStart": [
             {
@@ -750,27 +384,15 @@
               "value": "fait",
               "by": "duo"
             },
-            {
-              "type": "give_item",
-              "item": "bouture-de-rosier",
-              "count": 1
-            }
+            { "type": "give_item", "item": "bouture-de-rosier", "count": 1 }
           ]
         },
         {
           "id": "honorine-prix",
           "objective": "Demande à Honorine si elle a vraiment vu le train de 5 h 12.",
           "doneText": "Honorine raconte contre un pot-au-feu, fait à deux.",
-          "target": {
-            "villager": "honorine"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "honorine-anes",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "honorine" },
+          "done": [{ "type": "talked", "dialogue": "honorine-anes", "node": "fin" }],
           "together": false,
           "onStart": [
             {
@@ -787,11 +409,7 @@
               "value": "fait",
               "by": "duo"
             },
-            {
-              "type": "give_item",
-              "item": "boeuf",
-              "count": 1
-            }
+            { "type": "give_item", "item": "boeuf", "count": 1 }
           ]
         },
         {
@@ -809,19 +427,12 @@
               "text": "La cuisine est prête. Préparez-y un pot-au-feu à deux, et portez la marmite à Colette."
             },
             {
-              "when": [
-                {
-                  "type": "remembered",
-                  "key": "aubrune.maison-du-garde.cuisine-payee"
-                }
-              ],
+              "when": [{ "type": "remembered", "key": "aubrune.maison-du-garde.cuisine-payee" }],
               "text": "La cuisine est payée. Finissez les travaux à l'ardoise: 4 planches, 4 pierres, le marteau. Puis un pot-au-feu à deux pour Colette."
             }
           ],
           "doneText": "Colette a son pot-au-feu.",
-          "target": {
-            "villager": "colette"
-          },
+          "target": { "villager": "colette" },
           "after": ["honorine-prix", "gue"],
           "done": [
             {
@@ -829,49 +440,23 @@
               "key": "aubrune.maison-du-garde.cuisine",
               "equals": "restored"
             },
-            {
-              "type": "deliver",
-              "item": "pot-au-feu",
-              "count": 1,
-              "villager": "colette"
-            }
+            { "type": "deliver", "item": "pot-au-feu", "count": 1, "villager": "colette" }
           ],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.repas",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.repas", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.repas",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "play_scene",
-              "scene": "dos-a-dos"
-            }
+            { "type": "remember", "key": "aubrune.acte3.repas", "value": "fait", "by": "duo" },
+            { "type": "play_scene", "scene": "dos-a-dos" }
           ]
         },
         {
           "id": "le-train-d-honorine",
           "objective": "La marmite est vide: Honorine te doit un train.",
           "doneText": "Honorine a vu des gens prendre un autorail crème.",
-          "target": {
-            "villager": "honorine"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "honorine-train",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "honorine" },
+          "done": [{ "type": "talked", "dialogue": "honorine-train", "node": "fin" }],
           "together": false,
           "onStart": [
             {
@@ -900,201 +485,83 @@
           "id": "jeanne",
           "objective": "Le verre de la lanterne: Jeanne connaît la cachette d'Émile, au bout de la ligne morte.",
           "doneText": "Jeanne situe la cachette d'Émile au fond du tunnel.",
-          "target": {
-            "villager": "jeanne"
-          },
+          "target": { "villager": "jeanne" },
           "after": [],
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "jeanne-cachette",
-              "node": "fin"
-            }
-          ],
+          "done": [{ "type": "talked", "dialogue": "jeanne-cachette", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.jeanne",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.jeanne", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.jeanne",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.guide",
-              "value": "tunnel",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.jeanne", "value": "fait", "by": "duo" },
+            { "type": "remember", "key": "aubrune.acte3.guide", "value": "tunnel", "by": "duo" }
           ]
         },
         {
           "id": "grille",
           "objective": "Suis la ligne morte vers l'est et ouvre la grille de la Compagnie avec la clé de Firmin.",
           "doneText": "La grille de la Compagnie est ouverte.",
-          "target": {
-            "point": "te1"
-          },
-          "done": [
-            {
-              "type": "reach",
-              "point": "te1",
-              "who": "one",
-              "radius": 4
-            }
-          ],
+          "target": { "point": "te1" },
+          "done": [{ "type": "reach", "point": "te1", "who": "one", "radius": 4 }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.grille",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.grille", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.grille",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.grille", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "guerite",
           "objective": "Continue le long de la courbe, jusqu'à la guérite du cantonnier.",
           "doneText": "La guérite du cantonnier tient encore, à la courbe.",
-          "target": {
-            "point": "te2"
-          },
-          "done": [
-            {
-              "type": "reach",
-              "point": "te2",
-              "who": "one",
-              "radius": 5
-            }
-          ],
+          "target": { "point": "te2" },
+          "done": [{ "type": "reach", "point": "te2", "who": "one", "radius": 5 }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.guerite",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.guerite", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.guerite",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "play_scene",
-              "scene": "la-guerite"
-            }
+            { "type": "remember", "key": "aubrune.acte3.guerite", "value": "fait", "by": "duo" },
+            { "type": "play_scene", "scene": "la-guerite" }
           ]
         },
         {
           "id": "tunnel",
           "objective": "Le portail du tunnel est au bout de la courbe. Entre, jusqu'à la première niche.",
           "doneText": "Une lampe par niche au tunnel, comme disait Jeanne.",
-          "target": {
-            "point": "tu1"
-          },
-          "done": [
-            {
-              "type": "reach",
-              "point": "tu1",
-              "who": "one",
-              "radius": 4
-            }
-          ],
+          "target": { "point": "tu1" },
+          "done": [{ "type": "reach", "point": "tu1", "who": "one", "radius": 4 }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.tunnel",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.tunnel", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.tunnel",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "give_entry",
-              "entry": "lampe-de-mineur"
-            }
+            { "type": "remember", "key": "aubrune.acte3.tunnel", "value": "fait", "by": "duo" },
+            { "type": "give_entry", "entry": "lampe-de-mineur" }
           ]
         },
         {
           "id": "cachette",
           "objective": "Au fond du tunnel, à deux: la cachette d'Émile.",
-          "target": {
-            "point": "tu3"
-          },
-          "done": [
-            {
-              "type": "scene_seen",
-              "scene": "la-cachette-d-emile"
-            }
-          ],
+          "target": { "point": "tu3" },
+          "done": [{ "type": "scene_seen", "scene": "la-cachette-d-emile" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.cachette",
-              "value": "ouvert",
-              "by": "duo"
-            },
-            {
-              "type": "play_scene",
-              "scene": "la-cachette-d-emile"
-            }
+            { "type": "remember", "key": "aubrune.acte3.cachette", "value": "ouvert", "by": "duo" },
+            { "type": "play_scene", "scene": "la-cachette-d-emile" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.cachette",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "give_entry",
-              "entry": "horaire-de-1987"
-            }
+            { "type": "remember", "key": "aubrune.acte3.cachette", "value": "fait", "by": "duo" },
+            { "type": "give_entry", "entry": "horaire-de-1987" }
           ]
         },
         {
           "id": "belvedere",
           "objective": "Prends l'escalier de la deuxième niche et monte au belvédère de l'Éperon.",
           "doneText": "Du belvédère de l'Éperon, on voit tout Aubrune.",
-          "target": {
-            "point": "bv"
-          },
-          "done": [
-            {
-              "type": "reach",
-              "point": "bv",
-              "who": "one",
-              "radius": 5
-            }
-          ],
+          "target": { "point": "bv" },
+          "done": [{ "type": "reach", "point": "bv", "who": "one", "radius": 5 }],
           "together": false,
           "onStart": [
             {
@@ -1105,71 +572,32 @@
             }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.belvedere",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "play_scene",
-              "scene": "vu-d-en-haut"
-            }
+            { "type": "remember", "key": "aubrune.acte3.belvedere", "value": "fait", "by": "duo" },
+            { "type": "play_scene", "scene": "vu-d-en-haut" }
           ]
         },
         {
           "id": "sertir",
           "objective": "Redescends par le cimetière et porte le verre à Mado: elle le sertira dans la lanterne.",
           "doneText": "Mado a serti le verre dans la lanterne.",
-          "target": {
-            "villager": "mado"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "mado-sertir",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "mado" },
+          "done": [{ "type": "talked", "dialogue": "mado-sertir", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.sertir",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.sertir", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.sertir",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.lanterne.prete",
-              "value": true,
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.sertir", "value": "fait", "by": "duo" },
+            { "type": "remember", "key": "aubrune.lanterne.prete", "value": true, "by": "duo" }
           ]
         },
         {
           "id": "heure-juste",
           "objective": "La cloche doit sonner à l'heure juste: demande à Ambroise de combien elle se trompe.",
           "doneText": "La cloche retarde de quatre minutes.",
-          "target": {
-            "villager": "ambroise"
-          },
+          "target": { "villager": "ambroise" },
           "after": [],
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "ambroise-cloche",
-              "node": "fin"
-            }
-          ],
+          "done": [{ "type": "talked", "dialogue": "ambroise-cloche", "node": "fin" }],
           "together": false,
           "onStart": [
             {
@@ -1192,16 +620,8 @@
           "id": "marthe-sonne",
           "objective": "Porte à Marthe l'heure certifiée par Ambroise.",
           "doneText": "Marthe sonnera à 5 h 12, la vraie.",
-          "target": {
-            "villager": "marthe"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "marthe-heure",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "marthe" },
+          "done": [{ "type": "talked", "dialogue": "marthe-heure", "node": "fin" }],
           "together": false,
           "onStart": [
             {
@@ -1218,60 +638,30 @@
               "value": "fait",
               "by": "duo"
             },
-            {
-              "type": "remember",
-              "key": "aubrune.cloche.juste",
-              "value": true,
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.cloche.juste", "value": true, "by": "duo" }
           ]
         },
         {
           "id": "saindoux",
           "objective": "La barrière grince depuis trente ans: demande de la graisse à Odette.",
           "doneText": "Odette a donné du saindoux pour la barrière.",
-          "target": {
-            "villager": "odette"
-          },
+          "target": { "villager": "odette" },
           "after": [],
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "odette-saindoux",
-              "node": "fin"
-            }
-          ],
+          "done": [{ "type": "talked", "dialogue": "odette-saindoux", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.saindoux",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.saindoux", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.saindoux",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.saindoux", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "repetition",
           "objective": "Répétition générale, à deux: une personne à la barrière, l'autre au bout du quai, lanterne en main.",
-          "target": {
-            "point": "pn-s"
-          },
+          "target": { "point": "pn-s" },
           "after": ["sertir", "marthe-sonne", "saindoux"],
-          "done": [
-            {
-              "type": "scene_seen",
-              "scene": "la-repetition"
-            }
-          ],
+          "done": [{ "type": "scene_seen", "scene": "la-repetition" }],
           "together": false,
           "onStart": [
             {
@@ -1280,18 +670,10 @@
               "value": "ouvert",
               "by": "duo"
             },
-            {
-              "type": "play_scene",
-              "scene": "la-repetition"
-            }
+            { "type": "play_scene", "scene": "la-repetition" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.repetition",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.repetition", "value": "fait", "by": "duo" }
           ]
         }
       ]
@@ -1303,93 +685,44 @@
         {
           "id": "veillee",
           "objective": "À 5 h 12, une personne à la barrière, l'autre à la lanterne, au bout du quai. Veillez, ou couchez-vous à deux: le réveil sonnera à 5 h.",
-          "target": {
-            "point": "pn-s"
-          },
-          "done": [
-            {
-              "type": "scene_seen",
-              "scene": "l-autorail-creme"
-            }
-          ],
+          "target": { "point": "pn-s" },
+          "done": [{ "type": "scene_seen", "scene": "l-autorail-creme" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.veillee",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.veillee", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.veillee",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "give_entry",
-              "entry": "air-sonnerie-de-5h12"
-            }
+            { "type": "remember", "key": "aubrune.acte3.veillee", "value": "fait", "by": "duo" },
+            { "type": "give_entry", "entry": "air-sonnerie-de-5h12" }
           ]
         },
         {
           "id": "matin",
           "objective": "Au matin, va voir Firmin sur le quai. Il a la tête de quelqu'un qui n'a pas dormi non plus.",
           "doneText": "La montre d'Émile remarche dans la main de Firmin.",
-          "target": {
-            "villager": "firmin"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "firmin-apres",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "firmin" },
+          "done": [{ "type": "talked", "dialogue": "firmin-apres", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.matin",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.matin", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.matin",
-              "value": "fait",
-              "by": "duo"
-            },
+            { "type": "remember", "key": "aubrune.acte3.matin", "value": "fait", "by": "duo" },
             {
               "type": "remember",
               "key": "aubrune.decor.montre-remontee",
               "value": true,
               "by": "duo"
             },
-            {
-              "type": "play_scene",
-              "scene": "la-veillee-du-premier-train"
-            }
+            { "type": "play_scene", "scene": "la-veillee-du-premier-train" }
           ]
         },
         {
           "id": "troisieme-lettre",
           "objective": "Lucie te cherche partout: elle a une lettre pour toi, postée à Hautefonte.",
           "doneText": "É. L. écrit de Hautefonte : merci pour la lanterne.",
-          "target": {
-            "villager": "lucie"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "lucie-lettre",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "lucie" },
+          "done": [{ "type": "talked", "dialogue": "lucie-lettre", "node": "fin" }],
           "together": false,
           "onStart": [
             {
@@ -1411,31 +744,14 @@
         {
           "id": "depart",
           "objective": "Quand vous voudrez: sur le quai, à deux, à 5 h 12, le train s'arrête pour vous. Ce soir-là, mets le réveil une fois au lit: il sonne à 5 h.",
-          "target": {
-            "point": "quai"
-          },
-          "done": [
-            {
-              "type": "scene_seen",
-              "scene": "en-voiture"
-            }
-          ],
+          "target": { "point": "quai" },
+          "done": [{ "type": "scene_seen", "scene": "en-voiture" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.depart",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.depart", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte3.depart",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte3.depart", "value": "fait", "by": "duo" }
           ],
           "alarm": "asked"
         }

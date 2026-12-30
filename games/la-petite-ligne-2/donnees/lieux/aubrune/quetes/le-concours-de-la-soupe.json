@@ -4,13 +4,7 @@
   "kind": "side",
   "title": "Le Concours de la soupe",
   "giver": "honorine",
-  "requires": [
-    {
-      "type": "event_is",
-      "events": ["concours-de-la-soupe"],
-      "when": "begun"
-    }
-  ],
+  "requires": [{ "type": "event_is", "events": ["concours-de-la-soupe"], "when": "begun" }],
   "chapters": [
     {
       "id": "la-fete",
@@ -19,15 +13,8 @@
         {
           "id": "ouverture",
           "objective": "C'est le Concours de la soupe: retrouve ta moitié sur la place avant 17 h, deux marmites et une doyenne vous y attendent.",
-          "target": {
-            "point": "pl"
-          },
-          "done": [
-            {
-              "type": "scene_seen",
-              "scene": "les-marmites-de-la-place"
-            }
-          ],
+          "target": { "point": "pl" },
+          "done": [{ "type": "scene_seen", "scene": "les-marmites-de-la-place" }],
           "together": false,
           "onStart": [
             {
@@ -50,22 +37,11 @@
           "id": "marmite",
           "objective": "Honorine veut la soupe des gardes: Margot a le panier, la cuisinière est à la maison. Porte une soupe de légumes à Honorine.",
           "doneText": "Honorine a sa soupe des gardes.",
-          "target": {
-            "villager": "honorine"
-          },
+          "target": { "villager": "honorine" },
           "after": ["ouverture"],
           "done": [
-            {
-              "type": "deliver",
-              "item": "soupe-de-legumes",
-              "count": 1,
-              "villager": "honorine"
-            },
-            {
-              "type": "event_is",
-              "events": ["concours-de-la-soupe"],
-              "when": "begun"
-            }
+            { "type": "deliver", "item": "soupe-de-legumes", "count": 1, "villager": "honorine" },
+            { "type": "event_is", "events": ["concours-de-la-soupe"], "when": "begun" }
           ],
           "together": false,
           "onStart": [
@@ -77,28 +53,15 @@
             }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.concours.marmite",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.concours.marmite", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "louche",
           "objective": "À qui la louche des gardes ? Vous n'avez pas goûté la même marmite: racontez-vous, décidez à deux, puis dis-le à Honorine.",
-          "target": {
-            "villager": "honorine"
-          },
+          "target": { "villager": "honorine" },
           "after": ["ouverture"],
-          "done": [
-            {
-              "type": "decision_is",
-              "decision": "louche-des-gardes",
-              "state": "agreed"
-            }
-          ],
+          "done": [{ "type": "decision_is", "decision": "louche-des-gardes", "state": "agreed" }],
           "decision": {
             "id": "louche-des-gardes",
             "options": ["meres", "moulin"],
@@ -114,27 +77,16 @@
             }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.concours.louche",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.concours.louche", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "palmares",
           "objective": "À partir de 17 h, à deux sur la place: Honorine proclame le palmarès, et le grand chaudron attend quatre bras.",
-          "target": {
-            "point": "pl"
-          },
+          "target": { "point": "pl" },
           "after": ["marmite", "louche"],
           "done": [
-            {
-              "type": "scene_seen",
-              "scene": "tous-premiers",
-              "since": "les-marmites-de-la-place"
-            }
+            { "type": "scene_seen", "scene": "tous-premiers", "since": "les-marmites-de-la-place" }
           ],
           "together": false,
           "onStart": [
@@ -152,47 +104,13 @@
               "value": "fait",
               "by": "duo"
             },
-            {
-              "type": "give_item",
-              "item": "soupe-aux-herbes",
-              "count": 2,
-              "to": "duo"
-            },
-            {
-              "type": "give_money",
-              "amount": 1000,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "honorine",
-              "points": 30,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "odette",
-              "points": 20,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "colette",
-              "points": 20,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "berthe",
-              "points": 20,
-              "to": "duo"
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.concours.fini",
-              "value": true,
-              "by": "duo"
-            }
+            { "type": "give_item", "item": "soupe-aux-herbes", "count": 2, "to": "duo" },
+            { "type": "give_money", "amount": 1000, "to": "duo" },
+            { "type": "change_bond", "villager": "honorine", "points": 30, "to": "duo" },
+            { "type": "change_bond", "villager": "odette", "points": 20, "to": "duo" },
+            { "type": "change_bond", "villager": "colette", "points": 20, "to": "duo" },
+            { "type": "change_bond", "villager": "berthe", "points": 20, "to": "duo" },
+            { "type": "remember", "key": "aubrune.concours.fini", "value": true, "by": "duo" }
           ]
         }
       ]

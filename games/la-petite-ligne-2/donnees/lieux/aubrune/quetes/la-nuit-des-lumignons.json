@@ -4,13 +4,7 @@
   "kind": "side",
   "title": "La Nuit des lumignons",
   "giver": "marthe",
-  "requires": [
-    {
-      "type": "event_is",
-      "events": ["nuit-des-lumignons"],
-      "when": "begun"
-    }
-  ],
+  "requires": [{ "type": "event_is", "events": ["nuit-des-lumignons"], "when": "begun" }],
   "chapters": [
     {
       "id": "la-fete",
@@ -19,15 +13,8 @@
         {
           "id": "ouverture",
           "objective": "C'est la Nuit des lumignons: retrouve ta moitié sur le parvis avant 20 h 30, Marthe vous y attend avec la cire et les coquilles.",
-          "target": {
-            "point": "pv"
-          },
-          "done": [
-            {
-              "type": "scene_seen",
-              "scene": "la-cire-et-la-meche"
-            }
-          ],
+          "target": { "point": "pv" },
+          "done": [{ "type": "scene_seen", "scene": "la-cire-et-la-meche" }],
           "together": false,
           "onStart": [
             {
@@ -50,22 +37,11 @@
           "id": "coquilles",
           "objective": "Il manque des coquilles pour les lumignons des derniers arrivés: porte deux œufs à Marthe, sur le parvis.",
           "doneText": "Marthe a ses coquilles.",
-          "target": {
-            "villager": "marthe"
-          },
+          "target": { "villager": "marthe" },
           "after": ["ouverture"],
           "done": [
-            {
-              "type": "deliver",
-              "item": "oeuf",
-              "count": 2,
-              "villager": "marthe"
-            },
-            {
-              "type": "event_is",
-              "events": ["nuit-des-lumignons"],
-              "when": "begun"
-            }
+            { "type": "deliver", "item": "oeuf", "count": 2, "villager": "marthe" },
+            { "type": "event_is", "events": ["nuit-des-lumignons"], "when": "begun" }
           ],
           "together": false,
           "onStart": [
@@ -88,17 +64,9 @@
         {
           "id": "pour-qui",
           "objective": "Pour qui brûlera le lumignon de la barrière ? Décidez à deux, puis dis votre choix à Marthe.",
-          "target": {
-            "villager": "marthe"
-          },
+          "target": { "villager": "marthe" },
           "after": ["ouverture"],
-          "done": [
-            {
-              "type": "decision_is",
-              "decision": "lumignon-des-gardes",
-              "state": "agreed"
-            }
-          ],
+          "done": [{ "type": "decision_is", "decision": "lumignon-des-gardes", "state": "agreed" }],
           "decision": {
             "id": "lumignon-des-gardes",
             "options": ["partent", "reviennent"],
@@ -125,9 +93,7 @@
         {
           "id": "allumage",
           "objective": "À la nuit, dès 20 h 30, à deux au passage à niveau: allumez votre lumignon à la lanterne du garde.",
-          "target": {
-            "point": "pn-s"
-          },
+          "target": { "point": "pn-s" },
           "after": ["coquilles", "pour-qui"],
           "done": [
             {
@@ -152,34 +118,11 @@
               "value": "fait",
               "by": "duo"
             },
-            {
-              "type": "give_plan",
-              "plan": "lanterne"
-            },
-            {
-              "type": "change_bond",
-              "villager": "marthe",
-              "points": 30,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "firmin",
-              "points": 20,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "honorine",
-              "points": 20,
-              "to": "duo"
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.lumignons.fini",
-              "value": true,
-              "by": "duo"
-            }
+            { "type": "give_plan", "plan": "lanterne" },
+            { "type": "change_bond", "villager": "marthe", "points": 30, "to": "duo" },
+            { "type": "change_bond", "villager": "firmin", "points": 20, "to": "duo" },
+            { "type": "change_bond", "villager": "honorine", "points": 20, "to": "duo" },
+            { "type": "remember", "key": "aubrune.lumignons.fini", "value": true, "by": "duo" }
           ]
         }
       ]

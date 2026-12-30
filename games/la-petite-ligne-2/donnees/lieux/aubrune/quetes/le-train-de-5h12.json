@@ -3,11 +3,7 @@
   "id": "le-train-de-5h12",
   "kind": "main",
   "title": "Le train de 5 h 12",
-  "saga": {
-    "id": "aubrune",
-    "title": "Aubrune",
-    "act": 1
-  },
+  "saga": { "id": "aubrune", "title": "Aubrune", "act": 1 },
   "giver": "firmin",
   "requires": [],
   "chapters": [
@@ -18,190 +14,87 @@
         {
           "id": "quai",
           "objective": "Réveille-toi sur le quai: quelqu'un arrive en courant.",
-          "target": {
-            "point": "quai"
-          },
-          "done": [
-            {
-              "type": "scene_seen",
-              "scene": "firmin-en-pantoufles"
-            }
-          ],
+          "target": { "point": "quai" },
+          "done": [{ "type": "scene_seen", "scene": "firmin-en-pantoufles" }],
           "together": false,
-          "onStart": [
-            {
-              "type": "play_scene",
-              "scene": "firmin-en-pantoufles"
-            }
-          ],
+          "onStart": [{ "type": "play_scene", "scene": "firmin-en-pantoufles" }],
           "onDone": []
         },
         {
           "id": "lettre",
           "objective": "Montre ta lettre d'embauche à Firmin.",
           "doneText": "Firmin a gardé la lettre d'embauche.",
-          "target": {
-            "villager": "firmin"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "firmin-lettre",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "firmin" },
+          "done": [{ "type": "talked", "dialogue": "firmin-lettre", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.lettre",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.lettre", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.lettre",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.lettre", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "maison",
           "objective": "Va voir le « logement fourni », la maison du garde-barrière.",
           "doneText": "La maison du garde est trouvée. En ruine.",
-          "target": {
-            "point": "hd"
-          },
-          "done": [
-            {
-              "type": "reach",
-              "point": "hd",
-              "who": "one",
-              "radius": 6
-            }
-          ],
+          "target": { "point": "hd" },
+          "done": [{ "type": "reach", "point": "hd", "who": "one", "radius": 6 }],
           "together": false,
           "onStart": [],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.maison",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "play_scene",
-              "scene": "la-maison-en-ruine"
-            }
+            { "type": "remember", "key": "aubrune.acte1.maison", "value": "fait", "by": "duo" },
+            { "type": "play_scene", "scene": "la-maison-en-ruine" }
           ]
         },
         {
           "id": "pension",
           "objective": "Odette vous loge ce soir: passe à l'épicerie-pension.",
           "doneText": "Odette a deux lits pour la nuit.",
-          "target": {
-            "villager": "odette"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "odette-pension",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "odette" },
+          "done": [{ "type": "talked", "dialogue": "odette-pension", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.pension",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.pension", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.pension",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.pension", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "pompe",
           "objective": "Débarbouille-toi à la pompe de la place.",
           "doneText": "La toilette est faite. La pompe sert aux deux.",
-          "target": {
-            "point": "pl"
-          },
-          "done": [
-            {
-              "type": "need_at_least",
-              "need": "hygiene",
-              "value": 59
-            }
-          ],
+          "target": { "point": "pl" },
+          "done": [{ "type": "need_at_least", "need": "hygiene", "value": 59 }],
           "together": false,
           "onStart": [],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.pompe",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.pompe", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "outils",
           "objective": "Basile prête des outils: passe à son atelier, de l'autre côté de la voie.",
           "doneText": "Basile prête hache et bêche à qui passe le voir.",
-          "target": {
-            "villager": "basile"
-          },
+          "target": { "villager": "basile" },
           "after": ["pompe"],
-          "done": [
-            {
-              "type": "remembered",
-              "key": "aubrune.acte1.outils-recus",
-              "of": "actor"
-            }
-          ],
+          "done": [{ "type": "remembered", "key": "aubrune.acte1.outils-recus", "of": "actor" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.outils",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.outils", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.outils",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.outils", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "debroussailler",
           "objective": "Bêche en main, arrache les ronces de la maison: au pignon ouest et au jardin.",
           "doneText": "Les ronces de la maison sont arrachées.",
-          "target": {
-            "point": "jd"
-          },
+          "target": { "point": "jd" },
           "after": ["outils"],
-          "done": [
-            {
-              "type": "harvested",
-              "objects": ["ronces-maison-1", "ronces-maison-2"]
-            }
-          ],
+          "done": [{ "type": "harvested", "objects": ["ronces-maison-1", "ronces-maison-2"] }],
           "together": false,
           "onStart": [],
           "onDone": [
@@ -217,146 +110,69 @@
           "id": "besaces",
           "objective": "Solange a quelque chose pour vous, à la mercerie.",
           "doneText": "Une besace est donnée. La seconde est chez Solange.",
-          "target": {
-            "villager": "solange"
-          },
+          "target": { "villager": "solange" },
           "after": ["outils"],
-          "done": [
-            {
-              "type": "bag_slots_at_least",
-              "slots": 4
-            }
-          ],
+          "done": [{ "type": "bag_slots_at_least", "slots": 4 }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.besaces",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.besaces", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.besaces",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.besaces", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "graines",
           "objective": "Demande des graines à Odette pour le potager.",
           "doneText": "Odette a donné des graines.",
-          "target": {
-            "villager": "odette"
-          },
+          "target": { "villager": "odette" },
           "after": ["debroussailler"],
-          "done": [
-            {
-              "type": "remembered",
-              "key": "aubrune.acte1.graines-recues"
-            }
-          ],
+          "done": [{ "type": "remembered", "key": "aubrune.acte1.graines-recues" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.graines",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.graines", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.graines",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.graines", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "potager",
           "objective": "Au potager, derrière la maison: bêche et sème six cases, toutes à la fois. Un radis met quatre jours, deux arrosé. Odette redonne des graines.",
           "doneText": "Les six cases du potager sont semées.",
-          "target": {
-            "point": "jd"
-          },
+          "target": { "point": "jd" },
           "after": ["graines"],
-          "done": [
-            {
-              "type": "sown",
-              "objects": ["potager"],
-              "count": 6
-            }
-          ],
+          "done": [{ "type": "sown", "objects": ["potager"], "count": 6 }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.potager",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.potager", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.potager",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.potager", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "souper",
           "objective": "Ce soir, va souper chez Odette, sous la tonnelle. D'ici là, la journée est à vous.",
           "doneText": "Le souper d'Odette est servi.",
-          "target": {
-            "villager": "odette"
-          },
+          "target": { "villager": "odette" },
           "after": ["pompe"],
-          "done": [
-            {
-              "type": "remembered",
-              "key": "aubrune.acte1.soupe-servie"
-            }
-          ],
+          "done": [{ "type": "remembered", "key": "aubrune.acte1.soupe-servie" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.souper",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.souper", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.souper",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.souper", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "nuit-pension",
           "objective": "Dors à la pension, à l'étage de l'épicerie. On se couche à deux dès {coucher}. D'ici là: le jardin, le bois à couper, les voisins.",
           "doneText": "La nuit à la pension est passée.",
-          "target": {
-            "point": "pension-lit-a"
-          },
+          "target": { "point": "pension-lit-a" },
           "after": ["souper"],
-          "done": [
-            {
-              "type": "days_since",
-              "key": "aubrune.acte1.pompe",
-              "atLeast": 1
-            }
-          ],
+          "done": [{ "type": "days_since", "key": "aubrune.acte1.pompe", "atLeast": 1 }],
           "together": false,
           "onStart": [
             {
@@ -379,125 +195,55 @@
           "id": "abattre",
           "objective": "Besace au dos, porte six bûches à Basile. Les chênes de la lisière en donnent à la hache; les tas de bois, quelques-unes par jour.",
           "doneText": "Basile a ses six bûches.",
-          "target": {
-            "point": "lis"
-          },
+          "target": { "point": "lis" },
           "after": ["besaces", "nuit-pension"],
-          "done": [
-            {
-              "type": "deliver",
-              "item": "buche",
-              "count": 6,
-              "villager": "basile"
-            }
-          ],
+          "done": [{ "type": "deliver", "item": "buche", "count": 6, "villager": "basile" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.abattre",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.abattre", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.abattre",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "give_item",
-              "item": "planche",
-              "count": 8
-            }
+            { "type": "remember", "key": "aubrune.acte1.abattre", "value": "fait", "by": "duo" },
+            { "type": "give_item", "item": "planche", "count": 8 }
           ]
         },
         {
           "id": "toit",
           "objective": "Rejoins Basile à la maison avec les huit planches: le toit, à deux.",
-          "target": {
-            "villager": "basile"
-          },
+          "target": { "villager": "basile" },
           "after": ["abattre", "debroussailler"],
-          "done": [
-            {
-              "type": "deliver",
-              "item": "planche",
-              "count": 8,
-              "villager": "basile"
-            }
-          ],
+          "done": [{ "type": "deliver", "item": "planche", "count": 8, "villager": "basile" }],
           "together": true,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.toit",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.toit", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.toit",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "play_scene",
-              "scene": "le-toit"
-            }
+            { "type": "remember", "key": "aubrune.acte1.toit", "value": "fait", "by": "duo" },
+            { "type": "play_scene", "scene": "le-toit" }
           ]
         },
         {
           "id": "poules",
           "objective": "Odette a deux poules de trop. Va les chercher.",
           "doneText": "Les deux poules d'Odette sont adoptées.",
-          "target": {
-            "villager": "odette"
-          },
+          "target": { "villager": "odette" },
           "after": ["potager", "nuit-pension"],
-          "done": [
-            {
-              "type": "remembered",
-              "key": "aubrune.poules.nombre"
-            }
-          ],
+          "done": [{ "type": "remembered", "key": "aubrune.poules.nombre" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.poules",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.poules", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.poules",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.poules", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "vente-odette",
           "objective": "Vends trois œufs à Odette. Garde les trois autres: Achille en veut aussi.",
           "doneText": "Odette a acheté ses trois œufs.",
-          "target": {
-            "villager": "odette"
-          },
+          "target": { "villager": "odette" },
           "after": ["poules"],
-          "done": [
-            {
-              "type": "remembered",
-              "key": "aubrune.acte1.vendu-odette",
-              "equals": true
-            }
-          ],
+          "done": [{ "type": "remembered", "key": "aubrune.acte1.vendu-odette", "equals": true }],
           "together": false,
           "onStart": [
             {
@@ -520,17 +266,9 @@
           "id": "vente-achille",
           "objective": "Va voir si Achille paie vraiment « n'importe quoi »: porte-lui les trois œufs qui te restent.",
           "doneText": "Achille a acheté ses trois œufs.",
-          "target": {
-            "villager": "achille"
-          },
+          "target": { "villager": "achille" },
           "after": ["vente-odette"],
-          "done": [
-            {
-              "type": "remembered",
-              "key": "aubrune.acte1.vendu-achille",
-              "equals": true
-            }
-          ],
+          "done": [{ "type": "remembered", "key": "aubrune.acte1.vendu-achille", "equals": true }],
           "together": false,
           "onStart": [
             {
@@ -552,16 +290,9 @@
         {
           "id": "premiere-nuit",
           "objective": "Première nuit dans la maison: couchez-vous dès {coucher}, dans la pièce au toit neuf. D'ici là: arrose, coupe du bois, fais un tour au bourg.",
-          "target": {
-            "point": "maison-lit-g"
-          },
+          "target": { "point": "maison-lit-g" },
           "after": ["toit", "besaces", "vente-achille"],
-          "done": [
-            {
-              "type": "scene_seen",
-              "scene": "la-sonnerie-de-5h12"
-            }
-          ],
+          "done": [{ "type": "scene_seen", "scene": "la-sonnerie-de-5h12" }],
           "together": false,
           "onStart": [
             {
@@ -584,38 +315,15 @@
           "id": "reponse",
           "objective": "Raconte la nuit à Firmin.",
           "doneText": "Firmin l'a dit : c'était le vent. Sûrement.",
-          "target": {
-            "villager": "firmin"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "firmin-matin",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "firmin" },
+          "done": [{ "type": "talked", "dialogue": "firmin-matin", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.reponse",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.reponse", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.reponse",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.acte1.fini",
-              "value": true,
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.acte1.reponse", "value": "fait", "by": "duo" },
+            { "type": "remember", "key": "aubrune.acte1.fini", "value": true, "by": "duo" }
           ]
         }
       ]

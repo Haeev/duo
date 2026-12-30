@@ -4,13 +4,7 @@
   "kind": "side",
   "title": "La guerre de la soupe",
   "giver": "odette",
-  "requires": [
-    {
-      "type": "quest_step",
-      "quest": "ceux-qui-partent",
-      "step": "repas"
-    }
-  ],
+  "requires": [{ "type": "quest_step", "quest": "ceux-qui-partent", "step": "repas" }],
   "chapters": [
     {
       "id": "deux-marmites",
@@ -20,138 +14,60 @@
           "id": "vexee",
           "objective": "Odette a appris pour le pot-au-feu cuisiné au café. Va la voir à l'épicerie. Prépare-toi.",
           "doneText": "Odette défie Colette à la soupe.",
-          "target": {
-            "villager": "odette"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "odette-vexee",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "odette" },
+          "done": [{ "type": "talked", "dialogue": "odette-vexee", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.vexee",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.soupe.vexee", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.vexee",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "give_recipe",
-              "recipe": "tomates-farcies"
-            }
+            { "type": "remember", "key": "aubrune.soupe.vexee", "value": "fait", "by": "duo" },
+            { "type": "give_recipe", "recipe": "tomates-farcies" }
           ]
         },
         {
           "id": "defi",
           "objective": "Porte le défi d'Odette à Colette, au café: deux marmites sur la place, et le bourg vote.",
           "doneText": "Colette a relevé le défi d'Odette.",
-          "target": {
-            "villager": "colette"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "colette-defi",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "colette" },
+          "done": [{ "type": "talked", "dialogue": "colette-defi", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.defi",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.soupe.defi", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.defi",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.soupe.defi", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "radis",
           "objective": "Pour la marmite d'Odette: quatre radis du potager. Hors saison des radis (l'été et l'hiver), quatre carottes des Delmas.",
           "doneText": "La marmite d'Odette a ses légumes.",
-          "target": {
-            "villager": "odette"
-          },
+          "target": { "villager": "odette" },
           "after": ["defi"],
-          "done": [
-            {
-              "type": "remembered",
-              "key": "aubrune.soupe.radis-donnes"
-            }
-          ],
+          "done": [{ "type": "remembered", "key": "aubrune.soupe.radis-donnes" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.radis",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.soupe.radis", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.radis",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.soupe.radis", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "truite",
           "objective": "Pour Colette: une truite de l'aval, où la berge tourne. Elle mord par temps gris, jamais l'hiver. Rien en deux jours, ou en hiver: va voir Achille.",
           "doneText": "Colette a sa truite de l'aval.",
-          "target": {
-            "villager": "colette"
-          },
+          "target": { "villager": "colette" },
           "after": ["defi"],
-          "done": [
-            {
-              "type": "deliver",
-              "item": "truite",
-              "count": 1,
-              "villager": "colette"
-            }
-          ],
+          "done": [{ "type": "deliver", "item": "truite", "count": 1, "villager": "colette" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.truite",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.soupe.truite", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.truite",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "give_recipe",
-              "recipe": "truite-grillee"
-            }
+            { "type": "remember", "key": "aubrune.soupe.truite", "value": "fait", "by": "duo" },
+            { "type": "give_recipe", "recipe": "truite-grillee" }
           ]
         }
       ]
@@ -164,49 +80,23 @@
           "id": "nuit",
           "objective": "Les deux marmites mijotent dehors toute la nuit: va dormir, le bourg goûtera demain.",
           "doneText": "La nuit est passée sur les marmites.",
-          "target": {
-            "point": "maison-lit-g"
-          },
-          "done": [
-            {
-              "type": "days_since",
-              "key": "aubrune.soupe.nuit",
-              "atLeast": 1
-            }
-          ],
+          "target": { "point": "maison-lit-g" },
+          "done": [{ "type": "days_since", "key": "aubrune.soupe.nuit", "atLeast": 1 }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.nuit",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.soupe.nuit", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.nuit",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.soupe.nuit", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "sel-odette",
           "objective": "Au matin, Odette hurle sous sa tonnelle. Va voir ce qu'elle a trouvé dans sa marmite.",
           "doneText": "La soupe d'Odette est salée. Trop.",
-          "target": {
-            "villager": "odette"
-          },
+          "target": { "villager": "odette" },
           "after": ["nuit"],
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "odette-sel",
-              "node": "fin"
-            }
-          ],
+          "done": [{ "type": "talked", "dialogue": "odette-sel", "node": "fin" }],
           "together": false,
           "onStart": [
             {
@@ -217,29 +107,16 @@
             }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.sel-odette",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.soupe.sel-odette", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "sel-colette",
           "objective": "Au matin, Colette fait la grimace sur sa terrasse. Va goûter. Ou plutôt, ne goûte pas.",
           "doneText": "La soupe de Colette est salée. Trop.",
-          "target": {
-            "villager": "colette"
-          },
+          "target": { "villager": "colette" },
           "after": ["nuit"],
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "colette-sel",
-              "node": "fin"
-            }
-          ],
+          "done": [{ "type": "talked", "dialogue": "colette-sel", "node": "fin" }],
           "together": false,
           "onStart": [
             {
@@ -261,32 +138,15 @@
         {
           "id": "guet",
           "objective": "Cette nuit, à 22 h 30, soyez au bourg: une personne sous la tonnelle d'Odette, l'autre à la terrasse du café. Et parlez-vous.",
-          "target": {
-            "point": "siege-tonnelle"
-          },
+          "target": { "point": "siege-tonnelle" },
           "after": ["sel-odette", "sel-colette"],
-          "done": [
-            {
-              "type": "scene_seen",
-              "scene": "la-main-dans-le-sel"
-            }
-          ],
+          "done": [{ "type": "scene_seen", "scene": "la-main-dans-le-sel" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.guet",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.soupe.guet", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.guet",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.soupe.guet", "value": "fait", "by": "duo" }
           ]
         }
       ]
@@ -299,80 +159,38 @@
           "id": "aveu",
           "objective": "Honorine t'attend chez elle, au bout de la Grand-Route. Pas un mot aux cuisinières.",
           "doneText": "Honorine a avoué, et sorti le cahier.",
-          "target": {
-            "villager": "honorine"
-          },
-          "done": [
-            {
-              "type": "talked",
-              "dialogue": "honorine-sel",
-              "node": "fin"
-            }
-          ],
+          "target": { "villager": "honorine" },
+          "done": [{ "type": "talked", "dialogue": "honorine-sel", "node": "fin" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.aveu",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.soupe.aveu", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.aveu",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.soupe.aveu", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "legumes",
           "objective": "Les légumes du cahier poussent à la ferme: demande-les à Margot, de la part d'Honorine.",
           "doneText": "Margot est prévenue : ses légumes iront à la soupe.",
-          "target": {
-            "villager": "margot"
-          },
-          "done": [
-            {
-              "type": "remembered",
-              "key": "aubrune.soupe.legumes-dits"
-            }
-          ],
+          "target": { "villager": "margot" },
+          "done": [{ "type": "remembered", "key": "aubrune.soupe.legumes-dits" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.legumes",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.soupe.legumes", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.legumes",
-              "value": "fait",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.soupe.legumes", "value": "fait", "by": "duo" }
           ]
         },
         {
           "id": "soupe-colette",
           "objective": "Cuisine la soupe du cahier à la cuisinière de la maison, et porte une marmite à Colette.",
           "doneText": "Colette a sa marmite de soupe.",
-          "target": {
-            "villager": "colette"
-          },
+          "target": { "villager": "colette" },
           "after": ["legumes"],
           "done": [
-            {
-              "type": "deliver",
-              "item": "soupe-de-legumes",
-              "count": 1,
-              "villager": "colette"
-            }
+            { "type": "deliver", "item": "soupe-de-legumes", "count": 1, "villager": "colette" }
           ],
           "together": false,
           "onStart": [
@@ -396,17 +214,10 @@
           "id": "soupe-odette",
           "objective": "Cuisine la soupe du cahier à la cuisinière de la maison, et porte une marmite à Odette.",
           "doneText": "Odette a sa marmite de soupe.",
-          "target": {
-            "villager": "odette"
-          },
+          "target": { "villager": "odette" },
           "after": ["legumes"],
           "done": [
-            {
-              "type": "deliver",
-              "item": "soupe-de-legumes",
-              "count": 1,
-              "villager": "odette"
-            }
+            { "type": "deliver", "item": "soupe-de-legumes", "count": 1, "villager": "odette" }
           ],
           "together": false,
           "onStart": [
@@ -429,71 +240,22 @@
         {
           "id": "concours",
           "objective": "Entre 11 h et 15 h, à deux sur la place: les deux marmites sortent, et tout le bourg a faim.",
-          "target": {
-            "point": "pl"
-          },
+          "target": { "point": "pl" },
           "after": ["soupe-colette", "soupe-odette"],
-          "done": [
-            {
-              "type": "scene_seen",
-              "scene": "la-soupe-a-quatre-mains"
-            }
-          ],
+          "done": [{ "type": "scene_seen", "scene": "la-soupe-a-quatre-mains" }],
           "together": false,
           "onStart": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.concours",
-              "value": "ouvert",
-              "by": "duo"
-            }
+            { "type": "remember", "key": "aubrune.soupe.concours", "value": "ouvert", "by": "duo" }
           ],
           "onDone": [
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.concours",
-              "value": "fait",
-              "by": "duo"
-            },
-            {
-              "type": "give_item",
-              "item": "soupe-de-legumes",
-              "count": 2,
-              "to": "duo"
-            },
-            {
-              "type": "give_money",
-              "amount": 800,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "odette",
-              "points": 40,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "colette",
-              "points": 40,
-              "to": "duo"
-            },
-            {
-              "type": "change_bond",
-              "villager": "honorine",
-              "points": 30,
-              "to": "duo"
-            },
-            {
-              "type": "remember",
-              "key": "aubrune.soupe.fini",
-              "value": true,
-              "by": "duo"
-            },
-            {
-              "type": "give_entry",
-              "entry": "air-chanson-des-marmites"
-            }
+            { "type": "remember", "key": "aubrune.soupe.concours", "value": "fait", "by": "duo" },
+            { "type": "give_item", "item": "soupe-de-legumes", "count": 2, "to": "duo" },
+            { "type": "give_money", "amount": 800, "to": "duo" },
+            { "type": "change_bond", "villager": "odette", "points": 40, "to": "duo" },
+            { "type": "change_bond", "villager": "colette", "points": 40, "to": "duo" },
+            { "type": "change_bond", "villager": "honorine", "points": 30, "to": "duo" },
+            { "type": "remember", "key": "aubrune.soupe.fini", "value": true, "by": "duo" },
+            { "type": "give_entry", "entry": "air-chanson-des-marmites" }
           ]
         }
       ]
