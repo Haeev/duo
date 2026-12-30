@@ -734,7 +734,7 @@
       "x": 248,
       "y": 124.4,
       "rotation": 0,
-      "pourquoi": "face à la rivière, à l'ombre des saules"
+      "pourquoi": "face à la rivière, le saule de la berge sur sa gauche"
     },
     {
       "id": "pompe-jardin",
@@ -3385,7 +3385,7 @@
       "x": 226.5,
       "y": 128.5,
       "rotation": 0,
-      "pourquoi": "à la bouche de la rigole, où elle rend à l'Aubrune ce qu'on a lavé: les tessons roulés s'arrêtent dans l'angle, sous le saule"
+      "pourquoi": "à la bouche de la rigole, où elle rend à l'Aubrune ce qu'on a lavé: les tessons roulés s'arrêtent dans l'angle"
     },
     {
       "id": "berge-plumes-aval",
@@ -4977,27 +4977,27 @@
     },
     {
       "id": "saule-berge-1",
-      "type": "chene",
-      "x": 231.5,
-      "y": 128.4,
+      "type": "saule",
+      "x": 251,
+      "y": 129,
       "rotation": 0,
-      "pourquoi": "saule de la berge, à trois pas de la bouche de la rigole: le tronc dans l'herbe, entre le chemin et l'eau, les branches au-dessus de l'Aubrune (modèle saule à créer)"
+      "pourquoi": "saule de la berge, là où l'herbe a deux mètres de large entre le chemin et l'eau: le pied au sec, les rameaux au-dessus de l'Aubrune; à gauche de qui s'assoit au banc de la berge"
     },
     {
       "id": "saule-berge-2",
-      "type": "chene",
+      "type": "saule",
       "x": 262,
-      "y": 129.4,
+      "y": 129.9,
       "rotation": 0,
-      "pourquoi": "saule de la berge"
+      "pourquoi": "saule de la berge, le pied dans l'herbe entre le chemin et l'eau; le héron pêche sous ses rameaux"
     },
     {
       "id": "saule-berge-3",
-      "type": "chene",
-      "x": 286,
-      "y": 131.6,
+      "type": "saule",
+      "x": 287,
+      "y": 131.9,
       "rotation": 0,
-      "pourquoi": "saule de la berge"
+      "pourquoi": "saule de la berge, le pied dans l'herbe entre le chemin et l'eau"
     },
     {
       "id": "chene-lisiere-3",

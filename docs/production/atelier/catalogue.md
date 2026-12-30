@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 390 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 391 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -352,7 +352,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `wagon-oublie` | Wagon oublié | exterieur | 6,45 x 2,8 x 3,31 | 7 x 3 | - | 1 | 0 |
 | `bouche-d-egout` | Bouche d'égout | pose-au-sol | 0,9 x 0,58 x 0,16 | 1 x 1 | - | 0 | 0 |
 | `grille-d-arbre` | Grille d'arbre | pose-au-sol | 1,6 x 1,6 x 0,03 | 2 x 2 | - | 0 | 0 |
-| `planche-de-jardin` | Planche de jardin | pose-au-sol | 3 x 2 x 0,18 | 3 x 2 | - | 1 | 0 |
+| `planche-de-jardin` | Planche de jardin | pose-au-sol | 3 x 2 x 0,45 | 3 x 2 | - | 1 | 1 |
 | `planche-de-quilles` | Planche de quilles | pose-au-sol | 4,8 x 1,41 x 0,07 | 5 x 2 | - | 1 | 0 |
 | `voie-de-tunnel` | Voie ferrée | pose-au-sol | 2,41 x 4 x 0,09 | 3 x 4 | - | 8 | 0 |
 | `banderole` | Banderole | fete | 3,93 x 0,13 x 3,2 | 4 x 1 | - | 2 | 0 |
@@ -370,7 +370,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `buisson` | Buisson | nature | 1,16 x 1,12 x 0,78 | 1 x 1 | - | 24 | 0 |
 | `caillou` | Caillou | nature | 0,61 x 0,46 x 0,19 | 1 x 1 | harvest | 11 | 0 |
 | `caniveau` | Caniveau | nature | 0,72 x 0,78 x 0,21 | 1 x 1 | harvest | 0 | 0 |
-| `chene` | Chêne | nature | 4,54 x 4,75 x 4,6 | 1 x 1 | harvest | 11 | 0 |
+| `chene` | Chêne | nature | 4,54 x 4,75 x 4,6 | 1 x 1 | harvest | 8 | 0 |
 | `coquelicots` | Coquelicots | nature | 0,59 x 0,68 x 0,54 | 1 x 1 | harvest | 5 | 0 |
 | `coquilles-de-greve` | Coquilles sur la grève | nature | 0,68 x 0,63 x 0,09 | 1 x 1 | harvest | 3 | 0 |
 | `frene` | Frêne | nature | 3,59 x 3,82 x 6,64 | 1 x 1 | harvest | 0 | 0 |
@@ -395,8 +395,9 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `pommier-d-automne` | Pommier | nature | 4,26 x 4,3 x 3,17 | 1 x 1 | harvest | 2 | 0 |
 | `rocher` | Rocher | nature | 0,93 x 0,7 x 0,48 | 1 x 1 | - | 9 | 0 |
 | `rocher-moussu` | Rocher moussu | nature | 0,96 x 0,88 x 0,5 | 1 x 1 | - | 7 | 0 |
-| `ronces` | Ronces à mûres | nature | 1,3 x 1,17 x 0,79 | 1 x 1 | harvest | 7 | 0 |
-| `ronces-maison` | Ronces | nature | 1,3 x 1,17 x 0,79 | 1 x 1 | harvest | 2 | 0 |
+| `ronces` | Ronces à mûres | nature | 1,3 x 1,17 x 0,93 | 1 x 1 | harvest | 7 | 0 |
+| `ronces-maison` | Ronces | nature | 1,3 x 1,17 x 0,93 | 1 x 1 | harvest | 2 | 0 |
 | `roseaux` | Roseaux | nature | 0,78 x 0,73 x 1,73 | 1 x 1 | - | 4 | 0 |
+| `saule` | Saule | nature | 4,44 x 4,44 x 3,82 | 1 x 1 | - | 3 | 0 |
 | `tessons-du-lavoir` | Tessons au fond de la rigole | nature | 0,78 x 0,58 x 0,03 | 1 x 1 | harvest | 2 | 0 |
 | `tilleul` | Tilleul | nature | 5,81 x 5,74 x 5,57 | 1 x 1 | - | 3 | 0 |

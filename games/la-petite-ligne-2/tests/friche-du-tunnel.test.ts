@@ -69,6 +69,31 @@ describe('la friche du tunnel', () => {
     expect(pareils.map((p) => p.id)).toEqual(['planche-du-cantonnier']);
   });
 
+  it('KL05: ce qui repousse dans la planche sort de sa terre, à chaque saison', () => {
+    const modeles = (
+      JSON.parse(
+        readFileSync(new URL('../assets/commun/decors/decors.json', import.meta.url), 'utf8'),
+      ) as { models: Record<string, { jitter?: { scale: number[] }; states?: object }> }
+    ).models;
+    const touffe = content.props['planche-du-cantonnier']?.model ?? 'aucun';
+    // La terre plate: son plus haut point dans un coin (les restes de rangs montent plus haut).
+    const terre = (trianglesDe('aubrune-meubles.glb', 'bordered-bed').get('terre') ?? []).flat();
+    const plate = Math.max(...terre.filter(([x, , z]) => x > 1.47 && z > 0.97).map(([, y]) => y));
+    expect(plate).toBeGreaterThan(0.035);
+    // Le rendu réduit la touffe au tirage: on juge la plus petite.
+    const petite = Math.min(...(modeles[touffe]?.jitter?.scale ?? [1]));
+    const saisons = Object.values(modeles[touffe]?.states ?? {}) as string[];
+    expect(saisons).toHaveLength(4);
+    for (const modele of [touffe, ...saisons]) {
+      const matieres = trianglesDe('aubrune-recoltes.glb', modele);
+      const plante = ['tige', 'fleur'].flatMap((m) => matieres.get(m) ?? []);
+      const hauts = plante.map((t) => Math.max(...t.map(([, y]) => y)) * petite);
+      const enfouies = hauts.filter((y) => y < plate + 0.03).length;
+      expect(hauts.length, modele).toBeGreaterThan(0);
+      expect(enfouies, `${modele}: feuilles ou fleurs sous la terre`).toBe(0);
+    }
+  });
+
   it('KJ07: le jardin est en terre bêchée, bordé des quatre côtés, le tonneau sous l’égout du toit', () => {
     for (const x of [325.5, 326.5, 327.5])
       for (const y of [81.5, 82.5]) expect(sol(x, y)).toBe('potager');
