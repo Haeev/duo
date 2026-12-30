@@ -300,6 +300,54 @@ function unhear(sim: SimContext, player: PlayerIndex, dialogue: DialogueDef): vo
   sim.touch('progress');
 }
 
+/** Clé du fait « échange refusé »: il retient le nœud, pour savoir si la cause dure encore. */
+function refusedKey(place: string, dialogue: DialogueDef, player: PlayerIndex): string {
+  return `${DIALOGUES.refusedPrefix}.${place}.${dialogue.id}.j${String(player)}`;
+}
+
+/** L'échange de ce nœud est refusé à ce joueur, sale ou poches pleines. */
+function noteRefused(
+  sim: SimContext,
+  player: PlayerIndex,
+  dialogue: DialogueDef,
+  node: string,
+): void {
+  unhear(sim, player, dialogue);
+  remember(sim, refusedKey(sim.world.common.place, dialogue, player), node, player);
+}
+
+/**
+ * Déjà refusé aujourd'hui, et le serait encore: le comptoir tenu ne le redit pas et ouvre la
+ * boutique (cahier 4.4: les commerçants servent quand même). Lavé ou les poches vidées, l'échange
+ * repasse devant. Lu aussi chez l'invité, pour le même verbe.
+ */
+export function stillRefused(
+  look: { readonly world: ReadonlyWorld; readonly content: Content },
+  player: PlayerIndex,
+  dialogue: DialogueDef,
+): boolean {
+  const { world } = look;
+  const fact = recall(world, refusedKey(world.common.place, dialogue, player));
+  if (fact?.day !== world.common.day || typeof fact.v !== 'string') return false;
+  const node = dialogue.nodes[fact.v];
+  const full = (effects: readonly Effect[]): boolean => {
+    const why = exchangeRefusal(look, player, effects);
+    return why !== null && isGiftRefusal(why);
+  };
+  if (node?.kind === 'effects')
+    return (
+      (storyExchange(dialogue, node.effects) && failsForHygiene(world, player, node.effects)) ||
+      full(node.effects)
+    );
+  if (node?.kind !== 'choice') return false;
+  // Un choix: tant qu'une de ses options resterait refusée.
+  return node.options.some(
+    (o) =>
+      evaluateAll({ ...look, actor: player }, o.when) &&
+      (optionFailsForHygiene(look, player, dialogue, o) || full(o.effects)),
+  );
+}
+
 /** Une option est un échange (effets qui comptent) et l'hygiène du joueur la fait échouer. */
 export function failsForHygiene(
   world: ReadonlyWorld,
@@ -427,7 +475,7 @@ function refuseGift(
 ): void {
   const talk = sim.world.players[player].talk;
   if (talk === null) return;
-  unhear(sim, player, dialogue);
+  noteRefused(sim, player, dialogue, resume);
   if (dialogue.once !== null)
     remember(
       sim,
@@ -578,7 +626,7 @@ function enter(
         if (refused !== null && (node.otherwise !== undefined || isGiftRefusal(refused))) {
           const villager = sim.world.players[player].talk?.villager ?? null;
           sim.emit({ type: 'refused', player, reason: refused, target: villager });
-          if (isGiftRefusal(refused)) unhear(sim, player, dialogue);
+          if (isGiftRefusal(refused)) noteRefused(sim, player, dialogue, id);
           // Un don sans place et sans suite prévue: rien n'est donné, on reprendra ici.
           if (node.otherwise === undefined) {
             refuseGift(sim, player, dialogue, id);
@@ -587,6 +635,7 @@ function enter(
           id = node.otherwise;
           continue;
         }
+        forget(sim, refusedKey(sim.world.common.place, dialogue, player));
         applyEffects(sim, player, node.effects);
         noteSpoken(sim, player, node.effects);
         id = node.next;
@@ -761,7 +810,7 @@ export function talkChoose(sim: SimContext, player: PlayerIndex, optionId: strin
     return;
   }
   if (optionFailsForHygiene(sim, player, dialogue, option)) {
-    unhear(sim, player, dialogue);
+    noteRefused(sim, player, dialogue, talk.node);
     sim.emit({ type: 'refused', player, reason: 'too-dirty', target: talk.villager });
     return;
   }
@@ -771,6 +820,7 @@ export function talkChoose(sim: SimContext, player: PlayerIndex, optionId: strin
     if (isGiftRefusal(refused)) refuseGift(sim, player, dialogue, talk.node);
     return;
   }
+  forget(sim, refusedKey(sim.world.common.place, dialogue, player));
   applyEffects(sim, player, option.effects);
   noteSpoken(sim, player, option.effects);
   enter(sim, player, dialogue, option.next);
@@ -846,7 +896,10 @@ function orderOfferView(
   };
 }
 
-/** Où se laver, dit par cet habitant: sa remarque d'hygiène à lui, sinon la réplique commune. */
+/**
+ * Où se laver, dit par cet habitant: sa remarque d'hygiène à lui, sinon la réplique commune; et
+ * qu'il reste quelque chose à faire ici (`cleanFirst`), sans quoi le récit coupé semblerait fini.
+ */
 function washLine(content: Content, world: ReadonlyWorld, villager: string): string {
   const own = placeContent(content, world)?.dialogues.find((d) => {
     const [only, ...others] = d.when;
@@ -859,7 +912,8 @@ function washLine(content: Content, world: ReadonlyWorld, villager: string): str
     );
   });
   const first = own?.nodes[own.start];
-  return first?.kind === 'line' ? first.text : content.settings.dialogue.tooDirty;
+  const { tooDirty, cleanFirst } = content.settings.dialogue;
+  return first?.kind === 'line' ? `${first.text} ${cleanFirst}` : tooDirty;
 }
 
 export function talkView(

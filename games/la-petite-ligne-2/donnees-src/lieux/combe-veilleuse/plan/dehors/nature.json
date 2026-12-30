@@ -1,0 +1,12 @@
+{
+ "schema": 1,
+ "vegetation": [
+  {"zone": "grand-rue", "densite": 1, "essences": ["sapin", "hêtre"], "sous_etage": ["ronce"], "modeles": ["tree-fir", "bush-round"], "recul_chemins": 3, "pourquoi": "la montagne derrière les maisons: sapins serrés, rien d'entretenu"}
+ ],
+ "arbres": [
+  {"id": "tilleul-de-la-placette", "type": "tilleul", "x": 32.5, "y": 147.5, "pourquoi": "l'arbre de la placette, au coin que le soleil atteint le matin"}
+ ],
+ "ressources": [],
+ "type_ressource": {},
+ "peche_lieu": []
+}

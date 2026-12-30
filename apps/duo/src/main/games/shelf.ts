@@ -25,7 +25,9 @@ export interface ShelfDeps {
   /** Réparé, et relu sain. */
   readonly repaired?: (game: GameEntry) => void;
   /** Un jeu est abîmé, et rien sur cet ordinateur ne permet de le réparer. */
-  readonly broken: () => void;
+  readonly broken: (names: readonly string[]) => void;
+  /** Une réparation commence ou finit: ce qu'en dit la bibliothèque a changé. */
+  readonly changed?: () => void;
   readonly journal: Journal;
   readonly delayMs?: number;
 }
@@ -33,6 +35,8 @@ export interface ShelfDeps {
 export class GameShelf {
   private held = new Set<string>();
   private spoilt = new Set<string>();
+  /** Noms vus depuis le lancement: un jeu abîmé garde le sien. */
+  private readonly names = new Map<string, string>();
   /** Le lancement n'a pas attendu la première lecture: rien n'est encore montré. */
   private late = false;
   /** Tentatives de réparation, par jeu. */
@@ -106,6 +110,8 @@ export class GameShelf {
     const before = this.held.size;
     this.held = new Set(catalog.held);
     this.spoilt = new Set(catalog.broken ?? []);
+    for (const [id, name] of catalog.names ?? []) this.names.set(id, name);
+    for (const { manifest } of catalog.games) this.names.set(manifest.id, manifest.name);
     if (this.held.size > 0) {
       if (before === 0)
         this.deps.journal.write('warn', 'games', 'game-files-held', { games: [...this.held] });
@@ -173,6 +179,11 @@ export class GameShelf {
       .map((id) => ({ id, mending: this.mayMend(id) }));
   }
 
+  /** Nom du jeu, ou son identifiant s'il ne s'est jamais lu. */
+  nameOf(id: string): string {
+    return this.names.get(id) ?? id;
+  }
+
   /** Tout de suite la première fois, puis de plus en plus tard: l'antivirus finit par lâcher. */
   private mendDelay(): number {
     const tried = Math.min(...this.toMend().map((id) => this.attempts.get(id) ?? 0));
@@ -198,6 +209,7 @@ export class GameShelf {
       this.mended.add(id);
       this.attempts.set(id, (this.attempts.get(id) ?? 0) + 1);
       this.unsettled.set(id, null);
+      this.deps.changed?.();
       this.unsettled.set(id, id !== '*' && ((await this.deps.repair?.(id)) ?? false));
     }
     if (!this.deps.idle()) {
@@ -218,15 +230,16 @@ export class GameShelf {
         if (done === true && game !== undefined) this.deps.repaired?.(game);
       } else if (done !== false && (this.attempts.get(id) ?? 0) < REPAIRS) this.mended.delete(id);
     }
-    let lost = false;
+    const lost: string[] = [];
     for (const id of this.mended) {
       if (!this.isBroken(id)) this.lost.delete(id);
       else if (!this.unsettled.has(id) && !this.lost.has(id)) {
         this.lost.add(id);
-        lost = true;
+        lost.push(id === '*' ? '' : this.nameOf(id));
       }
     }
-    if (lost) this.deps.broken();
+    this.deps.changed?.();
+    if (lost.length > 0) this.deps.broken(lost);
   }
 
   stop(): void {

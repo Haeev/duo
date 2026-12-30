@@ -143,10 +143,23 @@ describe('étape « visa-brasserie »', () => {
         .find((q) => q.quest === QUEST)
         ?.steps.map((s) => s.id);
     expect(ids()).toEqual(['escalier', 'visas-restants']);
-    // Corbière reçoit les joueurs: l'étape passe, sa scène se joue, il ne reste que les visas.
-    // On passe par le palier pour aller chez lui: « Onze portes » y a été vue.
-    remember(contextOf(sim), 'scenes.hautefonte.onze-portes', sim.world.common.day, 'duo');
+    // Corbière reçoit les joueurs: il manque encore la scène du palier, l'étape attend.
     remember(contextOf(sim), `${FACT}.corbiere-visite`, 'fait', 'duo');
+    wait(sim, 1);
+    expect(passed(sim.world)).not.toContain('escalier');
+    const together = (name: string): void => {
+      const at = content.places[HAUTEFONTE]?.map.points[name];
+      if (at === undefined) throw new Error(name);
+      for (const p of [0, 1] as const)
+        Object.assign(sim.world.players[p].body, { x: at.x - p * 0.8, y: at.y });
+    };
+    // Sur le palier, elle se joue: l'étape passe. Le thé se prend chez lui, il ne reste que les visas.
+    together('palier-cinquieme');
+    read(sim, () => passed(sim.world).includes('escalier'));
+    expect(recall(sim.world, 'scenes.hautefonte.onze-portes')).toBeDefined();
+    wait(sim, 1);
+    expect(recall(sim.world, 'scenes.hautefonte.le-the-de-corbiere')).toBeUndefined();
+    together('couloir-511');
     read(sim, () => recall(sim.world, 'scenes.hautefonte.le-the-de-corbiere') !== undefined);
     expect(passed(sim.world)).toContain('escalier');
     expect(ids()).toEqual(['visas-restants']);

@@ -4,7 +4,7 @@
 
 - `conditions.ts`: `evaluate`, `evaluateAll` (contexte: monde, contenu, joueur qui agit).
 - `effets.ts`: `applyEffect`, `applyEffects`; chaque effet passe par le système qui possède ce qu'il touche.
-- `memoire.ts`: faits retenus (`remember`, `recall`, compteurs `bump`, clé par joueur `playerFactKey`), garde de taille `maxFacts`.
+- `memoire.ts`: faits retenus (`remember`, `recall`, compteurs `bump`, clé par joueur `playerFactKey`), seuil d'oubli `maxFacts`: au-delà, un fait nouveau efface d'abord les « entendu » d'un jour passé qu'aucun récit du carnet ne reprend et les « refus » d'un jour passé (`oubli.ts`), les plus vieux d'abord. Un fait n'est jamais refusé pour sa place; l'hôte journalise à 90 % puis au dépassement (`reseau/hote.ts`). Test: `tests/oubli.test.ts`.
 - `reglages.ts`: réglages du lot L3 que les fichiers de données n'ont pas encore (à migrer dans `reglages.json`).
 - `apparence.ts`: apparence révélée ou non (`lookRevealed`, fait `joueurs.apparence.j<n>`), retenue par l'effet `reveal_look` (`to: "duo"` pour les deux) ou par la validation de l'éditeur (`set_look`). Une partie neuve ne commence cachée que si le lieu de départ sait révéler (`placeReveals`). Avant: silhouette dans le monde et les portraits, miroir refusé (`no-face-yet`), onglet Tenues fermé. Test: `tests/photo-prologue.test.ts`.
 - `souvenirs.ts`: faits de souvenirs écrits par le moteur (première prise, nuit blanche, pluie dehors ensemble), réglages `RULES.memories`.
