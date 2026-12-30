@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "combe-poulailler-vide",
+  "name": "Poulailler vide",
+  "model": "poulailler",
+  "pourquoi": "Les bêtes sont parties avec les gens; il reste un peu de grain au fond du pondoir.",
+  "size": {
+    "w": 3,
+    "h": 2
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "combe",
+  "bricks": [
+    {
+      "brick": "harvest",
+      "resource": "combe-poulailler-vide"
+    }
+  ],
+  "placement": {
+    "family": "exterieur"
+  }
+}

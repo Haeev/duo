@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "combe-poulailler-vide",
+  "name": "Poulailler vide",
+  "kind": "pick",
+  "verb": "Fouiller",
+  "clip": "reach",
+  "seconds": 1,
+  "tool": null,
+  "minTier": 0,
+  "work": 1,
+  "dirty": false,
+  "effort": 0,
+  "after": "bare",
+  "respawnDays": null,
+  "takenText": "Plus un grain",
+  "toGround": false,
+  "rolls": 1,
+  "loot": [
+    {
+      "item": "grain",
+      "min": 2,
+      "max": 3,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": []
+    }
+  ]
+}
