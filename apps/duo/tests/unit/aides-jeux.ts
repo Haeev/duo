@@ -80,10 +80,12 @@ export async function makeLibrary(options: {
   readonly host: () => LibraryHost;
   readonly bundled?: boolean;
   readonly online?: Partial<Online>;
-  readonly onEvent?: (event: string) => void;
+  readonly onEvent?: (event: string, data?: Readonly<Record<string, unknown>>) => void;
   readonly retryDelaysMs?: readonly number[];
   readonly downloadStallMs?: number;
   readonly awaitingMs?: number;
+  /** Silence toléré d'une archive ou d'un fichier installé. */
+  readonly stallMs?: number;
   /** Dossier déjà rempli par un lancement précédent. */
   readonly gamesDir?: string;
 }): Promise<Shelf> {
@@ -103,8 +105,8 @@ export async function makeLibrary(options: {
     ...options.online,
   };
   const journal: Journal = {
-    write: (_level, _scope, event) => {
-      options.onEvent?.(event);
+    write: (_level, _scope, event, data) => {
+      options.onEvent?.(event, data);
     },
     flush: () => Promise.resolve(),
   };
@@ -117,6 +119,7 @@ export async function makeLibrary(options: {
     journal,
     delayMs: 5,
     patienceMs: 0,
+    ...(options.stallMs === undefined ? {} : { stallMs: options.stallMs }),
     host: options.host,
     online: {
       catalogueUrl: 'https://exemple.invalid/catalogue.json',

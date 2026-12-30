@@ -3,7 +3,7 @@
     duo-python etude_ferme.py --sortie <dossier> [--poses | --livrable]
 
 Écrit `aubrune-ferme.glb` (un nœud par modèle; la vache et le veau, une fois par robe) et `ferme.json`,
-leurs entrées de manifeste. `--poses`: en plus, la tête baissée et quatre temps du pas, cuits. `--livrable`: une seule
+leurs entrées de manifeste. `--poses`: en plus, la tête baissée quatre temps du pas, les oreilles couchées et une ruche ouverte, cuits. `--livrable`: une seule
 vache, pour peser ce que le jeu chargerait. Échoue sur un budget dépassé ou un modèle qui descend sous le sol.
 """
 
@@ -78,6 +78,65 @@ def poser(s, sorte: str, foulee: float | None, tete: float, queue: float = 0.0):
     s.noeuds = []
 
 
+def tourner(s, debut, fin, pivot, matrice, vers=None):
+    """Tourne une pièce autour de son pivot, puis la pose en `vers` (à défaut, sur place)."""
+    m = np.array(matrice)
+    for i in range(debut, fin):
+        mat, p, n, c = s.tris[i]
+        s.tris[i] = (mat, (p - np.array(pivot)) @ m.T + np.array(vers or pivot), n @ m.T, c)
+
+
+def en_y(degres):
+    c, s = math.cos(math.radians(degres)), math.sin(math.radians(degres))
+    return [[c, 0, s], [0, 1, 0], [-s, 0, c]]
+
+
+def en_x(degres):
+    c, s = math.cos(math.radians(degres)), math.sin(math.radians(degres))
+    return [[1, 0, 0], [0, c, -s], [0, s, c]]
+
+
+# Oreilles couchées: l'angle vers l'arrière (degrés), `EAR_BACK` de `src/rendu/lieu/oreilles.ts`, et
+# jusqu'où l'oreille peut rester plantée dans la tête (m). Au-delà de 80 degrés, son bout la retraverse.
+COUCHEES, PLANTEE = 45, 0.035
+
+
+def traverse(a, b):
+    """Le triangle `a` coupe-t-il le triangle `b` ? Une arête de l'un perce l'autre."""
+    for p, q in ((a, b), (b, a)):
+        n = np.cross(q[1] - q[0], q[2] - q[0])
+        for k in range(3):
+            d0, d1 = np.dot(p[k] - q[0], n), np.dot(p[(k + 1) % 3] - q[0], n)
+            if d0 * d1 >= 0:
+                continue
+            x = p[k] + (p[(k + 1) % 3] - p[k]) * d0 / (d0 - d1)
+            if all(np.dot(np.cross(q[(i + 1) % 3] - q[i], x - q[i]), n) >= 0 for i in range(3)):
+                yield x
+
+
+def coucher_oreilles(s, angle=COUCHEES):
+    """Oreilles en arrière: elle va bouger. Rend jusqu'où une oreille entre dans la tête (m, depuis sa
+    racine): elle y est plantée, elle ne doit pas la retraverser plus loin."""
+    dans = {i for debut, fin, _, _ in s.oreilles for i in range(debut, fin)}
+    pire = 0.0
+    for debut, fin, racine, cote in s.oreilles:
+        tourner(s, debut, fin, racine, en_y(angle * cote))
+        for i in range(debut, fin):
+            for j, (_, p, _, _) in enumerate(s.tris):
+                if j not in dans:
+                    pire = max([pire, *(float(np.linalg.norm(x - np.array(racine))) for x in traverse(s.tris[i][1], p))])
+    s.noeuds = []
+    return pire
+
+
+def ouvrir_ruche(s):
+    """La ruche du milieu ouverte: son toit appuyé contre le pied du banc, derrière, à droite."""
+    for nom, debut, fin, pivot, _ in s.noeuds:
+        if nom.endswith("-toit-2"):
+            tourner(s, debut, fin, pivot, np.array(en_x(70)) @ np.array(en_y(-45)), (-0.6, 0.23, -0.35))
+    s.noeuds = []
+
+
 # Poses de la planche: (nom, foulée, tête, queue). Tête positive: elle descend.
 POSES = [("broute", None, 74.0, 8.0), ("pas-1", 0.0, 12.0, 0.0), ("pas-2", 0.25, 16.0, 10.0), ("pas-3", 0.5, 12.0, 0.0), ("pas-4", 0.75, 16.0, -10.0)]
 
@@ -102,22 +161,32 @@ def main():
             fautes = []
             if s.triangles > e["budget"]:
                 fautes.append(f"{s.triangles} triangles pour un budget de {e['budget']}")
-            if bas[1] < -1e-6:
+            if bas[1] < -1e-6 and not e.get("tenu"):
                 fautes.append(f"descend sous le sol ({bas[1]:.3f} m)")
             erreurs += bool(fautes)
-            taille = {"w": round(float(haut[0] - bas[0]), 3), "d": round(float(haut[2] - bas[2]), 3), "h": round(float(haut[1]), 3)}
+            taille = {"w": round(float(haut[0] - bas[0]), 3), "d": round(float(haut[2] - bas[2]), 3), "h": round(float(haut[1] - (bas[1] if e.get("tenu") else 0.0)), 3)}
             print(f"FERME {ident:<16} {s.triangles:>4} tri (budget {e['budget']})  {taille}  {'; '.join(fautes) or 'ok'}")
             objets.append(objet(s, ident))
             fiche = {"file": "aubrune-ferme.glb", "family": "mobilier", "size": taille, "bottom": 0.0, "triangles": s.triangles, "budget": e["budget"], "trianglesParMateriau": s.triangles_par_materiau(), "source": "ferme-aubrune", "pourquoi": e["pourquoi"]}
             if s.noeuds:
                 fiche["nodes"] = {nom: {"pivot": [round(c, 4) for c in pivot], **reglages} for nom, _, _, pivot, reglages in s.noeuds}
             fiches[ident] = fiche
-            if "--poses" in args and s.noeuds:
+            if "--poses" in args and r is not None:
                 for nom, foulee, tete, queue in POSES:
                     pose = SORTES[e["sorte"]]({**e, "ident": f"{ident}-{nom}"}, t, Robe(robes[r], t))
                     poser(pose, e["sorte"], foulee, tete, queue)
                     objets.append(objet(pose, f"{ident}-{nom}"))
                     fiches[f"{ident}-{nom}"] = {k: v for k, v in fiche.items() if k != "nodes"}
+            autre = {"vache": ("inquiete", coucher_oreilles), "ruches": ("ouvertes", ouvrir_ruche)}.get(e["sorte"])
+            if "--poses" in args and autre is not None:
+                nom, changer = autre
+                pose = SORTES[e["sorte"]]({**e, "ident": f"{ident}-{nom}"}, t, None if r is None else Robe(robes[r], t))
+                entre = changer(pose)
+                if entre is not None:
+                    print(f"OREILLES {ident}: plantées dans la tête jusqu'à {entre * 100:.1f} cm de leur racine")
+                    erreurs += entre > PLANTEE
+                objets.append(objet(pose, f"{ident}-{nom}"))
+                fiches[f"{ident}-{nom}"] = {k: v for k, v in fiche.items() if k != "nodes"}
     os.makedirs(sortie, exist_ok=True)
     chemin = os.path.join(sortie, "aubrune-ferme.glb")
     exporter(objets, chemin)

@@ -21,6 +21,7 @@ const NORTH = -Math.PI / 2;
 const ANGLER = { x: 133, y: 131.4 };
 const NETTER = { x: 135, y: 131.4 };
 const ROOT = '.lpl-peche';
+const SCENE = 'la-baronne-mord';
 
 interface RodView {
   readonly phase: string;
@@ -120,6 +121,21 @@ test('pêche à deux: canne tenue pendant les élans, épuisette dans le bon cou
     await placeAt(duo, journal, h.index, ANGLER, 'berge de la fosse', NORTH);
     await placeAt(duo, journal, g.index, NETTER, 'berge de la fosse', NORTH);
     await shot(host, '1-berge');
+
+    // L'affût ouvert, la scène « la Baronne mord » se joue dès l'arrivée sur la berge: elle garde
+    // les touches, et un lancer donné trop tôt ne ferait que tourner sa page. Les deux la lisent
+    // jusqu'au bout, puis la canne sort.
+    await duo.until(host, 'scène de la berge', (w) => w.common.story?.scene?.id === SCENE);
+    await expect
+      .poll(
+        async () => {
+          const scene = (await host.world())?.common.story?.scene?.id ?? null;
+          if (scene !== null) for (const side of [host, guest]) await side.press('Space', 120);
+          return scene;
+        },
+        { message: 'scène de la berge finie', timeout: 120_000, intervals: [500] },
+      )
+      .toBeNull();
 
     // Espace sort la canne (viseur), Espace lance. Un lancer hors du coin ou sans ombre est
     // rangé par le jeu: on recommence comme un joueur, jusqu'à ce que la canne sente le poisson.

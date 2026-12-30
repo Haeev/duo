@@ -504,7 +504,9 @@ describe('ce qu’un joueur sale peut encore faire (AD03, AD04)', () => {
       };
       sim.world.players[0].needs.hygiene = 5;
       act(sim, 0);
-      expect(listen(0).at(-1)).toMatch(/pompe.*Une fois propre, tu auras la suite\.$/i);
+      const refusal = content.places.aubrune?.villagers.find((v) => v.id === dialogue.villager);
+      expect(refusal?.tooDirty).toMatch(/pompe/i);
+      expect(listen(0).at(-1)).toBe(refusal?.tooDirty);
       expect(sim.world.progress.quests[quest]?.passed).not.toContain(step);
       const whole = listen(1);
       wait(sim, 0.5);

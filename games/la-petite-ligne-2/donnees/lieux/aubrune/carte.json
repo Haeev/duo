@@ -1083,7 +1083,7 @@
     {
       "id": "tonnelet-logis",
       "type": "tonnelet",
-      "x": 204.5,
+      "x": 206,
       "y": 146.5,
       "rotation": 0,
       "pourquoi": "un tonnelet qui attend le cidre, contre le mur nord, à l'ombre"
@@ -2902,7 +2902,7 @@
     {
       "id": "fete-lumignon-barnabe",
       "type": "lumignon",
-      "x": 264.5,
+      "x": 263.5,
       "y": 106.5,
       "rotation": 0,
       "when": [
@@ -4098,10 +4098,10 @@
     {
       "id": "ardoise-fournil",
       "type": "ardoise-de-boutique",
-      "x": 234.5,
+      "x": 235.5,
       "y": 106.5,
       "rotation": 3,
-      "pourquoi": "l'ardoise du besoin du jour d'Achille, au pied de la façade sud du fournil, à l'est de la porte et à 1 m de son dégagement: face à l'ouest, tournée vers la porte, on la lit en remontant la Grand-Route; collée au mur, elle laisse les quatre mètres de la route libres",
+      "pourquoi": "l'ardoise du besoin du jour d'Achille, au pied de la façade sud du fournil, au bout est du mur, passé la porte et la vitrine laissées dégagées: face à l'ouest, tournée vers la porte, on la lit en remontant la Grand-Route; collée au mur, elle laisse les quatre mètres de la route libres",
       "shop": "fournil-pradel"
     },
     {
@@ -4134,11 +4134,11 @@
     {
       "id": "ardoise-ferme",
       "type": "ardoise-de-boutique",
-      "x": 206.5,
+      "x": 208.5,
       "y": 153.5,
       "rotation": 3,
       "when": [{ "type": "remembered", "key": "aubrune.decor.gue-refait", "equals": true }],
-      "pourquoi": "l'ardoise du besoin du jour de Margot, dans la cour au pied de la façade sud du logis, à l'est de la porte et à 1 m de son dégagement: face à l'ouest, tournée vers la porte; posée quand les Delmas habitent la ferme",
+      "pourquoi": "l'ardoise du besoin du jour de Margot, dans la cour au pied de la façade sud du logis, sur le mur plein du bout est, passé la fenêtre: face à l'ouest, tournée vers la porte; posée quand les Delmas habitent la ferme",
       "shop": "cour-des-delmas"
     },
     {
