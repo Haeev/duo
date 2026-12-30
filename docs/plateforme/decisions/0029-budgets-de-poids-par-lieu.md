@@ -152,7 +152,7 @@ Le refus de la fabrication pesait les lots avant que Vite les complète (adresse
 
 Le carnet, ses onglets et l'écran de rangement rejoignent le lot des écrans d'activité. Mêmes règles d'attente et d'échec.
 
-- **Créé le premier** quand le lot arrive: c'est l'écran qu'on demande le plus tôt. Pendant l'attente, C, Retour ou Échap y renoncent; jeter, donner et le coffre commun ne sont pas rejoués.
+- **Créé le premier** quand le lot arrive: c'est l'écran qu'on demande le plus tôt. Pendant l'attente, Retour ou Échap y renoncent, insister sur C ne change rien; jeter, donner et le coffre commun ne sont pas rejoués.
 - **Réglages hors du carnet** (`src/interface/carnet/reglages-ui.ts`): taille, aide et mouvement réduit se lisent dès la première image. Rien du démarrage n'importe `carnet.ts` ni ses onglets (`tests/carnet-tardif.test.ts`).
 
 | Relevé du 2026-12-30 (octets écrits, Hautefonte fermée) | Avant | Après |

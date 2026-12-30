@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "combe-tableau-des-habitants",
+  "name": "Tableau des habitants",
+  "model": "chalk-board",
+  "pourquoi": "La commune y guidait les voyageurs vers chaque maison. Modèle provisoire: une ardoise, en attendant le vrai tableau à trente et un emplacements.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "combe",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire les plaques",
+      "title": "Nos habitants",
+      "rotation": "season",
+      "texts": [
+        "Trente et un emplacements.\nQuatre plaques d'émail encore vissées\u00a0:\n\n« ARNAUD, facteur »\n« BASTIDE, tabac »\nDeux autres, illisibles\u00a0: l'émail a sauté.\n\nPartout ailleurs, des trous de vis."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "avis"
+  }
+}

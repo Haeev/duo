@@ -113,7 +113,7 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
   /** La ligne où ce joueur vient de monter: chez l'invité, l'événement arrive avant l'état. */
   let boardedLine = '';
   /** La scène dont on vient de dire qu'elle attend l'autre, et son retour: dite une fois par voyage. */
-  let keptSaid = '';
+  const keptSaid = new Set<string>();
 
   const chip = (action: 'act' | 'back'): HTMLElement =>
     el('span', { class: 'key', text: pad.label(action) });
@@ -207,14 +207,17 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
     const waiting = aboardNow ? other : me;
     const kept = sceneKept({ content, world }, waiting);
     if (kept === null) return null;
-    const said = `${kept.scene} ${String(world.common.day)} ${String(kept.at)}`;
-    if (said === keptSaid) return null;
-    keptSaid = said;
+    // Au voyageur, une fois par trajet: les pas de l'autre, d'une scène à la suivante, ne le concernent pas.
+    const about = aboardNow ? String(kept.needed) : kept.scene;
+    const said = `${String(aboardNow)} ${about} ${String(world.common.day)} ${String(kept.at)}`;
+    if (keptSaid.has(said)) return null;
+    keptSaid.add(said);
     const nom = nameOf(other);
     const text = (): string => {
       const latest = options.world();
       const now = latest === null ? null : sceneKept({ content, world: latest }, waiting);
-      if (latest === null || now?.scene !== kept.scene) return '';
+      if (latest === null || now === null) return '';
+      if (aboardNow ? now.needed !== kept.needed : now.scene !== kept.scene) return '';
       const values = { nom, heure: clock(now.at), porte: now.shut ?? '' };
       return bound(fill(agreeFor(latest, other, keptText(now, aboardNow)), values));
     };
@@ -223,8 +226,10 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
 
   function keptText({ needed, both, shut }: SceneKept, aboardNow: boolean): string {
     const { notices } = T;
+    if (aboardNow && shut !== null)
+      return needed ? notices.awaitsYouShut : notices.momentAwaitsYouShut;
     if (aboardNow) return needed ? notices.awaitsYou : notices.momentAwaitsYou;
-    if (!needed) return notices.momentKept;
+    if (!needed) return shut === null ? notices.momentKept : notices.momentKeptShut;
     if (shut !== null) return notices.sceneKeptShut;
     return both ? notices.sceneKeptBoth : notices.sceneKept;
   }

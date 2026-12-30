@@ -315,6 +315,47 @@ for (const [scenario, reason] of [
     await page.close();
   });
 
+for (const [scenario, leave] of [
+  ['salon-versions-fichier-abime', /quitte le salon, puis ouvre la bibliothèque/],
+  ['salon-versions-fichier-abime-hote', /ferme le salon, puis ouvre la bibliothèque/],
+] as const)
+  test(`${scenario}: dit ce qui s’est passé et quoi faire, sans promettre une partie (GF05)`, async () => {
+    const page = await open(scenario);
+    const button = page.getByTestId('salon-maj-maintenant');
+    await expect(button).toHaveAccessibleDescription(
+      /est arrivé abîmé.*ne l.a pas installé.*Réessaie/,
+    );
+    await expect(button).toHaveAccessibleDescription(leave);
+    await expect(page.getByTestId('salon-maj-raison')).not.toContainText(/jouable/);
+    await expect(page.getByTestId('salon-pret')).toHaveAttribute('aria-disabled', 'true');
+    await fits(page, scenario);
+    await page.close();
+  });
+
+test('salon hors ligne, mise à jour en attente déjà acceptée: le bouton répond, et dit pourquoi (LC05)', async () => {
+  const page = await open('salon-versions-attente-hors-ligne');
+  const button = page.getByTestId('salon-maj-maintenant');
+  await expect(button).toHaveAttribute('aria-disabled', 'false');
+  await expect(button).toHaveAccessibleDescription(/il faut Internet\. Sinon, installe-le/);
+  await page.close();
+});
+
+test('au clavier, la mise à jour demandée au salon aboutit: le focus va à « C’est parti » (GF06)', async () => {
+  const page = await open('salon-versions-aboutit');
+  const button = page.getByTestId('salon-maj-maintenant');
+  await button.focus();
+  await page.waitForTimeout(350);
+  await page.keyboard.press('Enter');
+  // Pendant le travail, le bouton reste, et garde le focus.
+  await expect(button).toHaveAttribute('aria-disabled', 'true');
+  await expect(button).toBeFocused();
+  await expect(button).toHaveCount(0);
+  const ready = page.getByTestId('salon-pret');
+  await expect(ready).toHaveAttribute('aria-disabled', 'false');
+  await expect(ready).toBeFocused();
+  await page.close();
+});
+
 test('hors ligne, du salon à la bibliothèque: le chemin annoncé existe', async () => {
   const page = await open('salon-versions-hors-ligne');
   await expect(page.getByTestId('salon-maj-raison')).toContainText(/quitte le salon, puis ouvre/);
@@ -410,6 +451,18 @@ for (const [scenario, text] of [
     await page.close();
   });
 
+test('fichier plus ancien, l’autre joueur a déjà la version d’ici: rien à chercher (LC10)', async () => {
+  const page = await open('fichier-plus-ancien-deja');
+  const text = page.getByTestId('ancienne-ensemble');
+  await expect(text).toContainText(/Sacha a la version 1\.0\.0, comme toi en ce moment/);
+  await expect(text).toContainText(/1\.0\.5, vous ne pourriez plus jouer ensemble/);
+  await expect(text).not.toContainText(/Cherche/);
+  await page.waitForTimeout(350);
+  await expect(page.getByTestId('ancienne-laisser')).toBeFocused();
+  await fits(page, 'fichier-plus-ancien-deja');
+  await page.close();
+});
+
 test('versions différentes: « Laisser comme ça » a le focus et la mise en avant', async () => {
   const other = await open('fichier-plus-ancien-autre');
   await other.waitForTimeout(350);
@@ -434,4 +487,45 @@ test('jeu tombé en pleine partie, abîmé: la fenêtre le dit, avec la raison',
   );
   await fits(page, 'jeu-tombe-abime');
   await page.close();
+});
+
+test('jeu retenu par un autre programme: la fenêtre et la carte ne le disent pas abîmé (GF01)', async () => {
+  const page = await open('jeu-retenu');
+  await expect(page.getByTestId('jeu-trouve-abime')).toHaveText(
+    /Un autre programme retient les fichiers de Jeu témoin, souvent l.antivirus\s: le salon s.est fermé\. Duo réessaie tout seul\. Tes sauvegardes ne sont pas touchées\./,
+  );
+  await expect(page.getByText(/abîmé/i)).toHaveCount(0);
+  await fits(page, 'jeu-retenu');
+  await page.waitForTimeout(350);
+  await page.keyboard.press('Escape');
+  await page.close();
+  const shelf = await open('jeu-retenu-plante');
+  await expect(shelf.getByTestId('arret-jeu-abime')).toContainText(
+    /retient les fichiers.*tout seul/,
+  );
+  await expect(shelf.getByText(/abîmé/i)).toHaveCount(0);
+  await shelf.close();
+});
+
+test('jeu retenu: la carte, la version récente et l’invitation (GF01)', async () => {
+  const page = await open('invitation-jeu-retenu');
+  await expect(page.getByTestId('invitation-bloquee-raison')).toContainText(
+    /retient les fichiers.*Duo réessaie tout seul.*rejoindre Sacha dès que ce sera débloqué/,
+  );
+  await page.waitForTimeout(350);
+  await page.keyboard.press('Escape');
+  await page.getByTestId('onglet-bibliotheque').click();
+  await expect(page.getByTestId('abime-jeu-temoin-texte')).toHaveText(
+    /Duo réessaie d.ouvrir Jeu témoin…/,
+  );
+  await expect(page.getByTestId('abime-jeu-temoin')).toContainText('Retenu par un autre programme');
+  await expect(page.getByText(/abîmé/i)).toHaveCount(0);
+  await fits(page, 'carte-retenue');
+  await page.close();
+  const newer = await library('recente-retenue');
+  await expect(newer.getByTestId('recente-abimee-jeu-temoin')).toContainText(
+    /retient la version plus récente.*En attendant, tu joues à la version 1\.0\.0/,
+  );
+  await expect(newer.getByText(/abîmé/i)).toHaveCount(0);
+  await newer.close();
 });

@@ -18,6 +18,7 @@ import { collectionBook } from '../../simulation/collections/registre';
 import type { ReadonlyWorld } from '../../etat/monde';
 import type { QuestLineDef } from '../../donnees/schemas/quete';
 import { interiorAt } from '../../simulation/lieux/index';
+import { endsWithExchange } from '../../simulation/dialogues/proprete';
 import { closedWays, doorChain } from '../../simulation/lieux/traversee';
 import { evaluateAll } from '../../simulation/regles/conditions';
 import { RULES } from '../../simulation/regles/reglages';
@@ -230,7 +231,7 @@ function targetOf(
   return spot === undefined ? null : { x: spot.x, y: spot.y };
 }
 
-/** Une étape ouverte se franchit en parlant à un habitant, et l'hygiène la ferait échouer. */
+/** Une étape ouverte finit par un échange, et l'hygiène le retiendrait; écouter se fait toujours. */
 function waitsForWash(
   dirty: boolean,
   entry: {
@@ -238,12 +239,14 @@ function waitsForWash(
     readonly resting?: true;
     readonly steps: readonly { readonly id: string }[];
   },
+  place: PlaceContent | undefined,
   def: QuestLineDef | undefined,
 ): boolean {
-  if (!dirty || entry.done || entry.resting === true || def === undefined) return false;
+  if (!dirty || entry.done || entry.resting === true) return false;
+  if (place === undefined || def === undefined) return false;
   const open = new Set(entry.steps.map((st) => st.id));
   return def.chapters.some((c) =>
-    c.steps.some((st) => open.has(st.id) && st.target !== null && 'villager' in st.target),
+    c.steps.some((st) => open.has(st.id) && endsWithExchange(place, st)),
   );
 }
 
@@ -279,7 +282,7 @@ export function worldSources(content: Content, extras: WorldSourcesExtras = {}):
       // Le moteur de quêtes fait foi: étapes ouvertes (en parallèle comprises), textes accordés
       // pour ce joueur, repère du coup d'œil quand la suite est suivie.
       const glance = glanceTarget(world, content, local);
-      // Hygiène trop basse: une étape sur dialogue attend (cahier 4.4), le carnet le dit.
+      // Hygiène trop basse: une étape qui finit par un échange attend (cahier 4.4), le carnet le dit.
       const dirty = RULES.dialogue.failHygiene.includes(world.players[local].tiers.hygiene);
       const washer = dirty ? stowedWasher(content, world) : null;
       return journal(world, content, local).map((entry) => {
@@ -317,7 +320,7 @@ export function worldSources(content: Content, extras: WorldSourcesExtras = {}):
           })),
           finished: entry.done,
           ...(entry.resting === undefined ? {} : { resting: entry.resting }),
-          step: waitsForWash(dirty, entry, def)
+          step: waitsForWash(dirty, entry, place, def)
             ? fill(
                 washer === null ? CARNET_TEXTS.quests.washFirst : CARNET_TEXTS.quests.washStowed,
                 {
@@ -332,7 +335,7 @@ export function worldSources(content: Content, extras: WorldSourcesExtras = {}):
           ...(entry.checklist === undefined ? {} : { checklist: entry.checklist }),
           ...(entry.checklist === undefined ||
           entry.steps.length < 2 ||
-          waitsForWash(dirty, entry, def)
+          waitsForWash(dirty, entry, place, def)
             ? {}
             : { goals: entry.steps.map((st) => st.objective) }),
         };

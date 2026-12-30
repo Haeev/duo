@@ -36,6 +36,7 @@ import {
   atGesture,
   canYield,
   choicePart,
+  leftBehind,
   inWindow,
   missedItsHour,
   noteGesture,
@@ -657,8 +658,10 @@ function runBeats(sim: SimContext, hooks: StoryHooks): void {
     if (run === null) return;
     const def = sceneDef(sim, run);
     if (def === null || run.place !== sim.world.common.place) {
-      // Lancée par une étape, rien ne la relancerait: elle attend qu'on revienne dans son lieu.
-      if (def?.trigger !== null || !suspend(sim, run)) finish(sim, run, false);
+      // Lancée par une étape, rien ne la relancerait; un moment facultatif a pu écrire ses premiers faits,
+      // et son déclencheur ne le rejouerait plus: les deux attendent qu'on revienne dans leur lieu.
+      const waits = def !== null && (def.trigger === null || def.optional === true);
+      if (!waits || !suspend(sim, run)) finish(sim, run, false);
       return;
     }
     const beat = def.beats[run.beat];
@@ -863,6 +866,9 @@ export function stepScenes(sim: SimContext, hooks: StoryHooks, checkNow: boolean
     mendTrains(sim);
     stepCalledTrain(sim);
     dropMissed(sim);
+    const left = story?.scene ?? null;
+    const def = left === null ? null : sceneDef(sim, left);
+    if (left !== null && def !== null && leftBehind(sim, def, left)) suspend(sim, left);
     if (stageFree(sim) || someoneRiding(sim)) checkTriggers(sim, hooks);
     // Un départ demandé passe d'abord: une scène rangée le retiendrait jusqu'à ce qu'on y aille.
     if (story?.paused !== undefined && story.departure === undefined && !someoneRiding(sim)) {

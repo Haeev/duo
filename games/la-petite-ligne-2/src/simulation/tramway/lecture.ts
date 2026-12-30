@@ -527,8 +527,11 @@ export function sceneKept(look: Look, player: PlayerIndex): SceneKept | null {
   const back = landingOf(look, other);
   if (back === null) return null;
   const { story } = world.common;
-  const begun = [story?.scene, ...(story?.paused ?? [])].map((run) => run?.id);
-  for (const def of Object.values(content.places[id]?.scenes ?? {})) {
+  const scenes = content.places[id]?.scenes ?? {};
+  // Un moment facultatif rangé attend, lui aussi, que les deux reviennent.
+  const shelved = (story?.paused ?? []).filter((run) => scenes[run.id]?.optional !== true);
+  const begun = [story?.scene, ...shelved].map((run) => run?.id);
+  for (const def of Object.values(scenes)) {
     const { id: scene, trigger, together } = def;
     if (!trigger?.when.some((c) => c.type === 'reach')) continue;
     if (begun.includes(scene)) continue;

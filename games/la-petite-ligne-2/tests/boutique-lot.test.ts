@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { PAQUET } from '../outils/lieu/source';
 import { readLots } from '../outils/lots-lieux';
 import { loadContent } from '../src/donnees/charger';
@@ -20,8 +20,12 @@ const available = executablePath !== undefined || existsSync(chromium.executable
 if (!available) process.stderr.write('boutique-lot: aucun Chromium trouvé, écran réel sauté.\n');
 
 describe.skipIf(!available)('boutique d’un lieu arrivé après coup', () => {
+  let files: Awaited<ReturnType<typeof hautefonteFiles>>;
+  beforeAll(async () => {
+    files = await hautefonteFiles();
+  }, 30_000);
+
   it('l’achat et le refus au kiosque ont les répliques de Nanou', async () => {
-    const files = await hautefonteFiles();
     const { start, lotOf } = shareAll(files, readLots(PAQUET));
     const lot = Object.fromEntries(
       Object.entries(lotOf(HAUTEFONTE)).filter(([file]) => !file.endsWith('/foule.json')),

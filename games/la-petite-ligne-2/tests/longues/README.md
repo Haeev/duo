@@ -10,6 +10,10 @@ Fichiers `*.longue.ts`, hors de `pnpm test`: parties de plus d'une journée de j
 
 `reprise-0-24.longue.ts`: deux parties de la 0.24.0 menées au bout de l'acte 1 et de l'acte 3. Journaux: `.atelier/robot/reprise-*.txt`.
 
+`tramway-passants.longue.ts`: l'heure figée à chacune des 44 minutes de pointe d'Hautefonte, la rame finit d'arriver sans traverser un passant (45 s). La suite rapide en joue une sur six.
+
+`visa-service.longue.ts`: le premier service de la brasserie joué jusqu'à son heure de fin (20 s). La suite rapide en compte trois d'avance et le ferme au sixième.
+
 `fetes-aubrune.longue.ts`: les quatre fêtes et la veillée du quai de bout en bout dans le bourg entier, regardé 170 s après l'heure dite (75 s). La suite rapide allège le décor et regarde dix secondes après le dernier arrivé.
 
 `heure-arretee.longue.ts`: l'heure arrêtée devant un geste ou un choix, dans Aubrune entière (25 s). La suite rapide joue les mêmes cas sur un décor allégé.
