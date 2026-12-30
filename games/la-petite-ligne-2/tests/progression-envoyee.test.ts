@@ -16,7 +16,7 @@ import {
   progressParts,
 } from '../src/reseau/progression';
 import { NET_SETTINGS } from '../src/reseau/reglages';
-import { byteLength } from '../src/reseau/tranches';
+import { byteLength, sliceMessage } from '../src/reseau/tranches';
 import { createSession } from '../src/session';
 import { isDish } from '../src/simulation/quetes/auteurs';
 import { idleInput } from '../src/simulation/noyau/entrees';
@@ -247,6 +247,48 @@ describe('le poids de ce qui part, sous les mêmes plafonds', () => {
         expect(byteLength(part)).toBeLessThanOrEqual(BUDGET_BYTES.progressPart);
     },
   );
+
+  it('le pire état de `tailles.test.ts`, au même poids en mémoire, pesé tel qu’il part', () => {
+    // Refait ici: cet essai-là ne prête pas le sien. Son poids en mémoire (« progression au pire »,
+    // l. 431) s'affiche à côté: s'ils s'écartent, l'un des deux a changé.
+    const { world } = newSim(gameContent());
+    const { progress } = world;
+    for (let i = 0; i < 300; i++)
+      progress.memory[`essai-gare.sujet-${String(i)}.detail`] = {
+        ...{ v: `valeur-${String(i)}`, by: 'duo', day: 999 },
+      };
+    for (let i = 0; i < 60; i++) progress.bonds[`habitant-${String(i)}`] = 9999;
+    const suites = Object.values(livres.places.aubrune?.quests ?? {});
+    for (let i = suites.length; i < 40; i++)
+      progress.quests[`suite-de-quetes-${String(i)}`] = {
+        ...{ chapter: 'chapitre-final', step: 'derniere-etape', done: true },
+      };
+    for (let i = 0; i < 8; i++)
+      progress.collections[`collection-${String(i)}`] = Array.from(
+        { length: 40 },
+        (_, n) => `entree-${String(n)}`,
+      );
+    const busy = busyQuests(livres);
+    for (const line of suites) {
+      const { work = {}, ...quest } = busy[line.id] ?? { chapter: '', step: '', done: false };
+      Reflect.deleteProperty(quest, 'passed');
+      const both = Object.fromEntries(Object.keys(work).map((key) => [key, [0, 1] as (0 | 1)[]]));
+      progress.quests[line.id] = { ...quest, work: both };
+    }
+    const bare = cloneProgress(progress);
+    for (const quest of Object.values(bare.quests)) Reflect.deleteProperty(quest, 'work');
+    const memory = byteLength(sliceMessage(world, 'progress'));
+    // Seul un lieu ouvert donne ses fiches: Aubrune l'est ici, et l'écart de son nom se rend.
+    progress.opened = bare.opened = ['aubrune'];
+    const envelope = memory - byteLength(progress);
+    const sent = (state: ProgressState): number =>
+      byteLength(progressDoc(state, livres)) + envelope;
+    process.stdout.write(
+      `le pire de tailles.test.ts (octets): en mémoire ${String(memory)}, dont mains ${String(byteLength(progress) - byteLength(bare))}; envoyé ${String(sent(progress))}, dont mains ${String(sent(progress) - sent(bare))}\n`,
+    );
+    expect(sent(progress) - sent(bare)).toBeLessThanOrEqual(HANDS_MAX);
+    expect(sent(progress)).toBeLessThanOrEqual(BUDGET_BYTES.progress);
+  });
 });
 
 describe('deux protocoles différents (NET_PROTOCOL 3)', () => {
