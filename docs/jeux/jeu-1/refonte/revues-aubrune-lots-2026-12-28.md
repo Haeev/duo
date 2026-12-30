@@ -15458,3 +15458,33 @@ Rejoués sur le résultat fusionné: huit fichiers d'essais (flammes de Combe, a
 **Non mesuré encore**: le poids de démarrage après le lot I (l'équipe annonce 2 184 octets de plus). Les contrôles rapides 101 partent sur cette tête.
 
 **Décisions prises**: le trait du marchepied du tramway se cache quand la caisse s'efface devant le joueur (défaut vu par l'équipe sur sa planche 49); la bulle « Parler » se posera au-dessus de la tête d'un habitant et non sur son visage (constat du lot A, tranche à part); dans l'histoire de Combe, un geste à deux remplit le creux de douze minutes relevé par l'équipe.
+
+## Contrôles rapides 101, second essai à l'aveugle du conseil, trois lots de Combe (15 h 54)
+
+**Contrôles rapides 101** sur 9857087ba1a9 (fin 15 h 48): 25 sur 25 à 0. Démarrage: 2 629 971 octets en 49 lots, reste 70 029 (plafond 2 700 000 inchangé). Données: 3 345 486 octets, marge 324 530. Ils ne couvrent pas les trois lots ci-dessous.
+
+**Second essai à l'aveugle de la fiche du conseil d'Hautefonte** (fiche récrite 952c858cee25; seize lecteurs, tous des modèles, aucun du premier essai; glossaire refait sans lire la scène). Réussite d'un joueur seul, sur six:
+
+| Question | 1 | 2 | 3 | 4 | 5 | 6 | 8 |
+|---|---|---|---|---|---|---|---|
+| Pupitre seul | 3 | 1 | 0 | 0 | 4 | 0 | 0 |
+| Salle seule | 0 | 5 | 3 | 0 | 0 | 0 | 0 |
+| Les deux moitiés (sur 4) | 4 | 4 | 4 | 4 | 4 | 4 | 4 |
+
+Dix moitiés sur quatorze passent la règle de la fiche (ratée plus d'une fois sur deux), deux sont à la limite (pupitre 1, salle 3), deux tombent encore (pupitre 5, salle 2). Avec les deux moitiés, la bonne paire sort 28 fois sur 28. Renvoyé à l'auteur pour une retouche étroite; transmis au prototype. Limite: cela mesure ce qui se devine, pas ce qui amuse. Détail: résultats gardés hors dépôt par la maître.
+
+**Trois lots entrés** (fusions à blanc: 0 conflit, 0 lien, aucun plafond):
+
+| Lot | Sha | Contrôle fait par la maître |
+|---|---|---|
+| Histoire de Combe: huitième veilleuse, Noël d'Aglaé, date reportée dans les dossiers 02, 04, 06, 07 | 00e439dbb19b | 5 documents. Les dossiers 04, 06 et 07 racontent encore l'ancienne version: une ligne d'avertissement en tête est demandée. |
+| Lampes de porte éteintes à Combe, déclarées dans le plan | 227de4c61e6e | 14 fichiers, aucun essai existant touché. Essai neuf rejoué vert. |
+| Relief: calcul du talus allégé, chemin de l'annexe | 0f6a1948882c | 8 fichiers. Une ligne retirée de `tests/aides-combe.ts` (la fabrication de Combe faite une fois par fichier d'essais, le contenu reste neuf à chaque appel): acceptée. Deux valeurs de `plan/dehors/chemins.json` changées à la main: l'Atelier n'enregistre pas les chemins, manque de l'outil à combler. |
+
+Rejoués sur le résultat fusionné: onze fichiers d'essais (lampes de porte, flammes, étages, relief, Combe), 79 sur 79. Portes, abords, arbres et intérieurs de Combe: 0 erreur, 0 alerte. `lieu aubrune --verifier`: 0 erreur. verifier-depot: 7 861 fichiers, aucun problème.
+
+**Écart constaté**: l'équipe du relief annonce le cas « un lieu plat est prêt tout de suite » ramené à 5,5 s chez elle. Chez la maître, joué seul: 9,1 s, et « son sol reste au ras du plan » d'Aubrune: 8,3 s, pour une règle de 8 s par cas. Pas pire qu'avant le lot (9,2 s), mais pas réglé: renvoyé.
+
+**Photos de nuit de Combe faites par la maître sur l'ensemble** (23 h, `outils/planche-relief.ts`): la Grand-Rue et la placette sont noires, les deux joueurs se lisent, le sol se lit mal (gris moyen de l'image 40 et 44 sur 255). Le quai est éclairé par les lanternes d'Émile et un brasero brûle sur la placette: les deux sont voulus et leur raison est écrite au plan (`plan/dehors/mobilier.json`: « une des douze lanternes d'Émile », « le seul feu du village ») et dans `ambiance.md` (section 9 et tableau des lumières). J'avais d'abord cru à un oubli: vérifié dans le plan avant de renvoyer quoi que ce soit. Reste un défaut d'image: une lanterne du quai allumée garde un globe gris terne alors qu'elle éclaire.
+
+**Décisions**: de nuit à Combe, chaque joueur portera un falot de garde (lumière courte, visible sur le personnage, déclarée par lieu), plutôt qu'un halo sans cause; l'écart au plancher de clarté CA-C05 en Grand-Rue est une dette datée tant que Combe est fermée, le critère ne bouge pas. Au bord des cartes, une bande de sol en pente remplacera le trait fin (la table du fond passe sous la carte: la remonter recouvre la rivière). Avant de publier le format 3 des sauvegardes: la table de reprise des cinq scènes qui ont changé de longueur depuis la 0.24.0, confiée au réseau, avant `hush`.

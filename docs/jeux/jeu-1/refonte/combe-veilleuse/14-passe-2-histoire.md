@@ -4,7 +4,7 @@ Auteur: game-designer, 2026-12-30. Écriture seule (aucun code, aucune donnée).
 
 Historique. Passe 2: première version (commit 310e33ab15de). Passe 2 bis: refonte après les 56 constats de `14-passe-2-contradiction.md`. Le cœur a changé: plus d'enfants qui frappent et comptent dans les murs, plus de partie de cache-cache à finir, plus de « Vingt ». À la place, un câble, une cloche muette et un appel que tout le village a entendu. La réponse à chaque constat est en annexe. Complément du même jour: la note du sound-designer (la peur vient de ce qui se retire) est appliquée; il n'y a plus aucun sursaut. Passe 2 ter: réparations après les 30 constats de `14-passe-2-bis-contradiction.md` (la corde, ce que le câble laisse entendre, la dernière nuit en deux temps, le carnet, Émile, la version de repli chiffrée); réponse à chaque M en annexe. Passe 2 quater, la dernière sur papier: 20 constats de `14-passe-2-ter-contradiction.md` (N01 à N20, annexe 1). Le prototype gris de S1 a sa fiche: `14-fiche-prototype-s1.md`; c'est lui qui juge la suite. Même jour, après `14-controle-originalite-2026-12-30.md`: la nuit du drame change de date (**mardi 27 novembre 1990**), S2, S8, S10 et S12 sont corrigées, le tableau de la section 11 est complété (annexe 5).
 
-**Portée.** Ce fichier propose; il ne modifie aucun autre dossier. La section 9 dit quoi reporter où, cahier des charges compris.
+**Portée.** Ce fichier propose; il ne modifie aucun autre dossier, sauf la date du drame, corrigée dans 02, 04, 06 et 07 (section 9). La section 9 dit quoi reporter où, cahier des charges compris.
 
 **Notation.** `V` = le joueur qui tient la Veilleuse **à cet instant**; `C` = celui qui tient le Cornet **à cet instant**. Ce ne sont jamais deux personnes fixes: ils échangent quand ils veulent. Une réplique sans marque est dite à voix haute et lue par les deux (canal `parole`); `C` seul lit ce qui est chuchoté; `V` seul lit ou voit les gestes. `N` = narration lue par les deux. « 05 A1.4 » désigne l'ancienne étape; « A1.4 » la nouvelle. L'histoire se passe à la fin de décembre 2017 (le dernier départ de l'acte 5: le 26).
 
@@ -199,8 +199,18 @@ Anatole n'annonce plus les esprits. « Là-haut ? Je n'y descends pas. Je passe.
 | A1.4 `premiere-nuit`, **neuve** (8), S1 | ⚑ | l'un garde la poignée et sent la force, l'autre pose le Cornet et entend le souffle | lâcher; répondre par un coup | si on a répondu: une ligne en A5.5 |
 | A1.5 `le-matin`, **neuve** (10) | seul | sur la borne 5, un torchon noué, deux tartines. Le mot du matin dit: « La Compagnie nourrit ses gardes. » On a faim. Quand on a mangé, le torchon se plie, en quatre: un seul geste, plus vite à deux | n'y pas toucher | deux tartines chaque matin; au tableau des habitants, deux plaques neuves à vos noms (Émile croit bien faire; expliqué en A3.3) |
 | A1.6 `theophile-et-le-comite`, **modifiée** (15) | ⚑ | échange des objets; signer le Livre: C entend où (« troisième ligne, sous le thé froid »), V voit la page et tient la plume. V voit une page coupée au couteau; C reçoit d'Oscar: « Pas la page. Parlez-lui d'autre chose. » | demander pour le câble: Théophile annonce un train | |
-| A1.7 `premiere-veilleuse`, **modifiée** (12) | seul | allumer huit veilleuses; à deux, on les garde mieux | une flamme soufflée reste éteinte | la placette éclairée |
+| A1.7 `premiere-veilleuse`, **modifiée** (12) | seul | allumer huit veilleuses; à deux, on les garde mieux. La huitième est **derrière une poignée du câble**: l'un écarte la poignée de côté et la tient, l'autre allume; seul, on la cale avec le manche de l'allumoir | une flamme soufflée reste éteinte | la placette éclairée; l'ombre d'une poignée, désormais, sur le mur |
 | A1.8 `l-attente`, **modifiée** (8) | ⚑ | V compte **douze** silhouettes; Théophile annonce « Quinze voyageurs, tous présents ». Au passage, V voit Anatole lever **trois doigts**; C doit suivre le train, Cornet tendu, pour attraper un mot sous le vacarme: « ...manque... ». Théophile veut l'écrire au tableau: « Qu'a-t-il dit ? » Il lui faut le nombre et le mot | | Aglaé, très vite: « Trois minutes. Il lui manque toujours trois minutes. » On rit |
+
+**La huitième veilleuse (A1.7), vers 20 h 45.**
+
+THÉOPHILE: *(trop vite)* Celle-là, on la laisse éteinte, d'habitude.
+V: Barthélemy ne dit rien. Il regarde la poignée, pas la flamme.
+*(On écarte, on allume, on relâche. La poignée revient devant la flamme et se balance un peu, parce qu'on vient de la toucher. Puis elle s'arrête.)*
+
+*Pourquoi elle est là: Barthélemy l'avait posée derrière la poignée exprès, pour qu'un perdu, dans la brume, trouve la poignée et lise la plaque. Pourquoi on l'éteint: depuis 1990, à dix heures, elle montre à tout le village l'ombre d'une poignée qui bouge. Personne ne l'explique ici; on le comprend en A5.1.*
+
+*Règle du câble (règle 6): respectée. Il est moins de vingt-deux heures, personne n'est à la cloche, le câble est mou. On écarte la poignée de côté, on ne tire pas. Qui y pose le Cornet lit: « Rien. Du fer froid. » La scène se termine avant vingt-deux heures.*
 
 **Coupée**: 05 A1.4 `fenetres`, qui donnait Théophile, son humour et l'explication dès la première nuit.
 
@@ -727,6 +737,7 @@ ANATOLE: Première classe. Madame Montrevel.
 V: Voilette, gants, ticket. Elle est superbe. Elle fait attendre toute la file.
 AGLAÉ: Trente ans, deux mois, douze jours. J'avais préparé quelque chose de cinglant.
 AGLAÉ: Je ne le retrouve pas.
+AGLAÉ: Hier, c'était Noël. Le trente et unième, sur ce quai. Je n'ai rien dit à personne. On part le lendemain, voilà tout.
 V: Elle ouvre son Livre à la page coupée. La feuille y est revenue. « Vingt-sept novembre 1990, vingt-deux heures. Non classée. » *(image d'esprit, que V seul voit)*
 [si on a répondu à Émile] V: Une ligne de plus, dessous: « Il y avait quelqu'un. Il a mis de l'eau à chauffer. »
 C: « J'ai crié. Toute la nuit. J'ai essayé de renverser la table. Vous savez ce que c'est, une table, pour moi ? »
@@ -939,7 +950,7 @@ ZITA: Voilà. C'est commencé.
 
 | Métier | Neuf | À la louche |
 |---|---|---|
-| Moteur | **le câble**: garder la poignée contre une force, suivre de console en console, y poser le Cornet, retenir à deux, sonner (A1.4, A2.2, A2.7, A4.2, A4.3, A5.9) | 6 à 9 jours |
+| Moteur | **le câble**: garder la poignée contre une force, suivre de console en console, y poser le Cornet, retenir à deux, sonner, écarter une poignée (A1.4, A1.7, A2.2, A2.7, A4.2, A4.3, A5.9) | 6 à 9 jours |
 | Moteur | **la file**: accrochée, à la vitesse du premier, qui se décroche; et sa variante « accompagner un vivant », qui s'assoit si l'on va trop vite (A3.4, A5.4, A5.6) | 5 à 8 jours |
 | Moteur | **l'un voit, l'autre place**: guider une main, un bras, un trait, une plume, un treuil, à la voix du vrai joueur (A1.6, A4.2, A4.5, S7, S8, S10, suite 6) | 4 à 6 jours |
 | Moteur | **choix à suites**: sans bonne réponse; un choix par joueur; « s'écarter et revenir »; sortie de désaccord avec question reportée | 4 à 6 jours |
@@ -990,7 +1001,7 @@ ZITA: Voilà. C'est commencé.
 | 4.3 et D55 | l'heure figée pendant une scène à deux | ajouter: « certaines scènes de Combe conduisent leur propre heure jusqu'à 22 h » |
 | CA-C04, réglages | | les réglages contre le sursaut, images comprises (section 3) |
 
-**La date, dans les autres dossiers** (que je ne modifie pas): 04 §0, fiches de Titouan, Mélie, Clothilde (« janvier 1991 », « la dictée du 8 janvier 1991 »: 27 novembre 1990) et de Théophile (hiver 1991: février, inchangé); 04 §3.3 et 07 (Roland: onze ans, 38 ans aujourd'hui; « depuis vingt-six ans »: vingt-sept); 06 (le dernier cache-cache); 02 (« la grande cachette de 1991 »). Oscar est arrivé en 1990, avant novembre: inchangé. Le rapport et la réunion de septembre 1991: inchangés.
+**La date, dans les autres dossiers.** Corrigée le 30 décembre, à la demande du manager, dans ces seules lignes: 02 l. 118; 04 l. 10, 35, 36, 37, 231, 242, 259, 267, 346, 376, 378, 381; 06 l. 101; 07 l. 866. **Laissé, à trancher**: 04 l. 223 (Titouan, « l'hiver 1991 »: une saison; proposition: « fin novembre 1990 »); 06 l. 101 (« Roland, 12 ans »: un âge; proposition: onze ans, pour qu'il en ait 38 fin décembre 2017). **Inchangé, et juste**: Théophile (hiver 1991: il meurt en février), Gilberte, le rapport et la réunion de septembre 1991, Oscar (1990, avant novembre). **Hors des dossiers permis**: 13-densite l. 103 (« les enfants de 1991 »).
 
 **Dossiers à reprendre après accord**: 01 (§3, §7), 02 (section 0; la page commune des chuchotements de la mécanique 1, à retirer; mécaniques 3 et 4; le câble comme mécanique), 03 (câble, consoles, barrière du col fermée à 21 h 30, trou de la haie, pierre usée), 04 (fiches 2.1, 2.3, 2.4, 2.6 à 2.13, 3.3, 3.10, fiche neuve d'Irène), 05, 06 (dont la dernière fente: `la-porter` de jour, `bien-fendu` à l'atelier E7), 07 (dont D-40: la Veilleuse s'est éteinte en 1993, inchangé; D-45, D-69, D-70 remplacées), 09 (question 6), 10 (ligne 114, les interdits de peur, le coup de sifflet de l'arrivée §3), 11 (« jamais effrayant », §5.1), 13 (affiche n° 03, plaques n° 02), `textes-a-lire.md` (blocs C et D1), `plan/`. Aubrune et Hautefonte: rien à changer dans les textes livrés.
 
@@ -1214,9 +1225,9 @@ Aussi corrigé: la main de Célestin (S6), les pupitres (S3), le compte de 18 é
 
 **63 minutes, de S1 à S1 bis (A1.5 à A2.2): c'est le creux le plus faible.**
 1. A1.5 (10), A1.6 (15): le câble décroché sans explication, un goûter sans nom; puis un geste à deux (la plume) et la page coupée. Cela tient.
-2. A1.7 (12): **rien.** On allume huit flammes, c'est joli, aucune question n'avance.
+2. A1.7 (12): il n'y avait **rien**; il y a maintenant un geste, à deux ou seul, et une question: pourquoi laisse-t-on celle-là éteinte ?
 3. A1.8 (8), A2.1 (3), A2.2 (15 avant la poignée): quinze annoncés, douze comptés, trois doigts levés; puis le mot raturé et le pouls. Le malaise revient et monte jusqu'à S1 bis.
-4. **Proposition pour A1.7, non intégrée**: la huitième veilleuse est derrière une poignée du câble. L'un écarte la poignée et la tient, l'autre allume; seul, on la cale avec l'allumoir. Elle ne bouge pas. Théophile, trop vite: « Celle-là, on la laisse éteinte, d'habitude. » Durée inchangée, étape toujours faisable seul.
+4. La huitième veilleuse, derrière une poignée du câble, est intégrée (section 4, après le tableau de l'acte 1). Durée inchangée, étape toujours faisable seul. Cela ne remplit pas douze minutes: les sept autres flammes restent un moment calme.
 
 **72 minutes, de S2 à S3 (A2.8 à A3.5): il tient.**
 5. A2.8 (8), A2.9 (10): la barrière, les couches de son qui s'éteignent en plein jour; puis la décision n° 1, à deux, sur un mensonge gentil.
@@ -1242,7 +1253,7 @@ Aussi corrigé: la main de Célestin (S6), les pupitres (S3), le compte de 18 é
 | 6. Le câble d'abord | corrigé | section 1, règle 6, fin de S3, livre d'or (A2.4) |
 | 7. Le tableau | corrigé | R14, R19, R20 repris; R24 à R27 ajoutés |
 
-**Ce que la nouvelle date entraîne, vérifié.** Le 27 novembre 1990 est un mardi. À 17 h 20, dans une combe et dans le brouillard, il fait nuit (coucher du soleil vers 17 h, de mémoire). Brouillard et froid d'une fin d'automne en montagne: aucune neige n'était écrite, rien à retirer. Vingt-sept ans jusqu'au 26 décembre 2017. Les autres dossiers qui portent encore l'ancienne date sont listés en section 9. La plaque d'émail et le nombre de voyageurs ne changent pas.
+**Ce que la nouvelle date entraîne, vérifié.** Le 27 novembre 1990 est un mardi. À 17 h 20, dans une combe et dans le brouillard, il fait nuit (coucher du soleil vers 17 h, de mémoire). Brouillard et froid d'une fin d'automne en montagne: aucune neige n'était écrite, rien à retirer. Vingt-sept ans jusqu'au 26 décembre 2017. Les autres dossiers qui portent encore l'ancienne date sont traités en section 9. La plaque d'émail et le nombre de voyageurs ne changent pas.
 
 **Lignes changées par la date** (numéros de ce fichier):
 
@@ -1261,24 +1272,24 @@ Aussi corrigé: la main de Célestin (S6), les pupitres (S3), le compte de 18 é
 | 101 | règle 9 |
 | 138 | courbe |
 | 198 | calendrier de la halle |
-| 213 | registre: toujours neuf plaintes avant le rapport |
-| 214 | livre d'or |
-| 223 | les quatre calendriers |
-| 244 | le paquet du battant |
-| 268 | l'étape change aussi d'identifiant |
-| 271 | A5.8 |
-| 405 | S3 |
-| 436 | S3, le tableau de l'école |
-| 512 | S5; « treize que je les monte » ne change pas (2004 à 2017) |
-| 606 | S7 |
-| 619 | S7 |
-| 625 | titre |
-| 730 | S10, le Livre d'Aglaé |
-| 796 | S12 |
-| 893 | décision n° 3 |
-| 906 | suites |
-| 914 | suite 1, la baguette |
-| 1001 | version de repli |
+| 223 | registre: toujours neuf plaintes avant le rapport |
+| 224 | livre d'or |
+| 233 | les quatre calendriers |
+| 254 | le paquet du battant |
+| 278 | l'étape change aussi d'identifiant |
+| 281 | A5.8 |
+| 415 | S3 |
+| 446 | S3, le tableau de l'école |
+| 522 | S5; « treize que je les monte » ne change pas (2004 à 2017) |
+| 616 | S7 |
+| 629 | S7 |
+| 635 | titre |
+| 741 | S10, le Livre d'Aglaé |
+| 807 | S12 |
+| 904 | décision n° 3 |
+| 917 | suites |
+| 925 | suite 1, la baguette |
+| 1012 | version de repli |
 | 9 | le présent est précisé: 14 octobre 1987 plus « trente ans, deux mois, douze jours » (Aglaé) donne le 26 décembre 2017 |
 
 Annexes et section 12: C13, C33, C53, M (emploi du temps d'Irène) et « Janvier 1991 contourné » mises à jour.
