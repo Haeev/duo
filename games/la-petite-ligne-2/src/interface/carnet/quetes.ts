@@ -710,6 +710,10 @@ export function createQuestsTab(
       }
       return false;
     },
+    topic: (world) =>
+      `${String(world.common.day)}|${agenda(world)
+        .map((l) => l.sentence)
+        .join('|')}`,
     hints() {
       if (stories?.isOpen() === true) return stories.hints();
       return [

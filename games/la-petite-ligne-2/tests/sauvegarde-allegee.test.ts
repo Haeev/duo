@@ -231,6 +231,53 @@ describe('le poids de la sauvegarde se voit venir (GB02, GK01, GK02)', () => {
     expect(told).toContain('joueurs');
   });
 
+  it('sans budget donné, le journal prévient à 90 % de 524 288', () => {
+    const told: unknown[] = [];
+    const weigh = createWeightWatch({
+      max: 1_048_576,
+      warn: (message, details) => told.push([message, details]),
+      tell: () => told.push('joueurs'),
+    });
+    weigh(471_859);
+    expect(told).toEqual([]);
+    weigh(471_860);
+    expect(told).toEqual([
+      [
+        'sauvegarde proche du budget du studio',
+        { bytes: 471_860, budget: 524_288, max: 1_048_576 },
+      ],
+    ]);
+  });
+
+  it('la séance pèse les écritures du jeu (coucher, aube, arrivée, demande) et le dit au journal', async () => {
+    const trial = gameContent();
+    const small = { ...manifest, saves: { ...manifest.saves, maxBytes: 4000 } };
+    const duo = await startLocalDuo<GameAction>({ manifest: small, seed: 5 });
+    try {
+      await duo.start();
+      const told: [string, unknown][] = [];
+      const log = {
+        ...memoryLog(),
+        warn: (message: string, details?: unknown) => told.push([message, details]),
+      };
+      const hostGame = Object.create(duo.hostGame, { log: { value: log } }) as typeof duo.hostGame;
+      const host = createSession({ duo: hostGame, content: trial });
+      const sim = host.hostSim();
+      if (sim === null) throw new Error('hôte sans simulation');
+      for (let i = 0; i < 20; i++)
+        sim.world.progress.memory[`essai-gare.fait-${String(i)}.vu`] = { v: true, by: 0, day: 1 };
+      // Rien n'est demandé par Duo ici: seule cette écriture passe la limite.
+      expect(await host.saveNow()).toBe('ok');
+      const bytes = byteLength(snapshotOf(sim.world, trial).data);
+      expect(told.filter(([message]) => message.startsWith('sauvegarde'))).toEqual([
+        ['sauvegarde proche de sa taille maximale', { bytes, max: 4000 }],
+      ]);
+      host.dispose();
+    } finally {
+      duo.dispose();
+    }
+  });
+
   it('la séance pèse aussi les écritures que Duo demande, et les deux joueurs le lisent', async () => {
     const trial = gameContent();
     const small = { ...manifest, saves: { ...manifest.saves, maxBytes: 4000 } };

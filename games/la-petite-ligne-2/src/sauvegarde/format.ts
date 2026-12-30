@@ -9,6 +9,7 @@
  */
 import * as v from 'valibot';
 import { PLACED_MAX } from '../etat/lieu';
+import { CentsSchema } from '../donnees/schemas/communs';
 import { ServiceStateSchema } from '../etat/service';
 import { DATA_SCHEMA, WorldSchema, type WorldState } from '../etat/monde';
 
@@ -120,6 +121,8 @@ function stowSurplus(data: unknown, bears: BearsOthers): unknown {
 export interface LostService {
   readonly place: string;
   readonly service: string | null;
+  /** Pourboires déjà gagnés (centimes), 0 s'ils ne se lisent plus. */
+  readonly tips: number;
 }
 
 /**
@@ -136,8 +139,13 @@ function withoutBrokenServices(data: unknown): { data: unknown; lost: LostServic
     const rest = { ...place };
     delete rest.service;
     places[id] = rest;
-    const service = isRecord(place.service) ? place.service.id : null;
-    lost.push({ place: id, service: typeof service === 'string' ? service : null });
+    const service = isRecord(place.service) ? place.service : {};
+    const tips = isRecord(service.tally) ? service.tally.tips : 0;
+    lost.push({
+      place: id,
+      service: typeof service.id === 'string' ? service.id : null,
+      tips: v.is(CentsSchema, tips) ? tips : 0,
+    });
   }
   return lost.length === 0 ? { data, lost } : { data: { ...data, places }, lost };
 }

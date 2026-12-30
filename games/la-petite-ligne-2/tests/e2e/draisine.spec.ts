@@ -8,9 +8,9 @@
 // par la sonde, et les joueurs posés au point de pose (marcher du poste à la halte n'est pas le
 // sujet). Sortir la draisine, monter, préparer, pomper se jouent aux touches.
 import { expect, test } from '@playwright/test';
-import { startDuo, type Side } from '../aides-e2e/duo';
-import { placeAt, probeCall, settle, shot, uiText } from '../aides-e2e/contenu';
-import { Journal, seats } from '../aides-e2e/prologue';
+import { startDuo, type Duo } from '../aides-e2e/duo';
+import { agreedAim, placeAt, probeCall, settle, shot, uiText } from '../aides-e2e/contenu';
+import { Journal, seats, type Seat } from '../aides-e2e/prologue';
 
 test.use({ viewport: { width: 320, height: 180 } });
 
@@ -26,9 +26,21 @@ const RAIL = '.rail';
 /** Meilleur temps du duo (centièmes de seconde), retenu à l'arrivée (`courses.<course>.record`). */
 const RECORD = 'courses.course-du-portail.record';
 
-async function aimLog(side: Side, index: number, journal: Journal, label: string): Promise<void> {
-  const aim = await side.aim(index);
-  journal.log(`${label}: vise ${aim?.id ?? 'rien'} (${aim?.verb ?? '-'})`);
+/**
+ * Un seul appui, donné quand la bulle est là chez ce joueur comme chez l'hôte: posé d'un coup, il ne
+ * vise encore rien, et sa touche se perdrait (un vrai joueur attend de lire « Monter »).
+ */
+async function pressAt(
+  duo: Duo,
+  seat: Seat,
+  target: { readonly id: string; readonly verb: string },
+  journal: Journal,
+): Promise<void> {
+  await expect
+    .poll(async () => await agreedAim(duo, seat), { message: target.verb, timeout: 20_000 })
+    .toMatchObject(target);
+  journal.log(`joueur ${String(seat.index)}: vise ${target.id} (${target.verb})`);
+  await seat.side.press('Space');
 }
 
 test('course de draisine à deux: sortir, monter, préparer, pomper à tour de rôle, même temps final', async ({
@@ -46,18 +58,15 @@ test('course de draisine à deux: sortir, monter, préparer, pomper à tour de r
 
     // Sortir la draisine: devant la remise, la touche d'action.
     await placeAt(duo, journal, h.index, SHED, 'devant la remise', SHED.facing);
-    await aimLog(host, h.index, journal, 'devant la remise');
-    await host.press('Space');
+    await pressAt(duo, h, { id: 'remise-draisine', verb: 'Sortir la draisine' }, journal);
     await host.page.waitForTimeout(1500);
 
     // Les deux montent à bord, au point de pose, face à la draisine.
     await placeAt(duo, journal, h.index, BOARD[0], 'à la draisine', BOARD[0].facing);
     await placeAt(duo, journal, g.index, BOARD[1], 'à la draisine', BOARD[1].facing);
-    await aimLog(host, h.index, journal, 'hôte à la draisine');
-    await aimLog(guest, g.index, journal, 'invité à la draisine');
     await shot(host, '1-avant-bord');
-    await host.press('Space');
-    await guest.press('Space');
+    for (const seat of [h, g])
+      await pressAt(duo, seat, { id: 'vehicule-draisine', verb: 'Monter' }, journal);
     await host.page.waitForTimeout(2000);
     for (const side of [host, guest])
       await expect.poll(async () => await uiText(side, RAIL), { timeout: 20_000 }).not.toBe('');

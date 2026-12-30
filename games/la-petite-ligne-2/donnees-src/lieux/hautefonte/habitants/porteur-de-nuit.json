@@ -46,7 +46,7 @@
     "home": "gare-aile-est",
     "schedule": [
       {
-        "from": 1190,
+        "from": 1130,
         "to": 1410,
         "at": {
           "object": "ville-feu-parvis",
@@ -57,7 +57,7 @@
       },
       {
         "from": 1410,
-        "to": 1190,
+        "to": 1130,
         "at": {
           "indoors": "gare-aile-est"
         },
