@@ -297,6 +297,13 @@ describe('poids du paquet', () => {
     }
   });
 
+  it('la rumeur d’Hautefonte compte dans le budget de la ville, et dans aucun autre', () => {
+    const owners = FAMILIES.filter(({ ext }) => ext === '.ogg').filter(
+      (family) => filesOf({ ...family, ext: 'rue-rumeur.ogg' }).files > 0,
+    );
+    expect(owners).toMatchObject([{ id: 'sons hautefonte', maxBytes: 0.8 * MO, maxFiles: 40 }]);
+  });
+
   it('chaque famille tient son budget de poids et de nombre de fichiers', () => {
     let total = 0;
     const shares = new Map<string | undefined, number>();

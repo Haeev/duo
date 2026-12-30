@@ -284,7 +284,7 @@ describe('espace, pas et ambiances', () => {
     const g = layerGains(tables.ambience, 20 * 60, false);
     expect((g.jour ?? 0) ** 2 + (g.nuit ?? 0) ** 2).toBeCloseTo(1, 6);
     const trip = layerGains(tables.ambience, 12 * 60, true);
-    expect(trip).toEqual({ jour: 0, nuit: 0, trajet: 1 });
+    expect(trip).toEqual({ jour: 0, nuit: 0, trajet: 1, 'ville-jour': 0, 'ville-nuit': 0 });
   });
 
   it('relit des réglages abîmés sans planter', () => {

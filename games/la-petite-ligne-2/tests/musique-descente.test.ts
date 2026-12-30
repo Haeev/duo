@@ -70,7 +70,13 @@ describe('le dernier arrêt du prologue', () => {
     expect(layer('l-arret', [])).toBe(outside);
     expect(layer(null, ['l-arret'])).toBe(outside);
     expect(aboardLayer(ambience, 'aubrune', null, () => false)).toBeNull();
-    expect(onlyLayer(ambience, outside)).toEqual({ jour: 1, nuit: 0, trajet: 0 });
+    expect(onlyLayer(ambience, outside)).toEqual({
+      jour: 1,
+      nuit: 0,
+      trajet: 0,
+      'ville-jour': 0,
+      'ville-nuit': 0,
+    });
     // En voyage, rien ne change.
     expect(layerGains(ambience, 720, true)).toEqual(onlyLayer(ambience, 'trajet'));
   });
