@@ -18,6 +18,7 @@ import {
 } from './reseau/compatibilite';
 import { guardNet } from './reseau/garde';
 import { createGuest, type Guest } from './reseau/invite';
+import { createHostView } from './reseau/tranches';
 import { createHost, type Host } from './reseau/hote';
 import { createSaveTrigger, type SaveTrigger } from './sauvegarde/declencheur';
 import { createSaveNotice } from './sauvegarde/avis';
@@ -257,17 +258,18 @@ export function createSession(options: SessionOptions): Session {
     value: [Aim | null, Aim | null];
   } = { step: -1, known: null, tick: -1, value: [null, null] };
 
+  const shown = sim === null ? null : createHostView(sim.world);
   const view: GameView = {
     content,
     role: duo.role,
     world() {
-      return sim !== null ? sim.world : (guest?.world() ?? null);
+      return shown !== null ? shown() : (guest?.world() ?? null);
     },
     look() {
-      return sim !== null ? sim.world : (guest?.predicted() ?? null);
+      return shown !== null ? shown() : (guest?.predicted() ?? null);
     },
     frame(alpha) {
-      return sim !== null ? sim.world : (guest?.render(now(), alpha) ?? null);
+      return shown !== null ? shown() : (guest?.render(now(), alpha) ?? null);
     },
     aim(player) {
       const known = view.world();
