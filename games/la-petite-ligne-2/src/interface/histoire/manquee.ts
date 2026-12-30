@@ -1,7 +1,6 @@
 /** Ce qu'on lit quand une scène à heure s'abandonne: laquelle, pourquoi, et quand elle revient. */
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
-import type { CalendarEventDef } from '../../donnees/schemas/temps';
 import type { Farewell } from '../../donnees/schemas/vie-habitant';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { isLeaving } from '../../simulation/habitants/depart';
@@ -10,6 +9,7 @@ import { evaluateAll } from '../../simulation/regles/conditions';
 import { lastCallRuns, waitsUntil, wayBack } from '../../simulation/scenes/attente';
 import { agreeFor } from '../../simulation/dialogues/accords';
 import { fill } from '../textes';
+import { feastAtStake, hoursOf, type FeastScene } from '../../simulation/quetes/fetes';
 import { hourText, returnOf, returnText, type SceneReturn } from '../../simulation/quetes/retour';
 import { againKey } from './modele';
 import { HISTOIRE_TEXTS } from './textes';
@@ -126,26 +126,43 @@ export function missedText(
   content: Content,
   placeId: string,
   sceneId: string,
-  why: 'away' | 'late' = 'away',
+  why: 'away' | 'late' | 'slept' = 'away',
   day = 1,
   world?: ReadonlyWorld,
 ): string {
   const scene = content.places[placeId]?.scenes[sceneId];
   const back = returnOf(content, placeId, sceneId, day, world);
   if (scene === undefined || back === null) return '';
-  return fill(T[why], { titre: scene.title, suite: nextTime(back) });
+  const said = why === 'slept' ? T.slept.scene : T[why];
+  return fill(said, { titre: scene.title, suite: nextTime(back) });
 }
 
-/** La fête dont l'ouverture n'a jamais commencé, et quand elle revient; vide: aucune date. */
-export function neverText(
+/** La scène d'une fête que le duo n'a pas jouée, et quand elle revient; vide: aucune date. */
+export function lostText(
   content: Content,
   placeId: string,
-  sceneId: string,
-  event: Pick<CalendarEventDef, 'name'>,
+  { event, scene, opens }: FeastScene,
   day: number,
+  slept: boolean,
 ): string {
-  const back = returnOf(content, placeId, sceneId, day);
-  return back === null ? '' : fill(T.never, { nom: event.name, suite: nextTime(back) });
+  const back = returnOf(content, placeId, scene.id, day);
+  if (back === null) return '';
+  const said = slept ? T.slept[opens ? 'opening' : 'closing'] : opens ? T.never : T.closing;
+  const suite = opens ? nextTime(back) : fill(T.noReward, { retour: returnText(back) });
+  return fill(said, { nom: event.name, suite });
+}
+
+/** Ce que dormir à deux ferait perdre, `null`: rien. */
+export function bedText(world: ReadonlyWorld, content: Content): string | null {
+  const left = feastAtStake(world, content);
+  const hours = left === null ? null : hoursOf(world, content, left.scene);
+  if (left === null || hours === null) return null;
+  const B = HISTOIRE_TEXTS.bed;
+  return fill(left.opens ? B.opening : hours.started ? B.closing : B.closingLater, {
+    nom: left.event.name,
+    debut: hourText(hours.from),
+    fin: hourText(hours.to),
+  });
 }
 
 function nextTime(back: SceneReturn): string {

@@ -9,7 +9,7 @@ import { rideNow } from '../../src/simulation/tramway/lecture';
 import { remember } from '../../src/simulation/regles/memoire';
 import type { Sim } from '../../src/simulation/noyau/pas';
 import { act, contextOf, wait } from '../aides-l3';
-import { atDoor, inTown, putByStop, tramContent, until } from '../aides-tram';
+import { atDoor, atStep, inTown, putByStop, tramContent, until } from '../aides-tram';
 import { FIXTURES } from './serveur';
 
 const version = (
@@ -79,4 +79,16 @@ it('fabrique « tram-horaires »: devant le panneau, un rendez-vous donné', () 
   putByStop(sim, 1, 0.6, 4.2, 0);
   wait(sim, 0.2);
   write('tram-horaires', sim.world);
+});
+
+it('fabrique « cinquieme »: les deux dans le couloir, à huit mètres du palier', () => {
+  const sim = inTown(content, h(10));
+  atStep(sim, 'escalier', ['visas']);
+  remember(contextOf(sim), 'hautefonte.acte1.escalier', 'ouvert', 'duo');
+  const landing = content.places.hautefonte?.map.points['palier-cinquieme'];
+  if (landing === undefined) throw new Error('palier');
+  for (const p of [0, 1] as const)
+    Object.assign(sim.world.players[p].body, { x: landing.x + 8 + p, y: landing.y });
+  wait(sim, 0.5);
+  write('cinquieme', sim.world);
 });

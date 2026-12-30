@@ -30,6 +30,35 @@ function versionGapText(gap: NonNullable<SalonView['versionGap']>, peer: string)
   }
 }
 
+/** « Mets Duo à jour »: le geste, ou ce qui l'empêche. */
+function UpdateDuo({ update }: { update: AppState['appUpdate'] }): JSX.Element {
+  const texts = t.versionDuo;
+  if (update === null || update.kind === 'unsupported')
+    return (
+      <p class="petit" role="status" data-testid="salon-duo-raison">
+        {update === null ? texts.cherche : texts.tropAncien(update.system, update.minimum)}
+      </p>
+    );
+  return (
+    <div class="bandeau-maj-actions" data-testid="salon-duo">
+      <button
+        type="button"
+        class="bouton bouton-secondaire"
+        aria-describedby="salon-duo-raison"
+        data-testid="salon-duo-mettre-a-jour"
+        onClick={() => {
+          void send('app-update:download', null);
+        }}
+      >
+        {texts.mettreAJour}
+      </button>
+      <p id="salon-duo-raison" class="petit texte-second" data-testid="salon-duo-raison">
+        {texts.navigateur}
+      </p>
+    </div>
+  );
+}
+
 function readyChip(ready: boolean): JSX.Element {
   return ready ? (
     <Chip kind="ready" label={t.salon.puces.cestParti} />
@@ -273,6 +302,7 @@ export function Salon({
               <Icon name="warning" /> {versionGapText(gap, peerName)}
             </p>
           )}
+          {gap?.needsDuo === true && <UpdateDuo update={state.appUpdate} />}
           {updatesHere && (
             <UpdateNow game={salon.game} gap={gap} check={state.updateCheck} host={host} />
           )}

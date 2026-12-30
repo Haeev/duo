@@ -54,8 +54,10 @@ export const TRAM_TEXTS = {
     nextSaid: '{arret}, à {heure}',
     /** Le vœu de l'un attend l'autre: ce qu'il lui manque (`hurryNeed`), dit à celui qui a appuyé. */
     needs: {
+      dark: '{nom} attend que son écran revienne',
       press: '{nom} n’a plus qu’à appuyer aussi',
       roll: '{nom} pourra appuyer quand sa rame roulera',
+      near: '{nom} est trop près de son arrêt pour appuyer',
       shelter: '{nom} n’a plus qu’à attendre sous l’abri du tram',
     },
     /** Et à l'autre, à bord: la touche est dite à côté. */
@@ -82,6 +84,12 @@ export const TRAM_TEXTS = {
       'L’histoire continue ici à deux: {nom} doit te rejoindre, son tram arrive à {heure}',
     /** Le lieu sera fermé à cette heure-là: pas d'heure, ce que dit sa porte. */
     sceneKeptShut: 'L’histoire attend {nom} pour continuer ici. {porte}',
+    /** Une scène qu'aucune étape n'attend: seul, on peut avancer. */
+    momentKept:
+      'Un moment à deux vous attend ici quand {nom} sera là. Tu peux continuer sans [[elle|lui]]',
+    /** Les mêmes, dits à celui qui est en tram. */
+    awaitsYou: '{nom} t’attend pour continuer l’histoire. Tu descends à {heure}',
+    momentAwaitsYou: '{nom} t’attend pour un moment à deux. Tu descends à {heure}',
     otherHurry: '{nom} aimerait que l’heure file',
     otherHurryAshore: '{nom} veut faire filer l’heure: il ne manque que toi, sous l’abri du tram',
     otherHurryKept:
