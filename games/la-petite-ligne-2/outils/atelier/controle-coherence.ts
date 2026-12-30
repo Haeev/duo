@@ -143,7 +143,7 @@ async function arbresDuPlan(
   );
   // Un paquet d'essai peut n'avoir aucune règle de pose: il n'a pas non plus celle des portes.
   const portes = existsSync(path.join(dossierPose(paquet), 'regles.json'))
-    ? controlerDegagements(carte, fiches, lieu, paquet)
+    ? await controlerDegagements(carte, fiches, lieu, paquet)
     : [];
   return accepter([...trouves, ...portes], lireExceptions(lieu, paquet)).diagnostics;
 }

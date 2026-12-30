@@ -67,6 +67,45 @@ describe('abords dégagés au dehors', () => {
     expect(regles(carte(vide, objet('lanterne-de-porte', 10.5, 10.5)))).toEqual([]);
   });
 
+  const DEVANTURE = {
+    ...{ batiment: 'immeuble', x: 10, y: 10, nx: 0, ny: 1, largeur: 3.6, appui: 0.42 },
+    enseigne: 3.17,
+  };
+  const boutique = (type: string, x = 10) =>
+    controlerAbords(carte([['place', 20]], objet(type, x, 10.5)), {
+      ...CTX,
+      fiches: new Map<string, FicheArbre>([
+        ...CTX.fiches,
+        ['banc', { model: 'banc', ...cases(2, 1) }],
+        ['chaise-bistrot', { model: 'banc', ...cases(1, 1) }],
+        ['etal-de-tourtes', { model: 'banc', ...cases(1, 1) }],
+        ['ardoise-de-cafe', { model: 'banc', ...cases(1, 1) }],
+        ['colonne-d-affiches', { model: 'colonne', ...cases(1, 1) }],
+      ]),
+      tailles: new Map([
+        ...CTX.tailles,
+        ['banc', { w: 1, h: 0.5, haut: 0.9 }],
+        ['colonne', { w: 1, h: 1, haut: 3.6 }],
+      ]),
+      vitrages: [DEVANTURE, { ...DEVANTURE, x: 13.6 }],
+    });
+
+  it('une devanture: ce qui atteint l’enseigne sort toujours, et le dit', () => {
+    const [d, ...autres] = boutique('colonne-d-affiches');
+    expect(autres).toEqual([]);
+    expect(d?.raison).toContain('coupe l’enseigne');
+  });
+
+  it('une devanture: un banc public sort; l’étal, la terrasse et l’ardoise du commerce, non', () => {
+    expect(boutique('banc').map((d) => d.regle)).toEqual(['vitrine']);
+    for (const type of ['chaise-bistrot', 'etal-de-tourtes', 'ardoise-de-cafe'])
+      expect(boutique(type)).toEqual([]);
+  });
+
+  it('à cheval sur deux devantures: une seule alerte', () => {
+    expect(boutique('banc', 11.8)).toHaveLength(1);
+  });
+
   it('au débouché d’un passage piéton, des deux côtés: alerte; au-delà ou à côté: rien', () => {
     expect(regles(carte(RUE, objet('reverbere', 11.5, 11.5)))).toEqual([['debouche', 'alerte']]);
     expect(regles(carte(RUE, objet('reverbere', 9.5, 4.5)))).toEqual([['debouche', 'alerte']]);
