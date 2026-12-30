@@ -3,10 +3,16 @@
  * fichiers ÉCRITS: Vite complète encore les lots après `generateBundle` (adresses des lots tardifs),
  * et les peser là en compterait moins que ce que lit la machine du joueur.
  *
- * Le refus tombe donc APRÈS l'écriture: `dist/` existe alors, mais la commande sort en erreur. Ne
- * jamais publier le `dist/` d'une fabrication en erreur.
+ * Le refus tombe donc APRÈS l'écriture. Pour que ce `dist/` ne se publie pas, sa page d'entrée
+ * change de nom (`index.refuse.html`): sans `index.html`, l'emballage de Duo le refuse, et le jeu ne
+ * s'ouvre pas. La fabrication suivante vide le dossier et la remet.
  */
+import { existsSync, renameSync } from 'node:fs';
+import path from 'node:path';
 import type { Plugin } from 'vite';
+
+const ENTRY = 'index.html';
+const REFUSED_ENTRY = 'index.refuse.html';
 
 export interface CodeBudgets {
   /** Plafond de chaque lot nommé (octets). */
@@ -52,7 +58,15 @@ export function codeBudget(budgets: CodeBudgets): Plugin {
           this.error(`« ${output.fileName} »: média ${media[1] ?? ''} recopié en base64.`);
       }
     },
-    writeBundle(_options, bundle) {
+    writeBundle({ dir }, bundle) {
+      const refuse = (reason: string): never => {
+        const entry = path.join(dir ?? '', ENTRY);
+        if (dir !== undefined && existsSync(entry))
+          renameSync(entry, path.join(dir, REFUSED_ENTRY));
+        return this.error(
+          `${reason} Ce dist/ ne se publie pas: ${ENTRY} devient ${REFUSED_ENTRY}.`,
+        );
+      };
       const chunks = Object.values(bundle).filter((output) => output.type === 'chunk');
       const startup = startupChunks(chunks);
       const total = [...startup].reduce((sum, chunk) => sum + Buffer.byteLength(chunk.code), 0);
@@ -64,12 +78,12 @@ export function codeBudget(budgets: CodeBudgets): Plugin {
         const size = Buffer.byteLength(output.code);
         const budget = budgets.chunks[output.name] ?? budgets.other;
         if (size > budget)
-          this.error(
+          refuse(
             `Lot « ${output.name} »: ${String(size)} octets, budget ${String(budget)} (vite.config.ts).`,
           );
       }
       if (total > budgets.startup)
-        this.error(
+        refuse(
           `Démarrage: ${String(total)} octets en ${String(startup.size)} lots, budget ${String(budgets.startup)} (vite.config.ts).`,
         );
     },

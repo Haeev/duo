@@ -40,6 +40,7 @@ import { STUDIO_MODULE } from '../lots-lieux.ts';
 import {
   alerteDeBranche,
   brancheDe,
+  brancheExiste,
   encoreLa,
   type EnAttente,
   garderAttente,
@@ -236,7 +237,7 @@ export class Session {
   constructor(memory: string | null = null, branch: () => string = () => brancheDe(PACKAGE)) {
     this.memory = memory;
     this.branch = branch;
-    this.pages = new PagesAMain(memory, branch);
+    this.pages = new PagesAMain(memory, branch, undefined, (name) => brancheExiste(PACKAGE, name));
   }
 
   private readonly pages: PagesAMain;
@@ -511,8 +512,17 @@ export class Session {
     if (result.enregistre) {
       this.forget([...result.source, ...result.fabriques, ...result.logements]);
       if (list === undefined) this.keep(this.queue.filter(({ dort }) => dort === true));
-      await this.load();
-      this.reloads += 1;
+      // Écrit: rien de ce qui suit ne doit le faire passer pour un refus.
+      try {
+        await this.load();
+        this.reloads += 1;
+      } catch (error) {
+        await this.page?.close().catch(() => undefined);
+        this.page = null;
+        this.news.push(
+          `c'est enregistré sur le disque, mais la page du pilote ne s'est pas rechargée (${pageMessage(error)}): la commande suivante la rouvre`,
+        );
+      }
     }
     return result;
   }
@@ -607,6 +617,8 @@ export class Session {
       }
       const options = isRecord(call.args[0]) ? call.args[0] : {};
       result = await this.save(typeof options.malgre === 'string' ? options.malgre : undefined);
+      // Enregistré, page à rouvrir: il n'y a pas d'état à relire.
+      if (this.page === null) return result;
     } else if (call.methode === 'comparer') {
       const notes = await this.check();
       const format: ImageFormat = call.args[0] === 'webp' ? 'webp' : 'png';
