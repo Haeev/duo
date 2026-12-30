@@ -8,8 +8,9 @@ import {
   CentsSchema,
   CountSchema,
   FiniteSchema,
-  IntSchema,
   IdSchema,
+  IntSchema,
+  ItemIdSchema,
   LabelSchema,
   NeedIdSchema,
   type NeedId,
@@ -160,12 +161,12 @@ export const ConditionSchema: v.GenericSchema<Condition> = v.lazy(() =>
     }),
     v.strictObject({
       type: v.literal('item_in_bag'),
-      item: IdSchema,
+      item: ItemIdSchema,
       count: v.pipe(CountSchema, v.minValue(1)),
     }),
     v.strictObject({
       type: v.literal('item_owned'),
-      items: v.pipe(v.array(IdSchema), v.minLength(1), v.maxLength(8)),
+      items: v.pipe(v.array(ItemIdSchema), v.minLength(1), v.maxLength(8)),
       count: v.pipe(CountSchema, v.minValue(1)),
       of: v.exactOptional(v.literal('duo')),
     }),
@@ -267,14 +268,14 @@ export const EffectSchema = v.variant('type', [
   /** `to`: à celui qui agit (défaut) ou à chacun des deux (`duo`); refusé si les poches sont pleines. */
   v.strictObject({
     type: v.literal('give_item'),
-    item: IdSchema,
+    item: ItemIdSchema,
     count: v.pipe(CountSchema, v.minValue(1)),
     to: v.exactOptional(EffectTargetSchema),
   }),
   /** Reprend des objets (à chacun avec `to: 'duo'`); refusé s'il en manque. */
   v.strictObject({
     type: v.literal('take_item'),
-    item: IdSchema,
+    item: ItemIdSchema,
     count: v.pipe(CountSchema, v.minValue(1)),
     to: v.exactOptional(EffectTargetSchema),
   }),

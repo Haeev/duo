@@ -5,13 +5,20 @@
  * pas de véhicules et n'en paie rien. Le fichier vient du plan, personne n'en tape les coordonnées.
  */
 import * as v from 'valibot';
-import { FileVersionSchema, FiniteSchema, IdSchema, IntSchema, TextSchema } from './communs';
+import {
+  FileVersionSchema,
+  FiniteSchema,
+  IdSchema,
+  IntSchema,
+  PropIdSchema,
+  TextSchema,
+} from './communs';
 
 const Metres = v.pipe(FiniteSchema, v.minValue(-12), v.maxValue(12));
 
 /** Un véhicule: le modèle d'un meuble, son gabarit (m, attelage ou pousseur compris), son allure. */
 export const TrafficCarSchema = v.strictObject({
-  prop: IdSchema,
+  prop: PropIdSchema,
   length: v.pipe(FiniteSchema, v.minValue(0.5), v.maxValue(12)),
   width: v.pipe(FiniteSchema, v.minValue(0.3), v.maxValue(3)),
   /** Allure prévue (m/s réelles). */

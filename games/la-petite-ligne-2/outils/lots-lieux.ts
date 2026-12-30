@@ -26,6 +26,7 @@ import {
   lireJson as readJson,
   meublesParSerie,
   reservesDuPaquet,
+  sourcesHorsPlan,
 } from './lieu/citations.ts';
 import { entiersDuPaquet, toucheLesEntiers } from './lieu/entiers.ts';
 
@@ -82,9 +83,15 @@ function checkReserved(root: string, lots: readonly PlaceLot[], tell: Tell): voi
           .filter((file) => file.endsWith('.json'))
           .map((file) => `/donnees/${folder}/${file.split(path.sep).join('/')}`),
   );
+  // Un lieu à lots fermé n'est pas monté: ses quêtes et ses commerces se lisent dans ses sources.
+  for (const { place } of lots)
+    for (const file of sourcesHorsPlan(root, place))
+      files.push(`/donnees-src/lieux/${place}/${file}`);
   for (const file of files.sort()) {
     const ours = (lot: PlaceLot): boolean =>
-      file.startsWith(`/donnees/lieux/${lot.place}/`) || lot.props.includes(file);
+      file.startsWith(`/donnees/lieux/${lot.place}/`) ||
+      file.startsWith(`/donnees-src/lieux/${lot.place}/`) ||
+      lot.props.includes(file);
     const citations = citationsDe(readJson(path.join(root, file)), reserved);
     if (citations.length === 0) continue;
     for (const lot of lots) {

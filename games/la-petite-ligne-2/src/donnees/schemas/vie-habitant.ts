@@ -4,7 +4,7 @@
  * fichiers par `simulation/habitants/valider.ts` (planning sans trou, points et sièges existants).
  */
 import * as v from 'valibot';
-import { IdSchema, IntSchema } from './communs';
+import { IdSchema, IntSchema, ItemIdSchema } from './communs';
 import { CATCH_WEATHERS as WEATHERS, SEASONS } from './prise';
 import { ConditionSchema } from './regles';
 
@@ -102,9 +102,9 @@ export const VillagerLifeSchema = v.strictObject({
   ),
   /** Goûts: objets adorés, aimés, détestés; tout autre cadeau est reçu poliment. */
   gifts: v.strictObject({
-    loved: v.array(IdSchema),
-    liked: v.array(IdSchema),
-    disliked: v.array(IdSchema),
+    loved: v.array(ItemIdSchema),
+    liked: v.array(ItemIdSchema),
+    disliked: v.array(ItemIdSchema),
   }),
   /** Absent du lieu tant que ces conditions sont fausses, puis il descend du train. `null`: là dès le début. */
   arrives: v.nullable(v.pipe(v.array(ConditionSchema), v.minLength(1))),
