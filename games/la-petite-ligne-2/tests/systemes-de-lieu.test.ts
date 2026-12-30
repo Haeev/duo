@@ -136,6 +136,8 @@ describe('systèmes de lieu', () => {
     }
   }, 60_000);
 
+  // Vingt secondes de roulage après la reprise: la fin du trajet est gardée en longue
+  // (`tests/longues/reprise-tram.longue.ts`).
   it.each(['à bord', 'à l’arrêt'])(
     'une partie enregistrée %s se reprend moteur chargé, et le trajet continue',
     async (where) => {
@@ -159,8 +161,10 @@ describe('systèmes de lieu', () => {
       const sim: Sim = { ...played, content, world: structuredClone(played.world), events: [] };
       if (where === 'à l’arrêt') act(sim);
       expect(tram.now()?.rideNow(sim, 0)).not.toBeNull();
-      while (sim.world.minutes < 656) wait(sim, 1);
-      expect(tram.now()?.rideNow(sim, 0)).toBeNull();
+      const avant = tram.now()?.rideNow(sim, 0)?.view.since ?? Number.NaN;
+      wait(sim, 20);
+      expect(tram.now()?.rideNow(sim, 0)?.view.phase).toBe('rolling');
+      expect(tram.now()?.rideNow(sim, 0)?.view.since).toBeGreaterThan(avant);
     },
     30_000,
   );

@@ -13,3 +13,7 @@ Fichiers `*.longue.ts`, hors de `pnpm test`: parties de plus d'une journée de j
 `file-de-scenes.longue.ts`: combien de scènes passent par la file dans une partie entière du robot, derrière quoi et combien de temps. Relevé: `.atelier/robot/file-de-scenes.json`.
 
 `sans-etages.longue.ts`: la marche des joueurs et des habitants et tous les maillages d'Aubrune et d'Hautefonte, égaux au dernier bit près d'une version du code à l'autre (ADR 0028). Ne se lance que par `bash outils/comparer-sans-etages.sh <avant> [<après>]` (depuis `games/la-petite-ligne-2`; deux copies jetables, les données d'`<avant>` des deux côtés). À jouer avant d'accepter un lot qui touche à la marche ou au rendu du sol. Un écart n'est une faute que si le lot ne devait rien changer.
+
+`musique-descente.longue.ts`: la régie de l’invité à travers une longue pause, session entière. La suite rapide en joue une courte.
+
+`reprise-tram.longue.ts`: reprise d’une partie prise au tram, jusqu’à la fin du trajet. La suite rapide s’arrête après vingt secondes de roulage.
