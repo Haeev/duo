@@ -29,3 +29,14 @@ Six états pris en pleine histoire, écrits par le même code (`a8a240a`), histo
 - `concert-geste`: « Le concert du quai » au temps 7 (triangle et cymbales), `aubrune.train.en-gare` vrai.
 - `rosalie-a-quai`: après « La pendule repart », étape `rosalie` ouverte, `aubrune.train.en-gare` vrai, sans rame.
 - `leviers-nid`: « Les leviers » au temps 7 (le nid).
+
+## Scènes interrompues, un temps après l'autre
+
+`scenes/<scène>.json`: les treize scènes d'Aubrune dont les temps ont changé de numéro après la 0.24.0. Écrites par le commit publié (`523a3587`, étiquette `jeu-la-petite-ligne-2-v0.24.0`), deux joueurs fictifs. `beats`: les temps de la scène dans cette version; `base`: l'état du monde au premier temps relevé; `stops`: pour chaque temps où une partie peut se fermer, ce qui change depuis `base` (`path`, `value`; sans `value`, le champ s'efface). Lues par `tests/scenes-interrompues-0-24.test.ts`.
+
+- Fabriquées par le robot de l'histoire (`tests/longues/partie.ts`), l'état écrit après chaque pas qui ouvre un temps neuf; les suites secondaires, à partir de la fin de l'acte 3.
+- « La pendule repart » 4 et « Les leviers » 7: le robot, déjà sur place, les passe sans s'y arrêter; relevés les deux joueurs restés loin.
+- « L'appel du registre » (fête d'hiver): la partie de fin d'acte 3 avancée à ce jour. Ses temps 5 à 7 manquent: même écart que 2 à 4.
+- Manquent aussi les temps instantanés (effets, caméra), où une partie ne se ferme pas.
+
+Ne pas les régénérer avec le code actuel.
