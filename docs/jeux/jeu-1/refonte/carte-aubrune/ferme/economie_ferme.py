@@ -25,6 +25,7 @@ import sys
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 sys.dont_write_bytecode = True
+import marche_ferme  # noqa: E402
 import mesurer_ferme as MF  # noqa: E402
 import peser_ferme as PF  # noqa: E402
 
@@ -36,13 +37,14 @@ PRIX = {l['item']: l['price'] for r in PF.FICHES['rachats'] for l in r['lignes']
 PRIX.update(mures=50, farine=80)  # au mieux: le fournil rachète les mûres 0,50 €, l'épicerie vend la farine 0,80 €
 RECETTES = {n: FICHES['recettes/%s.json' % n] for n in ('caille-aux-mures', 'creme-aux-noisettes', 'gouter')}
 
-# La tournée, joueur par joueur: où il passe, dans l'ordre. Les deux partent ensemble vers 17 h 30 et rentrent ensemble.
+# La tournée, joueur par joueur: où il passe, dans l'ordre. On nourrit d'abord: à 18 h, les vaches se mettent
+# en marche. Pendant qu'elles marchent, on fait le reste. Aux ruches, les deux sont au même banc: le bonus à deux y est dû.
 TRAITE = ['duchesse-a-l-etable', 'reglisse-a-l-etable', 'biscotte-a-l-etable', 'lune-a-l-etable']
 TOURNEES = {
-    1: ("la tournée du lait", [['ronces-du-gue', 'quai-aux-bidons', 'foin-de-la-grange', 'reglisse-au-pre', 'duchesse-au-pre', 'auge-du-passage'] + TRAITE,
-                               ['orniere-du-gue', 'foin-de-la-grange', 'trefle-pre-1', 'lune-au-pre', 'biscotte-au-pre', 'corde-de-margot'] + TRAITE]),
-    2: ('le tour des champs, une fois par semaine', [['orniere-1', 'ruban-1', 'orniere-2', 'cabane-du-rucher', 'ruches-1', 'eau-des-abeilles'],
-                                                    ['cageot-a-remplir', 'pierres-du-labour-1', 'epouvantail-champs', 'poireaux-3', 'ruches-2', 'panneau-du-rucher']]),
+    1: ("la tournée du lait", [['foin-de-la-grange', 'reglisse-au-pre', 'duchesse-au-pre', 'auge-du-passage', 'ronces-du-gue', 'quai-aux-bidons', 'bois-de-la-grange'] + TRAITE,
+                               ['orniere-du-gue', 'foin-de-la-grange', 'trefle-pre-1', 'lune-au-pre', 'biscotte-au-pre', 'pierres-de-la-route', 'corde-de-margot'] + TRAITE]),
+    2: ('le tour des champs, deux fois par semaine', [['orniere-1', 'ruban-1', 'orniere-2', 'cabane-du-rucher', 'ruches-1', 'ruches-2'],
+                                                     ['cageot-a-remplir', 'epouvantail-champs', 'poireaux-3', 'eau-des-abeilles', 'ruches-1', 'ruches-2']]),
 }
 CASERNE = {}
 
@@ -111,6 +113,9 @@ def recette(n):
             'nu': sum(k * PRIX[i] for i, k in pris.items())}
 
 
+GLANE = 200  # la bûche de la grange (1,40 € à la menuiserie) et la pierre de la route (0,60 € à la forge)
+
+
 def soir(preferees, fournees=1, plat='caille-aux-mures', file=False, seul=False, a_jeun=False):
     """Centimes d'un soir de traite, et secondes de cuisine et de vente."""
     if a_jeun:
@@ -142,10 +147,11 @@ def journee_jouee(m, periode, part, cuisine, secondes, centimes):
 
 
 def jours(m, secondes=0.0, centimes=0.0):
-    """Les jours de la maison, avec la tournée faite chaque jour à partir du onzième."""
+    """Les jours de la maison, avec la tournée faite chaque jour à partir du onzième. Secondes et centimes: un nombre, ou un par saison."""
+    selon = lambda q, periode: q[periode['cueillette']] if isinstance(q, dict) else q
     def journee(periode, part, cuisine=False):
         if secondes and periode['jours'][0] >= 11:
-            autre, pris, repas = journee_jouee(m, periode, part, cuisine, secondes, centimes)
+            autre, pris, repas = journee_jouee(m, periode, part, cuisine, selon(secondes, periode), selon(centimes, periode))
             return autre + pris, repas, []
         return m._journee(periode, part, cuisine)
     m.journee = journee
@@ -186,34 +192,51 @@ if __name__ == '__main__':
     dehors = {t: sum(j['marche'] + j['gestes'] for j in c['joueurs']) for t, c in out['chrono'].items()}
     for c in out['chrono'].values():
         print(c['nom'], c['joueurs'])
-    fois = json.loads(json.dumps(MF.FERME['rentree']))
+    file_a_deux = marche_ferme.marche(MF.FERME)['file_a_deux_secondes']
     cas = {'une préférence, une fournée (le cas normal)': (1, 1, {}), 'aucune préférence': (0, 1, {}), 'les quatre premiers jours: ni recette ni préférence': (0, 0, {}), 'quatre préférences': (4, 1, {}), 'deux fournées': (1, 2, {}), 'aucune fournée': (1, 0, {}),
            'crème aux noisettes': (1, 1, {'plat': 'creme-aux-noisettes'}), 'goûter (tranche 2)': (1, 1, {'plat': 'gouter'}), 'chacun de son côté, sans traire à deux': (1, 1, {'seul': True}),
-           'sans nourrir': (0, 0, {'a_jeun': True}), 'tranche 3: la file réussie': (1, 1, {'file': True}), 'en deux voyages': (1, 1, {'voyages': 2}), 'partis à 17 h 30: on attend la traite': (1, 1, {'attente': True})}
+           'sans nourrir': (0, 0, {'a_jeun': True}), 'tranche 3: la file réussie': (1, 1, {'file': True}), 'en deux voyages': (1, 1, {'voyages': 2}), 'partis une demi-heure trop tôt': (1, 1, {'attente': True})}
     grenier = next(e for e in MF.FERME['elements'] if e['id'] == 'foin-de-la-grange')
     voyage = 2 * 2 * pas(MAISON, (grenier['x'], grenier['y'], 2.0), 1050)[0] / vitesse  # aller et retour, à deux
-    # De la porte de la maison au premier flanc de l'étable, puis l'attente jusqu'à 18 h 30 (125 s réelles par heure).
-    heure = m.REGLAGES['clock']['secondsPerHour']
-    avant = [c['marche'] + c['gestes'] for c in chrono([q[:-len(TRAITE) + 1] for q in TOURNEES[1][1]], vitesse, retour=False)]
-    attentes = {d: [max(0.0, (1110 - d) / 60 * heure - a) for a in avant] for d in (1050, 1080)}
-    attente = sum(attentes[1050])
-    out['depart'] = {'avant_la_traite': [round(a) for a in avant], 'attente_17h30': [round(a) for a in attentes[1050]], 'attente_18h': [round(a) for a in attentes[1080]],
-                     'ideal': [round(1110 - a / heure * 60) for a in avant]}
-    print('Avant la traite', out['depart'])
+    # Les vaches quittent le pré à 18 h: nourries avant, elles marchent pendant que le duo fait ses soins, puis on trait.
+    seconde = 60 / m.REGLAGES['clock']['secondsPerHour']
+    M, h = marche_ferme.marche(MF.FERME), {x['id']: x for x in MF.FERME['horaires']}
+    couper = lambda q, n: [c['marche'] + c['gestes'] for c in chrono([x[:k] for x, k in zip(q, n)], vitesse, retour=False)]
+    joueurs = TOURNEES[1][1]
+    nourri = couper(joueurs, (3, 5))  # la dernière bête nourrie
+    au_flanc = couper(joueurs, (8, 8))
+    apres = [a - n for a, n in zip(au_flanc, nourri)]
+    walk = (h['etable']['de'] - h['pre']['a']) / seconde
+    creux = [max(0.0, walk - a) for a in apres]
+    out['depart'] = {'nourrir': [round(n) for n in nourri], 'depart_de_la_maison': [round(h['pre']['a'] - n * seconde) for n in nourri], 'marche_des_vaches': round(walk, 1),
+                     'soins_pendant_la_marche': [round(a) for a in apres], 'attente': [round(c) for c in creux]}
+    print('Départ et attente', out['depart'])
+    attente_normale = sum(creux)
+    tot = 30 / seconde  # partis une demi-heure trop tôt: autant d'attente pour chacun
+    attente = 2 * tot
+    dehors[1] += attente_normale
     out['cas'] = {}
     for nom, (pref, f, k) in cas.items():
         c, s = soir(pref, f, **{a: b for a, b in k.items() if a not in ('voyages', 'attente')})
-        s += dehors[1] + (voyage if k.get('voyages') else 0) + (attente if k.get('attente') else 0) + (2 * fois['secondes'] if k.get('file') else 0)
+        c += GLANE
+        s += dehors[1] + (voyage if k.get('voyages') else 0) + (attente if k.get('attente') else 0) + (2 * file_a_deux if k.get('file') else 0)
         out['cas'][nom] = {'centimes': round(c), 'secondes': round(s), 'par_seconde': round(c / s, 1), 'rapport': {n.split()[1]: round(100 * rapport(m, part, s, c)) for n, part in m.PROFILS[:2]}, 'jours': jours(m, s, c)}
         print('%-46s %5.2f € en %3d s de joueur, %4.1f c/s, %s, %s' % (nom, c / 100, s, c / s, out['cas'][nom]['rapport'], out['cas'][nom]['jours']))
-    # La semaine de la tranche 2: sept tournées, et un tour des champs (le miel des deux bancs, le panier).
+    # La semaine de la tranche 2: sept tournées, et deux tours des champs au printemps et en été (les bancs se remplissent en trois jours), un seul ensuite.
     c, s = soir(1, 1)
-    s += dehors[1]
-    miel = 2 * 2 * BONUS * PRIX['miel']
-    for nom, plus in (('printemps, été', miel), ('automne, hiver', 0)):
-        cs, ss = (7 * c + plus + 3 * 70) / 7, (7 * s + dehors[2]) / 7
-        out['cas']['tranche 2, une semaine: ' + nom] = x = {'centimes': round(cs), 'secondes': round(ss), 'par_seconde': round(cs / ss, 1), 'rapport': {n.split()[1]: round(100 * rapport(m, part, ss, cs)) for n, part in m.PROFILS[:2]}, 'jours': jours(m, ss, cs)}
+    c, s = c + GLANE, s + dehors[1]
+    miel = 2 * 2 * BONUS * PRIX['miel']  # deux bancs, deux pots, les deux joueurs au même banc
+    semaine = {}
+    for nom, plus, tours in (('printemps, été', miel, 2), ('automne, hiver', 0, 1)):
+        cs, ss = (7 * c + tours * plus + 3 * 70) / 7, (7 * s + tours * dehors[2]) / 7
+        out['cas']['tranche 2, une semaine: ' + nom] = x = {'centimes': round(cs), 'secondes': round(ss), 'par_seconde': round(cs / ss, 1), 'rapport': {n.split()[1]: round(100 * rapport(m, part, ss, cs)) for n, part in m.PROFILS[:2]}, 'jours': None}
+        semaine[nom] = (ss, cs)
         print('tranche 2, une semaine, %s' % nom, x)
+    par_saison = [{q: semaine['printemps, été' if q in ('spring', 'summer') else 'automne, hiver'][k] for q in ('spring', 'summer', 'autumn', 'winter')} for k in (0, 1)]
+    j2 = jours(m, *par_saison)
+    for nom in semaine:
+        out['cas']['tranche 2, une semaine: ' + nom]['jours'] = j2
+    print('tranche 2, les jours de la maison, saison après saison', j2)
     out['plats'] = {n: recette(n) for n in RECETTES}
     for n, r in out['plats'].items():
         print('%-20s nu %4.2f €, cuisiné: ordinaire %4.2f, parfait %4.2f, en moyenne %4.2f (%+.2f), %+.1f c par seconde de cuisine' % (n, r['nu'] / 100, r['rate'] / 100, r['parfait'] / 100, r['vaut'] / 100, (r['vaut'] - r['nu']) / 100, (r['vaut'] - r['nu']) / r['secondes']))

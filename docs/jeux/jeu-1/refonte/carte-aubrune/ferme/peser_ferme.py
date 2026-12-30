@@ -107,6 +107,8 @@ def horaires(jeu, tranche):
         neuf = []
         for s in d['life']['schedule']:
             neuf += (lignes.get('brume', []) if tranche > 2 else []) + lignes['par'] if s['activity'] == lignes['remplace'] and 'when' not in s else [s]
+        if 'soir' in lignes:
+            neuf = [x for s in neuf for x in (lignes['soir']['par'] if s['activity'] == lignes['soir']['remplace'] and 'when' not in s else [s])]
         assert len(neuf) >= len(d['life']['schedule'])
         d['life']['schedule'] = neuf
         ecrire(chemin, d, jeu)
@@ -211,20 +213,16 @@ def compte(tranche):
 
 
 def lots(jeu):
-    """Fabrique le jeu de la copie: octets du démarrage et du lot « fichiers », comptés par la règle du jeu elle-même."""
-    c = os.path.join(jeu, 'vite.config.ts')
-    with open(c, encoding='utf-8') as f:
-        t = f.read()
-    for ancre in ('      if (total > STARTUP_BUDGET)', '      for (const output of chunks) {\n        const size = Buffer.byteLength(output.code);\n'):
-        assert t.count(ancre) == 1
-    t = t.replace('      if (total > STARTUP_BUDGET)', '      process.stdout.write(`RELEVE demarrage ${String(total)}\\n`);\n      if (total > STARTUP_BUDGET * 9)')
-    t = t.replace('        const size = Buffer.byteLength(output.code);\n', "        const size = Buffer.byteLength(output.code);\n        if (output.name === 'fichiers') process.stdout.write(`RELEVE fichiers ${String(size)}\\n`);\n")
-    with open(c, 'w', encoding='utf-8') as f:
-        f.write(t)
-    r = subprocess.run(['node_modules/.bin/vite', 'build', '--outDir', os.path.join(jeu, 'fabrique')], cwd=jeu, capture_output=True, text=True)
-    out = {k: int(v) for k, v in re.findall(r'RELEVE (\w+) (\d+)', r.stdout)}
-    shutil.rmtree(os.path.join(jeu, 'fabrique'), ignore_errors=True)
-    return out or {'erreur': (r.stdout + r.stderr)[-1500:]}
+    """Fabrique le jeu de la copie: le démarrage tel que le jeu l'imprime (`outils/budget-code.ts`), et le lot « fichiers » écrit."""
+    sortie = os.path.join(jeu, 'fabrique')
+    r = subprocess.run(['node_modules/.bin/vite', 'build', '--outDir', sortie], cwd=jeu, capture_output=True, text=True)
+    m = re.search(r'marrage: (\d+) octets', r.stdout + r.stderr)
+    if m is None:
+        sys.exit((r.stdout + r.stderr)[-1500:])
+    a = os.path.join(sortie, 'assets')
+    out = {'demarrage': int(m.group(1)), 'fichiers': sum(os.path.getsize(os.path.join(a, f)) for f in os.listdir(a) if re.match(r'fichiers-[^.]+\.js$', f))}
+    shutil.rmtree(sortie)
+    return out
 
 
 def tailles(jeu):
@@ -233,6 +231,7 @@ def tailles(jeu):
     t = r.stdout + r.stderr
     out = {}
     for nom, motif in (('sauvegarde', r'sauvegarde, lieux livrés: \d+, au jour 999: (\d+)'), ('sauvegarde_avec_hautefonte', r'sauvegarde avec Hautefonte: \d+, au jour 999: (\d+)'),
+                       ('sauvegarde_ville_pleine', r'meubles à état \([^)]*\)[^\n]*sauvegarde (\d+)'),
                        ('etat_du_lieu', r'lieu aubrune au pire du contenu: (\d+)'), ('morceaux_du_lieu', r'lieu aubrune au pire du contenu: \d+ octets, (\d+)'), ('commun', r'"common":(\d+)')):
         v = re.search(motif, t)
         out[nom] = int(v.group(1)) if v else None
