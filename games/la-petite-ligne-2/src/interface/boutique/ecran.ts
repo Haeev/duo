@@ -26,6 +26,7 @@ import { portraitMarkup } from '../portrait';
 import { UI_TUNING } from '../reglages';
 import { createKeyReader, type KeysOf } from '../touches';
 import { fill, refusalText } from '../textes';
+import { createScreenVoice, spokenKeys, spokenLines, type SpokenLine } from '../voix-ecran';
 import { shopModel, type ShopModel, type ShopTab, type ShopTile, type ShopUiState } from './modele';
 import { SHOP_TEXTS, shopRefusalText } from './textes';
 import './boutique.css';
@@ -83,7 +84,8 @@ export function createShopScreen(
     .map(([id, body]) => `<symbol id="lpl-i-${id}" viewBox="0 0 24 24">${body}</symbol>`)
     .join('')}</svg>`;
   layer.hidden = true;
-  root.append(layer);
+  const voice = createScreenVoice('boutique-dite');
+  root.append(layer, voice.node);
   // Un clic dans la boutique n'est pas un clic dans la scène.
   layer.addEventListener('pointerdown', (e) => {
     e.stopPropagation();
@@ -94,8 +96,13 @@ export function createShopScreen(
   let drawn = '';
   let model: ShopModel | null = null;
   let message: { text: string; until: number; mood: 'yes' | 'no' | 'joy' } | null = null;
-  /** Ce qu'on lit de l'article acheté à un tronc, jusqu'à la fermeture. */
-  let page: string | null = null;
+  /**
+   * Les troncs payés aujourd'hui par ce joueur (`commerce|jour`): ce qu'on y lit reste ouvert, et se
+   * relit en revenant sans repayer. La simulation n'en garde rien: oublié avec la partie.
+   */
+  const paid = new Set<string>();
+  const paidKey = (shop: string, world: ReadonlyWorld): string =>
+    `${shop}|${String(world.common.day)}`;
   let last: { world: ReadonlyWorld; me: PlayerIndex } | null = null;
 
   /**
@@ -208,6 +215,7 @@ export function createShopScreen(
     // Le temps de lire: une réplique de la fiche dure plus que le « Merci ! » commun.
     const shown = Math.min(maxMs, Math.max(baseMs, text.length * perCharMs));
     message = { text, until: now + shown, mood };
+    voice.again('mot', text);
     drawn = '';
   }
 
@@ -309,6 +317,9 @@ export function createShopScreen(
       close();
       return;
     }
+    const page = paid.has(paidKey(model.shop.id, world))
+      ? pageOfDay(model.shop, world.common.day)
+      : null;
     const now = performance.now();
     if (message !== null && now > message.until) message = null;
     const signature = JSON.stringify([
@@ -343,13 +354,12 @@ export function createShopScreen(
       message?.mood === 'joy' && !alone
         ? el('div', { class: 'shop-emote', 'aria-hidden': 'true', text: '♪' })
         : null,
-      // L'écriteau du tronc est toujours là: comment on paie, ce qu'il répond, puis ce qu'on lit.
+      // L'écriteau du tronc est toujours là: comment on paie, puis ce qu'il répond.
       message === null && !alone
         ? null
         : el('div', {
             class: `shop-say shop-say--${message?.mood ?? 'yes'}`,
-            role: 'status',
-            text: message?.text ?? page ?? shop.unattended?.principle ?? '',
+            text: message?.text ?? shop.unattended?.principle ?? '',
           }),
       el('div', { class: 'shop-keeper__counter' }, [
         el('div', { class: 'shop-keeper__plate' }, [icon(shop.icon ?? 'echoppe'), keeperName]),
@@ -412,9 +422,12 @@ export function createShopScreen(
             {
               class: 'shop-grid',
               role: 'grid',
-              'aria-label': fill(m.tab === 'buy' ? SHOP_TEXTS.buyGrid : SHOP_TEXTS.sellGrid, {
-                nom: keeperName,
-              }),
+              // Un tronc n'est pas un vendeur: la grille porte le nom du dépôt.
+              'aria-label': alone
+                ? shop.name
+                : fill(m.tab === 'buy' ? SHOP_TEXTS.buyGrid : SHOP_TEXTS.sellGrid, {
+                    nom: keeperName,
+                  }),
             },
             wanted.map((t, i) => tileNode(t, i, m.tab, keeperName)),
           )
@@ -467,7 +480,7 @@ export function createShopScreen(
       ]),
     ]);
 
-    const side = el('aside', { class: 'shop-side', 'aria-live': 'polite' });
+    const side = el('aside', { class: 'shop-side' });
     const d = m.detail;
     if (d !== null) {
       const piece = d.tile.kind === 'piece';
@@ -578,7 +591,11 @@ export function createShopScreen(
       };
       const stepper = el(
         'div',
-        { class: 'shop-stepper', role: 'group', 'aria-label': SHOP_TEXTS.quantity },
+        {
+          class: 'shop-stepper',
+          role: 'group',
+          'aria-label': fill(SHOP_TEXTS.quantitySaid, { n: d.quantity, max: d.max }),
+        },
         [
           stepBtn(-1),
           el('div', { class: 'shop-stepper__n' }, [
@@ -634,7 +651,7 @@ export function createShopScreen(
           ? fill(SHOP_TEXTS.notWanted, { nom: keeperName })
           : d.tile.state === 'out-of-stock'
             ? (shopRefusalText('out-of-stock') ?? '')
-            : d.tile.state === 'too-expensive'
+            : d.blocked === 'not-enough-money'
               ? `${shopRefusalText('not-enough-money') ?? ''}${fill(SHOP_TEXTS.tooExpensive, { montant: formatEuros((d.tile.unit ?? 0) - purse) })}`
               : d.tile.state === 'owned'
                 ? SHOP_TEXTS.mine
@@ -648,6 +665,7 @@ export function createShopScreen(
         d.tile.description === null
           ? ''
           : el('p', { class: 'shop-desc', text: d.tile.description }),
+        page === null ? '' : el('p', { class: 'shop-page', text: page }),
         pastilles,
         knownRow ?? '',
         refused || piece ? '' : stepper,
@@ -681,8 +699,52 @@ export function createShopScreen(
       panel.classList.add('shop--still');
       previous.replaceWith(panel);
     }
+    speak(m, panel, side);
     const coins = layer.querySelector('.shop-coins');
     if (coins !== null) layer.append(coins);
+  }
+
+  /** Ce qu'entend un lecteur d'écran: l'enseigne, l'onglet, la case visée, sa fiche, la réponse. */
+  function speak(m: ShopModel, panel: HTMLElement, side: HTMLElement): void {
+    const focused = panel.querySelector<HTMLElement>('.shop-tile.focus');
+    const at = `${m.tab}|${String(m.focus)}`;
+    const say = panel.querySelector<HTMLElement>('.shop-say');
+    const foot = panel.querySelector<HTMLElement>('.shop-foot');
+    const d = m.detail;
+    const lines: SpokenLine[] = [
+      ['mot', say?.textContent ?? ''],
+      ['enseigne', panel.getAttribute('aria-label') ?? ''],
+    ];
+    if (m.shop.unattended === undefined)
+      lines.push(['onglet', m.tab === 'buy' ? SHOP_TEXTS.buy : SHOP_TEXTS.sell]);
+    if (focused === null)
+      lines.push([m.tab, panel.querySelector('.shop-empty')?.textContent ?? '']);
+    else
+      lines.push([
+        at,
+        fill(SHOP_TEXTS.placeSaid, {
+          objet: focused.getAttribute('aria-label') ?? '',
+          i: m.focus + 1,
+          n: m.tiles.length,
+        }),
+      ]);
+    // Son nom est déjà dit avec la case.
+    for (const text of spokenLines(side).filter((line) => line !== d?.tile.name))
+      lines.push([at, text]);
+    if (d !== null && d.chest !== 'never')
+      lines.push([
+        at,
+        d.chest === 'always'
+          ? SHOP_TEXTS.household
+          : fill(SHOP_TEXTS.chestSaid, {
+              touche: keyLabel('KeyV'),
+              quoi: SHOP_TEXTS.withChest,
+              etat: d.chestPart > 0 ? SHOP_TEXTS.yes : SHOP_TEXTS.no,
+            }),
+      ]);
+    for (const text of [...spokenKeys(side), ...(foot === null ? [] : spokenKeys(foot))])
+      lines.push(['touches', text]);
+    voice.say(lines);
   }
 
   function miniBust(id: string): HTMLElement {
@@ -711,7 +773,7 @@ export function createShopScreen(
 
   function close(): void {
     ui = null;
-    page = null;
+    voice.clear();
     model = null;
     message = null;
     drawn = '';
@@ -725,7 +787,6 @@ export function createShopScreen(
     },
     open(shop, now) {
       ui = { shop, tab: 'buy', focus: 0, quantity: 1, chest: false };
-      page = null;
       openedAt = now;
       drawn = '';
       message = null;
@@ -742,9 +803,7 @@ export function createShopScreen(
         case 'shop_bought':
           if (event.player === me && ui?.shop === event.shop) {
             say(keeperSays('bought', SHOP_TEXTS.bought), 'yes', performance.now());
-            const bought = allShops(content).get(event.shop);
-            if (bought !== undefined && last !== null)
-              page = pageOfDay(bought, last.world.common.day);
+            if (last !== null) paid.add(paidKey(event.shop, last.world));
             flyCoins(event.count, false);
           }
           return;
@@ -776,6 +835,7 @@ export function createShopScreen(
     frame(world, me) {
       last = { world, me };
       if (ui === null) return;
+      voice.tick();
       makeThumbs(world, me);
       render(world, me);
     },
@@ -815,6 +875,7 @@ export function createShopScreen(
     dispose() {
       pieceThumbs.clear();
       layer.remove();
+      voice.node.remove();
     },
   };
 }

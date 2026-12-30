@@ -2,8 +2,9 @@
 // touche, l'erreur, la scène manquée; et la réplique coupée par le carnet se redit au retour.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { ScreensLot } from '../src/interface/histoire/charge';
+import { createSceneCards } from '../src/interface/histoire/consignes';
 import * as screens from '../src/interface/histoire/ecrans';
-import { sceneScreenModel } from '../src/interface/histoire/modele';
+import { sceneScreenModel, type SceneCardModel } from '../src/interface/histoire/modele';
 import { HISTOIRE_SETTINGS } from '../src/interface/histoire/reglages';
 import { createSceneLine } from '../src/interface/histoire/replique';
 import { createSceneOverlay } from '../src/interface/histoire/scene';
@@ -22,6 +23,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
 });
+const isRole = (to: string): boolean => to !== 'both';
 const zone = (name: string): string =>
   (page.body.querySelector(`.${name}`)?.textContent ?? '?').replaceAll('\u00a0', ' ');
 const keyLabel = (code: string): string =>
@@ -114,6 +116,46 @@ it('la consigne: quoi faire et avec quelle touche; l’erreur, deux fois; la sc�
   cards.dispose();
 });
 
+it('la réplique de l’autre: qui lit, et que la scène l’attend', () => {
+  // Une scène d'Aubrune où une réplique ne s'adresse qu'à un joueur.
+  const sim = quietAubrune(content, 700);
+  const band = createSceneLine(
+    {
+      root: page.body as unknown as HTMLElement,
+      content,
+      send: () => undefined,
+      keyLabel,
+      reduced: () => true,
+      onBabble: () => undefined,
+      openGuardMs: 0,
+      busy: () => false,
+    },
+    lot,
+  );
+  const scenes = Object.values(content.places.aubrune?.scenes ?? {});
+  const alone = (s: (typeof scenes)[number]): number =>
+    s.beats.findIndex((b) => b.do === 'say' && isRole(b.to));
+  const scene = scenes.find((s) => alone(s) >= 0);
+  if (scene === undefined) throw new Error('aucune réplique à un seul joueur');
+  queueScene(contextOf(sim), scene.id, 0, HOOKS);
+  wait(sim, 0.1);
+  const run = sim.world.common.story?.scene;
+  if (run === null || run === undefined) throw new Error('scène');
+  run.beat = alone(scene);
+  const heard = ([0, 1] as const).map((me) => {
+    band.frame(sim.world, me, 100, 50);
+    return [zone('autre-dit'), zone('replique-dite')];
+  });
+  const other = heard.find(([wait]) => wait !== '');
+  const name = sim.world.players.map((p) => p.name).find((n) => other?.[0]?.includes(n));
+  expect(other).toEqual([
+    `${name ?? '?'} lit sa réplique. La scène reprend dès que ${name ?? '?'} a lu.`,
+    '',
+  ]);
+  expect(page.body.querySelector('.scene-other')?.getAttribute('role')).toBeNull();
+  band.dispose();
+});
+
 it('un geste à tenir dit sa touche', () => {
   const sim = quietAubrune(content, 700);
   both(sim, 'n2');
@@ -130,6 +172,80 @@ it('un geste à tenir dit sa touche', () => {
     lot,
   );
   cards.frame(sim.world, 0, 0);
-  expect(zone('consigne-dite')).toContain('Espace : Tiens enfoncée.');
+  const told = zone('consigne-dite');
+  expect(told).toContain('Espace : Tiens enfoncée.');
+  expect(told).toContain(`À faire en même temps que ${sim.world.players[1].name}.`);
+  // Le même raté, deux fois, s'entend deux fois (DK06).
+  const lost = { type: 'scene_gesture', scene: 'la-draisine', part: 0, player: 0 } as const;
+  for (const at of [100, 200]) {
+    cards.onEvent({ ...lost, state: 'lost' }, 0, at);
+    expect(zone('consigne-dite')).toBe('');
+    cards.frame(sim.world, 0, at + 10);
+    expect(zone('consigne-dite')).toBe('Pas en même temps : on reprend.');
+  }
+  cards.dispose();
+});
+
+it('un point à rejoindre dit son côté et sa distance, puis qu’on y est, puis « Fait » (DK02, DK06)', () => {
+  const sim = quietAubrune(content, 700);
+  both(sim, 'n2');
+  queueScene(contextOf(sim), 'la-draisine', 0, HOOKS);
+  playThrough(sim, 'la-draisine', { until: 4 });
+  const row = {
+    who: 'me',
+    player: 0,
+    name: 'Ada',
+    text: 'Rejoins le portail.',
+    done: false,
+    state: 'idle',
+  } as const;
+  const { body } = sim.world.players[0];
+  const gesture = { type: 'stand', progress: 0, down: false, seconds: 1, options: [] } as const;
+  const model = (distance: number, done = false): SceneCardModel =>
+    ({
+      scene: 's',
+      beat: 0,
+      roleName: null,
+      together: null,
+      hasGesture: true,
+      ensemble: false,
+      allDone: done,
+      note: null,
+      rows: [
+        {
+          ...row,
+          done,
+          state: done ? 'done' : 'idle',
+          gesture: {
+            ...gesture,
+            target: { x: body.x + distance, y: body.y, radius: 1, distance },
+          },
+        },
+      ],
+    }) as unknown as SceneCardModel;
+  let shown = model(12);
+  const cards = createSceneCards(
+    {
+      root: page.body as unknown as HTMLElement,
+      content,
+      keyLabel,
+      keyTarget: window,
+      busy: () => false,
+    },
+    () => shown,
+  );
+  cards.frame(sim.world, 0, 0);
+  expect(zone('consigne-dite')).toContain('Le point est à droite, à 12 m.');
+  // En marchant, rien ne se redit.
+  const first = zone('consigne-dite');
+  shown = model(6);
+  cards.frame(sim.world, 0, 100);
+  expect(zone('consigne-dite')).toBe(first);
+  shown = model(0.5);
+  cards.frame(sim.world, 0, 200);
+  expect(zone('consigne-dite')).toContain('Tu y es.');
+  shown = model(0.5, true);
+  cards.frame(sim.world, 0, 300);
+  expect(zone('consigne-dite')).toBe('Fait.');
   cards.dispose();
 });

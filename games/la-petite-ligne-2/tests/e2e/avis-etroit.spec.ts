@@ -229,6 +229,42 @@ test('l’avis tient en trois lignes, et rien ne se croise en haut de l’écran
   await expect(notice).toBeHidden({ timeout: 20_000 });
   expect(await spoken(guest)).toEqual(['']);
   await measure(false);
+  // Le rappel replié, au plus long: deux ou trois lignes en fenêtre étroite, jamais coupé (DE07).
+  await guest.game().evaluate(() => {
+    const parts = {
+      suite: 'La fête des barrières fleuries :',
+      dit: 'Alexandrine dit « On la garde pour la fête ».',
+      tour: 'À toi : vois Ambroise Pélissier.',
+    };
+    for (const [name, text] of Object.entries(parts)) {
+      const node = document.querySelector<HTMLElement>(`.lpl-ui .decision-rappel__${name}`);
+      if (node === null) continue;
+      node.hidden = false;
+      node.textContent = text;
+    }
+    const style = document.createElement('style');
+    style.textContent =
+      '.lpl-ui .decision-rappel > .decision-rappel__entier { display: none !important }' +
+      '.lpl-ui .decision-rappel > .decision-rappel__court { display: block !important }';
+    document.head.append(style);
+  });
+  for (const width of [960, 1280, 1536])
+    for (const zoom of [1, 1.15]) {
+      const at = `${String(width)} x${String(zoom)} replié`;
+      await guest.page.setViewportSize({ width, height: Math.round((width * 9) / 16) });
+      await scaleTo(guest, zoom);
+      await pin(guest, { rappel: true, fête: true, endurance: true });
+      const parts = ['rappel', 'horloge', 'besoins', 'endurance', 'fête', 'personnage'] as const;
+      for (const pair of await crossings(guest, gi, parts)) all.push(`${at}: ${pair}`);
+      const cut = await guest.game().evaluate(() =>
+        ['dit', 'tour'].filter((name) => {
+          const node = document.querySelector<HTMLElement>(`.lpl-ui .decision-rappel__${name}`);
+          return node === null || node.scrollWidth > node.clientWidth + 1 || node.offsetHeight < 8;
+        }),
+      );
+      for (const name of cut) all.push(`${at}: ${name} coupé`);
+      if (zoom === 1) await guest.shot(`replie-${String(width)}`);
+    }
   // Le titre d'une scène, le plus long des textes livrés: l'avis, le rappel et la fête lui laissent la place.
   await guest.game().evaluate((said) => {
     // Son cadre naît avec la première scène: posé ici, avec les mêmes classes.
@@ -280,17 +316,39 @@ test('quilles: l’avis laisse voir le niveau à bulle du lanceur', async ({ bro
       const node = document.querySelector('.lpl-ui .notice > :last-child');
       if (node !== null) node.textContent = said;
     }, LONGEST[1] ?? '');
+    // Le lanceur puis le guetteur, besoins à zéro, souffle et argent affichés (DE03, DE04).
+    for (const seat of [h, g])
+      for (const need of ['hunger', 'sleep', 'hygiene'] as const)
+        await duo.setNeed(seat.index, need, 0);
+    await guest.game().evaluate((said) => {
+      const node = document.querySelector('.lpl-ui .notice > :last-child');
+      if (node !== null) node.textContent = said;
+    }, LONGEST[1] ?? '');
     const all: string[] = [];
-    for (const width of [960, 1280, 1536])
-      for (const zoom of [1, 1.15]) {
-        await host.page.setViewportSize({ width, height: Math.round((width * 9) / 16) });
-        await scaleTo(host, zoom);
-        await pin(host, { avis: true });
-        for (const pair of await crossings(host, h.index, ['avis', 'niveau', 'score', 'horloge']))
-          all.push(`${String(width)} x${String(zoom)}: ${pair}`);
-      }
+    for (const [role, side, seat] of [
+      ['lanceur', host, h],
+      ['guetteur', guest, g],
+    ] as const) {
+      await expect(side.game().locator('.lpl-ui .need--zero')).toHaveCount(3, { timeout: 20_000 });
+      await side.game().evaluate(() => {
+        const gain = document.querySelector<HTMLElement>('.lpl-ui .purse__gain');
+        if (gain === null) throw new Error('pastille');
+        gain.textContent = '+100,00 €';
+        gain.style.setProperty('opacity', '1', 'important');
+      });
+      const parts: Part[] = ['avis', 'score', 'tronc', 'horloge', 'gain', 'besoins', 'endurance'];
+      if (role === 'lanceur') parts.push('niveau');
+      for (const width of [960, 1280, 1536])
+        for (const zoom of [1, 1.15]) {
+          await side.page.setViewportSize({ width, height: Math.round((width * 9) / 16) });
+          await scaleTo(side, zoom);
+          await pin(side, { avis: true, gain: true, endurance: true });
+          for (const pair of await crossings(side, seat.index, parts))
+            all.push(`${role} ${String(width)} x${String(zoom)}: ${pair}`);
+          await side.shot(`${role}-${String(width)}-${String(zoom)}`);
+        }
+    }
     expect(all).toEqual([]);
-    await host.shot('1-niveau-et-avis');
     expect(duo.errors).toEqual([]);
   } finally {
     await duo.close();

@@ -8,13 +8,12 @@
  * `effects` (effets, babil, ambiance) ou `interface`.
  * Boucles par `AudioBufferSourceNode` (jamais `<audio loop>`, qui marque le raccord).
  */
-import { PLACE_SYSTEMS } from '../simulation/noyau/systemes-de-lieu';
-import { sceneSeenOn } from '../simulation/quetes/faits';
 import type { AudioBus } from '@duo/sdk';
 import type { RandomSource } from '@duo/sdk/sim';
 import type { GameView } from '../session';
 import type { BabbleInfo } from '../interface/dialogue';
 import type { GameEvent } from '../simulation/noyau/evenements';
+import { systemHere } from './arrivees';
 import { aboardLayer, layerGains, onlyLayer } from './ambiance';
 import { Babbler } from './babil';
 import { dbToGain, place, type Placement } from './espace';
@@ -26,6 +25,7 @@ import { heldPick, heldValue, JointTracker, type JointHit } from './tenus';
 import { CATEGORIES, type Category, type SoundDef } from './schemas';
 import type { AudioTables } from './table';
 import { generalVolumeOf } from './general';
+import { Whereabouts } from './musique/contexte';
 import { changedFields, keepFields } from '../plateforme/champs-valides';
 
 /** Ce que le moteur demande à la plateforme audio (le module `audio` du SDK le fournit). */
@@ -127,7 +127,7 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
       return ctx.decodeAudioData(await response.arrayBuffer());
     });
   const wanted = new Set<string>();
-  /** Fichiers d'un système de lieu, par son nom: chargés à son arrivée. */
+  /** Fichiers des sons tardifs, par système (`arrivees.ts`): chargés à son arrivée. */
   const late = new Map<string, Set<string>>();
   for (const { files, system } of Object.values(tables.sounds)) {
     if (system === undefined) for (const file of files) wanted.add(file);
@@ -154,10 +154,10 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     ).then(() => undefined);
   const loading = fetchAll(wanted);
 
-  /** Les sons des systèmes de lieu qui viennent d'arriver. */
+  /** Les sons tardifs dont le système vient d'arriver. */
   function fetchLate(): void {
     for (const [system, files] of late) {
-      if (PLACE_SYSTEMS.get(system)?.now() === null) continue;
+      if (!systemHere(system, view.content)) continue;
       late.delete(system);
       void fetchAll(files);
     }
@@ -310,8 +310,10 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
       else sound(hit);
     }
   }
+  const whereabouts = new Whereabouts();
   const unsubscribe = view.onEvent((event: GameEvent) => {
-    hear(event);
+    // `berthed`, que la table peut nommer: le train était déjà à quai, il n'a pas à freiner.
+    hear(event.type === 'train_arrived' ? { ...event, berthed: whereabouts.berthed } : event);
   });
 
   // --- Sons tenus réglés par le monde (roulement selon la vitesse) -----------------------------
@@ -436,13 +438,8 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
   function updateAmbience(): void {
     const world = view.world();
     if (world === null) return;
-    const { phase, place, story } = world.common;
-    const aboard = aboardLayer(
-      tables.ambience,
-      place,
-      story?.scene?.id ?? null,
-      (scene) => sceneSeenOn(world, place, scene) !== null,
-    );
+    const { phase, place, scene, seenOn } = whereabouts.read(world, now() / 1000);
+    const aboard = aboardLayer(tables.ambience, place, scene, (id) => seenOn(id) !== null);
     const gains =
       aboard === null || phase === 'travel'
         ? layerGains(tables.ambience, world.minutes, phase === 'travel')

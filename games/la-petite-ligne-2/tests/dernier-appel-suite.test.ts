@@ -505,7 +505,7 @@ describe('les leviers: qui est à son poste (JF01)', () => {
       Object.assign(sim.world.players[outside].body, { x: signal.x, y: signal.y - m });
     };
     stand(SCENE_WAITING.stageRadius - 1);
-    wait(sim, SCENE_WAITING.idleSeconds + 5);
+    wait(sim, SCENE_WAITING.untriedSeconds + 5);
     expect(still(sim)).toEqual([true, true]);
     stand(SCENE_WAITING.stageRadius + 1);
     expect(still(sim)).toEqual([false, false]);

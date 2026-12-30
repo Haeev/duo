@@ -98,7 +98,8 @@ export function decisionPending(
 /**
  * Bandeau du HUD, en haut au centre: la première décision ouverte (rarement plus d'une). Il paraît
  * une fois l'avis lu, entier le temps de se lire, puis se replie sur une ligne; tout changement le
- * rouvre. Il attend tant que l'écran est pris, et ne se dit que s'il se voit.
+ * rouvre. Le coup d'œil le déplie. Il attend tant que l'écran est pris, et ne se dit que
+ * s'il se voit.
  */
 export function createDecisionBanner(root: HTMLElement, content: Content): DecisionBanner {
   const head = el('b', { class: 'decision-rappel__titre' });
@@ -123,12 +124,15 @@ export function createDecisionBanner(root: HTMLElement, content: Content): Decis
   let drawn = '';
   /** Nouveau texte: il laisse d'abord lire l'avis. */
   let queued = false;
+  /** La décision que le bandeau montre déjà: changée, elle reste, repliée, jusqu'à la fin des avis. */
+  let known: string | null = null;
   /** Temps de lecture restant (ms), compté quand il se voit; 0: replié. */
   let left = 0;
 
   function draw(next: typeof first): void {
     drawn = next === undefined ? '' : `${next.head}|${next.body}`;
     said.say('');
+    if (next?.quest !== known) known = null;
     if (next === undefined) return;
     setText(head, next.head);
     setText(body, next.body);
@@ -158,14 +162,20 @@ export function createDecisionBanner(root: HTMLElement, content: Content): Decis
         if (signature !== drawn) draw(first);
         if (queued && !noticeUp(root)) queued = false;
       }
-      const shown = first !== undefined && !hidden && !taken && !queued;
+      const shown = first !== undefined && !hidden && !taken && (!queued || known !== null);
       show(banner, shown);
       if (shown && look) seen = isSeen(banner, root);
-      if (shown && seen && first !== undefined) {
+      if (shown) known = first?.quest ?? null;
+      // Pendant une conversation, on écoute l'habitant: le rappel se dit ensuite.
+      if (shown && seen && first !== undefined && !queued && !talkUp(root)) {
         said.say(`${first.head}. ${first.body}`);
-        if (!talkUp(root) && !noticeUp(root)) left = Math.max(0, left - elapsed);
+        if (!noticeUp(root)) left = Math.max(0, left - elapsed);
       }
-      toggle(banner, 'decision-rappel--repli', first !== undefined && left === 0);
+      toggle(
+        banner,
+        'decision-rappel--repli',
+        first !== undefined && (left === 0 || queued) && !noticeTime.glancing,
+      );
       noticeTime.banner = first !== undefined && (queued || (shown && left > 0));
     },
     dispose() {
