@@ -43,11 +43,11 @@ interface Played {
 
 /**
  * Essais à l'aveugle du 2026-12-30 (le troisième; le deuxième pour les questions 4 et 6), faits par la session principale sur ces textes: des lecteurs
- * neufs (des modèles, pas des humains), chacun avec sa seule moitié. Réussites sur six.
+ * neufs (des modèles, pas des humains), chacun avec sa seule moitié. Réussites sur six. La phrase
+ * de la 1, retouchée depuis, n'a pas été essayée: un tiers, au sort.
  */
 const READERS = new Map(
   Object.entries({
-    'un.phrase': 5 / 6,
     'deux.phrase': 0 / 6,
     'quatre.phrase': 0 / 6,
     'six.phrase': 0 / 6,

@@ -40,9 +40,9 @@
         "De l'encre d'imprimerie, rien d'autre.",
       ],
       // Sur sa feuille, pour la salle: quoi RÉPONDRE, par un aspect. Puis redit autrement.
-      "note": ["« la séance : finie à quelle heure ? »", "Une pendule, et sept chaises vides."],
+      "note": ["« la séance : ouverte à quelle heure ? »", "Une pendule, et sept chaises qu'on tire."],
       // Le juste d'abord; le jeu les mélange. Trois phrases vraies, polies, de même longueur.
-      "lines": ["La séance a été levée à 22 h 15.", "L'ordre est arrivé à 23 h 40.", "La séance a ouvert à 20 h 30."],
+      "lines": ["La séance a ouvert à 20 h 30.", "La séance a été levée à 22 h 15.", "L'ordre est arrivé à 23 h 40."],
       // Le juste d'abord. `read`: ce qu'on lit dessus une fois en main.
       "things": [
         { "name": "l'Indicateur de 1987", "read": "Horaire imprimé : « Ligne N, 5 h 12. Hautefonte. S'il est à l'heure. »" },
@@ -54,9 +54,9 @@
       // Paire juste; l'apport manque; la phrase manque. L'erreur nomme ce qu'il attendait, jamais la
       // réponse. Si les deux manquent, le jeu dit les deux, l'apport d'abord.
       "replies": {
-        "both": "Séance levée, et l'horaire court toujours. Bien.",
+        "both": "20 h 30. Et votre horaire court toujours. Bien.",
         "noThing": "C'est intéressant. C'est écrit à la main. Je vous avais demandé un imprimé.",
-        "noLine": "C'est exact, et je le note. Moi, je cherche à quelle heure ils sont allés se coucher.",
+        "noLine": "C'est exact, et je le note. Moi, je cherche à quelle heure ils se sont assis.",
       },
     },
     {
