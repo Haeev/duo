@@ -114,7 +114,7 @@ function gestureView(
   return { type: gesture.type, progress, down };
 }
 
-/** Ce que la dernière option choisie montre à ce rôle. */
+/** Ce que la dernière erreur montre à ce rôle: la sienne d'abord, sinon ce qu'il voit de celle de l'autre. */
 function noteOf(
   run: DeepReadonly<SceneRun>,
   beat: Extract<BeatDef, { do: 'await' }>,
@@ -122,7 +122,9 @@ function noteOf(
   agree: (text: string) => string,
 ): string | null {
   if (role === null) return null;
-  for (const [i, { gesture }] of beat.parts.entries()) {
+  const mine = [...beat.parts.entries()].filter(([, part]) => part.role === role);
+  const others = [...beat.parts.entries()].filter(([, part]) => part.role !== role);
+  for (const [i, { gesture }] of [...mine, ...others]) {
     const tried = run.gestures?.[i === 0 ? 0 : 1].tried;
     if (gesture?.type !== 'choose' || tried === undefined || tried === gesture.answer) continue;
     const says = gesture.options[tried]?.says;

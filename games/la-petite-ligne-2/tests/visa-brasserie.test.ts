@@ -97,7 +97,14 @@ describe('étape « visa-brasserie »', () => {
     expect(known(sim)).toBe(false);
     const money = sim.world.players.map((p) => p.money);
     takeAprons(sim);
-    const { events } = playService(sim);
+    // Trois clients comptés d'avance, trois servis pour de vrai, puis la fermeture: le service entier est
+    // dans `tests/longues/visa-service.longue.ts`.
+    const state = sim.world.places[HAUTEFONTE]?.service;
+    if (state === undefined) throw new Error('aucun service');
+    state.tally.served = 3;
+    const six = playService(sim, undefined, () => state.tally.served >= 6);
+    state.end = sim.world.tick + 1;
+    const events = [...six.events, ...playService(sim).events];
     const end = events.find((e) => e.type === 'service_ended');
     if (end?.type !== 'service_ended') throw new Error('service sans fin');
     expect(end.served).toBeGreaterThanOrEqual(6);
@@ -207,8 +214,11 @@ describe('étape annoncée (`coming`)', () => {
       edit(line.chapters.at(-1)?.steps ?? []);
     });
 
-  it('se refuse ailleurs qu’en fin de suite, et dès que son but peut être atteint', async () => {
+  it('se refuse ailleurs qu’en fin de suite', async () => {
     await expect(edited((steps) => steps.reverse())).rejects.toThrow('ailleurs qu');
+  }, 30_000);
+
+  it('se refuse dès que son but peut être atteint', async () => {
     await expect(
       edited((steps) => {
         const [visas] = steps;
@@ -216,7 +226,9 @@ describe('étape annoncée (`coming`)', () => {
         if (visas !== undefined && last !== undefined) last.done = visas.done;
       }),
     ).rejects.toThrow('retire `coming`');
-    // Sans l'annonce, un but impossible reste une erreur, comme avant.
+  }, 30_000);
+
+  it('sans l’annonce, un but impossible reste une erreur, comme avant', async () => {
     await expect(
       edited((steps) => {
         delete steps.at(-1)?.coming;

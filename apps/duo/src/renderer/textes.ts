@@ -311,6 +311,16 @@ export const t = {
   /** Jeu dont il manque des fichiers: sa carte dit pourquoi, et quoi faire. */
   abime: {
     mention: 'Abîmé sur cet ordinateur',
+    /** Retenu par un autre programme: rien ne dit qu'il est abîmé. */
+    mentionTenu: 'Retenu par un autre programme',
+    ouvre: (game: string): string => fr`Duo réessaie d'ouvrir ${game}…`,
+    recenteTenue: (game: string): string =>
+      fr`Un autre programme retient la version plus récente ${de(game)} sur cet ordinateur, souvent l'antivirus. Duo réessaie tout seul.`,
+    malgreTout: (version: string): string =>
+      fr`Choisis « Jouer quand même » pour jouer à la version ${version} en attendant.`,
+    enAttendant: (version: string): string => fr`En attendant, tu joues à la version ${version}.`,
+    invitationTenu: (game: string, name: string): string =>
+      fr`Un autre programme retient les fichiers ${de(game)}, souvent l'antivirus. Duo réessaie tout seul : tu pourras rejoindre ${name} dès que ce sera débloqué.`,
     /** L'ancienne version, fournie avec Duo, se joue en attendant. */
     recente: (game: string, version: string, mending: boolean): string =>
       mending
@@ -325,6 +335,9 @@ export const t = {
     /** Revenue deux fois d'elle-même, et deux fois abîmée. */
     recenteEnAttente: (game: string, version: string): string =>
       fr`La version ${version} ${de(game)} s'est abîmée plusieurs fois sur cet ordinateur : Duo ne la remet plus tout seul. Vérifie ton antivirus, puis choisis « Réessayer ».`,
+    /** Redemandée, et Internet manque. */
+    recenteRedemandee: (game: string, version: string): string =>
+      fr`Duo remettra la version ${version} ${de(game)} dès qu'il aura Internet. Tu peux aussi l'installer depuis un fichier.`,
     repare: (game: string): string => fr`Duo répare ${game}…`,
     /** Dite à chaque état: c'est la première inquiétude. */
     sauvegardes: fr`Tes sauvegardes ne sont pas touchées.`,
@@ -903,6 +916,9 @@ export const t = {
     titreAbime: fr`Jeu abîmé`,
     abime: (game: string): string =>
       fr`${game} est abîmé sur cet ordinateur, et le salon s'est fermé. La bibliothèque dit quoi faire.`,
+    titreTenu: 'Jeu retenu',
+    tenuFerme: (game: string): string =>
+      fr`Un autre programme retient les fichiers ${de(game)}, souvent l'antivirus : le salon s'est fermé. Duo réessaie tout seul.`,
     /** Suivi de la raison, quand elle est connue. */
     abimeFerme: (game: string): string =>
       fr`${game} est abîmé sur cet ordinateur, et le salon s'est fermé.`,
@@ -915,6 +931,9 @@ export const t = {
         fr`${name} a aussi la version ${version} : si tu la remets, vous pourrez jouer ensemble en attendant.`,
       autreVersion: (name: string, theirs: string, version: string): string =>
         fr`Attention, ${name} a la version ${theirs} : avec la version ${version}, vous ne pourrez pas jouer ensemble. Cherche plutôt un fichier de la version ${theirs}.`,
+      /** L'autre joueur a justement la version qui se joue ici: ce fichier n'apporterait rien. */
+      dejaEnsemble: (name: string, theirs: string, version: string): string =>
+        fr`Attention, ${name} a la version ${theirs}, comme toi en ce moment : avec la version ${version}, vous ne pourriez plus jouer ensemble.`,
       versionInconnue: (version: string): string =>
         fr`Vous ne pourrez jouer ensemble que si l'autre ordinateur a aussi la version ${version}.`,
       suite: fr`Une partie commencée avec la version plus récente devra attendre qu'elle revienne.`,
@@ -1033,6 +1052,10 @@ export function toastText(kind: ToastKind, name: string, save?: string | null): 
       return `${name} a quitté le salon.`;
     case 'left-broken':
       return fr`Le jeu est abîmé sur l'ordinateur ${de(name)} : ${name} a quitté le salon, le temps de le réparer.`;
+    case 'left-held':
+      return fr`Un autre programme retient le jeu sur l'ordinateur ${de(name)} : ${name} a quitté le salon, le temps que cela se débloque.`;
+    case 'closed-held':
+      return fr`Un autre programme retient le jeu sur l'ordinateur ${de(name)} : le salon s'est fermé, le temps que cela se débloque.`;
     case 'closed-broken':
       return fr`Le jeu est abîmé sur l'ordinateur ${de(name)} : le salon s'est fermé, le temps de le réparer.`;
     case 'closed-salon':
@@ -1115,6 +1138,14 @@ export function gameToastText(kind: GameToastKind, game: string, version: string
       return game === ''
         ? t.bibliotheque.illisible
         : fr`Le jeu ${game} est abîmé sur cet ordinateur. ${t.abime.sauvegardes} La bibliothèque dit quoi faire.`;
+    case 'game-held':
+      return fr`Un autre programme retient les fichiers ${de(game)}, souvent l'antivirus. Duo réessaie tout seul. ${t.abime.sauvegardes}`;
+    case 'game-newer-held':
+      return fr`${t.abime.recenteTenue(game)} ${t.abime.sauvegardes} ${t.abime.enAttendant(version)}`;
+    case 'game-released':
+      return fr`C'est débloqué : ${game} est de nouveau prêt.`;
+    case 'game-released-join':
+      return fr`C'est débloqué : ${game} est de nouveau prêt. Tu peux rejoindre le salon.`;
     case 'game-newer-unreadable':
       return fr`Une version plus récente ${de(game)} est abîmée sur cet ordinateur. ${t.abime.sauvegardes} En attendant, tu joues à la version ${version}.`;
     case 'game-settings-failed':

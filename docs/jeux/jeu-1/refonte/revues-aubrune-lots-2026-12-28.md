@@ -15283,3 +15283,92 @@ Deux lots, « SHA CONFIRMÉ » par leur équipe, fusion à blanc sans conflit, a
 **Essais rejoués par la maître**: 6 fichiers, 51 essais sur 51, code 0, le plus long à 5,2 s.
 
 Non vérifié par la maître: les parcours au navigateur des deux lots (avis de scène 9 sur 9, draisine dix passages verts selon les équipes) et tout ce qui se joue sur deux machines.
+
+## Entrée de la fournée 97 (30 décembre, essais rejoués à 14 h 00)
+
+Avant elle, les 25 contrôles rapides ont fini à 0 sur la tête de la fournée 96 (13 h 56; démarrage 2 624 691 octets, reste 75 309).
+
+Cinq lots, « SHA CONFIRMÉ » par leur équipe, fusion à blanc sans conflit, aucun lien symbolique, aucun plafond touché.
+
+| Lot | Sha | Ce qui entre | Contrôle de la maître |
+|---|---|---|---|
+| Tramway | e3a727345 | GV01 à GV07 et JP05: une scène laissée en plein compte se range et se rend; chacun lit l'indice de sa propre erreur; une réponse juste rend les touches; l'écran du tram dit la porte fermée et ne prévient qu'une fois; « trop tard » à 8 h 30 | chaque ligne d'essai retirée lue en contexte: les `toBeDefined` deviennent des égalités sur le jour, l'affirmation « rien n'est annoncé à l'autre » est gardée dans une aide, l'essai des passants garde ses trois affirmations sur une minute de pointe sur six et sa version entière passe aux essais longs (42 s, à la demande) |
+| Petites tâches | f1dab7c75 | l'ardoise du fournil à l'angle ouest de la façade; le lumignon; KI01 | planche à cinq vues regardée: porte et vitres dégagées, à 1,7 m du point de passage, un passant passe à côté. Aubrune: 0 alerte de portes et abords, 1 exception |
+| Midi pile | 228b8ba40 | une ligne au README du service (essais longs: 31 sur 31) | une ligne de documentation |
+| I, sons | f7294d78 | huit gestes muets reçoivent un son déjà présent (manger, offrir, outil amélioré, matériaux, réveil remonté, coupé, qui sonne, sac) | aucun fichier son neuf; les huit libellés relus; aucune ligne d'essai retirée |
+| H, Duo | 3dc685e79c51 | LC01 à LC12, GF05, GF06 | aucune ligne d'essai retirée; un délai neuf d'une seconde (`SAVE_PATIENCE_MS`), aucun délai existant touché; relecture par des tiers lancée |
+
+**Essais rejoués par la maître**: 10 fichiers, 124 essais sur 124, code 0, le plus long à 6,5 s. Hautefonte: 114 alertes de portes et abords, inchangé.
+
+Non vérifié par la maître à cette heure: les essais de Duo (ils passent avec les contrôles rapides, lancés ensuite), les parcours au navigateur, rien à l'oreille.
+
+### Contrôles rapides sur la fournée 97, et relecture de Duo par des tiers
+
+Les 25 contrôles rapides ont fini à 0 sur la tête 2bab72445b4c (14 h 15; Duo: 62 fichiers, 878 essais; démarrage 2 625 915 octets, reste 74 085).
+
+Relecture de la tranche du lot H (3dc685e79c51) par trois relecteurs tiers, chaque constat repris par un vérificateur qui a cherché à le réfuter en lisant le code: 13 constats, 12 confirmés, 1 incertain. La maître a lu elle-même la ligne du seul constat important. Duo 0.5.0 n'est pas prête.
+
+| N° | Gravité | Verdict | Où | Constat |
+|---|---|---|---|---|
+| LD04 | important | confirmé | platform.ts:1376 | après un plantage en partie, si une version fournie avec Duo prend le relais, le salon ne se ferme plus et la réparation ne part jamais; deux versions différentes chez les deux joueurs |
+| LD01 | moyen | confirmé | installer.ts:618 | un échec passager sur l'archive de l'ancienne version fait passer à l'archive mise de côté, puis le ménage efface l'ancienne (LC01 revient) |
+| LD05 | moyen | confirmé | platform.ts:1467 | un jeu installé, abîmé et injouable est annoncé comme joué « en ce moment » |
+| LD09 | moyen | confirmé | home.tsx:283 | la carte de la version en attente dit faux dès que « Réessayer » agit avec Internet |
+| LD07 | moyen | confirmé | home.tsx:475 | « Jouer quand même » puis « Réessayer »: le focus clavier se perd |
+| LD08 | moyen | confirmé | salon.tsx:202 | le même focus perdu au salon quand les deux versions sont égales |
+| LD02 | mineur | confirmé | library.ts:454 | « Réessayer » télécharge le jeu entier pour rien pendant la remise locale |
+| LD06 | mineur | confirmé | shelf.ts:187 | annonce à tort « une version plus récente est abîmée » quand la version fournie est la même |
+| LD10 | mineur | confirmé | fake-bridge.ts:1285 | le faux pont des essais ne garde pas l'accord « jouer quand même »: un essai y passerait vert à tort |
+| LD11 | mineur | confirmé | mise-a-jour-ratee.spec.ts:300 | l'essai de LC06 ne clique jamais « Réessayer » |
+| LD12 | mineur | confirmé | home.tsx:312 | régression: la bibliothèque reprend le focus que le joueur a quitté |
+| LD13 | mineur | confirmé | home.tsx:517 | « Rejoindre » inactif prend le focus sans dire pourquoi au lecteur d'écran |
+| LD03 | mineur | incertain | returns.ts:122 | un effacement lancé hors de la file d'écriture peut croiser l'écriture suivante |
+
+Les treize sont renvoyés au lot H (tranche 35), LD04 d'abord.
+
+Histoire d'Hautefonte, passe 2 bis (1d1b814b80d6): second contrôle par trois relecteurs, notes 7, 6,5 et 6,5; script des votes rejoué par la maître, sortie identique. Trente constats K01 à K30 et dix décisions dans `hautefonte/13-passe-2-bis-contradiction.md`. Une passe 2 ter est demandée.
+
+## Entrée de la fournée 98 (30 décembre, essais rejoués à 14 h 18)
+
+Six lots, « SHA CONFIRMÉ » par leur équipe, fusion à blanc sans conflit, aucun lien symbolique, aucun plafond touché.
+
+| Lot | Sha | Ce qui entre | Contrôle de la maître |
+|---|---|---|---|
+| J, outils | fb17a7622 | l'outil des planches et l'Atelier attendent les personnages et les outils tenus en main avant la première image | planche avant et après regardée: les mannequins et les silhouettes noires ont laissé place aux personnages habillés. Une attente du réseau retirée d'un outil de capture, remplacée par une attente explicite des personnages; aucun essai ne s'en nourrit |
+| Contenu de Combe | 3d8e35918399 | la placette meublée (62 éléments, 19 gestes), huit meubles à lire, deux essais neufs, le plan mis à jour | planches de la placette (midi et 23 h) et des portes de la rue regardées de près: chaque porte et son seuil sont dégagés, les réverbères sont à côté des portes et non devant, l'arbre de la placette a son carré de terre. Deux points renvoyés à l'équipe (voir plus bas). Portes et abords de Combe: 0 erreur, 0 alerte, 0 exception; vitrines toujours « non jugées » faute de manifeste |
+| H, Duo | a0e0e444f62d | GF01: un jeu retenu par un autre programme ne se dit plus « abîmé » | aucune ligne d'essai retirée; cinq phrases neuves relues et validées; essais de Duo rejoués par les contrôles rapides |
+| Histoire d'Hautefonte | 1d1b814b80d6 | passe 2 bis, proposition | second contrôle fait, passe 2 ter demandée |
+| Histoire de Combe | 982abef0edd6 | passe 2 bis, proposition | second contrôle en cours |
+| Histoire d'Aubrune | 7f7c98f6ab20 | passe 2 bis, proposition; rien n'entre dans le jeu sans l'accord du client | second contrôle en cours |
+
+Les trois documents d'histoire sont des propositions: ils entrent au dépôt pour que les équipes les lisent, pas dans le jeu.
+
+**Essais rejoués par la maître**: 3 fichiers, 18 essais sur 18, code 0. `pnpm lieu combe-veilleuse --verifier` rend le code 1 parce que les deux fichiers fabriqués de Combe ne sont pas versionnés (« créé »), comme pour Hautefonte: 0 erreur.
+
+Renvoyé à l'équipe du contenu de Combe, vu sur les planches: sur la placette, une tache rectangulaire pâle sur le pavé à gauche de la table (objet transparent ou reste de rendu, à expliquer); dans la rue, à un angle de maison, une ardoise et une chaise au pied d'un emmarchement gris (à vérifier: rien au débouché d'un passage). Les planches datent d'avant l'ambiance lugubre: à refaire.
+
+Trois écarts au plan de la placette, jugés: pas de charrette bâchée (accepté, les étals restent à Hautefonte); une piste de quilles en plus (acceptée: un village qui jouait, et un jeu arrêté net dit l'abandon mieux qu'un meuble); le baquet plein d'eau (accepté: l'eau de pluie de trente ans).
+
+### Contrôles rapides sur la fournée 98, et second contrôle des histoires
+
+Les 25 contrôles rapides ont fini à 0 sur la tête 356bd7950ef8 (14 h 31; Duo: 63 fichiers, 886 essais; démarrage 2 625 915 octets, reste 74 085).
+
+Second contrôle des passes 2 bis par six relecteurs: Combe-Veilleuse 7, 7 et 6,5 (30 constats M01 à M30, 5 bloquants, dans `combe-veilleuse/14-passe-2-bis-contradiction.md`); Aubrune 6, 7 et 7 (30 constats B01 à B30, 1 bloquant, dans `histoire-aubrune-passe-2-bis-contradiction.md`). Une passe 2 ter est demandée aux deux équipes.
+
+### Entrée du lot K (pied des pièces mobiles) et troisième contrôle de l'histoire d'Hautefonte
+
+Lot K, fa4e103383ee: fusion à blanc sans conflit, 4 fichiers, aucun plafond touché. Le liseré du pied d'une pièce mobile se compte maintenant depuis le bas de son modèle (`INK_RISE`). Planche avant et après regardée: la barrière du passage à niveau retrouve ses bandes rouges et blanches, et elle barre la route, pas la voie; la draisine, l'ardoise du marché et la rame de tramway ne changent pas. Essai neuf `tests/rendu/pied-des-pieces.test.ts` (3 cas) et `tests/rendu/tramway-rames.test.ts` (13 cas) rejoués: 16 sur 16, plus long 4,9 s.
+
+Garde interne élargie, par décision de la maître: `tests/demarrage-sans-moteurs.test.ts` admettra `primes.ts` au démarrage (fichier pur de 35 lignes, 432 octets, annoncé par le réseau avant d'y toucher; le plafond de démarrage reste 2 700 000). Deux autres lignes d'essais existants accordées, la spécification ayant changé par décision: `tests/rendu/gare-et-voirie.test.ts` l. 241 (seuls le heurtoir et les traverses ont droit au fichier commun, et doivent y être) et `tests/rendu/tramway-rames.test.ts` l. 83 à 135 (le liseré entoure la portière visée et son marchepied). Une ligne ajoutée accordée dans `tests/reseau-etat-partage.test.ts` (valeur du champ neuf `hush`).
+
+Histoire d'Hautefonte, passe 2 ter (b4d0f9e29ac2, proposition): script des votes extrait et relancé, sortie identique au document. Deux relecteurs: 7 et 6,5; 24 constats T01 à T24, 3 bloquants, dans `hautefonte/13-passe-2-ter-contradiction.md`.
+
+### Entrée de la lanterne du tunnel, tour des portes d'Aubrune, troisièmes passes d'histoire (14 h 47)
+
+Petites tâches, 37 (9889325e0): une lanterne de paroi à 2 m au nord de la plaque du tunnel. Fusion à blanc sans conflit, 5 fichiers. Planche regardée (jour, nuit, vue large, caméra à 135 degrés): la flèche se lit et la lanterne ne la masque pas. Une exception `piece-adaptee` écrite avec sa raison (une applique du dehors dans une galerie). Rejoué: `pnpm coherence aubrune` 0 erreur, 0 alerte, 1 exception; `pnpm lieu aubrune --verifier` 0 erreur; 5 fichiers d'essais du tunnel et du catalogue, 80 cas sur 80 en 11 s.
+
+Tour des portes d'Aubrune par la maître (demande du client du 30 décembre): une planche de l'Atelier autour de chacune des 16 portes de `carte.json` (rayon 7 m, 10 h, jour 1), regardées une par une. Aucun objet sur un seuil. Deux présences voulues, raison écrite au plan: `moulin-friche-1` (l'herbe au pied de la porte du moulin tant que la vanne est fermée, exception déjà acceptée) et `jardin-tonneau` (le tonneau d'eau de pluie contre la guérite du cantonnier). Les neuf alertes « emprises » que l'Atelier affiche sur chaque planche (ronces, pierre de l'étang, boîte de Lucie, murets de l'édicule, escalier du tunnel) sont des emprises posées sur une case de mur: lues, aucune ne gêne un passage.
+
+Histoire, passes 2 ter entrées comme propositions: Combe-Veilleuse 45127e20b2c2, Aubrune a4b09767912e (un fichier chacune). Relecture par quatre tiers et deux contradicteurs en cours.
+
+Vu sur les planches de l'équipe des plans d'Hautefonte (d61f8d4422, pas entré): la maison des Tramways devenue une longue façade grise, la cour des voyageurs presque vide à 12 h 15, une pile de traverses contre un candélabre. Renvoyé. La branche contient encore bd4b33b62, retenu.

@@ -193,12 +193,13 @@ export function Salon({
     if (saveWindow === null) setSaveDialog(null);
   }, [saveWindow]);
 
-  // Le bouton qui avait le focus a disparu avec sa note (partie choisie, partie arrivée).
+  // Le bouton qui avait le focus a disparu avec sa note (partie choisie, partie arrivée, mise à jour
+  // aboutie).
   const noteKind = salon.saveNote?.kind ?? null;
   const accepted = salon.saveNote?.kind === 'unreceived' && salon.saveNote.accepted;
   useEffect(() => {
     if (document.activeElement === document.body) main.current?.focus();
-  }, [noteKind, accepted, saveWindow, salon.saveSyncing]);
+  }, [noteKind, accepted, saveWindow, salon.saveSyncing, updatesHere]);
 
   // Départ libre malgré un choix à lire: un « Entrée » donné par habitude ne doit pas le sauter.
   // Le focus va au choix, qui ne répond pas à Entrée; « C'est parti » reste à une touche de là.
