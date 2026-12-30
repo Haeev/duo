@@ -152,6 +152,21 @@ describe('murs de soutènement', () => {
   });
 });
 
+describe('façade peinte', () => {
+  it('monte avec sa maison, du pied à la corniche', () => {
+    const door = { x: 83, y: 149 };
+    const shape = buildingShape('auberge', { rect: { x: 75, y: 139, w: 17, h: 10 }, door });
+    const face = {
+      ...{ x0: 75, z0: 149, x1: 92, z1: 149, top: 9, nx: 0, nz: 1, variant: 0, ground: 4 },
+      ...{ floor: 3, bay: 2, door: -1, seed: 0.5, color: '#ffffff' },
+    };
+    const up = raiseBuilding({ ...shape, facades: [face] }, door, field).facades?.[0];
+    const base = field.groundAt(83, 149);
+    expect(up?.top).toBeCloseTo(9 + base, 6);
+    expect(up?.bottom).toBeCloseTo(base, 6);
+  });
+});
+
 describe('hauteur visée', () => {
   it('monte sans saut, se pose d’un coup à l’arrivée, reste à 0 sans étage', () => {
     const rise = new FocusRise();
