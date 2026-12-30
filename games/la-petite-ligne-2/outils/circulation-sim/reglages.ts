@@ -52,6 +52,7 @@ export const REGLAGES = {
     pas: 0.4,
     pousse: 0.5,
     oubli: 4,
+    tour: 20,
   },
   passant: { rattrape: 0.9, devant: 0.65, travers: 0.45 },
   /** Place d'un passant debout au bord (m²), et longueur de bordure où un coin s'étale (m). */
