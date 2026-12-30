@@ -38,6 +38,7 @@ import { MUSIC } from '../src/simulation/musique/reglages';
 import { EARLY_WAKE_KEY } from '../src/simulation/noyau/horloge';
 import { recordKey } from '../src/simulation/peche/lecture';
 import { isDish } from '../src/simulation/quetes/auteurs';
+import { beforeDecisionKey } from '../src/simulation/quetes/decisions';
 import { arrivalKey, deliveryKey, sceneKey, zoneKey } from '../src/simulation/quetes/faits';
 import { storyReadKey } from '../src/simulation/quetes/index';
 import { activeSteps } from '../src/simulation/quetes/moteur';
@@ -49,6 +50,12 @@ import { lookRevealedKey } from '../src/simulation/regles/apparence';
 import { playerFactKey } from '../src/simulation/regles/memoire';
 import { pieceKey } from '../src/simulation/regles/recompenses';
 import { RULES } from '../src/simulation/regles/reglages';
+import { ARCHIVES } from '../src/simulation/rapprochements/reglages';
+import { caseKey, threadMemo } from '../src/simulation/rapprochements/lecture';
+import { wishKey, windowItems } from '../src/simulation/rue/lecture';
+import { STREET } from '../src/simulation/rue/reglages';
+import { sightKey } from '../src/simulation/tramway/lecture';
+import { TRAMWAY } from '../src/simulation/tramway/reglages';
 import { ALARM_KEY } from '../src/simulation/scenes/reveil';
 import { byteLength } from '../src/reseau/tranches';
 import { newSim } from './aides';
@@ -224,6 +231,81 @@ function placeFacts(content: Content, id: string, place: PlaceContent, write: Wr
         write(full, COUNT);
 }
 
+/** Les prénoms que l'histoire donne aux bêtes d'un abri (effets `adopt_animal`), par abri. */
+function animalNames(content: Content): [string, string][] {
+  const out: [string, string][] = [];
+  const visit = (node: unknown): void => {
+    if (typeof node !== 'object' || node === null) return;
+    if ('type' in node && node.type === 'adopt_animal' && 'shelter' in node && 'name' in node)
+      out.push([String(node.shelter), String(node.name)]);
+    for (const child of Object.values(node)) visit(child);
+  };
+  for (const place of Object.values(content.places))
+    visit([place.dialogues, place.quests, place.scenes, place.requests]);
+  return out;
+}
+
+/** Ce que retiennent la rue, le tramway, les archives, les dons en attente et la basse-cour. */
+function sideFacts(content: Content, write: Write): void {
+  const slug = (name: string): string =>
+    name
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-');
+  // Une bête de l'histoire renommée laisse son prénom d'origine.
+  for (const [shelter, name] of animalNames(content))
+    write(`elevage.${shelter}.${slug(name)}`, true);
+  const windows = new Map<string, string>();
+  for (const [id, place] of Object.entries(content.places)) {
+    for (const p of BOTH) write(`${DIALOGUES.postponedPrefix}.${id}.j${String(p)}`, true, p);
+    for (const object of place.map.objects)
+      for (const brick of content.props[object.type]?.bricks ?? []) {
+        if (brick.brick === 'read' && brick.notebook !== undefined) write(brick.notebook, true, 1);
+        if (brick.brick === 'feed') {
+          write(STREET.earnings.memoryKey, COUNT);
+          if (brick.bond !== undefined) write(`${STREET.feed.bondPrefix}.${brick.bond}`, COUNT);
+        }
+        const shop = brick.brick === 'browse' ? place.shops[brick.shop] : undefined;
+        for (const item of shop === undefined ? [] : windowItems(shop))
+          windows.set(item, shop?.id ?? '');
+      }
+    // Un don de scène, de lettre ou de rendez-vous attend la place dans les poches.
+    const waits = (source: string, value: string): void => {
+      for (const p of BOTH) write(`dons.${id}.${source}.j${String(p)}`, value, p);
+    };
+    for (const scene of Object.values(place.scenes))
+      scene.beats.forEach((beat, i) => {
+        if (beat.do === 'effects' && beat.effects.some((e) => e.type === 'give_item'))
+          waits(scene.id, `scene-${String(i)}`);
+      });
+    for (const [letter, def] of Object.entries(place.orders?.letters ?? {}))
+      if (def.attach.some((e) => e.type === 'give_item')) waits(letter, 'lettre');
+    const trams = content.time.trams[id];
+    for (const [meeting, def] of Object.entries(trams?.meetings ?? {}))
+      if (def.effects.some((e) => e.type === 'give_item')) waits(meeting, 'rendez-vous');
+    for (const p of BOTH) {
+      for (const stop of Object.keys(trams?.stops ?? {}))
+        write(sightKey(stop, p), TRAMWAY.memory.done, p);
+      for (const line of Object.values(trams?.lines ?? {}))
+        if (line.gift !== undefined)
+          write(playerFactKey(`${TRAMWAY.memory.gift}.${line.id}`, p), TRAMWAY.memory.done, p);
+    }
+    for (const def of Object.values(content.book.archives[id]?.cases ?? {})) {
+      const found = def.links.map((link) => ({ id: link.id, way: 9 }));
+      write(`${caseKey(def.id)}.${ARCHIVES.memory.threads}`, threadMemo(99, def, found));
+    }
+    for (const line of Object.values(place.quests))
+      for (const { decision } of line.chapters.flatMap((c) => c.steps))
+        if (decision?.reopens !== undefined)
+          write(beforeDecisionKey(decision.id), longest(decision.options));
+  }
+  // La liste d'envies d'un joueur est bornée: les plus longues.
+  const wishes = [...windows].sort(([a], [b]) => b.length - a.length);
+  for (const [item, shop] of wishes.slice(0, STREET.browse.maxWishes))
+    for (const p of BOTH) write(wishKey(item, p), shop, p);
+}
+
 /** Les faits du duo qu'une conversation écrit: eux seuls retiennent qui parlait (`signFact`). */
 function spokenFacts(content: Content): Set<string> {
   const effects = Object.values(content.places)
@@ -253,6 +335,7 @@ function everyFact(content: Content): Record<string, Fact> {
   for (const [key, values] of collectFacts(content))
     write(key, values === null ? COUNT : longest(values));
   for (const [id, place] of Object.entries(content.places)) placeFacts(content, id, place, write);
+  sideFacts(content, write);
   for (const recipe of Object.keys(content.recipes)) write(recipeKey(recipe), COUNT);
   for (const plan of Object.keys(content.plans)) write(planKey(plan), COUNT);
   for (const item of Object.keys(content.items)) write(obtainedKey(item), true);

@@ -126,7 +126,6 @@ describe('l’invité est prévenu comme l’hôte (AM01)', () => {
     const guest = cardsFor(() => guestWorld(sim), 1);
     sim.world.minutes = 350;
     wait(sim, 0.5);
-    const before = byteLength(packCommon(sliceMessage(sim.world, 'common'), content));
     expect(guestWorld(sim).common.story?.paused).toHaveLength(1);
     expect(guest.read(0)).toBeNull();
     const revision = sim.revisions.common;
@@ -136,6 +135,13 @@ describe('l’invité est prévenu comme l’hôte (AM01)', () => {
     expect(guestWorld(sim).common.story?.paused).toHaveLength(1);
     expect(guest.read(1000)).toMatch(/L'autorail crème.*lanterne/);
     const wire = byteLength(packCommon(sliceMessage(sim.world, 'common'), content));
+    // Le même instant sans la scène rangée: ce qu'elle coûte vraiment.
+    const story = sim.world.common.story;
+    if (story?.paused === undefined) throw new Error('rien de rangé');
+    const { paused } = story;
+    story.paused = [];
+    const before = byteLength(packCommon(sliceMessage(sim.world, 'common'), content));
+    story.paused = paused;
     process.stdout.write(`dernier appel chez l'invité: +${String(wire - before)} octets\n`);
     expect(wire - before).toBeLessThanOrEqual(CALLED_BYTES);
     // Aucune ne voyage pendant un trajet.

@@ -144,6 +144,16 @@ function EndScreen({
   );
 }
 
+function StudioDetail({ text }: { text: string | undefined }): JSX.Element | null {
+  if (text === undefined) return null;
+  return (
+    <details class="petit texte-second" data-testid="detail-studio">
+      <summary tabIndex={0}>{t.arretJeu.detail}</summary>
+      <p class="detail-studio">{text}</p>
+    </details>
+  );
+}
+
 function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }): JSX.Element {
   const peerName = state.peer.status === 'unknown' ? null : state.peer.profile.pseudo;
   const dismiss = (): void => {
@@ -232,7 +242,13 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
   }
   return (
     <Dialog
-      title={notice.kind === 'versions-differ' ? t.arretJeu.titreVersions : t.arretJeu.titre}
+      title={
+        notice.kind === 'versions-differ'
+          ? t.arretJeu.titreVersions
+          : notice.kind === 'game-broken'
+            ? t.arretJeu.titreAbime
+            : t.arretJeu.titre
+      }
       message="M-14"
       back={{ label: t.arretJeu.compris, testId: 'arret-jeu-compris', onClick: dismiss }}
     >
@@ -240,13 +256,21 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
         <>
           <p>{t.arretJeu.texte(notice.gameName)}</p>
           <SaveFate view={notice} prefix="arret-jeu" peerName={peerName ?? ''} />
+          <StudioDetail text={notice.detail} />
         </>
       ) : notice.kind === 'versions-differ' ? (
         <p data-testid="versions-differentes">{t.arretJeu.versions}</p>
-      ) : (
-        <p>
-          {t.arretJeu.echecChargement(notice.gameName, notice.where === 'peer' ? peerName : null)}
+      ) : notice.kind === 'game-broken' ? (
+        <p data-testid="jeu-trouve-abime">
+          {t.arretJeu.abime(notice.gameName)} {t.abime.sauvegardes}
         </p>
+      ) : (
+        <>
+          <p>
+            {t.arretJeu.echecChargement(notice.gameName, notice.where === 'peer' ? peerName : null)}
+          </p>
+          <StudioDetail text={notice.detail} />
+        </>
       )}
     </Dialog>
   );

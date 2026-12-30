@@ -195,10 +195,10 @@
       "factor": 1.1
     }
   ],
-  "refusal": "Pas du bois.",
+  "refusal": "Pas pour l'atelier.",
   "lines": {
     "bought": "Bien. Ça tiendra.",
-    "sold": "Bon bois. Tiens.",
+    "sold": "Bon. Ça servira. Tiens.",
     "noMoney": "Pas les sous. Reviens.",
     "closed": "Atelier fermé. C'est la fête. Reviens après."
   },

@@ -168,13 +168,19 @@ describe('briques de la rue', () => {
     // La tranche « lieu » les porte vers l'invité, et son schéma les accepte.
     const message = JSON.parse(JSON.stringify(sliceMessage(sim.world, 'place'))) as unknown;
     expect(v.safeParse(SLICE_SCHEMAS.place, message).success).toBe(true);
-    // Densité (12-densite.md 1.5): chaque brique de la rue compte VOIR et INTERAGIR.
+    // Densité (12-densite.md 1.5): chaque brique de la rue compte VOIR et INTERAGIR, sauf attendre: INTERAGIR seul.
     for (const id of Object.keys(STREET_PROPS))
       expect(densityOf(content.props[id]?.bricks ?? [])).toEqual({
-        voir: 1,
+        voir: content.props[id]?.bricks.some((b) => b.brick === 'wait') === true ? 0 : 1,
         faire: 0,
         interagir: 1,
       });
+    // Un banc: « Jouer ici » s'efface sans instrument en main, il reste s'asseoir.
+    expect(densityOf(content.props.banc?.bricks ?? [])).toEqual({
+      voir: 0,
+      faire: 0,
+      interagir: 1,
+    });
   });
 
   it('lire: la bulle dit « Lire », les deux lisent la même variante, le carnet commun la retient', () => {
