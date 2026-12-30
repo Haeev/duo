@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "ronces-maison",
   "name": "Ronces",
-  "model": "bramble",
+  "model": "bramble-bare",
   "size": {
     "w": 1,
     "h": 1

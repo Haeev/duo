@@ -4848,28 +4848,12 @@
       "pourquoi": "l'ancien jardin du cantonnier: ce qui repousse seul au pied de sa bêche, une chose par saison"
     },
     {
-      "id": "jardin-pommier",
-      "type": "pommier-d-automne",
-      "x": 330.5,
-      "y": 80.5,
-      "rotation": 0,
-      "pourquoi": "le pommier du cantonnier, retourné au sauvage: il ne donne plus qu'à l'automne"
-    },
-    {
       "id": "poseurs-brasero",
       "type": "brasero-eteint",
       "x": 349.5,
       "y": 85.5,
       "rotation": 0,
       "pourquoi": "le brasero des poseurs, entre le banc et la voie, froid depuis la fermeture"
-    },
-    {
-      "id": "friche-bouleau-n",
-      "type": "bouleau",
-      "x": 367.5,
-      "y": 84.5,
-      "rotation": 0,
-      "pourquoi": "un bouleau dans l'herbe du creux: le premier arbre à prendre là où l'on ne passe plus"
     },
     {
       "id": "friche-lorry",
@@ -5070,6 +5054,22 @@
       "y": 60,
       "rotation": 0,
       "pourquoi": "la coupe de Basile, vers le carrefour du bas"
+    },
+    {
+      "id": "jardin-pommier",
+      "type": "pommier-d-automne",
+      "x": 330.5,
+      "y": 80.5,
+      "rotation": 0,
+      "pourquoi": "le pommier du cantonnier, retourné au sauvage: il ne donne plus qu'à l'automne"
+    },
+    {
+      "id": "friche-bouleau-n",
+      "type": "bouleau",
+      "x": 367.5,
+      "y": 84.5,
+      "rotation": 0,
+      "pourquoi": "un bouleau dans l'herbe du creux: le premier arbre à prendre là où l'on ne passe plus"
     },
     {
       "id": "pommier-verger",

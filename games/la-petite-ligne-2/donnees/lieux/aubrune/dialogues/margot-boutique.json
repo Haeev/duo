@@ -44,7 +44,7 @@
     "n3": {
       "kind": "line",
       "speaker": "margot",
-      "text": "Et je te prends tes mûres et tes coquelicots: confitures et bouquets partent par le train du samedi.",
+      "text": "Et je te prends mûres et coquelicots: confitures et bouquets partent par le train du samedi. Bûches et pierres aussi, pour la cour.",
       "next": "choix"
     },
     "choix": {
@@ -92,7 +92,7 @@
         }
       ],
       "next": "merci",
-      "otherwise": "refus"
+      "otherwise": "v-refus"
     },
     "merci": {
       "kind": "line",
@@ -104,7 +104,28 @@
     "refus": {
       "kind": "line",
       "speaker": "margot",
-      "text": "Ah. Poches trop pleines ou bourse trop vide ? Dans les deux cas, je te la garde.",
+      "text": "Ah. Il te manque {manque}. Je te la garde au frais, va.",
+      "next": null
+    },
+    "v-refus": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "money_at_least",
+              "amount": 160
+            }
+          ],
+          "next": "poches"
+        }
+      ],
+      "otherwise": "refus"
+    },
+    "poches": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Ah. Tes poches débordent. Fais de la place, je te la garde au frais.",
       "next": null
     }
   }

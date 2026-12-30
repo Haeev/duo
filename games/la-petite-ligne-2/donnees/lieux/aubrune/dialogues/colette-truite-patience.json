@@ -10,9 +10,18 @@
       "equals": "ouvert"
     },
     {
-      "type": "days_since",
-      "key": "aubrune.soupe.truite",
-      "atLeast": 2
+      "type": "any",
+      "conditions": [
+        {
+          "type": "days_since",
+          "key": "aubrune.soupe.truite",
+          "atLeast": 2
+        },
+        {
+          "type": "season_is",
+          "seasons": ["winter"]
+        }
+      ]
     },
     {
       "type": "not",
@@ -31,8 +40,23 @@
     }
   ],
   "once": null,
-  "start": "n1",
+  "start": "saison",
   "nodes": {
+    "saison": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "season_is",
+              "seasons": ["winter"]
+            }
+          ],
+          "next": "n1-hiver"
+        }
+      ],
+      "otherwise": "n1"
+    },
     "n1": {
       "kind": "line",
       "speaker": "colette",
@@ -45,6 +69,12 @@
       "text": "Va voir Achille, au fournil. Il pêche en dormant, et il dort beaucoup. Il lui en reste forcément une. Ne dis pas que c'est moi.",
       "emote": "idea",
       "next": null
+    },
+    "n1-hiver": {
+      "kind": "line",
+      "speaker": "colette",
+      "text": "Une truite, en plein hiver ? Elles dorment au fond, et tu n'en tireras aucune. Ma marmite, elle, n'attendra pas le printemps.",
+      "next": "n2"
     }
   }
 }
