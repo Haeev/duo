@@ -108,6 +108,22 @@ describe('arbres dans l’eau, sur un ouvrage, dans un bâtiment', () => {
   });
 });
 
+describe('arbres sur un talus', () => {
+  it('terre et herbe d’une pente: rien', () => {
+    expect(
+      controlerArbres(
+        {
+          width: 3,
+          height: 3,
+          terrain: { legend: ['talus'], runs: [0, 9] },
+          objects: [arbre(1.5, 1.5)],
+        },
+        FICHES,
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe('essences et exceptions du dehors', () => {
   it('les essences se lisent au manifeste des décors, états exclus', () => {
     const essences = lireEssences();

@@ -289,8 +289,10 @@ export function createFileStore(filePath: string, options: FileStoreOptions = {}
   const readAgain = async (patienceMs: number): Promise<void> => {
     const main = await readFrom(filePath, patienceMs);
     if (main === 'held') return;
-    place = main === 'damaged' ? 'spoilt' : 'sound';
-    heldThenSpoilt = main === 'damaged';
+    // Mis de côté tout à l'heure, sans que le neuf ait pu s'écrire: il reste à refaire, et à dire.
+    const gone = main === 'damaged' || (main === 'missing' && asideDone);
+    place = gone ? 'spoilt' : 'sound';
+    heldThenSpoilt = gone;
     givenUp = false;
     await rm(unreadMark, { force: true }).catch(() => undefined);
     if (typeof main !== 'object') return;

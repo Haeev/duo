@@ -18,6 +18,8 @@ export interface HistoireSettings {
   readonly fadeFallbackMs: number;
   /** Annonce d'une scène abandonnée, son heure passée (ms): deux phrases à lire. */
   readonly missedMs: number;
+  /** Fête manquée: temps laissé (ms) à l'hôte pour dire que son ouverture attend, rangée. */
+  readonly feastWaitMs: number;
   /** Congé d'un habitant que son train appelle (ms): une phrase. */
   readonly farewellMs: number;
   /** Une conversation fermée depuis moins que cela (ms) est celle que le congé vient de finir. */
@@ -39,6 +41,7 @@ export const HISTOIRE_SETTINGS: HistoireSettings = {
   sceneTitleMs: 3500,
   fadeFallbackMs: 600,
   missedMs: 10_000,
+  feastWaitMs: 3000,
   farewellMs: 5000,
   ownTalkMs: 1000,
   retryMs: 3000,

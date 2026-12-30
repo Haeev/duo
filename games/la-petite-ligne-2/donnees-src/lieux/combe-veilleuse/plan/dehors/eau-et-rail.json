@@ -1,0 +1,16 @@
+{
+ "schema": 1,
+ "eaux": [
+  {"id": "ruisseau", "nom": "le ruisseau de la combe", "largeur": 2, "pts": [[72, 113], [72, 138], [72, 168], [72, 184], [116, 184], [116, 224]], "source": {"type": "lac"}, "exutoire": {"type": "vallee"}, "raison": "le trop-plein du lac descend toute la pente, passe sous la Grand-Rue et sous la rampe, longe le bout de quai et sort vers la vallée"}
+ ],
+ "plans_eau": [],
+ "rails": [
+  {"id": "voie-principale", "nom": "voie principale", "pts": [[0, 204], [96, 204]]},
+  {"id": "voie-de-garage", "nom": "voie de garage", "pts": [[34, 204], [44, 199], [92, 199]]}
+ ],
+ "ouvrages": [
+  {"id": "ponceau-de-la-cour", "nature": "ponceau", "x": 116, "y": 221, "r": 3.5, "raison": "la route de la vallée passe le ruisseau"},
+  {"id": "ponceau-de-la-rampe", "nature": "ponceau", "x": 72, "y": 171, "r": 3.5, "raison": "la rampe passe le ruisseau"},
+  {"id": "ponceau-de-la-rue", "nature": "ponceau", "x": 72, "y": 153, "r": 4.5, "raison": "l'eau passe sous la rue entre deux maisons: on l'entend avant de la voir"}
+ ]
+}

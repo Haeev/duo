@@ -75,9 +75,12 @@ Sur un tag `jeu-<id>-v<version>`: tests du jeu, construction, contrôle du manif
 
 Précisions du 2026-12-29 (constats SG01 à SG05):
 
-- Chaque fichier extrait et l'archive gardée sont forcés sur le disque avant la bascule du pointeur. La liste des fichiers et de leurs tailles est écrite à côté d'eux (`games/<id>/<version>/duo-files.json`) et comparée à chaque lecture de la bibliothèque: un fichier absent, vide ou tronqué rend le jeu abîmé. Un jeu installé par Duo 0.4.0 n'a pas cette liste: seuls son manifeste et sa page d'entrée sont contrôlés, jusqu'à sa version suivante.
-- Un jeu abîmé se répare d'abord depuis son archive locale, puis en ligne, un paquet une seule fois tant que le joueur ne demande pas « Réessayer ». Un échec passager garde le paquet reçu pour l'essai suivant. « Réparé » ne se dit qu'après relecture.
-- Le pointeur écrit, l'installation est réussie: une ancienne version tenue par un autre programme attend l'installation suivante. Les renommages patientent cinq secondes devant un antivirus.
+- Chaque fichier extrait et l'archive gardée sont forcés sur le disque avant la bascule du pointeur. La liste des fichiers et de leurs tailles est écrite à côté d'eux (`games/<id>/<version>/duo-files.json`) et comparée à chaque lecture de la bibliothèque: un fichier absent, vide ou tronqué rend le jeu abîmé. Un jeu installé par Duo 0.4.0 n'a pas cette liste: elle se refait à la première lecture, d'après celle, signée, de l'archive gardée à côté; sans archive valable, seuls son manifeste et sa page d'entrée sont contrôlés.
+- Un jeu abîmé se répare d'abord depuis son archive locale (trois tentatives, de plus en plus espacées, relancées par « Réessayer »), puis en ligne, un paquet une seule fois tant que le joueur ne demande pas « Réessayer ». Un échec passager garde le paquet reçu pour l'essai suivant. « Réparé » ne se dit qu'après relecture.
+- Le pointeur écrit, l'installation est réussie. L'ancienne version ne s'efface qu'une fois la neuve relue saine par la bibliothèque; tenue par un autre programme, elle attend l'installation suivante. Lectures, écritures et renommages patientent cinq secondes devant un antivirus.
+- Une erreur du système (disque plein, fichier tenu) n'accuse jamais le paquet: il est gardé et repris. L'archive locale se remplace par une copie entière, jamais par-dessus la bonne; ne pas pouvoir la garder n'est pas un échec d'installation.
+- Un jeu abîmé garde sa carte dans la bibliothèque, sans pouvoir se lancer: elle dit la cause (disque plein, Internet absent, fichier retenu) et propose « Réessayer » et « Installer depuis un fichier », jamais « Jouer quand même ». Invité par l'autre joueur, l'ordinateur dit pourquoi il ne peut pas rejoindre; l'hôte n'en est pas prévenu.
+- Aucune partie de ce jeu ne démarre pendant son installation, et rien ne s'installe pendant une partie ou son décompte.
 - Importer la version déjà installée compare ses fichiers à ceux du paquet, empreintes comprises, et la réinstalle s'ils diffèrent.
 
 Un jeu n'est jamais installé pendant qu'il est choisi dans un salon ou joué (CA-PF-089). Aucune version n'en remplace une plus récente (ADR 0006).

@@ -60,6 +60,14 @@ Le plan est la source de `donnees/lieux/<lieu>/plan.json` (plan composé), `cart
 
 Le « pourquoi » est obligatoire (`pourquoi`, `raison` ou `note` selon l'élément): pourquoi ici, dans ce sens, à cette taille. Un identifiant ne change jamais: les sauvegardes le citent.
 
+### Recette: donner des étages à un lieu en pente (ADR 0028)
+
+1. Copier `_gabarits/plan/etages.jsonc` en `dehors/etages.json`, sans les commentaires. Sans ce fichier, le lieu est plat.
+2. Un étage: une ligne dans `etages` (contour, altitude en m ou pente le long d'un axe, `pourquoi`).
+3. Une rampe ou un escalier: une ligne dans `liaisons`; son arête de `dehors/chemins.json` a la classe `route` ou `escalier` et la même largeur.
+4. Le talus se fait seul. Là où il resterait plus raide que 35 degrés, `pnpm lieu <lieu>` refuse et dit les cases: élargir la bande, ou déclarer un mur dans `murs`.
+5. `pnpm coherence <lieu>` donne les pentes, la hauteur des murs et les marches. Mesures permises: `outils/lieu/reglages-etages.ts`. Test court: `pnpm vitest run tests/etages.test.ts`.
+
 ### Contrôle: se croiser dans la rue
 
 Un meuble plein laisse 2 m d'affilée en travers de son trottoir (sur 3 m de large: contre la façade, pas au milieu), rien de plein ne se pose sur un passage piéton, et une lisière repeinte par `rects` doit porter quelque chose de plein à voir (palissade, grille): sinon on bute sur rien. Exceptions avec leur raison dans `pose/rues.json`. Test court: `tests/rues-degagees.test.ts`.
@@ -87,6 +95,7 @@ Rien ne se pose sur une voie: `pnpm lieu` refuse un meuble ou un arbre du dehors
 | `dehors/nature.json`      | végétation par zone, arbres singuliers, ressources, coins de pêche                                                                                                                                                                                                                            |
 | `dehors/conditions.json`  | conditions de présence nommées (une fête, une plage d'heures)                                                                                                                                                                                                                                 |
 | `dehors/mobilier.json`    | les meubles du dehors, un par ligne, dans l'ordre des objets de `carte.json`                                                                                                                                                                                                                  |
+| `dehors/etages.json`      | facultatif: étages, rampes, escaliers et murs d'un lieu en pente                                                                                                                                                                                                                              |
 | `histoire.json`           | sentiers de quête, points clés et paires de distances, ordre réel de l'histoire, antichambres, manques                                                                                                                                                                                        |
 | `interieurs/<id>.json`    | une pièce ou un niveau: taille, place dans l'annexe, pièces, fonctions des pièces, cloisons, meubles, points, porte, escaliers, exceptions de cohérence                                                                                                                                       |
 

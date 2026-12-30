@@ -35,6 +35,7 @@ import {
   PREFIXE_DEHORS,
   texteReleve,
 } from './lieu/releve-coherence.ts';
+import { direEtages } from './lieu/etages.ts';
 import { ErreurPlan, ExceptionSchema, type ExceptionCoherence } from './lieu/schema.ts';
 import { chargerContexte, chargerVoies, dossierPlan, lirePlan, PAQUET } from './lieu/source.ts';
 import { direMesure, mesurerVoiesHautes, type MesureHaute } from './lieu/voies-hautes.ts';
@@ -75,6 +76,8 @@ export const ARBRES = {
     'galets',
     'vase',
     'greve',
+    // Terre et herbe d'une pente (relief en étages).
+    'talus',
   ] as readonly string[],
   chaussee: ['route', 'rue', 'voie'] as readonly string[],
   murs: ['batiment', 'lisiere-mur', 'lisiere-grille'] as readonly string[],
@@ -417,6 +420,13 @@ async function main(args: readonly string[]): Promise<number> {
     dire('\nvoies en hauteur (m):');
     for (const m of hautes) dire(`  ${m.tenu ? 'tenu  ' : 'ERREUR'}  ${direMesure(m)}`);
   }
+  const { etages, lieu: fiche } = lirePlan(dossierPlan(lieu));
+  const relief =
+    cible !== undefined || etages === undefined
+      ? []
+      : direEtages(etages, fiche.taille.largeur, fiche.taille.hauteur);
+  if (relief.length > 0 && !json)
+    dire(['\nrelief en étages:', ...relief.map((ligne) => `  ${ligne}`)].join('\n'));
   if (arbres !== null && !json) dire(texteArbres(arbres));
   if (args.includes('--releve')) {
     if (cible !== undefined)
@@ -425,6 +435,7 @@ async function main(args: readonly string[]): Promise<number> {
   }
   const erreurs =
     hautes.some((m) => !m.tenu) ||
+    relief.some((ligne) => ligne.startsWith('ERREUR')) ||
     arbres?.diagnostics.some((a) => a.gravite === 'erreur') === true ||
     releve.rapports.some((r) => r.diagnostics.some((d) => d.gravite === 'erreur'));
   return args.includes('--strict') && erreurs ? 1 : 0;

@@ -1,0 +1,37 @@
+/**
+ * Aspect du relief en étages (ADR 0028): marches, garde-corps, murs de soutènement. Rien ici ne
+ * change une altitude: elles viennent de la carte (`donnees/schemas/altitude.ts`).
+ */
+export const STOREY_LOOK = {
+  /** Écart (m) des points où se lit la pente du sol: les facettes d'un talus se fondent. */
+  slopeSpan: 0.5,
+  stairs: {
+    color: '#b3a893',
+    riserColor: '#8f8573',
+    /** Nez de marche en saillie (m), et ce dont chaque marche descend sous le sol (m). */
+    nosing: 0.02,
+    skirt: 0.3,
+    /** Limons de pierre, de chaque côté: largeur, et hauteur au-dessus des marches (m). */
+    stringer: { width: 0.16, height: 0.14, color: '#a2977f' },
+  },
+  rail: {
+    color: '#3d3a38',
+    height: 0.95,
+    /** Côté des poteaux et de la main courante (m), et pas des poteaux (m). */
+    post: 0.05,
+    bar: 0.06,
+    step: 1.6,
+  },
+  wall: {
+    color: '#9b917e',
+    copingColor: '#b9ae99',
+    /** Épaisseur du couronnement au-dessus de l'étage (m), quand le mur n'a pas de parapet. */
+    coping: 0.06,
+    /** Le bas de la face passe sous le sol (m). */
+    bury: 0.15,
+    /** Sous cet écart (m), deux coins sont du même côté du mur. */
+    flat: 0.35,
+  },
+  /** Soubassement d'une maison posée sur une pente: teinte, débord (m). */
+  plinth: { color: '#8b8272', out: 0.04, bury: 0.2 },
+} as const;

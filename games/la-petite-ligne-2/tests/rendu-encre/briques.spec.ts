@@ -5,10 +5,11 @@
 // arrive chez l'invité par le réseau. Images dans `LPL2_CAPTURES`, préfixe `briques`.
 //   pnpm exec vite build && pnpm exec playwright test --config tests/rendu-encre/playwright.config.ts briques
 import { execFileSync } from 'node:child_process';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { CAPTURES, type Duo, type ProbeWorld, type Side, startDuo } from '../aides-e2e/duo';
+import { FIXTURES } from '../aides-e2e/serveur';
 
 interface Probe {
   __lplSonde?: {
@@ -169,41 +170,39 @@ test('briques: cuisine avant et après achat, habitante au lit', async ({ browse
   await duo.close();
 });
 
+/**
+ * La partie « briques » où « Les lettres en retard » en est à la lettre d'Odette: au comptoir tenu,
+ * seule la réplique d'une étape OUVERTE passe avant la boutique (`commerces/README.md`, « Comptoir
+ * tenu »), le fait retenu sans la suite ne suffit pas.
+ */
+function saveWithOdetteLetter(): string {
+  const name = 'aubrune-briques-lettre';
+  const file = JSON.parse(readFileSync(join(FIXTURES, 'aubrune-briques.json'), 'utf8')) as {
+    data: string;
+  };
+  const world = JSON.parse(file.data) as { progress: { quests: Record<string, unknown> } };
+  world.progress.quests['les-lettres-en-retard'] = {
+    chapter: 'six-lettres',
+    step: 'odette',
+    done: false,
+    passed: ['consigne', 'franc', 'sac', 'basile'],
+  };
+  writeFileSync(
+    join(FIXTURES, `${name}.json`),
+    JSON.stringify({ ...file, data: JSON.stringify(world) }),
+  );
+  return name;
+}
+
 test('briques: commerçante au comptoir, décision à deux', async ({ browser }) => {
-  const duo = await startDuo(browser, 'briques-bourg', { save: 'aubrune-briques' });
+  const duo = await startDuo(browser, 'briques-bourg', { save: saveWithOdetteLetter() });
   const { host, guest } = duo;
   const [hi, gi] = await ready(duo);
 
-  // Deux plannings au même poste (`pl`, de 7 h à 12 h): Lucie et Jeanne côte à côte, jamais l'une
-  // dans l'autre.
-  const pair = (w: ProbeWorld): readonly { x: number; y: number }[] | null => {
-    const all = (w as unknown as Lives).places[PLACE]?.villagers ?? {};
-    const a = all.lucie;
-    const b = all.jeanne;
-    if (a === undefined || b === undefined) return null;
-    if (Math.hypot(a.body.x - 204, a.body.y - 116) > 2.5) return null;
-    if (Math.hypot(b.body.x - 204, b.body.y - 116) > 2.5) return null;
-    return [a.body, b.body];
-  };
-  // Les joueurs près de la place: les habitants alentour vivent à pleine fréquence.
-  await duo.teleport(hi, 205.5, 119.5, -Math.PI / 2);
-  await duo.teleport(gi, 202.5, 119.5, -Math.PI / 2);
-  const posted = pair(
-    await duo.until(host, 'Lucie et Jeanne au poste', (w) => pair(w) !== null, 120_000),
-  );
-  const [lucie, jeanne] = posted ?? [];
-  if (lucie === undefined || jeanne === undefined) throw new Error('Lucie et Jeanne absentes');
-  const mid = { x: (lucie.x + jeanne.x) / 2, y: (lucie.y + jeanne.y) / 2 };
-  await duo.teleport(hi, mid.x + 1.3, mid.y + 1.3, Math.PI);
-  await duo.teleport(gi, mid.x - 1.8, mid.y + 2.6, -Math.PI / 2);
-  await Promise.all([camera(host, 45, 7), camera(guest, 45, 7)]);
-  await big(duo);
-  await host.page.waitForTimeout(POSE);
-  await shotAs(host, 'deux-au-meme-point');
-  await small(duo);
+  // Deux habitants au même poste, côte à côte: gardé par `tests/deux-au-meme-point.test.ts`.
 
   // Épicerie (pièce en (48; 210)): comptoir en (50,5; 213), façade à l'est, l'épicière derrière.
-  // Une lettre pour elle (fait d'une suite): elle a quelque chose à dire, la touche lui parle
+  // Une lettre pour elle (étape ouverte d'une suite): elle a quelque chose à dire, la touche lui parle
   // par-dessus le comptoir, depuis le côté client.
   await duo.teleport(hi, 51.4, 213, Math.PI);
   await duo.teleport(gi, 52.7, 213.9, Math.PI);

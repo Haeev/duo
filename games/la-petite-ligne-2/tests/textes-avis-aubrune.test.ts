@@ -20,7 +20,7 @@ const FOR_ONE = {
   'le-train-de-5h12/pompe': 'La toilette est faite. La pompe sert aux deux.',
   'le-train-de-5h12/outils': 'Basile prête hache et bêche à qui passe le voir.',
   'le-train-de-5h12/besaces': 'Une besace est donnée. La seconde est chez Solange.',
-  'la-minute-d-ecart/veille-du-train': 'Avant le train, que chacun dorme et se lave.',
+  'la-minute-d-ecart/veille-du-train': 'Un bon somme et une toilette : le train peut venir.',
   'la-minute-d-ecart/hache-forgee': 'Hache reforgée. Seconde : hache, pierres et bûches.',
   'faire-connaissance/honorine': "Honorine a donné une moitié d'histoire à chacun.",
   'la-guerre-de-la-soupe/legumes': 'Margot est prévenue : ses légumes iront à la soupe.',
@@ -34,7 +34,7 @@ const TOLD = {
   'la-minute-d-ecart/version-firmin': "Firmin l'a vu : la pendule avançait d'une minute.",
   'la-minute-d-ecart/confidence': "Ambroise avait l'ordre d'avancer la pendule.",
   'la-minute-d-ecart/marthe-oeuf': "Pour Honorine : Marthe dit qu'il manquait de sel.",
-  'la-minute-d-ecart/aveu-firmin': "Firmin pardonne à Ambroise, pas à la Compagnie.",
+  'la-minute-d-ecart/aveu-firmin': 'Firmin pardonne à Ambroise, pas à la Compagnie.',
   'la-minute-d-ecart/wagon': 'Dans le wagon, quarante et un bâtons et « 5 h 12 ».',
   'la-robe-et-la-cloche/honorine': 'Honorine croit que Marthe a caché la robe de noces.',
   'la-robe-et-la-cloche/version': "Marthe croit qu'Honorine a vendu ou donné la robe.",
@@ -87,6 +87,17 @@ describe('avis d’étape d’Aubrune', () => {
 
   it('un fait à deux-points tient aussi dans l’avis groupé: 51 signes au plus', () => {
     expect([...facts].filter(([, text]) => text.includes(' :') && text.length > 51)).toEqual([]);
+  });
+
+  // Hautefonte devra y entrer à son ouverture: ses fiches ne sont pas encore parmi les lieux livrés.
+  it('tout fait d’étape des lieux livrés tient en 51 signes, deux-points ou non (DH06)', () => {
+    const long = Object.values(gameContent().places)
+      .filter((place) => !place.def.id.startsWith('essai-'))
+      .flatMap((place) => Object.values(place.quests))
+      .flatMap((q) => q.chapters.flatMap((c) => c.steps.map((s) => [q.id, s.id, s.doneText ?? ''])))
+      .filter(([, , text = '']) => text.length > 51);
+    expect(facts.size).toBeGreaterThan(100);
+    expect(long).toEqual([]);
   });
 
   it('ni mot de studio, ni compte rendu creux, ni deux fois le même fait', () => {
