@@ -1342,7 +1342,7 @@ export class Platform {
   async setGames(games: readonly GameEntry[]): Promise<void> {
     const before = this.games;
     this.games = new Map(games.map((game) => [game.manifest.id, game]));
-    this.leaveBrokenSalon();
+    this.leaveBrokenSalon(before);
     this.tellGames();
     await this.refreshSaveSummaries();
     // Un jeu arrivé ou mis à jour depuis la connexion n'a pas été comparé (ou pas avec le plafond
@@ -1369,18 +1369,25 @@ export class Platform {
   }
 
   /** Son jeu ne peut plus se lancer ici: le salon se ferme chez les deux, et la réparation peut commencer. */
-  private leaveBrokenSalon(): void {
+  private leaveBrokenSalon(before: ReadonlyMap<string, GameEntry>): void {
     const active = this.active();
     const id = active?.session.salon?.game.id;
     if (active === null || id === undefined || active.session.match !== null) return;
-    if (this.games.has(id) && this.brokenGame(id) === null) return;
-    const retained = this.brokenGame(id)?.held === true ? { held: true as const } : {};
+    // La version fournie avec Duo vient de prendre le relais: salon ouvert, la récente ne se réparerait
+    // pas, et les deux joueurs resteraient face à face avec deux versions.
+    const replaced =
+      before.get(id)?.source === 'installed' && this.games.get(id)?.source === 'bundled'
+        ? (this.deps.brokenGames?.().find((game) => game.id === id) ?? null)
+        : null;
+    const broken = this.brokenGame(id) ?? replaced;
+    if (this.games.has(id) && broken === null) return;
+    const retained = broken?.held === true ? { held: true as const } : {};
     // « Retour au salon » serait faux: il se ferme.
     if (this.notice === null || this.notice.kind === 'load-failed')
       this.notice = {
         kind: 'game-broken',
         ...retained,
-        gameName: this.brokenGame(id)?.name ?? this.games.get(id)?.manifest.name ?? id,
+        gameName: broken?.name ?? this.games.get(id)?.manifest.name ?? id,
       };
     else if (this.notice.kind === 'game-crashed' && this.notice.where === 'self')
       this.notice = { ...this.notice, ...retained, salonClosed: true };
@@ -1466,7 +1473,8 @@ export class Platform {
             version: outcome.offered,
             broken: outcome.version,
             peer: this.peerCopy(outcome.id),
-            playing: served?.manifest.version ?? null,
+            playing:
+              served?.source === 'bundled' && served.compatible ? served.manifest.version : null,
           };
           this.publish();
           break;

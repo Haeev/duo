@@ -79,6 +79,55 @@ export function useInitialFocus<T extends HTMLElement>(key: unknown = null): Ref
   return ref;
 }
 
+/** Retiré de l'écran, ou grisé: le joueur ne l'a pas quitté. */
+const isGone = (element: HTMLElement): boolean =>
+  !element.isConnected || element.matches(':disabled');
+
+/**
+ * Un bouton de `zone` disparaît alors qu'il avait le focus: `target` dit où celui-ci va, dès que l'endroit
+ * peut le prendre. Quitté par le joueur (clic ailleurs, Tab), rien ne le ramène. `card`: `data-carte` du
+ * bouton disparu.
+ */
+export function useFocusKeeper(
+  zone: () => HTMLElement | null,
+  target: (card: string | null) => HTMLElement | null,
+): void {
+  const last = useRef<{ readonly element: HTMLElement; readonly card: string | null } | null>(null);
+  const inside = useRef(zone);
+  inside.current = zone;
+  useEffect(() => {
+    const onFocus = (event: FocusEvent): void => {
+      const { target: element } = event;
+      const known = element instanceof HTMLElement && inside.current()?.contains(element) === true;
+      last.current = known
+        ? { element, card: element.closest<HTMLElement>('[data-carte]')?.dataset.carte ?? null }
+        : null;
+    };
+    const onBlur = (): void => {
+      // Le retrait se lit une fois fait: sur le moment, l'élément est parfois encore là.
+      setTimeout(() => {
+        if (document.activeElement !== document.body) return;
+        if (last.current !== null && !isGone(last.current.element)) last.current = null;
+      }, 0);
+    };
+    const onPress = (): void => {
+      if (document.activeElement === document.body) last.current = null;
+    };
+    document.addEventListener('focusin', onFocus);
+    document.addEventListener('focusout', onBlur);
+    document.addEventListener('pointerdown', onPress);
+    return () => {
+      document.removeEventListener('focusin', onFocus);
+      document.removeEventListener('focusout', onBlur);
+      document.removeEventListener('pointerdown', onPress);
+    };
+  }, []);
+  useEffect(() => {
+    if (last.current === null || document.activeElement !== document.body) return;
+    if (isGone(last.current.element)) target(last.current.card)?.focus();
+  });
+}
+
 /** Garde le focus dans une fenêtre de confirmation (Tab boucle) et le rend à la fermeture. */
 export function useFocusTrap(container: RefObject<HTMLElement | null>): void {
   useEffect(() => {
