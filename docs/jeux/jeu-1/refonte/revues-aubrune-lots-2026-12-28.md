@@ -15440,3 +15440,21 @@ Relecture de la tranche 35 de Duo (trois relecteurs, trois contradicteurs, lectu
 **Inscrit à la liste d'avant l'ouverture d'Hautefonte**: le champ partagé des scènes passées pour la foule (avis du réseau: tranche « lieu », 7 118 octets de reste au pire, 130 à 160 octets pour huit scènes, calculé et non mesuré), avec GE03.
 
 **Images regardées**: route en biais de Combe (rampe lisible, pieds visibles au muret); place d'Aubrune six vues (vide de 6,9 m confirmé à l'oeil; le tilleul a son carré de terre); placette de Combe à 14 h, 18 h 30 et 23 h; portes de la rue et autres portes de Combe (aucun objet devant un seuil; les lampes de porte et les réverbères encore allumés sont l'état d'avant la décision de nuit noire). À revoir sur la tête: la planche de la rampe du contenu date d'avant la route en biais et montre neuf alertes d'emprise d'arbres du talus.
+
+## Entrée de cinq lots: histoires corrigées, veilleuses de Combe, ambiance par lieu (15 h 34)
+
+Fusions à blanc sur 8f1b867b8e99: 0 conflit, 0 lien, aucun plafond touché.
+
+| Lot | Sha | Contrôle fait par la maître |
+|---|---|---|
+| Histoire d'Aubrune, passe 2 quater | 343d4a185986 | 1 fichier de document. Non relue par des tiers: la séance jugera. |
+| Histoire de Combe-Veilleuse: corrections d'originalité, creux de peur, date du drame changée | 27463aff43e7 | 1 fichier. Les six points du contrôle d'originalité sont répondus en annexe 5; 32 lignes changées par la date, listées par l'équipe. L'ancienne date reste dans les dossiers 02, 04, 06 et 07: à reprendre. |
+| Fiche du conseil d'Hautefonte récrite | 952c858cee25 | 2 fichiers. Les sept questions sont refaites, y compris des moitiés qui tenaient: l'essai à l'aveugle est à refaire en entier. |
+| Combe-Veilleuse: douze veilleuses éteintes, allumées d'un geste | d21a5ac3b657 | 13 fichiers. `tests/combe-braseros.test.ts` devient `tests/combe-flammes.test.ts`: les affirmations des deux braseros y sont, mot pour mot, dans un tableau qui prend aussi les douze veilleuses (lu). Portes et abords de Combe: 0 erreur, 0 alerte, 0 exception. |
+| Lot I: ambiance déclarée par lieu, silence d'une scène annoncé par l'hôte, un son inutilisé retiré | 0c96c214 | 24 fichiers. Essais existants: l'entrée `monnaie` retirée de `tests/figes/tables-sonores.json` (10 lignes, le son n'existe plus), une ligne ajoutée à `tests/reseau-etat-partage.test.ts`. Hors de ses fichiers, comme accordé: une ligne dans `src/main.ts`. Un champ facultatif `hush` entre dans l'état du lieu (5 silences au plus), donnée de séance, non sauvegardée. |
+
+Rejoués sur le résultat fusionné: huit fichiers d'essais (flammes de Combe, ambiance par lieu, état partagé, audio, fichiers sonores, descente de la musique, démarrage sans moteurs, tailles), 92 sur 92. Le plus long, « aucun lieu livré n'est muet par oubli », prend 7,5 s pour une règle de 8: signalé à l'équipe. verifier-depot: 7 859 fichiers, aucun problème.
+
+**Non mesuré encore**: le poids de démarrage après le lot I (l'équipe annonce 2 184 octets de plus). Les contrôles rapides 101 partent sur cette tête.
+
+**Décisions prises**: le trait du marchepied du tramway se cache quand la caisse s'efface devant le joueur (défaut vu par l'équipe sur sa planche 49); la bulle « Parler » se posera au-dessus de la tête d'un habitant et non sur son visage (constat du lot A, tranche à part); dans l'histoire de Combe, un geste à deux remplit le creux de douze minutes relevé par l'équipe.
