@@ -7,20 +7,19 @@ import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../../etat/monde';
 import type { Intent } from '../../simulation/noyau/entrees';
-import { DEFAULT_GRAPHICS_OPTIONS, type GraphicsOptions } from '../../rendu/options';
 import { createCollectionsTab, type ListenPort } from './collections';
 import { createMapTab } from './carte';
 import { dummySources } from './fictif';
 import { createVillagersTab, type SharedTabState } from './habitants';
 import {
-  DEFAULT_UI_SETTINGS,
   worldSources,
   type CarnetSources,
   type SettingsPort,
   type WorldSourcesExtras,
 } from './lectures';
 import type { Tab, TabDeps, TabHint, TabId, TabPages } from './onglet';
-import { createSettingsTab, memorySettings } from './options';
+import { createSettingsTab } from './options';
+import { looseSettings } from './reglages-ui';
 import { createStoryReaderOnDemand } from './recits-a-la-demande';
 import { createQuestsTab, memoryFollow, type FollowStore } from './quetes';
 import { createOutfitsTab } from './tenues';
@@ -75,18 +74,7 @@ export function createCarnetTabs(options: CarnetTabsOptions): CarnetTabs {
   const sources = options.sources ?? worldSources(options.content, options.sourcesExtras);
   const follow = options.follow ?? memoryFollow();
   const shared: SharedTabState = { mapFocus: null };
-  let graphics: GraphicsOptions = DEFAULT_GRAPHICS_OPTIONS;
-  const settings =
-    options.settings ??
-    memorySettings(
-      {
-        get: () => graphics,
-        set(next) {
-          graphics = next;
-        },
-      },
-      DEFAULT_UI_SETTINGS,
-    );
+  const settings = options.settings ?? looseSettings();
   const deps: TabDeps = {
     invalidate: options.invalidate,
     goto: options.goto,

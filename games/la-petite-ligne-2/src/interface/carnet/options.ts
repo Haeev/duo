@@ -297,24 +297,4 @@ export function createSettingsTab(deps: TabDeps, port: SettingsPort): Tab {
   };
 }
 
-/** Réglages tenus en mémoire; `main.ts` les garde par `onUi`. Le rendu fournit `graphics`. */
-export function memorySettings(
-  graphics: { get(): GraphicsOptions; set(options: GraphicsOptions): void },
-  initial: UiSettings,
-  onUi: (next: UiSettings) => void = () => undefined,
-  limits?: () => SettingsLimits,
-): SettingsPort {
-  let ui = initial;
-  return {
-    ui: () => ui,
-    setUi(next) {
-      ui = next;
-      onUi(next);
-    },
-    graphics: () => graphics.get(),
-    setGraphics: (options) => {
-      graphics.set(options);
-    },
-    ...(limits === undefined ? {} : { limits }),
-  };
-}
+export { memorySettings } from './reglages-ui';

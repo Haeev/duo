@@ -248,6 +248,8 @@ export const TEXTS = {
         won: 'La partie de quilles est finie : ta part du lot, {montant}',
       },
       names: {
+        notebook: 'le carnet',
+        store: 'le rangement',
         shop: 'la boutique',
         workshop: 'l’atelier',
         order: 'la commande',

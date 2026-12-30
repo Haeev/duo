@@ -13,8 +13,8 @@ import type { GameEvent } from '../simulation/noyau/evenements';
 import { formatEuros } from '../simulation/sac/argent';
 import { ORDER_REFUSALS, ORDER_TEXTS } from './commande/textes';
 import { shopRefusalText } from './boutique/textes';
-import { createNotebook, type NotebookExtras } from './carnet';
-import { UI_SCALE_FACTOR } from './carnet/lectures';
+import type { NotebookExtras } from './carnet';
+import { looseSettings, UI_SCALE_FACTOR, type UiSettings } from './carnet/reglages-ui';
 import { COOP_TEXTS } from './basse-cour/textes';
 import { SITE_TEXTS } from './chantier/textes';
 import { DECO_TEXTS } from './deco/textes';
@@ -27,7 +27,6 @@ import { isDecisionChoice } from './garde-choix';
 import { createStepLines } from './carnet/recits-a-la-demande';
 import { eatPrompt } from './manger';
 import { notebookCue } from './sons-carnet';
-import type { UiSettings } from './carnet/lectures';
 import { createLateScreens, screenLot, type ScreenLot } from './ecrans-tardifs';
 import type { EditorPreviewFactory } from './editeur/editeur';
 import { EDITOR_SETTINGS } from './editeur/reglages';
@@ -68,6 +67,7 @@ import { hydrateThumbnails, type ObjectViewer } from '../rendu/objets/index';
 import { glanceTarget } from '../simulation/quetes/lecture';
 import { lookRevealed } from '../simulation/regles/apparence';
 
+import './rapprochements/tableau.css';
 import './interface.css';
 import './carnet/carnet.css';
 import './encre/cadres.css';
@@ -225,7 +225,8 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   const reduced = (): boolean =>
     options.reducedMotion === true || media?.matches === true || settingsUi().reducedMotion;
-  const settingsUi = (): UiSettings => notebook.tabs.settings.ui();
+  const settings = options.notebook?.settings ?? looseSettings();
+  const settingsUi = (): UiSettings => settings.ui();
 
   const layer = document.createElement('div');
   layer.className = 'lpl-ui';
@@ -306,37 +307,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     },
     keysOf,
   );
-  const notebook = createNotebook(
-    layer,
-    view.content,
-    send,
-    keyLabel,
-    UI_TUNING.openGuardMs,
-    {
-      // Suite suivie: l'état partagé fait foi, « Suivre » part en intention (le coup d'œil la lit).
-      follow: {
-        get: () => {
-          const me = view.localIndex();
-          return me === null ? null : (view.world()?.common.story?.tracked[me] ?? null);
-        },
-        set: (quest) => {
-          send({ type: 'quest_track', quest });
-        },
-      },
-      // Onglet Tenues: « Changer de tenue » ouvre l'éditeur comme le miroir.
-      openEditor: () => {
-        const world = view.world();
-        const me = view.localIndex();
-        // Pas de tenue à changer tant que le personnage n'a pas de visage (silhouette).
-        if (world === null || me === null || !lookRevealed(world, me)) return;
-        notebook.close();
-        editor.open('mirror', world, me);
-      },
-      ...options.notebook,
-    },
-    keysOf,
-  );
-  // Écrans d'activité: leur code arrive après la première image (`ecrans-tardifs.ts`).
+  // Carnet et écrans d'activité: leur code arrive après la première image (`ecrans-tardifs.ts`).
   const late = createLateScreens({
     lot: options.screenLot ?? screenLot,
     layer,
@@ -349,6 +320,43 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       hud.notice(now, 'info', fill(TEXTS.notices.screen[kind], { quoi: name }));
     },
   });
+  // Le premier du groupe: c'est la touche la plus probable au début d'une partie.
+  const { notebook: notebookName, store: storeName } = TEXTS.notices.screen.names;
+  const notebook = late.notebook({ notebook: notebookName, store: storeName }, (lot) =>
+    lot.createNotebook(
+      layer,
+      view.content,
+      send,
+      keyLabel,
+      UI_TUNING.openGuardMs,
+      {
+        // Suite suivie: l'état partagé fait foi, « Suivre » part en intention (le coup d'œil la lit).
+        follow: {
+          get: () => {
+            const me = view.localIndex();
+            return me === null ? null : (view.world()?.common.story?.tracked[me] ?? null);
+          },
+          set: (quest) => {
+            send({ type: 'quest_track', quest });
+          },
+        },
+        // Onglet Tenues: « Changer de tenue » ouvre l'éditeur comme le miroir.
+        openEditor: () => {
+          const world = view.world();
+          const me = view.localIndex();
+          // Pas de tenue à changer tant que le personnage n'a pas de visage (silhouette).
+          if (world === null || me === null || !lookRevealed(world, me)) return;
+          notebook.close();
+          editor.open('mirror', world, me);
+        },
+        ...options.notebook,
+        settings,
+      },
+      keysOf,
+    ),
+  );
+  /** Le carnet se voit (attendu, il a déjà les touches mais rien à montrer). */
+  const notebookShown = (): boolean => notebook.opened() !== 'closed';
   const giveUpText = el('span');
   const awaitedSign = el('div', { class: 'lpl-attente', 'aria-hidden': 'true' }, [
     el('b', { text: TEXTS.notices.screen.waiting }),
@@ -1303,7 +1311,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       layer.style.zoom = String(
         fitScale(
           UI_SCALE_FACTOR[settingsUi().scale],
-          notebook.isOpen() || archives.isOpen(),
+          notebookShown() || archives.isOpen(),
           window.innerWidth,
           window.innerHeight,
           archives.isOpen() ? UI_TUNING.archiveDeskPx : undefined,
@@ -1353,7 +1361,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       orderScreen.frame(world, me, now);
       worksite.frame(world, me, now);
       street.frame(world, me, now);
-      tramSays(tram.frame(world, me, notebook.isOpen()));
+      tramSays(tram.frame(world, me, notebookShown()));
       kitchen.frame(dtMs);
       stage.frame(dtMs);
       deco.frame();
@@ -1386,7 +1394,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
           street.isOpen() ||
           tram.isOpen());
       const menu =
-        notebook.isOpen() ||
+        notebookShown() ||
         dialogue.isOpen() ||
         shopOpen ||
         stage.isOpen() ||
@@ -1412,7 +1420,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         world,
         local: me,
         prompt,
-        menu: notebook.isOpen() || shopOpen,
+        menu: notebookShown() || shopOpen,
         yaw: options.cameraYaw(),
         needsAlways: settingsUi().needsAlways,
         toolbarAlways: settingsUi().toolbarAlways,
@@ -1422,11 +1430,11 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       });
       vehicleGauge.frame(now, world, me, menu);
       // Rappel durable d'une décision à deux: caché sous un menu, visible pendant le dialogue.
-      decisionBanner.frame(world, me, notebook.isOpen() || shopOpen || editor.isOpen(), now);
+      decisionBanner.frame(world, me, notebookShown() || shopOpen || editor.isOpen(), now);
       agenda.frame(
         now,
         world,
-        notebook.isOpen() ||
+        notebookShown() ||
           shopOpen ||
           editor.isOpen() ||
           chapterEnd.isOpen() ||
@@ -1437,7 +1445,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       );
       if (runHint.frame(dtMs / 1000, world, me, menu || sceneLine.inScene()))
         hud.notice(now, 'info', fill(TEXTS.notices.runHint, { touche: keyLabel('ShiftLeft') }));
-      layer.classList.toggle('lpl-ui--menu', notebook.isOpen() || shopOpen);
+      layer.classList.toggle('lpl-ui--menu', notebookShown() || shopOpen);
       layer.classList.toggle('lpl-ui--scene', sceneLine.inScene());
       layer.classList.toggle('lpl-ui--deco', !awaited && deco.isOpen());
       layer.classList.toggle('lpl-ui--service', service.active());
