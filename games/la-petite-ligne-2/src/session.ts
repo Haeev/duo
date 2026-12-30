@@ -211,9 +211,10 @@ export function createSession(options: SessionOptions): Session {
     provideSessionSummary(duo.results, content, () => hostSim.world);
     if (refusal === null) {
       const saveFailed = (): void => {
-        if (!duo.saves.guarded) raise({ kind: 'save', text: SAVE_TEXTS.failed });
-        // Même quand Duo le dit ici: celui de l'invité est peut-être trop ancien pour l'entendre.
+        // D'abord l'invité, même quand Duo le dit ici: le sien est peut-être trop ancien pour
+        // l'entendre, et un bandeau qui casse chez l'hôte ne doit pas l'en priver.
         saveNotice.tellFailure(duo.saves.guarded);
+        if (!duo.saves.guarded) raise({ kind: 'save', text: SAVE_TEXTS.failed });
       };
       const weighed = createWeightWatch({
         max: duo.manifest.saves?.maxBytes,

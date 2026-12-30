@@ -47,14 +47,31 @@ export function createSaveTrigger(options: SaveTriggerOptions): SaveTrigger {
   let writing: Promise<void> | null = null;
   let disposed = false;
 
+  /**
+   * Un avis (journal, bandeau) qui échoue ne change ni le statut rendu ni la suite: s'il levait ici,
+   * `writing` resterait pris et plus rien ne s'écrirait jusqu'à la fin de la séance.
+   */
+  const tell = (notice: () => void): void => {
+    try {
+      notice();
+    } catch {
+      // Rien d'autre où le dire: l'avis lui-même ne répond plus.
+    }
+  };
+
   const attempt = async (moment: 'auto' | 'manual'): Promise<SaveStatus> => {
     try {
       const status = await options.target.write(moment, options.snapshot());
-      if (status !== 'ok') options.warn(`sauvegarde ${moment} non écrite`, { status });
+      if (status !== 'ok')
+        tell(() => {
+          options.warn(`sauvegarde ${moment} non écrite`, { status });
+        });
       return status;
     } catch (error) {
-      options.warn(`sauvegarde ${moment} impossible`, { error: String(error) });
-      options.failed?.();
+      tell(() => {
+        options.warn(`sauvegarde ${moment} impossible`, { error: String(error) });
+      });
+      tell(() => options.failed?.());
       return 'write-error';
     }
   };

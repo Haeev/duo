@@ -27,9 +27,10 @@ export const COMPAT_CHANNEL = 9;
 /**
  * Protocole du jeu: à incrémenter pour un changement incompatible que les schémas ne voient pas
  * (sens d'un champ, ordre des habitants du canal rapide). 2: les annonces de « commun » voyagent
- * par leur rang, et le canal rapide porte le jour.
+ * par leur rang, et le canal rapide porte le jour. 3: dans la progression, les étapes franchies et les
+ * mains voyagent par leur rang dans la fiche.
  */
-export const NET_PROTOCOL = 2;
+export const NET_PROTOCOL = 3;
 
 /** Sans carte de l'autre au bout de ce nombre de pas, il a un jeu d'avant cette vérification. */
 export const COMPAT_WAIT_STEPS = 90;
