@@ -178,8 +178,6 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
     notebook(names, create) {
       let asked: 'notebook' | 'store' = 'notebook';
       let askedAt = 0;
-      let firstKey = true;
-      const closeKeys = [...CLOSE_KEYS, ...pad.keysOf('notebook'), ...pad.keysOf('back')];
       const look = (screen: Notebook): void => {
         const w = world();
         const me = local();
@@ -200,7 +198,6 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
       const ask = (kind: typeof asked, at: number, call: (screen: Notebook) => void): void => {
         asked = kind;
         askedAt = at;
-        firstKey = true;
         late.open(call);
       };
       return {
@@ -231,15 +228,18 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
           const screen = late.screen();
           if (screen !== null)
             return (
-              (screen.isOpen() && tooSoon(late, code, NOTEBOOK_ENGAGES)) ||
+              (screen.isOpen() &&
+                (tooSoon(late, code, NOTEBOOK_ENGAGES) ||
+                  // Il vient de paraître: la touche qui l'appelait encore ne le referme pas.
+                  (pad.is('notebook', code) && late.fresh(openGuardMs)))) ||
               screen.key(code, shift, at)
             );
           if (!late.waiting()) return false;
-          const first = firstKey;
-          firstKey = false;
-          if (swallowedAtOpening(asked, code, at - askedAt, openGuardMs, first, closeKeys))
-            return true;
-          if (closeKeys.includes(code)) late.cancel();
+          // Insister sur la touche du carnet répète la demande, elle ne la retire pas; Retour et Échap,
+          // eux, y renoncent (passé la garde d'ouverture).
+          if (code === 'KeyC' || pad.is('notebook', code)) return true;
+          if (swallowedAtOpening(asked, code, at - askedAt, openGuardMs, false)) return true;
+          if (CLOSE_KEYS.includes(code) || pad.is('back', code)) late.cancel();
           else if (!validates(code) && !NOTEBOOK_ENGAGES.includes(code))
             late.key((s) => s.key(code, shift, at));
           return true;
