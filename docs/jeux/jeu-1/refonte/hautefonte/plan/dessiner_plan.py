@@ -2713,8 +2713,6 @@ COMMERCES_IMMEUBLES = {
     'g-terminus-2-n': ['librairie', 'pharmacie', 'mercerie', 'bazar', 'cremerie'],
     'g-terminus-2-e': ['tabac', 'cremerie', 'bazar', 'horlogerie', 'fleuriste'],          # la crémerie et ses bidons (y 440)
 }
-# Les faces qui donnent sur la cour de la loge (question 68): on ne tient pas boutique dans une cour de logements.
-COTES_SUR_COUR = {'g-aiguilleurs-e-n': ['sud'], 'g-aiguilleurs-e-e': ['sud', 'ouest'], 'g-aiguilleurs-e-e2': ['ouest']}
 _HALLE = {'base': 'immeuble', 'niveaux': 1, 'corniche': 6, 'toit': 'deux-pans', 'rdc': 'edifice', 'facades': ['brique'],
           'note': "halle de remisage de brique, un niveau de 6 m, pignon et porte cochère sur le boulevard, une voie par porte"}
 HALLES_DEPOT_Y = [386.75, 397.25, 407.75]      # milieu des portes cochères (plan)
@@ -3692,8 +3690,7 @@ def exporter_prototype(ecrire=True):
             return
         bats.append({'id': bid, 'nom': nom, 'rect': rr, 'porte': _lieu(porte) if porte else None, 'noeud': noeud,
                      'qui': qui, 'raison': raison, 'acte': 1, 'ancien': None, 'interieur': interieur or INTERIEURS_IMMEUBLES.get(bid), 'sur_rail': None,
-                     'gabarit': dict(gab, **({'commerces': COMMERCES_IMMEUBLES[bid]} if bid in COMMERCES_IMMEUBLES else {}),
-                                     **({'cour': COTES_SUR_COUR[bid]} if bid in COTES_SUR_COUR else {}))})
+                     'gabarit': dict(gab, **({'commerces': COMMERCES_IMMEUBLES[bid]} if bid in COMMERCES_IMMEUBLES else {}))})
 
     ajouter('siege', "l'Hôtel de la Compagnie (siège)", (8, 281, 37, 39), (40, 320), 'siege',
             'Compagnie: guichet des badges, archives, bureau 512',
@@ -4608,6 +4605,13 @@ def depassements_densite(res):
     return out, erreurs
 
 
+def vide_voulu(res, nom, minute):
+    """Le plus grand vide d'un vide voulu (m), à cette minute: aucune foule n'y passe."""
+    la = [e for e in res['elements'] if _actif_a(e, minute) and (e['v'] or e['f'] or e['i'])]
+    pire = max(((min(math.hypot(e['x'] - x - 0.5, e['y'] - y - 0.5) for e in la), x, y) for (x, y), (_, vv) in res['cases'].items() if vv == nom), default=None)
+    return 'aucune case où l\'on marche' if pire is None else '%s m en (%d; %d)' % (nombre(pire[0], 1), pire[1], pire[2])
+
+
 def tableaux_densite(res, res_moteur, deps, eclairee):
     t = {}
     l = ['| À 22 h | ' + ' | '.join(NOM_ENDROIT[typ] for typ in SEUILS_DENSITE if typ in eclairee) + ' |', '|---|' + '---|' * sum(typ in eclairee for typ in SEUILS_DENSITE)]
@@ -4654,11 +4658,12 @@ def tableaux_densite(res, res_moteur, deps, eclairee):
             l.append('| %s | %s | %s; %s | %d, %d, %d | %s |' % (e['id'], e['type'], nombre(e['x'], 1), nombre(e['y'], 1),
                                                               e['v'], e['f'], e['i'], ', '.join(e['manque'])))
     t['densite-attente'] = '\n'.join(l)
-    l = ['| Vide voulu | Où (lieu: x, y, l, p) | Raison |', '|---|---|---|']
+    # Un vide voulu sort des parts, pas du relevé: on dit toujours combien il est vide.
+    l = ['| Vide voulu | Où (lieu: x, y, l, p) | Plus grand vide, 12 h 15 puis 22 h | Raison |', '|---|---|---|---|']
     for nom, r, raison in VIDES_VOULUS:
-        l.append('| %s | %g, %g, %g, %g | %s |' % (nom, r[0], r[1], r[2], r[3], raison))
+        l.append('| %s | %g, %g, %g, %g | %s | %s |' % (nom, r[0], r[1], r[2], r[3], ' puis '.join(vide_voulu(res, nom, m_) for m_ in (735, 1320)), raison))
     for typ, r, m_, raison in EXCEPTIONS_DENSITE:
-        l.append('| dépassement accepté (%s, %s) | %g, %g, %g, %g | %s |' % (NOM_ENDROIT[typ], m_, r[0], r[1], r[2], r[3], raison))
+        l.append('| dépassement accepté (%s, %s) | %g, %g, %g, %g | | %s |' % (NOM_ENDROIT[typ], m_, r[0], r[1], r[2], r[3], raison))
     t['densite-vides-voulus'] = '\n'.join(l)
     return t
 

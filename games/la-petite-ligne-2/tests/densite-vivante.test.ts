@@ -27,9 +27,6 @@ it('vitrines vues et clients en terrasse: le relevé versionné est à jour', as
   expect(vivant.vitrines.length).toBeGreaterThan(400);
   expect(vivant.clients['735']?.length).toBeGreaterThanOrEqual(10);
   expect(vivant.clients['735']?.length).toBeGreaterThan(vivant.clients['495']?.length ?? 0);
-  // Personne ne tient vitrine dans la cour de la loge.
-  const cour = vivant.vitrines.filter((w) => w.x > 63 && w.x < 75 && w.y > 343 && w.y < 404);
-  expect(cour.map((w) => w.id)).toEqual([]);
   const apres = `${JSON.stringify(vivant, null, 1)}\n`;
   if (apres !== avant)
     process.stdout.write(

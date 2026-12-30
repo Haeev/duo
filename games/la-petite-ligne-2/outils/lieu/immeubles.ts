@@ -6,8 +6,7 @@
  * toutes par défaut), `rdc` (`commerces` par défaut, `edifice`, `gare`) et `enseigne` (nom peint au
  * fronton d'une gare, en majuscules), et `commerces` (genres de boutique du rez-de-chaussée, dans
  * l'ordre des travées marchandes; un genre est un fichier de `src/rendu/lieu/devantures/`, gabarit
- * `donnees-src/_gabarits/devanture.jsonc`), `cour` (côtés qui donnent sur une cour: pas de boutique).
- * Gabarit commenté:
+ * `donnees-src/_gabarits/devanture.jsonc`). Gabarit commenté:
  * `donnees-src/_gabarits/immeuble.jsonc`.
  *
  * Les repères `tour`, `kiosque` et `quai` se déclarent de la même façon (`"base": "tour"`), avec
@@ -30,7 +29,6 @@ import {
   type RoofStyle,
   SHOP_LIST_MAX,
   SIGN_TEXT,
-  YARD_SIDES,
 } from '../../src/donnees/schemas/immeubles.ts';
 
 /** Ce que la carte reçoit pour un immeuble (`CityFormSchema` de `src/donnees/schemas/lieu.ts`). */
@@ -42,7 +40,6 @@ export interface FormeImmeuble {
   readonly ground?: GroundStyle;
   readonly sign?: string;
   readonly shops?: readonly string[];
-  readonly yard?: readonly (typeof YARD_SIDES)[number][];
 }
 
 /** Ce que la carte reçoit pour un repère (`LandmarkFormSchema`). */
@@ -52,9 +49,6 @@ export interface FormeRepere {
 }
 
 export type FormeVille = FormeImmeuble | FormeRepere;
-
-/** Les côtés du plan, dans l'ordre de `YARD_SIDES`. */
-const COTES = ['nord', 'est', 'sud', 'ouest'] as const;
 
 const DEVANTURES = path.join(import.meta.dirname, '../../src/rendu/lieu/devantures');
 
@@ -105,7 +99,7 @@ export function fautesImmeuble(
   }
   if (!immeuble(gabarit)) return [];
   const fautes: string[] = [];
-  const { niveaux, corniche, toit, facades, rdc, enseigne, commerces, cour } = gabarit;
+  const { niveaux, corniche, toit, facades, rdc, enseigne, commerces } = gabarit;
   if (typeof niveaux !== 'number' || !Number.isInteger(niveaux) || niveaux < CITY_LEVELS.min)
     fautes.push(`« niveaux » doit être un entier d'au moins ${String(CITY_LEVELS.min)}`);
   if (typeof corniche !== 'number' || corniche < CITY_CORNICE.min || corniche > CITY_CORNICE.max)
@@ -130,13 +124,6 @@ export function fautesImmeuble(
     );
   if (enseigne !== undefined && rdc !== 'gare')
     fautes.push('« enseigne »: seulement avec « rdc »: « gare » (le fronton est celui de la gare)');
-  if (
-    cour !== undefined &&
-    (!Array.isArray(cour) ||
-      cour.length === 0 ||
-      !cour.every((c) => (COTES as readonly unknown[]).includes(c)))
-  )
-    fautes.push(`« cour »: les côtés qui donnent sur une cour (${COTES.join(', ')})`);
   if (commerces !== undefined) {
     if (rdc === 'edifice' || rdc === 'gare')
       fautes.push('« commerces »: seulement avec « rdc »: « commerces » (le défaut)');
@@ -194,9 +181,6 @@ export function formeVille(
       ...(typeof gabarit.enseigne === 'string' ? { sign: gabarit.enseigne } : {}),
       ...(Array.isArray(gabarit.commerces)
         ? { shops: gabarit.commerces.filter((c): c is string => typeof c === 'string') }
-        : {}),
-      ...(Array.isArray(gabarit.cour)
-        ? { yard: YARD_SIDES.filter((_, i) => (gabarit.cour as unknown[]).includes(COTES[i])) }
         : {}),
     },
     plafond:

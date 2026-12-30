@@ -2,6 +2,8 @@
 
 Les voitures d'Hautefonte et la vraie foule du jeu, sans rendu, sans réseau. **Aucun code du jeu ne s'en sert**: il dit, avant qu'on l'écrive, si les règles tiennent.
 
+**Dette (2026-12-30): la cible du boulevard n'a pas encore son essai.** Un véhicule doit rouler dans le cadre deux tiers du temps à 8 h; on en est à 43 % (67 voulus), trams compris. L'essai viendra avec le boulevard à deux sens. L'autre moitié de la cible tient déjà: jamais plus de 30 s de vide (17 s au pire de jour).
+
 ```text
 pnpm circulation                                 une journée de 24 h, sans joueur
 pnpm circulation --jours 2 --graines 7,11,23     deux journées enchaînées, nuit comprise, trois foules
