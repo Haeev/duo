@@ -23,6 +23,7 @@ import {
   BOTH,
   buyOver,
   converse,
+  countDoors,
   HAUTEFONTE,
   hautefonteFiles,
   openHautefonte,
@@ -92,7 +93,9 @@ function atCorbiere(sim: Sim, readers: readonly PlayerIndex[]): string[] {
   // « Onze portes » veut les deux sur le palier: seul, on passe, et Corbière reçoit quand même.
   if (readers.length > 1) {
     Object.assign(sim.world.players[1].body, landing);
-    read(sim, () => recall(sim.world, 'scenes.hautefonte.onze-portes') !== undefined, readers, 200);
+    read(sim, () => sim.world.common.story?.scene?.id === 'onze-portes', readers, 200);
+    countDoors(sim);
+    expect(recall(sim.world, 'scenes.hautefonte.onze-portes')).toBeDefined();
   } else read(sim, () => passed(sim.world).includes('visas'), readers);
   visit(sim, readers[0] ?? 0, 'corbiere');
   return converse(sim, readers[0] ?? 0, 'cherche');

@@ -84,6 +84,8 @@ export interface BlockedInvitationView {
    * `reading`: Duo n'a pas fini de lire ses jeux. `downloading`: il arrive. `absent`: il viendra avec
    * Internet. `unavailable`: Duo ne peut pas le télécharger. `mending`, `broken`: voir sa carte.
    */
+  /** Avec `unavailable`, ce qui empêche de l'installer. */
+  readonly why?: 'disk-full' | 'held' | 'stuck' | 'unsupported';
   readonly reason?: 'reading' | 'downloading' | 'absent' | 'unavailable' | 'mending' | 'broken';
 }
 
@@ -418,6 +420,8 @@ export type NoticeView =
       readonly kind: 'game-crashed';
       readonly gameName: string;
       readonly where: 'self' | 'peer';
+      /** Ses fichiers se sont révélés abîmés: le salon s'est fermé derrière cette fenêtre. */
+      readonly salonClosed?: true;
       /** Erreur que le jeu a transmise en se fermant, telle quelle. */
       readonly detail?: string;
     } & SaveFateView)
@@ -473,6 +477,13 @@ export type NoticeView =
     }
   /** Refusée au départ: les deux ordinateurs n'ont pas la même version du jeu. */
   | { readonly kind: 'versions-differ'; readonly gameName: string }
+  /** Fichier choisi plus ancien que le jeu, abîmé: l'ancienne peut le remplacer. */
+  | {
+      readonly kind: 'older-package';
+      readonly gameName: string;
+      readonly version: string;
+      readonly broken: string;
+    }
   /** Jeu trouvé abîmé ici: le salon s'est fermé. */
   | { readonly kind: 'game-broken'; readonly gameName: string };
 
@@ -481,6 +492,9 @@ export type ToastKind =
   | 'joined'
   | 'left-salon'
   | 'closed-salon'
+  /** Le même départ, ou la même fermeture, parce que le jeu est abîmé en face. */
+  | 'left-broken'
+  | 'closed-broken'
   | 'asked-wait'
   | 'other-save'
   /** Duo a changé de lui-même la partie proposée: un « C'est parti » est annulé. */
@@ -518,11 +532,15 @@ export type GameToastKind =
   | 'install-busy'
   | 'install-failed'
   | 'install-held'
+  /** Posé, et tenu par un autre programme: il se montrera de lui-même. */
+  | 'install-settling'
   | 'install-error'
   /** Jeu abîmé, réinstallé depuis son archive locale. */
   | 'game-repaired'
   /** Jeu abîmé, que rien sur cet ordinateur ne permet de réparer. */
   | 'game-unreadable'
+  /** La récente est abîmée, celle fournie avec Duo se joue. */
+  | 'game-newer-unreadable'
   /** Installé, sans que sa copie de secours ait pu se garder. */
   | 'archive-not-kept'
   /** Réglages du jeu non enregistrés sur cette machine (M-22). */
@@ -597,6 +615,8 @@ export interface AppState {
   readonly brokenGames?: readonly BrokenGameView[];
   /** Le dossier entier des jeux ne se lit pas encore, ou plus. */
   readonly gamesFolder?: 'reading' | 'unreadable' | null;
+  /** Un fichier choisi par le joueur se contrôle et se pose. */
+  readonly importing?: boolean;
   readonly blockedInvitation?: BlockedInvitationView | null;
   readonly match: MatchView | null;
   readonly end: EndView | null;

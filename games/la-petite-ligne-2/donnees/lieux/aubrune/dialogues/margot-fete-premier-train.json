@@ -4,16 +4,8 @@
   "villager": "margot",
   "priority": 45,
   "when": [
-    {
-      "type": "event_is",
-      "events": ["veillee-du-premier-train"],
-      "when": "begun"
-    },
-    {
-      "type": "time_is",
-      "from": 600,
-      "to": 1320
-    }
+    { "type": "event_is", "events": ["veillee-du-premier-train"], "when": "begun" },
+    { "type": "time_is", "from": 600, "to": 1320 }
   ],
   "once": null,
   "start": "tour",
@@ -22,23 +14,11 @@
       "kind": "branch",
       "cases": [
         {
-          "when": [
-            {
-              "type": "remembered",
-              "key": "aubrune.tour-fete.margot",
-              "equals": 1
-            }
-          ],
+          "when": [{ "type": "remembered", "key": "aubrune.tour-fete.margot", "equals": 1 }],
           "next": "e2"
         },
         {
-          "when": [
-            {
-              "type": "remembered",
-              "key": "aubrune.tour-fete.margot",
-              "equals": 2
-            }
-          ],
+          "when": [{ "type": "remembered", "key": "aubrune.tour-fete.margot", "equals": 2 }],
           "next": "e3"
         }
       ],
@@ -47,12 +27,7 @@
     "e1": {
       "kind": "effects",
       "effects": [
-        {
-          "type": "remember",
-          "key": "aubrune.tour-fete.margot",
-          "value": 1,
-          "by": "duo"
-        }
+        { "type": "remember", "key": "aubrune.tour-fete.margot", "value": 1, "by": "duo" }
       ],
       "next": "l1"
     },
@@ -65,14 +40,9 @@
     "e2": {
       "kind": "effects",
       "effects": [
-        {
-          "type": "remember",
-          "key": "aubrune.tour-fete.margot",
-          "value": 2,
-          "by": "duo"
-        }
+        { "type": "remember", "key": "aubrune.tour-fete.margot", "value": 2, "by": "duo" }
       ],
-      "next": "l2"
+      "next": "ouverture-l2"
     },
     "l2": {
       "kind": "line",
@@ -83,12 +53,7 @@
     "e3": {
       "kind": "effects",
       "effects": [
-        {
-          "type": "remember",
-          "key": "aubrune.tour-fete.margot",
-          "value": 0,
-          "by": "duo"
-        }
+        { "type": "remember", "key": "aubrune.tour-fete.margot", "value": 0, "by": "duo" }
       ],
       "next": "l3"
     },
@@ -96,6 +61,32 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Quand on est descendus de ce train, on ne connaissait personne. Ce soir, je connais le prénom de tout le quai, et de trois poules.",
+      "next": null
+    },
+    "ouverture-l2": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            { "type": "time_is", "from": 1140, "to": 1320 },
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.l-appel-du-registre",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l2-manquee"
+        }
+      ],
+      "otherwise": "l2"
+    },
+    "l2-manquee": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Tout le bourg a signé le registre avant dix-neuf heures. Même Paulin. Il manque deux noms, les vôtres. On vous a laissé la ligne du bas.",
       "next": null
     }
   }

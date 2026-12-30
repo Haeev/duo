@@ -6,7 +6,7 @@
  * n'importe rien de `briques.ts` (import circulaire). Comportements: `simulation/rue/`.
  */
 import * as v from 'valibot';
-import { FiniteSchema, IdSchema, IntSchema, TextSchema } from './communs';
+import { FiniteSchema, IdSchema, IntSchema, ItemIdSchema, TextSchema } from './communs';
 
 /** Clé d'un fait de la mémoire (`regles.ts`, `FactKeySchema`), redite ici (import circulaire). */
 const FactKey = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]*(\.[a-z0-9-]+){0,3}$/));
@@ -56,7 +56,7 @@ export const STREET_BRICK_SCHEMAS = [
     verb: v.exactOptional(Verb),
     clip: IdSchema,
     seconds: v.pipe(FiniteSchema, v.minValue(0.1), v.maxValue(1.5)),
-    accepts: v.pipe(v.array(IdSchema), v.minLength(1), v.maxLength(12)),
+    accepts: v.pipe(v.array(ItemIdSchema), v.minLength(1), v.maxLength(12)),
     flock: IdSchema,
     bond: v.exactOptional(IdSchema),
   }),
