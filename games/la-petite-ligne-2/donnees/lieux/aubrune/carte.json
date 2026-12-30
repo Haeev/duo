@@ -5016,6 +5016,30 @@
       "pourquoi": "lisière: second chêne de l'acte 2, hors du chemin forestier"
     },
     {
+      "id": "chene-pre-1",
+      "type": "chene",
+      "x": 284,
+      "y": 118,
+      "rotation": 0,
+      "pourquoi": "chêne à abattre du pré, entre les jardins et le verger: le bois du bourg dès l'acte 1, à deux pas du chemin de la berge"
+    },
+    {
+      "id": "chene-pre-2",
+      "type": "chene",
+      "x": 290.5,
+      "y": 123,
+      "rotation": 0,
+      "pourquoi": "second chêne du pré, à l'écart du premier: on passe entre les deux couronnes"
+    },
+    {
+      "id": "chene-pre-3",
+      "type": "chene",
+      "x": 298.5,
+      "y": 124,
+      "rotation": 0,
+      "pourquoi": "troisième chêne du pré, vers la maison et le verger"
+    },
+    {
       "id": "chene-coupe-1",
       "type": "chene",
       "x": 157,
