@@ -168,6 +168,8 @@ export class GameShelf {
 
   async refresh(): Promise<void> {
     await this.publish(await this.read());
+    // Posé à l'instant, et tenu: même un salon ouvert ne doit pas en suspendre la relecture.
+    if (this.held.size > 0) this.doubtful = true;
     this.deps.settled?.();
     this.settle();
     // Repris par l'antivirus juste après sa pose: il se répare sans attendre le prochain lancement.
@@ -193,7 +195,8 @@ export class GameShelf {
       return;
     }
     this.late = false;
-    this.doubtful = false;
+    // Tenu encore: le salon qui l'attend a besoin de la suite.
+    this.doubtful = this.doubtful && this.held.size > 0;
     await this.publish(catalog);
     this.deps.settled?.();
     this.settle();
@@ -212,7 +215,17 @@ export class GameShelf {
     this.attempts.clear();
     this.mended.clear();
     this.lost.clear();
-    if (this.started && this.toMend().length > 0) this.later(0);
+    if (!this.started || (this.toMend().length === 0 && this.held.size === 0)) return;
+    this.doubtful = true;
+    this.later(0);
+  }
+
+  /** Jeux installés que la dernière lecture a trouvés entiers. */
+  healthy(): GameEntry[] {
+    return [...this.shown.values()].filter(
+      ({ source, manifest }) =>
+        source === 'installed' && !this.mayBeHeld(manifest.id) && !this.isBroken(manifest.id),
+    );
   }
 
   /** Jeux abîmés, et s'il reste une réparation locale à tenter ou en cours. */

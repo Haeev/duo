@@ -296,3 +296,50 @@ test('salon-versions-hote: rien à mettre à jour ici', async () => {
   await expect(page.getByTestId('salon-maj')).toHaveCount(0);
   await page.close();
 });
+
+for (const [scenario, reason] of [
+  ['salon-versions-tenue', /un autre programme retient ses fichiers.* Duo réessaie tout seul/],
+  ['salon-versions-introuvable', /Duo n.a pas trouvé la version 1\.1\.0\. Réessaie plus tard/],
+  ['salon-versions-refus', /plus de place sur le disque/],
+  ['salon-versions-refus-hors-ligne', /quitte le salon, puis ouvre la bibliothèque/],
+] as const)
+  test(`${scenario}: une raison, un seul bouton, et pas de « Jouer quand même »`, async () => {
+    const page = await open(scenario);
+    const button = page.getByTestId('salon-maj-maintenant');
+    await expect(button).toHaveAccessibleDescription(reason);
+    await expect(page.getByTestId('salon-maj-raison')).toHaveCount(1);
+    await expect(page.getByRole('button', { name: /Réessayer|Jouer quand même/ })).toHaveCount(0);
+    await expect(page.getByText(/jouer quand même/i)).toHaveCount(0);
+    await expect(page.getByText(/connexion à Internet/)).toHaveCount(0);
+    await fits(page, scenario);
+    await page.close();
+  });
+
+test('hors ligne, du salon à la bibliothèque: le chemin annoncé existe', async () => {
+  const page = await open('salon-versions-hors-ligne');
+  await expect(page.getByTestId('salon-maj-raison')).toContainText(/quitte le salon, puis ouvre/);
+  await page.keyboard.press('Escape');
+  const leave = page.getByRole('button', { name: /Quitter le salon/ });
+  if (await leave.first().isVisible()) await leave.last().click();
+  await page.getByTestId('onglet-bibliotheque').click();
+  await page.getByTestId('installer-fichier').click();
+  expect(await intentions(page)).toEqual(
+    expect.arrayContaining(['salon:leave', 'library:install-file']),
+  );
+  await page.close();
+});
+
+test('erreur nommée par le jeu: repliée, lisible au clavier', async () => {
+  const page = await open('jeu-erreur-nommee');
+  const detail = page.getByTestId('detail-studio');
+  await expect(page.getByText(/a rencontré un problème et s.est fermé/)).toBeVisible();
+  await expect(detail.getByText(/Fiche fausse/)).toBeHidden();
+  const summary = detail.getByText('Détail pour le studio');
+  await page.waitForTimeout(350);
+  await page.keyboard.press('Tab');
+  await expect(summary).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(detail.getByText(/Fiche fausse: donnees\/recettes\/tarte\.json/)).toBeVisible();
+  await fits(page, 'jeu-erreur-nommee');
+  await page.close();
+});

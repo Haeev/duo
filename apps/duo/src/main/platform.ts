@@ -233,6 +233,10 @@ export interface PlatformDeps {
   readonly recheckGames?: () => void;
   /** Le catalogue a une version que ce Duo ne sait pas faire tourner. */
   readonly needsNewerDuo?: (id: string) => boolean;
+  /** Version au dernier catalogue lu; `null`: aucune. `undefined`: aucun catalogue lu. */
+  readonly offeredVersion?: (id: string) => string | null | undefined;
+  /** Version posée, qu'un autre programme tient encore: elle ne se montre pas. */
+  readonly settlingVersion?: (id: string) => string | null;
   readonly gamesFolder?: () => 'reading' | 'unreadable' | null;
   /** Avis de nouvelle version de Duo (M-35); `null` sans fichier de version (versions de test). */
   readonly appUpdate: AppUpdateControls | null;
@@ -1190,16 +1194,6 @@ export class Platform {
 
   // Jeux installés (ADR 0010) ----------------------------------------------------
 
-  /** Au repos: ni salon (le sien ou celui de l'autre), ni invitation, ni partie. */
-  isIdle(): boolean {
-    return (
-      this.running === null &&
-      this.stopping === null &&
-      this.active() === null &&
-      this.invitationView() === null
-    );
-  }
-
   /** Pas de partie en cours ni en arrêt: les mises à jour peuvent se télécharger et s'installer. */
   canUpdate(): boolean {
     return this.running === null && this.stopping === null;
@@ -1358,7 +1352,8 @@ export class Platform {
   }
 
   private async installFromFile(): Promise<IntentResult> {
-    if (!this.isIdle()) {
+    // Le salon d'en face, simple invitation, n'empêche rien: c'est souvent lui qui réclame ce fichier.
+    if (!this.canRereadGames() || !this.mayReplaceGames()) {
       this.gameToast('install-busy', '', '');
       return { ok: true };
     }
@@ -2246,8 +2241,23 @@ export class Platform {
         : (told ?? selfVersion);
     if (peerVersion === selfVersion) return null;
     const kind = compareVersions(selfVersion, peerVersion) < 0 ? 'self-older' : 'peer-older';
-    const needsDuo = kind === 'self-older' && this.deps.needsNewerDuo?.(salonGame.id) === true;
-    return { kind, peerVersion, selfVersion, ...(needsDuo ? { needsDuo: true as const } : {}) };
+    if (kind === 'peer-older') return { kind, peerVersion, selfVersion };
+    const offered = this.deps.offeredVersion?.(salonGame.id);
+    const missing =
+      offered !== undefined &&
+      this.lastCheck === 'ok' &&
+      (offered === null || compareVersions(offered, peerVersion) < 0);
+    const needsDuo = !missing && this.deps.needsNewerDuo?.(salonGame.id) === true;
+    return {
+      kind,
+      peerVersion,
+      selfVersion,
+      ...(needsDuo ? { needsDuo: true as const } : {}),
+      ...(missing ? { notFound: true as const } : {}),
+      ...(this.deps.settlingVersion?.(salonGame.id) === peerVersion
+        ? { settling: true as const }
+        : {}),
+    };
   }
 
   /** Rejoindre vaut « C'est parti »: entre deux versions, ce oui se retire, autant de fois qu'il revient. */
@@ -3629,15 +3639,24 @@ export class Platform {
     this.crashMatchId = reason === 'crash' ? running.matchId : null;
     this.handledEnds.add(running.matchId);
     this.pendingStop = { matchId: running.matchId, reason };
+    // Ce que le jeu dit de sa propre erreur: utile au studio, jamais aux joueurs d'abord.
+    const told = failure.reason === 'fatal' ? failure.detail.trim() : '';
+    const detail = told === '' ? {} : { detail: told };
     this.notice =
       reason === 'crash'
         ? {
             kind: 'game-crashed',
             gameName: running.game.manifest.name,
             where: 'self',
+            ...detail,
             ...fateOf(this.evening, running.matchId),
           }
-        : { kind: 'load-failed', gameName: running.game.manifest.name, where: 'self' };
+        : {
+            kind: 'load-failed',
+            gameName: running.game.manifest.name,
+            where: 'self',
+            ...detail,
+          };
     this.deps.journal.write('error', 'platform', 'game-stopped-by-failure', {
       reason: failure.reason,
     });

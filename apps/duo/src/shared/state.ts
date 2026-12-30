@@ -340,6 +340,10 @@ export interface SalonView {
     readonly selfVersion: string;
     /** La version d'en face demande un Duo plus récent que celui-ci. */
     readonly needsDuo?: true;
+    /** Le catalogue, lu, n'a pas la version d'en face. */
+    readonly notFound?: true;
+    /** Installée, mais encore tenue par un autre programme. */
+    readonly settling?: true;
   } | null;
 }
 
@@ -414,6 +418,8 @@ export type NoticeView =
       readonly kind: 'game-crashed';
       readonly gameName: string;
       readonly where: 'self' | 'peer';
+      /** Erreur que le jeu a transmise en se fermant, telle quelle. */
+      readonly detail?: string;
     } & SaveFateView)
   /**
    * La fin d'une soirée n'a pas pu s'enregistrer, et aucun autre écran ne l'a dit: écran de fin
@@ -459,7 +465,12 @@ export type NoticeView =
       /** Son disque ne répond pas: il n'a rien à choisir. */
       readonly stuck: boolean;
     }
-  | { readonly kind: 'load-failed'; readonly gameName: string; readonly where: 'self' | 'peer' }
+  | {
+      readonly kind: 'load-failed';
+      readonly gameName: string;
+      readonly where: 'self' | 'peer';
+      readonly detail?: string;
+    }
   /** Refusée au départ: les deux ordinateurs n'ont pas la même version du jeu. */
   | { readonly kind: 'versions-differ'; readonly gameName: string }
   /** Jeu trouvé abîmé ici: le salon s'est fermé. */
