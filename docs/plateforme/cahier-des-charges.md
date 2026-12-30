@@ -135,3 +135,4 @@ Le jeu témoin est un mini-jeu à deux, très simple, qui éprouve toute la cha�
 | 2026-10-30 | 1.0 | F01: symboles des joueurs dessinés en astres, dans l'identité B choisie par le client; la règle ne change pas | manager (proposition du directeur artistique) |
 | 2026-12-29 | 1.1 | F08 et Q5: séances interrompues comptées dès 5 minutes (question 66 du suivi, décision du client du 29 décembre 2026) | client |
 | 2026-12-30 | 1.1 | F09: formulation accordée à l'ADR 0030, point 6 (total des séances; la progression se dit au salon). Proposé par le studio, question 77 au suivi, en attente de la réponse du client | studio |
+| 2026-12-30 | 1.1 | F09 validé tel que rédigé: la progression se dit au salon, les totaux dans les scores (question 77 du suivi, décision du client du 30 décembre 2026) | client |
