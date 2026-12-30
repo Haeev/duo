@@ -8,7 +8,13 @@ import manifest from '../duo-game.json';
 import type { GameAction } from './actions';
 import { loadContent } from './donnees/charger';
 import { createPlaceLoader } from './donnees/lieux-a-la-demande';
-import { lotPlaces, placeFiles, reservedResources } from './donnees/lots';
+import {
+  decorsOfPlace,
+  lotPlaces,
+  placeDecors,
+  placeFiles,
+  reservedResources,
+} from './donnees/lots';
 import { createShownTarget } from './entrees/cible-montree';
 import { createPressJournal } from './entrees/journal-des-touches';
 import { createControls } from './entrees/commandes';
@@ -61,11 +67,18 @@ await loadPlaceSystems(systemsWanted(DATA_FILES, lotPlaces));
 const content = loadContent(DATA_FILES, lotPlaces, reservedResources);
 // Plans des lieux pour la carte du carnet; ceux des lieux à lots s'ajoutent à leur arrivée.
 const plans = plansOf(DATA_FILES);
-// Lieux à lots (ADR 0029): lus quand on y va, portraits compris, jamais au démarrage sans raison.
+/** Les modèles du jeu: ceux des lieux à lots viennent avec eux, les autres avant la première image. */
+const decorModels = (): ReturnType<typeof gameDecorModels> => gameDecorModels(placeDecors);
+// Lieux à lots (ADR 0029): lus quand on y va, portraits et modèles compris, jamais au démarrage
+// sans raison.
 const places = createPlaceLoader({
   content,
   read: async (place) => {
-    const [files] = await Promise.all([placeFiles(place), loadPlacePortraits(place)]);
+    const [files] = await Promise.all([
+      placeFiles(place),
+      loadPlacePortraits(place),
+      decorModels().need(decorsOfPlace(place)),
+    ]);
     return files;
   },
   onLoaded: (_place, files) => {
@@ -101,7 +114,7 @@ const probed = new URLSearchParams(location.search).get('sonde') === '1';
 // Rendu 3D; sans WebGL2, repli sur le plan 2D du socle et ses repères d'essai.
 // Décors chargés avant le premier lieu: sinon il garderait ses formes provisoires.
 // Portraits attendus aussi: l'interface ne montre jamais de substitut à la place d'un dessin.
-await Promise.all([gameDecorModels().ready, portraitsLoaded]);
+await Promise.all([decorModels().ready, portraitsLoaded]);
 // Quilles: la partie vue de cette machine, partagée par le rendu et l'interface.
 const skittles = createSkittlesTable(content, () => session.view.localIndex());
 // Réglages gardés d'une partie à l'autre par Duo (volume, qualité graphique, aide...).

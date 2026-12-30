@@ -343,15 +343,19 @@ export class DecorModels implements ModelSource {
 
 let shared: DecorModels | null = null;
 
-/** La source du jeu, créée au premier appel et partagée par tous les lieux. */
-export function gameDecorModels(): DecorModels {
+/**
+ * La source du jeu, créée au premier appel et partagée par tous les lieux. `late`: les décors des
+ * lieux à lots (ADR 0029), que le jeu demande avec chacun (`need`). Les outils n'en donnent pas:
+ * chez eux, `ready` attend tout. Seul le premier appel compte.
+ */
+export function gameDecorModels(late: Iterable<string> = []): DecorModels {
   // Le jeu attend `ready` avant d'entrer dans le premier lieu: les bâtiments livrés des lieux
   // (rendu encré) se chargent dans la même attente, sinon ils resteraient en volumes provisoires.
   shared ??= new DecorModels(
     DECOR_MANIFEST,
     loadFromAssets,
     gamePlaceBuildings().ready,
-    LATE_DECORS,
+    new Set([...LATE_DECORS, ...late]),
   );
   return shared;
 }

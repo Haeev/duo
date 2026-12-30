@@ -6,6 +6,8 @@ declare module 'virtual:lots/lieux' {
     portraits(): Promise<Readonly<Record<string, string>>>;
     /** Ressources à récolter que ce lot réserve. */
     readonly reserved: readonly string[];
+    /** Fichiers GLB de décors que seul ce lieu montre. */
+    readonly decors: readonly string[];
   }
   const lots: Readonly<Record<string, PlaceLotSource>>;
   export default lots;
