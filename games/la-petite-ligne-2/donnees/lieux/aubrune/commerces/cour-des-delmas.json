@@ -4,82 +4,22 @@
   "name": "Cour des Delmas",
   "keeper": "margot",
   "icon": "plume",
-  "hours": {
-    "from": 420,
-    "to": 1200
-  },
+  "hours": { "from": 420, "to": 1200 },
   "sells": [
-    {
-      "item": "carotte",
-      "price": 160,
-      "dailyStock": 6
-    },
-    {
-      "item": "poireau",
-      "price": 180,
-      "dailyStock": 6
-    },
-    {
-      "item": "pomme-de-terre",
-      "price": 140,
-      "dailyStock": 8
-    },
-    {
-      "item": "grain",
-      "price": 10,
-      "dailyStock": null
-    },
-    {
-      "item": "graines-radis",
-      "price": 20,
-      "dailyStock": null
-    },
-    {
-      "item": "graines-tomate",
-      "price": 60,
-      "dailyStock": null
-    },
-    {
-      "item": "graines-carotte",
-      "price": 30,
-      "dailyStock": null
-    },
-    {
-      "item": "graines-poireau",
-      "price": 40,
-      "dailyStock": null
-    },
-    {
-      "item": "plants-de-pomme-de-terre",
-      "price": 40,
-      "dailyStock": null
-    },
-    {
-      "item": "graines-bleuet",
-      "price": 30,
-      "dailyStock": 5
-    },
-    {
-      "item": "graines-tournesol",
-      "price": 50,
-      "dailyStock": 5
-    },
-    {
-      "item": "graines-nigelle",
-      "price": 40,
-      "dailyStock": 5
-    },
-    {
-      "item": "graines-marguerite",
-      "price": 30,
-      "dailyStock": 5
-    },
-    {
-      "item": "caisse-de-legumes",
-      "price": 400,
-      "dailyStock": 2,
-      "payment": "purse-or-chest"
-    }
+    { "item": "carotte", "price": 160, "dailyStock": 6 },
+    { "item": "poireau", "price": 180, "dailyStock": 6 },
+    { "item": "pomme-de-terre", "price": 140, "dailyStock": 8 },
+    { "item": "grain", "price": 10, "dailyStock": null },
+    { "item": "graines-radis", "price": 20, "dailyStock": null },
+    { "item": "graines-tomate", "price": 60, "dailyStock": null },
+    { "item": "graines-carotte", "price": 30, "dailyStock": null },
+    { "item": "graines-poireau", "price": 40, "dailyStock": null },
+    { "item": "plants-de-pomme-de-terre", "price": 40, "dailyStock": null },
+    { "item": "graines-bleuet", "price": 30, "dailyStock": 5 },
+    { "item": "graines-tournesol", "price": 50, "dailyStock": 5 },
+    { "item": "graines-nigelle", "price": 40, "dailyStock": 5 },
+    { "item": "graines-marguerite", "price": 30, "dailyStock": 5 },
+    { "item": "caisse-de-legumes", "price": 400, "dailyStock": 2, "payment": "purse-or-chest" }
   ],
   "rotating": {
     "name": "L'étal de saison",
@@ -92,63 +32,46 @@
         "dailyStock": 5,
         "seasons": ["spring", "summer"]
       },
-      {
-        "item": "graines-souci",
-        "price": 40,
-        "dailyStock": 5,
-        "seasons": ["spring", "summer"]
-      },
-      {
-        "item": "graines-pensee",
-        "price": 50,
-        "dailyStock": 5,
-        "seasons": ["autumn", "winter"]
-      },
-      {
-        "item": "graines-giroflee",
-        "price": 50,
-        "dailyStock": 5,
-        "seasons": ["spring"]
-      },
-      {
-        "item": "seau",
-        "price": 450,
-        "dailyStock": 1
-      },
-      {
-        "item": "tabouret-de-ferme",
-        "price": 700,
-        "dailyStock": 1
-      }
+      { "item": "graines-souci", "price": 40, "dailyStock": 5, "seasons": ["spring", "summer"] },
+      { "item": "graines-pensee", "price": 50, "dailyStock": 5, "seasons": ["autumn", "winter"] },
+      { "item": "graines-giroflee", "price": 50, "dailyStock": 5, "seasons": ["spring"] },
+      { "item": "seau", "price": 450, "dailyStock": 1 },
+      { "item": "tabouret-de-ferme", "price": 700, "dailyStock": 1 }
     ]
   },
   "buys": [
-    {
-      "item": "mures",
-      "price": 40
-    },
-    {
-      "item": "coquelicot",
-      "price": 50
-    }
+    { "item": "mures", "price": 40 },
+    { "item": "coquelicot", "price": 50 },
+    { "item": "pierre", "price": 40 },
+    { "item": "buche", "price": 40 }
   ],
   "dailyBuyCap": 600,
-  "dailyNeeds": ["mures", "coquelicot"],
-  "friendship": [
-    {
-      "hearts": 3,
-      "factor": 1.1
+  "dailyNeeds": ["mures", "coquelicot", "pierre", "buche"],
+  "needRules": {
+    "mures": {
+      "seasons": ["summer", "autumn"],
+      "says": "Aujourd'hui, je cherche des mûres, je les paie mieux. La bassine à confiture est sortie."
+    },
+    "coquelicot": {
+      "seasons": ["spring", "summer"],
+      "says": "Aujourd'hui, je cherche des coquelicots, je les paie mieux. Mes bouquets manquent de rouge."
+    },
+    "pierre": {
+      "seasons": ["spring", "winter"],
+      "says": "Aujourd'hui, je cherche de la pierre, je la paie mieux. Paulin remonte le muret de la cour."
+    },
+    "buche": {
+      "seasons": ["autumn", "winter"],
+      "says": "Aujourd'hui, je cherche des bûches, je les paie mieux. Le poêle mange plus que Paulin."
     }
-  ],
+  },
+  "friendship": [{ "hearts": 3, "factor": 1.1 }],
   "refusal": "C'est gentil, mais on n'en a pas l'usage à la ferme. Demande au bourg.",
   "lines": {
     "bought": "C'est du jour, ça sent encore la terre. Si Paulin demande, tu as marchandé dur.",
-    "sold": "Oh, les belles ! Ça partira par le train du samedi, et tout le monde croira que c'est de moi.",
+    "sold": "Oh, merci ! Ça trouvera sa place, et Paulin dira que l'idée est de lui.",
     "noMoney": "Il manque quelques sous. Je te le mets de côté, à l'ombre: reviens quand tu veux.",
     "closed": "La cour est fermée pour la fête. Paulin a dit non à la fête, puis il a mis sa chemise propre. Les paniers attendront demain."
   },
-  "talk": {
-    "open": "Je regarde ton étal.",
-    "leave": "Je passais voir la cour."
-  }
+  "talk": { "open": "Je regarde ton étal.", "leave": "Je passais voir la cour." }
 }

@@ -110,7 +110,7 @@
     "refus": {
       "kind": "line",
       "speaker": "achille",
-      "text": "Il te manque quelques sous. Le pain attendra. Il est patient, lui: c'est moi qui me lève tôt.",
+      "text": "Il te manque {manque}. Le pain attendra. Il est patient, lui: c'est moi qui me lève tôt.",
       "next": null
     }
   }

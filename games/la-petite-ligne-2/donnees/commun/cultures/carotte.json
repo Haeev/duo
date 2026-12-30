@@ -4,15 +4,8 @@
   "name": "Carotte",
   "model": "crop-radis",
   "seed": "graines-carotte",
-  "seasons": [
-    "spring",
-    "summer",
-    "autumn"
-  ],
-  "stages": [
-    3,
-    3
-  ],
+  "seasons": ["spring", "summer", "autumn"],
+  "stages": [3, 3],
   "regrowStage": null,
   "qualities": [
     {

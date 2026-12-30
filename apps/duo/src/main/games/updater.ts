@@ -29,6 +29,7 @@ import {
   HELD_PATIENCE_MS,
   isAbsent,
   noAnswer,
+  patiently,
   watch,
   withRetries,
   writeFailureOf,
@@ -75,7 +76,7 @@ export interface UpdaterDeps {
   readonly onPresent?: (id: string, version: string) => Promise<void> | void;
   /** Ce qui a empêché d'avoir le paquet: le système, son contenu, ou la connexion. */
   readonly onFailed?: (id: string, cause: DownloadFailure) => void;
-  /** Un jeu abîmé n'attend plus qu'Internet: la recherche recommence chaque minute, sans bruit. */
+  /** Un jeu abîmé, ou sa version récente, n'attend plus qu'Internet: la recherche recommence chaque minute, sans bruit. */
   readonly awaitsNetwork?: () => boolean;
   readonly awaitingMs?: number;
   readonly downloadStallMs?: number;
@@ -564,29 +565,64 @@ export class GameUpdater {
   /** Paquets gardés pour un essai de plus, et dont plus personne ne veut. */
   private async sweepIncoming(wanted: readonly CatalogueEntry[]): Promise<void> {
     const keep = new Set(wanted.map((entry) => packageFileName(entry.id, entry.version)));
-    for (const name of await readdir(this.deps.incomingDir).catch((): string[] => []))
-      if (!keep.has(name.replace(/\.part$/, '')))
-        await rm(path.join(this.deps.incomingDir, name), { force: true }).catch(() => undefined);
+    const dir = this.deps.incomingDir;
+    const names = await patiently(`dossier ${dir}`, () => readdir(dir), 0).catch(
+      (): string[] => [],
+    );
+    for (const name of names) {
+      if (keep.has(name.replace(/\.part$/, ''))) continue;
+      const rest = path.join(dir, name);
+      await patiently(`ménage ${rest}`, () => rm(rest, { force: true }), 0).catch(() => undefined);
+    }
+  }
+
+  /** Taille du fichier; `null` s'il n'est pas là. */
+  private async sizeOf(file: string): Promise<number | null> {
+    try {
+      return (await patiently(`taille ${file}`, () => stat(file), HELD_PATIENCE_MS)).size;
+    } catch (error) {
+      if (writeFailureOf(error) === 'stuck') throw new NotPlaced(error);
+      return null;
+    }
+  }
+
+  /** Relit `file` en entier. Une lecture muette ne finit pas d'elle-même; lente, elle a tout son temps. */
+  private async reread(file: string, take: (chunk: Buffer) => void): Promise<void> {
+    const stream = createReadStream(file);
+    const stuck = Promise.withResolvers<never>();
+    const timer = setTimeout(() => {
+      stuck.reject(noAnswer());
+      stream.destroy();
+    }, this.deps.downloadStallMs ?? UPDATE_CONFIG.downloadStallMs);
+    const read = async (): Promise<void> => {
+      for await (const chunk of stream) {
+        timer.refresh();
+        take(chunk as Buffer);
+      }
+    };
+    try {
+      await Promise.race([stuck.promise, watch(read())]);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   /** Déjà reçu, entier, et resté là faute d'avoir pu s'installer. */
   private async received(entry: CatalogueEntry, file: string): Promise<boolean> {
     if (entry.sha256 === undefined) return false;
-    const size = await stat(file).then(
-      (known) => known.size,
-      () => null,
-    );
-    if (size !== entry.taille) return false;
+    if ((await this.sizeOf(file)) !== entry.taille) return false;
     const read = async (): Promise<boolean> => {
       const hash = createHash('sha256');
-      await pipeline(createReadStream(file), hash);
+      await this.reread(file, (chunk) => hash.update(chunk));
       return hash.digest('hex') === entry.sha256;
     };
     try {
       return await withRetries(read, HELD_PATIENCE_MS);
     } catch (error) {
       // Tenu par un autre programme, il est peut-être bon: le retélécharger ne servirait à rien.
-      if (!isAbsent(error) && writeFailureOf(error) === 'locked') throw new NotPlaced(error);
+      const failure = writeFailureOf(error);
+      if (failure === 'stuck' || (!isAbsent(error) && failure === 'locked'))
+        throw new NotPlaced(error);
       return false;
     }
   }
@@ -605,40 +641,48 @@ export class GameUpdater {
   private async resumable(entry: CatalogueEntry, partial: string, hash: Hash): Promise<number> {
     if (entry.sha256 === undefined) return 0;
     try {
-      const { size } = await stat(partial);
+      const size = (await this.sizeOf(partial)) ?? 0;
       if (size === 0 || size >= entry.taille) return 0;
       let read = 0;
-      for await (const chunk of createReadStream(partial)) {
-        read += (chunk as Buffer).length;
-        hash.update(chunk as Buffer);
-      }
+      await this.reread(partial, (chunk) => {
+        read += chunk.length;
+        hash.update(chunk);
+      });
       return read === size ? size : 0;
-    } catch {
+    } catch (error) {
+      if (error instanceof NotPlaced) throw error;
+      if (writeFailureOf(error) === 'stuck') throw new NotPlaced(error);
       return 0;
     }
   }
 
   /** Télécharge un paquet dans `.incoming`, contrôle sa taille et son empreinte. */
   private async download(entry: CatalogueEntry, playAnyway: boolean): Promise<string> {
-    await mkdir(this.deps.incomingDir, { recursive: true });
+    const dir = this.deps.incomingDir;
+    await patiently(`création ${dir}`, () => mkdir(dir, { recursive: true }), HELD_PATIENCE_MS);
     const target = path.join(this.deps.incomingDir, packageFileName(entry.id, entry.version));
     if (await watch(this.received(entry, target))) return target;
     const partial = `${target}.part`;
     if (await watch(this.received(entry, partial))) return this.place(partial, target);
-    // Duo a pu se fermer pendant cette relecture.
-    if (this.isStopped()) throw new Busy('Duo se ferme');
+    const hash = createHash('sha256');
+    const kept = await this.resumable(entry, partial, hash);
+    // Duo a pu se fermer, ou une partie commencer, pendant ces relectures.
+    if (this.isStopped() || !this.deps.isIdle()) throw new Busy('Duo se ferme, ou une partie');
     const controller = new AbortController();
     this.abort = controller;
     // Une connexion muette ne finit pas d'elle-même: le jeu attendrait sans fin.
     const stall = new Stalled('téléchargement figé: plus rien ne vient');
     let sink: WriteStream | null = null;
+    const stuck = Promise.withResolvers<never>();
+    stuck.promise.catch(() => undefined);
     const timer = setTimeout(() => {
-      // Le disque ne prend plus rien: la connexion n'y est pour rien.
-      controller.abort(sink?.writableNeedDrain === true ? noAnswer() : stall);
+      // Des octets reçus attendent encore le disque: la connexion n'y est pour rien. Interrompu, le flux
+      // attendrait lui aussi sa réponse: on n'attend plus le flux.
+      const reason = (sink?.writableLength ?? 0) > 0 ? noAnswer() : stall;
+      controller.abort(reason);
+      if (reason !== stall) stuck.reject(reason);
     }, this.deps.downloadStallMs ?? UPDATE_CONFIG.downloadStallMs);
     try {
-      const hash = createHash('sha256');
-      const kept = await this.resumable(entry, partial, hash);
       const response = await this.deps.fetch(entry.url, {
         signal: controller.signal,
         ...(kept === 0 ? {} : { headers: { Range: `bytes=${kept}-` } }),
@@ -684,11 +728,14 @@ export class GameUpdater {
         },
       });
       sink = createWriteStream(partial, { flags: resumed ? 'a' : 'w' });
-      await watch(
-        pipeline(Readable.fromWeb(response.body as WebReadableStream<Uint8Array>), meter, sink, {
-          signal: controller.signal,
-        }),
-      );
+      await Promise.race([
+        stuck.promise,
+        watch(
+          pipeline(Readable.fromWeb(response.body as WebReadableStream<Uint8Array>), meter, sink, {
+            signal: controller.signal,
+          }),
+        ),
+      ]);
       if (received !== entry.taille)
         throw new Error(`${received} octets reçus, ${entry.taille} attendus`);
       // Fichier abîmé ou remplacé: supprimé, la recherche suivante recommence (UX 7.3).

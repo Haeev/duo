@@ -738,14 +738,14 @@ La carte garde sa place, porte « Abîmé sur cet ordinateur », la raison, puis
 |---|---|
 | la récente est abîmée, celle fournie avec Duo se joue | Une version plus récente de Jeu témoin est abîmée sur cet ordinateur : Duo la répare. En attendant, tu joues à la version 1.0.0. Tes sauvegardes ne sont pas touchées. |
 | la récente revient, le jeu attend | Une version plus récente de Jeu témoin est abîmée sur cet ordinateur : Duo la remet en place. Tes sauvegardes ne sont pas touchées. |
-| la récente n'a pas pu revenir (le bandeau dit pourquoi) | Une version plus récente de Jeu témoin est abîmée sur cet ordinateur, et Duo n'a pas pu la remettre en place. Tes sauvegardes ne sont pas touchées. |
+| la récente n'a pas pu revenir (le bandeau dit pourquoi) | Une version plus récente de Jeu témoin est abîmée sur cet ordinateur, et Duo n'a pas pu la remettre en place. Choisis « Jouer quand même » pour jouer à la version 1.0.0 en attendant. Tes sauvegardes ne sont pas touchées. |
 | la même, réparation impossible pour l'instant (suivie de la cause, et de « Réessayer ») | Une version plus récente de Jeu témoin est abîmée sur cet ordinateur, et Duo n'a pas encore pu la réparer. En attendant, tu joues à la version 1.0.0. Tes sauvegardes ne sont pas touchées. |
 | mise à jour: Internet absent | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire. Vérifie la connexion à Internet, puis réessaie. |
 | mise à jour: téléchargement raté, Internet présent | Le téléchargement de la mise à jour de Jeu témoin vers 1.1.0 n'a pas abouti. Réessaie dans un moment. |
 | mise à jour: disque plein | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire : il n'y a plus de place sur le disque. Libère un peu d'espace, puis réessaie. |
 | mise à jour: fichiers tenus | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire : un autre programme retient ses fichiers, souvent l'antivirus. Attends un instant, puis réessaie. |
 | mise à jour: paquet mauvais | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire : le fichier reçu n'est pas bon. Réessaie plus tard. |
-| mise à jour: connexion muette | La connexion à Internet est trop lente : le téléchargement de la mise à jour de Jeu témoin vers 1.1.0 s'est arrêté. Duo le reprendra où il en est. |
+| mise à jour: connexion muette | La connexion à Internet est trop lente : le téléchargement de la mise à jour de Jeu témoin vers 1.1.0 s'est arrêté. Duo réessaiera. |
 | mise à jour: disque muet | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire : le disque ne répond pas. Redémarre l'ordinateur, puis relance Duo. |
 | mise à jour: autre échec | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire. Réessaie ; si cela recommence, redémarre l'ordinateur. |
 
