@@ -32,6 +32,14 @@ pnpm circulation --delais                        refait `delais.json`, si la fou
 - **Pas encore tenu (2026-12-30)**: deux jours, foules 7, 101 et 202, dix cas sur douze tiennent (aucune attente de plus de 45 s, route libre en moins de 60 s). Restent, foule 202: un joueur qui marche (une attente de 47 s; route libre en 84 s, derrière un joueur qui longe la file à pied: la voiture roule au pas, elle n'est pas bloquée) et deux joueurs occupés (deux attentes, 51 s au pire). `tests/longues/` les marque `it.fails`: ils rougiront le jour où ils tiendront.
 - **Trois foules ne suffisent pas**: en jouer huit de plus a montré une attente de 122 s qu'aucune des trois ne voyait. Après un changement de règle, en essayer d'autres.
 
+## Ce qui a changé le 30 décembre 2026 (à porter dans l'ADR 0026)
+
+- **Le carrefour**: les tours A et B ne s'y croisent pas, ils s'y rejoignent. La zone réservée s'arrête où ils sont sur la même file, et une voiture qui roule devant ne bouche plus la sortie. Trois voitures au plus sur le tour B (quatre avant, aux pointes); une voiture reste à son arrêt quand deux attendent déjà au carrefour et que personne ne la suit.
+- **La rue se souvient**: qui vient d'être poussé est prévenu; la voiture suivante lui laisse 2 s, pas dix.
+- **Un joueur coincé** entre un meuble et la caisse sort vers la place libre la plus proche, jamais vers l'avant. Tant qu'il n'est pas sorti, elle freine.
+- **Derrière un joueur qui marche**, la patience court comme à l'arrêt. Quand elle a roulé 10 m à son pas sans s'arrêter, le compte s'efface: `depasse` mesure donc jusqu'à la route libre **ou** jusqu'à ce pas-là, plus jusqu'au bout de sa promenade.
+- **Aux passages**, une voiture arrêtée depuis plus de 20 s suit dans la même fermeture jusqu'à 20 s, au lieu de 10.
+
 ## Ce qu'il ne dit pas
 
 - Les millisecondes sont celles de la machine où il tourne, après une minute de chauffe. Rien n'est mesuré sur le PC.

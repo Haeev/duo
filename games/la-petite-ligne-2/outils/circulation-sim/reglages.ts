@@ -13,6 +13,8 @@ export const REGLAGES = {
     /** Deux files plus écartées que cela ne se gênent pas (m, d'axe à axe). */
     travers: 1.8,
     regard: 14,
+    /** Au-delà (m/s), celle de devant roule: elle laisse sa place à la sortie d'un bloc. */
+    roule: 1.5,
     /** Longueurs de voiture pour quitter sa file ou la reprendre: elle braque, jamais de côté. */
     ranger: 1.6,
   },
@@ -29,6 +31,8 @@ export const REGLAGES = {
     pietons: 5,
     /** Une voiture suit dans la même fermeture, si elle dure depuis moins (s). */
     convoi: 10,
+    /** Celle qui attend depuis `attend` s suit encore, si la fermeture dure depuis moins de `fermee` s. */
+    convoiLong: { attend: 20, fermee: 20 },
     relais: 2,
     /** Un passant gêne la file s'il en traverse l'axe à moins de tant de mètres. */
     portee: 1.3,
@@ -39,7 +43,13 @@ export const REGLAGES = {
     aval: 4,
   },
   /** Le temps d'arrêt se règle sur la voiture de devant, entre ces parts du temps prévu. */
-  arret: { court: 0.5, long: 2, ecart: 0.6 },
+  arret: {
+    ...{ court: 0.5, long: 2, ecart: 0.6 },
+    /** Une autre attend derrière elle depuis tant de secondes: son temps fait, elle repart. */
+    presse: 5,
+    /** Au carrefour de la Lampisterie, tant de voitures déjà en attente: elle reste jusqu'à `reste` s de plus. */
+    afflux: { x: 121, y: 418, rayon: 24, voitures: 2, reste: 30 },
+  },
   /**
    * Un seul compte par voiture, tous joueurs confondus. `repart`: elle sonne, attend `annonce`, puis
    * avance: à son allure tant que le joueur est à plus de `loin` mètres, à `approche` ensuite, à `pas`
@@ -62,7 +72,22 @@ export const REGLAGES = {
     pas: 0.6,
     pousse: 0.5,
     oubli: 4,
+    /** Arrêtée pour autre chose, elle oublie un joueur parti depuis tant de secondes. */
+    absent: 20,
+    /** Sous cette part de son allure, derrière un joueur qui marche, sa patience court comme à l'arrêt. */
+    trotte: 0.8,
+    /** Mètres roulés au pas derrière lui sans s'arrêter: le compte s'efface, comme devant une route vide. */
+    suit: 10,
     tour: 20,
+    /**
+     * La rue se souvient: qui vient d'être poussé est prévenu pour les voitures suivantes, tant de
+     * secondes et à moins de tant de mètres de là. Sans cela, chacune repayait dix secondes à la
+     * sortie du carrefour, la queue dedans, et la file derrière elle les additionnait.
+     */
+    memoire: 60,
+    memoireLoin: 6,
+    /** Ce qu'il reste alors au joueur pour s'écarter (s), coup de sonnette compris. */
+    memoireReste: 2,
   },
   passant: { rattrape: 0.9, devant: 0.65, travers: 0.45 },
   /** Place d'un passant debout au bord (m²), et longueur de bordure où un coin s'étale (m). */

@@ -54,7 +54,8 @@ REPOS = {'A': [(183.7, 372), (162, 388.6), (150, 388.6), (138, 388.6)], 'B': [(1
 SEUILS = [(93, 346, 3, 5.2, "le bateau du trottoir ouest de la place: la station de fiacres sort par là")]
 # Combien roulent, selon l'heure; les autres attendent à leur place.
 ROULE = {'A': [(0, 1), (3, 0), (6, 1), (7, 2), (8, 4), (10, 3), (17, 4), (20, 3), (22, 2), (23, 1)],
-         'B': [(0, 0), (6, 2), (7, 4), (9, 3), (12, 4), (14, 2), (17, 4), (20, 3), (22, 2), (23, 1)],
+         # Trois au plus: la quatrième aux pointes (7 h, midi, 17 h) faisait déborder le carrefour, où A et B se rejoignent.
+         'B': [(0, 0), (6, 2), (7, 3), (14, 2), (17, 3), (22, 2), (23, 1)],
          'C': [(0, 0), (7, 1), (8, 3), (10, 1), (12, 3), (14, 1), (17, 3), (19, 1), (22, 0)],
          'D': [(0, 0), (6, 2), (11, 1), (12, 0), (14, 1), (18, 0)]}
 # À quai, rive ouest de la Lampisterie que le sens unique libère: (modèle existant, x, y, de, à, pourquoi là).
@@ -484,7 +485,9 @@ def dessin():
 
 
 # Là où deux tours se croisent ou se rejoignent: une seule voiture à la fois (ADR 0026, amendement, point 9).
-ZONES = [('croisement', (114, 407, 14, 17.5), 'le carrefour de la Lampisterie, où le tour de la gare prend la file du boulevard'),
+# Les deux tours ne se croisent pas au carrefour, ils s'y rejoignent: la zone s'arrête où ils sont sur la même file (y 412). Plus
+# longue, elle réservait à une seule voiture 5 m de rue où deux se suivent sans se gêner.
+ZONES = [('croisement', (114, 412, 14, 12.5), 'le carrefour de la Lampisterie, où le tour de la gare prend la file du boulevard'),
          ('sortie-de-la-place', (86, 344, 8, 12), 'la rue de la Compagnie: la file de la station y rejoint les bureaux')]
 
 
