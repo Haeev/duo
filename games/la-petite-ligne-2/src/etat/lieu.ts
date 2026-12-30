@@ -117,6 +117,16 @@ const placeSlow = {
    * session (s) où les deux machines le jouent. Donnée de séance: jamais sauvegardée. Absent: rien.
    */
   theme: v.exactOptional(v.pipe(IntSchema, v.minValue(0))),
+  /**
+   * Silences de l'ambiance écrits pour une scène (`simulation/ambiance/silence.ts`), annoncés comme
+   * `calm`. Donnée de séance: l'hôte l'efface à son premier pas. Absent: aucun.
+   */
+  hush: v.exactOptional(
+    v.pipe(
+      v.array(v.tuple([v.pipe(IntSchema, v.minValue(0)), v.pipe(IntSchema, v.minValue(0))])),
+      v.maxLength(5),
+    ),
+  ),
   /** Dossiers d'archives ouverts (`simulation/rapprochements/`), absent: aucun. */
   archives: v.exactOptional(ArchiveStatesSchema),
 } as const;

@@ -374,6 +374,7 @@ function fillEverything(sim: Sim): void {
   };
   place.ground.push({ id: 900, stack: { item: 'planche', count: 2 }, x: 3, y: 4, by: 1 });
   place.nextGroundId = 901;
+  place.hush = [[1_798_000_000, 1_798_000_004]];
   place.groundDay = 3;
   place.shops = { epicerie: { day: 3, spent: 250, sold: { pomme: [1, 2] } } };
   place.insects = { list: [{ id: 0, s: 'papillon', z: 'pre', x: 1, y: 2 }], next: 1, at: 4000 };
