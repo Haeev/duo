@@ -311,8 +311,7 @@ duo.on('resume', picture.resync);
 let loadedFor: string | null = null;
 
 // Sinon le thème d'arrivée, demandé à la première image, ne serait pas encore décodé.
-await music.readyToOpen();
-await sound.readyToOpen();
+await Promise.all([music.readyToOpen(), sound.readyToOpen()]);
 duo.loop.start({
   hz: SIM_HZ,
   step: () => {

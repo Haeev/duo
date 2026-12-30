@@ -47,6 +47,13 @@ const ListeningSchema = v.strictObject({
   darkWaitSeconds: v.pipe(v.number(), v.minValue(0), v.maxValue(60)),
 });
 
+/** Ce qui remplace un réglage abîmé: seul endroit où ces valeurs sont redites hors des données. */
+export const SAFE_LISTENING: v.InferOutput<typeof ListeningSchema> = {
+  memoryLagSeconds: 2,
+  townWaitSeconds: 2,
+  darkWaitSeconds: 10,
+};
+
 /** Lit `donnees/ecoute.json`; une faute coûte le réglage qu'elle touche, jamais le lancement. */
 export function readListening(raw: unknown): {
   readonly table: v.InferOutput<typeof ListeningSchema>;
@@ -54,7 +61,7 @@ export function readListening(raw: unknown): {
 } {
   return readRepaired(ListeningSchema, 'ecoute.json', raw, {
     entries: {},
-    safe: { memoryLagSeconds: 2, townWaitSeconds: 2, darkWaitSeconds: 10 },
+    safe: { ...SAFE_LISTENING },
   });
 }
 
