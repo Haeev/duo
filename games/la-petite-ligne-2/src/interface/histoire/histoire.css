@@ -385,11 +385,9 @@
 .lpl-ui :is(.scene-missed, .scene-lost) {
   position: absolute;
   left: 50%;
-  /* Sous l'horloge, qu'il touche en largeur sur une petite fenêtre. */
-  top: 6.75rem;
+  top: 6rem;
   z-index: 38;
-  /* Trois lignes au plus pour l'avis le plus long; quatre à côté du bandeau d'une fête. */
-  width: min(38rem, 80%);
+  width: min(34rem, 80%);
   margin: 0;
   padding: 0.75rem 1rem;
   transform: translateX(-50%);
@@ -405,17 +403,31 @@
 .lpl-ui .scene-missed[hidden] {
   display: none;
 }
-/* Le titre d'une scène qui commence se pose à cette hauteur: l'avis passe dessous. */
-.lpl-ui:has(.scene-title:not([hidden])) .scene-missed {
-  top: 9rem;
+/*
+ * L'avis d'une scène a une place par situation, et n'en change pas pendant qu'on le lit. Hors scène: en
+ * bas, sous le personnage et au-dessus de la barre d'outils, loin de l'horloge, du souffle, du rappel de
+ * décision et du bandeau d'une fête. Pendant une scène, le bas est à la carte des consignes: en haut, à
+ * droite de l'horloge et sous les besoins, au-dessus des têtes; rien d'autre ne s'y affiche alors.
+ */
+.lpl-ui .scene-missed {
+  top: auto;
+  bottom: 5.25rem;
+  width: min(42rem, 100% - 1.5rem);
 }
-/* Le bandeau d'une fête (`annonce.css`, en haut à droite) la couvrirait sur une petite fenêtre: elle se
-   range à sa gauche, et reste au centre quand il y a la place. */
-.lpl-ui:has(.annonce:not([hidden])) .scene-missed {
-  left: auto;
-  right: max(20.5rem, 50% - 17rem);
-  width: min(34rem, 100% - 35rem);
+.lpl-ui--scene .scene-missed {
+  top: 4rem;
+  bottom: auto;
+  left: 14.5rem;
+  right: 0.75rem;
+  width: auto;
+  max-width: 42rem;
+  margin-inline: auto;
+  /* Comme la carte: trois lignes au plus, même au plus long, en texte agrandi. */
+  font-size: 1rem;
   transform: none;
+}
+.lpl-ui .tenu {
+  white-space: nowrap;
 }
 .lpl-ui .scene-card__msg {
   margin: 0;

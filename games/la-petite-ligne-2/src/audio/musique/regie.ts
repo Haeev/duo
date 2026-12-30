@@ -27,7 +27,7 @@ import {
   type MusicChoice,
   type MusicContext,
 } from './choix';
-import { ContextReader } from './contexte';
+import { ContextReader, LISTENING } from './contexte';
 import { loadMusicSettings, type MusicSettings } from './reglages';
 import type { MusicTable } from './schemas';
 import { heardAt, ZoneFollower } from './zones';
@@ -444,6 +444,19 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     playJingle(id, own);
   }
 
+  /** Depuis combien de temps (s) un thème prêt à sonner attend l'image; borné, sinon la musique ne viendrait plus. */
+  let darkFor = 0;
+  const seen = (): boolean => lit() || darkFor >= LISTENING.table.darkWaitSeconds;
+  function countDark(dt: number): void {
+    if (theme === null || lit()) darkFor = 0;
+    else if (!paused() && clock >= theme.at) {
+      const { darkWaitSeconds: most } = LISTENING.table;
+      if (darkFor < most && darkFor + dt >= most)
+        warn(`musique: image noire depuis ${String(most)} s, le thème part quand même`);
+      darkFor += dt;
+    }
+  }
+
   /** À chaque image: ce qui attendait son tour. */
   function playQueued(): void {
     if (tolling()) {
@@ -465,7 +478,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     if (
       theme !== null &&
       !paused() &&
-      lit() &&
+      seen() &&
       clock >= theme.at &&
       clock >= (recent?.until ?? 0)
     ) {
@@ -712,6 +725,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
           at: Math.max(theme.at + dt, active === null ? 0 : clock + timing.fadeSeconds),
         };
     }
+    countDark(dt);
     playQueued();
     if (listened !== null && clock >= listened.endsAt) stopListening();
     tickClock += dt;

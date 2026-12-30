@@ -308,18 +308,42 @@ export const t = {
   /** Jeu dont il manque des fichiers: sa carte dit pourquoi, et quoi faire. */
   abime: {
     mention: 'Abîmé sur cet ordinateur',
-    repare: (game: string): string => fr`Duo répare ${game}… Tes sauvegardes ne sont pas touchées.`,
+    /** L'ancienne version, fournie avec Duo, se joue en attendant. */
+    recente: (game: string, version: string, mending: boolean): string =>
+      mending
+        ? fr`Une version plus récente ${de(game)} est abîmée sur cet ordinateur : Duo la répare. En attendant, tu joues à la version ${version}.`
+        : fr`Une version plus récente ${de(game)} est abîmée sur cet ordinateur, et Duo n'a pas encore pu la réparer. En attendant, tu joues à la version ${version}.`,
+    repare: (game: string): string => fr`Duo répare ${game}…`,
+    /** Dite à chaque état: c'est la première inquiétude. */
+    sauvegardes: fr`Tes sauvegardes ne sont pas touchées.`,
     disquePlein: (game: string): string =>
       fr`Duo n'a pas pu réparer ${game} : il n'y a plus de place sur le disque. Libère un peu d'espace, puis réessaie.`,
     horsLigne: (game: string): string =>
       fr`Il manque des fichiers à ${game}. Duo le réinstallera dès qu'il aura Internet.`,
-    retenu: (game: string): string =>
-      fr`Il manque des fichiers à ${game} et Duo n'a pas pu les remettre. Ton antivirus les retient peut-être : autorise Duo, puis réessaie.`,
+    tenu: (game: string): string =>
+      fr`Un autre programme retient les fichiers ${de(game)}, souvent l'antivirus. Attends un instant, puis réessaie.`,
+    repris: (game: string): string =>
+      fr`Duo a remis les fichiers ${de(game)}, mais un autre programme les a retirés aussitôt, souvent l'antivirus. Vérifie ses réglages, puis réessaie.`,
+    refuse: (game: string): string =>
+      fr`Le fichier reçu pour ${game} n'est pas bon : Duo ne l'a pas installé. Réessaie plus tard, ou installe le jeu depuis un fichier.`,
+    duoTropAncien: (game: string): string =>
+      fr`${game} demande une version plus récente de Duo. Mets Duo à jour, puis réessaie.`,
+    introuvable: (game: string): string =>
+      fr`Il manque des fichiers à ${game}, et Duo n'a rien trouvé pour le réparer. Installe-le depuis un fichier.`,
+    echec: (game: string): string =>
+      fr`Duo n'a pas pu réparer ${game}. Réessaie ; si cela recommence, redémarre l'ordinateur.`,
     reessayer: 'Réessayer',
     installerFichier: 'Installer depuis un fichier',
     invitation: (game: string, name: string): string =>
       fr`Le jeu ${game} est abîmé sur cet ordinateur : répare-le dans la bibliothèque pour rejoindre ${name}.`,
-    absent: fr`Tu n'as pas ce jeu sur cet ordinateur.`,
+    invitationRepare: (game: string, name: string): string =>
+      fr`Duo répare ${game} : tu pourras rejoindre ${name} dès que ce sera fini.`,
+    enLecture: (name: string): string =>
+      fr`Duo relit tes jeux. Attends un instant pour rejoindre ${name}.`,
+    enRoute: (game: string | null, name: string): string =>
+      fr`Duo télécharge ${game ?? 'ce jeu'} : tu pourras rejoindre ${name} dès que le jeu sera installé.`,
+    absent: fr`Tu n'as pas ce jeu sur cet ordinateur. Duo le télécharge dès qu'il a Internet ; sinon, installe-le depuis un fichier dans la bibliothèque.`,
+    indisponible: fr`Tu n'as pas ce jeu sur cet ordinateur, et Duo ne peut pas le télécharger. Installe-le depuis un fichier dans la bibliothèque.`,
     voir: 'Voir dans la bibliothèque',
   },
   /** Avis de nouvelle version de Duo (M-35, ADR 0011). */
@@ -849,6 +873,8 @@ export const t = {
     arreter: 'Arrêter la partie',
   },
   arretJeu: {
+    titreVersions: fr`Versions différentes`,
+    versions: fr`Vous n'avez pas la même version du jeu : la partie n'a pas commencé.`,
     titre: fr`Le jeu s'est arrêté`,
     texte: (game: string): string => fr`${game} a rencontré un problème et s'est fermé.`,
     echecChargement: (game: string, name: string | null): string =>
@@ -1011,6 +1037,8 @@ export function gameToastText(kind: GameToastKind, game: string, version: string
       return fr`Ce fichier n'est pas un jeu Duo valide : rien n'a été installé.`;
     case 'install-not-newer':
       return fr`Tu as déjà ${game} en version ${version}, rien à installer.`;
+    case 'install-older':
+      return fr`Ce fichier est plus ancien que ta version ${version} ${de(game)}. Choisis un fichier de la version ${version}, ou plus récente.`;
     case 'install-unsupported':
       return fr`${game} demande une version plus récente de Duo.`;
     case 'install-busy':
@@ -1019,10 +1047,12 @@ export function gameToastText(kind: GameToastKind, game: string, version: string
       return fr`L'installation n'a pas abouti. Vérifie la place sur le disque, puis réessaie.`;
     case 'game-repaired':
       return fr`${game} était abîmé sur cet ordinateur : Duo l'a réparé. Vos sauvegardes n'ont pas bougé.`;
+    case 'archive-not-kept':
+      return fr`Le jeu ${game} est installé, mais Duo n'a pas pu garder sa copie de secours : s'il s'abîme, il faudra Internet pour le réparer.`;
     case 'game-unreadable':
       return game === ''
-        ? fr`Un jeu est abîmé sur cet ordinateur. La bibliothèque dit quoi faire.`
-        : fr`Le jeu ${game} est abîmé sur cet ordinateur. La bibliothèque dit quoi faire.`;
+        ? fr`Duo n'arrive pas à lire le dossier de tes jeux. ${t.abime.sauvegardes} Redémarre l'ordinateur, puis relance Duo. Si cela recommence, regarde si ton antivirus bloque Duo.`
+        : fr`Le jeu ${game} est abîmé sur cet ordinateur. ${t.abime.sauvegardes} La bibliothèque dit quoi faire.`;
     case 'game-settings-failed':
       return fr`${game} : tes réglages n'ont pas pu être enregistrés sur cet ordinateur.`;
   }
