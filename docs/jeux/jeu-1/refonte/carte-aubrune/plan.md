@@ -1853,3 +1853,13 @@ Le banc du signal était en (338,5; 75), d'où l'on ne voyait que le bord du bal
 **Les trois saules de la berge** (251; 129), (262; 129,9) et (287; 131,9) sont d'un type à eux, `saule`, qui ne se coupe pas: ils tiennent la berge et ombragent le chemin. Leur pied est dans l'herbe, entre le chemin et l'eau; leurs rameaux retombent vers la rivière (`tranche25-saule-de-la-berge.webp`). Le banc de la berge a le premier sur sa gauche.
 
 **Les trois chênes du pré** (284; 118), (290,5; 123) et (298,5; 124): trois chênes à couper, en remplacement des arbres de la berge devenus saules; même acte d'ouverture (acte 1). Le script de l'économie compte les chênes de la carte: il en faut 11 pour tenir les jours de la maison (CA-13, CA-40). La coupe de Basile n'ouvre qu'à l'acte 3 et la lisière est déjà serrée; ce pré, entre les jardins et le verger, était vide. Les couronnes ne se touchent pas, on passe entre elles (`tranche26-chenes-du-pre.webp`).
+
+**La terre des tilleuls de la place.** Un arbre de bourg pousse dans la terre, pas dans le pavé: chacun des trois tilleuls a la sienne, en terre battue bordée de pierre (pas de grille de fonte: c'est du mobilier de ville). Ce sont de petites parcelles de `sols.json`, écrites après celle de la place: `rects` et `taches` ne repeignent pas une place.
+
+| Tilleul | Terre (x, y, largeur, profondeur) | Pourquoi cette taille |
+|---|---|---|
+| nord-ouest (198,5; 111,5) | 197, 111, 3 x 1 m | la Grand-Route finit à y 111 et la marmite des mères, le jour de la soupe, commence à y 112 |
+| nord-est (211,5; 111,5) | 210, 111, 3 x 1 m | même forme en face, même rangée; la marmite du moulin commence à y 112 |
+| tonnelle (200,5; 119,5) | 199, 118, 3 x 3 m | un vrai carré: entre la table, le banc adossé au tilleul et la rue du Bourg |
+
+Aucun tilleul n'a bougé. Regardé un jour ordinaire et le jour de la soupe (`tranche27-tilleuls-de-la-place.webp`: avant à gauche, après à droite).

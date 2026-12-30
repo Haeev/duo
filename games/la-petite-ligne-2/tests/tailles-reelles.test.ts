@@ -7,6 +7,8 @@ import * as v from 'valibot';
 import { beforeAll, describe, expect, it } from 'vitest';
 import manifest from '../duo-game.json';
 import { loadContent, type Content } from '../src/donnees/charger';
+import { PLACE_BRICK_OBJECTS_MAX } from '../src/donnees/schemas/lieu';
+import { initialBrickStates } from '../src/etat/briques';
 import { PlaceSlowSchema, type PlaceSlow, type PlaceState } from '../src/etat/lieu';
 import { ProgressSchema, WorkKeySchema, type ProgressState } from '../src/etat/progression';
 import { BUDGET_BYTES } from '../src/reseau/canaux';
@@ -47,55 +49,56 @@ const withHautefonte = (): Promise<Content> => (mounted ??= openHautefonte().the
 
 /**
  * Les fichiers de la simulation qui écrivent un fait, et les débuts de clé qu'on doit leur trouver au
- * pire cas. Vide: la clé vient d'une donnée (`collectFacts`) ou de l'appelant.
+ * pire cas, après le nombre d'écritures du fichier. Sans famille: la clé vient d'une donnée (`collectFacts`) ou de l'appelant.
  */
-const WRITERS: Readonly<Record<string, readonly string[]>> = {
-  'besoins/parfum.ts': ['besoins.parfum'],
-  'besoins/repas.ts': ['besoins.repas'],
-  'briques/reveil.ts': ['sommeil.reveil-choisi', 'sommeil.reveil-tot.j0'],
+const WRITERS: Readonly<Record<string, readonly [writes: number, ...families: string[]]>> = {
+  'besoins/parfum.ts': [2, 'besoins.parfum'],
+  'besoins/repas.ts': [2, 'besoins.repas'],
+  'briques/reveil.ts': [7, 'sommeil.reveil-choisi', 'sommeil.reveil-tot.j0'],
   'commandes/index.ts': [
+    10,
     'commande',
     'commande-ligne',
     'commande-livre',
     'courrier',
     'objets.obtenu',
   ],
-  'commerces/faits.ts': ['commerces', 'ventes'],
-  'courses/index.ts': ['courses'],
-  'cuisine/index.ts': ['cuisine.recette'],
-  'demandes/index.ts': ['demandes'],
-  'dialogues/amitie.ts': ['amitie'],
-  'dialogues/conversation.ts': ['dialogues', 'entendu', 'refus', DIALOGUES.postponedPrefix],
-  'elevage/abri.ts': ['elevage'],
-  'fabrication/index.ts': ['fabrication.plan', 'fabrication.commande'],
-  'habitants/index.ts': ['habitants'],
-  'habitants/presence.ts': ['habitants'],
-  'logement/index.ts': [],
-  'monde/faits-agenda.ts': ['agenda'],
-  'monde/index.ts': ['agenda'],
-  'musique/index.ts': ['musique.joue', 'musique.chapeau'],
-  'noyau/horloge.ts': ['sommeil.reveil-tot'],
-  'peche/index.ts': ['fish'],
-  'quetes/decisions.ts': ['decisions'],
-  'quetes/dons.ts': ['dons'],
-  'quetes/effets.ts': ['zones', 'habitants'],
-  'quetes/index.ts': ['relu'],
-  'quetes/moteur.ts': ['remises'],
-  'quilles/index.ts': ['quilles'],
-  'rapprochements/index.ts': ['archives'],
-  'regles/apparence.ts': ['joueurs.apparence'],
-  'regles/effets.ts': [],
-  'regles/memoire.ts': [],
-  'regles/recompenses.ts': ['garde-robe', 'cuisine.recette', 'fabrication.plan'],
-  'regles/souvenirs.ts': ['souvenirs'],
+  'commerces/faits.ts': [4, 'commerces', 'ventes'],
+  'courses/index.ts': [3, 'courses'],
+  'cuisine/index.ts': [2, 'cuisine.recette'],
+  'demandes/index.ts': [8, 'demandes'],
+  'dialogues/amitie.ts': [2, 'amitie'],
+  'dialogues/conversation.ts': [9, 'dialogues', 'entendu', 'refus', DIALOGUES.postponedPrefix],
+  'elevage/abri.ts': [1, 'elevage'],
+  'fabrication/index.ts': [4, 'fabrication.plan', 'fabrication.commande'],
+  'habitants/index.ts': [5, 'habitants'],
+  'habitants/presence.ts': [4, 'habitants'],
+  'logement/index.ts': [4],
+  'monde/faits-agenda.ts': [3, 'agenda'],
+  'monde/index.ts': [1, 'agenda'],
+  'musique/index.ts': [3, 'musique.joue', 'musique.chapeau'],
+  'noyau/horloge.ts': [1, 'sommeil.reveil-tot'],
+  'peche/index.ts': [2, 'fish'],
+  'quetes/decisions.ts': [4, 'decisions'],
+  'quetes/dons.ts': [1, 'dons'],
+  'quetes/effets.ts': [2, 'zones', 'habitants'],
+  'quetes/index.ts': [1, 'relu'],
+  'quetes/moteur.ts': [1, 'remises'],
+  'quilles/index.ts': [13, 'quilles'],
+  'rapprochements/index.ts': [2, 'archives'],
+  'regles/apparence.ts': [2, 'joueurs.apparence'],
+  'regles/effets.ts': [2],
+  'regles/memoire.ts': [4],
+  'regles/recompenses.ts': [3, 'garde-robe', 'cuisine.recette', 'fabrication.plan'],
+  'regles/souvenirs.ts': [3, 'souvenirs'],
   // Panneaux lus; le lien d'un animal nommé (`rue.lien`) attend un meuble qui en déclare un.
-  'rue/briques.ts': ['hautefonte.manchette-lue'],
-  'rue/gains.ts': ['rue.gains'],
-  'rue/index.ts': ['envies'],
-  'scenes/lecteur.ts': ['scenes'],
-  'service/moteur.ts': ['services'],
-  'tramway/index.ts': ['tram.vu', 'tram.cadeau'],
-  'tramway/rendez-vous.ts': ['rendez-vous'],
+  'rue/briques.ts': [2, 'hautefonte.manchette-lue'],
+  'rue/gains.ts': [1, 'rue.gains'],
+  'rue/index.ts': [1, 'envies'],
+  'scenes/lecteur.ts': [1, 'scenes'],
+  'service/moteur.ts': [12, 'services'],
+  'tramway/index.ts': [2, 'tram.vu', 'tram.cadeau'],
+  'tramway/rendez-vous.ts': [1, 'rendez-vous'],
 };
 
 /** Les faits retenus dans les vraies parties enregistrées, par fichier. */
@@ -130,15 +133,20 @@ describe('la progression au pire, depuis le contenu (CE03)', () => {
 
   it('compte une famille de faits par fichier qui en écrit: un nouveau se déclare ici (AJ04)', async () => {
     const root = fileURLToPath(new URL('../src/simulation/', import.meta.url));
-    const writes = /\b(?:remember|bump)\(\s*sim\b|\bmemory\[[^\]]+\] = /;
-    const files = readdirSync(root, { recursive: true, encoding: 'utf8' })
+    const writes = /\b(?:remember|bump)\(\s*sim\b|\bmemory\[[^\]]+\] = /g;
+    const found = readdirSync(root, { recursive: true, encoding: 'utf8' })
       .map((name) => name.replaceAll('\\', '/'))
-      .filter(
-        (name) => name.endsWith('.ts') && writes.test(readFileSync(`${root}${name}`, 'utf8')),
-      );
-    expect(files.sort()).toEqual(Object.keys(WRITERS).sort());
+      .filter((name) => name.endsWith('.ts'))
+      .map((name): [string, number] => [
+        name,
+        [...readFileSync(`${root}${name}`, 'utf8').matchAll(writes)].length,
+      ])
+      .filter(([, count]) => count > 0);
+    // Une écriture de plus dans un fichier connu se déclare aussi: elle ouvre peut-être une famille.
+    const declared = Object.entries(WRITERS).map(([file, [count]]) => [file, count]);
+    expect(Object.fromEntries(found)).toEqual(Object.fromEntries(declared));
     const memory = Object.keys(worstProgress(await withHautefonte()).memory);
-    for (const [file, families] of Object.entries(WRITERS))
+    for (const [file, [, ...families]] of Object.entries(WRITERS))
       for (const family of families)
         expect(
           memory.some((key) => key === family || key.startsWith(`${family}.`)),
@@ -345,5 +353,33 @@ describe('trente jours de jeu où tout se fait, la règle d’oubli en marche', 
     );
     expect(Math.max(soon, late)).toBeLessThanOrEqual(SAVE_BUDGET);
     expect(Math.max(soon, late)).toBeLessThan(manifest.saves.maxBytes * 0.9);
+  });
+
+  it('une ville meublée jusqu’au plafond tient: 400 meubles à état et tous les siens sans état', () => {
+    const city = both.places[HAUTEFONTE];
+    const model = city?.map.objects[0];
+    if (city === undefined || model === undefined) throw new Error('Hautefonte absente');
+    const bricks = (type: string) => initialBrickStates(both.props[type]?.bricks ?? []);
+    const { objects } = city.map;
+    const stateful = objects.filter((o) => Object.keys(bricks(o.type)).length > 0);
+    // Des sièges, ce qu'une ville ajoute: leur état dit qui y est assis.
+    const seat = stateful.find((o) => Object.keys(bricks(o.type)).join() === 'sit')?.type ?? '';
+    const more = Array.from({ length: PLACE_BRICK_OBJECTS_MAX - stateful.length }, (_, i) => ({
+      ...model,
+      id: `place-de-la-gare-meuble-${String(i)}`,
+      type: seat,
+    }));
+    expect(more.length).toBeGreaterThan(0);
+    const full = { ...city, map: { ...city.map, objects: [...objects, ...more] } };
+    const state = worstPlace(both, full);
+    const head = { target: HAUTEFONTE, rev: 0, baseRev: -1, tick: 1 };
+    const { parts } = keyedParts(null, state, head, NET_SETTINGS.place.partBytes);
+    expect(parts.length).toBeLessThan(PARTS_WARNED);
+    const played = { ...both, places: { ...both.places, [HAUTEFONTE]: full } };
+    const bytes = saveBytes(played, thirtyDays(both, worst, LATE));
+    process.stdout.write(
+      `Hautefonte à ${String(PLACE_BRICK_OBJECTS_MAX)} meubles à état (${String(stateful.length)} aujourd’hui) et ${String(objects.length - stateful.length)} sans état: ${String(byteLength(state))} octets en ${String(parts.length)} morceaux, sauvegarde ${String(bytes)}\n`,
+    );
+    expect(bytes).toBeLessThanOrEqual(SAVE_BUDGET);
   });
 });

@@ -38,13 +38,23 @@ function eventsNow(
   };
 }
 
+const seconds = (min: number, max: number) => v.pipe(v.number(), v.minValue(min), v.maxValue(max));
 const ListeningSchema = v.strictObject({
   /** Le souvenir d'une scène finie peut arriver après sa fin (deux tranches): tenu pour acquis (s). */
-  memoryLagSeconds: v.pipe(v.number(), v.minValue(0), v.maxValue(10)),
+  memoryLagSeconds: seconds(0, 10),
   /** Partie reprise en ville: ce qu'on attend au plus de ses sons avant la première image (s). */
-  townWaitSeconds: v.pipe(v.number(), v.minValue(0), v.maxValue(10)),
+  townWaitSeconds: seconds(0, 10),
   /** Image restée noire: le thème d'arrivée l'attend au plus ce temps, puis sonne quand même (s). */
-  darkWaitSeconds: v.pipe(v.number(), v.minValue(0), v.maxValue(60)),
+  darkWaitSeconds: seconds(0, 60),
+  /**
+   * Ce que la première image trop longue de ce noir compte au plus (s): la même règle que le noir du
+   * rendu (`rendu/voyage/coupure.ts`), sinon le thème partirait avant l'image d'une machine lente.
+   */
+  longestFrameSeconds: seconds(0.1, 10),
+  /** Fichier illisible: attente (s) avant chaque nouvel essai (`../lecture.ts`). */
+  retrySeconds: v.pipe(v.array(seconds(0.1, 60)), v.maxLength(5)),
+  /** Une lecture sans réponse compte comme ratée après ce temps (s). */
+  answerSeconds: seconds(1, 60),
 });
 
 /** Ce qui remplace un réglage abîmé: seul endroit où ces valeurs sont redites hors des données. */
@@ -52,6 +62,10 @@ export const SAFE_LISTENING: v.InferOutput<typeof ListeningSchema> = {
   memoryLagSeconds: 2,
   townWaitSeconds: 2,
   darkWaitSeconds: 10,
+  longestFrameSeconds: 3,
+  // Réglage abîmé: aucune redemande. Les attentes ne s'écrivent que dans les données.
+  retrySeconds: [],
+  answerSeconds: 10,
 };
 
 /** Lit `donnees/ecoute.json`; une faute coûte le réglage qu'elle touche, jamais le lancement. */

@@ -171,6 +171,7 @@ describe('la rue de la Lampisterie', () => {
     // Ce qui se vend rentre; ce qui se donne reste jusqu'à minuit.
     const GIVEN: readonly string[] = [
       ...['fleuriste-lamp-1', 'fleuriste-lamp-2', 'invendus-lampisterie', 'mercerie-sud-bobines'],
+      'librairie-malle',
     ];
     for (const [id] of FREE) expect(presentIn(sim, id), id).toBe(GIVEN.includes(id));
     const late = at(0.5);
