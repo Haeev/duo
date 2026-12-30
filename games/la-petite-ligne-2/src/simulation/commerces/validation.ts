@@ -169,9 +169,31 @@ export function shopProblems(content: Content, shop: ShopDef): string[] {
     else if (basePrice(content, shop, item) === null)
       problems.push(`besoin du jour « ${item} » que le commerce ne rachète pas`);
   }
+  problems.push(...needRuleProblems(shop, needs));
   let owners = 0;
   for (const place of Object.values(content.places)) if (shop.id in place.shops) owners += 1;
   if (owners > 1)
     problems.push(`identifiant « ${shop.id} » déjà pris par un commerce d'un autre lieu`);
+  return problems;
+}
+
+/** Précisions des besoins du jour: sur un vrai candidat, et jamais une saison sans aucun besoin. */
+function needRuleProblems(shop: ShopDef, needs: readonly string[]): string[] {
+  const rules = shop.needRules;
+  if (rules === undefined) return [];
+  const problems = Object.keys(rules)
+    .filter((item) => !needs.includes(item))
+    .map((item) => `\`needRules\` de « ${item} », absent de \`dailyNeeds\``);
+  for (const season of SEASONS)
+    if (
+      !needs.some((item) => {
+        const rule = rules[item];
+        return rule?.after === undefined && rule?.seasons?.includes(season) !== false;
+      })
+    )
+      problems.push(`aucun besoin du jour assuré en ${season}`);
+  const silent = needs.filter((item) => rules[item]?.says === undefined);
+  if (silent.length > 0 && silent.length < needs.length)
+    problems.push(`besoin du jour sans sa réplique (\`says\`): ${silent.join(', ')}`);
   return problems;
 }
