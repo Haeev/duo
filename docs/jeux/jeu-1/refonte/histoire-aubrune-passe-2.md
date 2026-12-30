@@ -1,25 +1,26 @@
-# Histoire d'Aubrune, passe 2 bis: jouer l'histoire au lieu de la lire
+# Histoire d'Aubrune, passe 2 ter: jouer l'histoire au lieu de la lire
 
-Auteur: game designer, 2026-12-30. **Proposition**: rien de ce fichier n'est dans le jeu, rien n'y entre sans l'accord du client. Cette version remplace la passe 2 et répond aux 52 constats de `histoire-aubrune-passe-2-contradiction.md` (annexe, en fin de fichier). Sources: `critique-histoire-2026-12-30.md`, les `ecriture-*.md`, le cahier 0.5.3 et les données de `games/la-petite-ligne-2/donnees/lieux/aubrune/`. Rien n'a été joué: les durées sont des estimations.
+Auteur: game designer, 2026-12-30. **Proposition**: rien de ce fichier n'est dans le jeu, rien n'y entre sans l'accord du client. Cette version répond aux 52 constats du premier contrôle (`histoire-aubrune-passe-2-contradiction.md`, annexe A) et aux 30 du second (`histoire-aubrune-passe-2-bis-contradiction.md`, annexe B). Sources: `critique-histoire-2026-12-30.md`, les `ecriture-*.md`, le cahier 0.5.3 et les données de `games/la-petite-ligne-2/donnees/lieux/aubrune/`. Rien n'a été joué: les durées sont des estimations.
 
 **Deux règles.** On demande à l'un ce que seul l'autre a vu. Et **on ajoute aux dialogues livrés, on ne les remplace pas**: chaque réplique touchée est au registre de la partie 3.10.
 
-| Mesure (suites principales) | Aujourd'hui | Proposé |
-|---|---|---|
-| Étapes | 88 | 84 (81 anciennes, 3 neuves) |
-| Étapes franchies en parlant à quelqu'un (condition `talked`, même définition des deux côtés) | 39, soit 44 % | 33, soit 39 %; s'y ajoutent les trois décisions, qui se disent aussi à quelqu'un |
-| Étapes qui ne se résolvent ni seul ni par tâtonnement | 0 | 8 (3.1) |
-| Décisions à deux | 0 | 4 |
-| Bûches exigées | 31, en six étapes | 10, en trois étapes, dont 4 données sur place par les frênes |
-| Étapes qui demandent les deux joueurs | 11 (le cahier en permet 2) | 18 (partie 8) |
+| Mesure (suites principales) | Aujourd'hui | Après la tranche 1 | Après la 2 | Après la 3 |
+|---|---|---|---|---|
+| Étapes | 88 | 88 | 91 | 84 |
+| Étapes franchies en parlant à quelqu'un (condition `talked`) | 39 (44 %) | 38 (43 %) | 36 (40 %) | 32 (38 %) |
+| Les mêmes, plus les décisions, qui se disent aussi à quelqu'un | 39 (44 %) | 38 (43 %) | 39 (43 %) | 35 (42 %) |
+| Épreuves dont la réussite demande l'autre, avec des essais comptés (3.1) | 0 | 1 | 6 | 6 |
+| Décisions à deux | 0 | 0 | 4 | 4 |
+| Bûches exigées | 31 | 23 | 23 | 10 |
+| Étapes qui demandent les deux joueurs (8.1) | 11 | 15 | 18 | 18 |
 
-La baisse des conversations est modeste, et je le dis: ce qui change surtout, c'est ce qu'on fait **entre** elles.
+**À dire tel quel au client**: le nombre de conversations baisse peu, et presque pas avant la tranche 3. Ce qui change, c'est ce qu'elles demandent et ce qu'on fait entre elles.
 
 ## 1. En une page
 
 ### Ce qui change pour les joueurs
 
-**Acte 1, « Logement fourni ».** Au premier souper, Odette vous place à une table déjà mise. L'un voit une réservation sans nom, l'autre une date de 1987. Le billet du train porte un mot au crayon: « À déposer. Arrêt interdit. » Sous le toit, quelque chose manque au mur. La première nuit, l'un voit la lueur, l'autre voit Firmin sur le quai, en pantoufles. Au matin, première décision: qu'écrit-on à l'ardoise de la halte, « vent » ou « passé » ? Les services restent, car cet acte apprend les gestes (R27), mais ils pèsent moins: moins de bûches, les deux ventes en parallèle, la besace en cadeau et non en péage.
+**Acte 1, « Logement fourni ».** Au premier souper, Odette vous place à une table déjà mise. L'un voit une réservation sans nom, l'autre une date de 1987. Le billet du train porte un mot au crayon: « À déposer. Arrêt interdit. » Sous le toit, quelque chose manque au mur. La première nuit, l'un voit la lueur, l'autre voit Firmin sur le quai, en pantoufles, le dos tourné à la voie. Au matin, première décision: qu'écrit-on à l'ardoise de la halte, « vent » ou « passé » ? Les services restent, car cet acte apprend les gestes (R27), mais ils pèsent moins: moins de bûches, les deux ventes en parallèle, la besace en cadeau et non en péage.
 
 **Acte 2, « La minute d'écart ».** L'un écoute Firmin, l'autre Ambroise, personne n'entend les deux. Sous la pendule, Jeanne parie que vous ne trouverez pas qui ment. Vous trouvez avant qu'un adulte le dise. Honorine confirme et ajoute ce que nul ne pouvait deviner. Ambroise résiste. Seconde décision: la feuille de 1987, au tableau ou dans la pendule ?
 
@@ -42,11 +43,11 @@ La baisse des conversations est modeste, et je le dis: ce qui change surtout, c'
 | Histoire: l'acte 1 est une suite de services | souper, billet, toit, première nuit, ardoise: le mystère touche 8 étapes sur 20 | 3.2, 3.9 | les services restent, allégés |
 | Histoire: témoins, la vérité est toujours dite | la minute, la main du registre et la fenêtre se trouvent | 3.3, 3.4 | la fenêtre a un secours: Odette |
 | Histoire: aucun choix ne compte | quatre décisions; celle du registre change ce qu'on joue, celle de la lanterne change le départ | 4 | |
-| Fabrique: « va parler à X, puis à Y » | 39 étapes deviennent 33, et huit épreuves s'intercalent | 2, 3.1 | la boucle reste majoritaire |
+| Fabrique: « va parler à X, puis à Y » | 39 étapes deviennent 32, 35 avec les décisions, et six épreuves s'intercalent | 2, 3.1 | la boucle reste la première activité; le gain vient surtout en tranche 3 |
 | Fabrique: tous les gestes sont le même | deux gestes neufs: réponse jugée à deux, signal | 6.2 | |
 | Fabrique: choix sans conséquence, aucun dans la suite principale | même réponse; au moins un par suite | 4 | |
 | Fabrique: réconciliations invisibles | sept rendez-vous aux emplois du temps | 4.4 | |
-| Jeu à deux: l'information séparée ne sert jamais | huit épreuves où elle est la seule clé; six phrases du narrateur qui parlaient à la place du couple disparaissent | 3.1, 3.9 | |
+| Jeu à deux: l'information séparée ne sert jamais | six épreuves où elle est la clé, et cinq moments de plus où elle aide; six phrases du narrateur qui parlaient à la place du couple disparaissent | 3.1, 3.9 | |
 | Jeu à deux: entre les scènes, une histoire pour un joueur | **« chacun sa course »**: trois moments hors scène où chacun part de son côté et revient avec ce qui manque à l'autre | 3.8 | trois moments sur trois actes, pas davantage |
 
 ## 2. Les 88 étapes, une par une
@@ -72,11 +73,11 @@ Par rapport à la première version, beaucoup de coupes sont abandonnées: une �
 | 11 | souper | modifiée | à deux le soir: la table mise (3.2). Seul, ou après 22 h: le bol d'aujourd'hui, qui valide aussi | A: le cahier. B: le rond de serviette | erreur commune: Odette cherche ses lunettes | `s/deux-couverts` (neuf), `d/odette-souper`, T1 |
 | 12 | nuit-pension | gardée | | | | |
 | 13 | abattre | modifiée | 4 bûches au lieu de 6 | | | `q1`, `d/basile-bois`, T1 |
-| 14 | toit | modifiée | clouer au mot de l'autre (3.9) | A: le marteau. B: la planche qui glisse | clouer trop tôt: Basile la redresse | `s/le-toit`, T2 |
+| 14 | toit | modifiée | clouer au mot de l'autre (3.9) | A: le marteau. B: la planche qui glisse | deux essais; au second raté, la planche reste de travers, et se voit | `s/le-toit`, T2 |
 | 15 | poules | gardée | | | | |
 | 16 | vente-odette | gardée | | | | |
 | 17 | vente-achille | modifiée | ouverte en même temps que `vente-odette`: trois œufs chacun, deux portes | l'un entend 0,60 €, l'autre 1 € | rien | `q1` (`after`), T1 |
-| 18 | premiere-nuit | modifiée | la sonnerie, vue de deux endroits (3.9) | A: la lueur. B: Firmin | rien | `s/la-sonnerie-de-5h12`, `h/firmin`, T1 |
+| 18 | premiere-nuit | modifiée | la sonnerie, vue de deux endroits (3.9) | A: la lueur. B: Firmin, de dos | rien | `s/la-sonnerie-de-5h12`, `h/firmin`, T1 |
 | 19 | reponse | modifiée | raconter la nuit | seul B a vu Firmin | rien: il nie | `d/firmin-matin`, T1 |
 | + | cahier-de-halte | **neuve** | décision: « vent » ou « passé » (4.1) | chacun propose | le désaccord attend | `q1`, `d/firmin-ardoise`, T2 |
 
@@ -85,10 +86,10 @@ Par rapport à la première version, beaucoup de coupes sont abandonnées: une �
 | N° | Étape | Sort | Ce qu'on fait | Ce que chacun perçoit | Ce qui peut rater | Fichiers, tranche |
 |---|---|---|---|---|---|---|
 | 1 | occupation | modifiée | un mot change: plus de « contre six bûches » | | | `d/firmin-occupation`, T1 |
-| 2 | cuisine | modifiée | voir Basile sur son chantier; plus de bûches. La scène du règlement suit, inchangée | | | `q2`, `d/basile-cuisine`, T1 |
+| 2 | cuisine | modifiée | aller voir le chantier: dès qu'on entre, Basile montre le buffet et la scène du règlement se joue. Ni bûches, ni conversation. Seul ou à deux | | | `q2`, `h/basile` (une ligne, 8 h à 19 h), `d/basile-cuisine`, T1 |
 | 3 | article-7 | gardée | | | | |
 | 4 | tranchee | gardée | | | | |
-| 5 | wagon | gardée | la cabane de Jeanne et ses 41 bâtons, à elle | | | |
+| 5 | wagon | gardée | la cabane de Jeanne et ses 41 bâtons, à elle. Jeanne ajoute une remarque sur les frênes (3.6) | | | `d/jeanne-wagon`, T1 |
 | 6 | frenes | gardée | | | | |
 | 7 | hache-forgee | gardée | 3 pierres, 2 bûches: le tarif de la forge, que huit répliques citent | | | |
 | 8 | degager | gardée | | | | |
@@ -97,7 +98,7 @@ Par rapport à la première version, beaucoup de coupes sont abandonnées: une �
 | 11 | leviers | gardée | | | | |
 | 12 | pendule | modifiée | Firmin ne cite plus l'article 22: c'est à Ambroise de le dire | | | `d/firmin-pendule`, T1 |
 | 13 | version-ambroise | modifiée | un joueur écoute Ambroise (3.3) | B seul: la clé, l'article 22 | venir après Firmin: « Envoie-moi ta moitié » | `q2`, `d/ambroise-minute`, T1 |
-| 14 | version-firmin | modifiée | l'autre écoute Firmin, en même temps | A seul: minuit, 5 h 11, quelqu'un resté à quai | même refus | `q2`, `d/firmin-minute`, T1 |
+| 14 | version-firmin | modifiée | l'autre écoute Firmin, en même temps | A seul: juste à minuit, partie à 5 h 11, quelqu'un resté à quai | même refus | `q2`, `d/firmin-minute`, T1 |
 | 15 | odette-sait | modifiée | la déduction sous la pendule (3.3); Odette devient un secours | chacun répond sur ce que l'autre a entendu | erreur commune | `q2`, `s/la-minute-partagee` (neuf), `d/odette-minute`, T1 |
 | 16 | oeuf | modifiée | trouver la fenêtre, puis l'œuf | | un jaune crevé, comme aujourd'hui | `q2`, `d/honorine-oeuf`, T1 |
 | 17 | marthe-oeuf | modifiée | le texte de fin ne dit plus la réponse | le porteur seul voit Marthe | | `q2` (`doneText`), T1 |
@@ -124,7 +125,7 @@ Par rapport à la première version, beaucoup de coupes sont abandonnées: une �
 | 1 | chambre | modifiée | Basile ne demande plus huit bûches | | | `d/basile-chambre`, T3 |
 | 2 | coupe | coupée | plus de péage après « Il reste la cave » | | | `q3`, T3 |
 | 3 | trappe | modifiée | lire, reconnaître, décider (3.4) | B: le registre. A: les papiers | erreur commune | `s/la-trappe`, T2 |
-| 4 | registre | modifiée | voir Firmin, avec ou sans le registre | | | `d/firmin-registre`, T2 |
+| 4 | registre | modifiée | porté: voir Firmin. Reposé: ne rien dire, et le trouver à la cave, le soir (3.4) | | | `d/firmin-registre`, `s/le-deuxieme-tabouret` (neuf), T2 |
 | 5 | lucie | gardée | | | | |
 | 6 | pose-longue | modifiée | tenir, et lâcher au mot de l'autre (3.5) | A: le déclencheur. B: ce qui passe | trop court, trop long: la photo le montre | `s/la-pose-longue`, T2 |
 | 7 | developpement | modifiée | la photo qu'on a vraiment prise | | | `d/lucie-photo`, T2 |
@@ -142,7 +143,7 @@ Par rapport à la première version, beaucoup de coupes sont abandonnées: une �
 | 19 | dalle | gardée | | | | |
 | 20 | marthe-manque | gardée | | | | |
 | 21 | honorine-prix | gardée | | | | |
-| 22 | repas | modifiée | servir, un joueur par table (3.7) | A: la main de Firmin. B: la salière | pousser le sel trop tôt | `s/dos-a-dos`, T2 |
+| 22 | repas | modifiée | servir, un joueur par table (3.7) | A: la main de Firmin. B: la salière | un seul geste: raté, la fin est autre | `s/dos-a-dos`, T2 |
 | 23 | le-train-d-honorine | gardée | | | | |
 | 24 | jeanne | gardée | | | | |
 | 25 | grille | gardée | | | | |
@@ -152,7 +153,7 @@ Par rapport à la première version, beaucoup de coupes sont abandonnées: une �
 | 29 | belvedere | gardée | | | | |
 | 30 | sertir | gardée | | | | |
 | 31 | heure-juste | fusionnée dans `marthe-sonne` | Ambroise dit ses répliques sous la pendule, dans la scène | | | `q3`, T3 |
-| 32 | marthe-sonne | modifiée | donner l'heure de vive voix, du quai au parvis (3.9) | A: l'aiguille. B: la corde | sonner à côté | `s/l-heure-par-les-toits` (neuf), T2 |
+| 32 | marthe-sonne | modifiée | donner l'heure de vive voix, du quai au parvis (3.9) | A: le doigt d'Ambroise. B: la corde | sonner à côté | `s/l-heure-par-les-toits` (neuf), T2 |
 | 33 | saindoux | fusionnée dans `repetition` | Odette apporte son pot sur place, avec ses répliques | | | `q3`, T3 |
 | 34 | repetition | modifiée | deux consignes différentes en plus des deux annonces (3.6) | A et B: chacun la sienne | rien | `s/la-repetition`, T2 |
 | 35 | veillee | modifiée | la nuit (3.6) | A voit, B éclaire | trois arrivées | `s/l-autorail-creme`, un événement neuf, T1 puis T2 |
@@ -169,24 +170,26 @@ Retiré: 21 bûches, 3 goujons, 3 pierres, trois conversations, environ 45 min. 
 
 `(A)` ou `(B)`: seul ce joueur lit la ligne. Répliques de 150 signes au plus, options de 40 au plus. ✓: la bonne. « Livrée »: réplique déjà dans le jeu, reprise mot pour mot.
 
-### 3.1 Les huit épreuves, et pourquoi elles tiennent
+### 3.1 Les épreuves, comptées honnêtement
 
-| Étape | Qui sait, qui agit | Pourquoi on ne peut pas seul | Pourquoi le tâtonnement ne marche pas | Tient si l'on regarde l'écran voisin ? |
+**Six étapes où réussir demande l'autre, avec des essais comptés:**
+
+| Étape | Qui sait, qui agit | Essais | Chance de réussir au hasard | Si l'on rate |
 |---|---|---|---|---|
-| `souper` | chacun répond sur l'objet de l'autre | l'information n'est pas sur son écran | jugé à deux: 16 combinaisons, l'erreur ne dit pas qui se trompe | non, à voir en séance |
-| `toit` | B voit la planche, A cloue | A ne la voit pas | rythme différent à chaque essai | oui, il faut agir au bon moment |
-| `odette-sait` | chacun répond sur l'histoire de l'autre | les récits sont hors de portée, carnet compris | jugé à deux, 16 combinaisons | oui: les récits ne sont plus affichés |
-| `trappe` | B a l'écriture, A les papiers | aucun des deux n'a les deux | jugé à deux, 16 combinaisons | non, à voir en séance |
-| `pose-longue` | B voit passer, A tient | durée différente à chaque partie | une seule prise | oui |
-| `repas` | A voit la main, B a le sel | B ne voit pas la main | rythme tiré; trois essais au plus | oui |
-| `marthe-sonne` | A voit l'aiguille, B sonne | 70 m entre les deux | une seule sonnerie | oui |
-| `veillee` | B voit la barrière, puis A voit la voie | deux fois l'inverse | barrière: un seul essai, qui compte; lanterne: deux au plus | oui pour la lanterne |
+| `toit` | B voit la planche, A cloue | 2 | faible, le rythme change | la planche reste de travers |
+| `odette-sait` | chacun répond sur l'histoire de l'autre | 3, jugés à deux | 3 sur 16 | Jeanne dit la réponse, et garde son caramel |
+| `pose-longue` | B voit passer, A tient | 1 | faible, la durée change | la photo est coupée, ou étirée |
+| `repas` | A voit la main, B pousse le sel | 1 | faible | Colette passe le sel, et la fin est moins belle |
+| `marthe-sonne` | A voit le doigt d'Ambroise, B tire | 1 | faible, l'instant est tiré | la cloche a quatre secondes d'écart |
+| `veillee` | B voit la barrière, puis A voit la voie | barrière 1, lanterne 2 | 1 sur 4, puis faible | trois arrivées différentes |
 
-Cinq autres moments demandent de se parler sans être des épreuves: `leviers`, `confidence`, `pari`, l'échange des lettres et `aveu-ambroise`. Je ne les compte pas.
+**Cinq moments où l'autre aide, sans plus:** `souper` (se fait aussi seul), `trappe` (qui soupçonne Firmin s'en sort presque sans aide), `leviers`, `confidence` et `pari` (les essais sont libres). Je ne les compte pas comme des épreuves.
 
-**Regarder l'écran de l'autre.** Les joueurs sont dans la même pièce, on ne l'empêchera pas, et ce n'est pas tricher: c'est se parler autrement. Mais les indices écrits **s'effacent une fois lus**, et la question vient après. Il n'y a pas de bouton « relire ». Au bout d'une minute, un habitant redonne à chacun son indice, dit autrement.
+**Regarder l'écran de l'autre.** Les joueurs sont dans la même pièce. Un coup d'œil donne l'information aussi bien que la voix, **pour toutes les épreuves**, signaux compris: c'est à voir en séance, et ce n'est pas grave. Deux précautions: les indices écrits s'effacent une fois lus, et les signaux passent autant que possible par le décor plutôt que par un texte.
 
-**Moins de questionnaires.** La première version posait environ seize questions à bonne réponse. Il en reste dix en dehors des leviers: souper 2, minute 2, registre 2, Honorine, Ambroise, barrière, leçon. Le toit, la cachette, la dalle et le repas n'en ont plus.
+**Aide.** Au bout d'une minute, un habitant redonne à chacun son indice, dit autrement (6.2, M10).
+
+**Moins de questionnaires.** Dix questions à bonne réponse, leviers non compris, au lieu de seize: souper 2, minute 2, registre 2, Honorine, Ambroise, barrière, leçon.
 
 ### 3.2 Le premier soir: « Deux couverts » (`s/deux-couverts`, étape `souper`)
 
@@ -220,17 +223,18 @@ Puis le dialogue livré sert les deux bols. Qui avait réservé, et pour qui: so
 
 **Hors scène, chacun la sienne** (étapes ouvertes ensemble). Les répliques livrées restent; on ajoute à chacun un fait que l'autre n'a pas.
 
-Firmin garde ses quatre répliques livrées et ses deux réponses. S'ajoute, après la première:
+Firmin garde ses quatre répliques livrées et ses deux réponses. S'ajoutent, après la première:
 
 - FIRMIN: À minuit, j'avais fait ma ronde: la pendule et ma montre étaient d'accord. Il y a touché après. Il n'a jamais voulu dire pourquoi.
+- FIRMIN: Le train est parti à 5 h 11. La pendule disait 5 h 12.
 - FIRMIN (à qui sort de chez Ambroise): Tu sors de chez lui, ça se voit. Envoie-moi ta moitié: elle n'a pas encore d'avis.
 
-Ambroise garde « Je l'ai réglée onze mille fois », « voleur de minute » et « On ne vole pas une minute. On la doit, ou on la donne. » S'ajoute, ensuite:
+Ambroise garde « Je l'ai réglée onze mille fois », « voleur de minute » et « On ne vole pas une minute. On la doit, ou on la donne. » Un seul mot change: « Le dernier soir » devient « La dernière nuit », pour que les deux récits parlent du même départ. S'ajoute, ensuite:
 
 - AMBROISE: Le boîtier ferme à clé, et la clé ne quitte pas ma poche. Même moi, je n'y touche que sur ordre écrit. Article 22. Jamais sans papier.
 - AMBROISE (à qui sort de chez Firmin): Tu as déjà sa version sur la figure. Envoie-moi ta moitié, je préfère les pages blanches.
 
-Le carnet n'affiche la version de l'autre qu'une fois la déduction faite. Il dit à chacun: « Tu as une version. L'autre attend ta moitié. »
+Le carnet n'affiche la version de l'autre qu'une fois l'étape `odette-sait` franchie; une partie qui l'a déjà franchie ne voit donc rien disparaître. Il dit à chacun: « Tu as une version. L'autre attend ta moitié. »
 
 **La déduction** (`s/la-minute-partagee`), au pied de la pendule du quai, de 7 h à 20 h. A: qui a entendu Firmin. B: qui a entendu Ambroise.
 
@@ -243,15 +247,16 @@ Le carnet n'affiche la version de l'autre qu'une fois la déduction faite. Il di
 | B | « Et ça a changé quoi, une minute ? » | « Rien du tout. » / « Le train est arrivé trop tôt. » / « Firmin a perdu sa place. » / « Quelqu'un a raté le train. » ✓ |
 
 - JEANNE (erreur): Non. Y a un morceau qui colle pas. Je dis pas lequel.
+- JEANNE (troisième erreur): Je garde mon caramel. C'est un ordre qu'on lui a donné, et quelqu'un est resté sur le quai. Je le savais depuis hier.
 - JEANNE (après une minute, à A): Firmin, il t'a dit qui était pas dans le train ? Non ? Alors dis au moins qu'il manquait quelqu'un.
 - JEANNE (après une minute, à B): Ambroise, il fait jamais rien sans un papier. Il te l'a pas dit ? Il le dit à tout le monde.
-- JEANNE: Donc il a pas menti, l'un. Et il a pas menti, l'autre. ... J'ai perdu mon pari contre personne.
+- JEANNE: Donc elle avançait, sa pendule. Y en a un qui a menti. ... Mais pas pour lui. Ça compte pas pareil.
 - JEANNE: Mais y en a un qui a gardé un bout pour lui. Un ordre de qui ?
 - JEANNE: Et quelqu'un a tout vu, cette nuit-là. Forcément. Un train, ça se regarde.
 - NARRATION (A): Tu lèves les yeux vers la rue. Des volets clos, partout. Presque partout.
 - NARRATION (B): Au bout de la Grand-Route, un rideau vient de retomber.
 
-Carnet: « Cette nuit-là, quelqu'un regardait la voie. D'où ? Cherche dans la Grand-Route, ou demande à Odette. » La touche G mène chez Odette, jamais à la réponse. Odette garde **toutes** ses répliques livrées, dites après la déduction: « ils ont raison, l'un comme l'autre. C'est bien ça, le malheur. Si l'un des deux avait tort, ce serait réglé depuis longtemps. » Elles ne vendent plus la mèche: elles donnent raison au duo.
+Carnet: « Cette nuit-là, quelqu'un regardait la voie. D'où ? Cherche dans la Grand-Route, ou demande à Odette. » La touche G mène chez Odette, jamais à la réponse. Odette garde **toutes** ses répliques livrées, dites après la déduction et seulement tant que l'étape `oeuf` est ouverte (6.4): « ils ont raison, l'un comme l'autre. C'est bien ça, le malheur. Si l'un des deux avait tort, ce serait réglé depuis longtemps. » Elles ne vendent plus la mèche: elles donnent raison au duo.
 
 **Honorine.** Si l'on vient par Odette, sa première réplique livrée. Si l'on a trouvé seul:
 
@@ -277,9 +282,9 @@ Puis toute la confidence livrée, sans une coupe: l'ordre de la Compagnie, « on
 - AMBROISE (l'ordre, livrée): Dans le boîtier de ma première pendule. On ne jette pas une faute: on la range.
 - NARRATION: Une feuille pliée en quatre. « Avancer d'une minute. Exécution immédiate. » Un tampon, une date, une signature illisible.
 
-Suivent ses répliques livrées: « ... Honorine. Évidemment. », « J'étais régleur, pas héros. », « Une minute d'obéissance. Je la regrette depuis trente ans. », et la clé dans sa poche. Le calcul des seize millions de minutes devient un souvenir, dit après le premier train, quand on a le droit d'en rire.
+Le dialogue écrit le fait `aubrune.feuille.remise`. Suivent ses répliques livrées: « ... Honorine. Évidemment. », « J'étais régleur, pas héros. », « Une minute d'obéissance. Je la regrette depuis trente ans. », et la clé dans sa poche. Le calcul des seize millions de minutes devient un souvenir, dit après le premier train, quand on a le droit d'en rire.
 
-- AMBROISE: Porte-la-lui. Moi, devant lui, je ne retrouve que des mots de quatre lettres.
+- AMBROISE (livrée, un mot changé): Porte-la-lui, toi. Moi, devant lui, je ne retrouve que des mots de quatre lettres.
 
 Firmin garde tout, du « mauvais bonhomme » à l'échelle (« On n'a pas besoin de se voir pour tenir une échelle. »). S'ajoute au milieu:
 
@@ -291,8 +296,9 @@ Firmin garde tout, du « mauvais bonhomme » à l'échelle (« On n'a pas besoin
 
 Le début livré ne change pas, jusqu'à la lanterne sans verre. Ensuite:
 
-- NARRATION (B): Le registre. Des années, une ligne par nuit, d'une main droite et sûre: « 5 h 12, passé. »
-- NARRATION (B): Puis la nuit de la fermeture. Et après, une autre main. Six semaines, pas une nuit de manquée.
+- NARRATION (B, livrée): Tu ouvres le registre. Une colonne par jour, des années de jours. Une seule ligne à chaque fois: « 5 h 12, passé. »
+- NARRATION (B, livrée): Tu éclaires la dernière page: après la nuit de la fermeture, les lignes continuent. Six semaines. D'une autre écriture.
+- NARRATION (B): La dernière porte une date: le 25 novembre. Après, plus rien.
 - NARRATION (B): Cette main-là barre ses sept. Et elle finit chaque heure par un point, bien appuyé.
 - NARRATION (A): Dans tes poches, trois papiers du bourg. Celui qu'on a glissé avec les graines: des sept barrés, et pas un point.
 - NARRATION (A): Celui qui était roulé dans un mètre: un point après chaque chiffre, et des sept tout nus.
@@ -304,11 +310,12 @@ A sait d'où vient chaque papier, mais ignore quels signes comptent. B connaît 
 | Joueur | Basile demande | Options, jugées à deux |
 |---|---|---|
 | B | « Seconde main. Qui ? » | « Odette. » / « Toi, Basile. » / « Firmin. » ✓ / « Émile, plus vieux. » |
-| A | « Combien de nuits ? » | « Trente. » / « Trente-six. » / « Quarante-deux. » ✓ / « Soixante. » |
+| A | « S'arrête quand ? » | « Le 14 octobre. » / « Le 1er novembre. » / « Le 25 novembre. » ✓ / « Jamais. » |
 
 - BASILE (erreur): Non. Relisez. À deux.
 - BASILE (après une minute, à A): Tes papiers. Deux signes. Pas un.
-- BASILE (après une minute, à B): Six semaines. Compte.
+- BASILE (après une minute, à B): La fin. Regarde la fin.
+- BASILE (troisième erreur): Firmin. Le 25 novembre. Voilà. Assez parlé.
 - BASILE: Oui.
 - BASILE: Et maintenant. On lui porte. Ou on repose la lame.
 
@@ -316,24 +323,29 @@ A sait d'où vient chaque papier, mais ignore quels signes comptent. B connaît 
 
 - BASILE (désaccord): Deux avis. J'ai une pipe.
 
-Oui, un duo attentif soupçonne Firmin depuis la première nuit. Ce que la cave apporte, c'est la preuve, le nombre, et la question qui compte: pourquoi quarante-deux nuits, puis plus rien.
+Oui, un duo attentif soupçonne Firmin depuis la première nuit. Ce que la cave apporte, c'est la preuve, et la question qui compte: pourquoi six semaines, puis plus rien. C'est pourquoi je ne la compte pas parmi les épreuves.
 
-Firmin (`d/firmin-registre`) garde ses répliques livrées, y compris « J'écrivais. Je ne regardais pas. » et « J'ai fait dans l'ordre. » Seule l'entrée change si la lame a été reposée:
+**La décision change l'étape suivante.**
 
-- FIRMIN (reposé): Vous avez de la poussière de cave aux genoux. ... Et vous ne me demandez rien.
-
-Une réplique de plus, selon l'ardoise de l'acte 1:
-
-- FIRMIN (« passé »): À l'ardoise, le premier matin, vous avez écrit « passé ». C'est le mot du registre. J'ai cru que vous saviez.
-- FIRMIN (« vent »): À l'ardoise, le premier matin, vous avez écrit « vent ». Vous m'avez couvert sans savoir quoi. Personne ne l'avait fait.
-
-**La décision change ce qu'on joue.** Porté: Firmin garde le registre au guichet et, un soir, vous tend la plume (scène courte, facultative):
+*On le lui porte.* On voit Firmin sur le quai: son dialogue livré, entier, questions comprises. Puis, un soir, il vous tend la plume (scène courte, facultative):
 
 - FIRMIN: Ce soir, c'est vous. L'un dicte, l'autre écrit. « 5 h 12. » Et le mot que vous voulez.
 
-Reposé: un jeudi soir, on trouve Firmin dans la cave, la lampe allumée (scène courte, facultative):
+*On repose la lame.* On ne lui demande rien. Le carnet: « La lame est reposée. Laisse-lui le temps. Ce soir, peut-être, chez vous. » Sur le quai, il dit seulement:
 
-- FIRMIN: Je ne fais que relire. ... Il y a un deuxième tabouret, si vous voulez. Je l'avais descendu. Je ne sais plus pour qui.
+- FIRMIN: Ce soir, je passerai peut-être. Chez vous. Enfin, chez lui. Pour rien.
+
+Dès 18 h, la cave est éclairée. Scène `s/le-deuxieme-tabouret`, pour un joueur ou deux: Firmin dit **de lui-même** ses répliques livrées, sans qu'on ait de question à choisir (« Les six semaines, c'est moi. », « J'écrivais. Je ne regardais pas. », « J'ai reposé la lame. Sans la clouer. Au cas où. », « Émile, c'est mon oncle. »), entre celles-ci:
+
+- FIRMIN: Vous avez de la poussière de cave aux genoux. Depuis ce matin. Et vous ne m'avez rien demandé.
+- FIRMIN: Il y a un deuxième tabouret. Je l'avais descendu, à l'époque. Je ne sais plus pour qui.
+
+Les deux chemins écrivent le même fait, que l'étape `registre` attend. Qui ne veut pas attendre le soir peut encore lui porter le registre.
+
+Dans les deux cas, une réplique de plus selon l'ardoise:
+
+- FIRMIN (« passé »): À l'ardoise, après votre nuit dans la maison, vous avez écrit « passé ». C'est le mot du registre. J'ai cru que vous saviez.
+- FIRMIN (« vent »): À l'ardoise, après votre nuit dans la maison, vous avez écrit « vent ». Vous m'avez couvert sans savoir quoi. Merci.
 
 ### 3.5 La pose longue (`s/la-pose-longue`)
 
@@ -349,7 +361,7 @@ Ce que B voit défiler, avec des durées tirées à chaque partie (9 à 15 s en 
 
 | Résultat (`aubrune.photo.pose`) | A lit | B lit |
 |---|---|---|
-| `juste` | (livrée) Clac. Tu refermes. Tes doigts tremblent un peu. C'est le froid. | Ta voix a fait un drôle de bruit. C'est la brume. |
+| `juste` | (livrée) Clac. Tu refermes. Tes doigts tremblent un peu. C'est le froid. | Plus rien dans le cadre. Le déclencheur a claqué au même instant. |
 | `courte` | Clac. Sous le voile, il restait de la lumière. | Le second piquet s'éclaire encore, et ta moitié a déjà refermé. |
 | `longue` | Clac. Tes doigts étaient tout seuls depuis un moment. | La voie est noire. Le déclencheur a claqué après. |
 
@@ -360,7 +372,11 @@ Le rire de Lucie, livré, clôt la scène. Au matin, `juste` donne ses réplique
 
 ### 3.6 La nuit de 5 h 12 (`s/la-repetition`, `s/l-autorail-creme`)
 
-**Le trajet, dit une fois pour toutes** (à confirmer par les trois chapitres). Le 5 h 12 vient de l'ouest, du côté de Hautefonte, traverse Aubrune et continue par le tunnel, vers Combe-Veilleuse: c'est la direction d'Émile, et c'est pourquoi le rail brille devant l'éboulis. La nuit où il s'arrête, il repart à l'ouest, avec vous pour prochains voyageurs. C'est ce que montrent déjà les événements livrés: rien à inverser.
+**Le trajet** (à confirmer par les trois chapitres, 9.3). Le 5 h 12 vient de l'ouest, traverse Aubrune et continue par le tunnel, vers Combe-Veilleuse: c'est la direction d'Émile, et c'est pourquoi le rail brille devant l'éboulis. La nuit où il s'arrête, il repart à l'ouest, avec vous pour prochains voyageurs, comme le montrent les événements livrés.
+
+**Les obstacles deviennent des indices.** Il traverse donc, chaque nuit, trois frênes couchés sur les rails à l'ouest, et à l'est une grille puis un éboulis. Personne ne l'explique avant la fin, mais les enfants le remarquent. Jeanne, au wagon:
+
+- JEANNE: Et sous les frênes, t'as regardé ? Le rail brille. Ils sont couchés dessus, et il brille. J'ai noté. J'ai pas compris, mais j'ai noté.
 
 **La répétition.** Tout le livré reste, « Voie gardée ! » et « Lanterne haute ! » compris. À partir de la tranche 3 (étape `saindoux` retirée), Odette arrive d'abord avec son pot, et ses répliques d'aujourd'hui. Puis deux consignes de plus:
 
@@ -369,11 +385,11 @@ Le rire de Lucie, livré, clôt la scène. Au matin, `juste` donne ses réplique
 
 La répétition écrit qui a tenu la lanterne; la nuit redonne à chacun **le même poste**.
 
-**Temps 1, la barrière.** Un seul essai, et il compte.
+**Temps 1, la barrière.** Un seul essai, et il compte. Le lumignon est là: Marthe l'a promis dans sa réplique livrée (« Et je poserai le lumignon moi-même, à la barrière »). On le voit dès `marthe-sonne` franchie (un meuble conditionné, avec le modèle de la fête).
 
 - NARRATION (livrée): La nuit du 5 h 12. Au clocher, trois coups: pas un de plus, pas un de moins. Marthe est à l'heure, elle.
 - NARRATION (A): La manivelle tourne, puis se bloque à mi-course. Dans le noir, tu ne vois que ta main. Il y a quatre endroits où tirer.
-- NARRATION (B): Du quai, tu vois la lisse arrêtée en l'air. Une ficelle la retient: en bas, du côté de la voie.
+- NARRATION (B): Du quai, tu vois la lisse arrêtée en l'air. La ficelle du lumignon de Marthe la retient: en bas, du côté de la voie.
 
 | Options de A | |
 |---|---|
@@ -388,13 +404,13 @@ La répétition écrit qui a tenu la lanterne; la nuit redonne à chacun **le m�
 - NARRATION (B): « Lanterne haute ! », ce sera à toi. Mais la flamme t'éblouit: plus de voie, plus de brume. Écoute ta moitié.
 - NARRATION (A): À l'ouest, la brume s'éclaire. Dis ce que tu vois.
 
-A voit, l'un après l'autre: « Une lueur, très loin, sous le bras du signal. » « Elle longe le wagon. » « **Elle sort de la tranchée.** » « Elle est sur toi. » Durées tirées, 3 à 6 s chacune, plus courtes si la barrière a craqué. Les repères sont à vérifier à la caméra du jeu, de nuit, avant de fixer les textes.
+A voit, l'un après l'autre: « Une lueur, très loin, sous le bras du signal. » « Elle longe le wagon. » « **Elle sort de la tranchée.** » « Elle est sur toi. » Durées tirées, 3 à 6 s chacune, plus courtes si la barrière a craqué. La rame n'existe à l'écran qu'à cent mètres du quai: les deux premiers repères sont une **lueur dans la brume**, un effet à produire et à compter (6.3), à vérifier à la caméra, de nuit, avant de fixer les textes.
 
 | Quand B lève (`aubrune.autorail.arret`) | Ce qui se passe |
 |---|---|
 | au bon moment: `juste` | (A): Les rails se mettent à chanter. (B, livrée): La flamme tient droit. Dans la brume, quelque chose ralentit. |
 | trop tôt: `hesite` | (B): Un coup de vent. La flamme bleuit, tu la couvres de ta main. (A): Là-bas, la lueur s'est arrêtée. Puis elle repart, au pas. Un second essai: réussi, l'arrivée reste `hesite`; manqué, elle devient `tard` |
-| trop tard: `tard` | (A): Neuf carrés jaunes te passent devant. Un souffle tiède. (B): Ça freine, longtemps, du côté du tunnel. Puis ça revient, en marche arrière |
+| trop tard: `tard` | (A): La brume est si épaisse que tu ne vois rien passer. Tu l'entends. Un souffle tiède, puis un cri de freins, à l'est. (B): Ça s'arrête loin derrière toi. Puis ça revient, en marche arrière |
 
 À `tard`, la rame paraît donc de l'est: un second événement, identique, qui arrive de l'autre bout. Elle a une cabine de chaque côté.
 
@@ -436,10 +452,17 @@ Elle reste muette. On entre, on sert, on se tait.
 - NARRATION (A): Firmin goûte. Ses doigts cherchent quelque chose sur la table, et ne le trouvent pas. Regarde sa main.
 - NARRATION (B): La salière est devant toi, du côté d'Ambroise. Si tu la pousses au bon moment, il n'aura qu'à tendre le bras.
 
-A voit: « Sa main est posée. » « Elle tapote la table. » « **Elle passe par-dessus son épaule, ouverte.** » « Elle revient, vexée. » B pousse. Raté, la main repart un peu plus tard; au troisième essai, Ambroise trouve le sel tout seul.
+A voit: « Sa main est posée. » « Elle tapote la table. » « **Elle passe par-dessus son épaule, ouverte.** » « Elle revient, vexée. » B pousse, une seule fois. Réussi:
 
 - NARRATION: Une main cherche le sel par-dessus une épaule. Une autre main le lui passe. Aucune tête ne tourne.
 - COLETTE (livrée): Ils ont fini la marmite et se sont disputé le fond. Par gestes. Je crois que c'est le début d'une grande amitié.
+
+Raté, l'étape est franchie quand même, et la fin est autre:
+
+- NARRATION: La main attend, puis se referme. Colette passe entre les deux dos et pose la salière sans un mot. Aucune tête ne tourne.
+- COLETTE: Ils ont fini la marmite. Chacun son fond. Il faudra les inviter une autre fois. J'ai de la patience, et des os à moelle.
+
+Le vendredi des emplois du temps (4.4) rejoue leur repas dans les deux cas.
 
 ### 3.8 « Chacun sa course »: l'histoire à deux entre les scènes
 
@@ -459,7 +482,9 @@ Répliques neuves:
 - FIRMIN (à l'autre, livrée): Une sonnerie ? À 5 h 12 ? Le vent dans le fil de la sonnerie. Ça arrive. Souvent. Parfois.
 - HONORINE: Le garde levait la lanterne d'un coup, puis il ne bougeait plus. Comme on salue. Va le dire à ta moitié, c'est pour elle.
 - MADO: La mèche: un quart de tour. Pas plus, elle fume. Répète-le à ta moitié. Une flamme, ça se tient à deux.
-- FIRMIN (répétition): Qui sait lever une lanterne ? ... Et qui sait la régler ? ... Bien. Ce n'est pas la même personne. C'est l'idée.
+- Geste à la répétition: celui qui **n'a pas** vu Mado tient la lanterne et règle la mèche: « Un quart de tour. » ✓ / « Un demi-tour. » / « Un tour entier. »
+- FIRMIN (juste): Elle ne fume pas. On vous a bien dit les choses.
+- FIRMIN (faux): Elle fume. On ne verra plus la lanterne, mais on la sentira. Un quart de tour.
 
 Si l'un fait tout, l'histoire ne se bloque pas à l'acte 1 ni à l'acte 3: les habitants le disent, et la réplique neutre d'aujourd'hui sert. Seul l'acte 2 exige vraiment les deux.
 
@@ -477,7 +502,7 @@ Si l'un fait tout, l'histoire ne se bloque pas à l'acte 1 ni à l'acte 3: les h
 - NARRATION (A, livrée): Dans ta poche, pourtant, un billet poinçonné. Terminus: Aubrune.
 - NARRATION (B): Dans ta poche, pourtant, un billet poinçonné. Au dos, au crayon: « À déposer. Arrêt interdit. »
 
-**Le toit** (`s/le-toit`): A cloue au mot de B, qui voit la planche glisser, se redresser, glisser encore. Trop tôt: « Tac. Non. Recommence. » Puis, sans question:
+**Le toit** (`s/le-toit`): A cloue au mot de B, qui voit la planche glisser, se redresser, glisser encore. Trop tôt: « Tac. Non. » Deux essais; au second raté, la planche reste de travers et Basile dit: « Penchée. Tiendra. » Puis, sans question:
 
 - NARRATION (A): D'en haut, tu vois un crochet de fer, côté voie. Il est usé d'un seul côté.
 - NARRATION (B): D'en bas, tu vois un rond de suie sur le mur, à hauteur de tête.
@@ -486,9 +511,9 @@ Si l'un fait tout, l'histoire ne se bloque pas à l'acte 1 ni à l'acte 3: les h
 **La première nuit** (`s/la-sonnerie-de-5h12`):
 
 - NARRATION (A, livrée): Dans la brume, une lueur glisse au ras de la voie. Puis plus rien.
-- NARRATION (B): Tu regardes le quai. Quelqu'un y est debout, la casquette à la main. Il porte des pantoufles.
+- NARRATION (B): Tu regardes le quai. Quelqu'un y est debout, le dos tourné à la voie, le nez sur sa montre. Il porte des pantoufles.
 
-Firmin n'est sur le quai **que cette nuit-là** (ligne d'emploi du temps bornée par l'étape ouverte, de 5 h à 5 h 45). Qui veille une autre nuit ne le voit pas, et entend la sonnerie comme aujourd'hui.
+L'image prépare son aveu (« J'écrivais. Je ne regardais pas. ») au lieu de le contredire. Firmin n'est sur le quai **que cette nuit-là** (ligne d'emploi du temps bornée par l'étape ouverte, de 5 h à 5 h 45). Qui veille une autre nuit ne le voit pas, et entend la sonnerie comme aujourd'hui.
 
 **La guérite** (`s/la-guerite`), une ligne de plus:
 
@@ -498,16 +523,17 @@ Firmin n'est sur le quai **que cette nuit-là** (ligne d'emploi du temps bornée
 
 - LÉON (faux): Je le savais, que c'était pas ça. C'était pour voir.
 
-**L'heure par les toits** (`s/l-heure-par-les-toits`). A sous la pendule avec Ambroise, B au parvis avec Marthe. Marthe dit ses répliques livrées de `marthe-heure`; Ambroise, celles de `ambroise-cloche`, à partir de la tranche 3 seulement (jusque-là, on les a entendues chez lui). Entre les deux:
+**L'heure par les toits** (`s/l-heure-par-les-toits`). A sous la pendule avec Ambroise, B au parvis avec Marthe. L'horloge est sur tous les écrans: ce n'est donc pas l'heure que A donne, mais le doigt d'Ambroise, qui se lève, tremble, et tombe à la seconde qu'il a choisie. Marthe dit ses répliques livrées de `marthe-heure`; Ambroise, celles de `ambroise-cloche`, à partir de la tranche 3 seulement (jusque-là, on les a entendues chez lui). Entre les deux:
 
 - MARTHE (B): Un papier signé, je le range. L'heure, je veux l'entendre. Que ta moitié la crie: je tire à son mot.
 - MARTHE (juste): Voilà. C'est donc à cette heure-là qu'il est l'heure.
 - MARTHE (à côté): Quatre secondes. C'est mieux que quatre minutes. Je garde.
 
-**La dalle du gué** (`s/la-dalle-du-gue`):
+**La dalle du gué** (`s/la-dalle-du-gue`). Les Delmas viennent de loin: la dalle est donc de quelqu'un du bourg.
 
-- NARRATION: La dalle du milieu n'est pas partie avec la crue. Elle s'est retournée. Dessous, au burin: « Delmas, 1931 ».
-- PAULIN: Mon grand-père. Il racontait qu'il avait bâti un pont. ... C'était un gué. Il exagérait.
+- PAULIN: Retournée, la dalle. Pas emportée. Je me suis trompé. Note-le, ça n'arrive pas.
+- NARRATION: Dessous, au burin: « Cornu, 1931 ».
+- BASILE (la fois suivante): Mon père. Disait: « J'ai fait un pont. » ... Un gué. Bon.
 
 **Le narrateur se tait** (tranche 1). Six lignes livrées parlent à la place du couple:
 
@@ -528,39 +554,63 @@ Pour chaque texte touché: ce qui reste, ce qui bouge, ce qui part. **Tout ce qu
 |---|---|---|---|
 | `d/firmin-pendule` | tout, sauf un mot | « Article 22. » (dans `ambroise-minute`) | rien |
 | `d/firmin-minute` | tout, dont le lapin | | rien |
-| `d/ambroise-minute` | tout, dont « On ne vole pas une minute » | | rien |
+| `d/jeanne-wagon`, `d/jeanne-heure` | tout | | rien |
+| `d/ambroise-minute` | tout, dont « On ne vole pas une minute » | | « Le dernier soir » devient « La dernière nuit » (même départ que chez Firmin) |
 | `d/odette-minute` | tout | toute la conversation, après la déduction | rien |
 | `d/honorine-oeuf` | tout | | rien; une entrée de plus |
 | `d/honorine-confidence` | tout | la première réplique, après la bonne réponse | rien |
-| `d/ambroise-aveu` | tout, sauf une phrase | « Ça fait près de seize millions de minutes de regret. J'ai compté. » (souvenir neuf, après `le-train`) | l'option « Firmin doit le savoir. »: on lui demande maintenant de montrer. Sa réponse reste, à la fin |
+| `d/ambroise-aveu` | le reste | « Ça fait près de seize millions de minutes de regret. J'ai compté. » (souvenir neuf, après `le-train`) | « Dis-le-lui, toi. » devient « Porte-la-lui, toi. »; l'option « Firmin doit le savoir. » part, on lui demande maintenant de montrer |
 | `d/firmin-aveu` | tout, dont l'échelle | | rien |
-| `d/firmin-registre` | tout | | « ... Vous avez trouvé la trappe. », seulement si la lame est reposée |
+| `d/firmin-registre` | tout, si on lui porte le registre | si la lame est reposée: les mêmes répliques, dans `s/le-deuxieme-tabouret` | dans ce second cas: « ... Vous avez trouvé la trappe. » et les deux questions des joueurs |
 | `d/firmin-matin` | tout | | rien |
 | `d/odette-souper` | tout | | rien |
 | `d/odette-secret-couverts` | tout | | rien |
 | `d/lucie-photo` | tout | | première réplique, seulement pour une photo `courte` ou `longue` |
 | `d/firmin-compte` | tout | les cinq répliques (fin de `firmin-photo`) | rien |
+| `d/firmin-photo`, `d/firmin-apres` | tout | | rien; des répliques s'ajoutent |
 | `d/ambroise-cloche` | tout, sauf la dernière | dans `s/l-heure-par-les-toits` | « Porte-lui ceci: [...] Elle respecte les papiers. »: on crie l'heure au lieu de la porter |
 | `d/marthe-heure` | tout | dans la même scène | rien |
 | `d/odette-saindoux` | tout | dans `s/la-repetition` | « Tiens, ton pot. » devient « Tenez, mon pot. »: elle vient à vous |
 | `d/berthe-farine`, `d/berthe-vanne` | tout | | rien |
 | `d/jeanne-pari` | tout | | « à midi, il lit la pendule » devient « à la pendule du quai » |
 | `d/firmin-occupation` | le reste | | « contre six bûches »: il n'y en a plus |
-| `d/basile-cuisine` | « Recule. » | | « Six bûches. », « Lisière. Ça repousse. », « Six. Bien. »: même raison |
+| `d/basile-cuisine` | « Cuisine. », suivi de « Viens voir. » | « Recule. » (début de `s/le-reglement-retrouve`) | « Six bûches. », « Lisière. Ça repousse. », « Six. Bien. »: il n'y a plus de bûches |
 | `d/basile-bois` | « Deux chênes. Lisière. » | | « Six » devient « Quatre » |
-| `d/basile-chambre` | le reste | | « Ma coupe. [...] Huit bûches. » devient « Barrière ouverte, là-haut. Mais d'abord: plancher. » |
+| `d/basile-chambre` | le reste | | « Oui. Du long. Du sec. » devient « Oui. Planches prêtes. »; « Ma coupe. [...] Huit bûches. » devient « Barrière ouverte, là-haut. Mais d'abord: plancher. » |
 | `d/basile-coupe` | | « Venez à deux. » (dans `basile-chambre`) | le reste: l'étape disparaît |
 | `d/barnabe-souvenir-souches` | tout, sauf un mot | rattaché à `abattre` | « là-haut »: on a coupé à la lisière |
 | `d/firmin-commande` | la seconde réplique | | « trois goujons, cinq bûches » |
-| `d/paulin-gue` | le reste | | « Six » devient « Trois » |
-| `s/la-sonnerie-de-5h12` | tout | la lueur, à A seul | rien |
+| `d/paulin-gue` | « Le milieu du gué emporté par la crue. » (il le croit), et le reste | | « Six » devient « Trois » |
+| `s/firmin-en-pantoufles` | tout | | le billet de B: « Terminus: Aubrune. » devient « Au dos, au crayon: [...] » |
+| `s/la-sonnerie-de-5h12` | tout | la lueur, à A seul | la mimique « ? » de B, remplacée par sa ligne |
+| `s/le-reglement-retrouve` | tout | | rien |
+| `s/la-trappe` | tout le début; « Tu ouvres le registre [...] » et « Tu éclaires la dernière page [...] » | la première de ces deux lignes passe de A à B | « Vous comparez à voix haute. » La suite, « La première main est droite et sûre. [...] », est à B |
+| `s/la-guerite` | tout | | rien |
+| `s/la-cachette-d-emile` | tout | | « Vous échangez ce que vous avez vu. » |
+| `s/la-felee-sonne`, `s/le-sac-postal`, `s/la-sixieme-lettre`, `s/la-soupe-a-quatre-mains` | tout le reste | | la phrase qui parle à la place du couple (3.9) |
+| `s/midi-moins-dix` | tout | la première phrase, en ouverture | le titre affiché |
 | `s/le-toit` | tout | | rien |
-| `s/la-pose-longue` | hoquet, sonnerie, « Clac », le rire | | « Compte douze secondes [...] », « exactement douze secondes à passer », « Douze. Tu as dit "top" »: elles affirment ce que les joueurs n'ont pas fait |
-| `s/dos-a-dos` | tout | | « Par la vitre du café »: on est dedans |
+| `s/la-pose-longue` | hoquet, sonnerie, « Clac », le rire | | « Compte douze secondes [...] », « exactement douze secondes à passer », « Douze. Tu as dit "top" [...] »: elles affirment ce que les joueurs n'ont pas fait |
+| `s/dos-a-dos` | tout, si le sel passe | | « Par la vitre du café »: on est dedans. Si le sel ne passe pas, les deux dernières lignes changent |
 | `s/la-repetition` | tout, dont les deux annonces | « le saindoux d'Odette fait des merveilles » reste juste | rien |
-| `s/l-autorail-creme` | tout | | « Tu lèves... », remplacé par les trois issues, sauf à `juste` |
+| `s/l-autorail-creme` | le reste | | « Voie gardée ! La barrière descend. [...] », récrite en consigne; « Lanterne haute ! La flamme tient droit. Dans la brume, quelque chose ralentit. », seulement à `juste`; « Trente ans de retard, et des minutes. [...] », idem |
 | `s/la-coulee` | tout | | la dispute du la, seulement si l'on a raté deux fois |
 | `s/en-voiture` | tout | | rien |
+
+### 3.11 Les avis et les objectifs qui soufflaient
+
+| Étape | Avis « Étape franchie » d'aujourd'hui | Proposé |
+|---|---|---|
+| `version-firmin` | « Firmin l'a vu : la pendule avançait d'une minute. » | « Firmin a donné sa version à un seul de vous. » |
+| `version-ambroise` | « Ambroise jure que sa pendule n'a jamais varié. » | « Ambroise a donné sa version à un seul de vous. » |
+| `odette-sait` | « Odette l'a dit : Honorine a tout vu. » | « La pendule avançait, sur ordre. Quelqu'un a tout vu. » |
+| `oeuf` | « L'œuf plaît à Honorine : il est pour Marthe. » | inchangé |
+| `marthe-oeuf` | « Pour Honorine : Marthe dit qu'il manquait de sel. » | « Marthe a goûté. Honorine voudra savoir sa tête. » |
+| `abattre` | « Basile a ses six bûches. » | « Basile a ses quatre bûches. » |
+| `cuisine` | « Basile a son bois pour la cuisine. » | « Le règlement calait le buffet. » |
+| `chambre` | « Basile refait la chambre, contre huit bûches. » | « Basile lève le vieux plancher de la chambre. » |
+
+La conversation de Marthe se cache aussi au carnet de l'autre, jusqu'à `confidence` franchie (M6). Les objectifs des mêmes étapes suivent.
 
 ## 4. Les choix à deux
 
@@ -573,13 +623,14 @@ Les deux disent la même chose, aucune option n'est mauvaise, le désaccord atte
 | **L'ardoise** | fin de l'acte 1 | « vent » / « passé » | l'ardoise de la halte, pour toute la partie | deux aveux différents de Firmin, aussi tendres l'un que l'autre |
 | **La feuille** | fin de l'acte 2 | au tableau / dans la pendule | punaisée au tableau, ou pliée derrière la vitre du cadran | le bourg sait, ou non |
 | **Le registre** | acte 3, `la-trappe` | le porter / reposer la lame | le registre au guichet, ou en bas | **une scène différente** (3.4) |
-| **La lanterne** | avant le départ | Firmin / Firmin et Ambroise | au départ et chaque nuit: une lumière, ou deux | **le dernier plan du chapitre** |
+| **La lanterne** | avant le départ | Firmin / Firmin et Ambroise | au départ et chaque nuit, au bout du quai: une lanterne, ou deux (en plus du lumignon de la barrière) | **le dernier plan du chapitre** |
 
 - FIRMIN (l'ardoise): Article 19: un incident s'écrit à l'ardoise, le jour même. « 5 h 12: ». Et après ? C'est aux gardes de le dire. À deux, et d'accord.
 - FIRMIN (vent): « Vent. » Bien. C'est court, c'est propre. ... Merci.
 - FIRMIN (passé): « Passé. » ... Bon. C'est un mot comme un autre.
 - FIRMIN (désaccord): L'un écrit blanc, l'autre écrit noir. La craie attend.
-- FIRMIN (la feuille): Et cette feuille ? Je ne la garde pas. Ma poche est pleine.
+- FIRMIN (la feuille, si `feuille.remise`): Et cette feuille ? Je ne la garde pas. Ma poche est pleine.
+- FIRMIN (la feuille, sinon): Ambroise m'a apporté ça. Un ordre de 1987. Il me l'a tendu en regardant ailleurs. Je ne la garde pas.
 - FIRMIN (la feuille): Au tableau, tout le bourg la lira. Dans la pendule, on sera six à savoir, et Jeanne ne sait pas se taire. À vous deux.
 - FIRMIN (au tableau): Avec quatre punaises. Qu'elle ne s'envole pas, celle-là.
 - FIRMIN (dans la pendule): Derrière la vitre. Elle nous a pris une minute: qu'elle regarde passer les autres.
@@ -602,8 +653,8 @@ Les deux disent la même chose, aucune option n'est mauvaise, le désaccord atte
 - MARTHE (registre reposé): Firmin descend chez vous le jeudi. Il remonte avec de l'encre aux doigts. Je n'ai rien vu.
 - SOLANGE (registre porté): Firmin tient un livre, au guichet. Il tourne la page dès qu'on approche. Mauvais acteur.
 - FIRMIN (départ, dans les deux cas): Et le registre, prenez-le. Je vous le prête. Un registre, ça se rend.
-- NARRATION (départ, Firmin seul): Au bout du quai, une lumière. Elle monte d'un coup, puis elle ne bouge plus.
-- NARRATION (départ, à deux): Deux lumières: une au quai, une à la barrière. Elles ne montent pas ensemble. Ambroise était en avance.
+- NARRATION (départ, Firmin seul): La lanterne de Firmin monte d'un coup, puis elle ne bouge plus.
+- NARRATION (départ, à deux): À côté de Firmin, une seconde lanterne. Elles ne montent pas ensemble. Ambroise était en avance.
 
 ### 4.3 À Hautefonte et à Combe-Veilleuse
 
@@ -619,7 +670,7 @@ Les deux disent la même chose, aucune option n'est mauvaise, le désaccord atte
 | feuille au tableau | Hautefonte, `ecriture-de-nuit`, un joueur puis Aubier | « On a un ordre de 1987 au mur. La signature est illisible. » / AUBIER: « Cas fréquent. Je note: illisible, mais affichée. » |
 | feuille dans la pendule | même étape | « On a un ordre de 1987 dans une pendule. La signature est illisible. » / AUBIER: « Dans une pendule. Cas rare. Je note l'heure. » |
 | arrivée `hesite` ou `tard` | Hautefonte, `terminus-pour-vous`, Anatole | « Ici, pas besoin de lanterne. ... Je dis ça sans arrière-pensée. » |
-| lanterne à deux | Combe, D-30, Firmin | « Ambroise garde la barrière. On ne se regarde pas: on regarde la voie. » |
+| lanterne à deux | Combe, D-30, Firmin | « Ambroise lève la sienne à côté. On ne se regarde pas: on regarde la voie. » |
 
 Ces deux répliques sur la feuille ne disent ni que Corbière l'a écrite, ni qu'il la connaît. Émile ne sait rien de l'ardoise: Firmin et lui ne s'écrivent pas avant Combe.
 
@@ -708,16 +759,20 @@ J'écarte l'écran des Rapprochements: c'est la mécanique propre à Hautefonte,
 
 | Id | Brique | Pour | Classe | Tranche |
 |---|---|---|---|---|
-| M0 | rôle donné d'après un fait par joueur (« a entendu Firmin », « a tenu la lanterne ») | minute, nuit | petit code | 1 |
-| M1 | **réponse jugée à deux**: deux `choose` dans une attente, acquis seulement si les deux sont justes; une erreur commune; options rebattues | souper, minute, registre | moteur | 1 |
+| M0 | rôle donné d'après un fait par joueur. Le jeu écrit déjà qui a entendu quoi (`entendu.aubrune.<dialogue>.j<n>`): rien de neuf à enregistrer pour la minute et l'œuf | minute, nuit | petit code | 1 |
+| M1 | **réponse jugée à deux**: deux `choose` dans une attente, acquis seulement si les deux sont justes; une erreur commune | souper, minute, registre | moteur | 1 |
 | M1 bis | **vote** (il faut la même) et **essai unique** (la réponse compte, juste ou non); le résultat est un fait | registre, barrière | petit code, après M1 | 2 |
-| M2 | **signal**: des textes minutés chez l'un, un appui **ou un relâchement** de l'autre jugé contre le texte du moment. Il remplace le geste « lâcher au top » de la première version | toit, pose, repas, cloche, nuit, coulée | moteur | 2 |
-| M4 | **`when` sur un temps de scène**, sauté si faux | toutes les variantes | petit code | 2 |
+| M2 | **signal**: des textes minutés chez l'un, un appui ou un relâchement de l'autre jugé contre le texte du moment, aide comprise | toit, pose, repas, cloche, nuit, coulée | moteur | 2 |
+| M4 | **`when` sur un temps de scène**, sauté si faux | la minute dès la reprise d'une partie, puis toutes les variantes | petit code | 1 |
 | M5 | demande « situation », une fois par partie | partie 5 | moteur | 3 |
-| M6 | carnet: cacher à l'autre une conversation tant qu'un fait manque | minute | petit code | 1 |
-| M7 | **format de sauvegarde suivant** et sa migration (6.4) | parties en cours | petit code, délicat | 1, puis un cran à chaque tranche |
-| M8 | **suivre l'acte suivant**: quand une suite de la même histoire s'ouvre ou se ferme, le carnet et la touche G passent à la suite principale ouverte | décisions en fin d'acte | petit code | 2 |
-| M9 | contrôle au chargement: tout fait d'étape **lu** doit être **écrit** par une donnée, dans les dialogues, boutiques, scènes et emplois du temps | coupes | à vérifier: le chargement contrôle déjà une partie des conditions | 1 |
+| M6 | carnet: cacher à l'autre une conversation tant qu'une **étape** n'est pas franchie | minute, œuf | petit code | 1 |
+| M7 | format de sauvegarde suivant et sa migration (6.4) | parties en cours | petit code, délicat | un cran par tranche |
+| M8 | suivre l'acte suivant: à l'ouverture ou à la fin d'une suite de la même histoire, le carnet et la touche G passent à la suite principale ouverte | décisions en fin d'acte | petit code | 2 |
+| M10 | **relance**: une réplique de plus dans une attente, après un délai ou au troisième essai raté | aides de Jeanne, d'Odette et de Basile | petit code. Le délai se déduit du début de l'attente; **le nombre d'essais, lui, n'est écrit nulle part**: il ira dans un fait, pas dans l'état des scènes | 1 |
+
+La tranche 1 demande donc **six** retouches du moteur (M0, M1, M4, M6, M7, M10), pas cinq.
+
+**Contrôle hors du jeu.** L'outil d'analyse signale déjà un fait lu et jamais écrit (`fait-orphelin`): il devient une condition de publication, jamais un refus au démarrage. Il ne voit pas l'autre danger, celui du constat B11: un dialogue sans fin qui en étouffe un autre. À lui ajouter: « deux dialogues du même habitant, de même priorité, jouables en même temps, alors qu'une étape attend l'un d'eux ».
 
 **Défaut du moteur à corriger avec M1** (constat A32, vérifié dans `lecture.ts`, `noteOf`): quand deux choix sont faux dans la même attente, l'écran ne montre que l'effet du premier. Avec une erreur commune, le cas disparaît, mais il faut le test.
 
@@ -728,20 +783,20 @@ J'écarte l'écran des Rapprochements: c'est la mécanique propre à Hautefonte,
 | Changement | Scènes et dialogues | Données | Moteur | Tranche |
 |---|---|---|---|---|
 | billet, première nuit, guérite, narrateur qui se tait | 9 scènes retouchées, 1 dialogue | 1 ligne pour Firmin | M7 | 1 |
-| premier souper | 1 scène neuve, 1 dialogue | étape `souper` | M1 | 1 |
-| minute, Honorine, aveux | 1 scène neuve, 8 dialogues complétés | 8 étapes | M0, M1, M6 | 1 |
-| nuit: lettres échangées et logique | 1 scène | rien | M7 | 1 |
-| bûches en moins sans coupe d'étape | 3 dialogues | `abattre`, `cuisine` | rien | 1 |
+| premier souper | 1 scène neuve, 1 dialogue | étape `souper` | M1, M10 | 1 |
+| minute, Honorine, aveux | 1 scène neuve, 8 dialogues complétés | 8 étapes | M0, M1, M4, M6, M10 | 1 |
+| nuit: lettres échangées et logique | 1 scène, `d/jeanne-wagon` | rien | M7 | 1 |
+| bûches en moins sans coupe d'étape | 3 dialogues | `abattre`, `cuisine`, 1 ligne pour Basile | rien | 1 |
 | réconciliations | 0 | une quinzaine de lignes, huit habitants | rien | 1 |
-| toit, pose, repas, cloche, coulée, leçon | 1 scène neuve, 5 modifiées, 2 dialogues | étapes `pari`, `marthe-sonne` | M2, M4 | 2 |
+| toit, pose, repas, cloche, coulée, leçon | 1 scène neuve, 5 modifiées, 2 dialogues | étapes `pari`, `marthe-sonne` | M2 | 2 |
 | registre, vote et ses deux suites | 3 scènes, 1 dialogue | 2 meubles, 1 ligne pour Firmin | M1 bis | 2 |
-| nuit: barrière, lanterne, répétition | 2 scènes, 1 dialogue | 1 événement neuf | M0, M1 bis, M2, M4 | 2 |
+| nuit: barrière, lanterne, répétition | 2 scènes, 1 dialogue | 1 événement neuf, 1 lumignon, **un effet de lueur dans la brume** | M0, M1 bis, M2 | 2 |
 | ardoise, feuille, lanterne et rappels | 3 dialogues neufs, une dizaine de rappels | 3 étapes neuves, 4 meubles, 2 emplois du temps | M8 | 2 |
 | « chacun sa course », actes 1 et 3 | 5 dialogues complétés | faits par joueur | M0 | 2 |
-| sept étapes retirées, besace facultative | 8 dialogues, 2 retirés | `q1`, `q2`, `q3` | M7, M9 | 3 |
+| sept étapes retirées, besace facultative | 8 dialogues retouchés, **4 retirés** | `q1`, `q2`, `q3` | M7 | 3 |
 | gué, situations | 1 scène, 6 fiches et leurs dialogues | 6 fiches ajoutées | M5 | 3 |
 
-Tests à adapter au moins: `acte-1-aubrune`, `actes-2-3-aubrune`, `blocages-aubrune`, `commerces-aubrune`, `hygiene-et-reponses-aubrune`, `scenes-choisir`, `scenes-gestes-histoire`, `scenes-trains`, `scenes-file-oubliee`, `auteurs-a-deux`, `histoire-a-deux-aubrune`, `textes-avis-aubrune`, `musique-scenes`, `sauvegarde-0-24-scenes`, le robot d'histoire, et la démonstration `src/interface/demo/demo.ts`.
+Tests à adapter au moins: `acte-1-aubrune`, `actes-2-3-aubrune`, `blocages-aubrune`, `commerces-aubrune`, `hygiene-et-reponses-aubrune`, `scenes-choisir`, `scenes-gestes-histoire`, `scenes-trains`, `scenes-file-oubliee`, `auteurs-a-deux`, `histoire-a-deux-aubrune`, `recits`, `textes-avis-aubrune`, `musique-scenes`, `sauvegarde-0-24-scenes`, le robot d'histoire, et la démonstration `src/interface/demo/demo.ts`.
 
 ### 6.4 Les parties en cours
 
@@ -758,8 +813,12 @@ Relevé par recherche de chaque clé dans toutes les données et dans `src/`.
 | `coupe` | `d/basile-coupe`, `d/barnabe-souvenir-souches` | arrêté dessus: Basile réclame huit bûches pour toujours, avant même d'ouvrir sa boutique | `basile-coupe` retiré; le souvenir lit `abattre` |
 | `compte` | `d/firmin-compte` | arrêté dessus: Firmin recompte pour toujours | `firmin-compte` retiré, ses répliques dans `firmin-photo`; qui a déjà passé `tirage` les entend au train des cinq, qui compte jusqu'à vingt |
 | `farine` | `d/berthe-farine` | **partie neuve: plus jamais de farine** | `moulin` écrit `farine` = « fait » en se finissant |
-| `heure-juste` | `d/ambroise-cloche` | arrêté dessus: Ambroise répète la cloche pour toujours | `ambroise-cloche` retiré, ses répliques dans la scène |
+| `heure-juste` (**attention**: `marthe-sonne`, qui la suit, n'a pas de `after`; il faut lui écrire `after: []`, sinon elle attendrait `sertir`) | `d/ambroise-cloche` | arrêté dessus: Ambroise répète la cloche pour toujours | `ambroise-cloche` retiré, ses répliques dans la scène |
 | `saindoux` | `d/odette-saindoux` | arrêté dessus: Odette offre du saindoux pour toujours, avant sa boutique | `odette-saindoux` retiré, ses répliques dans la répétition |
+
+Vérifié pour les autres: l'étape qui suit chacune d'elles a déjà son `after`, sauf `trappe` (après `coupe`: elle suivra `chambre`, c'est voulu), `nuit-du-train` (après `compte`: lui écrire `after: []`) et `telegraphe` (premier de son chapitre). Deux `after` livrés **citent** une étape retirée et doivent changer: `registre-plein` (`farine` devient `moulin`) et `repetition` (sans `saindoux`).
+
+**Les récits du carnet.** Le carnet ne relit que les conversations encore présentes. Les quatre dialogues retirés disparaîtraient donc des parties qui les ont entendus. On garde leurs fiches, avec une condition jamais vraie et leur ancienne étape pour la relecture; si ce n'est pas possible, la perte est de quatre récits et se dit dans la note de version.
 
 Le nom de `coupe` figure aussi dans le plan de la carte (`plan.json`, trajets de quête) et dans la démonstration de l'interface: à retirer des deux.
 
@@ -771,74 +830,122 @@ Le nom de `coupe` figure aussi dans le plan de la carte (`plan.json`, trajets de
 | `graines`, `potager` | arrosoirs, `odette-graines`, `odette-graines-encore` | inchangées |
 | `vente-odette`, `vente-achille` | un dialogue chacune | les deux étapes restent; `vente-achille` s'ouvre après `poules`, et `premiere-nuit` attend les deux |
 | `souper` | `d/odette-souper` | même fait de fin (`soupe-servie`) |
-| `cuisine` | `d/basile-cuisine`, suite « La cuisine d'Émile » | l'étape reste, son effet aussi; seule la remise devient une conversation |
-| `odette-sait` | `d/odette-minute` | le dialogue lit désormais le fait de la déduction. **Dans une partie où l'étape est faite sans déduction, Odette a déjà parlé: rien à rejouer** |
+| `cuisine` | `d/basile-cuisine`, suite « La cuisine d'Émile » | l'étape reste, son effet aussi; on la franchit en entrant dans la maison, et non plus en parlant |
+| `odette-sait` | `d/odette-minute` | le dialogue s'ouvre désormais sur `oeuf` = « ouvert », et se **ferme** avec cette étape (voir ci-dessous) |
 | `version-*`, `marthe-oeuf`, aveux | un ou deux dialogues chacune | étapes gardées, dialogues complétés |
 | `trappe`, `cachette`, `repetition` | la démonstration, « La fanfare » | étapes gardées; elles partiront d'un déclencheur de lieu (ci-dessous) |
 | `marthe-sonne` | « La robe et la cloche » | étape gardée |
 | `repas`, `moulin`, `pari` | boutiques, suites, souvenirs | étapes gardées |
 
-#### Cinq autres pièges
+#### Chaque déclencheur neuf dit quand il cesse
 
-1. **Une étape neuve dans un chapitre déjà passé fait reculer l'histoire** (`currentChapter`, `moteur.ts`). Les trois neuves sont dans un acte à un seul chapitre, ou dans le dernier chapitre. Une suite finie ne se rouvre pas: une partie déjà au-delà ne se voit jamais proposer la décision, et garde les répliques neutres d'aujourd'hui.
-2. **Une décision ne bloque rien** (CA-39). L'acte 2 attend donc `reponse` et non l'acte 1 entier; l'acte 3 et la Baronne attendent `farce`. Mais l'acte suivant s'ouvre alors que le précédent est encore suivi, et le carnet perdrait le fil: d'où M8, dans la même tranche.
-3. **Quatre scènes partent à l'ouverture d'une étape** (`leviers`, `trappe`, `cachette`, `repetition`). Si l'étape s'ouvre toute seule parce que la précédente a disparu, la scène ne part jamais. Seraient bloquées: une partie arrêtée sur `coupe` (la trappe) ou sur `saindoux` (la répétition). Arrêtée sur `heure-juste`, elle passe à la scène de la cloche, qui a déjà son déclencheur. Ces scènes doivent partir d'un déclencheur de lieu, comme `la-pendule-repart`.
-4. **Une scène interrompue** garde un numéro de réplique, sans dire de quelle version. Il faut donc passer le format à 4: la migration, jouée une seule fois sur une partie d'avant, efface la scène en cours et les scènes rangées dont le contenu a changé. Celles à déclencheur repartent d'elles-mêmes; celles lancées par une étape sont **remises en file**, sinon l'étape attendrait pour toujours.
-5. **Le fait d'une étape retirée reste « ouvert »** dans une partie arrêtée dessus. La migration de la tranche 3 le passe à « fait ». Le format monte donc d'un cran **à chaque tranche** qui change des scènes ou retire des étapes: 4, puis 5, puis 6.
+Le second contrôle a trouvé un blocage que j'avais créé (B11): lue sur un fait permanent, la conversation d'Odette sur la minute aurait étouffé pour toujours celle du saindoux, que l'acte 3 attend. Règle: **aucun dialogue répétable ne s'ouvre sur un fait qui ne se referme pas**.
 
-#### Sûreté, tranche par tranche
+| Dialogue | S'ouvre | Cesse | Priorité |
+|---|---|---|---|
+| `odette-minute` | `oeuf` = « ouvert » | `oeuf` franchie | 60 |
+| `odette-souper`, variante du soir | `souper` ouvert, de 18 h à 22 h | bol servi | 60 |
+| `firmin-minute`, `ambroise-minute` | leur étape | leur étape franchie; le refus vaut tant que l'autre joueur n'a rien entendu | 60 |
+| `honorine-confidence` | son étape | son étape franchie | 60 |
+| `firmin-aveu` | `aveu-firmin` ouvert **et** `aveu-ambroise` « fait » | son étape franchie | 60 |
+| `firmin-ardoise`, `firmin-ordre`, `firmin-garde` | leur étape | dès que ce joueur a voté, sauf désaccord; pour tous, à l'accord | **54**: sous toute l'histoire, qu'une décision en attente ne doit jamais cacher |
+| `firmin-registre` | `registre` ouvert et registre porté | son étape franchie | 60 |
+| « Ce soir, je passerai peut-être » | `registre` ouvert et lame reposée | la même | 60 |
+| Honorine et Mado, le geste du garde et la mèche | `sertir` ouvert | une fois par joueur, ou `sertir` franchie | 56; Mado: dans son dialogue d'étape |
+| tous les rappels et souvenirs neufs | leur fait | une fois par joueur | 30 |
 
-| | Partie neuve | Partie en cours |
-|---|---|---|
-| **Tranche 1**: aucune étape ajoutée ni retirée | tous les faits restent écrits: vérifié clé par clé ci-dessus | format 4; pour chaque étape changée, tableau suivant |
-| **Tranche 2**: trois étapes ajoutées, aucune retirée | M8 obligatoire | pièges 1, 2 et 4, format 5 |
-| **Tranche 3**: sept étapes retirées | sept corrections ci-dessus, M9 | pièges 3, 4 et 5, format 6 |
+**L'ordre d'Odette, vérifié sur ses seize dialogues de priorité 55 et plus.** À égalité, le premier dans l'ordre des fichiers gagne. Pendant `oeuf` (acte 2), les autres dialogues d'étape d'Odette sont fermés: ceux de l'acte 1 le sont par leurs étapes, `odette-saindoux`, `odette-vexee` et les suivants ne s'ouvrent qu'à l'acte 3. Seules passent devant la soupe de secours (95) et le bruit du bourg (62), comme aujourd'hui. À l'acte 3, `odette-minute` est fermée: `odette-saindoux` se dit, `repetition` s'ouvre.
 
-Tranche 1, partie arrêtée sur une étape changée:
+**Firmin**, même contrôle: une décision en attente (54) passe après `firmin-occupation`, `firmin-telegraphe`, la commande (58 et 59) et tous ses aveux. Elle cache, le temps d'un vote, ses souvenirs et deux rappels de consigne (52: la vieille pièce, le bouquet); les remises elles-mêmes (56 et 57) passent devant.
+
+#### Les scènes changées: qui les lance, que fait la reprise
+
+Une scène interrompue garde un numéro de réplique. Neuf scènes partent à l'ouverture d'une étape et ne repartiraient pas d'elles-mêmes: `firmin-en-pantoufles`, `les-leviers`, `la-trappe`, `la-cachette-d-emile`, `la-repetition`, et dans les suites `le-sac-postal`, `la-sixieme-lettre`, `la-draisine`, `la-robe-dans-le-clocher`. D'où la règle: **en tranche 1, ne jamais décaler les numéros**.
+
+| Scène, tranche 1 | Lancée par | Changement | Reprise |
+|---|---|---|---|
+| `firmin-en-pantoufles`, `la-trappe`, `la-cachette-d-emile`, `le-sac-postal`, `la-sixieme-lettre` | ouverture d'une étape | un texte pour un autre, même nombre de temps | rien à faire |
+| `la-felee-sonne`, `la-soupe-a-quatre-mains` | déclencheur | idem | rien à faire |
+| `la-sonnerie-de-5h12` | déclencheur | la mimique de B devient sa ligne: 7 temps avant, 7 après | rien à faire |
+| `la-guerite` | fin de l'étape `guerite` | une ligne **ajoutée à la fin** | rien à faire |
+| `l-autorail-creme` | déclencheur | des temps ajoutés au milieu (lettres, logique) | la migration ajoute le décalage au numéro, s'il est après le point d'insertion |
+
+En tranche 2, les scènes récrites changent de forme: `le-toit`, `dos-a-dos`, `midi-moins-dix` (lancées par une fin d'étape), `la-trappe`, `la-repetition` (par une ouverture), `la-pose-longue`, `l-autorail-creme`, `la-coulee`, `en-voiture` (par un déclencheur). La migration efface la scène interrompue; les cinq premières sont **remises en file**, sinon leur étape attendrait, ou leur effet se perdrait (`le-toit` écrit la première pièce de la maison). En tranche 3, `la-trappe` et `la-repetition` reçoivent en plus un déclencheur de lieu, car `coupe` et `saindoux`, retirées, ne les lanceraient plus.
+
+#### Le format de sauvegarde
+
+Le jeu publié (0.24.0) écrit le format 2; le code en cours est au format 3, pas encore publié à ma connaissance.
+
+- **Tranche 1, format 4.** `MIGRATIONS[3]` fait une seule chose: décaler le numéro de `l-autorail-creme` interrompue, dans la scène en cours et les scènes rangées. Tout le reste s'accorde sans migration. On monte quand même le format, pour qu'un jeu plus ancien dise « partie plus récente » et ne la relise pas de travers.
+- **Tranche 2, format 5**: scènes effacées, puis remises en file. **Tranche 3, format 6**: les faits « ouvert » des sept étapes retirées passent à « fait », et le nom de l'étape rejoint les étapes franchies.
+- **Références**: `sauvegarde-v4.json`, et la chaîne 2, 3, 4 rejouée sur les parties d'essai `sauvegardes-0.24.0` et `0.22.0`.
+
+**Retour arrière.** Une partie écrite au format 4 ne se rouvre plus avec le jeu d'avant: il la refuse poliment. Avant la première écriture au nouveau format, il faut donc une **copie de la partie telle quelle**, sur les deux ordinateurs. Duo garde déjà des versions précédentes et des copies de secours, reprises par « Reprendre une autre sauvegarde » (ADR 0030): à vérifier que la première écriture d'un nouveau format en crée une qui ne s'efface pas. Si la tranche déplaît: republier le jeu d'avant sous un numéro plus haut, et reprendre la copie. On perd ce qui a été joué depuis, et cela se dit au client **avant**.
+
+**Les deux machines.** Le jeu doit être à jour sur les deux avant de jouer: l'ordinateur resté en arrière ne pourrait pas reprendre la partie. À écrire dans la note de version.
+
+#### Partie en cours, tranche 1, étape par étape
 
 | Arrêtée sur | À la reprise |
 |---|---|
-| `quai`, `premiere-nuit`, `guerite`, `cachette`, `veillee` | la scène se joue dans sa version neuve; interrompue, elle repart du début |
+| `quai`, `premiere-nuit`, `guerite`, `trappe`, `cachette`, et les quatre scènes des suites | la scène continue où elle en était, avec les nouveaux textes |
+| `veillee`, scène commencée | elle continue, numéro décalé |
 | `souper` | à deux entre 18 h et 22 h, la scène; sinon le bol d'aujourd'hui |
-| `abattre`, avec 4 ou 5 bûches en poche | Basile les accepte |
-| `cuisine`, avec ou sans bûches | on parle à Basile, on garde ses bûches |
-| `vente-odette` | `vente-achille` s'ouvre aussi; trois œufs vendus restent vendus |
-| `vente-achille` | rien ne change |
-| `version-ambroise` | `version-firmin` s'ouvre en même temps |
-| `version-firmin` | Ambroise a déjà parlé sans qu'on sache à qui: Firmin parle à qui vient, et la déduction accepte le duo tel quel |
-| `odette-sait` | la déduction se joue. Si l'on ne sait pas qui a entendu quoi, les rôles se tirent, et Jeanne redonne d'abord à chacun sa moitié (ses deux répliques d'aide) |
-| `oeuf`, `marthe-oeuf` | rien ne change |
-| `confidence` | on ne sait pas qui a porté l'œuf: Honorine parle à qui vient, avec sa première réplique livrée |
-| `aveu-ambroise` et `aveu-firmin` ouverts | Ambroise d'abord; Firmin se referme jusque-là |
-| `aveu-ambroise` ouvert, `aveu-firmin` fait | Ambroise parle; la feuille reste dans sa pendule |
-| `aveu-firmin` ouvert, `aveu-ambroise` fait | Firmin lit la feuille: « Ambroise te l'a laissée » |
+| `abattre`, avec 4 ou 5 bûches | Basile les accepte |
+| `cuisine`, avec ou sans bûches | on entre voir le chantier, on garde ses bûches |
+| `vente-odette` | `vente-achille` s'ouvre aussi |
+| `version-ambroise` ouverte | `version-firmin` s'ouvre en même temps |
+| `version-firmin` ouverte | le jeu sait qui a entendu Ambroise: Firmin parle à l'autre |
+| `odette-sait` ouverte, chacun a entendu une version | la déduction, rôles donnés par les faits |
+| `odette-sait` ouverte, **le même joueur a entendu les deux** (permis aujourd'hui) | il garde le rôle de Firmin; Jeanne donne d'abord à l'autre la moitié d'Ambroise, sous la pendule |
+| `odette-sait` déjà franchie | rien n'est caché au carnet; pas de déduction |
+| `oeuf` ouverte | Odette redit la minute si on lui parle, jusqu'à la fin de l'étape. Rien d'autre |
+| `confidence` ouverte | le jeu sait qui a entendu Marthe: Honorine interroge l'autre. Si les deux l'ont entendue, elle parle à qui vient |
+| `aveu-ambroise` et `aveu-firmin` ouvertes | Ambroise d'abord; Firmin attend, par sa nouvelle condition |
+| `aveu-ambroise` ouverte, `aveu-firmin` franchie | Ambroise parle et donne la feuille |
+| `aveu-firmin` ouverte, `aveu-ambroise` franchie | sans `feuille.remise`, Firmin garde son dialogue livré, sans la ligne où il lit |
+| les deux aveux franchis avant la mise à jour | en tranche 2, la décision sur la feuille commence par « Ambroise m'a apporté ça » |
 | toute autre étape | rien ne change |
 
-**Condition de publication**, pour chaque tranche: 88 sauvegardes de référence, une par étape de la version publiée, plus une par scène interrompue, rouvertes puis finies par le robot. Tant que ce test n'est pas vert, rien ne part chez le client. **Rien de cette partie n'a été exécuté**: c'est une lecture du code et des données.
+#### Les autres pièges, pour les tranches 2 et 3
+
+1. **Une étape neuve dans un chapitre déjà passé fait reculer l'histoire** (`currentChapter`, `moteur.ts`). Les trois neuves sont dans un acte à un seul chapitre, ou dans le dernier chapitre. Une suite finie ne se rouvre pas: la décision n'y est jamais proposée, et les répliques neutres d'aujourd'hui servent.
+2. **Une décision ne bloque rien** (CA-39). L'acte 2 attend donc `reponse`, l'acte 3 et la Baronne attendent `farce`. D'où M8, dans la même tranche.
+3. **L'étape `registre`** attendra un fait et non plus un dialogue: une partie arrêtée dessus, sans vote, garde le chemin « porté ».
+
+Aucune partie d'essai ne couvre `odette-sait` ouverte: les trois qui contiennent les deux versions (entendues par le même joueur, justement) l'ont déjà franchie. Il faut en fabriquer deux.
+
+**Condition de publication**, pour chaque tranche: une sauvegarde par étape de la version publiée (88), une par scène interrompue à chacun de ses temps, les parties d'essai existantes, toutes rouvertes puis finies par le robot; et une partie neuve entière. Tant que ce n'est pas vert, rien ne part chez le client. **Rien de cette partie n'a été exécuté**: c'est une lecture du code et des données.
 
 ## 7. Trois tranches
 
-**Tranche 1, « Deux récits ».** Aucune étape ajoutée ni retirée. Le billet, le premier souper, la première nuit, la minute partagée avec de vraies réponses à deux, Honorine et les aveux, l'échange des lettres et les trois répliques de logique, le narrateur qui se tait, les réconciliations, 8 bûches de moins. Moteur: M0, M1, M6, M7, M9. **Séance d'essai**: une partie neuve pour le souper, et une sauvegarde préparée au début de l'acte 2 pour la minute. Si l'on veut plus petit encore, le souper et la minute seuls suffisent à juger l'idée.
+**Tranche 1, « Deux récits ».** Aucune étape ajoutée ni retirée. Le billet, le premier souper, la première nuit, la minute partagée avec de vraies réponses à deux, Honorine et les aveux, l'échange des lettres et les trois répliques de logique, le narrateur qui se tait, les réconciliations, 8 bûches de moins. Moteur: M0, M1, M4, M6, M7, M10. **Elle ne promet pas moins de conversations** (39 deviennent 38): elle promet qu'elles demandent quelque chose. **Séance d'essai**: une partie neuve pour le souper, et une sauvegarde préparée au début de l'acte 2 pour la minute. Si l'on veut plus petit encore, le souper et la minute seuls suffisent à juger l'idée.
 
-**Tranche 2, « Une nuit qui peut hésiter ».** Le geste « signal » et tout ce qui s'en sert, le registre et son vote, la nuit complète, les quatre décisions, « chacun sa course ». Moteur: M1 bis, M2, M4, M7 (format 5), M8.
+**Tranche 2, « Une nuit qui peut hésiter ».** Le geste « signal » et tout ce qui s'en sert, le registre et son vote, la nuit complète, les quatre décisions, « chacun sa course ». Moteur: M1 bis, M2, M7 (format 5), M8.
 
-**Tranche 3, « Moins de courses ».** Les sept étapes retirées, la besace facultative, le gué, les six situations. Moteur: M5, M7 (format 6). C'est la plus risquée pour les sauvegardes et la moins visible: elle vient en dernier, et peut attendre.
+**Tranche 3, « Moins de courses ».** Les sept étapes retirées, la besace facultative, le gué, les six situations. Moteur: M5, M7 (format 6). C'est la plus risquée pour les sauvegardes, et c'est elle qui retire l'essentiel des conversations et des bûches: si l'on s'arrête avant, ce gain-là n'existe pas.
 
-La tranche 1 n'est pas « presque toute en données »: elle demande cinq retouches du moteur. C'est le prix pour que le client juge la vraie idée.
+La tranche 1 n'est pas « presque toute en données »: elle demande six retouches du moteur. C'est le prix pour que le client juge la vraie idée.
 
 ## 8. Le cahier: les lignes à changer, mot pour mot
 
 ### 8.1 Le plafond des étapes à deux
 
-**Section 2.1, texte actuel:** « Plafond par lieu, trains non compris: Aubrune, 1 (le dénouement de l'acte 3), plus l'étape `depart`, qui est un train; »
+Une seule règle pour Aubrune: **une liste nommée, comptée étape par étape**, sans regrouper les dénouements. Quatre passages changent.
 
-**Proposé:** « Plafond par lieu, trains non compris: Aubrune, 15 dans la suite principale (liste nommée en 6.3), plus ses trois trains (`le-train`, `train-des-cinq`, `depart`); »
+**2.1, texte actuel:** « Trois moments demandent d'être ensemble: prendre le train, sauter la nuit en dormant, partager un repas spécial. »
+**Proposé:** « Trois moments demandent d'être ensemble partout: prendre le train, sauter la nuit en dormant, partager un repas spécial. S'y ajoutent les étapes d'histoire marquées ⚑. »
 
-**Section 2.1, texte actuel:** « Un **dénouement** est un ensemble contigu de scènes ⚑ sans autre étape entre elles; il compte pour une seule ⚑ dans le plafond. » **Inchangé.**
+**2.1, texte actuel:** « Un **dénouement** est un ensemble contigu de scènes ⚑ sans autre étape entre elles; il compte pour une seule ⚑ dans le plafond. »
+**Proposé**, à la suite: « À Aubrune, premier lieu, on ne compte pas par dénouement: ses étapes ⚑ sont une liste nommée (6.3). »
 
-**Section 12, CA-31, texte actuel:** « Aubrune: seuls le dénouement de l'acte 3 et l'étape `depart` (un train, hors plafond) demandent les deux joueurs; »
+**2.1, texte actuel:** « Plafond par lieu, trains non compris: Aubrune, 1 (le dénouement de l'acte 3), plus l'étape `depart`, qui est un train; »
+**Proposé:** « Plafond par lieu, trains non compris: Aubrune, les 15 étapes de la liste de 6.3, plus ses trois trains (`le-train`, `train-des-cinq`, `depart`); »
 
-**Proposé:** « Aubrune: seules les étapes de la liste de 6.3 demandent les deux joueurs, trains à part; »
+**12, CA-31, textes actuels:** « Aubrune: seuls le dénouement de l'acte 3 et l'étape `depart` (un train, hors plafond) demandent les deux joueurs; » et « Le test compte les ⚑ par dénouement (2.1), trains à part. »
+**Proposé:** « Aubrune: seules les étapes de la liste de 6.3 demandent les deux joueurs, trains à part; » et « Le test compte les ⚑ par dénouement (2.1), trains à part; à Aubrune, il compare à la liste. »
+
+`repas` est compté dans la liste comme une étape ⚑ ordinaire: ce n'est pas le « repas spécial » du cahier, que l'on mange assis à deux, mais un service. Compte: 18 moins 3 trains font 15.
 
 La liste, à montrer au client:
 
@@ -860,10 +967,10 @@ La liste, à montrer au client:
 | `odette-sait` | **ajoutée** | répond | répond |
 | `confidence` | **ajoutée** | a porté l'œuf | répond à Honorine |
 | `pari` | **ajoutée** | lit le cadran | souffle à Léon |
-| `repas` (repas spécial, hors plafond au cahier) | **ajoutée** | sert Firmin | sert Ambroise |
+| `repas` | **ajoutée** | sert Firmin | sert Ambroise |
 | `marthe-sonne` | **ajoutée** | crie l'heure | la fait sonner |
 
-Total: **18, dont 11 déjà publiées**. Le cahier en permet 2: le jeu livré le dépasse donc déjà. `souper` n'y est pas: il se fait aussi seul. `version-firmin`, `version-ambroise` et `odette-sait` se suivent: c'est voulu, c'est une seule séquence.
+Total: **18, dont 11 déjà publiées**, 15 après la tranche 1 (les deux versions, `odette-sait`, `confidence`). Le cahier en permet 2: le jeu livré le dépasse donc déjà. `souper` n'y est pas: il se fait aussi seul. `version-firmin`, `version-ambroise` et `odette-sait` se suivent: c'est voulu, c'est une seule séquence.
 
 ### 8.2 Les autres passages
 
@@ -890,20 +997,20 @@ Ne change pas: 4.1 (sens et horaire du 5 h 12), 6.4, CA-19 (prix des œufs), CA-
 
 1. **Les 150 € de cuisine avant le récit d'Honorine** (D21). *Recommandation*: ne pas y toucher, demander en séance si l'attente a gêné.
 2. **Le nom sur la feuille de 1987.** Illisible à Aubrune (décision de la conversation maître): Hautefonte doit répondre à « Un ordre de qui ? ». Or sa passe 2 bis (commit 1d1b814b80d6) ne parle nulle part de l'ordre d'avancer la pendule: Corbière y avoue la suppression du train, pas la minute. *Recommandation*: une réplique dans son aveu, ou un autre nom, avant de produire l'un des deux chapitres. Sinon, la question reste en l'air.
-3. **Le trajet du 5 h 12** (3.6): à confirmer par les auteurs des trois chapitres avant d'écrire la réplique d'Anatole sur le tunnel.
+3. **Le trajet du 5 h 12** (3.6), à confirmer par les trois chapitres. Il laisse un trou: après le départ, l'autorail s'arrête chaque nuit à Aubrune et repart à l'ouest, donc il n'irait plus jamais à Combe-Veilleuse, où il doit passer chaque nuit. *Recommandation*: ces nuits-là, et seulement elles, le faire repartir par l'est (un champ de `autorail-de-5h12`, à essayer avec la draisine et la grille). `carte-aubrune/plan.md`, ligne 125 (« c'est de là que vient le 5 h 12 »), est à corriger dans tous les cas.
 4. **Ouvrir « Les lettres en retard » dès l'acte 2.** *Recommandation*: non, dans cette passe. La sixième lettre a besoin de la cave, et le souper en prépare déjà l'effet.
 5. **Donner un passé aux deux joueurs**: Odette demanderait à chacun ce qu'il a laissé, et le répéterait à l'autre. *Recommandation*: en parler au client; cela touche à leurs personnages, pas à l'intrigue.
-6. **Voir Firmin sur le quai dès la première nuit.** On sait tôt qu'il ment; on ne sait pas pourquoi. *Recommandation*: garder, et l'observer à la première séance.
-7. **Les repères de la nuit** (signal, wagon, tranchée) sont choisis sur le plan, pas vus à la caméra. *Recommandation*: une planche de nuit avant d'écrire la tranche 2.
+6. **Voir Firmin sur le quai dès la première nuit.** On sait tôt qu'il ment; on ne sait pas pourquoi, et on voit déjà qu'il n'ose pas regarder. *Recommandation*: garder, et l'observer à la première séance.
+7. **Les repères de la nuit** (signal, wagon, tranchée) sont choisis sur le plan, pas vus à la caméra, et la lueur est un effet à produire. *Recommandation*: une planche de nuit avant d'écrire la tranche 2.
 8. **Hors de cette passe**: le moule des quatre fêtes, les tics de voix déjà livrés, les achats présentés comme des quêtes.
 
-## Annexe: réponse aux 52 constats
+## Annexe A: réponse aux 52 constats du premier contrôle
 
 | N° | Réponse | Où, ou pourquoi |
 |---|---|---|
 | A01 | corrigé | les bâtons sont à Jeanne; plus aucun lien avec Firmin (2.2, 3.4) |
 | A02 | corrigé | réplique d'Émile retirée; Anatole a lu l'ardoise (4.3) |
-| A03 | corrigé | sens livré gardé, Honorine garde « sur la voie », trajet écrit (3.6). À confirmer par les autres chapitres (9.3) |
+| A03 | corrigé, à confirmer | sens livré gardé, trajet écrit, frênes et grille en indices (3.6); un trou après le départ, dit en 9.3 |
 | A04 | corrigé | la grille ne sert plus de passage; indice du rail (3.9, la guérite) |
 | A05 | corrigé en partie | réplique coupée, trois papiers dont les signes se recoupent (3.4). Gardé: on soupçonne Firmin tôt, la cave apporte la preuve |
 | A06 | corrigé | le souper ne dit plus ni Émile, ni gardes; les lettres ne sont pas avancées (3.2, 9.4) |
@@ -913,7 +1020,7 @@ Ne change pas: 4.1 (sens et horaire du 5 h 12), 6.4, CA-19 (prix des œufs), CA-
 | A10 | corrigé | Firmin accuse un geste, pas une maladresse (3.3) |
 | A11 | corrigé | présence bornée à une nuit (3.9) |
 | A12 | corrigé | mot de Lucie selon la photo, remarque d'Anatole (4.3); le conseil d'Hautefonte, récrit, n'emploie plus la photo |
-| A13 | corrigé | 39 devient 33, même définition; liste en 2 |
+| A13 | corrigé | même définition, tranche par tranche, décisions à part (tête du fichier) |
 | A14 | corrigé | B seul voit quand fermer, durée tirée (3.5) |
 | A15 | corrigé | texte de fin changé, Honorine interroge l'autre (2.2, 3.3); pas compté dans les huit |
 | A16 | corrigé | titre changé, heures tirées (3.9); pas compté dans les huit |
@@ -924,13 +1031,13 @@ Ne change pas: 4.1 (sens et horaire du 5 h 12), 6.4, CA-19 (prix des œufs), CA-
 | A21 | corrigé | question supprimée |
 | A22 | corrigé | colonne « écran voisin », indices qui s'effacent, relecture retirée (3.1) |
 | A23 | corrigé | « Vous m'avez couvert sans savoir quoi » (3.4) |
-| A24 | corrigé | le registre ouvre deux scènes différentes, la lanterne change le départ (3.4, 4.2) |
+| A24 | corrigé | le registre change l'étape suivante, la lanterne change le départ (3.4, 4.2) |
 | A25 | corrigé | les deux versions comptées: 18 (8.1) |
 | A26 | corrigé en partie | toit refait. Refusé pour les prix: faire monter l'offre d'Achille toucherait CA-19; la vente reste une leçon |
 | A27 | corrigé | `vente-odette` reste une étape (6.4) |
 | A28 | corrigé | `besaces` reste une étape; règle réécrite (6.4) |
-| A29 | corrigé | inventaire complet des sept étapes retirées et des étapes changées (6.4), contrôle M9 |
-| A30 | corrigé | format 4 et migration, en tranche 1 (6.4) |
+| A29 | corrigé | inventaire complet (6.4); l'outil d'analyse contrôle déjà les faits orphelins |
+| A30 | corrigé | format 4 décrit en entier, retour arrière compris (6.4) |
 | A31 | corrigé | M8, tranche 2, avec les décisions |
 | A32 | corrigé | compté dans M1, tranche 1 (6.2) |
 | A33 | corrigé | bol d'aujourd'hui hors des heures ou seul; graines en journée (3.2) |
@@ -943,13 +1050,48 @@ Ne change pas: 4.1 (sens et horaire du 5 h 12), 6.4, CA-19 (prix des œufs), CA-
 | A40 | corrigé | les deux annonces restent, à la répétition et la nuit (3.6) |
 | A41 | corrigé | « chacun sa course », écrit (3.8); l'œuf rendu vrai, les ventes retirées de l'argument |
 | A42 | corrigé | le narrateur ne nomme plus la fenêtre; le carnet pose une question (3.3) |
-| A43 | corrigé | « Cent lignes », et c'est Mado: Barnabé n'a pas grandi à Aubrune (5) |
+| A43 | corrigé | « Cent lignes », et c'est Mado: Barnabé vient du haut pays (5) |
 | A44 | corrigé | une seule fois par partie, la demande d'objet reste (5) |
 | A45 | corrigé | scène muette, fin livrée, plus de mensonge ni de commentaire (3.7) |
 | A46 | corrigé | six lignes, en tranche 1 (3.9) |
 | A47 | corrigé | tous les rappels sont écrits (4.2) |
 | A48 | corrigé | phrases de conclusion coupées (3.2, 3.4, 3.6) |
 | A49 | corrigé | Firmin et Honorine: répliques livrées gardées, article 22 déplacé (3.3) |
-| A50 | corrigé | toit et cachette sans question; huit épreuves et non douze (3.1) |
+| A50 | corrigé | toit et cachette sans question; six épreuves, et non douze ni huit (3.1) |
 | A51 | corrigé en partie | doublons retirés, « trente ans » rare dans les ajouts. À relire à voix haute avant production |
 | A52 | corrigé | les dix répliques citées sont retirées ou refaites; celle d'Odette est la livrée |
+
+## Annexe B: réponse aux 30 constats du second contrôle
+
+| N° | Réponse | Où, ou pourquoi |
+|---|---|---|
+| B01 | corrigé | `la-trappe` et sept autres scènes au registre; les deux répliques livrées restent mot pour mot, chez B (3.4, 3.10) |
+| B02 | corrigé | six, et non huit; essais limités au toit et au repas; souper et registre sortis du compte (3.1) |
+| B03 | corrigé | mesure par tranche, avec et sans les décisions; `cuisine` redevient un geste (tête du fichier, 7) |
+| B04 | corrigé | huit avis d'étape récrits; la conversation de Marthe cachée jusqu'à `confidence` (3.11) |
+| B05 | corrigé | lame reposée: l'aveu vient de lui, le soir, à la cave, sans question à choisir (3.4) |
+| B06 | corrigé | une liste nommée, quatre passages cités avec leur remplacement; `repas` compté (8.1) |
+| B07 | corrigé | le doigt d'Ambroise, à un instant tiré, au lieu de l'heure affichée (3.9) |
+| B08 | corrigé | question sur la date de fin, lue par B seul; registre non compté; « à voir en séance » pour tous les signaux (3.1, 3.4) |
+| B09 | corrigé | texte de la photo refait; un vrai geste sur la mèche à la répétition (3.5, 3.8) |
+| B10 | corrigé | les trois lignes citent la réplique exacte (3.10) |
+| B11 | corrigé | `odette-minute` s'ouvre et se ferme avec `oeuf`; table des fins, seize dialogues d'Odette vérifiés (6.4) |
+| B12 | corrigé | M6 lit l'étape et non un fait neuf; `odette-minute` reste liée à une étape, donc au carnet (3.3, 6.4) |
+| B13 | corrigé | condition ajoutée à `firmin-aveu`. En tranche 1, aucun autre `after` n'est resserré (6.4) |
+| B14 | corrigé | neuf scènes et non quatre; table complète; en tranche 1, aucun numéro décalé sauf l'autorail (6.4) |
+| B15 | corrigé | relance comptée (M10), M4 avancé: six retouches (6.2) |
+| B16 | corrigé, un point à vérifier | contenu de la migration, chaîne 2-3-4, copie, retour arrière, deux machines (6.4). À vérifier: la copie automatique de Duo |
+| B17 | corrigé | les faits « entendu » donnent les rôles; cas du même joueur traité (6.4) |
+| B18 | corrigé | `after: []` sur `marthe-sonne` et `nuit-du-train`; suites sans `after` vérifiées, et deux `after` qui citent une étape retirée (6.4) |
+| B19 | corrigé | quatre dialogues retirés; relecture gardée, ou perte dite; `recits` ajouté aux tests (6.3, 6.4) |
+| B20 | corrigé | M9 retiré; contrôle des dialogues étouffés demandé à l'outil d'analyse (6.2) |
+| B21 | corrigé, à confirmer | frênes relevés par Jeanne; trou d'après le départ et ligne 125 du plan (3.6, 9.3) |
+| B22 | corrigé | Firmin tourne le dos à la voie (3.9) |
+| B23 | corrigé | « Y en a un qui a menti. Mais pas pour lui. » (3.3) |
+| B24 | corrigé | la dalle est de Cornu, le père de Basile; Paulin reconnaît son erreur (3.9) |
+| B25 | corrigé | 5 h 11 dit par Firmin; « La dernière nuit » chez Ambroise (3.3, 3.10) |
+| B26 | corrigé | la seconde lanterne est à côté de celle de Firmin, en plus du lumignon (4.1, 4.2) |
+| B27 | corrigé | Marthe promet ce lumignon dans une réplique livrée; il devient visible (3.6) |
+| B28 | corrigé | « après votre nuit dans la maison » (3.4) |
+| B29 | corrigé | fait `feuille.remise` et entrée de rechange (3.3, 4.1, 6.4) |
+| B30 | corrigé | à `tard`, on entend et on ne voit pas; la lueur lointaine est comptée comme un effet (3.6, 6.3) |
