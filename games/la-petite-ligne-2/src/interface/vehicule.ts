@@ -24,7 +24,8 @@ import { createKeyReader, type KeysOf } from './touches';
 import { lineOf } from '../simulation/vehicules/voie';
 import { el, setText, show, toggle } from './dom';
 import { fill, TEXTS } from './textes';
-import { closed, createSpokenZone } from './zone-dite';
+import { createScreenVoice, type SpokenLine } from './voix-ecran';
+import { closed } from './zone-dite';
 import './vehicule.css';
 
 /** Réglages de l'indicateur. */
@@ -202,7 +203,7 @@ export function createVehicleGauge(
   const keys = el('div', { class: 'rail__keys' }, [pump, brake, turn, leave, raceButton]);
   const node = el('div', { class: 'rail', role: 'group' }, [race, lever, line, keys]);
   node.hidden = true;
-  const said = createSpokenZone('draisine-dite');
+  const said = createScreenVoice('draisine-dite');
   root.append(node, said.node);
   /** Dernier coup vu (événement), en temps de l'interface. */
   let strokeAt = Number.NEGATIVE_INFINITY;
@@ -222,6 +223,8 @@ export function createVehicleGauge(
     );
   };
   let raceDrawn = '';
+  /** Ce que la course a à dire, à ce dessin. */
+  let raceSaid = '';
 
   /** La partie « course » du panneau: proposée, préparée, en cours, ou rien. */
   function drawRace(world: ReadonlyWorld, local: PlayerIndex): void {
@@ -248,17 +251,14 @@ export function createVehicleGauge(
         : `${proposed ? 'offre' : view.phase}|${String(Math.floor(view.time / 10))}|${view.race.id}|${view.next}|${view.finish ? 1 : 0}|${String(view.best)}`;
     if (key === raceDrawn) return;
     raceDrawn = key;
-    // Pour un lecteur d'écran: la règle, le départ, le passage visé; le chrono défile sans un mot, et
-    // les temps se disent par les avis.
-    said.say(
+    raceSaid =
       view === null
         ? ''
         : proposed
           ? `${closed(capital(view.race.name))} ${closed(view.race.lines.rule)} ${raceKey.textContent}\u00a0: ${closed(view.race.lines.ready)}`
           : view.phase === 'ready'
             ? closed(view.race.lines.set)
-            : closed(raceLines(view).now),
-    );
+            : closed(raceLines(view).now);
     const lines = view === null ? null : raceLines(view);
     show(race, view !== null);
     show(raceButton, view !== null && view.phase === 'ready');
@@ -278,15 +278,43 @@ export function createVehicleGauge(
     setText(raceDo, proposed ? view.race.lines.ready : TEXTS.race.cancel);
   }
 
+  /**
+   * Pour un lecteur d'écran, chaque chose une fois, quand elle change: la course, l'autre qui manque,
+   * l'arrêt suivant, les touches. Le chrono et les mètres défilent sans un mot.
+   */
+  function speak(view: VehicleView): void {
+    const keySaid = (action: GameAction, verbe: string): string =>
+      fill(TEXTS.vehicle.keySaid, { touche: pad.label(action), verbe });
+    const keysSaid = view.moving
+      ? [keySaid('act', TEXTS.vehicle.pump), keySaid('run', TEXTS.vehicle.brake)]
+      : [
+          keySaid('act', TEXTS.vehicle.pump),
+          keySaid('run', TEXTS.vehicle.turn),
+          fill(TEXTS.vehicle.keySaid, {
+            touche: (['up', 'left', 'down', 'right'] as const).map((a) => pad.label(a)).join(' '),
+            verbe: TEXTS.vehicle.leave,
+          }),
+        ];
+    const next = view.next === null ? TEXTS.vehicle.end : view.next.name;
+    said.say([
+      ['course', raceSaid],
+      ['seul', view.full ? '' : TEXTS.vehicle.alone],
+      ['arret', view.full ? fill(TEXTS.vehicle.nextSaid, { nom: next }) : ''],
+      ...keysSaid.map((text): SpokenLine => ['touches', text]),
+    ]);
+  }
+
   return {
     frame(now, world, local, hidden) {
       const view = hidden ? null : vehicleView(content, world, local);
       show(node, view !== null);
       if (view === null) {
-        said.say('');
-        raceDrawn = '';
+        // Un menu passe devant: rien ne se redit en le fermant. À terre, tout s'oublie.
+        if (vehicleView(content, world, local) === null) said.clear();
+        else said.pause();
         return;
       }
+      said.tick();
       for (const cap of labelled) setText(cap.node, cap.text());
       drawRace(world, local);
       const since = (now - strokeAt) / 1000;
@@ -299,6 +327,7 @@ export function createVehicleGauge(
       toggle(node, 'rail--theirs', view.full && due && view.last === view.seat);
       toggle(node, 'rail--swing', view.rhythm >= VEHICLE_UI.inRhythm);
       toggle(node, 'rail--alone', !view.full);
+      speak(view);
       const text = view.full ? vehicleLine(view) : TEXTS.vehicle.alone;
       const signature = `${text}|${view.moving ? 1 : 0}`;
       if (signature === drawn) return;
