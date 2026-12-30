@@ -91,6 +91,9 @@ const NOTICE_S = 6;
 const DROPPED_S = 2;
 /** Garde de la carte de fin (s): Espace tapé pour lancer ne relance pas une partie. */
 const CARD_GUARD_S = 0.3;
+/** Hauteur (px, taille d'interface comprise) sous laquelle la jauge se tasse, et sa part gardée. */
+const LOW_WINDOW = 500;
+const LOW_SHARE = 0.64;
 /** Hauteur de la jauge (px) et rayon de clic autour d'une quille (px). */
 const GAUGE_H = 180;
 const PIN_CLICK_PX = 26;
@@ -166,6 +169,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     viewBox: `0 0 46 ${String(GAUGE_H + 20)}`,
     width: '46',
     height: String(GAUGE_H + 20),
+    preserveAspectRatio: 'none',
   });
   gauge.append(gaugeSvg);
   const defs = svgEl('defs', {}, gaugeSvg);
@@ -463,10 +467,17 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       awaitedMate() === null;
     gauge.hidden = !show;
     if (!show) return;
+    // Fenêtre basse: tassée en hauteur, mots à leur taille, elle tient entre l'avis et la consigne.
+    const share = root.clientHeight > 0 && root.clientHeight < LOW_WINDOW ? LOW_SHARE : 1;
+    gaugeSvg.setAttribute('height', String((GAUGE_H + 20) * share));
     const body = w.players[thrower].body;
     const at = project(body.x, body.y, 1.0);
-    if (at !== null)
-      gauge.style.transform = `translate(${(at.x / zoom + 70).toFixed(0)}px, ${(at.y / zoom - GAUGE_H * 0.8).toFixed(0)}px)`;
+    if (at !== null) {
+      // À côté du lanceur, mais jamais sur la consigne du bas: en petite fenêtre, elle remonte.
+      const beside = at.y / zoom - GAUGE_H * 0.8;
+      const floor = notice.hidden ? Infinity : notice.offsetTop - gauge.offsetHeight - 8;
+      gauge.style.transform = `translate(${(at.x / zoom + 70).toFixed(0)}px, ${Math.min(beside, floor).toFixed(0)}px)`;
+    }
     const b = SKITTLES.gauge.bands;
     const edges = [0, b.soft, b.gentle, game.ball.jumpAbove, 1];
     bandRects.forEach((rect, i) => {
@@ -480,7 +491,7 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       setText(span, words[i] ?? '');
       const from = edges[i] ?? 0;
       const to = edges[i + 1] ?? 1;
-      span.style.top = `${(10 + GAUGE_H * (1 - (from + to) / 2) - 8).toFixed(0)}px`;
+      span.style.top = `${((10 + GAUGE_H * (1 - (from + to) / 2)) * share - 8).toFixed(0)}px`;
       const active = force !== null && force >= from && (force < to || i === 3);
       span.classList.toggle('actif', active);
     });

@@ -17,3 +17,15 @@ it('chaque animation CSS a un nom à elle', () => {
   expect(names.length).toBeGreaterThan(20);
   expect(names.filter((name, i) => names.indexOf(name) !== i)).toEqual([]);
 });
+
+it('un besoin à zéro bat plus fort qu’un besoin seulement bas (VN05)', () => {
+  const css = ['interface.css', 'encre/encre.css']
+    .map((name) => readFileSync(new URL(`../src/interface/${name}`, import.meta.url), 'utf8'))
+    .join('\n');
+  const low = /@keyframes besoin-bat \{[^@]*scale\(var\(--battement, ([\d.]+)\)\)/u.exec(css)?.[1];
+  const zeros = [...css.matchAll(/--battement:\s*([\d.]+)/gu)].map(([, value]) => Number(value));
+  const swing = (scale: number): number => Math.abs(scale - 1);
+  expect(swing(Number(low))).toBeGreaterThan(0);
+  expect(zeros).toHaveLength(1);
+  expect(swing(zeros[0] ?? 1)).toBeGreaterThan(swing(Number(low)));
+});
