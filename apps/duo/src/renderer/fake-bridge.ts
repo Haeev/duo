@@ -354,19 +354,23 @@ function scenarioState(name: string | null): AppState {
     case 'salon-versions-hors-ligne':
     case 'salon-versions-echec':
     case 'salon-versions-duo':
+    case 'salon-versions-tenue':
+    case 'salon-versions-introuvable':
+    case 'salon-versions-refus':
+    case 'salon-versions-refus-hors-ligne':
       return {
         ...BASE,
-        updateCheck: { kind: name === 'salon-versions-hors-ligne' ? 'unreachable' : 'ok' },
+        updateCheck: { kind: name.endsWith('hors-ligne') ? 'unreachable' : 'ok' },
         salon: {
           ...SALON,
-          ...(name === 'salon-versions-echec'
+          ...(name === 'salon-versions-echec' || name.startsWith('salon-versions-refus')
             ? {
                 game: {
                   ...GAME,
                   update: {
                     kind: 'failed',
                     version: '1.1.0',
-                    playAnyway: true,
+                    playAnyway: name === 'salon-versions-echec',
                     cause: 'install',
                     why: 'disk-full',
                   },
@@ -384,7 +388,23 @@ function scenarioState(name: string | null): AppState {
                   peerVersion: '1.1.0',
                   selfVersion: '1.0.0',
                   ...(name === 'salon-versions-duo' ? { needsDuo: true } : {}),
+                  ...(name === 'salon-versions-tenue' ? { settling: true } : {}),
+                  ...(name === 'salon-versions-introuvable' ? { notFound: true } : {}),
                 },
+        },
+      };
+    case 'jeu-erreur-nommee':
+      return {
+        ...BASE,
+        salon: SALON,
+        notice: {
+          kind: 'game-crashed',
+          gameName: GAME.name,
+          where: 'self',
+          detail: 'Fiche fausse: donnees/recettes/tarte.json, champ « duree » absent',
+          fate: 'lost',
+          saveTrouble: null,
+          lastSavedAt: TROUBLE.lastSavedAt,
         },
       };
     case 'jeux-illisibles':

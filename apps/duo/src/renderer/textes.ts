@@ -880,6 +880,8 @@ export const t = {
     arreter: 'Arrêter la partie',
   },
   arretJeu: {
+    /** Ce que le jeu a dit de son erreur: replié, pour qui aide le studio. */
+    detail: fr`Détail pour le studio`,
     titreAbime: fr`Jeu abîmé`,
     abime: (game: string): string =>
       fr`${game} est abîmé sur cet ordinateur, et le salon s'est fermé. La bibliothèque dit quoi faire.`,

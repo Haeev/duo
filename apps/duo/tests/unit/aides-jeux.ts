@@ -81,9 +81,11 @@ export async function makeLibrary(options: {
   readonly onEvent?: (event: string) => void;
   readonly retryDelaysMs?: readonly number[];
   readonly downloadStallMs?: number;
+  /** Dossier déjà rempli par un lancement précédent. */
+  readonly gamesDir?: string;
 }): Promise<Shelf> {
   const { packages } = options;
-  const games = path.join(await tempDir('jeux'), 'games');
+  const games = options.gamesDir ?? path.join(await tempDir('jeux'), 'games');
   const online: Online = {
     up: true,
     status: 200,

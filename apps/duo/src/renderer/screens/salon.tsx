@@ -132,6 +132,8 @@ export function Salon({
   const [saveDialog, setSaveDialog] = useState<'new' | 'copies' | 'older' | null>(null);
   const seconds = useCountdown(salon.countdownEndsAt);
   const gap = salon.versionGap;
+  /** C'est à ce jeu-ci de se mettre à jour, et ce Duo le peut. */
+  const updatesHere = gap?.kind === 'self-older' && gap.needsDuo !== true;
   const reason = gateReason(gateFor(salon.game, state.updateCheck)) ?? saveReason(salon, peerName);
   const blocked = reason !== null || gap !== null;
   const launch = launching(salon);
@@ -263,14 +265,16 @@ export function Salon({
               <Icon name="warning" /> {t.salon.connexionPerdue(peerName)}
             </p>
           )}
-          <UpdateBanner game={salon.game} check={state.updateCheck} />
+          {!(updatesHere && salon.game.update?.kind === 'failed') && (
+            <UpdateBanner game={salon.game} check={state.updateCheck} />
+          )}
           {gap !== null && (
             <p id="salon-versions" class="texte-erreur" data-testid="salon-versions">
               <Icon name="warning" /> {versionGapText(gap, peerName)}
             </p>
           )}
-          {gap?.kind === 'self-older' && gap.needsDuo !== true && (
-            <UpdateNow game={salon.game} check={state.updateCheck} />
+          {updatesHere && (
+            <UpdateNow game={salon.game} gap={gap} check={state.updateCheck} host={host} />
           )}
           <button
             type="button"
@@ -288,7 +292,8 @@ export function Salon({
             {salon.selfReady ? t.salon.pasEncore : t.salon.cestParti}
           </button>
           <p id="salon-aide" class="texte-second" data-testid="salon-aide">
-            {reason ?? (host || !salon.selfReady ? t.salon.aide : t.salon.aideInvite(peerName))}
+            {(gap === null ? reason : null) ??
+              (host || !salon.selfReady ? t.salon.aide : t.salon.aideInvite(peerName))}
           </p>
           {reason === null && launch !== null && (
             <p class="texte-second" data-testid="salon-partie">

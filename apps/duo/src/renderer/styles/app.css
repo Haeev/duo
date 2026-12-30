@@ -1439,3 +1439,10 @@ html[data-motion='reduced'] *::after {
   max-width: 100%;
   white-space: normal;
 }
+
+/* Erreur transmise par le jeu: parfois longue et sans espace, et à recopier pour le studio. */
+.detail-studio {
+  margin-top: 0.5rem;
+  overflow-wrap: anywhere;
+  user-select: text;
+}

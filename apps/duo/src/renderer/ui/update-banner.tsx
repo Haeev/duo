@@ -4,7 +4,7 @@
 import type { JSX } from 'preact';
 import { send } from '../bridge';
 import { de, fr, percent } from '../textes';
-import type { GameSummary } from '../../shared/state';
+import type { GameSummary, SalonView } from '../../shared/state';
 import {
   isOffline,
   launchGate,
@@ -54,7 +54,16 @@ export const majTextes = {
     fr`Le fichier de la mise à jour ${de(game)} vers ${version} est arrivé abîmé : Duo ne l'a pas installé. Ta version ${installed} reste jouable ; tu peux réessayer le téléchargement.`,
   reessayer: 'Réessayer',
   maintenant: 'Mettre à jour maintenant',
-  maintenantHorsLigne: fr`Cet ordinateur a besoin d'Internet pour mettre le jeu à jour, ou installe-le depuis un fichier.`,
+  maintenantHorsLigne: (host: boolean): string =>
+    host
+      ? fr`Cet ordinateur a besoin d'Internet pour mettre le jeu à jour, ou installe-le depuis un fichier : ferme le salon, puis ouvre la bibliothèque.`
+      : fr`Cet ordinateur a besoin d'Internet pour mettre le jeu à jour, ou installe-le depuis un fichier : quitte le salon, puis ouvre la bibliothèque.`,
+  maintenantTenue: (version: string): string =>
+    fr`La version ${version} est installée, mais un autre programme retient ses fichiers, souvent l'antivirus. Duo réessaie tout seul : attends un instant.`,
+  maintenantIntrouvable: (version: string, host: boolean): string =>
+    host
+      ? fr`Duo n'a pas trouvé la version ${version}. Réessaie plus tard, ou installe-la depuis un fichier : ferme le salon, puis ouvre la bibliothèque.`
+      : fr`Duo n'a pas trouvé la version ${version}. Réessaie plus tard, ou installe-la depuis un fichier : quitte le salon, puis ouvre la bibliothèque.`,
   jouerQuandMeme: (version: string): string => fr`Jouer quand même (version ${version})`,
   raisonMaj: fr`Attends la fin de la mise à jour pour jouer.`,
   raisonEchec: fr`Réessaie la mise à jour, ou choisis de jouer quand même.`,
@@ -114,32 +123,49 @@ function failureText(
     : majTextes.echecTelechargement(game.name, update.version);
 }
 
+/** Ce qui retient la mise à jour demandée au salon: une seule raison, la plus utile. */
+function nowReason(
+  game: Pick<GameSummary, 'name' | 'version' | 'update'>,
+  gap: SelfOlderGap,
+  check: UpdateCheckView,
+  host: boolean,
+): string | null {
+  if (gap.settling === true) return majTextes.maintenantTenue(gap.peerVersion);
+  if (isOffline(check)) return majTextes.maintenantHorsLigne(host);
+  if (game.update?.kind === 'failed') return failureText(game, game.update, check);
+  if (gap.notFound === true) return majTextes.maintenantIntrouvable(gap.peerVersion, host);
+  return null;
+}
+
+type SelfOlderGap = NonNullable<SalonView['versionGap']>;
+
 /**
  * Au salon, quand c'est à ce jeu de se mettre à jour: le geste reste là quoi qu'on ait répondu avant à un
- * échec, sinon la phrase demande une chose que l'écran ne permet pas.
+ * échec, sinon la phrase demande une chose que l'écran ne permet pas. Il remplace le bandeau d'échec,
+ * dont « Jouer quand même » ne permettrait pas de jouer.
  */
 export function UpdateNow({
   game,
+  gap,
   check,
+  host,
 }: {
   game: Pick<GameSummary, 'id' | 'name' | 'version' | 'update'>;
+  gap: SelfOlderGap;
   check: UpdateCheckView;
+  host: boolean;
 }): JSX.Element {
   const { update } = game;
   const working =
     check.kind === 'checking' ||
     (update !== null && update.kind !== 'failed' && update.kind !== 'done');
-  // Un échec pas encore accepté est déjà dit par le bandeau.
-  const failed = update?.kind === 'failed' && update.playAnyway ? update : null;
-  const offline = isOffline(check);
+  const text = working ? null : nowReason(game, gap, check, host);
   const reason = `maj-maintenant-${game.id}-raison`;
   return (
     <div class="bandeau-maj-actions" data-testid="salon-maj">
-      {(offline || failed !== null) && (
+      {text !== null && (
         <p id={reason} class="petit" role="status" data-testid="salon-maj-raison">
-          {offline
-            ? majTextes.maintenantHorsLigne
-            : failed !== null && failureText(game, failed, check)}
+          {text}
         </p>
       )}
       <button
@@ -147,7 +173,7 @@ export function UpdateNow({
         class="bouton bouton-secondaire"
         data-testid="salon-maj-maintenant"
         aria-disabled={working}
-        aria-describedby={offline || failed !== null ? reason : undefined}
+        aria-describedby={text === null ? undefined : reason}
         onClick={() => {
           if (!working) void send('update:retry', null);
         }}

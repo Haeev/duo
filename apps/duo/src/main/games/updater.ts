@@ -211,12 +211,20 @@ export class GameUpdater {
   }
 
   /** Ce que le dernier catalogue lu propose pour ce jeu; `null`: aucun n'a encore pu se lire. */
-  offer(id: string): { readonly name: string | null; readonly usable: boolean } | null {
+  offer(id: string): {
+    readonly name: string | null;
+    readonly version: string | null;
+    readonly usable: boolean;
+  } | null {
     if (this.catalogue === null) return null;
     const entry = this.catalogue.find((known) => known.id === id);
     return entry === undefined
-      ? { name: null, usable: false }
-      : { name: entry.manifeste.nom, usable: bridgeCovers(entry.manifeste.sdk) };
+      ? { name: null, version: null, usable: false }
+      : {
+          name: entry.manifeste.nom,
+          version: entry.version,
+          usable: bridgeCovers(entry.manifeste.sdk),
+        };
   }
 
   /** La dernière recherche finie a lu le catalogue. */
