@@ -10,6 +10,7 @@ import { shopModel } from '../src/interface/boutique/modele';
 import { createNotebook } from '../src/interface/carnet';
 import { createChapterEndPage } from '../src/interface/histoire/page-de-fin';
 import { azertyLabel } from '../src/interface/index';
+import { refusalText, TEXTS } from '../src/interface/textes';
 import type { Intent } from '../src/simulation/noyau/entrees';
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import { newSim } from './aides';
@@ -86,6 +87,8 @@ describe('boutique', () => {
     expect(all).toMatch(/^Buvette de la gare, tenue par La cheffe de gare\. Acheter\. Pain, /u);
     expect(all).toContain('1 sur 2.');
     expect(all).toContain('Entrée : Acheter.');
+    // La touche pour parler, et ce que le commerçant a de neuf (PU05).
+    expect(all).toContain('Parler à La cheffe de gare (P)');
     quiet('.shop');
     const next = shop.key('ArrowRight');
     expect(next).toMatch(/^Pomme, .* 2 sur 2\. /u);
@@ -118,6 +121,8 @@ describe('boutique', () => {
     shop.frame();
     expect(page.body.querySelector('.shop-say')?.textContent).toBe(TRUNK.unattended.principle);
     expect(read()).toBe('La une du premier jour.');
+    // L'écriteau revient à l'œil; la voix, elle, ne coupe pas la lecture (CH02).
+    expect(said('boutique-dite')).toBe('Merci pour la boîte. La une du premier jour.');
     shop.screen.close();
     expect(shop.open()).toContain('La une du premier jour.');
     // Le lendemain, une autre une: il faut la prendre.
@@ -184,6 +189,9 @@ describe('boutique', () => {
     expect(blocked(1)).toBe('not-enough-money');
     const text = shop.open();
     expect(text).toContain('Ta part du jour est prise');
+    // La case dit la même raison, jamais l'argent.
+    expect(text).toContain('Pomme, 0,60 € l’unité, ta part du jour est prise. 1 sur 1.');
+    expect(text).not.toContain('il te manque');
     expect(page.body.querySelector('.shop-why')?.textContent).toMatch(/^Ta part du jour/u);
     // Poches pleines et bourse vide: les poches d'abord.
     const poor = shop.sim.world.players[1];
@@ -284,6 +292,86 @@ describe('carnet et atelier', () => {
     book.dispose();
   });
 
+  it('un rangement refusé se voit et s’entend (CH06, PU01)', () => {
+    const { world } = afterStory(content, []);
+    const book = createNotebook(root(), content, () => undefined, azertyLabel, 0);
+    book.frame(world, 0);
+    book.openStore('coffre', 0);
+    book.frame(world, 0);
+    expect(said('carnet-dit')).toMatch(/^Rangement\. /u);
+    for (const reason of ['store-full', 'pockets-full'] as const) {
+      expect(book.onEvent({ type: 'refused', player: 0, reason, target: 'coffre' }, 0)).toBe(true);
+      book.frame(world, 0);
+      expect(page.body.querySelector('.equip-note')?.textContent).toBe(refusalText(reason));
+      expect(said('carnet-dit')).toBe(`${refusalText(reason)}.`);
+    }
+    book.dispose();
+  });
+
+  it('d’une case à sa jumelle, la voix dit laquelle; le coffre et la bourse une seule fois (CH05, PU03)', () => {
+    const { world } = afterStory(content, []);
+    world.players[0].toolbar = world.players[0].toolbar.map(() => null);
+    const book = createNotebook(root(), content, () => undefined, azertyLabel, 0);
+    const key = (code: string): string => {
+      book.key(code, false, 1e6);
+      book.frame(world, 0);
+      return said('carnet-dit');
+    };
+    book.frame(world, 0);
+    book.open(0, 'bag');
+    book.frame(world, 0);
+    expect(said('carnet-dit')).toContain('Coffre commun');
+    const [one, two] = [key('ArrowRight'), key('ArrowRight')];
+    expect(one).toMatch(/^Case vide, 2 sur \d+\./u);
+    expect(two).toMatch(/^Case vide, 3 sur \d+\./u);
+    expect(one + two).not.toContain('Coffre commun');
+    // Collections: deux inconnus de suite.
+    book.open(0, 'collections');
+    book.frame(world, 0);
+    const [first, second] = [key('ArrowRight'), key('ArrowRight')];
+    expect(first).toMatch(/ \d+ sur \d+\./u);
+    expect(second).not.toBe(first);
+    book.dispose();
+  });
+
+  it('une page sans rien à viser dit pourquoi (PU04)', () => {
+    const { world } = afterStory(content, []);
+    world.progress.quests = {};
+    world.players[0].bag = null;
+    const book = createNotebook(root(), content, () => undefined, azertyLabel, 0);
+    book.frame(world, 0);
+    book.open(0, 'bag');
+    book.frame(world, 0);
+    expect(said('carnet-dit')).toContain(TEXTS.notebook.noBag);
+    book.open(0, 'quests');
+    book.frame(world, 0);
+    const shown = page.body.querySelector('.page--g .page__zone')?.textContent ?? '';
+    expect(page.body.querySelector('.page .focus')).toBeNull();
+    const words = plain(shown).replace(/\s+/gu, ' ').trim().split(' ').slice(-3).join(' ');
+    expect(said('carnet-dit')).toContain(words.replace(/\.$/u, ''));
+    book.dispose();
+  });
+
+  it('aux réglages, un cran ne relit que ce qui change (PU08)', () => {
+    const { world } = afterStory(content, []);
+    const book = createNotebook(root(), content, () => undefined, azertyLabel, 0);
+    book.frame(world, 0);
+    book.open(0, 'settings');
+    book.frame(world, 0);
+    const right = (): string =>
+      plain(page.body.querySelector('.page--d .page__zone')?.textContent ?? '');
+    expect(right().length).toBeGreaterThan(20);
+    book.key('ArrowDown', false, 1e6);
+    book.frame(world, 0);
+    const before = said('carnet-dit');
+    book.key('ArrowRight', false, 1e6);
+    book.frame(world, 0);
+    const step = said('carnet-dit');
+    expect(step).not.toBe(before);
+    expect(step.length).toBeLessThan(right().length);
+    book.dispose();
+  });
+
   it('l’atelier dit le poste, l’ouvrage, ce qui manque, puis le refus une seule fois', () => {
     const { world } = afterStory(content, []);
     const bench = (content.places.aubrune?.map.objects ?? []).find((o) => o.type === 'etabli');
@@ -309,6 +397,11 @@ describe('carnet et atelier', () => {
     expect(next).toMatch(/ 2 sur \d+\. /u);
     expect(next).not.toContain('Établi');
     expect(key('Enter')).toBe('Il manque des matériaux.');
+    // Les coups se comptent à l'oreille aussi (PU07).
+    const hit = { type: 'craft_hit', target: bench.id, plan: 'p', player: 0 } as const;
+    screen.onEvent({ ...hit, progress: 0.25 }, 0, 1);
+    screen.frame(world, 0, 1);
+    expect(said('atelier-dit')).toContain('Ouvrage à 25 %.');
     screen.dispose();
   });
 });
