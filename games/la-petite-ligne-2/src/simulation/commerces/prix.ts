@@ -11,7 +11,7 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import { bondKey } from '../../etat/progression';
 import { modifiersOf } from '../besoins/jauges';
 import { closedByEvent } from '../monde/agenda';
-import { calendarOf } from '../monde/calendrier';
+import { calendarOf, occursOn } from '../monde/calendrier';
 import { evaluate, evaluateAll } from '../regles/conditions';
 import { RULES } from '../regles/reglages';
 import { SHOP_TUNING } from './reglages';
@@ -125,28 +125,102 @@ function hash(text: string): number {
   return h >>> 0;
 }
 
-/**
- * Le besoin du jour écrit à la craie devant la boutique, à tour de rôle: chaque cycle fait paraître
- * chaque besoin une fois, dans un ordre tiré de la graine et du cycle, jamais le même deux jours de
- * suite. À deux besoins, un jour sur deux.
- */
-export function dailyNeed(look: ShopLook, shop: ShopDef): string | null {
-  const needs = shop.dailyNeeds ?? shop.buys.flatMap((line) => ('item' in line ? [line.item] : []));
-  const { seed, common } = look.world;
+/** Les candidats de ce jour: ceux de sa saison, dont le fait attendu (`after`) date d'un autre jour. */
+function needsOn(look: ShopLook, shop: ShopDef, day: number): string[] {
+  const all = shop.dailyNeeds ?? shop.buys.flatMap((line) => ('item' in line ? [line.item] : []));
+  const { season } = calendarOf(look.content, day);
+  return all.filter((item) => {
+    const rule = shop.needRules?.[item];
+    if (rule?.seasons?.includes(season) === false) return false;
+    return (
+      rule?.after === undefined || (look.world.progress.memory[rule.after]?.day ?? Infinity) < day
+    );
+  });
+}
+
+/** Jours de fête déjà lus, par fiche: le tour les recompte depuis le début de la saison. */
+const FESTIVE = new WeakMap<ShopDef, Map<number, boolean>>();
+
+/** Jour où une fête ferme ce commerce: lu au calendrier seul, que l'histoire la tienne ou non. */
+function festive(look: ShopLook, shop: ShopDef, day: number): boolean {
+  const known = FESTIVE.get(shop) ?? new Map<number, boolean>();
+  FESTIVE.set(shop, known);
+  let is = known.get(day);
+  if (is === undefined) {
+    const { places, time } = look.content;
+    is = Object.entries(places).some(
+      ([place, { shops }]) =>
+        shop.id in shops &&
+        (time.events[place] ?? []).some((event) => {
+          const closed = event.closes?.shops;
+          return (
+            closed !== undefined &&
+            (closed === 'all' || closed.includes(shop.id)) &&
+            occursOn(look.content, event, day)
+          );
+        }),
+    );
+    known.set(day, is);
+  }
+  return is;
+}
+
+function needOn(look: ShopLook, shop: ShopDef, day: number): string | null {
+  const needs = needsOn(look, shop, day);
   const count = needs.length;
-  const draw = (of: string | number): number => hash(`${String(seed)}:${String(of)}:${shop.id}`);
-  if (count < 3) return needs[(draw(0) + common.day) % count] ?? null;
-  const cycle = Math.floor(common.day / count);
-  const shuffled = (of: number): string[] =>
+  if (count < 2) return needs[0] ?? null;
+  const draw = (of: string | number): number =>
+    hash(`${String(look.world.seed)}:${String(of)}:${shop.id}`);
+  // Le tour court depuis le premier jour de cette liste, et ne répète pas le besoin de la veille.
+  let from = day;
+  while (from > 1 && needsOn(look, shop, from - 1).join() === needs.join()) from -= 1;
+  const before = from > 1 ? needOn(look, shop, from - 1) : null;
+  if (count === 2) {
+    const start = draw(0) + from;
+    const shift = needs[start % 2] === before ? 1 : 0;
+    return needs[(draw(0) + day + shift) % 2] ?? null;
+  }
+  const shuffled = (cycle: number): string[] =>
     needs
-      .map((item) => ({ item, key: draw(`${item}:${String(of)}`) }))
+      .map((item) => ({ item, key: draw(`${item}:${String(from)}:${String(cycle)}`) }))
       .sort((a, b) => a.key - b.key || a.item.localeCompare(b.item))
       .map(({ item }) => item);
+  let turn = 0;
+  for (let d = from; d < day; d++) if (!festive(look, shop, d)) turn += 1;
+  const cycle = Math.floor(turn / count);
   const order = shuffled(cycle);
   // Le dernier du cycle d'avant n'ouvre pas celui-ci: les deux premiers s'échangent, jamais le dernier.
   const [first = '', second = ''] = order;
-  if (first === shuffled(cycle - 1).at(-1)) order.splice(0, 2, second, first);
-  return order[common.day % count] ?? null;
+  if (first === (cycle > 0 ? shuffled(cycle - 1).at(-1) : before))
+    order.splice(0, 2, second, first);
+  const need = order[turn % count] ?? null;
+  if (!festive(look, shop, day)) return need;
+  // Jour de fête: une matinée hors du tour, ni le besoin de la veille ni celui du lendemain.
+  const yesterday = day > 1 ? needOn(look, shop, day - 1) : null;
+  return order.find((item) => item !== need && item !== yesterday) ?? need;
+}
+
+/** Dernier calcul de chaque fiche: l'ardoise et la boutique le relisent à chaque image. */
+const LAST_NEED = new WeakMap<ShopDef, { readonly key: string; readonly need: string | null }>();
+
+/**
+ * Le besoin du jour écrit à la craie devant la boutique, à tour de rôle parmi ceux de la saison:
+ * chaque cycle fait paraître chaque besoin une fois, dans un ordre tiré de la graine et du cycle,
+ * jamais le même deux jours de suite. À deux besoins, un jour sur deux. Un jour de fête ne compte
+ * pas dans le tour.
+ */
+export function dailyNeed(look: ShopLook, shop: ShopDef): string | null {
+  const { seed, common, progress } = look.world;
+  const facts = Object.values(shop.needRules ?? {}).map((rule) =>
+    rule.after === undefined ? '' : String(progress.memory[rule.after]?.day),
+  );
+  const key = [seed, common.day, ...facts].join();
+  let last = LAST_NEED.get(shop);
+  if (last?.key !== key) {
+    last = { key, need: needOn(look, shop, common.day) };
+    LAST_NEED.set(shop, last);
+  }
+  return last.need;
 }
 
 /**

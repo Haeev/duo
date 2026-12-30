@@ -1,5 +1,5 @@
 /**
- * Les douze écrans d'activité, chargés après la première image dans un seul lot (`ecrans-lot.ts`).
+ * Les écrans d'activité, chargés après la première image dans un seul lot (`ecrans-lot.ts`).
  * L'interface les tient comme s'ils étaient là: chacun a ici son remplaçant, qui garde ce qu'il
  * reçoit jusqu'à l'arrivée du lot (`a-la-demande.ts`).
  *

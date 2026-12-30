@@ -87,7 +87,7 @@
         }
       ],
       "next": "merci",
-      "otherwise": "refus"
+      "otherwise": "v-refus"
     },
     "merci": {
       "kind": "line",
@@ -99,7 +99,28 @@
     "refus": {
       "kind": "line",
       "speaker": "basile",
-      "text": "Pas la place. Ou pas les sous. Reviens.",
+      "text": "Il te manque {manque}. Reviens.",
+      "next": null
+    },
+    "v-refus": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "money_at_least",
+              "amount": 160
+            }
+          ],
+          "next": "poches"
+        }
+      ],
+      "otherwise": "refus"
+    },
+    "poches": {
+      "kind": "line",
+      "speaker": "basile",
+      "text": "Pas la place dans tes poches. Reviens.",
       "next": null
     }
   }
