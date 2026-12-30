@@ -18,6 +18,8 @@
   // Facultatif: ce qu'il dit quand son don ne tient pas dans les poches (il le garde pour plus
   // tard). Absent: `dialogue.pocketsFull` de `commun/reglages.json`.
   "pocketsFull": "Tes poches débordent. Repasse, je te le garde.",
+  // Facultatif: ce qu'il dit à qui est trop sale pour échanger avec lui: pourquoi, et où se laver.
+  "tooDirty": "Pas avec ces mains. Passe à la pompe, puis reviens.",
   // Sa vie. Retirer ce bloc: il reste planté à `stands`.
   "life": {
     // Chez lui, où il doit être à 3 h (contrôlé): un point de la carte (dans sa maison, ou de la

@@ -3,6 +3,7 @@
  "grille": {"pas": 0.25, "passage": 0.75, "pose": 0.5, "rayon": 4},
  "appui": {"tolerance": 0.05, "couverture": 0.5, "ecart_centre": 1, "alertes": ["against", "centre"]},
  "portes": {"degagement": 1, "passage": 2},
+ "portes_dehors": {"active": true, "gravite": "alerte", "dit": "la case d'arrivée d'une porte de bâtiment et le mètre devant elle sont libres de tout ce qui est posé au sol"},
  "points": {"sur_meuble": {"siege": ["sit"]}},
  "tourne": {"loin": 1.5},
  "fenetres": {"profondeur": 0.75, "marge": 0.05, "largeur": 0.95},
