@@ -9372,6 +9372,17 @@
       "acte": 3
     },
     {
+      "id": "abreuvoir-de-la-place",
+      "type": "abreuvoir-de-pierre",
+      "modele": "sink-stone",
+      "x": 206,
+      "y": 113.5,
+      "rotation": 0,
+      "pourquoi": "l'auge des bêtes, à 1 m à l'ouest de la pompe et à 2 m de l'allée: le bac de la pompe sert aux seaux des habitants, et les bêtes qui passent sur la Grand-Route boivent ici, à l'écart de l'eau qu'on emporte",
+      "regarde": null,
+      "acte": 1
+    },
+    {
       "id": "fond-essieu",
       "type": "essieu-perdu",
       "modele": "lost-axle",
@@ -9546,6 +9557,29 @@
       "pourquoi": "la planche du cantonnier: la terre bêchée se voit encore entre ses bordures",
       "regarde": null,
       "acte": 3
+    },
+    {
+      "id": "etal-de-la-place",
+      "type": "etal-de-l-epicerie",
+      "modele": "market-barrow",
+      "x": 201,
+      "y": 113.5,
+      "rotation": 0,
+      "pourquoi": "la charrette de légumes d'Odette, au bord ouest de l'allée du milieu et au nord de celle de l'épicerie, sans déborder sur aucune, au large du feuillage du tilleul: sortie quand le café a rouvert; face au sud, vers la place, hors des marmites de la fête de la soupe",
+      "regarde": null,
+      "acte": 1,
+      "when": [{ "type": "remembered", "key": "aubrune.decor.cafe-ouvert", "equals": true }]
+    },
+    {
+      "id": "avis-de-la-place",
+      "type": "avis-du-bourg",
+      "modele": "chalk-board",
+      "x": 206,
+      "y": 110.5,
+      "rotation": 0,
+      "pourquoi": "les avis du bourg, au bord nord de la place contre la Grand-Route, à 2 m à l'est de l'allée: on les lit en traversant, face au sud; hors du houppier des tilleuls, qui les cachait, et de l'ardoise de la fête de la soupe",
+      "regarde": null,
+      "acte": 1
     },
     {
       "id": "portillon-muret-e",

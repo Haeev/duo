@@ -487,6 +487,10 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
     };
     if ((b.etats !== undefined || b.fumee !== undefined) && b.gabarit.base !== 'fiche')
       dire(`${batiments}: « ${b.id} »: états et fumée demandent une fiche (gabarit « fiche »)`);
+    if (b.lampe_de_porte !== undefined && b.gabarit.base === 'fiche')
+      dire(
+        `${batiments}: « ${b.id} »: lampe de porte: un bâtiment à fiche s'éclaire par elle (« eclairage », « lumieres »)`,
+      );
     for (const id of doublons((b.etats ?? []).map((e) => e.etat)))
       dire(`${batiments}: « ${b.id} »: état « ${id} » cité deux fois`);
     for (const e of b.etats ?? []) {

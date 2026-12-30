@@ -352,6 +352,32 @@ const watchFocus = (page: Page): Promise<void> =>
 const framesLost = (page: Page): Promise<number> =>
   page.evaluate(() => (globalThis as { __sansFocus?: number }).__sansFocus ?? -1);
 
+interface Hand {
+  __fauxPontAPas?: boolean;
+  __fauxPontSuite?: () => boolean;
+  __fauxPontInvoquer?: (channel: string, arg: null) => unknown;
+}
+/** Le faux pont n'avance plus qu'à la demande de l'essai. */
+const byHand = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    (globalThis as Hand).__fauxPontAPas = true;
+  });
+/** « Réessayer » sans toucher au focus: la recherche peut partir d'elle-même. */
+const search = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    void (globalThis as Hand).__fauxPontInvoquer?.('update:retry', null);
+  });
+const step = (page: Page): Promise<boolean> =>
+  page.evaluate(() => (globalThis as Hand).__fauxPontSuite?.() ?? false);
+const finish = async (page: Page): Promise<void> => {
+  while (await step(page));
+};
+/** Vérification, annonce, puis la barre de progression. */
+const untilProgress = async (page: Page): Promise<void> => {
+  await step(page);
+  await step(page);
+};
+
 const RETRY = 'recente-en-attente-jeu-temoin-reessayer';
 const LINE = 'recente-en-attente-jeu-temoin';
 
@@ -367,12 +393,15 @@ test('version en attente, « Réessayer » sans Internet: le parcours entier (LD
 
 test('version en attente: pendant son retour, la carte dit qu’elle revient; ratée, un seul « Réessayer » (LD09)', async () => {
   const page = await library('recente-en-attente-echec');
+  await byHand(page);
   await page.getByTestId(RETRY).click();
+  await untilProgress(page);
   await expect(page.getByRole('progressbar')).toBeVisible();
   await expect(page.getByTestId(LINE)).toContainText(/Duo remet la version 1\.1\.0 de Jeu témoin/);
   await expect(page.getByTestId(LINE)).not.toContainText(/tout seul/);
   await expect(page.getByTestId(RETRY)).toHaveAttribute('aria-disabled', 'true');
   await shoot(page, 'recente-en-attente-revient');
+  await finish(page);
   await expect(page.getByTestId('maj-jeu-temoin')).toContainText(/n.a pas abouti/);
   await expect(page.getByRole('button', { name: 'Réessayer' })).toHaveCount(1);
   await expect(page.getByTestId(LINE)).toHaveCount(0);
@@ -381,9 +410,12 @@ test('version en attente: pendant son retour, la carte dit qu’elle revient; ra
 
 test('la bibliothèque ne reprend pas un focus que le joueur a quitté (LD12)', async () => {
   const page = await library('recente-en-attente');
+  await byHand(page);
   await page.getByTestId(RETRY).click();
+  await untilProgress(page);
   await expect(page.getByRole('progressbar')).toBeVisible();
   await page.mouse.click(1200, 700);
+  await finish(page);
   await expect(page.getByTestId(LINE)).toHaveCount(0);
   await page.waitForTimeout(200);
   expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BODY');
@@ -425,3 +457,128 @@ test('« Rejoindre » inactif dit pourquoi, dans le bandeau et à l’accueil (L
     await expect(page.getByTestId(id)).toHaveAccessibleDescription(/Réessaie la mise à jour/);
   await page.close();
 });
+
+const GAME_CARD = 'jeu-jeu-temoin';
+
+test('bibliothèque ouverte pendant une vérification: le jeu reprend le focus reçu à l’ouverture (LE06)', async () => {
+  const page = await library('bibliotheque-verifiee');
+  const game = page.getByTestId(GAME_CARD);
+  await expect(game).toBeFocused();
+  await byHand(page);
+  await search(page);
+  await expect(game).toBeDisabled();
+  // Le temps que l'écran voie le focus perdu.
+  await page.waitForTimeout(100);
+  await finish(page);
+  await expect(game).toBeEnabled();
+  await expect(game).toBeFocused();
+  await page.close();
+});
+
+test('bibliothèque: grisé pendant qu’on est ailleurs, le jeu ne reprend pas le focus (LE06)', async () => {
+  const page = await library('bibliotheque-verifiee');
+  await page.mouse.click(1200, 700);
+  await byHand(page);
+  await search(page);
+  await expect(page.getByTestId(GAME_CARD)).toBeDisabled();
+  await finish(page);
+  await expect(page.getByTestId(GAME_CARD)).toBeEnabled();
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BODY');
+  await page.close();
+});
+
+test('bibliothèque: grisé à l’instant du clic ailleurs, le jeu ne reprend pas le focus (LE06)', async () => {
+  const page = await library('bibliotheque-verifiee');
+  await expect(page.getByTestId(GAME_CARD)).toBeFocused();
+  await byHand(page);
+  // La vérification part dans le même instant que la perte du focus.
+  await page.evaluate(() => {
+    document.addEventListener(
+      'focusout',
+      () => void (globalThis as Hand).__fauxPontInvoquer?.('update:retry', null),
+      { once: true },
+    );
+  });
+  await page.mouse.click(1200, 700);
+  await expect(page.getByTestId(GAME_CARD)).toBeDisabled();
+  await finish(page);
+  await expect(page.getByTestId(GAME_CARD)).toBeEnabled();
+  await page.waitForTimeout(100);
+  expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BODY');
+  await page.close();
+});
+
+test('décompte annulé, puis « Réessayer » au clavier: le focus va à « C’est parti » (LE07)', async () => {
+  const page = await open('salon-maj-acceptee-decompte');
+  await expect(page.getByTestId('decompte-pas-encore')).toBeFocused();
+  await page.waitForTimeout(350);
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('decompte')).toHaveCount(0);
+  await expect(page.getByTestId('salon-pret')).toBeFocused();
+  await page.getByTestId('maj-jeu-temoin-reessayer').focus();
+  await page.waitForTimeout(350);
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('maj-jeu-temoin')).toHaveAttribute('data-etat', 'done');
+  await expect(page.getByTestId('salon-pret')).toBeFocused();
+  await page.close();
+});
+
+for (const [scenario, says, busy, why] of [
+  [
+    'recente-en-attente-autre',
+    /ne la remet plus tout seul/,
+    false,
+    'une autre version arrive (LE08)',
+  ],
+  [
+    'recente-en-attente-injoignable',
+    /dès qu.il aura Internet/,
+    false,
+    'accordée, puis coupée (LE09)',
+  ],
+  [
+    'recente-en-attente-ici',
+    /Duo remet la version 1\.1\.0/,
+    true,
+    'son archive se contrôle (LE10)',
+  ],
+] as const)
+  test(`version en attente: ${why}`, async () => {
+    const page = await library(scenario);
+    await expect(page.getByTestId(LINE)).toContainText(says);
+    await expect(page.getByTestId(RETRY)).toHaveAttribute('aria-disabled', String(busy));
+    await page.close();
+  });
+
+test('version en attente, redemandée: la carte le dit dès la vérification (LE12)', async () => {
+  const page = await library('recente-en-attente');
+  await byHand(page);
+  await page.getByTestId(RETRY).click();
+  await expect(page.getByTestId(GAME_CARD)).toBeDisabled();
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
+  await expect(page.getByTestId(LINE)).toContainText(/Duo remet la version 1\.1\.0/);
+  await expect(page.getByTestId(RETRY)).toHaveAttribute('aria-disabled', 'true');
+  await finish(page);
+  await expect(page.getByTestId(LINE)).toHaveCount(0);
+  await page.close();
+});
+
+for (const [scenario, banner, target] of [
+  ['invitation', 'invitation', 'accueil-rejoindre'],
+  ['invitation-jeu-abime', 'invitation-bloquee', 'accueil-heberger'],
+] as const)
+  for (const gesture of ['Échap', '« Plus tard »'])
+    test(`${banner} fermé par ${gesture}: le focus va à l’écran dessous (LE11)`, async () => {
+      const page = await open(scenario);
+      await expect(page.getByTestId(banner)).toBeVisible();
+      await page.waitForTimeout(350);
+      if (gesture === 'Échap') await page.keyboard.press('Escape');
+      else {
+        await page.getByTestId('invitation-plus-tard').focus();
+        await page.keyboard.press('Enter');
+      }
+      await expect(page.getByTestId(banner)).toHaveCount(0);
+      await expect(page.getByTestId(target)).toBeFocused();
+      await page.close();
+    });

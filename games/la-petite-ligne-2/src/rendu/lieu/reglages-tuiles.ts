@@ -344,7 +344,8 @@ export const TILE_SETTINGS = {
     /** Lueur des fenêtres et de la lampe de porte la nuit. */
     glowColor: '#ffc27a',
     glowNight: 1.4,
-    lamp: { size: 0.22, color: '#f0e2b8' },
+    /** `deadColor`: verre terni d'un globe éteint (`lampes-de-porte.ts`). */
+    lamp: { size: 0.22, color: '#f0e2b8', deadColor: '#727b6e' },
     /** Plateforme sans mur (le quai): dalle basse. */
     platformHeight: 0.12,
     platformEdgeColor: '#ece6d6',

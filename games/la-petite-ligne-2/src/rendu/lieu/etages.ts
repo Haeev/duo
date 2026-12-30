@@ -660,6 +660,13 @@ export function storeysFor(map: StoreyMap): Storeys {
   const standAt = (x: number, y: number): number => shown((u, v) => field.standAt(u, v), x, y);
   return {
     standAt,
+    bent: (x, y) =>
+      Math.abs(
+        field.corner(x, y) +
+          field.corner(x + 1, y + 1) -
+          field.corner(x + 1, y) -
+          field.corner(x, y + 1),
+      ) > STOREY_LOOK.roads.bent,
     walled: (x, y) =>
       shown((u, v) => wallCells(field).has(Math.floor(v) * field.width + Math.floor(u)), x, y),
     roads: (source, paved, build) => {
