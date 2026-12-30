@@ -12,6 +12,7 @@ import { el, icon, setAttr, setText, show, toggle } from './dom';
 import { createStaminaGauge } from './endurance';
 import {
   clockModel,
+  seasonDate,
   formatClock,
   GlanceTimer,
   NeedsWatcher,
@@ -512,7 +513,8 @@ export function createHud(
       const c = clockModel(world, local);
       setText(time, c.time);
       const dayLabel = day.lastElementChild;
-      if (dayLabel !== null) setText(dayLabel, c.day);
+      const date = seasonDate(content, world.common.day);
+      if (dayLabel !== null) setText(dayLabel, date);
       setText(amount, c.money);
       toggle(clock, 'hud-clock--night', c.night);
       show(bed, c.canSleep);
@@ -524,7 +526,7 @@ export function createHud(
       setAttr(
         clock,
         'aria-label',
-        `${fill(TEXTS.clock.label, { n: world.common.day, heure: c.time, montant: c.money })} ${TEXTS.clock.weather[weather]}.`,
+        `${fill(TEXTS.clock.label, { date, heure: c.time, montant: c.money })} ${TEXTS.clock.weather[weather]}.`,
       );
       show(gain, now < gainUntil);
       // Le montant suit l'état, un instant après l'événement chez l'invité: dit une fois posé.

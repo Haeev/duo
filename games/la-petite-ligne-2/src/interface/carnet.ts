@@ -18,6 +18,7 @@ import {
   chestModel,
   gridMove,
   NEEDS,
+  seasonDate,
   slotAt,
   slotCount,
   slotModel,
@@ -506,6 +507,10 @@ export function createNotebook(
     const who = el('div', { class: 'who' }, [
       el('span', { class: `token${local === 1 ? ' token--other' : ''}` }),
       me.name,
+      el('span', {
+        class: 'who__jour',
+        text: fill(TEXTS.clock.day, { n: world.common.day }),
+      }),
       el(
         'div',
         { class: 'needs needs--inline' },
@@ -653,6 +658,12 @@ export function createNotebook(
     if (read !== null)
       for (const text of spokenLines(read))
         if (!label.includes(text) && text !== note) lines.push([at, text]);
+    // Une fois, à l'ouverture: l'horloge ne dit que la date de saison, le numéro du jour est ici.
+    if (!store)
+      lines.push([
+        'jour',
+        `${fill(TEXTS.clock.day, { n: world.common.day })}, ${seasonDate(content, world.common.day)}`,
+      ]);
     // Ce qui ne dépend pas de la case: le coffre et la bourse, le sac qui manque, une décision
     // ouverte, la famille choisie.
     for (const node of layer.querySelectorAll<HTMLElement>(
