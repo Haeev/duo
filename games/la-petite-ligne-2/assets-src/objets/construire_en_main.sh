@@ -4,7 +4,9 @@
 set -euo pipefail
 ICI="$(cd "$(dirname "$0")" && pwd)"
 PAQUET="$(cd "$ICI/../.." && pwd)"
-duo-python "$ICI/en_main.py" "$PAQUET/assets/commun/objets" 2>&1 | grep -E "^EN_MAIN|Error|Traceback|^  File|SystemExit|nuancier" || true
+source "$ICI/../construire-ou-arreter.sh"
+SORTIES="$PAQUET/assets/commun/objets" construire_ou_arreter "objets en main" "^EN_MAIN" \
+  duo-python "$ICI/en_main.py" "$PAQUET/assets/commun/objets"
 cd "$PAQUET"
 pnpm exec prettier --log-level warn --write assets/commun/objets/en-main.json
 python3 "$ICI/verifier_en_main.py" "$PAQUET/assets/commun/objets"
