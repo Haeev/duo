@@ -41,6 +41,7 @@ Poids: données de sommets, compactées comme le tramway (places sur 16 bits, no
 | Enseigne TAB | même chose; AC en ombre | 2,3 x 0,08, bas à 2,3 | 102 (220) | 4 | aucun |
 | Enseigne AUBERGE DU REL | crochet de droite lâché, elle porte sur sa patte du bas | 1,7 x 0,11, de 2,5 à 3,5 | 242 (560) | 8 | aucun |
 | Panneau de gare (deux poses) | le seul nom du village qu'on lit en entier | 1,1 x 0,13 x 2,8 | 334 (640) | 11 | `platform-sign`, refait: ses poteaux passaient devant les lettres au dos |
+| Tableau des habitants, Porte basse | 31 emplacements: 4 plaques (ARNAUD, BASTIDE, deux à l'émail sauté), 27 paires de trous | 1,06 x 0,22 x 2,05 | 544 (800) | 24 | `chalk-board`, à remplacer dans la fiche `combe-tableau-des-habitants` par `residents-board` |
 | Samovar, table, deux tasses | le seul signe de vie de l'arrivée | 0,84 x 0,68 x 1,18 | 585 (800) | 22 | aucun |
 | Pont-bascule | tablier à 3 cm: on roule et on marche dessus | 3 x 2 x 0,04 | 160 (200) | 6 | aucun |
 | Guérite de pesée | cadran et levier au bord de la baie, sinon le toit les cache | 1,5 x 1,65 x 2,2 | 625 (900) | 28 | aucun |
@@ -49,7 +50,7 @@ Poids: données de sommets, compactées comme le tramway (places sur 16 bits, no
 | Chatte grise, et endormie | une vie qui n'est pas partie | 0,14 x 0,51; en rond 0,34 | 313 (420), 136 (260) | 12 et 7 | tronc et jambes de la ferme |
 | Chèvre Cabriole | elle explique le grelot lointain | 0,36 x 1,17 x 0,97 | 410 (480) | 17 | tronc et jambes de la ferme |
 
-Écarts avec la demande: les enseignes FRUITI et TAB font 2,3 m au lieu de 1,5, pour tenir le bandeau; même ainsi, à la caméra du jeu on devine l'enseigne sans bien la lire. L'enseigne de l'auberge se lit. Les bêtes ont tête et queue mobiles et leur allure, au format de la ferme; elles attendent le même code que les vaches.
+Écarts avec la demande: les enseignes FRUITI et TAB font 2,3 m au lieu de 1,5, pour tenir le bandeau; même ainsi, à la caméra du jeu on devine l'enseigne sans bien la lire. L'enseigne de l'auberge se lit. Leurs fiches se dupliquent de `enseigne-de-forge.json`, en ne changeant que l'identité et l'encombrement (`extent` et `depth`: auberge 1,72 et 0,16; les deux autres 2,32 et 0,21); essayé: les trois se posent, `pnpm atelier catalogue --controle` sans erreur. Les bêtes ont tête et queue mobiles et leur allure, au format de la ferme; elles attendent le même code que les vaches.
 
 **Plus tard, à dériver:** étendoir (`clothesline`), banc renversé (`bench-platform`), fontaine (`well`), tilleul mourant (`linden-tree-winter`); chariot à bagages: `luggage-cart` tel quel. À faire: bidons à lait, marelle.
 
@@ -57,7 +58,7 @@ Poids: données de sommets, compactées comme le tramway (places sur 16 bits, no
 
 | | Triangles | Tel quel | Compacté | Budget aujourd'hui |
 |---|---|---|---|---|
-| 16 objets, un fichier | 5 441 | 0,41 Mo | 0,27 Mo | aucun pour Combe (ADR 0029: posé sur son relevé) |
+| 17 objets, un fichier | 5 985 | 0,45 Mo | 0,30 Mo | aucun pour Combe (ADR 0029: posé sur son relevé) |
 | 16 maisons, 16 fichiers | 66 248 | 6,05 Mo | 4,51 Mo | famille « bâtiments », commune à tous les lieux: 14,1 Mo sur 16, 33 fichiers sur 34 |
 
 **Les maisons ne tiennent pas dans le budget commun**, même compactées (18,6 Mo sur 16, 49 fichiers sur 34). Une maison pèse ce que pèse une maison d'Aubrune (4 140 triangles en moyenne).

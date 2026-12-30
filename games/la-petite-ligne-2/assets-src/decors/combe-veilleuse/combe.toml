@@ -110,6 +110,22 @@ budget = 640
 pourquoi = "panneau de quai au nom de Combe-Veilleuse, lu des deux côtés: du train et de la halle. Émile l'essuie, il est écaillé mais entier"
 
 [[modeles]]
+id = "residents-board"
+sorte = "tableau_habitants"
+graine = 6065
+titre = "NOS HABITANTS"
+emplacements = 31
+# `place`: rang depuis le haut, colonne depuis la gauche. Une famille qui revient: une plaque de plus ici.
+plaques = [
+  { place = [1, 0], nom = "ARNAUD", metier = "FACTEUR" },
+  { place = [2, 2], nom = "BASTIDE", metier = "TABAC" },
+  { place = [4, 1] },
+  { place = [6, 3] },
+]
+budget = 800
+pourquoi = "tableau des habitants, à la Porte basse: 31 emplacements, 4 plaques d'émail (deux noms lisibles, deux à l'émail sauté) et 27 paires de trous. Les familles ont emporté leur nom en partant"
+
+[[modeles]]
 id = "samovar-table"
 sorte = "samovar"
 graine = 6071

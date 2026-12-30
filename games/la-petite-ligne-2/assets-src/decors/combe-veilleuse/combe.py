@@ -45,9 +45,11 @@ LETTRES = {
     "E": [_G, _r(0.26, 0.8, 1, 1), _r(0.26, 0.4, 0.84, 0.6), _r(0.26, 0, 1, 0.2)],
     "F": [_G, _r(0.26, 0.8, 1, 1), _r(0.26, 0.4, 0.84, 0.6)],
     "G": [_G, _r(0.26, 0.8, 1, 1), _r(0.26, 0, 1, 0.2), _r(0.74, 0.2, 1, 0.54), _r(0.52, 0.38, 0.74, 0.54)],
+    "H": [_G, _D, _r(0.26, 0.4, 0.74, 0.6)],
     "I": [_r(0.36, 0, 0.64, 1)],
     "L": [_G, _r(0.26, 0, 1, 0.2)],
     "M": [_G, _D, [(0.26, 1), (0.26, 0.7), (0.5, 0.36), (0.5, 0.68)], [(0.74, 1), (0.5, 0.68), (0.5, 0.36), (0.74, 0.7)]],
+    "N": [_G, _D, [(0.26, 1), (0.26, 0.62), (0.74, 0), (0.74, 0.38)]],
     "O": [_G, _D, _r(0.26, 0.8, 0.74, 1), _r(0.26, 0, 0.74, 0.2)],
     "R": [_G, _r(0.26, 0.8, 0.9, 1), _r(0.26, 0.4, 0.9, 0.58), _r(0.72, 0.58, 0.98, 0.8), [(0.42, 0.4), (0.7, 0.4), (1, 0), (0.7, 0)]],
     "S": [_r(0, 0.8, 1, 1), _r(0, 0.4, 1, 0.6), _r(0, 0, 1, 0.2), _r(0, 0.6, 0.27, 0.8), _r(0.73, 0.2, 1, 0.4)],
@@ -203,6 +205,43 @@ def panneau_gare(e, t: Teintes):
         for x, y, c in ((0.375, 2.145, 0.03), (-0.37, 2.55, 0.035)):
             pts = [(x + math.cos(k * math.tau / 5) * c * (0.7 + 0.5 * tirage(k + x * 9)), y + math.sin(k * math.tau / 5) * c, z + sens * 0.0045) for k in range(5)]
             s.morceau(pts, [(0, 1, 2, 3, 4)], "metal", rouille, coeur=(x, y, z - sens))
+    return s, {}
+
+
+def tableau_habitants(e, t: Teintes):
+    """Tableau de la Porte basse: quatre colonnes, trente et un emplacements. Là où une famille a dévissé
+    sa plaque, le bois est resté clair sous deux trous de vis; quatre plaques tiennent encore."""
+    s = Atelier(e["graine"])
+    bois, email, encre, rouille = t.tons("bois_gris"), t.un("email"), t.un("lettre"), t.un("rouille")
+    for x in (-0.45, 0.45):
+        boite(s, x - 0.04, x + 0.04, 0, 2.0, -0.05, 0.03, "bois", bois[2], tremble=0.0)
+    boite(s, -0.53, 0.53, 2.0, 2.045, -0.1, 0.12, "bois", bois[1], tremble=0.0, sans="")
+    # Le fond: planches larges, jointives, serrées entre les poteaux.
+    haut, bas = 1.96, 0.68
+    for k in range(4):
+        y0 = bas + k * (haut - bas) / 4
+        boite(s, -0.41, 0.41, y0, y0 + (haut - bas) / 4, -0.02, 0.02, "bois", bois[1], tremble=0.0, sans="")
+    z = 0.022
+    mot(s, e["titre"], 0, 1.875, z, 0.042, 0.075, 0.014, [t.un("bois_clair")] * len(e["titre"]))
+    plaques = {tuple(p["place"]): p for p in e["plaques"]}
+    l, h = 0.18, 0.094
+    for k in range(e["emplacements"]):
+        rang, col = divmod(k, 4)
+        x, y = -0.3 + col * 0.2, 1.755 - rang * 0.138
+        p = plaques.get((rang, col))
+        if p is None:
+            s.morceau([(x - l / 2, y - h / 2, z), (x + l / 2, y - h / 2, z), (x + l / 2, y + h / 2, z), (x - l / 2, y + h / 2, z)], [(0, 1, 2, 3)], "metal", t.un("bois_clair"), coeur=(x, y, -1))
+            for dx in (-0.074, 0.074):
+                s.morceau([(x + dx - 0.007, y, z + 0.002), (x + dx, y - 0.007, z + 0.002), (x + dx + 0.007, y, z + 0.002), (x + dx, y + 0.007, z + 0.002)], [(0, 1, 2, 3)], "metal", t.un("ombre"), coeur=(x, y, -1))
+            continue
+        boite(s, x - l / 2, x + l / 2, y - h / 2, y + h / 2, 0.02, 0.028, "metal", email, tremble=0.0, sans="z-")
+        if p.get("nom"):
+            for texte, dy, large, haute in ((p["nom"], 0.017, 0.0165, 0.034), (p["metier"], -0.024, 0.0115, 0.02)):
+                mot(s, texte, x, y + dy, 0.03, large, haute, large * 0.35, [encre] * len(texte))
+        else:
+            # L'émail a sauté: la tôle rouillée, au milieu, là où était le nom.
+            pts = [(x + math.cos(i * math.tau / 7) * 0.07 * (0.7 + 0.4 * tirage(i + k)), y + math.sin(i * math.tau / 7) * 0.036 * (0.7 + 0.4 * tirage(i * 3 + k)), 0.03) for i in range(7)]
+            s.morceau(pts, [tuple(range(7))], "metal", rouille, coeur=(x, y, -1))
     return s, {}
 
 
@@ -464,4 +503,4 @@ def chevre(e, t: Teintes):
     return s, {}
 
 
-SORTES = {f.__name__: f for f in (charrette, roue_seule, enseigne, panneau_gare, samovar, pont_bascule, guerite, vanne, bassin, chatte, chatte_en_rond, chevre)}
+SORTES = {f.__name__: f for f in (charrette, roue_seule, enseigne, panneau_gare, tableau_habitants, samovar, pont_bascule, guerite, vanne, bassin, chatte, chatte_en_rond, chevre)}
