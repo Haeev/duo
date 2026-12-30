@@ -153,6 +153,7 @@ const fallback =
 // Son et musique: nés des événements de l'hôte et de l'état, entendus chez les deux joueurs.
 const sound = createGameAudio({
   storage,
+  sessionNow: () => duo.net.sessionTimeMs(),
   audio: duo.audio,
   view: session.view,
   random: duo.random('son'),
