@@ -15500,3 +15500,13 @@ Rejoués sur le résultat fusionné: onze fichiers d'essais (lampes de porte, fl
 **Vides de la pente de Combe** (relevé de l'équipe, six vues regardées par la maître): 9,8 m au bout du quai, 8,5 m au sentier et au pied de l'escalier, pour 6,9 m sur la place d'Aubrune déjà jugée trop vide. Neuf objets proposés ramènent le pire à 7,2 m: accord donné, avec un objectif de 6 m et d'une chose à faire dans chaque vue, donc un second jet.
 
 **Décisions**: le falot se porte à la ceinture; sa lumière se code et se prouve sur un lieu factice, et ne se déclare à Combe qu'avec son modèle (sinon c'est un halo sans cause); la nouvelle mesure de clarté pour un lieu noir reste une proposition datée, le critère du cahier ne bouge pas tant que la preuve n'est pas faite.
+
+## Demande du client: finir l'en-cours, ne rien commencer, s'arrêter au prochain état jouable (16 h 02)
+
+Mots du client: « laisse chaque agent finir ce qu'il fait, et au prochain checkpoint où le jeu est jouable arrête-toi, donc tu finis uniquement ce qui doit être fini mais ne commence rien de nouveau, on va économiser des tokens ».
+
+Appliqué à 16 h 01: quatorze sous-sessions actives prévenues (finir ce qui est déjà écrit au plus petit état cohérent et vert, confirmer, lister le non commencé, veille; pas de sous-agent). Les sous-sessions en veille ne sont pas réveillées.
+
+- Entré juste avant: la retouche du pupitre de la question 1 du conseil (a9efff67fa61, documents). **Non essayée**: le quatrième essai à l'aveugle était prêt, il n'est pas lancé. À la reprise: cette seule moitié, neuf lecteurs.
+- Ce qui doit être fini pour un état jouable et publiable: la reprise des sauvegardes de la 0.24.0 (treize scènes, réseau), puis une suite complète verte sur l'ensemble final.
+- Non commencé et reporté à la reprise, sauf si l'équipe l'avait déjà en main: le falot, la bande de sol au bord des cartes, le second jet de la pente de Combe, la bulle « Parler » au-dessus de la tête, le trait du marchepied caché, les corrections de Duo non entamées, le modèle du falot (jamais commandé), la correction de la table des scènes dans le document de l'histoire d'Aubrune, la présence de Rosalie au conseil (recommandation de l'auteur: la garder, une remplaçante le samedi; non tranché).
