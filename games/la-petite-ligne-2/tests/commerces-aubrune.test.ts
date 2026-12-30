@@ -322,6 +322,8 @@ describe('besoin du jour', () => {
     ]);
     const days = Array.from({ length: 112 }, (_, i) => i + 1);
     const open = days.map((day) => !festive(day));
+    // Lu dans les fiches des quatre fêtes, à la main: un calendrier mal lu ne passe pas.
+    expect(days.filter((day) => festive(day))).toEqual([13, 27, 41, 55, 69, 83, 97, 111]);
     for (const shop of shops) {
       const orders = new Set<string>();
       // Le tour va tant que la liste de saison est la même, sur les seuls jours ouverts.
@@ -340,6 +342,22 @@ describe('besoin du jour', () => {
           listed.filter((n, i) => i > 0 && n === listed[i - 1]),
           at,
         ).toEqual([]);
+        // Au calendrier: la même borne, plus les jours fermés de la fenêtre, et rien de plus.
+        for (const [i, list] of lists.entries()) {
+          if (runOf[i] === runOf[i - 1] || list.split(',').length < 3) continue;
+          const end = runOf.lastIndexOf(runOf[i] ?? '') + 1;
+          for (const item of list.split(',')) {
+            let window = 0;
+            let closed = 0;
+            let worst = 0;
+            for (let d = i; d < end; d++) {
+              window = listed[d] === item ? 0 : window + 1;
+              closed = window === 0 ? 0 : closed + (open[d] === true ? 0 : 1);
+              worst = Math.max(worst, window - closed);
+            }
+            expect(worst, `${at}, ${item}`).toBeLessThanOrEqual(2 * (list.split(',').length - 1));
+          }
+        }
         const runs = new Map(runOf.map((run) => [run, [] as string[]]));
         for (const [i, need] of listed.entries())
           if (open[i] === true) runs.get(runOf[i] ?? '')?.push(need);
