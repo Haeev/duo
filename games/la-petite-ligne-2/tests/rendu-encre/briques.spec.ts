@@ -199,33 +199,7 @@ test('briques: commerçante au comptoir, décision à deux', async ({ browser })
   const { host, guest } = duo;
   const [hi, gi] = await ready(duo);
 
-  // Deux plannings au même poste (`pl`, de 7 h à 12 h): Lucie et Jeanne côte à côte, jamais l'une
-  // dans l'autre.
-  const pair = (w: ProbeWorld): readonly { x: number; y: number }[] | null => {
-    const all = (w as unknown as Lives).places[PLACE]?.villagers ?? {};
-    const a = all.lucie;
-    const b = all.jeanne;
-    if (a === undefined || b === undefined) return null;
-    if (Math.hypot(a.body.x - 204, a.body.y - 116) > 2.5) return null;
-    if (Math.hypot(b.body.x - 204, b.body.y - 116) > 2.5) return null;
-    return [a.body, b.body];
-  };
-  // Les joueurs près de la place: les habitants alentour vivent à pleine fréquence.
-  await duo.teleport(hi, 205.5, 119.5, -Math.PI / 2);
-  await duo.teleport(gi, 202.5, 119.5, -Math.PI / 2);
-  const posted = pair(
-    await duo.until(host, 'Lucie et Jeanne au poste', (w) => pair(w) !== null, 120_000),
-  );
-  const [lucie, jeanne] = posted ?? [];
-  if (lucie === undefined || jeanne === undefined) throw new Error('Lucie et Jeanne absentes');
-  const mid = { x: (lucie.x + jeanne.x) / 2, y: (lucie.y + jeanne.y) / 2 };
-  await duo.teleport(hi, mid.x + 1.3, mid.y + 1.3, Math.PI);
-  await duo.teleport(gi, mid.x - 1.8, mid.y + 2.6, -Math.PI / 2);
-  await Promise.all([camera(host, 45, 7), camera(guest, 45, 7)]);
-  await big(duo);
-  await host.page.waitForTimeout(POSE);
-  await shotAs(host, 'deux-au-meme-point');
-  await small(duo);
+  // Deux habitants au même poste, côte à côte: gardé par `tests/deux-au-meme-point.test.ts`.
 
   // Épicerie (pièce en (48; 210)): comptoir en (50,5; 213), façade à l'est, l'épicière derrière.
   // Une lettre pour elle (étape ouverte d'une suite): elle a quelque chose à dire, la touche lui parle
