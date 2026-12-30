@@ -25,9 +25,39 @@ export interface Posture {
 
 const KINDS: readonly PostureKind[] = ['sit', 'sleep'];
 
+interface Seats {
+  readonly nextPlacedId: number;
+  readonly placed: number;
+  readonly ids: readonly string[];
+}
+
+/**
+ * Les meubles à places de chaque état de lieu: les trouver à chaque appel coûtait près d'un cinquième
+ * du pas à Hautefonte. Hors de l'état (ni sauvegardé, ni envoyé): un état relu ou reçu est un objet
+ * neuf, et un meuble posé ou rangé en cours de partie change `nextPlacedId` ou `placed`.
+ */
+const seatIndex = new WeakMap<ReadPlace['objects'], Seats>();
+
+function seatIds(place: ReadPlace): readonly string[] {
+  const known = seatIndex.get(place.objects);
+  if (known?.nextPlacedId === place.nextPlacedId && known.placed === place.placed.length)
+    return known.ids;
+  const ids: string[] = [];
+  for (const id in place.objects) {
+    const states = place.objects[id];
+    if (states !== undefined && KINDS.some((kind) => states[kind] !== undefined)) ids.push(id);
+  }
+  seatIndex.set(place.objects, {
+    nextPlacedId: place.nextPlacedId,
+    placed: place.placed.length,
+    ids,
+  });
+  return ids;
+}
+
 /** La place que tient ce joueur dans le lieu, `null` s'il est debout. */
 export function postureOf(place: ReadPlace, player: PlayerIndex): Posture | null {
-  for (const object in place.objects) {
+  for (const object of seatIds(place)) {
     const states = place.objects[object];
     if (states === undefined) continue;
     for (const kind of KINDS) {
