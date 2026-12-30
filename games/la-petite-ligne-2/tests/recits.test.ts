@@ -15,7 +15,9 @@ import type { Intent } from '../src/simulation/noyau/entrees';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { deliveryKey } from '../src/simulation/quetes/faits';
 import { missedBy, toldLines, toldStories, type ToldLine } from '../src/simulation/quetes/recits';
+import { storyReadKey } from '../src/simulation/quetes/index';
 import { remember } from '../src/simulation/regles/memoire';
+import { RULES } from '../src/simulation/regles/reglages';
 import { giveItem } from '../src/simulation/sac/actions';
 import { AUBRUNE, afterStory, aubruneContent, placeOf } from './aides-fetes';
 import { installDom, type FakeElement } from './aides-dom';
@@ -584,6 +586,44 @@ describe('C43: ce qui a été raconté se relit au carnet', () => {
     startStoryDelay([first]);
     noticeTime.ms += UI_TUNING.storyOpenMs;
     expect(reader.takeAnnounced(sim.world, 1)).toBeNull();
+  });
+
+  it('mémoire pleine: un fait en remplace un autre, et le carnet ouvert se redessine (GB01)', async () => {
+    const sim = afterStory(content, []);
+    const { memory } = sim.world.progress;
+    const today = sim.world.common.day;
+    const free = placeOf(content).dialogues.find((d) => d.id === 'colette-hygiene');
+    if (free === undefined) throw new Error('conversation libre');
+    // Deux « entendu » qu'aucun récit ne reprend, d'un jour passé: les seuls à pouvoir s'oublier.
+    for (const player of [0, 1] as const)
+      memory[heardKey(AUBRUNE, free, player)] = { v: 1, by: player, day: today - 1 };
+    for (let i = 0; Object.keys(memory).length < RULES.memory.maxFacts; i++)
+      memory[`ventes.essai.objet-${String(i)}.j1`] = { v: 1, by: 1, day: today - 1 };
+    const page = installDom();
+    const book = createNotebook(
+      page.body as unknown as HTMLElement,
+      content,
+      () => undefined,
+      azertyLabel,
+      0,
+    );
+    const mark = (): string => page.body.querySelector('.signet__marque')?.textContent ?? '';
+    book.open(0, 'quests');
+    book.frame(sim.world, 1);
+    await vi.dynamicImportSettled();
+    book.frame(sim.world, 1);
+    expect(mark()).toBe('');
+    const facts = [
+      ['entendu.aubrune.honorine-confidence.j0', 0, '1'],
+      [storyReadKey(AUBRUNE, 'honorine-confidence', 1), 1, ''],
+    ] as const;
+    for (const [key, by, shown] of facts) {
+      expect(remember(contextOf(sim), key, 1, by)).toBe(true);
+      expect(Object.keys(memory), 'un fait est parti').toHaveLength(RULES.memory.maxFacts);
+      book.frame(sim.world, 1);
+      expect(mark(), key).toBe(shown);
+    }
+    book.dispose();
   });
 
   it('des récits sur deux autres pages: le total, et la page la plus proche (CS07)', () => {

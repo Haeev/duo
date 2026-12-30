@@ -19,7 +19,7 @@
         {
           "id": "paie",
           "objective": "Passe prendre ta paie au guichet des badges (siège, 8 h 30 à 18 h, pause de 12 h à 13 h, samedi 9 h à 12 h). Pas besoin d'attendre lundi.",
-          "doneText": "La paie vient de la 512/D, une caisse qui n'existe pas.",
+          "doneText": "La paie vient de la 512/D : une caisse fantôme.",
           "target": {
             "villager": "prudence"
           },
@@ -51,7 +51,7 @@
         {
           "id": "fiche-de-paie",
           "objective": "Compare ta fiche de paie et ta lettre d'embauche avec ta moitié, sur la table du bureau 503 (siège, cinquième étage).",
-          "doneText": "La même main a signé la paie et la lettre d'embauche.",
+          "doneText": "La même main a signé la paie et la lettre.",
           "target": {
             "point": "palier-cinquieme"
           },

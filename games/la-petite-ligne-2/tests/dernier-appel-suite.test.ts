@@ -119,7 +119,7 @@ function cardsFor(world: () => WorldState, me: PlayerIndex, busy = () => false) 
 }
 
 describe('l’invité est prévenu comme l’hôte (AM01)', () => {
-  it('la scène rangée ne voyage que pendant son dernier appel, et il le lit', () => {
+  it('la scène rangée voyage dès qu’elle attend, et il lit son dernier appel quand il court', () => {
     const sim = vigil();
     both(sim, 'portail');
     shelve(sim, 'les-leviers');
@@ -127,7 +127,7 @@ describe('l’invité est prévenu comme l’hôte (AM01)', () => {
     sim.world.minutes = 350;
     wait(sim, 0.5);
     const before = byteLength(packCommon(sliceMessage(sim.world, 'common'), content));
-    expect(guestWorld(sim).common.story?.paused).toBeUndefined();
+    expect(guestWorld(sim).common.story?.paused).toHaveLength(1);
     expect(guest.read(0)).toBeNull();
     const revision = sim.revisions.common;
     sim.world.minutes = 356;
@@ -138,7 +138,7 @@ describe('l’invité est prévenu comme l’hôte (AM01)', () => {
     const wire = byteLength(packCommon(sliceMessage(sim.world, 'common'), content));
     process.stdout.write(`dernier appel chez l'invité: +${String(wire - before)} octets\n`);
     expect(wire - before).toBeLessThanOrEqual(CALLED_BYTES);
-    // Une seule voyage, et aucune pendant un trajet.
+    // Aucune ne voyage pendant un trajet.
     sim.world.common.travel = {
       to: AUBRUNE,
       boarded: [false, false],
@@ -305,7 +305,7 @@ describe('le même avis sur les deux machines, et une promesse tenue (AO01, AO02
     expect(note(sim, 1)).toMatch(/reviens/);
   });
 
-  it('deux scènes rangées en retard: l’invité lit la première, puis les deux annonces d’arrêt', () => {
+  it('deux scènes rangées en retard: l’invité lit les deux appels, puis les deux annonces d’arrêt', () => {
     const sim = lantern();
     const story = sim.world.common.story;
     if (story === undefined || story.scene === null) throw new Error('pas de scène');
@@ -323,9 +323,10 @@ describe('le même avis sur les deux machines, et une promesse tenue (AO01, AO02
       const text = guest.read(now);
       if (text !== null && seen.at(-1) !== text) seen.push(text);
     }
-    expect(seen).toHaveLength(3);
+    expect(seen).toHaveLength(4);
     expect(seen[0]).toMatch(/La veillée du quai.*Finissez.*Les leviers/);
-    const ended = seen.slice(1).join(' ');
+    expect(seen[1]).toMatch(/La lanterne et la cloche.*Finissez.*Les leviers/);
+    const ended = seen.slice(2).join(' ');
     expect(ended).toMatch(/La veillée du quai/);
     expect(ended).toMatch(/La lanterne et la cloche/);
     expect(ended).not.toMatch(/Finissez/);

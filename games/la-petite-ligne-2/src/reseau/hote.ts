@@ -36,7 +36,7 @@ import {
   progressDoc,
 } from './progression';
 import { PLACE_PART_CHANNEL, PlacePartSchema } from './etat-lieu';
-import { cloneDoc, keyedParts } from './par-cles';
+import { cloneDoc, keyedParts, MAX_PARTS } from './par-cles';
 import { NET_SETTINGS, type NetSettings } from './reglages';
 import { byteLength, fastMessage, packCommon, sliceMessage } from './tranches';
 
@@ -150,6 +150,8 @@ export function createHost(
   let progressFullTick = 0;
   /** Ce que le journal a déjà dit de la mémoire: 0 rien, 1 proche du seuil, 2 au-delà. */
   let memoryTold = 0;
+  /** Ce que le journal a déjà dit des morceaux d'une révision: 0 rien, 1 proche du nombre permis, 2 au-delà. */
+  const partsTold = { progress: 0, place: 0 };
   /** État du lieu tel que l'invité le connaît après la dernière révision envoyée, et son lieu. */
   let sentPlace: { readonly id: string; readonly state: PlaceSlow } | null = null;
   let placeRev = -1;
@@ -205,6 +207,20 @@ export function createHost(
   }
 
   /**
+   * Au-delà de `MAX_PARTS` morceaux, l'invité refuse la révision et reste figé sans le savoir: une
+   * ligne au journal avant, une erreur après, une fois par séance chacune.
+   */
+  function watchParts(slice: 'progress' | 'place', target: string, parts: number): void {
+    const near = Math.ceil(MAX_PARTS * settings.partsWarnShare);
+    const reached = parts > MAX_PARTS ? 2 : parts >= near ? 1 : 0;
+    if (reached <= partsTold[slice]) return;
+    partsTold[slice] = reached;
+    const data = { slice, target, parts, max: MAX_PARTS };
+    if (reached === 2) log.error('révision en trop de morceaux: l’invité ne la recevra pas', data);
+    else log.warn('révision proche de son nombre de morceaux', data);
+  }
+
+  /**
    * Progression: différence depuis la dernière révision, ou complète (`full`, premier envoi,
    * reprise, filet). Tous ses champs partent, sans liste écrite ici (`progression.ts`).
    */
@@ -221,6 +237,7 @@ export function createHost(
     const revision = keyedParts(base, current, head, settings.progress.partBytes);
     // Une différence vide n'a rien à dire; une révision complète part toujours (reprise, filet).
     if (revision.empty && !revision.full) return true;
+    watchParts('progress', PROGRESS_TARGET, revision.parts.length);
     for (const part of revision.parts)
       if (!fits('progressPart', part)) {
         // Un morceau refusé casserait la révision: la prochaine part complète.
@@ -244,6 +261,7 @@ export function createHost(
     const head = { target: id, rev: placeRev + 1, baseRev: placeRev, tick: sim.world.tick };
     const revision = keyedParts(base, current, head, settings.place.partBytes);
     if (revision.empty && !revision.full) return true;
+    watchParts('place', id, revision.parts.length);
     for (const part of revision.parts)
       if (!fits('placePart', part)) {
         // Un morceau refusé casserait la révision: la prochaine part complète.
