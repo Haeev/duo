@@ -602,7 +602,9 @@ export function missedItsHour(
   if (!canMiss(def, run)) return null;
   const late = minutesLate(look, def);
   if (late === 0 || inGesture(def, run)) return null;
-  if (waitedTooLong(look, def, run)) return 'away';
+  // La nuit dormie a sauté la fin de son attente: rien à attendre de plus.
+  const early = minutesSinceDawn(look.content, look.world.minutes) < SCENE_WAITING.onStageMinutes;
+  if (early && waitedTooLong(look, def, run)) return 'away';
   const seen = presenceOf(look, run);
   // À l'horloge seule: la fête s'arrête parfois avec l'heure, l'attente ne fait que commencer.
   const past = minutesPast(look, def);
