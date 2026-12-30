@@ -40,6 +40,8 @@ export interface Vitrage {
   readonly ny: number;
   readonly largeur: number;
   readonly appui: number;
+  /** Peinte sur un immeuble de ville, dans une suite serrée d'ouvertures. */
+  readonly peinte?: boolean;
   /** Une devanture peinte: hauteur du pied de son enseigne (m), genre de son commerce. */
   readonly enseigne?: number;
   readonly genre?: string;
@@ -68,6 +70,7 @@ interface Zone {
   readonly boite: Boite;
   /** Un objet qui ne dépasse pas cette hauteur ne gêne pas (m). */
   readonly bas: number;
+  readonly peinte?: boolean;
   /** Pied de l'enseigne d'une devanture (m), et son commerce. */
   readonly enseigne?: number;
   readonly genre?: string;
@@ -160,6 +163,7 @@ function zones(carte: CarteAbords, ctx: ContexteAbords): Zone[] {
       dit: `devant une ouverture vitrée de « ${v.batiment} » (${fr(v.x)}; ${fr(v.y)}), dont l'appui est à ${fr(v.appui)} m`,
       boite: couloir(v.x, v.y, v.nx, v.ny, fenetres.profondeur, v.largeur / 2 - fenetres.marge),
       bas: v.appui,
+      ...(v.peinte === true ? { peinte: true } : {}),
       ...(v.enseigne === undefined ? {} : { enseigne: v.enseigne }),
       ...(v.genre === undefined ? {} : { genre: v.genre }),
     });
@@ -230,9 +234,9 @@ export function controlerAbords(carte: CarteAbords, ctx: ContexteAbords): Diagno
     const marchand = pose !== undefined && reglages.devanture.commerce.includes(pose);
     const commerce = ctx.commerces?.get(o.id);
     const touchees = aGarder.filter((z) => haut > z.bas && chevauche(prise, z.boite));
-    // À cheval sur deux devantures, l'objet se juge une fois, devant celle qu'il masque le plus.
+    // À cheval sur deux ouvertures peintes, l'objet se juge une fois, devant celle qu'il masque le plus.
     const devanture = touchees
-      .filter((z) => z.enseigne !== undefined)
+      .filter((z) => z.peinte === true)
       .sort((a, b) => aire(prise, b.boite) - aire(prise, a.boite))[0];
     // Un commerce sort son étal, sa terrasse et son ardoise devant sa vitrine, sous l'enseigne. Si le
     // plan dit de quel commerce est l'objet, sa famille ne l'excuse pas devant un autre.
@@ -242,7 +246,7 @@ export function controlerAbords(carte: CarteAbords, ctx: ContexteAbords): Diagno
       (commerce === undefined ? marchand : commerce === devanture.genre);
     const ailleurs = commerce === undefined ? '' : `, loin de son commerce (« ${commerce} »)`;
     return touchees
-      .filter((z) => z.enseigne === undefined || (z === devanture && !chezLui))
+      .filter((z) => z.peinte !== true || (z === devanture && !chezLui))
       .map((z) => ({
         regle: z.regle,
         id: o.id,

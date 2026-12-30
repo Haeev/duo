@@ -9,7 +9,7 @@ Aucune pose n'a été corrigée ici: chaque lieu a son équipe. Un cas « voulu 
 | Lieu            | Portes contrôlées       | `porte-batiment` | `vitrine`                | `debouche`           | `axe-de-chemin`        | Planche                                                                               |
 | --------------- | ----------------------- | ---------------- | ------------------------ | -------------------- | ---------------------- | ------------------------------------------------------------------------------------- |
 | Aubrune         | 27                      | 2                | 1                        | aucun passage piéton | 0 (2 entrées)          | [portes-aubrune.webp](captures/2026-12-30-portes/portes-aubrune.webp)                 |
-| Hautefonte      | 65 + les portes peintes | 14               | 65                       | 8, pour 7 objets     | 0 (3 entrées)          | [portes-hautefonte.webp](captures/2026-12-30-portes/portes-hautefonte.webp)           |
+| Hautefonte      | 65 + les portes peintes | 14               | 92                       | 8, pour 7 objets     | 0 (3 entrées)          | [portes-hautefonte.webp](captures/2026-12-30-portes/portes-hautefonte.webp)           |
 | Combe-Veilleuse | 21                      | 6                | à l'œil (donnée absente) | aucun passage piéton | aucune entrée de place | [portes-combe-veilleuse.webp](captures/2026-12-30-portes/portes-combe-veilleuse.webp) |
 
 Lire une planche: une vignette par porte à la caméra du jeu, l'identifiant du bâtiment en titre, un cercle sur la porte, titre rouge s'il y a un cas. Une porte au nord ou à l'est est cachée par son propre bâtiment: le jeu l'efface, on voit alors le sol devant la porte, pas la porte. Moment des planches: jour 1, printemps, midi, acte 1.
@@ -72,7 +72,7 @@ Image: [debouches-hautefonte.webp](captures/2026-12-30-portes/debouches-hautefon
 
 `ardoise-fournil` (234,5; 106,5), 0,93 m de haut devant une vitrine dont l'appui est à 0,85 m: à regarder, un pas de côté suffit. Seul cas de la règle.
 
-### Hautefonte: 65 alertes
+### Hautefonte: 92 alertes
 
 L'outil lit la place des 857 devantures par le calcul même du rendu (`outils/lieu/travees.ts` appelle `buildingsByTile`; `tests/travees-outil.test.ts` compare chaque pan et chaque travée). Décision de la maître (30 décembre): ce qui atteint l'enseigne (3,17 m) sort toujours; ce qui dépasse le pied de la vitre (0,42 m) sort aussi, sauf le mobilier du commerce, reconnu à sa famille de pose (`devanture.commerce`: comptoir, étal, panneau, siège, table). Image: [vitrines-hautefonte.webp](captures/2026-12-30-portes/vitrines-hautefonte.webp). La liste entière: `pnpm coherence hautefonte`.
 
@@ -80,6 +80,7 @@ L'outil lit la place des 857 devantures par le calcul même du rendu (`outils/li
 - **Bancs adossés à une vitrine, défauts (15)**: `banc-aiguilleurs`, `banc-terminus-ouest`, `banc-terminus-est`, `banc-lampisterie-cite`, `terminus-est-banc`, `ville-tramways-banc`, et neuf bancs semés (`ville-horloge-`, `ville-voyageurs-`, `ville-terminus-`, `ville-aiguilleurs-`, `ville-lampisterie-banc-*`).
 - **À regarder**: `ville-lamp-horloge-cite` (2,95 m) et `ville-tramways-plan` (2,62 m) passent sous l'enseigne mais masquent la vitrine; deux pompes, une boîte aux lettres, trois braseros, deux objets de livraison.
 - **Voulus à déclarer**: neuf palissades (elles ferment la rue de travers), par une exception.
+- **Devant les grandes baies de la gare, du siège, de la rampe, du dépôt et des faces sur cour (27)**: les cotes peintes sont dans `devanture.baies`. Des bancs et une colonne d'affiches, défauts comme ailleurs (`banc-parvis-0`, `-1`, `-2`, `arret-tp-banc`, `ville-compagnie-banc-18-40`, `ville-compagnie-colonne-24-40`); des tableaux des trains, avis, braseros et outils du dépôt, à regarder; l'arche du porche et ses deux piles, qui sont de l'architecture, à déclarer.
 - **Marchandise à marquer au plan (15)**: le champ `commerce` de la pose dit de quel commerce elle est; devant ce commerce elle ne sort plus, devant un autre elle reste une alerte. Essayé en mémoire: quatorze alertes de moins à Hautefonte une fois les champs écrits.
   - `fleuriste`: `pots-du-fleuriste-384`, `-386`, `-388`, `fleuriste-lamp-1`, `fleuriste-lamp-2`
   - `mercerie`: `caisse-tout-a-un-euro`, `mercerie-sud-bobines`
@@ -141,7 +142,7 @@ Planche refaite avec le relief en étages. Rien n'est posé en haut ni au pied d
 ## Limites
 
 - **Combe-Veilleuse: vitrines non jugées**, faute de manifeste des bâtiments. `pnpm coherence` le dit (« NON JUGÉ ») et `--strict` échoue tant que c'est le cas.
-- **Façades d'Hautefonte sans travée de commerce** (gare, siège, dépôt, rampe, tour, kiosque, faces sur cour): la règle `vitrine` ne les juge pas, et la commande les nomme.
+- **La tour de l'Horloge et le kiosque** n'ont pas de travées au rendu: la règle `vitrine` ne les juge pas, et la commande les nomme.
 - Les portes jugées sont celle du plan et, en ville, celles que le rendu peint. Les portes de service d'Aubrune ont été contrôlées à part pour ce relevé (un cas, ci-dessus); les portes peintes des boutiques d'Hautefonte comptent avec leur vitrine, pas comme des portes.
 - Largeur d'une porte: celle de la fiche du bâtiment, sinon une case. Les porches et les halles d'Hautefonte sont dessinés plus larges, et aucune donnée du plan ne le dit.
 - Les objets qui n'existent que sous condition sont jugés par la règle, mais la planche ne montre que ceux de son moment. `fete-lumignon-barnabe` n'a pas été vu en image.

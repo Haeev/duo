@@ -695,13 +695,20 @@ export async function facadesDuLieu(
         x: p.x0 + ((p.x1 - p.x0) * milieu) / longueur,
         y: p.y0 + ((p.y1 - p.y0) * milieu) / longueur,
       };
+      const peinte = (o: { readonly largeur: number; readonly piedroits: number }): number =>
+        Math.min(o.largeur, largeur - o.piedroits);
+      const baie = p.sorte === 'commerce' ? null : reglage.baies[p.sorte];
+      const vers = { ...place, nx: p.nx, ny: p.ny, peinte: true };
       if (genre === null)
-        portes.push({ ...place, largeur: Math.min(reglage.porte, largeur - reglage.piedroits) });
+        portes.push({
+          ...place,
+          largeur: peinte(baie?.porte ?? { largeur: reglage.porte, piedroits: reglage.piedroits }),
+        });
+      else if (baie !== null) vitrages.push({ ...vers, largeur: peinte(baie), appui: baie.appui });
       else
         vitrages.push({
-          ...{ ...place, nx: p.nx, ny: p.ny, largeur, appui: reglage.appui },
-          enseigne: bandeau * p.rez,
-          genre,
+          ...{ ...vers, largeur, appui: reglage.appui },
+          ...{ enseigne: bandeau * p.rez, genre },
         });
     }
   }

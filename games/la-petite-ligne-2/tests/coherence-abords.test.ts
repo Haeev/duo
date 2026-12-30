@@ -70,6 +70,7 @@ describe('abords dégagés au dehors', () => {
   const DEVANTURE = {
     ...{ batiment: 'immeuble', x: 10, y: 10, nx: 0, ny: 1, largeur: 3.6, appui: 0.42 },
     enseigne: 3.17,
+    peinte: true,
   };
   const boutique = (type: string, x = 10, commerces = new Map<string, string>()) =>
     controlerAbords(carte([['place', 20]], objet(type, x, 10.5)), {

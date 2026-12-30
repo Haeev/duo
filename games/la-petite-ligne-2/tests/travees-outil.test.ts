@@ -36,7 +36,7 @@ beforeAll(async () => {
 }, 60_000);
 
 it('mêmes pans, mêmes travées, mêmes places que le rendu', () => {
-  const outil = JSON.parse(
+  const lus = JSON.parse(
     execFileSync(process.execPath, ['--input-type=module', '-e', LIRE], {
       cwd: PAQUET,
       input: JSON.stringify(place.map),
@@ -46,6 +46,8 @@ it('mêmes pans, mêmes travées, mêmes places que le rendu', () => {
       env: { ...process.env, VITEST: undefined },
     }),
   ) as Pan[];
+  // Les grandes baies des édifices ont leur essai (`facades-edifice.test.ts`).
+  const outil = lus.filter((p) => p.sorte === 'commerce');
   // La même lecture que le rendu (`geometrie.ts`): code par code, au pas de sa suite.
   const rendu = [...buildingsByTile(place.map).values()].flat().flatMap(({ id, facades }) =>
     (facades ?? []).flatMap(({ bays, runs, bay, x0, z0, x1, z1, nx, nz, ground }) => {
