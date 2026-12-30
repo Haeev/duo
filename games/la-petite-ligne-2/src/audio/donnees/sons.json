@@ -112,6 +112,46 @@
     "maxVoices": 2,
     "minIntervalMs": 120
   },
+  "geste-filet": {
+    "files": ["effets/geste-filet-1.ogg"],
+    "volumeDb": -12,
+    "pitchVariation": 0.06,
+    "gainVariationDb": 1.5,
+    "maxVoices": 2,
+    "minIntervalMs": 120
+  },
+  "geste-arroser": {
+    "files": ["effets/pas-eau-1.ogg", "effets/pas-eau-2.ogg", "effets/pas-eau-3.ogg"],
+    "volumeDb": -9,
+    "pitchVariation": 0.06,
+    "gainVariationDb": 1.5,
+    "maxVoices": 2,
+    "minIntervalMs": 120
+  },
+  "atelier-coup": {
+    "files": ["effets/geste-hache-1.ogg"],
+    "volumeDb": -5,
+    "pitchVariation": 0.06,
+    "gainVariationDb": 1.5,
+    "maxVoices": 2,
+    "minIntervalMs": 120
+  },
+  "abri-grain": {
+    "files": ["effets/pas-gravier-1.ogg", "effets/pas-gravier-2.ogg", "effets/pas-gravier-3.ogg"],
+    "volumeDb": -4,
+    "pitchVariation": 0.06,
+    "gainVariationDb": 1.5,
+    "maxVoices": 2,
+    "minIntervalMs": 120
+  },
+  "abri-caresse": {
+    "files": ["effets/pas-herbe-1.ogg", "effets/pas-herbe-2.ogg", "effets/pas-herbe-3.ogg"],
+    "volumeDb": -10,
+    "pitchVariation": 0.06,
+    "gainVariationDb": 1.5,
+    "maxVoices": 2,
+    "minIntervalMs": 120
+  },
   "poser": {
     "files": ["effets/poser.ogg"],
     "volumeDb": -9,
