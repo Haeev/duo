@@ -60,6 +60,28 @@ const STARTUP_BUDGET = 2_700_000; // relevé: 2 676 346 en 8 lots (2026-12-28)
 /** Un son, une image ou un modèle recopié en texte: un tiers plus lourd, et lu dès le démarrage. */
 const EMBEDDED_MEDIA = /data:([\w/.+-]+);base64,[A-Za-z0-9+/=]{64}/;
 
+interface Chunk {
+  readonly fileName: string;
+  readonly code: string;
+  readonly isEntry: boolean;
+  readonly imports: readonly string[];
+}
+
+/** Le lot principal et tout ce qu'il importe d'office, de proche en proche. */
+function startupChunks(chunks: readonly Chunk[]): Set<Chunk> {
+  const byFile = new Map(chunks.map((chunk) => [chunk.fileName, chunk]));
+  const startup = new Set(chunks.filter((chunk) => chunk.isEntry));
+  for (const chunk of startup)
+    for (const file of chunk.imports) {
+      const imported = byFile.get(file);
+      if (imported !== undefined) startup.add(imported);
+    }
+  return startup;
+}
+
+const weightOf = (chunks: Iterable<Chunk>): number =>
+  [...chunks].reduce((sum, chunk) => sum + Buffer.byteLength(chunk.code), 0);
+
 function codeBudget(): Plugin {
   return {
     name: 'lpl-budget-code',
@@ -81,23 +103,23 @@ function codeBudget(): Plugin {
             `Lot « ${output.name} »: ${String(size)} octets, budget ${String(budget)} (vite.config.ts).`,
           );
       }
-      const byFile = new Map(chunks.map((chunk) => [chunk.fileName, chunk]));
-      const startup = new Set(chunks.filter((chunk) => chunk.isEntry));
-      for (const chunk of startup)
-        for (const file of chunk.imports) {
-          const imported = byFile.get(file);
-          if (imported !== undefined) startup.add(imported);
-        }
-      let total = 0;
-      for (const chunk of startup) total += Buffer.byteLength(chunk.code);
-      // Écrit à chaque fabrication, même loin du plafond: le chiffre se suit d'une fournée à l'autre.
-      this.info(
-        `démarrage: ${String(total)} octets en ${String(startup.size)} lots, marge ${String(STARTUP_BUDGET - total)} sur ${String(STARTUP_BUDGET)}`,
-      );
+      const startup = startupChunks(chunks);
+      const total = weightOf(startup);
       if (total > STARTUP_BUDGET)
         this.error(
           `Démarrage: ${String(total)} octets en ${String(startup.size)} lots, budget ${String(STARTUP_BUDGET)} (vite.config.ts).`,
         );
+    },
+    // Relevé à chaque fabrication, sur les fichiers écrits: Vite complète les lots après le contrôle
+    // ci-dessus (adresses des lots tardifs), qui en compte donc environ 3 000 octets de moins.
+    writeBundle(_options, bundle) {
+      const startup = startupChunks(
+        Object.values(bundle).filter((output) => output.type === 'chunk'),
+      );
+      const total = weightOf(startup);
+      this.info(
+        `démarrage: ${String(total)} octets écrits en ${String(startup.size)} lots, marge ${String(STARTUP_BUDGET - total)} sur ${String(STARTUP_BUDGET)}`,
+      );
     },
   };
 }
