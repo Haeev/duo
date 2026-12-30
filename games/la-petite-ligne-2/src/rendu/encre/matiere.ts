@@ -1947,10 +1947,12 @@ void main() {
           + (fract(vMeta.w * 0.618034 + vMeta.y * 0.1) - 0.5) * ${S.stoneSplit.toFixed(3)} * keepInk
             * smoothstep(${S.stoneFrom[0].toFixed(3)}, ${S.stoneFrom[1].toFixed(3)}, snowy)
           + joint * ${S.jointLead.toFixed(3)};
-      // Sur la terre, des plaques plus menues, au grain de celles du sol voisin; la tache
-      // de la texture, trop large pour une planche, n'y compte pas.
+      // Sur la terre, des plaques plus menues, au grain de celles du sol voisin et à son seuil (la
+      // force des toits est retirée: elle blanchissait un talus plus que le pré); la tache de la
+      // texture, trop large pour une planche, n'y compte pas. Rien sur un flanc.
       if (snowy > 0.001 && soil > 0.0)
-        each = (valueNoise(vWorld.xz * ${S.soilPatch.toFixed(3)}) + valueNoise(vWorld.xz * ${(S.soilPatch * 2.3).toFixed(3)} + 17.0) - 1.0) * 0.9;
+        each = ${snowEdgeGlsl('snowy * soil')} - soil * snowy * ${S.capGain.toFixed(3)} - step(soil, 0.05)
+          - (valueNoise(vWorld.xz * ${S.soilPatch.toFixed(3)}) + valueNoise(vWorld.xz * ${(S.soilPatch * 2.3).toFixed(3)} + 17.0) - 1.0) * ${S.soilSpread.toFixed(3)};
       float cap = step(0.001, snowy) * step(0.5, up * snowy * ${S.capGain.toFixed(3)} + (drawn.g - 0.5) * 0.6 * step(soil, 0.0) + each);
       // Sous la pluie, toute face tournée vers le ciel d'une pierre, d'une dalle, d'une bordure ou
       // d'un meuble fonce (pas les toits, la végétation ni les vitres), sauf à l'abri.
