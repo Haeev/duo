@@ -322,6 +322,9 @@ export const t = {
     /** Le téléchargement a échoué: le bandeau dit pourquoi. */
     recenteManquee: (game: string, version: string): string =>
       fr`Une version plus récente ${de(game)} est abîmée sur cet ordinateur, et Duo n'a pas pu la remettre en place. Choisis « Jouer quand même » pour jouer à la version ${version} en attendant.`,
+    /** Revenue deux fois d'elle-même, et deux fois abîmée. */
+    recenteEnAttente: (game: string, version: string): string =>
+      fr`La version ${version} ${de(game)} s'est abîmée plusieurs fois sur cet ordinateur : Duo ne la remet plus tout seul. Vérifie ton antivirus, puis choisis « Réessayer ».`,
     repare: (game: string): string => fr`Duo répare ${game}…`,
     /** Dite à chaque état: c'est la première inquiétude. */
     sauvegardes: fr`Tes sauvegardes ne sont pas touchées.`,
@@ -1080,6 +1083,8 @@ export function gameToastText(kind: GameToastKind, game: string, version: string
       return fr`${game} : mise à jour installée (version ${version}).`;
     case 'game-older':
       return fr`${game} est revenu à la version ${version}. Duo remettra la plus récente dès qu'il le pourra.`;
+    case 'game-older-parked':
+      return fr`${game} est revenu à la version ${version}. La plus récente attend « Réessayer » dans la bibliothèque.`;
     case 'game-installed':
       return fr`Nouveau jeu : ${game} est dans la bibliothèque.`;
     case 'install-invalid':

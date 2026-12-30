@@ -271,3 +271,18 @@ test('invitation remise à plus tard, mise à jour ratée: l’accueil dit pourq
   await shoot(page, 'accueil-rejoindre-raison');
   await page.close();
 });
+
+test('la récente s’abîme à chaque retour: la carte le dit, et « Réessayer » la redemande (GX04)', async () => {
+  const page = await library('recente-en-attente');
+  await expect(page.getByTestId('jeu-jeu-temoin')).toBeEnabled();
+  const retry = page.getByTestId('recente-en-attente-jeu-temoin-reessayer');
+  await expect(retry).toHaveAccessibleDescription(/1\.1\.0.*abîmée plusieurs fois.*antivirus/);
+  await shoot(page, 'recente-en-attente');
+  await retry.click();
+  expect(
+    await page.evaluate(
+      () => (globalThis as { __fauxPontIntentions?: string[] }).__fauxPontIntentions ?? [],
+    ),
+  ).toContain('update:retry');
+  await page.close();
+});

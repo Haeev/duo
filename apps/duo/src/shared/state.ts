@@ -49,6 +49,8 @@ export interface GameSummary {
   readonly update: GameUpdateView | null;
   /** Version fournie avec Duo, jouée parce que la plus récente, installée, est abîmée. */
   readonly newerBroken?: 'mending' | 'waiting';
+  /** Version plus récente, abîmée plusieurs fois ici: elle attend « Réessayer ». */
+  readonly parkedVersion?: string;
   /** Pourquoi elle ne se répare pas, avec `waiting`. */
   readonly newerView?: BrokenGameView;
 }
@@ -527,6 +529,8 @@ export type GameToastKind =
   | 'game-updated'
   /** Version plus ancienne, choisie à la place d'un jeu abîmé. */
   | 'game-older'
+  /** De même, et la récente ne reviendra que par « Réessayer ». */
+  | 'game-older-parked'
   | 'game-installed'
   | 'install-invalid'
   | 'install-not-newer'

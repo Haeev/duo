@@ -254,6 +254,32 @@ function NewerBroken({
   );
 }
 
+/** La récente s'est abîmée à chaque retour: elle ne revient plus que si le joueur la redemande. */
+function NewerParked({ game }: { game: GameSummary }): JSX.Element | null {
+  if (game.parkedVersion === undefined) return null;
+  const id = `recente-en-attente-${game.id}`;
+  return (
+    <>
+      <p id={id} class="petit" role="status" data-testid={id}>
+        {t.abime.recenteEnAttente(game.name, game.parkedVersion)}
+      </p>
+      <div class="bandeau-maj-actions">
+        <button
+          type="button"
+          class="bouton bouton-secondaire"
+          aria-describedby={id}
+          data-testid={`${id}-reessayer`}
+          onClick={() => {
+            void send('update:retry', null);
+          }}
+        >
+          {t.abime.reessayer}
+        </button>
+      </div>
+    </>
+  );
+}
+
 function Library({ state }: { state: AppState }): JSX.Element {
   const first = useInitialFocus<HTMLElement>('bibliotheque');
   useEffect(() => {
@@ -340,6 +366,7 @@ function Library({ state }: { state: AppState }): JSX.Element {
                 </button>
                 <UpdateBanner game={game} check={state.updateCheck} />
                 <NewerBroken game={game} playable={reason === null} />
+                <NewerParked game={game} />
                 {reason !== null && (
                   <p class="petit texte-second" data-testid={`raison-${game.id}`}>
                     {reason}

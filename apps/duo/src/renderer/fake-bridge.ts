@@ -299,6 +299,7 @@ function scenarioState(name: string | null): AppState {
     case 'recente-abimee-attente':
     case 'recente-abimee-en-route':
     case 'recente-abimee-manquee':
+    case 'recente-en-attente':
     case 'maj-acceptee':
     case 'maj-acceptee-en-route':
     case 'maj-lente': {
@@ -311,7 +312,9 @@ function scenarioState(name: string | null): AppState {
                   newerBroken: 'waiting',
                   newerView: { id: GAME.id, name: GAME.name, state: 'disk-full', update: null },
                 }
-              : { newerBroken: 'mending' }),
+              : name === 'recente-en-attente'
+                ? { parkedVersion: '1.1.0' }
+                : { newerBroken: 'mending' }),
             ...(name === 'recente-abimee-manquee'
               ? {
                   update: {

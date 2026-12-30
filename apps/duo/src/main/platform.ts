@@ -243,6 +243,8 @@ export interface PlatformDeps {
   readonly offeredVersion?: (id: string) => string | null | undefined;
   /** Version posée, qu'un autre programme tient encore: elle ne se montre pas. */
   readonly settlingVersion?: (id: string) => string | null;
+  /** Version récente abîmée plusieurs fois ici: elle attend « Réessayer ». */
+  readonly parkedVersion?: (id: string) => string | null;
   readonly gamesFolder?: () => 'reading' | 'unreadable' | null;
   /** Avis de nouvelle version de Duo (M-35); `null` sans fichier de version (versions de test). */
   readonly appUpdate: AppUpdateControls | null;
@@ -1399,7 +1401,13 @@ export class Platform {
     const older =
       outcome.previous !== null && compareVersions(outcome.version, outcome.previous) < 0;
     this.gameToast(
-      older ? 'game-older' : outcome.previous === null ? 'game-installed' : 'game-updated',
+      older
+        ? (this.deps.parkedVersion?.(outcome.id) ?? null) === null
+          ? 'game-older'
+          : 'game-older-parked'
+        : outcome.previous === null
+          ? 'game-installed'
+          : 'game-updated',
       outcome.name,
       outcome.version,
     );
@@ -2139,7 +2147,13 @@ export class Platform {
       lastSave: this.saveSummary(manifest.id),
       update: this.updateOf(manifest.id),
       ...this.newerOf(newer),
+      ...this.parkedOf(manifest.id, manifest.version),
     };
+  }
+
+  private parkedOf(id: string, version: string): Partial<GameSummary> {
+    const parked = this.deps.parkedVersion?.(id) ?? null;
+    return parked !== null && compareVersions(version, parked) < 0 ? { parkedVersion: parked } : {};
   }
 
   private newerOf(newer: BrokenGame | undefined): Partial<GameSummary> {

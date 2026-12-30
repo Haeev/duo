@@ -254,6 +254,8 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
           },
         }}
         back={{ label: texts.laisser, testId: 'ancienne-laisser', onClick: dismiss }}
+        // Versions différentes: ce retour empêcherait de jouer ensemble.
+        focusBack={notice.peer !== null && notice.peer.version !== notice.version}
       >
         <p data-testid="ancienne-texte">
           {texts.texte(notice.gameName, notice.broken, notice.version)}

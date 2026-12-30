@@ -70,6 +70,8 @@ export interface UpdaterDeps {
   readonly allowUrl: (url: string) => boolean;
   /** Jeu présent mais dont un fichier est tenu: le retélécharger ne servirait à rien. */
   readonly isHeld?: (id: string) => boolean;
+  /** Cette version s'est abîmée trop de fois: elle attend que le joueur la redemande. */
+  readonly isParked?: (id: string, version: string) => boolean;
   /** Jeu abîmé: la même version le répare. */
   readonly isBroken?: (id: string) => boolean;
   /** L'installateur a trouvé ce jeu déjà là: la bibliothèque ne le montrait peut-être pas. */
@@ -415,6 +417,7 @@ export class GameUpdater {
       const newer = (order > 0 || mends) && !this.useless.has(`${entry.id}@${entry.version}`);
       // Version que cette application ne sait pas faire tourner: indisponible (M-13), pas téléchargée.
       if (this.deps.isHeld?.(entry.id) === true) return false;
+      if (order > 0 && this.deps.isParked?.(entry.id, entry.version) === true) return false;
       return newer && bridgeCovers(entry.manifeste.sdk) && this.deps.allowUrl(entry.url);
     });
     if (this.isStopped()) return { kind: 'deferred' };
