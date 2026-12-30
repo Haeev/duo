@@ -27,7 +27,7 @@ Question jouée une fois. Elle part quand **les deux** ont confirmé; avant, cha
 
 | | Tout haut | Au cornet (pupitre) | À apporter: **juste** / faux / faux | Note (salle) | À dire: **juste** / faux / faux |
 |---|---|---|---|---|---|
-| 1 | Quesnel: « "Non votée." C'est l'auteur qui l'écrit. Cela ne me suffit pas. » | « Un imprimé. Rien d'écrit à la main: j'en ai vu de trop belles. » | **l'Indicateur de 1987** / procès-verbaux de 1987 / registre de la halte d'Aubrune | « la séance: finie à quelle heure ? » | **« La séance a été levée à 22 h 15. »** / « L'ordre est arrivé à 23 h 40. » / « La séance a ouvert à 20 h 30. » |
+| 1 | Quesnel: « "Non votée." C'est l'auteur qui l'écrit. Cela ne me suffit pas. » | « Un imprimé. Rien d'écrit à la main: j'en ai vu de trop belles. » | **l'Indicateur de 1987** / procès-verbaux de 1987 / registre de la halte d'Aubrune | « la séance: ouverte à quelle heure ? » | **« La séance a ouvert à 20 h 30. »** / « La séance a été levée à 22 h 15. » / « L'ordre est arrivé à 23 h 40. » |
 | 2 | Mélinand: « Votre photo, c'est peut-être la Marée. » | « Un papier percé par un contrôleur. Un trou, cela ne se recopie pas. » | **vos deux cartes de ligne** / agrandissement en couleurs de Lucie / Indicateur de 1987 | des wagons dessinés, sans couleur: « quelle teinte ? » | **« Il est crème. »** / « On compte neuf fenêtres. » / « Il passe à 5 h 12. » |
 | 3 | Mélinand: « Cette halte, je ne l'ai jamais vue. » | « Pas un témoin. Quelqu'un qui signe. » | **Casimir** / Lucie / Rosalie | « toit, quai: en quel état ? » | **« Nous avons refait le toit et le quai. »** / « Le Service des haltes l'a rouverte. » / « Le train du samedi s'y arrête. » |
 | 4 | Fernande: « Lundi, je fais comment ? » | « Fais-moi venir celui qui a écrit "néant". » | **Vaucelle** / Prudence / Valcourt | son torchon: « g. 4 », barré quarante fois, puis « plus jamais le 4 » | **« Au guichet des badges, à huit heures. »** / « Guichet 4, à huit heures. » / « Guichet 4, à midi. » |
@@ -42,7 +42,7 @@ La 7 n'a pas de bonne réponse: la salle va s'asseoir à côté de Corbière, le
 | Apport | Ce qu'on lit dessus | Rencontré |
 |---|---|---|
 | Indicateur de 1987 | horaire imprimé: « Ligne N, 5 h 12. Hautefonte. S'il est à l'heure. » | étape 40 |
-| Procès-verbaux de 1987 | à la plume, de la main du secrétaire | étape 38 |
+| Procès-verbaux de 1987 | à la plume, de la main du secrétaire; le couple y a lu **les trois heures** de la question 1 | étape 38 |
 | Registre de la halte d'Aubrune | à la main: « 5 h 12, passé », chaque nuit | étape 14 |
 | Agrandissement de Lucie | la même photo, en grand et en couleurs, signée au dos | étape 38, au courrier |
 | Vos cartes de ligne | vos deux noms, un trou chacune | étape 31 |
@@ -57,13 +57,13 @@ La 7 n'a pas de bonne réponse: la salle va s'asseoir à côté de Corbière, le
 
 Les trois phrases sont **vraies, polies, de même longueur**; une seule répond à la note. Les trois choses ont été tenues ou rencontrées et **pourraient servir**; une seule répond au cornet. Aucune ne fait rire, aucune ne se condamne seule. Ordre tiré au hasard.
 **Essai à l'aveugle**: un joueur seul au pupitre, sans la note, puis un seul en salle, sans le cornet. Chaque moitié doit être ratée **plus d'une fois sur deux** (au hasard: deux fois sur trois). Sinon, on récrit la question. Et **réunies, les deux moitiés doivent donner la bonne paire sans hésiter**: c'est l'autre moitié de l'essai.
-*Second essai (la maître, 12 lecteurs seuls et 4 avec les deux moitiés; des modèles, pas des humains; détail: `13-essai-a-l-aveugle-fiche-conseil.md`): 10 moitiés sur 14 passaient, 2 étaient à la limite, 2 tombaient; avec les deux moitiés, 28 bonnes paires sur 28. **Retouché depuis, pas encore essayé**: la note et la bonne phrase de la 1, les apports de la 2, la note de la 3, le tout-haut de la 5.*
+*Second essai (la maître, 12 lecteurs seuls et 4 avec les deux moitiés; des modèles, pas des humains; détail: `13-essai-a-l-aveugle-fiche-conseil.md`): 10 moitiés sur 14 passaient, 2 étaient à la limite, 2 tombaient; avec les deux moitiés, 28 bonnes paires sur 28. Troisième essai sur les questions retouchées (1, 2, 3, 5; 16 lecteurs): 7 moitiés sur 8 passaient, 16 bonnes paires sur 16 à deux. **Retouché depuis, pas encore essayé**: la note et la bonne phrase de la 1.*
 
 **Ce que dit le conseiller quand on se trompe.** Seul, on se trompe avec assurance: l'erreur doit se lire comme un indice, jamais comme un piège. Il reconnaît ce qui est juste, puis nomme **ce qu'il attendait**, sans donner la réponse. Si les deux moitiés manquent, il dit les deux répliques, l'apport d'abord. Elles restent au carnet pour la minute libre.
 
 | | L'apport manque | La phrase manque |
 |---|---|---|
-| 1 Quesnel | « C'est intéressant. C'est écrit à la main. Je vous avais demandé un imprimé. » | « C'est exact, et je le note. Moi, je cherche à quelle heure ils sont allés se coucher. » |
+| 1 Quesnel | « C'est intéressant. C'est écrit à la main. Je vous avais demandé un imprimé. » | « C'est exact, et je le note. Moi, je cherche à quelle heure ils se sont assis. » |
 | 2 Mélinand | « Je veux bien le croire. Mais aucun contrôleur ne l'a percé. » | « C'est juste. Mais mes wagons sont toujours sans couleur. » |
 | 3 Mélinand | « Merci d'être venue. Vous l'avez vue, vous ne la signez pas. » | « Je le savais. Je demandais si le toit tient. » |
 | 4 Fernande | « Toi, je n'ai rien contre toi. C'est pas toi qui as écrit le mot. » | « Le quatre ? J'y suis allée quarante fois. » |
