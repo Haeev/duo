@@ -175,6 +175,10 @@
     transform: translate(-50%, 1rem);
   }
 }
+/* La bulle d'action devant la carte (38), à cheval sur son bord: `liftPrompt`. */
+.lpl-ui .prompt.prompt--devant {
+  z-index: 39;
+}
 /* Contre un bord (`place-avis.ts`), quand le centre cacherait une tête: assez étroite pour le dégager. */
 .lpl-ui .scene-card:is([data-side='gauche'], [data-side='droite']) {
   left: 0.75rem;

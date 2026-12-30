@@ -2,7 +2,7 @@
 // s'y tient toute la scène (constat du tramway, 30 décembre 2026).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as screens from '../src/interface/histoire/ecrans';
-import { placeCard } from '../src/interface/histoire/place-avis';
+import { liftPrompt, placeCard } from '../src/interface/histoire/place-avis';
 import { createSceneOverlay } from '../src/interface/histoire/scene';
 import { HOOKS } from '../src/simulation/quetes/crochets';
 import { storyOf } from '../src/simulation/quetes/faits';
@@ -50,6 +50,55 @@ describe('la place choisie', () => {
     ],
   ])('%s', (_, heads, side) => {
     expect(placed(...heads)).toBe(side);
+  });
+});
+
+describe('la bulle d’action', () => {
+  /** Une bulle de 200 points sur 36, son bas à `bottom`, relevée comme son style le dit. */
+  function lifted(x: number, bottom: number, zoom = 1): { up: () => number; frame: () => void } {
+    const root = document.createElement('div');
+    const prompt = document.createElement('div');
+    prompt.className = 'prompt';
+    root.append(prompt);
+    const card = document.createElement('section');
+    card.getBoundingClientRect = () => boxOf(card);
+    const up = (): number =>
+      -Number(/-?[\d.]+(?=px$)/.exec(prompt.style.translate)?.[0] ?? 0) * zoom;
+    prompt.getBoundingClientRect = () => {
+      const low = bottom - up();
+      return { left: x, right: x + 200, top: low - 36, bottom: low, width: 200 } as DOMRect;
+    };
+    return {
+      up,
+      frame: () => {
+        liftPrompt(root, card, zoom);
+      },
+    };
+  }
+
+  it.each([
+    ['juste sur le bord de la carte: elle ne bouge pas', 400, 308, 1, false],
+    ['à cheval sur le haut de la carte', 400, 330, 1, true],
+    ['derrière la carte', 400, 420, 1, true],
+    ['en interface agrandie', 400, 330, 1.15, true],
+    ['à côté de la carte', 750, 420, 1, false],
+    ['qui la frôle de côté', 692, 420, 1, false],
+    ['au-dessus de la carte', 400, 290, 1, false],
+  ])('%s', (_, x, bottom, zoom, moves) => {
+    const { up, frame } = lifted(x, bottom, zoom);
+    for (let i = 0; i < 3; i++) frame();
+    // Dix points sur le bord de la carte, pas plus, sans trembler d'une image à l'autre.
+    expect(Math.abs(up() - (moves ? bottom - 310 : 0))).toBeLessThan(1.2);
+  });
+
+  it('la carte partie, elle retrouve sa place', () => {
+    const root = document.createElement('div');
+    const prompt = document.createElement('div');
+    prompt.className = 'prompt';
+    prompt.style.translate = '0 -40px';
+    root.append(prompt);
+    liftPrompt(root, null, 1);
+    expect(prompt.style.translate).toBe('');
   });
 });
 

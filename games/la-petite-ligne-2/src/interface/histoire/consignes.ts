@@ -28,7 +28,7 @@ import { closed, createSpokenZone } from '../zone-dite';
 import { sideWord } from '../cote';
 import type { SceneCardModel, RowState, SceneRowModel } from './modele';
 import { createNotices } from './annonces';
-import { headsOf, placeCard, placeNotice } from './place-avis';
+import { headsOf, liftPrompt, placeCard, placeNotice } from './place-avis';
 import { answers, shownProgress, shownState } from './echo';
 import {
   bedText,
@@ -550,10 +550,14 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     return way.text;
   }
 
+  function uiZoom(): number {
+    return Number.parseFloat(root.style.zoom) || 1;
+  }
+
   function placePin(m: SceneCardModel, forcedDone: boolean): void {
     const mine = m.rows.find((r) => r.who === 'me');
     const target = mine?.gesture?.target ?? null;
-    const zoom = Number.parseFloat(root.style.zoom) || 1;
+    const zoom = uiZoom();
     const screen =
       target === null ||
       projectToScreen === undefined ||
@@ -615,6 +619,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
         if (visible) {
           visible = false;
           layer.hidden = true;
+          liftPrompt(root, null, 1);
           cardSaid.say('');
           hush = false;
           frozen = null;
@@ -672,6 +677,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
         seated = shown.scene;
         placeCard(card, heads(world));
       }
+      liftPrompt(root, card, uiZoom());
       hush = false;
       placePin(shown, model === null);
     },
@@ -764,6 +770,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       keyTarget.removeEventListener('keydown', onDown);
       keyTarget.removeEventListener('keyup', onUp);
       watch.dispose();
+      liftPrompt(root, null, 1);
       layer.remove();
       missed.remove();
       missedSaid.node.remove();

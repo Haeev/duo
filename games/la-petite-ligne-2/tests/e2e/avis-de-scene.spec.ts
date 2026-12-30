@@ -256,7 +256,29 @@ test('la carte des consignes ne cache aucune tête', async ({ browser }) => {
     await expect(side.game().locator(card)).toBeVisible({ timeout: 40_000 });
     const at = await side.game().locator(card).getAttribute('data-side');
     const over = await hiddenBy(side, card, ['.lpl-ui > .hud-clock', '.lpl-ui > .stamina']);
+    // La bulle d'action, quand il y en a une, se lit devant la carte, sans couvrir un de ses mots.
+    const bubble = await side.game().evaluate(() => {
+      const prompt = document.querySelector('.lpl-ui > .prompt:not([hidden])');
+      const layer = document.querySelector('.lpl-ui > .scene-layer');
+      if (prompt === null || layer === null) return 'aucune';
+      const mine = prompt.getBoundingClientRect();
+      const crossed = (css: string): boolean =>
+        [...layer.querySelectorAll(css)].some((node) => {
+          const box = node.getBoundingClientRect();
+          return (
+            mine.left < box.right &&
+            box.left < mine.right &&
+            mine.top < box.bottom &&
+            box.top < mine.bottom
+          );
+        });
+      if (crossed('.scene-card > *')) return 'couvre un mot';
+      const [front, back] = [prompt, layer].map((n) => Number(getComputedStyle(n).zIndex));
+      return crossed('.scene-card') && (front ?? 0) <= (back ?? 0) ? 'derrière' : 'lisible';
+    });
     await side.shot(`carte-${who}`);
+    if (who === 'hote') expect(bubble, 'la bulle de l’hôte').toBe('lisible');
+    else expect(['aucune', 'lisible']).toContain(bubble);
     expect(over, `${who}, ${at ?? 'sans place'}`).toEqual([]);
   }
   expect(duo.errors).toEqual([]);
