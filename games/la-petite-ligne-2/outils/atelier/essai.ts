@@ -467,6 +467,17 @@ async function main(): Promise<number> {
     check('reinitialiser oublie tout', reset.out === '{"operations":0}', reset.out);
     check('après oubli, la liste d’origine revient', atelier('objets', ROOM).out === before.out);
 
+    // La berge du soir: eau, vent et nuages. Une autre vue passe entre les deux.
+    const shore = ['voir', 'aubrune', '--fige', '--cible', '160,130', '--heure', '18:00'];
+    const frozen = ['un', 'deux'].map((name) => {
+      const file = path.join(STATE, `fige-${name}.png`);
+      const done = atelier(...shore, '--calques', 'aucun', '--sortie', file);
+      atelier('voir', 'aubrune', '--cible', '204,102', '--heure', '22:00');
+      return done.code === 0 ? file : '';
+    });
+    const apart = frozen.includes('') ? -1 : differingPixels(frozen[0] ?? '', frozen[1] ?? '');
+    check('voir --fige: deux fois la même image, point pour point', apart === 0, String(apart));
+
     check('lieu inconnu: code 1', atelier('voir', 'nulle-part').code === 1);
     check('option inconnue: code 2', atelier('voir', ROOM, '--zoom', '3').code === 2);
 

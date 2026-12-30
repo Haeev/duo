@@ -49,6 +49,19 @@ pnpm atelier etat | page [espace] | arreter | aide
 
 Le rendu encre est orthographique: la vue `oeil` est une élévation, pas une perspective.
 
+### Comparer avant et après au pixel près (`--fige`)
+
+L'eau, le vent et les nuages bougent: deux images du même endroit diffèrent, sans que rien ait changé (jusqu'à 41 % des points sur une berge). Avec `--fige`, l'horloge du rendu part de zéro et avance toujours d'autant: la même commande rend deux fois la même image, point pour point.
+
+```bash
+pnpm atelier voir aubrune --fige --cible 172,121 --largeur 22 --heure 10:00 --calques aucun --sortie /tmp/avant.png
+# le changement
+pnpm atelier voir aubrune --fige --cible 172,121 --largeur 22 --heure 10:00 --calques aucun --sortie /tmp/apres.png
+compare -metric AE /tmp/avant.png /tmp/apres.png /tmp/ecart.png   # le nombre de points qui diffèrent
+```
+
+Mêmes options des deux côtés, témoins compris. La page se rouvre à chaque fois: une dizaine de secondes de plus. Ne vaut que sur une même machine.
+
 ### L'interface du jeu par-dessus (`--interface`)
 
 `voir --interface` pose la vraie interface du jeu (HUD, bulle d'action du témoin 0, bulle de la petite demande du jour) sur l'image, et pose les habitants à leur poste de l'heure. L'interface est du HTML: l'image est alors une capture de la page, toujours en PNG. Pour forcer une demande du jour, ses trois faits:

@@ -678,7 +678,12 @@ export class Session {
   }> {
     this.calls += 1;
     const recalled = this.unread !== null && this.recall();
+    // L'horloge du rendu ne revient pas en arrière: une vue figée part d'une page neuve.
+    const frozen = request.appels.some(
+      ({ methode, args: [view] }) => methode === 'voir' && isRecord(view) && view.fige === true,
+    );
     const reloaded =
+      frozen ||
       recalled ||
       this.stale ||
       this.page === null ||
