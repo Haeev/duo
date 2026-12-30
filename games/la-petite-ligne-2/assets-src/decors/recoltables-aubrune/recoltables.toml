@@ -145,7 +145,7 @@ coquelicot = ["#C5443D", "#D2523F"]
 coeur = ["#3A302B"]
 ombelle = ["#F3EDE0", "#E9E0C8"]
 bouton_or = ["#D4A33E"]
-mure = ["#6E3A8C", "#D03A55", "#4A2F4F"]
+mure = ["#7A35A6", "#D8344E", "#4A2F4F"]
 tige_ronce = ["#94505A", "#A35C5E", "#87485A"]
 epine = ["#C9A27A"]
 
@@ -396,7 +396,8 @@ feuillage = "feuille_saule"
 ecorce = "ecorce_frene"
 fut = { hauteur = 2.4, rayon = 0.27, pans = 7, sinuosite = 0.1, penche = 0.25 }
 houppier = { rayon = 1.6, hauteur = 1.7, festons = 1, segments = 6, segments_festons = 5, rangs = 3, dome = 0.6, dents = 0.3, tete = { haut = 0.5, rayon = 0.68 }, etages = [{ masses = 5, haut = [0.12, 0.26], ecart = 0.62, rayon = [0.44, 0.52] }] }
-rideaux = { plis = 10, ouverture = 3.0, bas = 0.8 }
+# `bas`: côté eau (+z); `chemin`: côté chemin (-z), au-dessus des têtes même au plus petit tirage.
+rideaux = { plis = 10, ouverture = 3.0, bas = 0.8, chemin = 2.2 }
 pourquoi = "l'arbre des berges, taillé en têtard: fût court et gris, tête ronde vert tendre d'où les rameaux retombent en rideaux, presque jusqu'à l'eau"
 
 # ---------------------------------------------------------------- arbres allégés (états `far`, `shade`)
@@ -474,6 +475,8 @@ id = "willow-tree"
 famille = "arbre"
 essence = "saule"
 graine = 127
+# Il ne tourne pas au tirage: son côté court est au nord, sur le chemin de la berge.
+pose = { cap = false, echelle = [0.94, 1.06] }
 
 [[modeles]]
 id = "apple-tree"
@@ -491,8 +494,9 @@ id = "bramble"
 famille = "buisson"
 forme = "fourre"
 feuillage = "feuille_ronce"
-# Mûres: une grappe de 4 ou 5 sur le haut d'un arc (`nombre` grappes), noires et rouges.
-fruits = { teinte = "mure", nombre = 6, rayon = 0.085 }
+# Mûres: une grappe de 4 ou 5 sur le haut d'un arc (`nombre` grappes) et de 4 sur les masses de
+# feuilles (`sur_feuilles` grappes), violettes et rouges.
+fruits = { teinte = "mure", nombre = 1, rayon = 0.029, sur_feuilles = 7 }
 tiges = 6
 rayon = 0.6
 hauteur = 0.72
@@ -1074,12 +1078,13 @@ id = "bordered-bed"
 famille = "meuble"
 sorte = "planche-de-jardin"
 graine = 1237
-budget = 420
+budget = 280
 planche = [3.0, 2.0]
 bordure = 0.15
 terre = 0.05
 restes = 3
-herbes = 12
+herbes = 7
+brins = 3
 # L'épouvantail, la bêche et la touffe à cueillir de la planche du cantonnier.
 epargne = [[-0.5, 0.0], [1.0, -0.5], [1.0, 0.5]]
 pourquoi = "planche de jardin de 3 x 2 m d'une pièce, abandonnée: terre sombre jusque dans les coins, restes de rangs et mauvaises herbes"

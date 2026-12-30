@@ -94,6 +94,58 @@ describe('la friche du tunnel', () => {
     }
   });
 
+  it('GN04: les mûres tiennent dans 4 cm de rayon, assez nombreuses pour se voir de loin', () => {
+    const { models } = JSON.parse(
+      readFileSync(new URL('../assets/commun/decors/decors.json', import.meta.url), 'utf8'),
+    ) as { models: Record<string, { jitter?: { scale: number[] } }> };
+    for (const modele of ['bramble', 'bramble-b']) {
+      const fruits = trianglesDe('aubrune-recoltes.glb', modele).get('fruit') ?? [];
+      // Une mûre: huit faces (un octaèdre), agrandie par l'écart de pose.
+      const grand = Math.max(...(models[modele]?.jitter?.scale ?? [1]));
+      const nombre = fruits.length / 8;
+      expect(nombre, modele).toBeGreaterThanOrEqual(24);
+      for (let i = 0; i < nombre; i++) {
+        const xs = fruits.slice(i * 8, i * 8 + 8).flat();
+        const larges = [0, 1, 2].map((axe) => {
+          const c = xs.map((s) => s[axe] ?? 0);
+          return Math.max(...c) - Math.min(...c);
+        });
+        expect((Math.max(...larges) / 2) * grand, `${modele}, mûre ${String(i)}`).toBeLessThan(
+          0.045,
+        );
+      }
+    }
+  });
+
+  it('GN03: aucun rideau de saule ne pend à moins de 2 m au-dessus d’un chemin', () => {
+    const saules = map.objects.filter((o) => o.type === 'saule');
+    expect(saules).toHaveLength(3);
+    const { models } = JSON.parse(
+      readFileSync(new URL('../assets/commun/decors/decors.json', import.meta.url), 'utf8'),
+    ) as { models: Record<string, { jitter?: { yaw: boolean; scale: number[] } }> };
+    const ecart = models['willow-tree']?.jitter;
+    // Le côté du chemin est connu: l'arbre ne tourne pas au tirage.
+    expect(ecart?.yaw).toBe(false);
+    const feuilles = (
+      trianglesDe('aubrune-arbres.glb', 'willow-tree').get('feuillage') ?? []
+    ).flat();
+    let longs = 0;
+    for (const s of saules) {
+      expect(s.rotation).toBe(0);
+      for (const taille of ecart?.scale ?? [1])
+        for (const [x, y, z] of feuilles) {
+          if (y * taille >= 2) continue;
+          longs += 1;
+          const dessous = sol(s.x + x * taille, s.y + z * taille);
+          expect(dessous, `${s.id}, ${x.toFixed(1)}; ${z.toFixed(1)}`).not.toMatch(
+            /chemin|sentier|route|rue/,
+          );
+        }
+    }
+    // Côté eau, ils retombent toujours.
+    expect(longs).toBeGreaterThan(20);
+  });
+
   it('KJ07: le jardin est en terre bêchée, bordé des quatre côtés, le tonneau sous l’égout du toit', () => {
     for (const x of [325.5, 326.5, 327.5])
       for (const y of [81.5, 82.5]) expect(sol(x, y)).toBe('potager');
