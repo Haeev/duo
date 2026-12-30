@@ -31,12 +31,22 @@ function versionGapText(gap: NonNullable<SalonView['versionGap']>, peer: string)
 }
 
 /** « Mets Duo à jour »: le geste, ou ce qui l'empêche. */
-function UpdateDuo({ update }: { update: AppState['appUpdate'] }): JSX.Element {
+function UpdateDuo({
+  update,
+  latest,
+}: {
+  update: AppState['appUpdate'];
+  latest: boolean;
+}): JSX.Element {
   const texts = t.versionDuo;
   if (update === null || update.kind === 'unsupported')
     return (
       <p class="petit" role="status" data-testid="salon-duo-raison">
-        {update === null ? texts.cherche : texts.tropAncien(update.system, update.minimum)}
+        {update === null
+          ? latest
+            ? texts.aucune
+            : texts.cherche
+          : texts.tropAncien(update.system, update.minimum)}
       </p>
     );
   return (
@@ -302,7 +312,9 @@ export function Salon({
               <Icon name="warning" /> {versionGapText(gap, peerName)}
             </p>
           )}
-          {gap?.needsDuo === true && <UpdateDuo update={state.appUpdate} />}
+          {gap?.needsDuo === true && (
+            <UpdateDuo update={state.appUpdate} latest={state.duoIsLatest === true} />
+          )}
           {updatesHere && (
             <UpdateNow game={salon.game} gap={gap} check={state.updateCheck} host={host} />
           )}

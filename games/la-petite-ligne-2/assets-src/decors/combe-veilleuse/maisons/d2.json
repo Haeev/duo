@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "d2",
+  "nom": "maison effondrée",
+  "detail": "côté vallée, son pan sud est tombé avec le faîtage: vue de la rampe, on lit la charpente nue; ruine de décor",
+  "emprise": {
+    "largeur": 5,
+    "profondeur": 7
+  },
+  "budget": 4200,
+  "niveaux": 1,
+  "finition": "crepi",
+  "couleurs": {
+    "murs": "enduit_gris",
+    "toit": "ardoise_moussue",
+    "volets": "vert_passe",
+    "porte": "vert_passe"
+  },
+  "toit": {
+    "forme": "deux-pans",
+    "pente": 36,
+    "faitage": "est-ouest"
+  },
+  "porte": {
+    "facade": "nord",
+    "position": 0.5,
+    "modele": "beante"
+  },
+  "facades": {
+    "nord": {
+      "rdc": [
+        "porte"
+      ]
+    },
+    "sud": {
+      "rdc": [
+        "fenetre-etoile"
+      ]
+    },
+    "est": {
+      "rdc": [
+        "fenetre-nue"
+      ]
+    },
+    "ouest": {
+      "rdc": [
+        "fenetre-pendue"
+      ]
+    }
+  },
+  "abandon": {
+    "trous": [
+      {
+        "pan": "sud",
+        "u": -0.2,
+        "bas": 0.95,
+        "large": 2.6,
+        "haut": 3.2,
+        "faite": true
+      }
+    ],
+    "manque": 0.15,
+    "glisse": 0.15,
+    "creux": 0.15
+  }
+}
