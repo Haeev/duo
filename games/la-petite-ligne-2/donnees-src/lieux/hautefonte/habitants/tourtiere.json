@@ -57,7 +57,7 @@
       },
       {
         "from": 660,
-        "to": 1140,
+        "to": 1095,
         "at": {
           "object": "ville-gateaux-parvis",
           "side": "behind"
@@ -67,8 +67,8 @@
         "shop": "tourtes-de-paulette"
       },
       {
-        "from": 1140,
-        "to": 1165,
+        "from": 1095,
+        "to": 1110,
         "at": {
           "seat": "ville-banc-parvis-tilleul"
         },
@@ -76,8 +76,8 @@
         "gesture": null
       },
       {
-        "from": 1165,
-        "to": 1200,
+        "from": 1110,
+        "to": 1140,
         "at": {
           "object": "ville-lamp-tourtes-soir",
           "side": "behind"
@@ -86,7 +86,7 @@
         "gesture": null
       },
       {
-        "from": 1200,
+        "from": 1140,
         "to": 1380,
         "at": {
           "object": "ville-lamp-tourtes-soir",

@@ -232,11 +232,6 @@ export const TuningSchema = v.strictObject({
   maxVoices: v.pipe(IntSchema, v.minValue(4)),
   /** Fondu (s) d'un son tenu qu'une règle `stop` fait taire (la sonnerie s'éteint, pas de coupure). */
   heldFadeSeconds: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0.02), v.maxValue(3)), 0.4),
-  /** Fichier illisible: attente (s) avant chaque nouvel essai; après le dernier, le journal le dit. */
-  retrySeconds: v.exactOptional(
-    v.pipe(v.array(v.pipe(FiniteSchema, v.minValue(0.1), v.maxValue(60))), v.maxLength(5)),
-    [2, 6, 15],
-  ),
   /** Sons tenus réglés par une valeur du monde. */
   held: v.exactOptional(v.array(HeldSchema), []),
   /** Joints de rail des véhicules de voie; absent: aucun. */

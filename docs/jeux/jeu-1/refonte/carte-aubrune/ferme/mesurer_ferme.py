@@ -11,14 +11,14 @@ verrous levés, ferme habitée):
    - ce qui met deux jours ou plus à revenir (`respawnDays` lu dans fiches.json, ou dans la fiche du jeu);
    - une récolte sans butin dans la saison, sauf un soin, qui se voit;
    - le fourrage (trèfle, liseron, pissenlits, meules à foin, et le saule hors de l'hiver), les sièges, ce qui se lit;
-   - tout type posé trois fois ou plus dans le plan;
+   - tout GESTE posé trois fois ou plus dans le plan, tous meubles confondus: cinq bêtes à nourrir, c'est un seul geste;
    - ce qui ne paraît qu'une fois (le veau) ou un jour sur trois (un ruban).
-   `avec_repetes` garde les types posés trois fois ou plus: ce qui reste vide n'a rien du tout, même répété.
+   `avec_repetes` garde les gestes posés trois fois ou plus: ce qui reste vide n'a rien du tout, même répété.
    `tout_compte` ne retire que la repousse et le veau.
 2. « Rien à voir ni à faire »: la méthode de `../ajouts-2026-12-28/mesurer_vides.py`. Le cadre par défaut du
    jeu (18 m sur 13,2 m) ne contient ni objet, ni bâtiment, ni repère, ni eau; plus grande surface d'un
    seul tenant. Les arbres semés ne comptent pas.
-Puis, pour chaque tranche: les cinq plus grands vides du compte `avec_repetes` (surface, boîte, chemin le plus proche, décision écrite dans
+Puis, pour chaque tranche: les cinq plus grands vides du VRAI compte (surface, boîte, chemin le plus proche, décision écrite dans
 `ferme.json`), et la part du vrai vide le long de chaque chemin (à 1,5 m de son axe).
 Les insectes se comptent à part. Seul le cœur d'une zone compte (la moitié au centre), si une espèce peut s'y poser à cette
 heure et en cette saison.
@@ -87,12 +87,25 @@ def briques(type_):
     return (NEUVES.get('donnees/commun/meubles/%s.json' % type_) or FICHES[type_])['bricks']
 
 
+def le_geste(type_):
+    """Le geste, et non le meuble: nourrir Duchesse ou Réglisse, c'est nourrir; remplir une auge ou l'eau des abeilles, c'est remplir."""
+    if FERME['fiches_neuves'].get(type_, {}).get('famille') == 'bete':
+        return 'traire' if type_.endswith('-a-traire') else 'nourrir une bête'
+    for b in briques(type_):
+        if b['brick'] == 'care':
+            return 'soin: ' + b['count']
+        if b['brick'] == 'harvest':
+            return 'récolte: ' + b['resource']
+    return type_
+
+
 def repetes(tranche):
-    """Les gestes qui se répètent: tout type posé trois fois ou plus dans le plan."""
+    """Les types dont le geste se répète: trois fois ou plus dans le plan, tous types confondus."""
     n = {}
     for e in elements(tranche):
-        n[e['type']] = n.get(e['type'], 0) + 1
-    return [t for t, k in n.items() if k >= 3]
+        g = le_geste(e['type'])
+        n[g] = n.get(g, 0) + 1
+    return {t for t in {e['type'] for e in elements(tranche)} if n[le_geste(t)] >= 3}
 
 
 def rare(e):
@@ -321,7 +334,7 @@ def mesurer(tranche, minute=MIDI):
         out[s] = {'praticable': int(cases.sum()),
                   'rien_a_faire': {'vrai': part(vrai, cases), 'vrai_a_l_ouest': part(vrai, cases & ouest), 'avec_repetes': part(presque, cases), 'tout_compte': part(tout, cases),
                                    'avec_insectes_du_jeu': part(volent[0], cases), 'avec_insectes_du_plan': part(volent[1], cases),
-                                   'grands_vides': grands_vides(presque, cases, tranche), 'par_chemin': par_chemin(vrai, cases)},
+                                   'grands_vides': grands_vides(vrai, cases, tranche), 'par_chemin': par_chemin(vrai, cases)},
                   'rien_a_voir_ni_a_faire': {'plus_grand_vide': list(vu[0]), 'total': int(voir.sum()), 'part': part(voir, cases)}}
     return out, cartes
 

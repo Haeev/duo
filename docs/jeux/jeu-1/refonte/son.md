@@ -17,6 +17,8 @@
 
 Un son qui ne sert que dans une ville le dit (`system` dans `sons.json`) et ne se charge que là où il sert: `tramway` (10 sons), `service` (la brasserie, 12 sons) et `rue` (écouter, nourrir, attendre, chiner). Ces quatre derniers viennent de briques qu'aucun lieu du lancement ne porte; `rue-lire` sert à Aubrune (panneaux, bornes) et reste. Effets chargés et décodés au lancement: 1 667 103 octets avant, 1 360 260 après. Si Aubrune gagnait un kiosque, ses sons reviendraient d'eux-mêmes au lancement. Ils suivent le lieu où l'on est: demandés dès qu'un joueur monte en train pour y aller, rendus quand on en repart (environ 14,6 Mo décodés). Une soirée à Aubrune n'en charge aucun, même la ville déjà visitée. Une partie reprise en ville les attend avant la première image, en même temps que les thèmes, 2 s au plus (`townWaitSeconds`, `donnees/ecoute.json`). Mesuré ici: 34 fichiers décodés en 0,1 s, 0,16 s processeur bridé six fois.
 
+Un fichier illisible, effet ou musique, se redemande après 2, 6 puis 15 s (`donnees/ecoute.json`): sans cela, une seule des deux machines resterait muette. Un air raté reprend au bon endroit dès que son fichier est là. Sans réponse en 10 s, une lecture compte comme ratée.
+
 ## Événements
 
 | Événement | Son | Niveau (dB) | Priorité | Variations | Qui l'entend |

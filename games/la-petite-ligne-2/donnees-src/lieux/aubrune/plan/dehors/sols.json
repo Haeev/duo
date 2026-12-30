@@ -7,6 +7,9 @@
   {"nom": "verger", "rect": [302, 112, 12, 16], "couleur": "#B7C98A", "nature": "verger"},
   {"nom": "cimetière", "rect": [272, 67, 18, 13], "couleur": "#C9CDB8", "nature": "cimetiere"},
   {"nom": "place", "rect": [194, 110, 19, 12], "couleur": "#D9CBB4", "nature": "place"},
+  {"nom": "terre du tilleul nord-ouest", "rect": [197, 111, 3, 1], "couleur": "#C9B48C", "nature": "cour"},
+  {"nom": "terre du tilleul nord-est", "rect": [210, 111, 3, 1], "couleur": "#C9B48C", "nature": "cour"},
+  {"nom": "terre du tilleul de la tonnelle", "rect": [199, 118, 3, 3], "couleur": "#C9B48C", "nature": "cour"},
   {"nom": "parvis", "rect": [249, 79, 21, 6], "couleur": "#D9CBB4", "nature": "place"},
   {"nom": "cour de l'école", "rect": [238, 100, 6, 6], "couleur": "#D9CBB4", "nature": "cour"},
   {"nom": "cour", "rect": [192, 153, 14, 16], "couleur": "#D9CBB4", "nature": "cour"},
@@ -17,7 +20,7 @@
  ],
  "par_zone": {"B": "herbe-rase", "R": "prairie-humide", "V": "friche", "C": "sous-bois", "M": "pre", "F": "pre", "T": "friche-rocheuse"},
  "par_chemin": {"route": "empierre", "rue": "paves", "chemin": "terre", "sentier": "terre-tassee", "voie": "ballast", "interieur": "pierre"},
- "par_parcelle": {"champs": "labour", "pâture": "pre", "pré bas": "prairie-humide", "verger": "herbe-haute", "cimetière": "herbe-rase", "place": "paves", "parvis": "paves", "cour de l'école": "terre-battue", "cour": "terre-battue", "cour du moulin": "terre-battue", "potager": "terre-de-jardin", "poulailler": "terre-battue", "potager de la ferme": "terre-de-jardin"},
+ "par_parcelle": {"champs": "labour", "pâture": "pre", "pré bas": "prairie-humide", "verger": "herbe-haute", "cimetière": "herbe-rase", "place": "paves", "parvis": "paves", "cour de l'école": "terre-battue", "cour": "terre-battue", "cour du moulin": "terre-battue", "potager": "terre-de-jardin", "poulailler": "terre-battue", "potager de la ferme": "terre-de-jardin", "terre du tilleul nord-ouest": "terre-battue", "terre du tilleul nord-est": "terre-battue", "terre du tilleul de la tonnelle": "terre-battue"},
  "rects": [
   {"sol": "lande", "rect": [140, 8, 32, 18], "pourquoi": "la lande aux myrtilles: sol pauvre de la crête, bruyère et myrtilliers"},
   {"sol": "pre", "rect": [200, 34, 22, 14], "pourquoi": "la prairie du milieu, ouverte dans le bois (insectes)"},

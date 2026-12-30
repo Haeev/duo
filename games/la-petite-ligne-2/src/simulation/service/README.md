@@ -56,7 +56,7 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 
 ## Ajouter un service
 
-1. `pnpm nouveau service <id> <lieu>` crée `lieux/<lieu>/services/<id>.json` (même remarque pour un lieu pas encore livré).
+1. `pnpm nouveau service <id> <lieu>` crée `lieux/<lieu>/services/<id>.json` (même remarque pour un lieu pas encore livré). `where`, facultatif: où il se tient, préposition comprise (« à la brasserie »); lu si une sauvegarde ne peut plus reprendre le service.
 2. Pose les meubles par l'Atelier: tables et chaises, un passe-plat, deux crochets à brique `apron`, feux, plan de travail, plonge; écris leurs identifiants dans `room`, avec le côté de la cuisine (`kitchen`) et le début de la file (`queue`).
 3. Au moins autant de types de clients que de couverts; un niveau sans condition d'abord. `pnpm test`: le chargeur nomme toute faute.
 

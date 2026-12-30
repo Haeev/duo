@@ -208,6 +208,8 @@ export const ServiceSchema = v.strictObject({
   schema: FileVersionSchema,
   id: IdSchema,
   name: LabelSchema,
+  /** Où il se tient, préposition comprise (« à la brasserie »). Absent: on dit le service sans son lieu. */
+  where: v.exactOptional(LabelSchema),
   /** Qui mène le service: il crie les ordres et compte les pourboires. */
   keeper: IdSchema,
   /** Intérieur où il se joue: en sortir l'interrompt. */

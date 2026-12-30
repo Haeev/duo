@@ -5,6 +5,8 @@
   "schema": 1,
   "id": "exemple-service",
   "name": "Le service d'exemple",
+  // Où il se tient, préposition comprise. Facultatif: sans lui, le service se dit sans son lieu.
+  "where": "à la salle d'exemple",
   // L'habitant qui crie les ordres et compte les pourboires.
   "keeper": "cheffe-de-gare",
   // L'intérieur où il se joue: en sortir l'interrompt.

@@ -2,6 +2,7 @@
  * Tous les textes de l'interface, en français, qui tutoient. La logique n'en écrit aucun: elle
  * lit ce fichier. `{nom}`, `{lieu}`, `{n}`, `{max}`, `{montant}`: valeurs remplies à l'affichage.
  */
+import { fill } from '../elision';
 import type { ExchangeRefusal } from '../simulation/dialogues/echanges';
 export const TEXTS = {
   clock: {
@@ -513,21 +514,7 @@ export const TEXTS = {
   },
 } as const;
 
-/** Remplit `{clé}` dans un texte; « de » et « que » s'élident devant un prénom (« la canne d’Ada »). */
-export function fill(text: string, values: Readonly<Record<string, string | number>>): string {
-  return text.replace(
-    /(?:\b(de|que) )?\{(\w+)\}/gi,
-    (whole, link: string | undefined, key: string) => {
-      const value = values[key];
-      if (value === undefined) return whole;
-      if (link === undefined) return String(value);
-      // « y » (Yann, Yves) et les chiffres ne s'élident pas; œ et æ ne se décomposent pas.
-      return /^[aeiouhœæ]/i.test(String(value).normalize('NFD'))
-        ? `${link.slice(0, -1)}’${String(value)}`
-        : `${link} ${String(value)}`;
-    },
-  );
-}
+export { fill };
 
 export function refusalText(key: string): string {
   return TEXTS.refusals[key] ?? TEXTS.refusalDefault;

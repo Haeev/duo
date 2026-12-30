@@ -10,6 +10,7 @@
  */
 import { fnv1a32, type Net } from '@duo/sdk';
 import * as v from 'valibot';
+import { fill } from '../elision';
 import {
   CommonWireSchema,
   EventsSchema,
@@ -226,16 +227,16 @@ export const COMPAT_TEXTS = {
 
 /** Le texte d'un verdict, `null` si la partie peut se jouer. */
 export function compatText(verdict: CompatVerdict, peerName: string): string | null {
-  const fill = (text: string): string => text.replaceAll('{nom}', peerName);
+  const nom = peerName;
   switch (verdict.kind) {
     case 'waiting':
     case 'ok':
       return null;
     case 'self-older':
-      return fill(COMPAT_TEXTS.selfOlder);
+      return fill(COMPAT_TEXTS.selfOlder, { nom });
     case 'peer-older':
-      return fill(COMPAT_TEXTS.peerOlder);
+      return fill(COMPAT_TEXTS.peerOlder, { nom });
     case 'different':
-      return fill(COMPAT_TEXTS.different);
+      return fill(COMPAT_TEXTS.different, { nom });
   }
 }

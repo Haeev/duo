@@ -476,7 +476,7 @@
     "schema": 1,
     "id": "lune",
     "name": "Lune",
-    "model": "cow-lying",
+    "model": "cow",
     "size": {
      "w": 3,
      "h": 1
@@ -514,7 +514,7 @@
     "schema": 1,
     "id": "lune",
     "name": "Lune",
-    "model": "cow-lying",
+    "model": "cow",
     "size": {
      "w": 3,
      "h": 1
@@ -603,7 +603,7 @@
     "schema": 1,
     "id": "comtesse",
     "name": "Comtesse",
-    "model": "cow-lying",
+    "model": "cow",
     "size": {
      "w": 3,
      "h": 1
@@ -638,7 +638,7 @@
     "schema": 1,
     "id": "comtesse",
     "name": "Comtesse",
-    "model": "cow-lying",
+    "model": "cow",
     "size": {
      "w": 3,
      "h": 1
@@ -675,7 +675,7 @@
     "schema": 1,
     "id": "marquise",
     "name": "Marquise",
-    "model": "cow-lying",
+    "model": "cow",
     "size": {
      "w": 3,
      "h": 1
@@ -710,7 +710,7 @@
     "schema": 1,
     "id": "marquise",
     "name": "Marquise",
-    "model": "cow-lying",
+    "model": "cow",
     "size": {
      "w": 3,
      "h": 1
@@ -747,7 +747,7 @@
     "schema": 1,
     "id": "grisette",
     "name": "Grisette",
-    "model": "cow-lying",
+    "model": "cow",
     "size": {
      "w": 3,
      "h": 1
@@ -782,7 +782,7 @@
     "schema": 1,
     "id": "grisette",
     "name": "Grisette",
-    "model": "cow-lying",
+    "model": "cow",
     "size": {
      "w": 3,
      "h": 1
@@ -1107,7 +1107,7 @@
     "schema": 1,
     "id": "noisetier-en-haie",
     "name": "Noisetier",
-    "model": "hazel",
+    "model": "berry-bush-bare",
     "size": {
      "w": 1,
      "h": 1
@@ -1543,8 +1543,8 @@
    "contenu": {
     "schema": 1,
     "id": "saule-tetard",
-    "name": "Saule têtard",
-    "model": "pollard-willow",
+    "name": "Saule",
+    "model": "willow-tree",
     "size": {
      "w": 1,
      "h": 1
@@ -1560,9 +1560,9 @@
      {
       "brick": "read",
       "verb": "Regarder",
-      "title": "Un saule têtard",
+      "title": "Un vieux saule",
       "texts": [
-       "Taillé court chaque hiver, coiffé long chaque été. Paulin dit que c'est de l'entretien. Margot dit que c'est une coupe."
+       "Paulin lui prend ses brins l'hiver. Il dit que c'est de l'entretien. Margot dit que c'est une coupe."
       ],
       "rotation": "season"
      }
@@ -1712,7 +1712,7 @@
     "schema": 1,
     "id": "noisetier",
     "name": "Noisetier",
-    "model": "hazel",
+    "model": "berry-bush-bare",
     "size": {
      "w": 1,
      "h": 1
@@ -2427,7 +2427,7 @@
     "schema": 1,
     "id": "rang-de-poireaux",
     "name": "Poireaux",
-    "model": "leek-row",
+    "model": "crop-poireau-2",
     "size": {
      "w": 1,
      "h": 1
@@ -2460,7 +2460,7 @@
     "schema": 1,
     "id": "rang-de-poireaux",
     "name": "Poireaux",
-    "model": "leek-row",
+    "model": "crop-poireau-2",
     "size": {
      "w": 1,
      "h": 1
@@ -2506,69 +2506,6 @@
     }
    },
    "essai_seulement": true
-  },
-  "donnees/commun/meubles/feuilles-mortes.json": {
-   "tranche": 2,
-   "contenu": {
-    "schema": 1,
-    "id": "feuilles-mortes",
-    "name": "Feuilles mortes",
-    "model": "dead-leaves",
-    "size": {
-     "w": 1,
-     "h": 1
-    },
-    "solid": false,
-    "placeable": false,
-    "series": null,
-    "bricks": [
-     {
-      "brick": "harvest",
-      "resource": "feuilles-mortes"
-     }
-    ],
-    "placement": {
-     "family": "nature"
-    }
-   }
-  },
-  "donnees/commun/ressources/feuilles-mortes.json": {
-   "tranche": 2,
-   "contenu": {
-    "schema": 1,
-    "id": "feuilles-mortes",
-    "name": "Feuilles mortes",
-    "kind": "pick",
-    "verb": "Fouiller",
-    "clip": "reach",
-    "seconds": 0.6,
-    "tool": null,
-    "minTier": 0,
-    "work": 3,
-    "dirty": false,
-    "effort": 0,
-    "after": "bare",
-    "respawnDays": 1,
-    "takenText": "Rien de plus ici",
-    "toGround": false,
-    "rolls": 1,
-    "loot": [
-     {
-      "item": "noisette",
-      "min": 1,
-      "max": 1,
-      "weight": 1,
-      "rare": false,
-      "hours": null,
-      "weathers": [],
-      "seasons": []
-     }
-    ],
-    "feedback": {
-     "reaction": null,
-     "particles": null
-    }
-   }
   },
   "donnees/commun/meubles/mare.json": {
    "tranche": 2,
@@ -3854,7 +3791,7 @@
      "a": {
       "kind": "line",
       "speaker": "leon",
-      "text": "Le lait de Lune, je le bats avec des noisettes. Enfin, je regarde Margot. Trois bols crémeux, trois noisettes. Il y en a sous les feuilles.",
+      "text": "Le lait de Lune, je le bats avec des noisettes. Enfin, je regarde Margot. Trois bols crémeux, trois noisettes. Il y a un noisetier à la sortie du gué.",
       "next": "b"
      },
      "b": {
@@ -3965,7 +3902,7 @@
    }
   },
   "donnees/lieux/aubrune/dialogues/margot-panier-linge-de-margot.json": {
-   "tranche": 2,
+   "tranche": 1,
    "contenu": {
     "schema": 1,
     "id": "margot-panier-linge-de-margot",
@@ -4031,7 +3968,7 @@
    }
   },
   "donnees/lieux/aubrune/dialogues/paulin-panier-auge-a-remplir.json": {
-   "tranche": 2,
+   "tranche": 1,
    "contenu": {
     "schema": 1,
     "id": "paulin-panier-auge-a-remplir",
@@ -4097,7 +4034,7 @@
    }
   },
   "donnees/lieux/aubrune/dialogues/leon-panier-orniere.json": {
-   "tranche": 2,
+   "tranche": 1,
    "contenu": {
     "schema": 1,
     "id": "leon-panier-orniere",
@@ -5243,40 +5180,6 @@
   }
  },
  "modeles": {
-  "leek-row": {
-   "tranche": 2,
-   "taille": "cinq poireaux en terre, sur 90 cm",
-   "fiche": {
-    "bottom": 0.0,
-    "budget": 120,
-    "family": "mobilier",
-    "file": "aubrune-ferme.glb",
-    "size": {
-     "d": 0.3,
-     "h": 0.4,
-     "w": 0.9
-    },
-    "source": "ferme-aubrune",
-    "triangles": 30
-   }
-  },
-  "dead-leaves": {
-   "tranche": 2,
-   "taille": "une nappe de feuilles, 90 cm",
-   "fiche": {
-    "bottom": 0.0,
-    "budget": 90,
-    "family": "mobilier",
-    "file": "aubrune-ferme.glb",
-    "size": {
-     "d": 0.8,
-     "h": 0.08,
-     "w": 0.9
-    },
-    "source": "ferme-aubrune",
-    "triangles": 30
-   }
-  },
   "leek-mound": {
    "tranche": 2,
    "taille": "la terre remontée au pied des poireaux: une pièce de plus",
@@ -5313,10 +5216,10 @@
   },
   "clothesline-bare": {
    "tranche": 1,
-   "taille": "la corde à linge du jeu, sans les draps, le panier au pied",
+   "taille": "deux poteaux et une corde nue, aux cotes de la corde à linge du jeu",
    "fiche": {
     "bottom": 0.0,
-    "budget": 400,
+    "budget": 150,
     "family": "mobilier",
     "file": "aubrune-ferme.glb",
     "size": {
@@ -5325,7 +5228,7 @@
      "w": 3.1
     },
     "source": "ferme-aubrune",
-    "triangles": 130
+    "triangles": 70
    }
   },
   "field-trough": {
@@ -5435,7 +5338,7 @@
    "taille": "3 ruches de 50 x 50 cm sur un banc de 2,6 m, 1,05 m de haut, entrées tournées de 45 degrés",
    "fiche": {
     "bottom": 0.0,
-    "budget": 600,
+    "budget": 400,
     "family": "mobilier",
     "file": "aubrune-ferme.glb",
     "size": {
@@ -5444,24 +5347,7 @@
      "w": 2.6
     },
     "source": "ferme-aubrune",
-    "triangles": 450
-   }
-  },
-  "cow-lying": {
-   "tranche": 1,
-   "taille": "2,3 m de long, 1 m de haut, tête levée",
-   "fiche": {
-    "bottom": 0.0,
-    "budget": 700,
-    "family": "mobilier",
-    "file": "aubrune-ferme.glb",
-    "size": {
-     "d": 1.1,
-     "h": 1.0,
-     "w": 2.3
-    },
-    "source": "ferme-aubrune",
-    "triangles": 480
+    "triangles": 300
    }
   },
   "haystack": {
@@ -5496,40 +5382,6 @@
     },
     "source": "ferme-aubrune",
     "triangles": 60
-   }
-  },
-  "pollard-willow": {
-   "tranche": 2,
-   "taille": "tronc de 1,6 m, tête ronde, brins de 1,2 m; le même toute l'année",
-   "fiche": {
-    "bottom": 0.0,
-    "budget": 400,
-    "family": "mobilier",
-    "file": "aubrune-ferme.glb",
-    "size": {
-     "d": 1.8,
-     "h": 3.0,
-     "w": 1.8
-    },
-    "source": "ferme-aubrune",
-    "triangles": 170
-   }
-  },
-  "hazel": {
-   "tranche": 1,
-   "taille": "cépée de 2,2 m; la même toute l'année",
-   "fiche": {
-    "bottom": 0.0,
-    "budget": 300,
-    "family": "mobilier",
-    "file": "aubrune-ferme.glb",
-    "size": {
-     "d": 1.6,
-     "h": 2.2,
-     "w": 1.6
-    },
-    "source": "ferme-aubrune",
-    "triangles": 160
    }
   },
   "dung-heap": {
@@ -5629,10 +5481,19 @@
    "pourquoi": "au pied de sa meule"
   },
   {
+   "id": "paulin-au-labour",
+   "tranche": 1,
+   "x": 232.5,
+   "y": 173.5,
+   "role": "poste",
+   "qui": "Paulin",
+   "pourquoi": "dans le labour, près de son épouvantail"
+  },
+  {
    "id": "bout-des-rubans",
    "tranche": 3,
-   "x": 254.5,
-   "y": 163.5,
+   "x": 255.5,
+   "y": 164.5,
    "role": "poste",
    "qui": "Paulin",
    "pourquoi": "au dernier piquet, les soirs de brume"
@@ -5739,7 +5600,7 @@
      "from": 480,
      "to": 1140,
      "at": {
-      "point": "fe1"
+      "point": "paulin-au-labour"
      },
      "activity": "travailler-aux-champs",
      "gesture": null

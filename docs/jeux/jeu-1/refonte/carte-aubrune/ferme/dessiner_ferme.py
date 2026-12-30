@@ -33,7 +33,7 @@ ENCRE = '#2E2A26'
 COUL = {k: v['couleur'] for k, v in FERME['fiches_neuves'].items()}
 COUL.update({'pompe': '#3F6F8F', 'abreuvoir-de-pierre': '#8FB4C8', 'banc-de-ferme': '#8A5A33', 'tabouret-de-ferme': '#8A5A33', 'cabane-a-outils': '#8E6E53',
              'seau': '#9FB4C0', 'portillon-de-jardin': '#B07A3C', 'lanterne-de-quai': '#F2C230', 'table-a-manger': '#B07A3C', 'caisse-de-legumes': '#5E8F3E',
-             'corde-a-linge': '#FFFFFF', 'ronces': '#6B4A6E', 'laisse-de-crue': '#8E7B6B', 'cloture': '#5A4632', 'branches': '#7A5A3C', 'plumes-de-heron': '#D8DEE2', 'coquelicots': '#D8402F', 'pommier-d-automne': '#7BA05B'})
+             'corde-a-linge': '#FFFFFF', 'ronces': '#6B4A6E', 'laisse-de-crue': '#8E7B6B', 'cloture': '#5A4632', 'branches': '#7A5A3C', 'plumes-de-heron': '#D8DEE2', 'coquelicots': '#D8402F', 'rocher': '#A9A39A', 'buisson': '#5E8F3E', 'pommier-d-automne': '#7BA05B'})
 FICHES = FERME['fiches_neuves']
 BETES = {k for k, v in FICHES.items() if v.get('famille') == 'bete'}
 NUIT, OUVERTE = 'laitieres-rentrees', 'barriere-ouverte'
@@ -240,9 +240,9 @@ def milliers(n):
 
 
 def legende(x, y, T):
-    o, exemples = [], [('duchesse', 'Duchesse'), ('reglisse', 'Réglisse'), ('biscotte', 'Biscotte'), ('lune', 'Lune, couchée'), ('comtesse', 'Comtesse, couchée'),
+    o, exemples = [], [('duchesse', 'Duchesse'), ('reglisse', 'Réglisse'), ('biscotte', 'Biscotte'), ('lune', 'Lune'), ('comtesse', 'Comtesse'),
                        ('noisette', 'génisse, 1,9 m'), ('banc-de-ruches', 'banc de trois ruches'), ('meule-a-foin', 'meule: prendre du foin'), ('trefle', 'trèfle à cueillir'), ('noisetier', 'noisetier'),
-                       ('ronces-de-la-ferme', 'ronces'), ('saule-tetard', 'saule têtard'), ('rang-de-poireaux', 'poireaux'), ('feuilles-mortes', 'feuilles à fouiller'), ('nichoir-des-champs', 'nichoir à garnir'),
+                       ('ronces-de-la-ferme', 'ronces'), ('saule-tetard', 'saule'), ('rang-de-poireaux', 'poireaux'), ('feuilles-mortes', 'feuilles à fouiller'), ('nichoir-des-champs', 'nichoir à garnir'),
                        ('tas-de-fumier', 'tas de fumier'), ('orniere', 'ornière à combler'), ('quai-aux-bidons', 'quai aux bidons'), ('piquet-a-ruban', 'piquet au ruban'), ('banc-de-ferme', "banc et ce qu'il regarde")]
     la = {e['type'] for e in MF.elements(T)}
     for i, (ty, nom) in enumerate(x_ for x_ in exemples if x_[0] in la):
@@ -261,7 +261,7 @@ TITRES = {1: "La ferme d'Aubrune, tranche 1 « le lait »: un midi d'été", 3: 
 def planche(T, garde={}):
     mes = [garde.setdefault((v, m), MF.mesurer(v, m)) for v, m, _ in VIGNETTES[T]]
     hp = VH * E
-    o = ['<rect width="100%" height="100%" fill="#FFFDF5"/>', t(20, 36, TITRES[T] + ' (plan, version 6)', 27, gras=True, ancre='start', halo=False),
+    o = ['<rect width="100%" height="100%" fill="#FFFDF5"/>', t(20, 36, TITRES[T] + ' (plan, version 7)', 27, gras=True, ancre='start', halo=False),
          '<path d="M2270,42 L2270,12 M2270,6 l-7,13 h14 Z" stroke="%s" stroke-width="2.5" fill="%s"/>' % (ENCRE, ENCRE), t(2284, 36, 'N', 16, gras=True, ancre='start', halo=False),
          '<rect x="1980" y="28" width="%g" height="8" fill="%s"/>' % (20 * E, ENCRE) + t(1970, 38, '20 m', 15, ancre='end', halo=False),
          '<svg x="20" y="52" width="%g" height="%g" viewBox="%d %d %d %d">' % (W - 40, hp, VX, VY, VW, VH)] + principal(T) + ['</svg>']
