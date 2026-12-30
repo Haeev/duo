@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Mesh, Raycaster, Vector3 } from 'three';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { storeysOf, storeysReady } from '../../src/rendu/lieu/porte-etages';
 import { assisesDe, calculerEtages } from '../../outils/lieu/etages';
 import { dossierPlan, lirePlan } from '../../outils/lieu/source';
@@ -14,12 +14,17 @@ import { CameraRig } from '../../src/rendu/camera';
 import { FocusRise } from '../../src/rendu/hauteur-visee';
 import { gameCameraSettings } from '../../src/rendu/moteur';
 import { STAIRS } from '../../src/simulation/noyau/reglages-marches';
-import { buildCombe, COMBE } from '../aides-combe';
+import { buildCombe, type Combe, COMBE } from '../aides-combe';
 import { buildEverything } from './aides-empreinte';
 
 const SRC = fileURLToPath(new URL('../../src/', import.meta.url));
 
 describe('étages dans le rendu', () => {
+  let combe: Combe;
+  beforeAll(async () => {
+    combe = await buildCombe();
+  }, 60_000);
+
   it('le démarrage n’importe pas leur code: une seule porte, à la demande', () => {
     const wanting = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
       .filter((file) => file.endsWith('.ts'))
@@ -39,7 +44,7 @@ describe('étages dans le rendu', () => {
     const flat = { width: 4, height: 4 };
     expect(storeysReady(flat)).toBe(true);
     expect(storeysOf(flat)).toBeNull();
-    const { content, place } = await buildCombe();
+    const { content, place } = combe;
     expect(storeysReady(place.map)).toBe(false);
     await expect.poll(() => storeysReady(place.map)).toBe(true);
 
@@ -126,8 +131,8 @@ describe('étages dans le rendu', () => {
     expect(built.occlusion.opacity(`${house ?? ''}-murs`)).toBeLessThan(0.5);
   }, 60_000);
 
-  it('pendant la montée, le joueur reste au tiers central et la vue ne saute jamais (critère 5)', async () => {
-    const { place } = await buildCombe();
+  it('pendant la montée, le joueur reste au tiers central et la vue ne saute jamais (critère 5)', () => {
+    const { place } = combe;
     const field = altitudeOf(place.map);
     if (field === null) throw new Error('lieu plat');
     const settings = gameCameraSettings('encre');
@@ -164,7 +169,7 @@ describe('étages dans le rendu', () => {
   });
 
   it('une grille d’altitudes fausse est refusée au chargement, avant tout lieu, et dite', async () => {
-    const { made } = await buildCombe();
+    const { made } = combe;
     const map = JSON.parse(made.fichiers.get('carte.json') ?? '{}') as {
       altitude: { runs: number[] };
     };
