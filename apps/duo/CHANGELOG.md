@@ -18,6 +18,7 @@ Les changements de l'application Duo, version par version, écrits pour les deux
 - Dans le salon, « Reprendre une autre sauvegarde »: les précédentes et les parties mises de côté, même anciennes, avec leur date et leur avancement. Duo demande confirmation avant d'en reprendre une.
 - Dans le salon, « Toutes vos séances réunies »: vos séances, votre temps de jeu ensemble et le total de ce que vous avez fait. Une séance compte dès 5 minutes de jeu, même si elle finit par une coupure ou en quittant Duo. « Voir les séances » ouvre tout l'historique, le même sur les deux ordinateurs.
 - Les jeux peuvent garder tes réglages (volume, qualité graphique) d'une séance à l'autre.
+- Le numéro de version de Duo se lit dans les Réglages.
 
 ### Modifié
 

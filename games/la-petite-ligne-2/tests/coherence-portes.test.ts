@@ -75,6 +75,23 @@ describe('portes des bâtiments dégagées', () => {
     expect(controlerPortes(c, DONNEES, new Map([['maison', 2.6]]))).toHaveLength(1);
   });
 
+  it('une porte peinte sur la façade se juge comme la porte du plan', () => {
+    const peinte = { batiment: 'maison', x: 11, y: 14, largeur: 2 };
+    const c = carte({ x: 16, y: 12.5 }, objet('reverbere', 11.5, 14.5));
+    expect(juger(c)).toEqual([]);
+    const [d, ...autres] = controlerPortes(c, DONNEES, new Map(), [peinte]);
+    expect(autres).toEqual([]);
+    expect(d).toMatchObject({ regle: REGLE_PORTE, id: 'o' });
+    expect(d?.raison).toContain('porte peinte');
+  });
+
+  it('la porte du plan prend la largeur de celle que le rendu peint à sa place', () => {
+    const peinte = { batiment: 'maison', x: 13.5, y: 14, largeur: 2.3 };
+    const c = carte(SUD, objet('reverbere', 14.9, 14.5), objet('reverbere', 13.5, 14.5));
+    expect(juger(c)).toHaveLength(1);
+    expect(controlerPortes(c, DONNEES, new Map(), [peinte])).toHaveLength(2);
+  });
+
   it('une plateforme sans porte: rien', () => {
     const quai = { maison: { rect: { x: 10, y: 10, w: 6, h: 4 }, door: null } };
     const c = carte(SUD, objet('reverbere', 13.5, 14.5));

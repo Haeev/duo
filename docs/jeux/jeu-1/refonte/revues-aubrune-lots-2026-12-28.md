@@ -15218,3 +15218,55 @@ Six lots confirmés par leurs équipes, fusionnés sur 93b9e135be7e, chacun à 0
 **Portes et abords, rejoués par la maître sur la tête fusionnée.** Aubrune : 0 erreur, 1 alerte, 1 exception acceptée (3 alertes à la fournée 93). Combe-Veilleuse : 0 erreur, 6 alertes de porte (les corrections sont sur la branche du contenu, pas encore entrée). Hautefonte : 0 erreur, 68 alertes (9 à la fournée 93). Cette hausse n'est pas une régression : l'outil lit désormais les vitrines des immeubles de ville, qu'il ne voyait pas ; ce sont 59 objets devant une devanture que personne ne signalait. Ils reviennent à l'équipe des plans d'Hautefonte.
 
 `node outils/verifier-depot.mjs` : 7 792 fichiers, aucun problème. Tirets interdits : 0. Pas de suite complète depuis c9ac6591a7a7 (10 h 35) : trente-trois lots sont entrés depuis. Elle part aussitôt cette fournée poussée.
+
+## Entrée de la fournée 95 (30 décembre, essais rejoués finis à 13 h 22)
+
+Avant elle, la suite complète a été jouée d'un seul tenant sur la tête de la fournée 94 (96bb18a987b7): 550 fichiers, 5 497 essais, aucun rouge, code 0, fin à 13 h 16.
+
+Douze lots entrés, tous « SHA CONFIRMÉ » par leur équipe, fusion à blanc sans conflit, aucun lien symbolique, aucun plafond touché (vérifié par la maître dans le diff de chaque fusion).
+
+| Lot | Sha | Ce qui entre | Contrôle de la maître |
+|---|---|---|---|
+| B, économie | 02eb8e91c | `economie_aubrune.py` ne compte chaque chose qu'à partir de l'acte où l'on peut l'atteindre; cahier 0.5.4 aligné (question 78); essai neuf `ca-40-objets-atteignables` | lignes retirées du script, du cahier et de l'essai lues; le script rend 25, 20, 19 avec la cueillette |
+| Plan de la ferme | 6a1ceaea6ee9 | version 8.3: un banc de ruches donne 3 pots; règle « aucun signe à deux par le son seul » | plan regardé; `economie_ferme.py` rejoué: « Cibles tenues », code 0 (tranquille 25 et 41 sans ferme, 24 et 40 glanée) |
+| Relief | 54d215adf3d9 | QC03, le bleu pâle hors carte au bord de la rivière | `table-hors-carte`, `friche-du-tunnel` rejoués |
+| Réseau | 2a082b7a7d89 | envoi compact de la progression (`NET_PROTOCOL` 3), JC01, JC03, JC04, JC05 | `tests/tailles.test.ts` inchangé (aucune ligne); `HANDS_MAX` 2 560 repris tel quel par l'essai neuf `progression-envoyee`; phrases JC05 affirmées mot pour mot |
+| H, Duo | 662646b583f4 | tranche 33, version affichée à l'accueil | essais de Duo par les contrôles rapides |
+| Portes dégagées | 0fd6ac8af5c8 | LB04, LB05, LB06; famille « avis » (17 fiches); champ « commerce »; baies des édifices | relevés rejoués, voir plus bas |
+| Ambiance de Combe | 5772c3ef7647 | fiches d'ambiance dans les aides d'essai, `outils/planche-relief.ts` | `combe-relief`, `batiment-livre-etages`, `etages-branches` rejoués |
+| I, sons | adbd43cd | JQ01, JP06: annonce du thème gelée | `theme-gel` rejoué, 10 essais |
+| Midi pile | 5cc84ef21358 | JP01, JP02, JP03, JP07, JP04 à 18 s | l'essai de l'ordre des étoiles est découpé par graine et garde la même affirmation (une étoile au moins aussi réussie que deux, deux que trois); le reste est un changement d'imports |
+| J, rendu | 6836b88a8e3b | arbres d'hiver, JQ03 (tri des semis sous abri), JQ04, JZ08 | le cas des plafonds du décor de la ville est découpé en trois, chacun tenant les mêmes plafonds et la moyenne sous 1,7 |
+| Poids | 64ec8ed9e | GW01 à GW07, vue figée de l'Atelier; une fabrication refusée renomme sa page d'entrée | `STARTUP_BUDGET` et `OTHER_CHUNK_BUDGET` inchangés; `budget-code`, `poids-paquet`, `atelier-pages` rejoués |
+| K, bêtes | acee949d660b | LB03: le schéma refuse robe et `neverFades` sur un meuble posable | `bete-gabarit` rejoué; aucun `it.fails` dans le lot |
+
+Resté dehors: le contenu du prototype de Combe (b5d77758f449), en conflit dans `docs/production/atelier/catalogue.md` avec l'index refait par les portes dégagées. Fusion annulée, renvoyé à son équipe. La tâche 36 bis (ardoise du fournil) est restée dehors aussi: à 0,5 m d'un nœud de chemin des habitants, renvoyée.
+
+**Essais rejoués par la maître sur l'ensemble fusionné**: 35 fichiers, 286 essais sur 286, code 0 (les 30 fichiers neufs ou modifiés, plus `tailles`, `combe-relief`, `batiment-livre-etages`, `etages-branches`, `atelier-catalogue`). Plus long cas: 7,1 s (`etages-branches`), sous la limite de 8 s.
+
+**Portes et abords, rejoués sur l'ensemble**: Aubrune 0 erreur, 1 alerte (ardoise du fournil, renvoyée), 1 exception; Combe-Veilleuse 0 erreur, 6 alertes de porte, et l'outil dit maintenant « NON JUGÉ » pour les vitrines de ses 21 bâtiments sans manifeste; Hautefonte 0 erreur, 114 alertes (92 vitrine, 14 porte, 8 débouché), contre 68 avant: l'outil juge à présent les portes peintes, les avis et les baies de la gare, du siège et du dépôt. Aucune alerte ancienne n'a disparu d'après l'équipe; les 114 vont à l'équipe des plans.
+
+**Relecture par des tiers des tranches 29 à 33 de Duo** (trois relecteurs, trois vérificateurs chargés de réfuter): 12 constats, 12 confirmés à la lecture du code, aucun important. Confiés au lot H, le plus gênant d'abord.
+
+| N° | Gravité | Fichier (sous `apps/duo/src`) | Constat |
+|---|---|---|---|
+| LC01 | moyen | `main/games/library.ts:240` | la réparation locale de l'ancienne version ramène seule la version récente mise en attente, puis le ménage efface l'ancienne: plus de repli |
+| LC02 | moyen | `main/games/installer.ts:354` | `current.json` illisible: l'archive récente gardée fait refuser l'archive saine de l'ancienne version; jeu injouable hors ligne |
+| LC03 | moyen | `main/games/returns.ts:97` | l'écriture de `.retours.json` n'a pas de délai alors que le démarrage l'attend avant d'ouvrir la fenêtre |
+| LC04 | moyen | `main/platform.ts:3867`, `games/shelf.ts:184` | un seul plantage en partie condamne la version installée et le jeu entier disparaît, même quand une version fournie avec Duo se jouerait |
+| LC05 | moyen | `renderer/ui/update-banner.tsx:178` | au salon, « Mettre à jour maintenant » inactif et sans raison quand un statut accepté survit à un catalogue injoignable |
+| LC06 | moyen | `renderer/screens/home.tsx:259` | « Réessayer » de la version en attente fait disparaître message et bouton même si l'essai échoue |
+| LC07 | mineur | `main/games/library.ts:246` | une version revenue par la réparation locale n'est jamais notée « de retour » |
+| LC08 | mineur | `main/games/library.ts:352` | la remise locale et la recherche en ligne ramènent la même version en même temps; fausse cause « absent du catalogue » |
+| LC09 | mineur | `main/versions.ts:258` | « Aucune version plus récente de Duo n'est publiée » reste affiché d'après une lecture ancienne |
+| LC10 | mineur | `main/platform.ts:1464` | l'avis « version plus ancienne » conseille un fichier qui sera ensuite refusé |
+| LC11 | mineur | `renderer/screens/home.tsx:267` | focus clavier perdu en activant « Réessayer » de la version en attente |
+| LC12 | mineur | `renderer/screens/home.tsx:196` | à l'accueil, « Jouer quand même » démonte le bandeau qui porte le focus |
+
+**Histoire et quêtes**: la critique demandée par le client est dans `critique-histoire-2026-12-30.md` (notes de 6 à 6,5 sur 10 après contradiction). Trois réécritures sont lancées, une par chapitre, chacune dans un fichier à part.
+
+Non vérifié: rien n'a été joué à l'écran ni sur deux machines; les parcours e2e de Duo n'ont pas été rejoués par la maître; la suite complète n'a pas encore été rejouée sur cet ensemble.
+
+**Contrôles rapides sur l'ensemble de la fournée 95** (fin à 13 h 41): les 25 contrôles de Duo et du jeu sont à 0, dont les 61 fichiers d'essais de Duo (870 essais), les types, la fabrication et le contrôle des décors. Poids au démarrage: 2 624 109 octets sur 2 700 000, reste 75 891. Données: 3 336 760 octets sur 3 670 016, reste 333 256.
+
+**Réécriture de l'histoire d'Hautefonte** (reçue à 13 h 34, commit 689a0fc830c6 sur sa branche): lue par la maître et contredite par quatre relecteurs. Notes de 5,5 à 7 sur 10; 56 constats dont 9 bloquants. Elle n'entre pas en l'état; le détail et les décisions sont dans `hautefonte/13-passe-2-contradiction.md`.

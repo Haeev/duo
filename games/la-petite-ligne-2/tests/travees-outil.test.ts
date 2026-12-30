@@ -3,10 +3,11 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { expect, it } from 'vitest';
+import { beforeAll, expect, it } from 'vitest';
 import { chargerDonneesPose } from '../outils/lieu/source-pose';
 import type { Pan } from '../outils/lieu/travees';
 import '../src/rendu/lieu/immeubles-ville';
+import type { PlaceContent } from '../src/donnees/charger';
 import { SHOP_KINDS } from '../src/rendu/lieu/devantures';
 import { buildingsByTile } from '../src/rendu/lieu/terrain-rendu';
 import { HAUTEFONTE, openHautefonte } from './aides-hautefonte';
@@ -19,16 +20,23 @@ const carte = JSON.parse(readFileSync(0, 'utf8'));
 process.stdout.write(JSON.stringify((await devanturesDeLaCarte(carte)).pans));
 `;
 
-it('le pied de la vitre réglé pour l’outil est celui que le rendu peint', () => {
+it('le pied de la vitre et la porte réglés pour l’outil sont ceux que le rendu peint', () => {
   const peinture = readFileSync(path.join(PAQUET, 'src/rendu/lieu/devantures-peintes.ts'), 'utf8');
-  const { appui } = chargerDonneesPose().regles.abords_dehors.devanture;
+  const { appui, porte, piedroits } = chargerDonneesPose().regles.abords_dehors.devanture;
   expect(peinture).toContain(`const sill = ${String(appui)};`);
+  const facades = readFileSync(path.join(PAQUET, 'src/rendu/lieu/facades-peintes.ts'), 'utf8');
+  expect(facades).toContain(`const w = Math.min(${String(porte)}, width - ${String(piedroits)});`);
 });
 
-it('mêmes pans, mêmes travées, mêmes places que le rendu', async () => {
-  const place = (await openHautefonte()).places[HAUTEFONTE];
-  if (place === undefined) throw new Error('lieu absent');
-  const outil = JSON.parse(
+let place: PlaceContent;
+beforeAll(async () => {
+  const lu = (await openHautefonte()).places[HAUTEFONTE];
+  if (lu === undefined) throw new Error('lieu absent');
+  place = lu;
+}, 60_000);
+
+it('mêmes pans, mêmes travées, mêmes places que le rendu', () => {
+  const lus = JSON.parse(
     execFileSync(process.execPath, ['--input-type=module', '-e', LIRE], {
       cwd: PAQUET,
       input: JSON.stringify(place.map),
@@ -38,6 +46,8 @@ it('mêmes pans, mêmes travées, mêmes places que le rendu', async () => {
       env: { ...process.env, VITEST: undefined },
     }),
   ) as Pan[];
+  // Les grandes baies des édifices ont leur essai (`facades-edifice.test.ts`).
+  const outil = lus.filter((p) => p.sorte === 'commerce');
   // La même lecture que le rendu (`geometrie.ts`): code par code, au pas de sa suite.
   const rendu = [...buildingsByTile(place.map).values()].flat().flatMap(({ id, facades }) =>
     (facades ?? []).flatMap(({ bays, runs, bay, x0, z0, x1, z1, nx, nz, ground }) => {
