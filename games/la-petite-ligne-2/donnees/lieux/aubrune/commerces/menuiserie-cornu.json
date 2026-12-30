@@ -177,10 +177,18 @@
     {
       "item": "buche",
       "price": 140
+    },
+    {
+      "item": "bois-flotte",
+      "price": 60
+    },
+    {
+      "item": "pierre",
+      "price": 50
     }
   ],
   "dailyBuyCap": 3500,
-  "dailyNeeds": ["buche"],
+  "dailyNeeds": ["buche", "bois-flotte", "pierre"],
   "friendship": [
     {
       "hearts": 3,

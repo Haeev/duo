@@ -19,7 +19,6 @@ import {
   type OrderView,
 } from '../src/simulation/commandes/lecture';
 import { ORDERS } from '../src/simulation/commandes/reglages';
-import { basePrice } from '../src/simulation/commerces/prix';
 import { startTalk, talkView } from '../src/simulation/dialogues/conversation';
 import { DIALOGUES } from '../src/simulation/dialogues/reglages';
 import { calendarOf } from '../src/simulation/monde/calendrier';
@@ -33,6 +32,7 @@ import {
   RECEIVER_EXPRESSION,
 } from '../src/interface/commande/modele';
 import { act, contentWith, contextOf, wait } from './aides-l3';
+import { ordinaryPrice } from './aides-prix';
 import { dataFiles, MEMBERS, newSim } from './aides';
 
 type Json = Record<string, unknown>;
@@ -439,7 +439,7 @@ describe('tables d’Aubrune', () => {
   const shops = Object.values(place.shops);
   const best = (item: string): number | null =>
     shops.reduce<number | null>((m, shop) => {
-      const p = basePrice(content, shop, item);
+      const p = ordinaryPrice(content, shop, item);
       return p === null ? m : Math.max(m ?? 0, p);
     }, null);
   const cheapest = (item: string): number | null =>

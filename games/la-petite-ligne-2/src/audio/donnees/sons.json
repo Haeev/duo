@@ -1,7 +1,6 @@
 {
   "pas-herbe": {
     "files": ["effets/pas-herbe-1.ogg", "effets/pas-herbe-2.ogg", "effets/pas-herbe-3.ogg"],
-    "category": "effects",
     "volumeDb": -14,
     "pitchVariation": 0.06,
     "gainVariationDb": 1.5,
@@ -11,7 +10,6 @@
   },
   "pas-terre": {
     "files": ["effets/pas-terre-1.ogg", "effets/pas-terre-2.ogg", "effets/pas-terre-3.ogg"],
-    "category": "effects",
     "volumeDb": -7,
     "pitchVariation": 0.06,
     "gainVariationDb": 1.5,
@@ -21,7 +19,6 @@
   },
   "pas-pave": {
     "files": ["effets/pas-pave-1.ogg", "effets/pas-pave-2.ogg", "effets/pas-pave-3.ogg"],
-    "category": "effects",
     "volumeDb": -7,
     "pitchVariation": 0.05,
     "gainVariationDb": 1.5,
@@ -34,18 +31,12 @@
     "category": "interface",
     "volumeDb": -10,
     "pitchVariation": 0.02,
-    "gainVariationDb": 0.5,
     "priority": 3,
-    "maxVoices": 1,
     "minIntervalMs": 80
   },
   "reussite": {
     "files": ["effets/reussite.ogg"],
-    "category": "effects",
     "volumeDb": -8,
-    "pitchVariation": 0,
-    "gainVariationDb": 0.5,
-    "priority": 2,
     "maxVoices": 3,
     "minIntervalMs": 60
   },
@@ -54,14 +45,10 @@
     "category": "interface",
     "volumeDb": -8,
     "pitchVariation": 0.03,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 1,
     "minIntervalMs": 150
   },
   "asseoir": {
     "files": ["effets/asseoir.ogg"],
-    "category": "effects",
     "volumeDb": -9,
     "pitchVariation": 0.05,
     "gainVariationDb": 1,
@@ -71,101 +58,79 @@
   },
   "ramasser": {
     "files": ["effets/ramasser.ogg"],
-    "category": "effects",
     "volumeDb": -8,
     "pitchVariation": 0.05,
     "gainVariationDb": 1,
-    "priority": 2,
     "maxVoices": 3,
     "minIntervalMs": 60
   },
   "geste-hache": {
     "files": ["effets/geste-hache-1.ogg"],
-    "category": "effects",
     "volumeDb": -3,
     "pitchVariation": 0.06,
     "gainVariationDb": 1.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 120
   },
   "geste-beche": {
     "files": ["effets/geste-beche-1.ogg"],
-    "category": "effects",
     "volumeDb": -6,
     "pitchVariation": 0.06,
     "gainVariationDb": 1.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 120
   },
   "geste-cueillette-sol": {
     "files": ["effets/geste-cueillette-sol-1.ogg"],
-    "category": "effects",
     "volumeDb": -7,
     "pitchVariation": 0.06,
     "gainVariationDb": 1.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 120
   },
   "geste-cueillette-main": {
     "files": ["effets/geste-cueillette-main-1.ogg"],
-    "category": "effects",
     "volumeDb": -7,
     "pitchVariation": 0.06,
     "gainVariationDb": 1.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 120
   },
   "geste-cueillette-haut": {
     "files": ["effets/geste-cueillette-haut-1.ogg"],
-    "category": "effects",
     "volumeDb": -7,
     "pitchVariation": 0.06,
     "gainVariationDb": 1.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 120
   },
   "geste-secoue": {
     "files": ["effets/geste-secoue-1.ogg"],
-    "category": "effects",
     "volumeDb": -5,
     "pitchVariation": 0.06,
     "gainVariationDb": 1.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 120
   },
   "poser": {
     "files": ["effets/poser.ogg"],
-    "category": "effects",
     "volumeDb": -9,
     "pitchVariation": 0.05,
     "gainVariationDb": 1,
-    "priority": 2,
     "maxVoices": 3,
     "minIntervalMs": 60
   },
   "rangement-ouvre": {
     "files": ["effets/rangement-ouvre.ogg"],
-    "category": "effects",
     "volumeDb": -8,
     "pitchVariation": 0.04,
-    "gainVariationDb": 0.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 100
   },
   "rangement-ferme": {
     "files": ["effets/rangement-ferme.ogg"],
-    "category": "effects",
     "volumeDb": -8,
     "pitchVariation": 0.04,
-    "gainVariationDb": 0.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 100
   },
@@ -174,18 +139,12 @@
     "category": "interface",
     "volumeDb": -8,
     "pitchVariation": 0.02,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 1,
     "minIntervalMs": 300
   },
   "monnaie": {
     "files": ["effets/monnaie.ogg"],
     "category": "interface",
     "volumeDb": -11,
-    "pitchVariation": 0,
-    "gainVariationDb": 0.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 80
   },
@@ -194,9 +153,6 @@
     "category": "interface",
     "volumeDb": -9,
     "pitchVariation": 0.03,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 1,
     "minIntervalMs": 100
   },
   "carnet-ferme": {
@@ -204,9 +160,6 @@
     "category": "interface",
     "volumeDb": -9,
     "pitchVariation": 0.03,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 1,
     "minIntervalMs": 100
   },
   "page": {
@@ -223,7 +176,6 @@
     "files": ["effets/choix.ogg"],
     "category": "interface",
     "volumeDb": -6,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
     "priority": 3,
     "maxVoices": 2,
@@ -233,57 +185,41 @@
     "files": ["effets/palier-bas.ogg"],
     "category": "interface",
     "volumeDb": -11,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
-    "priority": 2,
-    "maxVoices": 1,
     "minIntervalMs": 500
   },
   "palier-bonus": {
     "files": ["effets/palier-bonus.ogg"],
     "category": "interface",
     "volumeDb": -11,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
-    "priority": 2,
-    "maxVoices": 1,
     "minIntervalMs": 500
   },
   "eau-pompe": {
     "files": ["effets/eau-pompe.ogg"],
-    "category": "effects",
     "volumeDb": -10,
     "pitchVariation": 0.03,
-    "gainVariationDb": 0.5,
     "priority": 3,
     "maxVoices": 2,
     "minIntervalMs": 300
   },
   "reveil": {
     "files": ["effets/reveil.ogg"],
-    "category": "effects",
     "volumeDb": -10,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
     "priority": 1,
-    "maxVoices": 1,
     "minIntervalMs": 2000
   },
   "train-arrive": {
     "files": ["effets/train-arrive.ogg"],
-    "category": "effects",
     "volumeDb": -8,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
     "priority": 1,
-    "maxVoices": 1,
     "minIntervalMs": 2000
   },
   "embarquement": {
     "files": ["effets/embarquement.ogg"],
-    "category": "effects",
     "volumeDb": -9,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
     "priority": 1,
     "maxVoices": 2,
@@ -291,17 +227,13 @@
   },
   "peche-lancer": {
     "files": ["effets/peche-lancer.ogg"],
-    "category": "effects",
     "volumeDb": -9,
     "pitchVariation": 0.04,
-    "gainVariationDb": 0.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 200
   },
   "peche-bouchon": {
     "files": ["effets/peche-bouchon.ogg"],
-    "category": "effects",
     "volumeDb": -10,
     "pitchVariation": 0.06,
     "gainVariationDb": 1,
@@ -311,7 +243,6 @@
   },
   "peche-touche": {
     "files": ["effets/peche-touche.ogg"],
-    "category": "effects",
     "volumeDb": -6,
     "pitchVariation": 0.02,
     "gainVariationDb": 0,
@@ -321,7 +252,6 @@
   },
   "peche-moulinet": {
     "files": ["effets/peche-moulinet.ogg"],
-    "category": "effects",
     "volumeDb": -8,
     "pitchVariation": 0.05,
     "gainVariationDb": 1,
@@ -331,21 +261,15 @@
   },
   "peche-prise": {
     "files": ["effets/peche-prise.ogg"],
-    "category": "effects",
     "volumeDb": -8,
     "pitchVariation": 0.04,
-    "gainVariationDb": 0.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 300
   },
   "peche-casse": {
     "files": ["effets/peche-casse.ogg"],
-    "category": "effects",
     "volumeDb": -10,
     "pitchVariation": 0.04,
-    "gainVariationDb": 0.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 300
   },
@@ -355,7 +279,6 @@
       "effets/cuisine-decoupe-2.ogg",
       "effets/cuisine-decoupe-3.ogg"
     ],
-    "category": "effects",
     "volumeDb": -10,
     "pitchVariation": 0.06,
     "gainVariationDb": 1.5,
@@ -365,7 +288,6 @@
   },
   "cuisine-mijote": {
     "files": ["effets/cuisine-mijote.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.04,
     "gainVariationDb": 1,
@@ -375,7 +297,6 @@
   },
   "cuisine-friture": {
     "files": ["effets/cuisine-friture.ogg"],
-    "category": "effects",
     "volumeDb": -13,
     "pitchVariation": 0.04,
     "gainVariationDb": 1,
@@ -385,37 +306,27 @@
   },
   "plat-reussi": {
     "files": ["effets/plat-reussi.ogg"],
-    "category": "effects",
     "volumeDb": -8,
-    "pitchVariation": 0,
-    "gainVariationDb": 0.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 400
   },
   "plat-rate": {
     "files": ["effets/plat-rate.ogg"],
-    "category": "effects",
     "volumeDb": -9,
     "pitchVariation": 0.02,
-    "gainVariationDb": 0.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 400
   },
   "meuble-poser": {
     "files": ["effets/meuble-poser-1.ogg", "effets/meuble-poser-2.ogg"],
-    "category": "effects",
     "volumeDb": -8,
     "pitchVariation": 0.05,
     "gainVariationDb": 1,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 150
   },
   "meuble-tourner": {
     "files": ["effets/meuble-tourner.ogg"],
-    "category": "effects",
     "volumeDb": -10,
     "pitchVariation": 0.05,
     "gainVariationDb": 1,
@@ -425,61 +336,45 @@
   },
   "meuble-soulever": {
     "files": ["effets/meuble-soulever.ogg"],
-    "category": "effects",
     "volumeDb": -9,
     "pitchVariation": 0.05,
     "gainVariationDb": 1,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 150
   },
   "meuble-ranger": {
     "files": ["effets/meuble-ranger.ogg"],
-    "category": "effects",
     "volumeDb": -9,
     "pitchVariation": 0.04,
-    "gainVariationDb": 0.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 200
   },
   "porte": {
     "files": ["effets/porte.ogg"],
-    "category": "effects",
     "volumeDb": -10,
     "pitchVariation": 0.04,
     "gainVariationDb": 1,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 600
   },
   "clochette-boutique": {
     "files": ["effets/clochette-boutique.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.01,
     "gainVariationDb": 1,
-    "priority": 2,
-    "maxVoices": 1,
     "minIntervalMs": 1500
   },
   "pieces-achat": {
     "files": ["effets/pieces-achat.ogg"],
-    "category": "effects",
     "volumeDb": -11,
     "pitchVariation": 0.04,
-    "gainVariationDb": 0.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 200
   },
   "pieces-vente": {
     "files": ["effets/pieces-vente.ogg"],
-    "category": "effects",
     "volumeDb": -11,
     "pitchVariation": 0.04,
-    "gainVariationDb": 0.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 200
   },
@@ -487,71 +382,49 @@
     "files": ["effets/decision-accord.ogg"],
     "category": "interface",
     "volumeDb": -7,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
     "priority": 1,
-    "maxVoices": 1,
     "minIntervalMs": 500
   },
   "decision-desaccord": {
     "files": ["effets/decision-desaccord.ogg"],
     "category": "interface",
     "volumeDb": -9,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
-    "priority": 2,
-    "maxVoices": 1,
     "minIntervalMs": 500
   },
   "photo-declic": {
     "files": ["effets/photo-declic.ogg"],
-    "category": "effects",
     "volumeDb": -8,
     "pitchVariation": 0.03,
-    "gainVariationDb": 0.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 300
   },
   "cloche-marthe": {
     "files": ["effets/cloche-marthe.ogg"],
-    "category": "effects",
     "volumeDb": -10,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
     "priority": 1,
-    "maxVoices": 1,
     "minIntervalMs": 2000
   },
   "cloche-marthe-coup": {
     "files": ["effets/cloche-marthe-coup.ogg"],
-    "category": "effects",
     "volumeDb": -10,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
     "priority": 1,
-    "maxVoices": 1,
     "minIntervalMs": 1000
   },
   "cloche-felee": {
     "files": ["effets/cloche-felee.ogg"],
-    "category": "effects",
     "volumeDb": -11,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
     "priority": 1,
-    "maxVoices": 1,
     "minIntervalMs": 2000
   },
   "passage-a-niveau": {
     "files": ["effets/passage-a-niveau.ogg"],
-    "category": "effects",
     "volumeDb": -13,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
-    "priority": 2,
-    "maxVoices": 1,
-    "minIntervalMs": 0,
     "loop": {
       "from": 0.437,
       "to": 3.011
@@ -559,17 +432,13 @@
   },
   "cinq-douze": {
     "files": ["effets/cinq-douze.ogg"],
-    "category": "effects",
     "volumeDb": -8,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
     "priority": 1,
-    "maxVoices": 1,
     "minIntervalMs": 2000
   },
   "pas-bois": {
     "files": ["effets/pas-bois-1.ogg", "effets/pas-bois-2.ogg", "effets/pas-bois-3.ogg"],
-    "category": "effects",
     "volumeDb": -6,
     "pitchVariation": 0.05,
     "gainVariationDb": 1.5,
@@ -579,7 +448,6 @@
   },
   "pas-eau": {
     "files": ["effets/pas-eau-1.ogg", "effets/pas-eau-2.ogg", "effets/pas-eau-3.ogg"],
-    "category": "effects",
     "volumeDb": -15,
     "pitchVariation": 0.06,
     "gainVariationDb": 1.5,
@@ -589,7 +457,6 @@
   },
   "pas-gravier": {
     "files": ["effets/pas-gravier-1.ogg", "effets/pas-gravier-2.ogg", "effets/pas-gravier-3.ogg"],
-    "category": "effects",
     "volumeDb": -10,
     "pitchVariation": 0.05,
     "gainVariationDb": 1.5,
@@ -599,7 +466,6 @@
   },
   "pas-tapis": {
     "files": ["effets/pas-tapis-1.ogg", "effets/pas-tapis-2.ogg", "effets/pas-tapis-3.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.05,
     "gainVariationDb": 1.5,
@@ -613,7 +479,6 @@
       "effets/draisine-balancier-2.ogg",
       "effets/draisine-balancier-3.ogg"
     ],
-    "category": "effects",
     "volumeDb": -13,
     "pitchVariation": 0.05,
     "gainVariationDb": 1.5,
@@ -623,23 +488,15 @@
   },
   "draisine-bloque": {
     "files": ["effets/draisine-bloque.ogg"],
-    "category": "effects",
     "volumeDb": -11,
     "pitchVariation": 0.04,
     "gainVariationDb": 1,
-    "priority": 2,
-    "maxVoices": 1,
     "minIntervalMs": 250
   },
   "draisine-roulement-lente": {
     "files": ["effets/draisine-roulement-lente.ogg"],
-    "category": "effects",
     "volumeDb": -20,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
-    "priority": 2,
-    "maxVoices": 1,
-    "minIntervalMs": 0,
     "loop": {
       "from": 0.3,
       "to": 5.3
@@ -647,13 +504,8 @@
   },
   "draisine-roulement-moyenne": {
     "files": ["effets/draisine-roulement-moyenne.ogg"],
-    "category": "effects",
     "volumeDb": -18,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
-    "priority": 2,
-    "maxVoices": 1,
-    "minIntervalMs": 0,
     "loop": {
       "from": 0.3,
       "to": 3.3
@@ -661,13 +513,8 @@
   },
   "draisine-roulement-rapide": {
     "files": ["effets/draisine-roulement-rapide.ogg"],
-    "category": "effects",
     "volumeDb": -16,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
-    "priority": 2,
-    "maxVoices": 1,
-    "minIntervalMs": 0,
     "loop": {
       "from": 0.3,
       "to": 3.3
@@ -675,7 +522,6 @@
   },
   "draisine-joint": {
     "files": ["effets/draisine-joint-1.ogg", "effets/draisine-joint-2.ogg"],
-    "category": "effects",
     "volumeDb": -14,
     "pitchVariation": 0.05,
     "gainVariationDb": 1.5,
@@ -685,77 +531,52 @@
   },
   "draisine-frein": {
     "files": ["effets/draisine-frein.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.04,
     "gainVariationDb": 1,
-    "priority": 2,
-    "maxVoices": 1,
     "minIntervalMs": 500
   },
   "draisine-butee": {
     "files": ["effets/draisine-butee.ogg"],
-    "category": "effects",
     "volumeDb": -10,
     "pitchVariation": 0.03,
     "gainVariationDb": 1,
-    "priority": 2,
-    "maxVoices": 1,
     "minIntervalMs": 500
   },
   "draisine-avertissement": {
     "files": ["effets/draisine-avertissement.ogg"],
-    "category": "effects",
     "volumeDb": -9,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
     "priority": 1,
-    "maxVoices": 1,
     "minIntervalMs": 2000
   },
   "applaudissements-polis": {
     "files": ["effets/applaudissements-polis.ogg"],
-    "category": "effects",
     "volumeDb": -10,
     "pitchVariation": 0.03,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 1,
     "minIntervalMs": 2000
   },
   "applaudissements-chaleureux": {
     "files": ["effets/applaudissements-chaleureux.ogg"],
-    "category": "effects",
     "volumeDb": -8,
     "pitchVariation": 0.03,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 1,
     "minIntervalMs": 2000
   },
   "applaudissements-enthousiastes": {
     "files": ["effets/applaudissements-enthousiastes.ogg"],
-    "category": "effects",
     "volumeDb": -6,
     "pitchVariation": 0.03,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 1,
     "minIntervalMs": 2000
   },
   "epuisette-plonge": {
     "files": ["effets/epuisette-plonge.ogg"],
-    "category": "effects",
     "volumeDb": -8,
     "pitchVariation": 0.04,
-    "gainVariationDb": 0.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 300
   },
   "epuisette-rate": {
     "files": ["effets/epuisette-rate.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.06,
     "gainVariationDb": 1,
@@ -765,53 +586,37 @@
   },
   "quilles-lache": {
     "files": ["effets/quilles-lache-1.ogg", "effets/quilles-lache-2.ogg"],
-    "category": "effects",
     "volumeDb": -9,
     "pitchVariation": 0.04,
     "gainVariationDb": 1.0,
-    "priority": 2,
-    "maxVoices": 2,
-    "minIntervalMs": 0
+    "maxVoices": 2
   },
   "quilles-roulement-court": {
     "files": ["effets/quilles-roulement-court.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.02,
-    "gainVariationDb": 0.5,
     "priority": 3,
-    "maxVoices": 2,
-    "minIntervalMs": 0
+    "maxVoices": 2
   },
   "quilles-rigole": {
     "files": ["effets/quilles-rigole.ogg"],
-    "category": "effects",
     "volumeDb": -11,
     "pitchVariation": 0.02,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 2,
-    "minIntervalMs": 0
+    "maxVoices": 2
   },
   "quilles-hors": {
     "files": ["effets/quilles-hors-1.ogg", "effets/quilles-hors-2.ogg"],
-    "category": "effects",
     "volumeDb": -13,
     "pitchVariation": 0.03,
     "gainVariationDb": 0.8,
     "priority": 3,
-    "maxVoices": 2,
-    "minIntervalMs": 0
+    "maxVoices": 2
   },
   "quilles-saut": {
     "files": ["effets/quilles-saut.ogg"],
-    "category": "effects",
     "volumeDb": -9,
     "pitchVariation": 0.02,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 2,
-    "minIntervalMs": 0
+    "maxVoices": 2
   },
   "quilles-chute-une": {
     "files": [
@@ -819,13 +624,10 @@
       "effets/quilles-chute-une-2.ogg",
       "effets/quilles-chute-une-3.ogg"
     ],
-    "category": "effects",
     "volumeDb": -8,
     "pitchVariation": 0.04,
     "gainVariationDb": 1.0,
-    "priority": 2,
-    "maxVoices": 3,
-    "minIntervalMs": 0
+    "maxVoices": 3
   },
   "quilles-chute-quelques": {
     "files": [
@@ -833,13 +635,10 @@
       "effets/quilles-chute-quelques-2.ogg",
       "effets/quilles-chute-quelques-3.ogg"
     ],
-    "category": "effects",
     "volumeDb": -7,
     "pitchVariation": 0.04,
     "gainVariationDb": 1.0,
-    "priority": 2,
-    "maxVoices": 3,
-    "minIntervalMs": 0
+    "maxVoices": 3
   },
   "quilles-chute-beaucoup": {
     "files": [
@@ -847,242 +646,163 @@
       "effets/quilles-chute-beaucoup-2.ogg",
       "effets/quilles-chute-beaucoup-3.ogg"
     ],
-    "category": "effects",
     "volumeDb": -6,
     "pitchVariation": 0.03,
     "gainVariationDb": 1.0,
-    "priority": 2,
-    "maxVoices": 3,
-    "minIntervalMs": 0
+    "maxVoices": 3
   },
   "quilles-touche": {
     "files": ["effets/quilles-touche-1.ogg", "effets/quilles-touche-2.ogg"],
-    "category": "effects",
     "volumeDb": -10,
     "pitchVariation": 0.04,
     "gainVariationDb": 1.0,
     "priority": 3,
-    "maxVoices": 3,
-    "minIntervalMs": 0
+    "maxVoices": 3
   },
   "quilles-chef": {
     "files": ["effets/quilles-chef.ogg"],
-    "category": "effects",
     "volumeDb": -8,
     "pitchVariation": 0.01,
-    "gainVariationDb": 0.5,
     "priority": 1,
-    "maxVoices": 2,
-    "minIntervalMs": 0
+    "maxVoices": 2
   },
   "quilles-butee": {
     "files": ["effets/quilles-butee.ogg"],
-    "category": "effects",
     "volumeDb": -9,
     "pitchVariation": 0.03,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 2,
-    "minIntervalMs": 0
+    "maxVoices": 2
   },
   "quilles-tronc": {
     "files": ["effets/quilles-tronc-1.ogg", "effets/quilles-tronc-2.ogg"],
-    "category": "effects",
     "volumeDb": -10,
     "pitchVariation": 0.03,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 2,
-    "minIntervalMs": 0
+    "maxVoices": 2
   },
   "quilles-lot": {
     "files": ["effets/quilles-lot.ogg"],
-    "category": "effects",
     "volumeDb": -8,
-    "pitchVariation": 0.0,
     "gainVariationDb": 0.0,
     "priority": 1,
-    "maxVoices": 2,
-    "minIntervalMs": 0
+    "maxVoices": 2
   },
   "quilles-record": {
     "files": ["effets/quilles-record.ogg"],
-    "category": "effects",
     "volumeDb": -7,
-    "pitchVariation": 0.0,
     "gainVariationDb": 0.0,
     "priority": 1,
-    "maxVoices": 2,
-    "minIntervalMs": 0
+    "maxVoices": 2
   },
   "quilles-roulement-1": {
     "files": ["effets/quilles-roulement-1.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.015,
-    "gainVariationDb": 0.5,
     "priority": 3,
-    "maxVoices": 3,
-    "minIntervalMs": 0
+    "maxVoices": 3
   },
   "quilles-roulement-2": {
     "files": ["effets/quilles-roulement-2.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.015,
-    "gainVariationDb": 0.5,
     "priority": 3,
-    "maxVoices": 3,
-    "minIntervalMs": 0
+    "maxVoices": 3
   },
   "quilles-roulement-3": {
     "files": ["effets/quilles-roulement-3.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.015,
-    "gainVariationDb": 0.5,
     "priority": 3,
-    "maxVoices": 3,
-    "minIntervalMs": 0
+    "maxVoices": 3
   },
   "quilles-roulement-4": {
     "files": ["effets/quilles-roulement-4.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.015,
-    "gainVariationDb": 0.5,
     "priority": 3,
-    "maxVoices": 3,
-    "minIntervalMs": 0
+    "maxVoices": 3
   },
   "quilles-roulement-5": {
     "files": ["effets/quilles-roulement-5.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.015,
-    "gainVariationDb": 0.5,
     "priority": 3,
-    "maxVoices": 3,
-    "minIntervalMs": 0
+    "maxVoices": 3
   },
   "quilles-roulement-6": {
     "files": ["effets/quilles-roulement-6.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.015,
-    "gainVariationDb": 0.5,
     "priority": 3,
-    "maxVoices": 3,
-    "minIntervalMs": 0
+    "maxVoices": 3
   },
   "quilles-roulement-7": {
     "files": ["effets/quilles-roulement-7.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.015,
-    "gainVariationDb": 0.5,
     "priority": 3,
-    "maxVoices": 3,
-    "minIntervalMs": 0
+    "maxVoices": 3
   },
   "quilles-roulement-8": {
     "files": ["effets/quilles-roulement-8.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.015,
-    "gainVariationDb": 0.5,
     "priority": 3,
-    "maxVoices": 3,
-    "minIntervalMs": 0
+    "maxVoices": 3
   },
   "course-prepare": {
     "files": ["effets/course-cloche-coup.ogg"],
-    "category": "effects",
     "volumeDb": -17,
-    "pitchVariation": 0.02,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 1,
-    "minIntervalMs": 0
+    "pitchVariation": 0.02
   },
   "course-depart": {
     "files": ["effets/course-sifflet.ogg"],
-    "category": "effects",
     "volumeDb": -14,
     "pitchVariation": 0.01,
     "gainVariationDb": 0.3,
-    "priority": 1,
-    "maxVoices": 1,
-    "minIntervalMs": 0
+    "priority": 1
   },
   "course-demi-tour": {
     "files": ["effets/draisine-frein.ogg"],
-    "category": "effects",
     "volumeDb": -17,
-    "pitchVariation": 0.03,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 1,
-    "minIntervalMs": 0
+    "pitchVariation": 0.03
   },
   "course-arrivee": {
     "files": ["effets/course-cloche.ogg"],
-    "category": "effects",
     "volumeDb": -11,
     "pitchVariation": 0.01,
     "gainVariationDb": 0.3,
-    "priority": 1,
-    "maxVoices": 1,
-    "minIntervalMs": 0
+    "priority": 1
   },
   "course-record": {
     "files": ["effets/course-record.ogg"],
-    "category": "effects",
     "volumeDb": -9,
-    "pitchVariation": 0.0,
     "gainVariationDb": 0.0,
-    "priority": 1,
-    "maxVoices": 1,
-    "minIntervalMs": 0
+    "priority": 1
   },
   "course-abandon": {
     "files": ["effets/draisine-butee.ogg"],
-    "category": "effects",
     "volumeDb": -23,
     "pitchVariation": 0.04,
-    "gainVariationDb": 0.5,
-    "priority": 3,
-    "maxVoices": 1,
-    "minIntervalMs": 0
+    "priority": 3
   },
   "rue-lire": {
     "files": ["effets/rue-lire-1.ogg", "effets/rue-lire-2.ogg", "effets/rue-lire-3.ogg"],
-    "category": "effects",
     "volumeDb": -6,
     "pitchVariation": 0.03,
-    "gainVariationDb": 0.5,
     "priority": 3,
-    "maxVoices": 1,
     "minIntervalMs": 300
   },
   "rue-ecouter": {
     "system": "rue",
     "files": ["effets/rue-ecouter.ogg"],
-    "category": "effects",
     "volumeDb": -12,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
-    "priority": 3,
-    "maxVoices": 1,
-    "minIntervalMs": 0
+    "priority": 3
   },
   "rue-nourrir": {
     "system": "rue",
     "files": ["effets/rue-nourrir-1.ogg", "effets/rue-nourrir-2.ogg"],
-    "category": "effects",
     "volumeDb": -11,
     "pitchVariation": 0.03,
-    "gainVariationDb": 0.5,
     "priority": 3,
     "maxVoices": 2,
     "minIntervalMs": 500
@@ -1090,21 +810,14 @@
   "rue-attendre": {
     "system": "rue",
     "files": ["effets/rue-attendre.ogg"],
-    "category": "effects",
     "volumeDb": -6,
-    "pitchVariation": 0,
-    "gainVariationDb": 0.5,
-    "priority": 3,
-    "maxVoices": 1,
-    "minIntervalMs": 0
+    "priority": 3
   },
   "rue-chiner": {
     "system": "rue",
     "files": ["effets/rue-chiner-1.ogg", "effets/rue-chiner-2.ogg", "effets/rue-chiner-3.ogg"],
-    "category": "effects",
     "volumeDb": -11,
     "pitchVariation": 0.04,
-    "gainVariationDb": 0.5,
     "priority": 3,
     "maxVoices": 2,
     "minIntervalMs": 300
@@ -1112,21 +825,15 @@
   "rue-service-cloche": {
     "system": "service",
     "files": ["effets/rue-service-cloche.ogg"],
-    "category": "effects",
     "volumeDb": -8,
-    "pitchVariation": 0,
-    "gainVariationDb": 0.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 150
   },
   "rue-service-ticket": {
     "system": "service",
     "files": ["effets/rue-service-ticket.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.03,
-    "gainVariationDb": 0.5,
     "priority": 3,
     "maxVoices": 2,
     "minIntervalMs": 150
@@ -1134,10 +841,8 @@
   "rue-service-assiette": {
     "system": "service",
     "files": ["effets/rue-service-assiette-1.ogg", "effets/rue-service-assiette-2.ogg"],
-    "category": "effects",
     "volumeDb": -13,
     "pitchVariation": 0.04,
-    "gainVariationDb": 0.5,
     "priority": 3,
     "maxVoices": 2,
     "minIntervalMs": 100
@@ -1145,211 +850,134 @@
   "rue-service-content": {
     "system": "service",
     "files": ["effets/rue-service-content.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.02,
-    "gainVariationDb": 0.5,
-    "priority": 3,
-    "maxVoices": 1,
-    "minIntervalMs": 0
+    "priority": 3
   },
   "rue-service-impatient": {
     "system": "service",
     "files": ["effets/rue-service-impatient.ogg"],
-    "category": "effects",
     "volumeDb": -13,
     "pitchVariation": 0.02,
-    "gainVariationDb": 0.5,
     "priority": 3,
-    "maxVoices": 1,
     "minIntervalMs": 600
   },
   "rue-service-parti": {
     "system": "service",
     "files": ["effets/rue-service-parti.ogg"],
-    "category": "effects",
     "volumeDb": -11,
     "pitchVariation": 0.02,
-    "gainVariationDb": 0.5,
-    "priority": 3,
-    "maxVoices": 1,
-    "minIntervalMs": 0
+    "priority": 3
   },
   "rue-service-tablier-appel": {
     "system": "service",
     "files": ["effets/rue-service-tablier-appel.ogg"],
-    "category": "effects",
-    "volumeDb": -10,
-    "pitchVariation": 0,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 1,
-    "minIntervalMs": 0
+    "volumeDb": -10
   },
   "rue-service-tablier-fait": {
     "system": "service",
     "files": ["effets/rue-service-tablier-fait.ogg"],
-    "category": "effects",
-    "volumeDb": -10,
-    "pitchVariation": 0,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 1,
-    "minIntervalMs": 0
+    "volumeDb": -10
   },
   "rue-service-tablier-annule": {
     "system": "service",
     "files": ["effets/rue-service-tablier-annule.ogg"],
-    "category": "effects",
     "volumeDb": -13,
-    "pitchVariation": 0,
-    "gainVariationDb": 0.5,
-    "priority": 3,
-    "maxVoices": 1,
-    "minIntervalMs": 0
+    "priority": 3
   },
   "rue-service-ouverture": {
     "system": "service",
     "files": ["effets/rue-service-ouverture.ogg"],
-    "category": "effects",
-    "volumeDb": -11,
-    "pitchVariation": 0,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 1,
-    "minIntervalMs": 0
+    "volumeDb": -11
   },
   "rue-service-pieces": {
     "system": "service",
     "files": ["effets/rue-service-pieces.ogg"],
-    "category": "effects",
     "volumeDb": -10,
-    "pitchVariation": 0.02,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 1,
-    "minIntervalMs": 0
+    "pitchVariation": 0.02
   },
   "rue-service-vaisselle": {
     "system": "service",
     "files": ["effets/rue-service-vaisselle-1.ogg", "effets/rue-service-vaisselle-2.ogg"],
-    "category": "effects",
     "volumeDb": -15,
     "pitchVariation": 0.03,
-    "gainVariationDb": 0.5,
     "priority": 3,
-    "maxVoices": 1,
     "minIntervalMs": 1000
   },
   "rue-tram-sonnette": {
     "system": "tramway",
     "files": ["effets/rue-tram-sonnette.ogg"],
-    "category": "effects",
     "volumeDb": -9,
     "pitchVariation": 0.01,
     "gainVariationDb": 0,
     "priority": 1,
-    "maxVoices": 1,
     "minIntervalMs": 900
   },
   "rue-tram-freinage": {
     "system": "tramway",
     "files": ["effets/rue-tram-freinage.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.03,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 1,
     "minIntervalMs": 2000
   },
   "rue-tram-depart": {
     "system": "tramway",
     "files": ["effets/rue-tram-depart.ogg"],
-    "category": "effects",
     "volumeDb": -14,
     "pitchVariation": 0.02,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 1,
     "minIntervalMs": 2000
   },
   "rue-tram-courbe": {
     "system": "tramway",
     "files": ["effets/rue-tram-courbe.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.04,
-    "gainVariationDb": 0.5,
-    "priority": 2,
-    "maxVoices": 1,
     "minIntervalMs": 2000
   },
   "rue-tram-portes": {
     "system": "tramway",
     "files": ["effets/rue-tram-portes-1.ogg", "effets/rue-tram-portes-2.ogg"],
-    "category": "effects",
     "volumeDb": -12,
     "pitchVariation": 0.03,
-    "gainVariationDb": 0.5,
     "priority": 3,
-    "maxVoices": 1,
     "minIntervalMs": 600
   },
   "rue-tram-perche": {
     "system": "tramway",
     "files": ["effets/rue-tram-perche-1.ogg", "effets/rue-tram-perche-2.ogg"],
-    "category": "effects",
     "volumeDb": -16,
     "pitchVariation": 0.05,
     "gainVariationDb": 1,
     "priority": 3,
-    "maxVoices": 1,
     "minIntervalMs": 400
   },
   "rue-tram-poincon": {
     "system": "tramway",
     "files": ["effets/rue-tram-poincon-1.ogg", "effets/rue-tram-poincon-2.ogg"],
-    "category": "effects",
     "volumeDb": -11,
     "pitchVariation": 0.04,
-    "gainVariationDb": 0.5,
-    "priority": 2,
     "maxVoices": 2,
     "minIntervalMs": 100
   },
   "rue-tram-trajet": {
     "system": "tramway",
     "files": ["effets/rue-tram-trajet.ogg"],
-    "category": "effects",
     "volumeDb": -16,
-    "pitchVariation": 0,
     "gainVariationDb": 0,
-    "priority": 2,
-    "maxVoices": 1,
-    "minIntervalMs": 0,
     "loop": { "from": 0.5, "to": 7.7 }
   },
   "rue-tram-rendez-vous": {
     "system": "tramway",
     "files": ["effets/rue-tram-rendez-vous.ogg"],
-    "category": "effects",
     "volumeDb": -9,
-    "pitchVariation": 0,
-    "gainVariationDb": 0,
-    "priority": 2,
-    "maxVoices": 1,
-    "minIntervalMs": 0
+    "gainVariationDb": 0
   },
   "rue-tram-tableau": {
     "system": "tramway",
     "files": ["effets/rue-tram-tableau.ogg"],
-    "category": "effects",
     "volumeDb": -13,
     "pitchVariation": 0.04,
-    "gainVariationDb": 0.5,
     "priority": 3,
-    "maxVoices": 1,
     "minIntervalMs": 150
   }
 }
