@@ -84,7 +84,7 @@ function parcours(
   return { m, noeuds };
 }
 
-function facadeEtPlace(
+export function facadeEtPlace(
   rect: readonly [number, number, number, number],
   porte: Point,
 ): { facade: string; position: number } {
