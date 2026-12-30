@@ -358,7 +358,13 @@ export class Circulation {
     for (const p of bloc.passages) {
       const etat = this.passages[p.groupe];
       if (etat?.par !== null) return false;
-      if (etat.relais < this.temps && this.temps - etat.ouvert < REGLAGES.passage.pietons)
+      // Les piétons ont leurs secondes, sauf devant une voiture qui attend depuis longtemps.
+      const { pietons, convoiLong } = REGLAGES.passage;
+      if (
+        etat.relais < this.temps &&
+        this.temps - etat.ouvert < pietons &&
+        c.immobile < convoiLong.attend
+      )
         return false;
     }
     // Premier arrivé, premier servi: personne n'attend depuis plus longtemps la même chose.
@@ -963,7 +969,7 @@ export class Circulation {
         }
     // Déjà dans le flanc: il en ressort vers la place libre la plus proche, toujours la même. D'un côté puis
     // de l'autre, entre un meuble et la caisse, il y restait.
-    const pas = Math.max(patience.pousse * dt, Math.min(0.05 - libre, 0.1));
+    const pas = Math.max(patience.pousse * dt, Math.min(0.1 - libre, 0.15));
     for (let r = 0.1; r <= 2; r += 0.1)
       for (let a = 0; a < 16; a++) {
         const vx = Math.cos((a * Math.PI) / 8);

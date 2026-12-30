@@ -38,7 +38,7 @@ pnpm circulation --delais                        refait `delais.json`, si la fou
 - **La rue se souvient**: qui vient d'être poussé est prévenu; la voiture suivante lui laisse 2 s, pas dix.
 - **Un joueur coincé** entre un meuble et la caisse sort vers la place libre la plus proche, jamais vers l'avant. Tant qu'il n'est pas sorti, elle freine.
 - **Derrière un joueur qui marche**, la patience court comme à l'arrêt. Quand elle a roulé 10 m à son pas sans s'arrêter, le compte s'efface: `depasse` mesure donc jusqu'à la route libre **ou** jusqu'à ce pas-là, plus jusqu'au bout de sa promenade.
-- **Aux passages**, une voiture arrêtée depuis plus de 20 s suit dans la même fermeture jusqu'à 20 s, au lieu de 10.
+- **Aux passages**, une voiture arrêtée depuis plus de 20 s suit dans la même fermeture jusqu'à 20 s, au lieu de 10, et n'attend plus les 5 s laissées aux piétons.
 
 ## Ce qu'il ne dit pas
 

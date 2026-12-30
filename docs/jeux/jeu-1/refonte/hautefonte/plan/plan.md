@@ -493,13 +493,13 @@ Trois lectures côte à côte (part des centres, plus grand vide, plus long traj
 | Heure | Mesure | place | boulevard | rue commerçante | rue secondaire | cour d'îlot | hall et quai de gare |
 |---|---|---|---|---|---|---|---|
 | 12 h 15 | aujourd'hui | 9 %, 6,7 m, 3 m | 8 %, 10,7 m, 9 m | 51 %, 5,5 m, 5 m | 31 %, 13,9 m, 22 m | 19 %, 6,6 m, 0 m | 1 %, 10,0 m, 15 m |
-| 12 h 15 | après branchement, sans les 14 véhicules à lever ni leurs remplaçants | 9 %, 7,4 m, 3 m | 7 %, 10,7 m, 9 m | 44 %, 5,7 m, 5 m | 26 %, 13,9 m, 49 m | 19 %, 6,6 m, 0 m | 1 %, 10,0 m, 15 m |
+| 12 h 15 | après branchement, sans les 15 véhicules à lever ni leurs remplaçants | 8 %, 7,4 m, 3 m | 7 %, 10,7 m, 9 m | 44 %, 5,7 m, 5 m | 26 %, 13,9 m, 49 m | 19 %, 6,6 m, 0 m | 1 %, 10,0 m, 15 m |
 | 12 h 15 | pendant l'étape de l'histoire | 9 %, 6,7 m, 3 m | 8 %, 10,7 m, 9 m | 51 %, 5,5 m, 5 m | 31 %, 13,9 m, 22 m | 19 %, 6,6 m, 0 m | 1 %, 10,0 m, 15 m |
 | 19 h 15 | aujourd'hui | 9 %, 7,2 m, 5 m | 4 %, 10,7 m, 24 m | 51 %, 5,5 m, 5 m | 25 %, 13,6 m, 34 m | 19 %, 6,6 m, 0 m | 7 %, 7,8 m, 11 m |
-| 19 h 15 | après branchement, sans les 14 véhicules à lever ni leurs remplaçants | 9 %, 7,4 m, 5 m | 4 %, 10,7 m, 24 m | 44 %, 5,7 m, 5 m | 21 %, 13,6 m, 49 m | 19 %, 6,6 m, 0 m | 7 %, 7,8 m, 11 m |
+| 19 h 15 | après branchement, sans les 15 véhicules à lever ni leurs remplaçants | 8 %, 7,4 m, 5 m | 4 %, 10,7 m, 24 m | 44 %, 5,7 m, 5 m | 20 %, 13,6 m, 49 m | 19 %, 6,6 m, 0 m | 7 %, 7,8 m, 11 m |
 | 19 h 15 | pendant l'étape de l'histoire | 9 %, 7,2 m, 5 m | 4 %, 10,7 m, 24 m | 51 %, 5,5 m, 5 m | 25 %, 13,6 m, 34 m | 19 %, 6,6 m, 0 m | 7 %, 7,8 m, 11 m |
 | 22 h | aujourd'hui | 7 %, 8,2 m, 5 m | 29 %, 11,6 m, 20 m | 45 %, 9,0 m, 19 m | 51 %, 14,4 m, 37 m | 87 %, 6,6 m, 0 m | 20 %, 10,0 m, 45 m |
-| 22 h | après branchement, sans les 14 véhicules à lever ni leurs remplaçants | 7 %, 8,2 m, 5 m | 27 %, 11,6 m, 27 m | 38 %, 9,0 m, 19 m | 46 %, 15,2 m, 49 m | 87 %, 6,6 m, 0 m | 20 %, 10,0 m, 45 m |
+| 22 h | après branchement, sans les 15 véhicules à lever ni leurs remplaçants | 7 %, 8,2 m, 5 m | 27 %, 11,6 m, 27 m | 37 %, 9,0 m, 19 m | 45 %, 15,2 m, 49 m | 87 %, 6,6 m, 0 m | 20 %, 10,0 m, 45 m |
 | 22 h | pendant l'étape de l'histoire | 8 %, 8,2 m, 5 m | 29 %, 11,6 m, 20 m | 45 %, 9,0 m, 19 m | 51 %, 14,4 m, 37 m | 87 %, 6,6 m, 0 m | 20 %, 10,0 m, 45 m |
 <!-- genere:densite-variantes:fin -->
 
