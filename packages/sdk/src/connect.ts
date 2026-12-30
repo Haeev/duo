@@ -333,7 +333,12 @@ function createContext<TAction extends string>(
       return failedHere(moment, 'write-error');
     }
     const bytes = new TextEncoder().encode(json);
-    snapshot.weighed?.(bytes.byteLength);
+    try {
+      snapshot.weighed?.(bytes.byteLength);
+    } catch (error) {
+      // Un rappel du jeu ne retient jamais l'écriture, ni la sortie qui l'attend.
+      log.error('sauvegarde: le rappel weighed a échoué', String(error));
+    }
     if (bytes.byteLength > manifest.saves.maxBytes) {
       log.error(
         `sauvegarde: ${bytes.byteLength} octets, plus que maxBytes (${manifest.saves.maxBytes})`,

@@ -271,4 +271,32 @@ describe('le poids d’une sauvegarde (`weighed`)', () => {
     }
     expect(messages[1]).toEqual(messages[0]);
   });
+
+  it('un rappel qui lève n’empêche ni la sauvegarde ni la sortie, et le journal le dit', async () => {
+    const { duo, send, received, last } = await open(init('host'));
+    const stopped = vi.fn();
+    duo.on('stop', stopped);
+    const weighed = (): void => {
+      throw new Error('rappel cassé');
+    };
+    const written = asHost(duo).saves.write('auto', { ...snapshot, weighed });
+    await settle();
+    const first = last('saveWrite');
+    if (first === undefined) throw new Error('rien d’écrit');
+    send({ type: 'saveResult', requestId: first.requestId, status: 'ok' });
+    expect(await written).toBe('ok');
+    asHost(duo).saves.provide(() => ({ ...snapshot, weighed }));
+    // Une partie prête: en plein chargement, la sortie n'écrit rien.
+    void duo.ready();
+    send({ type: 'stop', reason: 'quit', save: true });
+    await settle();
+    const exit = last('saveWrite');
+    if (exit?.moment !== 'exit') throw new Error('pas de sauvegarde de sortie');
+    send({ type: 'saveResult', requestId: exit.requestId, status: 'ok' });
+    await settle();
+    expect(last('sessionEnd')).toBeDefined();
+    expect(stopped).toHaveBeenCalledTimes(1);
+    const told = received.filter((m) => m.type === 'log' && m.message.includes('weighed'));
+    expect(told).toHaveLength(2);
+  });
 });
