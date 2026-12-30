@@ -205,13 +205,13 @@ BAT = {b['code']: b for b in B}
 # Objets posés (dessin et contrôles): veilleuses, lanternes, braseros, bancs, repères.
 LANTERNES_QUAI = [(52.0 + 3.8 * i, 211.4) for i in range(12)]
 SAMOVAR = (90.0, 208.6)
-POTEAUX = (55.5, 63.5, 73.5, 80.5, 88.5, 99.5, 106.5, 113.5, 118.5, 127.5, 137.5, 144.5)
+POTEAUX = (53.5, 61.5, 69.5, 78.25, 88.5, 100.5, 107.5, 113.5, 122.5, 132.5, 137.5, 146.5)
 VEILLEUSES = []
 for i in range(24):
     # Niche dans la façade tous les 7,8 m, ou poteau au bord amont: posé dans mobilier.json, décalé
     # de 1 à 3 m du pas régulier pour ne se tenir ni devant une porte, ni une fenêtre, ni une enseigne.
     VEILLEUSES.append((54.0 + 3.9 * i, 148.8) if i % 2 == 0 else (POTEAUX[i // 2], 150.4))
-BRASEROS = [(49.0, 160.0), (97.5, 160.5), (139.0, 158.5)]   # bas (placette), milieu (trouée), haut
+BRASEROS = [(49.0, 160.0), (98.5, 163.5), (139.0, 158.5)]   # bas (placette), milieu (trouée), haut
 POTAGER = [(64.5 + 3.3 * i, 189.6) for i in range(8)]       # 8 bacs de 2 x 1,2 m (T11)
 # Un puits au prototype: le seul modèle de fontaine est une fontaine de ville, réservée à Hautefonte.
 PUITS = (38.0, 152.0)
@@ -941,8 +941,17 @@ def reserves_occupees():
 PORTE_LARGE, FENETRE_LARGE, FENETRE_APPUI, FENETRE_PAS = 1.2, 0.8, 1.1, 2.6
 # Une clôture qui s'arrête sous l'appui, à 1 cm près, ne cache pas la vitre.
 FENETRE_JEU = 0.05
-# Devant une porte: 0,4 m de chaque côté du vantail, 2 m de profondeur. Une enseigne: 1,5 m de large.
-PORTE_MARGE, PORTE_DEVANT, ENSEIGNE_LARGE = 0.4, 2.0, 1.5
+# Façades à venir (étude des maisons abandonnées, assets-src/decors/combe-veilleuse/maisons/*.json, percements
+# relevés à l'assembleur): écarts en mètres au milieu de la façade. (porte, fenêtres, vitrine)
+FACADES_A_VENIR = {
+    'G8a': (0.0, (-2.28, 2.28), None), 'G8b': (0.0, (-2.03, 2.02), None),
+    'G2': (-0.51, (-6.17, -3.39, 2.78, 5.96), None), 'G5': (-2.24, (), 1.15), 'D1': (0.0, (), None),
+    'G3': (-0.5, (-2.78, 2.27), None), 'G4': (0.5, (-2.27, 2.78), None), 'G6': (-2.0, (), 1.27),
+}
+# Vitrine: 2,6 m de verre, sous une enseigne de 2,3 m; à l'auberge, enseigne de 1,7 m au-dessus de la porte.
+VITRINE_LARGE = 2.6
+# Devant une porte: 0,4 m de chaque côté du vantail, 2 m de profondeur. Une enseigne: 1,7 m de large.
+PORTE_MARGE, PORTE_DEVANT, ENSEIGNE_LARGE = 0.4, 2.0, 1.7
 
 
 def facades_en_jeu():
@@ -1001,6 +1010,19 @@ def poses_genantes():
                     t = p[0] if c in 'SN' else p[1]
                     if abs(t - f) < FENETRE_LARGE / 2 + 0.3 and chevauche(r, bande(rect, c, f, 0.9, 1.2)):
                         out.append(('fenêtre', i, code))
+        if code not in FACADES_A_VENIR:
+            continue
+        # Les façades à venir n'ont pas leurs percements au même endroit: la pose doit convenir aux deux.
+        milieu = rect[0] + rect[2] / 2
+        p, fen, vit = FACADES_A_VENIR[code]
+        for i, q, r, haut, _ in poses:
+            if chevauche(r, bande(rect, 'S', milieu + p, PORTE_LARGE / 2 + PORTE_MARGE, PORTE_DEVANT)):
+                out.append(('porte à venir', i, code))
+            if haut > FENETRE_APPUI + FENETRE_JEU and any(
+                    abs(q[0] - milieu - f) < FENETRE_LARGE / 2 + 0.3 and chevauche(r, bande(rect, 'S', milieu + f, 0.9, 1.2)) for f in fen):
+                out.append(('fenêtre à venir', i, code))
+            if vit is not None and chevauche(r, bande(rect, 'S', milieu + vit, VITRINE_LARGE / 2, PORTE_DEVANT)):
+                out.append(('vitrine à venir', i, code))
     for u, v, c in A:
         if type_densite(u, v, c) is None:
             continue
@@ -1018,6 +1040,12 @@ def tableau_reserves():
         out.append('| %s | %s | %s |' % (nom, '; '.join('(%d, %d) %d x %d m' % r for r in rects), raison))
     for texte, code in ENSEIGNES:
         x, y = BAT[code]['porte']
+        vitrine = FACADES_A_VENIR[code][2]
+        if vitrine is not None:
+            r = BAT[code]['rect']
+            out.append('| enseigne %s | au mur, au-dessus de la vitrine à venir (%s, %d); rien devant l\'une ni l\'autre | le métier de la maison, à demi effacé |'
+                       % (texte, fr(r[0] + r[2] / 2 + vitrine), y))
+            continue
         out.append('| enseigne %s | au mur, au-dessus de la porte (%d, %d) | le métier de la maison, à demi effacé |' % (texte, x, y))
     return '\n'.join(out)
 

@@ -292,3 +292,5 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Un `levier-d-aiguille` n'est admis sur une voie que si elle s'appelle `garage`; un `heurtoir`, au bout de n'importe quelle voie.
 - Modèles qui trahissent un village abandonné: `corde-a-linge` (draps), `table-de-banquet` (nappe blanche), `panneau-de-gare` (« AUBRUNE »).
 - Avant de rendre une rue, contrôler aussi ce qui était déjà posé: des lampadaires à pas régulier tombent sur les seuils. Le rendu place une maison ordinaire ainsi: porte de 1,2 m, fenêtres de 0,8 m tous les 2,6 m (`reglages-tuiles.ts`, `building`; formule reprise dans `facades_en_jeu` de `dessiner_plan.py` de Combe). Regarder chaque porte à la caméra du jeu, une image par porte.
+- Un poteau devant une façade se juge aussi contre la maison à venir: ses portes, fenêtres et vitrines changent de place (`FACADES_A_VENIR` de `dessiner_plan.py`). À la caméra du jeu, un poteau posé à 0,5 m du mur cache ce qui est 0,5 m plus à l'est: le mettre à l'angle ou entre deux maisons.
+- `brasero` brûle à toute heure; `brasero-eteint` convient à un lieu abandonné.
