@@ -192,10 +192,15 @@ describe('deux conversations du même jour, dans leur ordre', () => {
   ])('%s: l’hôte, l’invité et la partie reprise en disent autant', (_, swapped) => {
     if (once === undefined || often === undefined) throw new Error('conversations absentes');
     const pair = swapped ? [often, once] : [once, often];
+    const order = (world: ReadonlyWorld | null): string[] =>
+      Object.keys(world?.progress.memory ?? {});
     const sim = afterStory(town, []);
     const keyOf = (d: typeof once): string =>
       d.once === null ? heardKey(AUBRUNE, d, 0) : onceKey(AUBRUNE, d, 0);
     for (const d of pair) Reflect.deleteProperty(sim.world.progress.memory, keyOf(d));
+    // Des faits des deux débuts de clé, déjà là dans les deux sens: ranger par début de clé mélangerait.
+    for (const d of [often, once, often, once])
+      remember(contextOf(sim), `${keyOf(d)}-avant-${String(order(sim.world).length)}`, true, 0);
     for (const d of pair) remember(contextOf(sim), keyOf(d), true, 0);
     const step = Object.values(placeOf(town).quests)
       .flatMap((q) => q.chapters.flatMap((c) => c.steps))
@@ -203,8 +208,6 @@ describe('deux conversations du même jour, dans leur ordre', () => {
     if (step === undefined) throw new Error('étape');
     const last = (world: ReadonlyWorld): string | undefined =>
       concludingStory(world, town, step, [talk(once.id), talk(often.id)])?.id;
-    const order = (world: ReadonlyWorld | null): string[] =>
-      Object.keys(world?.progress.memory ?? {});
     /** Ce que l'invité tient, une fois l'état complet reçu. */
     const guestOf = (host: Sim): ReadonlyWorld => {
       let now = 0;
