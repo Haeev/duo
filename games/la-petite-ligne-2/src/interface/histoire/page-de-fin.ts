@@ -10,6 +10,7 @@ import type { Intent } from '../../simulation/noyau/entrees';
 import type { GameEvent } from '../../simulation/noyau/evenements';
 import { el, setText } from '../dom';
 import { fill } from '../textes';
+import { createScreenVoice, type SpokenLine } from '../voix-ecran';
 import type { ChapterEndModel } from './modele';
 import { HISTOIRE_SETTINGS } from './reglages';
 import { HISTOIRE_TEXTS } from './textes';
@@ -41,7 +42,7 @@ export function createChapterEndPage(
     key,
     el('span', { text: T.continue }),
   ]);
-  const wait = el('p', { class: 'fin__wait', 'aria-live': 'polite' });
+  const wait = el('p', { class: 'fin__wait' });
   const foot = el('footer', { class: 'fin__foot' }, [who, go, wait]);
   const page = el('div', { class: 'fin__page' }, [
     eyebrow,
@@ -60,7 +61,8 @@ export function createChapterEndPage(
     [page, foot],
   );
   layer.hidden = true;
-  root.append(layer);
+  const voice = createScreenVoice('fin-dite');
+  root.append(layer, voice.node);
 
   let shown = false;
   let signature = '';
@@ -107,6 +109,11 @@ export function createChapterEndPage(
         el('span', { text: fill(T.waitingHint, { nom: otherName }) }),
       );
     } else wait.replaceChildren();
+    voice.say([
+      ['titre', m.title],
+      ...m.lines.map((line): SpokenLine => ['texte', line]),
+      ['suite', closed ? wait.textContent : `${key.textContent}\u00a0: ${T.continue}`],
+    ]);
   }
 
   function proceed(now: number): void {
@@ -130,6 +137,7 @@ export function createChapterEndPage(
           shown = false;
           sent = false;
           layer.hidden = true;
+          voice.clear();
           signature = '';
           builtId = '';
         }
@@ -164,6 +172,7 @@ export function createChapterEndPage(
     },
     dispose() {
       layer.remove();
+      voice.node.remove();
     },
   };
 }

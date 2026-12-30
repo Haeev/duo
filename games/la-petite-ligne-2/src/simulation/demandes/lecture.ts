@@ -50,17 +50,28 @@ export function openRequest(content: Content, world: ReadonlyWorld): OpenRequest
   return { request: today.request, villager: today.request.villager };
 }
 
+/** La demande ouverte de cet habitant, `null` s'il ne demande rien. */
+export function requestOf(
+  look: { readonly content: Content; readonly world: ReadonlyWorld },
+  villager: string,
+): RequestDef | null {
+  const today = todaysRequest(look.content, look.world);
+  return today?.state === REQUESTS.states.open && today.request.villager === villager
+    ? today.request
+    : null;
+}
+
 /** La demande ouverte de cet habitant, si ce joueur a de quoi la remettre; sinon `null`. */
 export function requestToHandOver(
   look: { readonly content: Content; readonly world: ReadonlyWorld },
   player: PlayerIndex,
   villager: string,
 ): RequestDef | null {
-  const today = todaysRequest(look.content, look.world);
-  if (today?.state !== REQUESTS.states.open || today.request.villager !== villager) return null;
-  const { item, count } = today.request;
+  const request = requestOf(look, villager);
+  if (request === null) return null;
+  const { item, count } = request;
   const has = evaluate({ ...look, actor: player }, { type: 'item_in_bag', item, count });
-  return has ? today.request : null;
+  return has ? request : null;
 }
 
 /** Habitants qui parlent ou bougent dans une scène (un habitant du lieu, jamais un rôle ni le récit). */

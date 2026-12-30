@@ -6,6 +6,7 @@ import { stat } from 'node:fs/promises';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { protocol, type Session } from 'electron';
+import { watch, watchedReads } from './data/safe-write';
 
 export const APP_SCHEME = 'duo';
 export const GAME_SCHEME = 'duo-game';
@@ -115,7 +116,7 @@ function textResponse(status: number, text: string, csp: string): Response {
 export async function serveFile(file: string, request: Request, csp: string): Promise<Response> {
   let size: number;
   try {
-    const info = await stat(file);
+    const info = await watch(stat(file));
     if (!info.isFile()) return textResponse(404, 'Introuvable', csp);
     size = info.size;
   } catch {
@@ -146,7 +147,9 @@ export async function serveFile(file: string, request: Request, csp: string): Pr
   const body =
     size === 0
       ? null
-      : (Readable.toWeb(createReadStream(file, { start, end })) as ReadableStream<Uint8Array>);
+      : (Readable.toWeb(
+          createReadStream(file, { start, end, fs: watchedReads }),
+        ) as ReadableStream<Uint8Array>);
   if (range === null) {
     return new Response(body, {
       status: 200,

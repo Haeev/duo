@@ -434,13 +434,16 @@ def _couchette(s, ctx):
 
 
 # ---------------------------------------------------------------------- volumes de révolution
-def revolution(s: Atelier, profil, pans, mat, couleurs, haut=None, bas=None, phase=0.5, cercles=(), cercle_mat="metal", cercle_couleur=None, saillie=0.011):
+def revolution(s: Atelier, profil, pans, mat, couleurs, haut=None, bas=None, phase=0.5, cercles=(), cercle_mat="metal", cercle_couleur=None, saillie=0.011, creux=()):
     """Volume fermé autour de l'axe y: `profil` = [(y, rayon)] de bas en haut. `couleurs`: une par
     pan (douelles), répétée sur la hauteur; `haut`, `bas`: teinte des fonds (None: pas de fond).
     `phase` 0,5: un milieu de pan face à +z (une bonde, une marque y tombent à plat).
 
     `cercles` = [(y0, y1)]: cercles de fer en saillie de `saillie`, faits dans le même volume (mêmes
-    sommets, matériau `cercle_mat`): un cercle posé à part serait traversé par les arêtes du fût."""
+    sommets, matériau `cercle_mat`): un cercle posé à part serait traversé par les arêtes du fût.
+
+    `creux` = [(y, rayon, teinte)]: anneaux qui redescendent dans le fût ouvert (bord, paroi du dedans);
+    `haut` est alors la teinte de ce qui le remplit, au dernier anneau."""
     ys = [p[0] for p in profil]
     rs = [p[1] for p in profil]
 
@@ -462,6 +465,8 @@ def revolution(s: Atelier, profil, pans, mat, couleurs, haut=None, bas=None, pha
             anneaux += [(y, r + saillie, False), (y, r, False)]
         else:
             anneaux.append((y, r, bool(dans)))
+    ouverture = len(anneaux) - 1
+    anneaux += [(y, r, False) for y, r, _ in creux]
     v, faces, vers, teintes, mats = [], [], [], [], []
     angles = [(k + phase) / pans * math.tau for k in range(pans)]
     for y, r, _ in anneaux:
@@ -475,6 +480,10 @@ def revolution(s: Atelier, profil, pans, mat, couleurs, haut=None, bas=None, pha
             a = (k + 0.5 + phase) / pans * math.tau
             # Normale du dehors dans le plan du profil: (dy, -dr) en (rayon, y).
             vers.append(np.array((math.cos(a) * dy, -dr, math.sin(a) * dy)))
+            if i >= ouverture:
+                teintes.append(creux[i - ouverture][2])
+                mats.append(mat)
+                continue
             fer = cercle or (bool(cercles) and dy == 0 and max(ra, rb) > rayon(ya) + saillie / 2)
             teintes.append(cercle_couleur if fer else couleurs[k % len(couleurs)])
             mats.append(cercle_mat if fer else mat)
@@ -747,16 +756,19 @@ def _tas_de_buches(s, ctx):
             rondin_z(s, x, y, z0, z1, rc, pans, ecorce[g % len(ecorce)], coupe[g % len(coupe)], phase=phase, coeur=ton(coupe[g % len(coupe)], 0.82))
 
 
-def _tonneau(s, ctx):
+def _tonneau(s, ctx, ouvert=False):
     """Tonneau debout (85 cm, on pose dessus): douelles de deux tons, ventre, quatre cercles de fer,
-    la bonde sur le ventre côté avant, le fond de planches."""
+    la bonde sur le ventre côté avant, le fond de planches. `ouvert`: sans ce fond, l'eau dedans."""
     bois = ctx.tons("bois_meuble")
     profil = [(0.0, 0.25), (0.14, 0.287), (0.425, 0.307), (0.71, 0.287), (0.85, 0.25)]
     pans = 12
-    revolution(s, profil, pans, "bois", [bois[0], bois[2 % len(bois)], bois[1]], haut=ctx.un("bois_clair", 1), bas=bois[1],
+    creux = ((0.85, 0.224, ctx.un("bois_coupe")), (0.77, 0.23, ctx.un("bois_sombre"))) if ouvert else ()
+    revolution(s, profil, pans, "bois", [bois[0], bois[2 % len(bois)], bois[1]], haut=ctx.un("eau_sombre") if ouvert else ctx.un("bois_clair", 1), bas=bois[1], creux=creux,
                cercles=((0.05, 0.1), (0.2, 0.245), (0.605, 0.65), (0.75, 0.8)), cercle_couleur=ctx.un("fer"))
     # Bonde de bois sur le ventre, face à l'avant.
     barre(s, (0, 0.425, 0.27), (0, 0.425, 0.318), 0.032, 6, "bois", ctx.un("bois_sombre"), coupe=ctx.un("bois_coupe"))
+    if ouvert:
+        return
     # Fond: deux joints de planches en traits sombres.
     for x in (-0.07, 0.07):
         s.morceau([(x - 0.006, 0.8502, -0.22), (x + 0.006, 0.8502, -0.22), (x + 0.006, 0.8502, 0.22), (x - 0.006, 0.8502, 0.22)], [(0, 1, 2, 3)], "bois", ctx.un("bois_sombre"), coeur=(x, 0.0, 0.0))
@@ -1533,6 +1545,8 @@ def _un_meuble(sorte: str, entree: dict, ctx, vide: bool):
         _puits(s, ctx)
     elif sorte == "tas-de-buches":
         _tas_de_buches(s, ctx)
+    elif sorte == "tonneau-d-eau":
+        _tonneau(s, ctx, ouvert=True)
     elif sorte == "tonneau":
         _tonneau(s, ctx)
         notice["top"] = 0.85

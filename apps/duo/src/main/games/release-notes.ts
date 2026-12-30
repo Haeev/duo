@@ -4,11 +4,13 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import * as v from 'valibot';
 import type { ReleaseNote } from '../../shared/state';
+import { errorCode, patiently } from '../data/safe-write';
 
 /** Chemin conventionnel dans le dossier du jeu (La Petite Ligne le fournit). */
 export const RELEASE_NOTES_FILE = path.join('donnees', 'notes-de-version.json');
 
 const MAX_BYTES = 256 * 1024;
+const READ_MS = 1000;
 
 const ReleaseNotesSchema = v.object({
   version: v.literal(1),
@@ -36,11 +38,12 @@ export type ReleaseNotesRead =
 export async function readReleaseNotes(root: string): Promise<ReleaseNotesRead> {
   let text: string;
   try {
-    const buffer = await readFile(path.join(root, RELEASE_NOTES_FILE));
+    const file = path.join(root, RELEASE_NOTES_FILE);
+    const buffer = await patiently(`notes ${file}`, () => readFile(file), READ_MS);
     if (buffer.byteLength > MAX_BYTES) return { status: 'invalid', reason: 'trop gros' };
     text = buffer.toString('utf8');
   } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
+    const code = errorCode(error);
     if (code === 'ENOENT' || code === 'ENOTDIR') return { status: 'absent' };
     return { status: 'invalid', reason: code ?? 'lecture impossible' };
   }

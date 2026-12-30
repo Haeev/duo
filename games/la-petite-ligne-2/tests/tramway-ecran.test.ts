@@ -413,3 +413,50 @@ describe('les portes', () => {
     expect(strips()[0]).toContain('Les portes s’ouvrent');
   });
 });
+
+describe('au lecteur d’écran', () => {
+  it('l’arrêt quand il change, puis chaque réplique avec qui parle, une seule fois; jamais tout le bandeau', () => {
+    const sim = inTown(content, h(10, 5));
+    const { screen } = screens(sim)[0];
+    const zone = (name: string): FakeElement => {
+      // Deux écrans sur la même page: celui du joueur 0 est le premier.
+      const found = root.querySelector(`.${name}`);
+      if (found === null) throw new Error(name);
+      return found;
+    };
+    const strip = zone('lpl-tram-strip');
+    atDoor(sim, 0);
+    wait(sim, 0.1);
+    act(sim, 0, { type: 'act' });
+    const stops: string[] = [];
+    const lines: string[] = [];
+    const hear = (heard: string[], name: string): void => {
+      const text = plain(zone(name).textContent);
+      if (text !== '' && text !== heard.at(-1)) heard.push(text);
+    };
+    while (sim.world.minutes < h(10, 53)) {
+      wait(sim, 0.2);
+      screen.frame(sim.world, 0, false);
+      hear(stops, 'tram-arret-dit');
+      hear(lines, 'tram-replique-dite');
+    }
+    expect(stops).toEqual([
+      'Départ à 10 h 12 : Gare',
+      'Prochain arrêt : Port',
+      'Prochain arrêt : Arcades',
+      'Prochain arrêt : Hauteurs',
+      'Prochain arrêt : Gare',
+    ]);
+    expect(lines.length).toBeGreaterThan(6);
+    for (const line of lines) expect(line).toMatch(/^[^:]+ : \S/);
+    expect(strip.getAttribute('role')).toBeNull();
+    expect(strip.getAttribute('aria-live')).toBeNull();
+    expect(strip.querySelector('[aria-live]')).toBeNull();
+    // Descendu: plus rien à redire.
+    act(sim, 0, { type: 'act' });
+    wait(sim, 0.2);
+    screen.frame(sim.world, 0, false);
+    expect(zone('tram-arret-dit').textContent).toBe('');
+    expect(zone('tram-replique-dite').textContent).toBe('');
+  });
+});

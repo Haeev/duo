@@ -9,6 +9,7 @@ export const PARTS = {
   rappel: '.decision-rappel',
   fête: '.annonce',
   horloge: '.hud-clock',
+  gain: '.hud-clock > .purse__gain',
   besoins: '.needs',
   endurance: '.stamina',
   niveau: '.lpl-quilles .lpl-quilles-niveau',
@@ -86,7 +87,10 @@ export async function crossings(
         // Ce qui dépasse du cadre compte aussi: les médaillons grossissent quand un besoin est à zéro.
         const all = [
           b,
-          ...[...(node?.children ?? [])].map((c) => c.getBoundingClientRect()),
+          ...[...(node?.children ?? [])]
+            // La pastille d'argent se mesure à part (`gain`).
+            .filter((c) => !c.matches('.purse__gain'))
+            .map((c) => c.getBoundingClientRect()),
         ].filter((r) => r.width > 0 && r.height > 0);
         return {
           name,

@@ -3,12 +3,14 @@
  * objets et pièces de tenue connus, coefficient sans prix de famille, besoin du jour impossible, identifiant en double
  * (la mémoire des prix range les commerces par identifiant, tous lieux confondus).
  */
+import * as v from 'valibot';
 import type { Content } from '../../donnees/charger';
 import type { ShopDef } from '../../donnees/schemas/commerce';
+import { IdSchema } from '../../donnees/schemas/communs';
 import { SEASONS, WEEKDAYS } from '../../donnees/schemas/temps';
 import { RULES } from '../regles/reglages';
 import { WARDROBE } from '../regles/recompenses';
-import { basePrice } from './prix';
+import { basePrice, shareKey } from './prix';
 import { SHOP_TUNING } from './reglages';
 
 /** Le moins cher où l'objet se vend au rayon fixe d'un commerce du jeu, `null` nulle part. */
@@ -123,6 +125,18 @@ function rotatingProblems(content: Content, shop: ShopDef): string[] {
 
 export function shopProblems(content: Content, shop: ShopDef): string[] {
   const problems: string[] = [];
+  for (const line of shop.sells) {
+    if (line.perPlayer === undefined) continue;
+    // Une part se garde sous `<objet>-j0`, une clé comme un identifiant (`etat/lieu.ts`).
+    if (!v.is(IdSchema, shareKey(line.item, 0)))
+      problems.push(
+        `article « ${line.item} »: nom trop long pour \`perPlayer\` (la clé « ${shareKey(line.item, 0)} » dépasse 40 signes)`,
+      );
+    if (line.dailyStock !== null && line.dailyStock < 2 * line.perPlayer)
+      problems.push(
+        `article « ${line.item} »: \`dailyStock\` ${String(line.dailyStock)}, il en faut ${String(2 * line.perPlayer)} pour que chacun ait sa part (\`perPlayer\` ${String(line.perPlayer)})`,
+      );
+  }
   const known = (item: string): boolean => item in content.items;
   for (const line of shop.sells)
     if (!known(line.item)) problems.push(`objet vendu inconnu « ${line.item} »`);

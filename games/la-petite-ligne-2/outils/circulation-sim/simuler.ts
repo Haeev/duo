@@ -1,11 +1,15 @@
 /**
- * Une ou plusieurs journées d'Hautefonte, voitures et vraie foule du jeu, et ce qu'on y relève.
- * Chaque journée part de 5 h, une heure avant les premiers départs, pour que les tours se mettent en
- * place d'eux-mêmes.
+ * Des journées d'Hautefonte enchaînées, nuit comprise, voitures et vraie foule du jeu, et ce qu'on y
+ * relève. Les voitures partent de leur place de repos, comme après un chargement.
  */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import * as v from 'valibot';
 import type { PlaceContent } from '../../src/donnees/charger.ts';
 import { chargerContexte, dossierPlan, lirePlan } from '../lieu/source.ts';
 import { fabriquer } from '../lieu/chaine.ts';
+import { CADRES, lireRames, regarder, vueVierge, type Vue } from './cadres.ts';
+import { Joueurs, type Sorte } from './joueurs.ts';
 import { Passants, type PlaceVraie } from './passants.ts';
 import {
   lierBlocs,
@@ -19,29 +23,36 @@ import {
   type Tour,
 } from './plan.ts';
 import { REGLAGES } from './reglages.ts';
-import { Circulation, ecart, type Joueur, type Voiture } from './voitures.ts';
+import { Circulation, ecart, ecartCorps, type Voiture } from './voitures.ts';
 
 const LIEU = 'hautefonte';
-const GRAINE = 7;
+/** La foule qui sert à trouver les passages: une donnée du plan, la même pour toutes les graines. */
+const GRAINE_DU_PLAN = 7;
+const GRAINES_DU_DELAI = [7, 101, 202];
 const MINUTES_DU_JOUR = 1440;
+const SECONDES_PAR_HEURE = 125;
+const PAR_MINUTE = SECONDES_PAR_HEURE / 60;
+/** Au-delà, une attente se compte (s). */
+const LONGUE = 45;
+/** Le temps du processeur se compte après cette chauffe (s simulées). */
+const CHAUFFE = 60;
+
+/**
+ * `fige`: une scène de 2 min fige l'heure à 18 h. `file`: l'heure va douze fois plus vite pendant
+ * 20 s, à 18 h.
+ */
+export type Cas = 'normal' | 'fige' | 'file';
 
 export interface Fenetre {
   readonly de: number;
-  readonly file: { voitures: number; ou: string; duree: number };
-  readonly arret: { duree: number; ou: string; cause: string };
-  readonly attenteBloc: number;
-  readonly amas: { nombre: number; coin: number; profondeur: number; duree: number; ou: string };
-  readonly attentePassant: number;
+  file: { voitures: number; ou: string };
+  arret: { duree: number; ou: string; cause: string };
+  amas: { nombre: number; coin: number; ou: string };
+  attentePassant: number;
   sonnettes: number;
-  brutes: number;
+  demandees: number;
   secondes: number;
-  /** Voitures en service, relevées à chaque instant. */
-  enService: number;
-  immobiles: number;
-  traverses: number;
-  /** Les mêmes, dans une voiture arrêtée sur le passage. */
-  traversesArret: number;
-  tours: number;
+  readonly vues: Vue[];
 }
 
 export interface Groupe {
@@ -51,29 +62,48 @@ export interface Groupe {
 }
 
 export interface Releve {
+  readonly titre: string;
   readonly fenetres: Fenetre[];
-  readonly msMoyen: number;
-  readonly msCentile: number;
-  readonly msPire: number;
-  readonly retardPassant: number;
-  /** Attentes de plus de 45 s hors arrêt et repos, sans le temps dû à un joueur occupé. */
-  readonly blocages: string[];
-  /** Attentes de plus de 45 s dues de proche en proche à un joueur occupé. */
-  readonly occupes: number;
-  /** Le plus long de toute la journée, par cause. */
+  /** Attentes de plus de 45 s hors arrêt et repos, et la plus longue par cause. */
+  readonly attentes: string[];
   readonly pires: ReadonlyMap<string, { duree: number; ou: string }>;
+  /** Pas où deux voitures se touchent, et où une voiture qui roule touche un joueur sans le pousser. */
+  contacts: number;
+  contactsJoueur: number;
+  plusPres: number;
+  /** Secondes où une voiture pousse un joueur, et où il est coincé. */
+  pousse: number;
+  coince: number;
+  /** Du premier arrêt devant un joueur à la route libre (s). */
+  depasse: { duree: number; ou: string };
+  /** Au-delà du double du temps d'arrêt, et appelée sans pouvoir quitter sa place (s). */
+  arretTrop: number;
+  reposTrop: number;
+  boucles: number;
+  file: { voitures: number; ou: string };
+  /** Secondes de passant dans une voiture qui roule, puis arrêtée. */
+  traverses: number;
+  traversesArret: number;
+  retardPassant: number;
+  attentePassant: number;
+  fermeture: { duree: number; ou: string };
+  minuteSonnettes: number;
+  tourLent: { duree: number; qui: string };
+  readonly couts: number[];
   readonly groupes: readonly Groupe[];
   readonly prevenir: readonly number[];
-  readonly chevauchements: number;
 }
 
 export interface Options {
   readonly jours: number;
   readonly heures: readonly number[];
-  readonly joueurs: 'aucun' | 'plantes' | 'occupes';
-  /** Une partie de la journée seulement (minutes), pour un essai court. */
+  readonly joueurs: Sorte;
+  readonly graine?: number;
+  readonly cas?: Cas;
+  /** Heure de départ (minutes): celle d'un chargement. */
   readonly de?: number;
-  readonly a?: number;
+  /** Minutes simulées, au lieu de `jours`, pour un essai court. */
+  readonly duree?: number;
 }
 
 const fr = (n: number): string => n.toFixed(1).replace('.', ',');
@@ -102,11 +132,10 @@ export async function charger(): Promise<PlaceContent> {
   const fab = await fabriquer(lirePlan(dossierPlan(LIEU)), chargerContexte(LIEU));
   if (fab.rapport.erreurs.length > 0) throw new Error(fab.rapport.erreurs.join('\n'));
   const lire = (nom: string): unknown => JSON.parse(fab.fichiers.get(nom) ?? 'null');
-  const [{ MapSchema }, { CrowdSchema }, { crowdSolids }, v] = await Promise.all([
+  const [{ MapSchema }, { CrowdSchema }, { crowdSolids }] = await Promise.all([
     import('../../src/donnees/schemas/lieu.ts'),
     import('../../src/donnees/schemas/foule.ts'),
     import('../../src/simulation/foule/carte.ts'),
-    import('valibot'),
   ]);
   const map = v.parse(MapSchema, lire('carte.json'));
   const crowd = v.parse(CrowdSchema, lire('foule.json'));
@@ -120,129 +149,226 @@ export async function charger(): Promise<PlaceContent> {
   } as unknown as PlaceContent;
 }
 
-export async function simuler(options: Options): Promise<Releve> {
+/** Le terrain, une fois pour toutes les graines. */
+async function preparerLieu(
+  delaisDe: (groupes: readonly Groupe[]) => number[] = lireDelais,
+): Promise<{
+  readonly tours: Tour[];
+  readonly zones: number;
+  readonly groupes: Groupe[];
+  readonly prevenir: number[];
+  readonly bande: (x: number, y: number) => number;
+  readonly bouche: (x: number, y: number) => boolean;
+  readonly foule: (graine: number) => (minute: number, sortie: PlaceVraie[]) => number;
+  readonly rames: Awaited<ReturnType<typeof lireRames>>['rames'];
+}> {
   const place = await charger();
   const [{ prepareCrowd, crowdAtTime }, { crowdGround, groundAt, GROUND }] = await Promise.all([
     import('../../src/simulation/foule/index.ts'),
     import('../../src/simulation/foule/carte.ts'),
   ]);
-  const SECONDES_PAR_HEURE = 125;
-  const parMinute = SECONDES_PAR_HEURE / 60;
-  const foule = prepareCrowd(place, GRAINE, SECONDES_PAR_HEURE);
-  if (foule === null) throw new Error('lieu sans foule');
+  const { rames, passages } = await lireRames(place, SECONDES_PAR_HEURE);
+  const partout = { minX: -1e4, minY: -1e4, maxX: 1e4, maxY: 1e4 };
+  const foule = (graine: number) => {
+    const plan = prepareCrowd(place, graine, SECONDES_PAR_HEURE, undefined, passages);
+    if (plan === null) throw new Error('lieu sans foule');
+    return (minute: number, sortie: PlaceVraie[]): number =>
+      crowdAtTime(plan, minute, partout, sortie as never[], 2000);
+  };
   const sol = crowdGround(place.map, place.crowdSolids);
   const route = (x: number, y: number): boolean => (groundAt(sol, x, y) & GROUND.road) !== 0;
+  const bouche = (x: number, y: number): boolean =>
+    (groundAt(sol, x, y) & (GROUND.wall | GROUND.solid)) !== 0;
   const plan = lirePlanDesTours();
   const tours = preparer(plan);
-  const partout = { minX: -1e4, minY: -1e4, maxX: 1e4, maxY: 1e4 };
   const vrais: PlaceVraie[] = [];
-  const passants = (minute: number): number =>
-    crowdAtTime(foule, minute, partout, vrais as never[], 2000);
-
+  const duPlan = foule(GRAINE_DU_PLAN);
+  const passants = (minute: number): number => duPlan(minute, vrais);
   const { groupes, bandes } = trouverPassages(tours, plan.zones, passants, vrais, route);
   const bande = (x: number, y: number): number => bandes.get(cle(x, y)) ?? -1;
-
-  const prevenir = delais(tours, groupes, bande, passants, vrais);
-  const fenetres: Fenetre[] = options.heures.map((h) => vierge(h * 60));
-  const durees: number[] = [];
-  const blocages: string[] = [];
-  const dehors = new Set<string>();
-  const pires = new Map<string, { duree: number; ou: string }>();
-  let retardPassant = 0;
-  let chevauchements = 0;
-  const { dt, foulePas } = REGLAGES;
-  for (let jour = 4; jour < 4 + options.jours; jour++) {
-    const debut = options.de ?? 300;
-    const c = new Circulation(tours, prevenir, plan.zones.length);
-    const suivi = new Passants(bande);
-    const joueurs = lesJoueurs(options.joueurs, tours, jour);
-    const signales = new Set<number>();
-    let fenetre: Fenetre | undefined;
-    const lieux = groupes.map(() => -99);
-    const recentes: number[] = [];
-    c.sonne = (voiture, groupe) => {
-      if (fenetre === undefined) return;
-      const { oreille, sonnette } = REGLAGES;
-      if (Math.hypot(voiture.x - oreille.x, voiture.y - oreille.y) > sonnette.portee) return;
-      fenetre.brutes++;
-      // Elle ne sonne que pour quelqu'un, et pas deux fois de suite au même endroit.
-      if (groupe >= 0) {
-        const pres = [...suivi.suivis.values()].some((s) => versLaBande(s, groupe, bande));
-        if (!pres || c.temps - (lieux[groupe] ?? 0) < sonnette.lieu) return;
-        // Le plafond de la place: une de plus dans la minute se tait, le cocher lève la main.
-        while (recentes[0] !== undefined && c.temps - recentes[0] > 60) recentes.shift();
-        if (recentes.length >= sonnette.parMinute) return;
-        lieux[groupe] = c.temps;
-      }
-      if (c.temps - voiture.derniereSonnette < sonnette.voiture) return;
-      voiture.derniereSonnette = c.temps;
-      recentes.push(c.temps);
-      fenetre.sonnettes++;
-    };
-    const fin = Math.round((((options.a ?? MINUTES_DU_JOUR) - debut) * parMinute) / dt);
-    let filePrecedente = new Map<number, number>();
-    for (let pas = 0; pas < fin; pas++) {
-      const minute = debut + (pas * dt) / parMinute;
-      fenetre = fenetres.find((f) => minute >= f.de && minute < f.de + 60);
-      if (joueurs !== null) joueurs.bouge(c.temps);
-      const t0 = performance.now();
-      c.pas(minute, joueurs?.liste ?? []);
-      const cout = performance.now() - t0;
-      if (fenetre !== undefined) durees.push(cout);
-      if (pas % foulePas === 0) {
-        const n = passants(jour * MINUTES_DU_JOUR + minute);
-        suivi.releve(vrais, n, (g) => (c.passages[g]?.ferme ?? null) !== null);
-        if (fenetre !== undefined) {
-          relever(fenetre, c, suivi, groupes, dt * foulePas);
-          filePrecedente = releverFile(fenetre, c, filePrecedente, dt * foulePas);
-        }
-      }
-      for (const o of c.voitures) {
-        const reste = o.immobile - o.pourOccupe;
-        if (reste > (pires.get(o.cause)?.duree ?? 0))
-          pires.set(o.cause, { duree: reste, ou: `${heure(minute)}, ${lieuDe(o.x, o.y)}` });
-        if (o.pourOccupe > 45)
-          dehors.add([jour, o.numero, Math.round((pas * dt - o.immobile) / 5)].join(' '));
-        if (reste > 45 && !signales.has(o.numero)) {
-          signales.add(o.numero);
-          blocages.push(
-            `jour ${String(jour)}, ${heure(minute)}, tour ${o.tour.id}${String(o.rang)}: ${o.cause}, ${lieuDe(o.x, o.y)}`,
-          );
-        }
-        if (o.immobile === 0) signales.delete(o.numero);
-      }
-      if (pas % 30 === 0) chevauchements += touchent(c.voitures);
-    }
-    retardPassant = Math.max(retardPassant, suivi.plusLongRetard);
-  }
-  durees.sort((a, b) => a - b);
-  return {
-    fenetres,
-    msMoyen: durees.reduce((s, d) => s + d, 0) / Math.max(1, durees.length),
-    msCentile: durees[Math.floor(durees.length * 0.99)] ?? 0,
-    msPire: durees[durees.length - 1] ?? 0,
-    ...{ retardPassant, blocages, pires, occupes: dehors.size, groupes, prevenir, chevauchements },
-  };
+  const prevenir = delaisDe(groupes);
+  return { tours, zones: plan.zones.length, groupes, prevenir, bande, bouche, foule, rames };
 }
 
-const vierge = (de: number): Fenetre => ({
-  de,
-  file: { voitures: 0, ou: '', duree: 0 },
-  arret: { duree: 0, ou: '', cause: '' },
-  attenteBloc: 0,
-  amas: { nombre: 0, coin: 0, profondeur: 0, duree: 0, ou: '' },
-  attentePassant: 0,
-  ...{
-    sonnettes: 0,
-    brutes: 0,
-    secondes: 0,
-    enService: 0,
-    immobiles: 0,
-    traverses: 0,
-    traversesArret: 0,
-    tours: 0,
-  },
-});
+const DELAIS = fileURLToPath(new URL('delais.json', import.meta.url));
+
+/** Les délais écrits par `pnpm circulation --delais`; un passage sans délai arrête tout. */
+function lireDelais(groupes: readonly Groupe[]): number[] {
+  const Delais = v.array(v.object({ x: v.number(), y: v.number(), secondes: v.number() }));
+  const lus = v.parse(Delais, JSON.parse(readFileSync(DELAIS, 'utf8')));
+  return groupes.map((g) => {
+    const lu = lus.find((d) => Math.hypot(d.x - g.x, d.y - g.y) < 2);
+    if (lu === undefined)
+      throw new Error(`passage neuf, ${g.lieu}: relancer « pnpm circulation --delais »`);
+    return lu.secondes;
+  });
+}
+
+/** Refait `delais.json`, sur trois foules: le plus lent des trois. À relancer si la foule change. */
+export async function ecrireDelais(): Promise<string> {
+  const lieu = await preparerLieu(() => []);
+  const vrais: PlaceVraie[] = [];
+  const parGraine = GRAINES_DU_DELAI.map((graine) => {
+    const foule = lieu.foule(graine);
+    return delais(lieu.tours, lieu.groupes, lieu.bande, (minute) => foule(minute, vrais), vrais);
+  });
+  const lignes = lieu.groupes.map((g, i) => ({
+    ...{ x: g.x, y: g.y, lieu: g.lieu },
+    secondes: Math.round(Math.max(...parGraine.map((d) => d[i] ?? 0)) * 100) / 100,
+  }));
+  writeFileSync(DELAIS, `${JSON.stringify(lignes, null, 2)}\n`);
+  return lignes.map((l) => `${l.lieu}: ${fr(l.secondes)} s`).join('\n');
+}
+
+let terrain: ReturnType<typeof preparerLieu> | undefined;
+
+export async function simuler(options: Options): Promise<Releve> {
+  terrain ??= preparerLieu();
+  const lieu = await terrain;
+  const { groupes, bande, bouche } = lieu;
+  const { graine = GRAINE_DU_PLAN, cas = 'normal', de = 300 } = options;
+  const { dt, foulePas, sonnette, oreille } = REGLAGES;
+  const passants = lieu.foule(graine);
+  const vrais: PlaceVraie[] = [];
+  const pres: PlaceVraie[] = [];
+  let minute = 4 * MINUTES_DU_JOUR + de;
+  const fin = minute + (options.duree ?? options.jours * MINUTES_DU_JOUR);
+  const c = new Circulation(lieu.tours, lieu.prevenir, lieu.zones, {
+    bouche,
+    gens(groupe) {
+      const g = groupes[groupe];
+      if (g === undefined) return false;
+      const n = passants(minute, pres);
+      return pres.slice(0, n).some((w) => Math.hypot(w.x - g.x, w.y - g.y) < sonnette.gens);
+    },
+  });
+  const suivi = new Passants(bande);
+  const joueurs =
+    options.joueurs === 'aucun' ? null : new Joueurs(options.joueurs, lieu.tours, graine, bouche);
+  const liste = joueurs?.liste ?? [];
+  const r = vierge(options, graine, cas, lieu.groupes, lieu.prevenir);
+  const attentes = new Map<number, { duree: number; texte: string }>();
+  const devantJoueur = new Map<number, number>();
+  const dernierTour = new Map<number, { t: number; s: number }>();
+  let special = Infinity;
+  let faitLe = -1;
+  let coups = 0;
+  let demandes = 0;
+  for (let pas = 0; minute < fin; pas++) {
+    const jour = Math.floor(minute / MINUTES_DU_JOUR);
+    const duJour = minute % MINUTES_DU_JOUR;
+    if (cas !== 'normal' && duJour >= 1080 && faitLe !== jour) {
+      faitLe = jour;
+      special = c.temps + (cas === 'fige' ? 120 : 20);
+    }
+    const auPas = special === Infinity || c.temps >= special;
+    if (auPas) special = Infinity;
+    minute += (dt / PAR_MINUTE) * (auPas ? 1 : cas === 'fige' ? 0 : 12);
+    const fenetre = r.fenetres.find((f) => duJour >= f.de && duJour < f.de + 60);
+    if (joueurs !== null) {
+      joueurs.relaie(c.temps);
+      joueurs.bouge(c.temps, c.voitures);
+    }
+    const t0 = performance.now();
+    c.pas(minute, liste, auPas);
+    if (c.temps > CHAUFFE) r.couts.push(performance.now() - t0);
+    const quand = `jour ${String(jour)}, ${heure(duJour)}`;
+    if (pas % foulePas === 0) {
+      const n = passants(minute, vrais);
+      suivi.releve(vrais, n, (g) => (c.passages[g]?.ferme ?? null) !== null);
+      releverFoule(r, fenetre, c, suivi, groupes, dt * foulePas);
+      const rames = fenetre === undefined ? [] : lieu.rames(minute);
+      CADRES.forEach((cadre, i) => {
+        const vue = fenetre?.vues[i];
+        if (vue !== undefined) regarder(cadre, vue, c.voitures, rames, dt * foulePas);
+      });
+    }
+    releverContacts(r, c, liste);
+    releverFiles(r, fenetre, c);
+    for (const o of c.voitures) {
+      const qui = `tour ${o.tour.id}${String(o.rang)}`;
+      r.reposTrop = Math.max(r.reposTrop, o.appelee);
+      const pause = o.tour.arrets[o.servi]?.pause ?? 0;
+      if (o.arret >= 0) r.arretTrop = Math.max(r.arretTrop, o.arret - pause * REGLAGES.arret.long);
+      if (o.immobile > (r.pires.get(o.cause)?.duree ?? 0))
+        (r.pires as Map<string, unknown>).set(o.cause, {
+          duree: o.immobile,
+          ou: `${quand}, ${lieuDe(o.x, o.y)}`,
+        });
+      if (fenetre !== undefined && o.immobile > fenetre.arret.duree)
+        fenetre.arret = { duree: o.immobile, ou: lieuDe(o.x, o.y), cause: o.cause };
+      const longue = attentes.get(o.numero);
+      if (o.immobile > LONGUE) {
+        const texte = `${quand}, ${qui}: ${o.cause}, ${lieuDe(o.x, o.y)}`;
+        attentes.set(o.numero, { duree: o.immobile, texte: longue?.texte ?? texte });
+      } else if (longue !== undefined) {
+        r.attentes.push(`${longue.texte}, ${fr(longue.duree)} s`);
+        attentes.delete(o.numero);
+      }
+      // Du premier arrêt devant un joueur jusqu'à ce que la route soit libre.
+      const depuis = devantJoueur.get(o.numero);
+      if (o.patience > 0) {
+        if (depuis === undefined) devantJoueur.set(o.numero, c.temps);
+        else if (c.temps - depuis > r.depasse.duree)
+          r.depasse = { duree: c.temps - depuis, ou: `${quand}, ${qui}, ${lieuDe(o.x, o.y)}` };
+      } else devantJoueur.delete(o.numero);
+      const tour = dernierTour.get(o.numero);
+      if (o.repos) dernierTour.delete(o.numero);
+      else if (tour === undefined) dernierTour.set(o.numero, { t: c.temps, s: o.s });
+      else {
+        const duree = c.temps - tour.t;
+        const fait = tour.s > o.s + o.tour.tour / 2;
+        if (duree > r.tourLent.duree && (fait || duree > 600))
+          r.tourLent = { duree, qui: `${quand}, ${qui}` };
+        if (fait) tour.t = c.temps;
+        tour.s = o.s;
+      }
+    }
+    // Les sonnettes entendues du milieu de la place.
+    const entendue = (o: { x: number; y: number }): boolean =>
+      Math.hypot(o.x - oreille.x, o.y - oreille.y) <= sonnette.portee;
+    for (; coups < c.sonnettes.length; coups++) {
+      const o = c.sonnettes[coups];
+      if (o === undefined || !entendue(o)) continue;
+      if (fenetre !== undefined) fenetre.sonnettes++;
+      const minuteLa = c.sonnettes.filter((q) => q.t <= o.t && o.t - q.t < 60 && entendue(q));
+      r.minuteSonnettes = Math.max(r.minuteSonnettes, minuteLa.length);
+    }
+    for (; demandes < c.demandees.length; demandes++) {
+      const o = c.demandees[demandes];
+      if (o !== undefined && fenetre !== undefined && entendue(o)) fenetre.demandees++;
+    }
+  }
+  for (const [, longue] of attentes) r.attentes.push(`${longue.texte}, ${fr(longue.duree)} s`);
+  r.coince = c.coince;
+  r.retardPassant = suivi.plusLongRetard;
+  r.fermeture = { duree: c.fermeture.duree, ou: groupes[c.fermeture.groupe]?.lieu ?? '' };
+  r.couts.sort((a, b) => a - b);
+  return r;
+}
+
+function vierge(
+  options: Options,
+  graine: number,
+  cas: Cas,
+  groupes: readonly Groupe[],
+  prevenir: readonly number[],
+): Releve {
+  const rien = { duree: 0, ou: '' };
+  return {
+    titre: `graine ${String(graine)}, joueurs: ${options.joueurs}, heure: ${cas}, ${String(options.jours)} journée(s) de 24 h`,
+    fenetres: options.heures.map((h) => ({
+      ...{ de: h * 60, file: { voitures: 0, ou: '' }, arret: { ...rien, cause: '' } },
+      ...{ amas: { nombre: 0, coin: 0, ou: '' }, attentePassant: 0 },
+      ...{ sonnettes: 0, demandees: 0, secondes: 0, vues: CADRES.map(vueVierge) },
+    })),
+    ...{ attentes: [], pires: new Map(), contacts: 0, contactsJoueur: 0, plusPres: Infinity },
+    ...{ pousse: 0, coince: 0, depasse: { ...rien }, arretTrop: 0, reposTrop: 0, boucles: 0 },
+    ...{ file: { voitures: 0, ou: '' }, traverses: 0, traversesArret: 0, retardPassant: 0 },
+    ...{ attentePassant: 0, fermeture: { ...rien }, minuteSonnettes: 0 },
+    ...{ tourLent: { duree: 0, qui: '' }, couts: [], groupes, prevenir },
+  };
+}
 
 export function heure(minute: number): string {
   const m = Math.floor(minute);
@@ -374,157 +500,121 @@ function peindre(
   }
 }
 
-function versLaBande(
-  s: { x: number; y: number; retenu: boolean },
-  groupe: number,
-  bande: (x: number, y: number) => number,
-): boolean {
-  if (bande(s.x, s.y) === groupe) return true;
-  for (const [dx, dy] of [
-    [2, 0],
-    [-2, 0],
-    [0, 2],
-    [0, -2],
-  ] as const)
-    if (bande(s.x + dx, s.y + dy) === groupe) return true;
-  return false;
-}
-
-function relever(
-  f: Fenetre,
+function releverFoule(
+  r: Releve,
+  f: Fenetre | undefined,
   c: Circulation,
   suivi: Passants,
   groupes: readonly Groupe[],
   dt: number,
 ): void {
-  f.secondes += dt;
+  if (f !== undefined) f.secondes += dt;
   for (const o of c.voitures) {
     if (o.repos) continue;
-    f.enService += dt;
-    if (o.immobile > 0) f.immobiles += dt;
-    if (o.immobile > f.arret.duree)
-      Object.assign(f.arret, { duree: o.immobile, ou: lieuDe(o.x, o.y), cause: o.cause });
-    const { longueur, largeur } = o.tour;
     for (const s of suivi.suivis.values()) {
-      const dx = s.x - o.x;
-      const dy = s.y - o.y;
-      if (
-        Math.abs(dx * o.ux + dy * o.uy) < longueur / 2 &&
-        Math.abs(dy * o.ux - dx * o.uy) < largeur / 2
-      )
-        if (o.v > 0.05) f.traverses += dt;
-        else f.traversesArret += dt;
+      if (Math.abs(s.x - o.x) > 4 || Math.abs(s.y - o.y) > 4) continue;
+      if (ecartCorps(o, s.x, s.y, 0) >= 0) continue;
+      if (o.v > 0.05) r.traverses += dt;
+      else r.traversesArret += dt;
     }
   }
   for (const [groupe, retenus] of suivi.retenus) {
-    // Le coin le plus serré: ceux qui attendent à moins de 2 m les uns des autres, et la largeur
-    // de trottoir qu'ils prennent en se tenant côte à côte le long de la bordure.
+    // Le coin le plus serré: ceux qui attendent à moins de 2 m les uns des autres.
     let coin = 0;
     for (const s of retenus) {
-      (f as { attentePassant: number }).attentePassant = Math.max(f.attentePassant, s.attente);
+      r.attentePassant = Math.max(r.attentePassant, s.attente);
+      if (f !== undefined) f.attentePassant = Math.max(f.attentePassant, s.attente);
       coin = Math.max(coin, retenus.filter((o) => Math.hypot(o.x - s.x, o.y - s.y) < 2).length);
     }
-    const profondeur = (coin * REGLAGES.corps.surface) / REGLAGES.corps.bord;
-    if (retenus.length > f.amas.nombre)
-      Object.assign(f.amas, {
-        nombre: retenus.length,
-        coin,
-        profondeur,
-        ou: groupes[groupe]?.lieu ?? '',
-      });
-    if (groupes[groupe]?.lieu === f.amas.ou)
-      f.amas.duree = Math.max(f.amas.duree, ...retenus.map((s) => s.attente));
+    if (f !== undefined && coin > f.amas.coin)
+      f.amas = { nombre: retenus.length, coin, ou: groupes[groupe]?.lieu ?? '' };
   }
 }
 
-/** Les files: des voitures immobiles l'une derrière l'autre, hors arrêt et repos. */
-function releverFile(
-  f: Fenetre,
+/** À chaque pas: deux voitures, ou une voiture qui roule et un joueur. */
+function releverContacts(
+  r: Releve,
   c: Circulation,
-  avant: Map<number, number>,
-  dt: number,
-): Map<number, number> {
-  const arretees = c.voitures.filter((o) => !o.repos && o.immobile > 0.5);
-  const maintenant = new Map<number, number>();
-  for (const tete of arretees.filter((o) => o.cause !== 'voiture')) {
-    const file = [tete];
-    // La file s'allonge pendant qu'on la parcourt: celle de derrière la dernière compte aussi.
-    for (const devant of file)
-      for (const o of arretees)
-        if (
-          !file.includes(o) &&
-          o.cause === 'voiture' &&
-          Math.hypot(o.x - devant.x, o.y - devant.y) < 9
-        )
-          file.push(o);
-    const duree = (avant.get(tete.numero) ?? 0) + dt;
-    maintenant.set(tete.numero, duree);
-    if (file.length > f.file.voitures)
-      Object.assign(f.file, { voitures: file.length, ou: lieuDe(tete.x, tete.y), duree });
-    else if (file.length === f.file.voitures && duree > f.file.duree) f.file.duree = duree;
-  }
-  return maintenant;
-}
-
-function touchent(voitures: readonly Voiture[]): number {
-  let n = 0;
-  voitures.forEach((a, i) => {
-    for (const b of voitures.slice(i + 1)) if (ecart(a, b) < 0) n++;
+  joueurs: readonly { x: number; y: number }[],
+): void {
+  const { corps, dt } = REGLAGES;
+  c.voitures.forEach((a, i) => {
+    for (const b of c.voitures.slice(i + 1)) {
+      if (Math.abs(a.x - b.x) > 7 || Math.abs(a.y - b.y) > 7) continue;
+      const libre = ecart(a, b);
+      r.plusPres = Math.min(r.plusPres, libre);
+      if (libre < 0) r.contacts++;
+    }
+    if (a.v < 0.05) return;
+    for (const j of joueurs) {
+      if (ecartCorps(a, j.x, j.y, corps.joueur) > -0.02) continue;
+      if (a.pousse) r.pousse += dt;
+      else r.contactsJoueur++;
+    }
   });
-  return n;
 }
 
-/** Deux joueurs qui se plantent sur une file, une minute et demie, puis vont ailleurs. */
-function lesJoueurs(
-  sorte: Options['joueurs'],
-  tours: readonly Tour[],
-  jour: number,
-): { liste: Joueur[]; bouge: (t: number) => void } | null {
-  if (sorte === 'aucun') return null;
-  let graine = jour * 7919;
-  const hasard = (): number => {
-    graine = (Math.imul(graine, 1103515245) + 12345) >>> 0;
-    return (graine >>> 8) / 0x1000000;
-  };
-  const liste: Joueur[] = [0, 1].map(() => ({ x: 0, y: 0, occupe: sorte === 'occupes' }));
-  const jusque = [0, 0];
-  return {
-    liste,
-    bouge(t) {
-      liste.forEach((j, k) => {
-        if (t < (jusque[k] ?? 0)) return;
-        jusque[k] = t + 60 + hasard() * 60;
-        const tour = tours[Math.floor(hasard() * 3)];
-        if (tour === undefined) return;
-        const i = Math.floor(hasard() * tour.x.length);
-        j.x = tour.x[i] ?? 0;
-        j.y = tour.y[i] ?? 0;
-      });
-    },
-  };
+/** Les files: des voitures arrêtées l'une derrière l'autre, la première à son arrêt ou non. */
+function releverFiles(r: Releve, f: Fenetre | undefined, c: Circulation): void {
+  for (const o of c.voitures) {
+    if (o.repos || o.immobile < 0.5) continue;
+    let tete: Voiture = o;
+    let n = 1;
+    while (tete.derriere !== null && n <= c.voitures.length) {
+      tete = tete.derriere;
+      if (tete.v > 0.05) break;
+      n++;
+    }
+    if (n > c.voitures.length) {
+      r.boucles++;
+      continue;
+    }
+    if (n > r.file.voitures) r.file = { voitures: n, ou: lieuDe(tete.x, tete.y) };
+    if (f !== undefined && n > f.file.voitures)
+      f.file = { voitures: n, ou: lieuDe(tete.x, tete.y) };
+  }
 }
 
-/** Le relevé en français, à coller dans un compte rendu. */
+const s = (n: number): string => `${fr(n)} s`;
+
+/** Le relevé en français, à coller tel quel dans l'ADR ou un compte rendu. */
 export function ecrire(r: Releve): string {
   const lignes = [
-    '| Heure | Plus longue file | Plus long arrêt | Passants au bord, au pire | Attente au pire d’un passant | Sonnettes par minute, de la place (sans la règle) | Voitures à l’arrêt en route |',
-    '|---|---|---|---|---|---|---|',
+    `## ${r.titre}`,
+    '',
+    "| Heure | File, arrêts compris | Plus long arrêt en route | Même coin, au pire | Attente d'un passant | Sonnettes par minute (demandées) |",
+    '|---|---|---|---|---|---|',
   ];
   for (const f of r.fenetres) {
     const minutes = Math.max(1e-9, f.secondes / 60);
     lignes.push(
-      `| ${heure(f.de)} | ${String(f.file.voitures)}, ${fr(f.file.duree)} s, ${f.file.ou} | ${fr(f.arret.duree)} s, ${f.arret.ou}, ${f.arret.cause} | ${String(f.amas.nombre)}, dont ${String(f.amas.coin)} au même coin sur ${fr(f.amas.profondeur)} m, ${fr(f.amas.duree)} s, ${f.amas.ou} | ${fr(f.attentePassant)} s | ${fr(f.sonnettes / minutes)} (${fr(f.brutes / minutes)}) | ${fr((100 * f.immobiles) / Math.max(1e-9, f.enService))} % |`,
+      `| ${heure(f.de)} | ${String(f.file.voitures)}, ${f.file.ou} | ${s(f.arret.duree)}, ${f.arret.ou}, ${f.arret.cause} | ${String(f.amas.coin)} sur ${String(f.amas.nombre)}, ${f.amas.ou} | ${s(f.attentePassant)} | ${fr(f.sonnettes / minutes)} (${fr(f.demandees / minutes)}) |`,
     );
   }
   lignes.push(
     '',
-    `Hôte, par pas: ${r.msMoyen.toFixed(3)} ms en moyenne, 99 pas sur 100 sous ${r.msCentile.toFixed(3)} ms, ${r.msPire.toFixed(2)} ms au pire.`,
-    `Passants traversés: ${r.fenetres.map((f) => `${heure(f.de)} ${fr(f.traverses)} s`).join(', ')}; par une voiture arrêtée: ${r.fenetres.map((f) => `${fr(f.traversesArret)} s`).join(', ')}. Plus long retard d’un passant: ${fr(r.retardPassant)} m.`,
-    `Voitures qui se touchent: ${String(r.chevauchements)} relevé(s). Arrêts de plus de 45 s: ${String(r.blocages.length)}, plus ${String(r.occupes)} dus à un joueur occupé.`,
-    `Le plus long de la journée, par cause, sans le temps dû à un joueur occupé: ${[...r.pires].map(([cause, p]) => `${cause} ${fr(p.duree)} s (${p.ou})`).join('; ')}.`,
-    ...r.blocages.slice(0, 12).map((b) => `- ${b}`),
+    '| Dans le cadre (14 m) | ' + CADRES.map((c) => c.nom).join(' | ') + ' |',
+    '|---|' + CADRES.map(() => '---|').join(''),
+  );
+  for (const f of r.fenetres)
+    lignes.push(
+      `| ${heure(f.de)}: roule (voitures seules), plus long vide | ${f.vues.map((v) => `${String(Math.round((100 * v.roule) / v.total))} % (${String(Math.round((100 * v.voiture) / v.total))}), ${String(Math.round(v.vide))} s`).join(' | ')} |`,
+    );
+  const pas = (part: number): string =>
+    (r.couts[Math.floor(r.couts.length * part)] ?? 0).toFixed(3);
+  lignes.push(
     '',
-    `Passages trouvés (${String(r.groupes.length)}), et délai: ${r.groupes.map((g, i) => `${g.lieu} ${fr(r.prevenir[i] ?? 0)} s`).join('; ')}.`,
+    `- Attentes de plus de 45 s: ${String(r.attentes.length)}. Le plus long arrêt, par cause: ${[...r.pires].map(([cause, p]) => `${cause} ${s(p.duree)} (${p.ou})`).join('; ')}.`,
+    ...r.attentes.slice(0, 8).map((a) => `  - ${a}`),
+    `- Contacts, à chaque pas: ${String(r.contacts)} entre voitures (au plus près ${r.plusPres.toFixed(2)} m), ${String(r.contactsJoueur)} avec un joueur. File la plus longue: ${String(r.file.voitures)}, ${r.file.ou}. Attentes en rond: ${String(r.boucles)}.`,
+    `- Devant un joueur: route libre en ${s(r.depasse.duree)} au pire (${r.depasse.ou}); poussé ${s(r.pousse)}, coincé ${s(r.coince)} en tout.`,
+    `- Passants traversés: ${s(r.traverses)} par une voiture qui roule, ${s(r.traversesArret)} par une voiture arrêtée. Attente au pire ${s(r.attentePassant)}, retard au pire ${fr(r.retardPassant)} m. Plus longue fermeture: ${s(r.fermeture.duree)}, ${r.fermeture.ou}.`,
+    `- Au-delà du double d'un arrêt: ${s(r.arretTrop)}. Appelée sans pouvoir quitter sa place: ${s(r.reposTrop)}. Tour le plus lent: ${s(r.tourLent.duree)} (${r.tourLent.qui}).`,
+    `- Sonnettes, la pire minute sur la place: ${String(r.minuteSonnettes)}.`,
+    `- Hôte, par pas, sur cette machine: moitié sous ${pas(0.5)} ms, 99 % sous ${pas(0.99)}, 99,9 % sous ${pas(0.999)}; les cinq pires: ${r.couts
+      .slice(-5)
+      .map((d) => d.toFixed(1))
+      .join(', ')} ms.`,
   );
   return lignes.join('\n');
 }

@@ -1,8 +1,11 @@
 // « Étape franchie à deux »: chaque coup compte (BO01), la part d'un geste survit à la sauvegarde
 // (BO05, CW04), le travail d'avant l'étape ne compte pas, et une remise n'efface pas l'autre (BO03).
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { DATA_SCHEMA } from '../src/etat/monde';
+import { createProgressAssembler, progressParts } from '../src/reseau/progression';
 import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
 import { createSim, type Sim } from '../src/simulation/noyau/pas';
 import type { Content } from '../src/donnees/charger';
@@ -331,7 +334,7 @@ describe('l’étape faite à deux', () => {
         ],
       });
       const { work } = ctx.world.progress.quests[LEAVERS] ?? {};
-      expect(work).toEqual(shared ? { 'duo-pot-au-feu': [0, 1] } : { 'plat-pot-au-feu': [0] });
+      expect(work).toEqual(shared ? { 'duo:pot-au-feu': [0, 1] } : { 'plat:pot-au-feu': [0] });
     });
     expect(seen).toEqual([[1, how]]);
     expect(passed(sim, LEAVERS)).toContain('repas');
@@ -463,7 +466,7 @@ describe('l’étape faite à deux', () => {
   it('une soupe mangée par qui l’a faite ne compte plus; au coffre, elle compte encore (CE01)', () => {
     const { sim, quest, cook, bring } = twoSoups();
     cook(0);
-    expect(workOf(sim, quest)).toEqual({ [`plat-${SOUP}`]: [0] });
+    expect(workOf(sim, quest)).toEqual({ [`plat:${SOUP}`]: [0] });
     const slot = sim.world.players[0].toolbar.findIndex((s) => s?.item === SOUP);
     const area = slot === -1 ? 'bag' : 'toolbar';
     const index = slot === -1 ? bagIndex(sim, SOUP) : slot;
@@ -480,7 +483,7 @@ describe('l’étape faite à deux', () => {
     if (chest?.store === undefined) throw new Error('coffre');
     chest.store[0] = { item: SOUP, count: 1 };
     wait(sim, 1);
-    expect(workOf(sim, quest)).toEqual({ [`plat-${SOUP}`]: [0] });
+    expect(workOf(sim, quest)).toEqual({ [`plat:${SOUP}`]: [0] });
   });
 
   it('repas: cuisine refaite avant par J1, J2 porte la marmite: l’avis ne parle que d’elle', () => {
@@ -635,12 +638,111 @@ describe('une partie de la version 2, chantier et potager entamés', () => {
     if (stored) chest.store[0] = { item: SOUP, count: 1 };
     else giveItem(contextOf(old), 0, SOUP, 1);
     const sim = fromVersion2(old);
-    expect(workOf(sim, quest)).toEqual({ [`duo-${SOUP}`]: [0, 1] });
+    expect(workOf(sim, quest)).toEqual({ [`avant:${SOUP}`]: [0, 1] });
     if (stored) giveItem(contextOf(sim), 0, SOUP, 1);
     const seen = announced(sim, 'soupe-colette', () => {
       open(sim, 0, 'colette');
     });
     expect(seen).toEqual([[0, 'à deux']]);
+  });
+
+  it('le crédit d’avant ne vaut qu’une remise: la soupe suivante est à qui la porte (AA04)', () => {
+    const quest = 'la-guerre-de-la-soupe';
+    const steps = stepsOf(quest);
+    const old = aubruneAt(content, { [quest]: steps.slice(0, steps.indexOf('soupe-colette')) });
+    old.world.minutes = 660;
+    for (const id of ['soupe-colette', 'soupe-odette']) openStep(old, `aubrune.soupe.${id}`);
+    giveItem(contextOf(old), 0, SOUP, 2);
+    const sim = fromVersion2(old);
+    const bring = (villager: string): unknown[] =>
+      announced(sim, `soupe-${villager}`, () => {
+        open(sim, 0, villager);
+        wait(sim, 0.5);
+        act(sim, 0, { type: 'talk_close' });
+      });
+    expect(bring('colette')).toEqual([[0, 'à deux']]);
+    expect(workOf(sim, quest)).toBeUndefined();
+    expect(bring('odette')).toEqual([[0, 'seul']]);
+  });
+
+  it('refait à deux, le plat d’avant laisse sa place: jamais `avant:` et `duo:` ensemble (AA04)', () => {
+    const quest = 'la-guerre-de-la-soupe';
+    const steps = stepsOf(quest);
+    const old = aubruneAt(content, { [quest]: steps.slice(0, steps.indexOf('soupe-colette')) });
+    for (const id of ['soupe-colette', 'soupe-odette']) openStep(old, `aubrune.soupe.${id}`);
+    giveItem(contextOf(old), 0, SOUP, 1);
+    const sim = fromVersion2(old);
+    expect(workOf(sim, quest)).toEqual({ [`avant:${SOUP}`]: [0, 1] });
+    giveItem(contextOf(sim), 1, SOUP, 1);
+    const cooked = { type: 'dish_cooked', recipe: SOUP, quality: 2, item: SOUP, count: 1 } as const;
+    for (const player of [0, 1] as const)
+      noteWork({
+        ...contextOf(sim),
+        events: [{ ...cooked, player, first: false, shared: true }],
+      });
+    expect(workOf(sim, quest)).toEqual({ [`duo:${SOUP}`]: [0, 1] });
+  });
+
+  it('à l’ouverture, une clé de plat inconnue est refusée, les trois connues passent (AA04)', () => {
+    // Chez l'invité, la clé arrive entière par les morceaux de la progression.
+    const host = at('potager').world.progress;
+    const quest = host.quests[ACT_1];
+    if (quest === undefined) throw new Error(ACT_1);
+    quest.work = { [`avant:${SOUP}`]: [0, 1], [`plat:${SOUP}`]: [1] };
+    const guest = createProgressAssembler();
+    const got = progressParts(null, host, 1, 0, 1, 512).map((part) => guest.receive(part));
+    expect(got.at(-1)?.quests[ACT_1]?.work).toEqual(quest.work);
+    const open = (key: string) => {
+      const sim = at('potager');
+      const quest = sim.world.progress.quests[ACT_1];
+      if (quest === undefined) throw new Error(ACT_1);
+      quest.work = { [key]: [0, 1] };
+      const data: unknown = JSON.parse(JSON.stringify(sim.world));
+      return restoreWorld(content, { dataSchema: DATA_SCHEMA, data }, MEMBERS).ok;
+    };
+    for (const key of ['potager', `plat:${SOUP}`, `duo:${SOUP}`, `avant:${SOUP}`])
+      expect(open(key), key).toBe(true);
+    for (const key of [`apres:${SOUP}`, 'plat:', `plat:${'a'.repeat(41)}`, `duo:avant:${SOUP}`])
+      expect(open(key), key).toBe(false);
+  });
+
+  it.each([
+    ['cuisiné, pas encore remis', false, 'à deux'],
+    ['mangé avant de fermer', true, 'seul'],
+  ] as const)('une vraie partie 0.24, l’œuf de Marthe %s (AA04)', (_, eaten, how) => {
+    // `commande-pendant` (0.24.0), ramenée à l'étape de l'œuf: ses faits, ses joueurs, son heure.
+    const file = new URL('./donnees/sauvegardes-0.24.0/commande-pendant.json', import.meta.url);
+    const saved = JSON.parse(readFileSync(fileURLToPath(file), 'utf8')) as {
+      schema: number;
+      players: { toolbar: ({ item: string; count: number } | null)[] }[];
+      progress: {
+        memory: Record<string, { v: unknown }>;
+        quests: Record<string, { step: string; chapter: string; passed: string[] }>;
+      };
+    };
+    expect(saved.schema).toBe(2);
+    const quest = 'la-minute-d-ecart';
+    const egg = 'oeuf-au-plat';
+    const state = saved.progress.quests[quest];
+    const fact = saved.progress.memory['aubrune.acte2.marthe-oeuf'];
+    if (state === undefined || fact === undefined) throw new Error(quest);
+    state.passed = stepsOf(quest).slice(0, stepsOf(quest).indexOf('marthe-oeuf'));
+    fact.v = 'ouvert';
+    // Bob a un œuf au plat dans sa barre, tel que la 0.24.0 l'a écrit.
+    const slots = saved.players[1]?.toolbar ?? [];
+    const slot = slots.findIndex((s) => s?.item === egg);
+    expect(slot).toBeGreaterThan(-1);
+    if (eaten) slots[slot] = null;
+    const back = restoreWorld(content, { dataSchema: 2, data: saved }, MEMBERS);
+    if (!back.ok) throw new Error(back.reason);
+    const sim = createSim(content, back.world);
+    expect(workOf(sim, quest)).toEqual(eaten ? undefined : { [`avant:${egg}`]: [0, 1] });
+    if (eaten) giveItem(contextOf(sim), 1, egg, 1);
+    const seen = announced(sim, 'marthe-oeuf', () => {
+      open(sim, 1, 'marthe');
+    });
+    expect(seen).toEqual([[1, how]]);
+    expect(workOf(sim, quest)).toBeUndefined();
   });
 
   it('un objet attendu qui ne se cuisine pas n’est crédité à personne (QD03)', () => {
