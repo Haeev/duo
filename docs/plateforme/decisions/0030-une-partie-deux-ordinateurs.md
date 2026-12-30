@@ -138,7 +138,7 @@ L'hôte dit à l'invité ce qu'est devenue la sauvegarde de sortie (`exit`, apr�
 
   Une mesure faussement courte l'emporte donc aussi: mieux vaut ne pas compter une séance que la compter à tort. La fiche garde la raison de fin et dit si la durée retenue est mesurée: refondre le résultat avec l'un des originaux redonne le même résultat.
 
-- **Tolérance.** Une coupure ne se voit qu'après environ 2 s de silence en partie: ces secondes comptent comme du jeu.
+- **Tolérance.** Une coupure ne se voit qu'après environ 2 s de silence en partie: ces secondes comptent comme du jeu, à chaque coupure. Dix coupures dans une soirée ajoutent donc environ 20 s.
 - **Résumés.** De deux résumés de la même séance, le plus complet l'emporte (statistiques, puis avancement, puis issue); à égalité, celui d'une vraie fin plutôt que d'un arrêt brutal, puis le plus avancé (avancement, puis nombres des statistiques).
 
 ### 8. Réglages gardés par un jeu

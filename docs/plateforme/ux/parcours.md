@@ -717,6 +717,31 @@ Notification: elle ne prend pas le focus. Tab l'atteint en dernier; Entrée sur 
 | fiche | Quoi de neuf |
 | sauvegardes | Tes sauvegardes sont conservées. |
 
+### 7.5 Jeu abîmé, et invitation bloquée
+
+La carte garde sa place, porte « Abîmé sur cet ordinateur », la raison, puis sur sa propre ligne « Tes sauvegardes ne sont pas touchées. », et deux boutons toujours présents: Réessayer, Installer depuis un fichier. Pendant la réparation ils sont inactifs, sans perdre le focus.
+
+| État de la carte | Texte |
+|---|---|
+| réparation | Duo répare Jeu témoin… (en ligne, avec « Téléchargement de Jeu témoin : 40 % ») |
+| disque plein | Duo n'a pas pu réparer Jeu témoin : il n'y a plus de place sur le disque. Libère un peu d'espace, puis réessaie. |
+| Internet absent | Il manque des fichiers à Jeu témoin. Duo le réinstallera dès qu'il aura Internet. |
+| fichiers tenus | Un autre programme retient les fichiers de Jeu témoin, souvent l'antivirus. Attends un instant, puis réessaie. |
+| remis, puis repris | Duo a remis les fichiers de Jeu témoin, mais un autre programme les a retirés aussitôt, souvent l'antivirus. Vérifie ses réglages, puis réessaie. |
+| paquet mauvais | Le fichier reçu pour Jeu témoin n'est pas bon : Duo ne l'a pas installé. Réessaie plus tard, ou installe le jeu depuis un fichier. |
+| Duo trop ancien | Jeu témoin demande une version plus récente de Duo. Mets Duo à jour, puis réessaie. |
+| rien au catalogue | Il manque des fichiers à Jeu témoin, et Duo n'a rien trouvé pour le réparer. Installe-le depuis un fichier. |
+| autre échec | Duo n'a pas pu réparer Jeu témoin. Réessaie ; si cela recommence, redémarre l'ordinateur. |
+
+| Invitation (E06) | Texte |
+|---|---|
+| jeux pas encore lus | Duo relit tes jeux. Attends un instant pour rejoindre Sacha. |
+| jeu en téléchargement | Duo télécharge Jeu témoin : tu pourras rejoindre Sacha dès que le jeu sera installé. |
+| jeu absent | Tu n'as pas ce jeu sur cet ordinateur. Duo le télécharge dès qu'il a Internet ; sinon, installe-le depuis un fichier dans la bibliothèque. |
+| absent, et rien à télécharger | Tu n'as pas ce jeu sur cet ordinateur, et Duo ne peut pas le télécharger. Installe-le depuis un fichier dans la bibliothèque. |
+| jeu en réparation | Duo répare Jeu témoin : tu pourras rejoindre Sacha dès que ce sera fini. Tes sauvegardes ne sont pas touchées. |
+| jeu abîmé | Le jeu Jeu témoin est abîmé sur cet ordinateur : répare-le dans la bibliothèque pour rejoindre Sacha. Tes sauvegardes ne sont pas touchées. |
+
 ## 8. Diagnostic: l'autre ordinateur n'apparaît pas (F02)
 
 Exemples vus depuis le PC de Sacha (192.168.1.23), l'autre ordinateur étant le Mac de Camille (192.168.1.42). Écran E17, ouvert depuis: E04 (premier lancement), la ligne de présence de l'accueil, le salon de l'hôte qui attend, la superposition de connexion perdue (par-dessus le jeu figé), Réglages > Réseau.
@@ -808,6 +833,8 @@ Les deux ordinateurs comparent leurs versions dès qu'ils se voient (et pas seul
 | pas d'Internet pour la mise à jour | invitation, salon | Pas de connexion à Internet pour télécharger le jeu. | | Copier depuis l'ordinateur de Camille (proposition) |
 | jeu qui demande un Duo plus récent | bibliothèque | Exemple duel demande Duo 1.1 ou plus récent (ici 1.0.2). | | Comment mettre Duo à jour |
 | sauvegarde venue d'une version plus récente du jeu | salon | Cette sauvegarde vient d'une version plus récente d'Exemple coop. Mets le jeu à jour pour la reprendre. | | Mettre à jour (2 Mo) |
+
+État en 0.5.0, tant que la copie d'un ordinateur à l'autre n'existe pas: chacun lit au salon « Tu as la version 1.1.0, Sacha a la version 1.0.0. » puis qui doit mettre son jeu à jour; « C'est parti » reste inactif chez les deux. Si une version change au dernier instant, la partie est refusée: « Vous n'avez pas la même version du jeu : la partie n'a pas commencé. »
 
 ## 10. Liste des écrans
 

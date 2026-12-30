@@ -73,7 +73,8 @@ for (const [mine, theirs, here, there] of [
       expect(await machine.platform.handleIntent('salon:ready', { ready: true })).toMatchObject({
         ok: false,
       });
-      expect(machine.state().match).toBeNull();
+      // Aucun départ, même refusé ensuite par la barrière finale.
+      expect([machine.state().match, machine.state().notice]).toEqual([null, null]);
       expect(machine.state().toasts.map(({ kind }) => kind)).not.toContain('asked-wait');
     }
   });
@@ -103,7 +104,7 @@ it('version changée pendant le décompte: il s’arrête', async () => {
   await b.platform.setGames([gameEntry('1.1.0')]);
   await settle(net, 8000);
   for (const machine of [a, b]) {
-    expect(machine.state().match).toBeNull();
+    expect([machine.state().match, machine.state().notice]).toEqual([null, null]);
     expect(machine.state().salon?.countdownEndsAt).toBeNull();
   }
 });

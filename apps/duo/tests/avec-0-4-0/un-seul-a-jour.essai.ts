@@ -267,6 +267,7 @@ describe('deux versions du même jeu, et un seul Duo à jour (VL02)', () => {
       await a.platform.handleIntent('salon:ready', { ready: true });
       await settle(net, 5000);
       expect([a.state().match, b.state().match]).toEqual([null, null]);
+      expect([a.state().notice, b.state().notice]).toEqual([null, null]);
     }
     expect(b.state().salon?.versionGap).toEqual({
       kind: 'self-older',
