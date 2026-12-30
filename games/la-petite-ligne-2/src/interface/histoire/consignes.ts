@@ -631,7 +631,12 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
         shown.beat,
         shown.together ?? '-',
         shown.roleName ?? '-',
-        shown.rows.map((r) => `${r.who}:${r.name}:${r.text}:${r.gesture?.type ?? '-'}`).join('|'),
+        shown.rows
+          .map(
+            (r) =>
+              `${r.who}:${r.name}:${r.text}:${r.gesture?.type ?? '-'}:${String(r.gesture?.options.length ?? 0)}`,
+          )
+          .join('|'),
       ].join('#');
       if (model !== null) {
         const key = `${model.scene}:${String(model.beat)}`;
