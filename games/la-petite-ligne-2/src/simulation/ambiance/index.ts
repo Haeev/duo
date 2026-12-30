@@ -11,6 +11,7 @@
  */
 import { SharedQuiet, type Calm } from '../../audio/musique/calme';
 import { ContextReader } from '../../audio/musique/contexte';
+import ambienceRaw from '../../audio/donnees/ambiances.json';
 import raw from '../../audio/musique/donnees/musique.json';
 import { playableMusicTable } from '../../audio/musique/lancement';
 import { isAboard, type MusicContext } from '../../audio/musique/choix';
@@ -18,6 +19,8 @@ import type { MusicTable } from '../../audio/musique/schemas';
 import type { Content } from '../../donnees/charger';
 import type { ReadonlyWorld, WorldState } from '../../etat/monde';
 import { SIM_DT } from '../noyau/constantes';
+import { readPlaces } from './lieux';
+import { HostHush } from './silence';
 import { HostTheme } from './theme';
 import { sessionNowOf } from '../noyau/heure-session';
 import type { GameSystem } from '../noyau/systemes';
@@ -131,7 +134,7 @@ export class HostCalm {
 
 /** La table telle que la joue la régie; ses fautes, c'est elle qui les dit au journal. */
 let table: MusicTable | null = null;
-const hosts = new WeakMap<WorldState, HostCalm>();
+const hosts = new WeakMap<WorldState, { readonly calm: HostCalm; readonly hush: HostHush }>();
 
 export const ambienceSystem: GameSystem = {
   id: 'ambiance',
@@ -140,23 +143,34 @@ export const ambienceSystem: GameSystem = {
     table ??= playableMusicTable(raw, null, new Set()).table;
     let host = hosts.get(world);
     if (host === undefined) {
-      host = new HostCalm(table, content, world.seed);
+      host = {
+        calm: new HostCalm(table, content, world.seed),
+        hush: new HostHush(readPlaces(ambienceRaw), table.timing.themeNoticeSeconds),
+      };
       hosts.set(world, host);
     }
     const now = sessionNowOf(world);
-    const calm = host.look(world, now === null ? world.tick * SIM_DT : now / 1000);
+    const time = now === null ? world.tick * SIM_DT : now / 1000;
+    const calm = host.calm.look(world, time);
+    const hush = host.hush.look(world, time);
     // Un lieu quitté ne garde pas l'annonce de celui où l'on est.
     for (const [id, other] of Object.entries(world.places))
       if (id !== world.common.place) {
         delete other.calm;
         delete other.theme;
+        delete other.hush;
       }
     const place = world.places[world.common.place];
     if (place === undefined) return;
-    const { theme } = host;
+    const { theme } = host.calm;
     if (place.theme !== theme) {
       if (theme === undefined) delete place.theme;
       else place.theme = theme;
+      sim.touch('place');
+    }
+    if (!same(place.hush ?? [], hush)) {
+      if (hush.length === 0) delete place.hush;
+      else place.hush = hush.map(([from, to]) => [from, to]);
       sim.touch('place');
     }
     if (same(place.calm ?? [], calm)) return;
@@ -165,6 +179,9 @@ export const ambienceSystem: GameSystem = {
     sim.touch('place');
   },
   interrupt(sim, _player, why) {
-    if (why === 'pause') hosts.get(sim.world)?.pause();
+    if (why !== 'pause') return;
+    const host = hosts.get(sim.world);
+    host?.calm.pause();
+    host?.hush.pause();
   },
 };

@@ -1,19 +1,19 @@
 # Combe-Veilleuse: direction sonore
 
-Historique: 2026-12-05, game-designer: relecture d'originalité appliquée (12 R1 et R3): le son de l'esprit prêt devient `fenetre-rallumee` (sa fenêtre rallumée à deux remplace le billet); l'autorail de l'arrivée repart au sol vers le col; travelling V4a puis V4b à l'arrivée (plan, incohérence 5).
+Historique: 2026-12-30, sound-designer: « jamais effrayant » est levé par la maître, sur les mots du client (« Malaise, vrai chagrin, et de la peur evidement, il faut en avoir les larmes aux yeux parfois aussi »); « aucun sursaut » est gardé. Sections 1, 5 et 9 corrigées, section 5.0 neuve. 2026-12-05, game-designer: relecture d'originalité appliquée (12 R1 et R3): le son de l'esprit prêt devient `fenetre-rallumee` (sa fenêtre rallumée à deux remplace le billet); l'autorail de l'arrivée repart au sol vers le col; travelling V4a puis V4b à l'arrivée (plan, incohérence 5).
 
 | Champ | Valeur |
 |---|---|
 | Statut | proposition pour validation du manager; aucun son généré, aucun outil payant appelé |
 | Rédaction | sound-designer, 2026-12-05 |
-| Fait foi avant ce fichier | `../son.md` (niveaux, bus, babil, régie de musique), `../son-pilote-suno.md` (leçons), `10-ressenti-lugubre.md` (piliers P2, P6, P7, critères, arrivée), `02-gameplay-exclusif.md` (la Veilleuse et le Cornet, le Murmure), `04-esprits-et-vivants.md`, `../decisions-cahier-0.5.md` section 11 (A01: les esprits restent, ton triste et tendre, jamais effrayant) |
+| Fait foi avant ce fichier | `../son.md` (niveaux, bus, babil, régie de musique), `../son-pilote-suno.md` (leçons), `10-ressenti-lugubre.md` (piliers P2, P6, P7, critères, arrivée), `02-gameplay-exclusif.md` (la Veilleuse et le Cornet, le Murmure), `04-esprits-et-vivants.md`, `../decisions-cahier-0.5.md` section 11 (A01: les esprits restent, ton triste et tendre; « jamais effrayant » levé le 30 décembre 2026) |
 | Fichiers à venir | sons: `games/la-petite-ligne-2/assets/lieux/combe-veilleuse/son/`; sources: `games/la-petite-ligne-2/assets-src/son/combe-veilleuse/` |
 
 ## 1. Intention
 
 Combe-Veilleuse sonne comme **un lieu où quelqu'un vient de partir et où quelqu'un va revenir**. Le jour, le silence est l'instrument principal: un son vient seul, de loin, et on l'entend revenir longtemps dans la brume. La nuit, il y a des gens, mais aucun n'a de pas, et leur voix est un instrument. Quand le village se rallume, il se réchauffe **par la musique avant les mots**: de la même mélodie, il reste d'abord quelques notes, puis un accompagnement, puis la mélodie complète.
 
-Règle de ton (tenue de bout en bout): **triste et tendre, jamais effrayant**. Pas de sursaut, pas de montée de tension, pas de voix humaine, pas de souffle. L'inquiétant du dossier 10 est de l'inexpliqué minuscule, jamais une menace.
+Règle de ton (30 décembre 2026, remplace « triste et tendre, jamais effrayant »): **malaise, vrai chagrin et peur, sans aucun sursaut**. La peur vient de ce qui se **retire**, jamais de ce qui surgit: ni coup de son, ni montée de tension, ni voix humaine, ni souffle. La tendresse reste celle des esprits: c'est elle qui rend le chagrin possible.
 
 ### Contraste avec Hautefonte et avec Aubrune
 
@@ -99,19 +99,32 @@ Les rôles ne sont pas symétriques à l'écoute (02, section 1).
 
 Le Murmure est le **thermomètre sonore du village**: quand la fenêtre d'un esprit est rallumée, son babil disparaît du quartier du Cornet, et pendant ce temps le côté « vivant » (fumées, musique, lumières) monte. Tout ce qui se tait est un esprit apaisé, jamais un esprit qui a peur.
 
-## 5. Les esprits: aucun effet de peur
+## 5. Les esprits: la peur et le chagrin, sans sursaut
+
+### 5.0 Ce que le son fait pour la peur et le chagrin (30 décembre 2026)
+
+Rien ici ne demande une note de musique de plus.
+
+- **La peur, par retrait**: l'ambiance s'en va sans que rien n'arrive. Une ou deux fois par acte au plus, sinon cela s'use.
+- **Le bruit qu'on attend et qui ne vient pas**: une nuit, le roulement de 5 h 12 manque; une porte qu'on ouvre ne s'entend pas se refermer, ou se referme 2 s trop tard.
+- **Le chagrin, par ce qui ne répond plus**: une réplique sans babil au nom d'un mort; un babil qui s'arrête au milieu d'un mot; après l'acte 5, l'instrument de qui est parti manque à sa fenêtre.
+- **Le coup de sifflet de Théophile** ne s'entend sous aucune forme avant le vrai (05, A5.5).
+- **Deux joueurs, une pièce, souvent sans casque**: ce que l'un entend, l'autre l'entend aussi. Donc aucun secret porté par le seul son, aucune direction gauche ou droite utile, aucun silence sur une seule machine. Le chuchotement du Cornet dit seulement « on te parle »: le secret est dans son bandeau, et c'est le joueur qui le répète.
+- **État du moteur**: un silence de l'ambiance se déclare par scène et l'hôte l'annonce aux deux machines (`games/la-petite-ligne-2/src/audio/README.md`, « donner son ambiance à un lieu »). Les couches se taisent ensemble, pas encore une par une. La brume sonore, la réverbération et le babil coupé ne sont pas faits.
+- **Aujourd'hui, Combe est muette**: elle ne déclare aucune couche tant que ses fichiers n'existent pas (budget: question 79 au client).
+
 
 ### 5.1 La liste d'interdits (mesurable)
 
-Aucun fichier lié à un esprit, à une veillée ou à la nuit de Combe n'utilise:
+Gardée entière le 30 décembre 2026: elle interdit le sursaut et les effets faciles, pas la peur. Aucun fichier lié à un esprit, à une veillée ou à la nuit de Combe n'utilise:
 1. **de voix humaine**, enregistrée ou synthétisée par formants (voix, souffle, chuchotement, rire d'adulte);
 2. **un son inversé** (reverse), un pitch descendant de plus d'une quarte, un détuné de plus de 8 cents sur une note tenue;
 3. **un trémolo ou un vibrato rapide** (au-dessus de 5 Hz) ou un battement de cœur, d'horloge ou de pas qui accélère;
 4. **un intervalle de seconde mineure ou de triton** sonnant en même temps (le jeu de notes reste les sept de sol majeur, donc aucun triton harmonique avec fa dièse sur do); aucun cluster;
 5. **une montée d'amplitude de plus de 6 dB en moins de 4 s**, sauf `veilleuse-col-allumee` (section 6, montée de 8 dB sur 6 s, vers la chaleur);
-6. **de l'énergie sous 40 Hz** au-dessus de -50 dB (pas d'infrason: aucune « peur physique »);
+6. **de l'énergie sous 40 Hz** au-dessus de -50 dB (pas d'infrason: la peur vient de l'histoire, pas du corps);
 7. **une attaque brusque** (sous 30 ms) au-dessus de -24 LUFS en sortie;
-8. **une réverbération de plus de 3 s** sur un esprit (l'écho d'une chapelle fait peur; une pièce de pierre rassure).
+8. **une réverbération de plus de 3 s** sur un esprit (un écho de chapelle est un effet facile, et il brouille les mots).
 
 ### 5.2 Ce qu'est un esprit à l'écoute
 
@@ -210,7 +223,7 @@ La musique de ces 30 s: aucune; `combe-arrivee` est jouée à 18 s, quand la mai
 Rien n'est écouté ici: tout est mesuré.
 - **Sonie et crêtes**: `ebur128` de ffmpeg sur les fichiers décodés. Musique -16 LUFS intégrés, crête sous -1 dBTP. Sons courts limités par la crête, comme à Aubrune (`mesures.csv`).
 - **Critères du dossier 10** appliqués à un **enregistrement de 5 minutes en sortie de jeu**, jour sans scène: sonie momentanée au plus -18 LUFS; au plus un son isolé toutes les 20 s en moyenne; aucune attaque sous 30 ms au-dessus de -24 LUFS. Mesure par script (`assets-src/son/combe-veilleuse/mesurer_calme.py`, à écrire).
-- **Contrôle « aucun effet de peur »** (nouveau, par fichier): énergie sous 40 Hz sous -50 dB (spectrogramme et FFT); aucun trémolo au-dessus de 5 Hz (enveloppe d'amplitude); aucun reverse (test de symétrie temporelle de l'enveloppe: attaque plus longue que la décroissance au moins une fois sur dix des sons percussifs); montée d'amplitude (RMS sur 0,5 s) sous 6 dB en 4 s (sauf `veilleuse-col-allumee`); queue de réverbération mesurée sous 3 s sur les sons d'esprits; intervalles de la partition vérifiés par `verifier_ecriture.py` (sept notes de sol majeur seulement). **Les seuils ne bougent pas pour faire passer un fichier.**
+- **Contrôle « aucun sursaut, aucun effet facile »** (par fichier; « aucun effet de peur » jusqu'au 30 décembre 2026): énergie sous 40 Hz sous -50 dB (spectrogramme et FFT); aucun trémolo au-dessus de 5 Hz (enveloppe d'amplitude); aucun reverse (test de symétrie temporelle de l'enveloppe: attaque plus longue que la décroissance au moins une fois sur dix des sons percussifs); montée d'amplitude (RMS sur 0,5 s) sous 6 dB en 4 s (sauf `veilleuse-col-allumee`); queue de réverbération mesurée sous 3 s sur les sons d'esprits; intervalles de la partition vérifiés par `verifier_ecriture.py` (sept notes de sol majeur seulement). **Les seuils ne bougent pas pour faire passer un fichier.**
 - **Boucles**: `controler.py` (deuxièmes différences sous 0,45 fois le centile 99,5) et lecture dans Chromium à 44,1 et 48 kHz, comme au troisième lot d'Aubrune.
 - **Spectrogrammes et formes d'onde** (`showspectrumpic`, `showwavespic`) de chaque son lus avec Read; une planche d'écoute M4A (extraits de 10 s) pour le client, à la façon de `ecoute/airs-aubrune.m4a`.
 - **Mixage**: musique en retrait sous tout son placé (priorité 2 ou 1: musique -4 dB); jingle: musique -5 à -10 dB; `veilleuse-col-allumee`: musique coupée 8 s.

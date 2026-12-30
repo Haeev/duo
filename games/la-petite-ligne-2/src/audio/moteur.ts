@@ -14,7 +14,8 @@ import type { GameView } from '../session';
 import type { BabbleInfo } from '../interface/dialogue';
 import type { GameEvent } from '../simulation/noyau/evenements';
 import { systemAt, systemHere } from './arrivees';
-import { aboardLayer, layerGains, onlyLayer } from './ambiance';
+import { aboardLayer, layerGains, layersHere, onlyLayer } from './ambiance';
+import { isCalm } from './musique/calme';
 import { Babbler } from './babil';
 import { dbToGain, place, type Placement } from './espace';
 import { StepTracker, stepSound } from './pas';
@@ -48,6 +49,11 @@ export interface AudioEngineOptions {
   readonly surfaceAt?: (x: number, y: number) => string | null;
   readonly storage?: Pick<Storage, 'getItem' | 'setItem'> | null;
   readonly now?: () => number;
+  /**
+   * Heure de session commune (ms), celle des silences que l'hôte annonce; absente (pages d'essai),
+   * l'ambiance ne se tait pas.
+   */
+  readonly sessionNow?: () => number;
   readonly warn?: (message: string, data?: unknown) => void;
   /** Charge un fichier (tests: tampon fabriqué). Par défaut `fetch` puis `decodeAudioData`. */
   readonly load?: (url: string) => Promise<AudioBuffer>;
@@ -465,6 +471,8 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
   }
   let ambienceClock = 0;
   const AMBIENCE_PERIOD = 0.25;
+  /** Jusque-là, les fondus sont ceux d'un silence écrit. */
+  let quickUntil = 0;
 
   function updateAmbience(): void {
     const world = view.world();
@@ -473,9 +481,20 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     const aboard = aboardLayer(tables.ambience, place, scene, (id) => seenOn(id) !== null);
     const gains =
       aboard === null || phase === 'travel'
-        ? layerGains(tables.ambience, world.minutes, phase === 'travel')
+        ? layersHere(
+            tables.ambience,
+            place,
+            layerGains(tables.ambience, world.minutes, phase === 'travel'),
+          )
         : onlyLayer(tables.ambience, aboard);
+    const session = options.sessionNow?.();
+    const hush = session === undefined ? [] : (world.places[place]?.hush ?? []);
+    const silent = phase !== 'travel' && isCalm(hush, (session ?? 0) / 1000);
+    const { fadeSeconds, hushFadeSeconds } = tables.ambience;
     const t = ctx.currentTime;
+    // Il se retire vite et revient du même pas: on doit remarquer l'un et l'autre.
+    if (silent) quickUntil = t + 2 * hushFadeSeconds;
+    const fade = t < quickUntil ? hushFadeSeconds : fadeSeconds;
     for (const [id, layer] of layers) {
       const file = tables.ambience.layers[id]?.file;
       const buffer = file === undefined ? undefined : buffers.get(file);
@@ -487,8 +506,8 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
         source.start();
         layer.source = source;
       }
-      const target = (gains[id] ?? 0) * dbToGain(layer.baseDb);
-      layer.gain.gain.setTargetAtTime(target, t, tables.ambience.fadeSeconds / 3);
+      const target = silent ? 0 : (gains[id] ?? 0) * dbToGain(layer.baseDb);
+      layer.gain.gain.setTargetAtTime(target, t, fade / 3);
     }
   }
 
