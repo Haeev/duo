@@ -76,3 +76,11 @@ haut-parleurs. Seuls les duos de la fiche le diront.
 8. Choisir A ou B chez l'hôte avant de commencer; décider que faire d'une coupure (lâcher, puis reprendre).
 9. L'essayer dans le faux hôte de `packages/sdk-dev`, puis le publier avec `outils/publier-jeu.sh`.
 10. Sur les deux machines: vérifier que le grave s'entend, que le son ne surprend pas, et le retirer après.
+
+## Pas commencé (arrêt demandé par le client le 2026-12-30)
+
+1. Les séances: trois duos au moins, observés comme le dit la fiche.
+2. Une résistance qui demande plus que garder la touche, si les duos disent qu'ils « ne faisaient qu'appuyer ».
+3. Le réglage fin: répartition des phrases du Cornet, poids des coups, force du son.
+4. L'écoute sur de vrais haut-parleurs, et la comparaison de A et B sur deux machines.
+5. Le paquet pour y jouer par Duo (les dix lignes ci-dessus).
