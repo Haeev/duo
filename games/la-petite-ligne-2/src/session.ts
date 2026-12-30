@@ -20,6 +20,7 @@ import { createGuest, type Guest } from './reseau/invite';
 import { createHost, type Host } from './reseau/hote';
 import { createSaveTrigger, type SaveTrigger } from './sauvegarde/declencheur';
 import { createSaveNotice } from './sauvegarde/avis';
+import { createWeightWatch } from './sauvegarde/poids';
 import { restoreWorld, snapshotOf, type ResumeNotice } from './sauvegarde/sauvegarde';
 import { provideSessionSummary } from './sauvegarde/seance';
 import { SAVE_TEXTS } from './sauvegarde/textes';
@@ -211,9 +212,12 @@ export function createSession(options: SessionOptions): Session {
       };
       duo.saves.provide(() => snapshotOf(hostSim.world, content));
       duo.saves.onFailure(saveFailed);
+      const weigh = createWeightWatch(duo.manifest.saves?.maxBytes, (message, details) => {
+        duo.log.warn(message, details);
+      });
       saves = createSaveTrigger({
         target: duo.saves,
-        snapshot: () => snapshotOf(hostSim.world, content),
+        snapshot: () => weigh(snapshotOf(hostSim.world, content)),
         warn: (message, details) => {
           duo.log.warn(message, details);
         },

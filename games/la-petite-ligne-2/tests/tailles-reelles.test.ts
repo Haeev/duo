@@ -271,7 +271,7 @@ function saveBytes(played: Content, { world }: Run): number {
     for (const [who, slow] of Object.entries(place.villagers)) villagers[who] = { ...slow, body };
     visited[id] = { ...place, villagers };
   }
-  return byteLength(snapshotOf({ ...world, places: visited }).data);
+  return byteLength(snapshotOf({ ...world, places: visited }, played).data);
 }
 
 describe('trente jours de jeu où tout se fait, la règle d’oubli en marche', () => {
@@ -337,12 +337,13 @@ describe('trente jours de jeu où tout se fait, la règle d’oubli en marche', 
     expect(Math.max(soon, late)).toBeLessThanOrEqual(SAVE_BUDGET);
   });
 
-  it('avec Hautefonte, pas encore ouverte, elle reste sous le mur du manifeste', () => {
+  it('avec Hautefonte, pas encore ouverte, elle tient aussi, loin du mur du manifeste', () => {
     const soon = saveBytes(both, further);
     const late = saveBytes(both, thirtyDays(both, worst, LATE));
     process.stdout.write(
       `sauvegarde avec Hautefonte: ${String(soon)}, au jour 999: ${String(late)}\n`,
     );
-    expect(Math.max(soon, late)).toBeLessThanOrEqual(manifest.saves.maxBytes);
+    expect(Math.max(soon, late)).toBeLessThanOrEqual(SAVE_BUDGET);
+    expect(Math.max(soon, late)).toBeLessThan(manifest.saves.maxBytes * 0.9);
   });
 });

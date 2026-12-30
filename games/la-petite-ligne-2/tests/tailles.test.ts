@@ -256,11 +256,19 @@ describe('tailles des messages', () => {
     sim.world.minutes = 200;
     missedItsHour({ ...contextOf(sim), content: full }, def, run);
     expect(isCalling(run)).toBe(true);
+    // Le temps le plus long qu'une fiche permette (200 temps, `SceneSchema`), pour chaque scène rangée.
+    for (const shelved of story.paused ?? []) shelved.beat = 199;
     const size = (): number => byteLength(packCommon(sliceMessage(sim.world, 'common'), full));
     const wire = packCommon(sliceMessage(sim.world, 'common'), full);
-    expect(wire.common.story?.paused?.[0]).toBeGreaterThan(9);
-    // Le temps le plus long s'écrit sur deux chiffres: un de plus que celui-ci.
-    const called = size() + 1;
+    // Un nombre par scène rangée, et chacun rend la même scène.
+    expect(wire.common.story?.paused?.map((code) => typeof code)).toEqual(
+      Array.from({ length: SCENE_WAITING.max }, () => 'number'),
+    );
+    const back = unpackCommon(wire.common, full).story?.paused ?? [];
+    expect(back.map(({ id, beat, roleA, parts }) => ({ id, beat, roleA, parts }))).toEqual(
+      story.paused?.map(({ id, beat, roleA, parts }) => ({ id, beat, roleA, parts })),
+    );
+    const called = size();
     expect(called).toBeLessThanOrEqual(BUDGET_BYTES.common * (1 - COMMON_FREE));
     sim.world.common.travel = {
       to: 'combe-veilleuse',
