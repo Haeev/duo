@@ -25,12 +25,12 @@ import { casesCachees } from '../outils/lieu/vue-etages';
 import {
   AltitudeField,
   altitudeOf,
-  altitudeProblem,
   decodeAltitudes,
   encodeAltitudes,
   stairHeight,
   treadsOf,
-} from '../src/donnees/schemas/altitude';
+} from '../src/donnees/schemas/altitude-champ';
+import { altitudeProblem } from '../src/donnees/schemas/altitude';
 import { AltitudeSchema } from '../src/donnees/schemas/etages';
 
 const W = 160;

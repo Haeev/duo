@@ -140,6 +140,14 @@ export const GROUND_LOOKS: Readonly<Record<string, GroundLook>> = {
     trees: { near: 0.01, wild: 0.02 },
     cover: { tufts: 0.7, tuftColors: ['#6f9a5a', '#86a862', '#5f8a55'], tuftSize: [0.9, 1.5] },
   },
+  // Lieu en étages (ADR 0028): la pente entre deux étages, herbe sèche et cailloux que rien ne
+  // retient plus; et la pierre sous les marches, que leurs volumes recouvrent.
+  talus: {
+    color: '#8c8a62',
+    surface: 'herbe',
+    cover: { tufts: 0.4, tuftColors: ['#8a8450', '#767a48', '#9c935e'], tuftSize: [1.2, 1] },
+  },
+  escalier: { color: '#8f8573', surface: 'pave' },
   // La crête aux myrtilles: lande rase de bruyère et de myrtilliers, sans arbre (voulu).
   lande: {
     color: '#8f8067',

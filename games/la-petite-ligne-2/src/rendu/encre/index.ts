@@ -115,6 +115,8 @@ export interface InkFrame {
   readonly focusZ: number;
   /** Hauteur du sol au point visé (m): pied du volume des précipitations. Absente: 0. */
   readonly focusY?: number;
+  /** Altitude de base (m) du point visé dans un lieu en étages: ombres et contour s'y cadrent. */
+  readonly rise?: number;
   readonly viewRadius: number;
   /**
    * Numéro de version du décor fixe qui abrite (tuiles chargées, pièce montrée): la carte d'abri
@@ -827,7 +829,7 @@ export class InkKit {
     scene.background = null;
     camera.updateMatrixWorld();
     this.stages.sort(scene, this.viewCull(camera, ambiance.sunShadow > 0));
-    this.focus.set(frame.focusX, 0, frame.focusZ);
+    this.focus.set(frame.focusX, frame.rise ?? 0, frame.focusZ);
     // Carte d'abri: seulement quand il y a de la neige au sol, un sol mouillé ou quelque chose qui
     // tombe, dehors; redessinée rarement (voir `abri.ts`).
     const outdoor = this.indoorShare < 1;
