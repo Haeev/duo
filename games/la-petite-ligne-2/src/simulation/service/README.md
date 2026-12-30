@@ -84,7 +84,7 @@ Duo attentif, 28 graines par étoile, réflexion de 0,7 s entre deux gestes, mar
 | Étoiles | Clients | Tables | Tickets par minute | Servis (moyenne, pire) | Pourboires (moins, moyenne, plus) | Plus long temps mort (salle, cuisine) |
 | ------- | ------- | ------ | ------------------ | ---------------------- | --------------------------------- | ------------------------------------- |
 | 1       | 8       | 3      | 1,9                | 100 %, 100 %           | 6,00 €, 6,50 €, 7,00 €            | 8 s, 0 s                              |
-| 2       | 14      | 4      | 3,4                | 99 %, 93 %             | 7,30 €, 9,04 €, 9,95 €            | 0 s, 0 s                              |
+| 2       | 12      | 4      | 2,9                | 100 %, 100 %           | 6,95 €, 8,12 €, 9,15 €            | 0 s, 0 s                              |
 | 3       | 16      | 5      | 3,8                | 98 %, 94 %             | 9,40 €, 10,74 €, 12,10 €          | 0 s, 5 s                              |
 | 4       | 20      | 5      | 4,8                | 88 %, 80 %             | 10,25 €, 11,85 €, 13,75 €         | 0 s, 4 s                              |
 | 5       | 21      | 5      | 4,9                | 77 %, 67 %             | 7,05 €, 13,71 €, 17,25 €          | 0 s, 5 s                              |
@@ -94,17 +94,17 @@ Duo attentif, 28 graines par étoile, réflexion de 0,7 s entre deux gestes, mar
 - Mesuré le 2026-12-29: 28 graines à quatre et cinq étoiles, 14 à trois. À quatre et cinq étoiles, le duo note 97 % des commandes lui-même: les serveurs de trop ne sont qu'un filet. L'aide de patience, que les robots n'ont pas, est faite pour les duos plus lents.
 - Duos plus lents, 28 graines, part servie (moyenne, pire) et services réussis (75 % des clients). Le premier service se réussit toujours; les étoiles ne montent qu'avec des services réussis, un duo reste donc au niveau qu'il tient. Gardé en entier par `tests/longues/service-tenue.longue.ts`; `tests/service-tenue.test.ts` n'en joue que les 80 premières secondes.
 
-À deux étoiles, débutants et hésitants datent d'avant le choix aux flèches et la cinquième assiette propre (2026-12-29). Avec quatre, la cuisine d'un duo lent finissait sans assiette propre quand un client partait: pire service 9 clients sur 14, 11 avec cinq.
+Deux étoiles est remesuré le 2026-12-30 à 12 clients au lieu de 14. À 14, un duo ordinaire (2 s entre deux gestes, sans aide) y réussissait 9 services sur 28, contre 21 à trois étoiles: la marche était à l'envers. À 12, il en réussit 25, et 28 à une étoile; le duo rapide n'attend toujours jamais. `tests/service-ordre-etoiles.test.ts` garde cet ordre. À trois étoiles, débutants et hésitants datent du 2026-12-29.
 
 | Étoiles | Soigneux et lent (1,2 s) | Débutants (1,2 s, oublient des garnitures) | Hésitants (2 s, idem) |
 | ------- | ------------------------ | ------------------------------------------ | --------------------- |
 | 1       | 100 %, 88 %, 28 sur 28   | 91 %, 88 %, 10 sur 10                      | 84 %, 75 %, 14 sur 14 |
-| 2       | 93 %, 79 %, 28 sur 28    | 89 %, 71 %, 27 sur 28                      | 64 %, 50 %, 1 sur 28  |
+| 2       | 98 %, 92 %, 28 sur 28    | 98 %, 92 %, 28 sur 28                      | 79 %, 58 %, 26 sur 28 |
 | 3       | 96 %, 88 %, 28 sur 28    | 72 %, 63 %, 13 sur 28                      | non mesuré            |
 | 4       | 77 %, 70 %, 25 sur 28    | non mesuré                                 | non mesuré            |
 | 5       | 69 %, 52 %, 7 sur 28     | non mesuré                                 | non mesuré            |
 
-- **La marche mesurée**: les hésitants butent à deux étoiles (1 service réussi sur 28), les débutants réussissaient 0 service sur 28 à trois. Décision du 2026-12-29: trois étoiles passe de 20 à 16 clients (écart 13,5 s au lieu de 10,8), et ils en réussissent 13 sur 28. Si une vraie partie bloque encore, premier levier: la patience des clients à trois étoiles, avant les arrivées ou le nombre de clients; relancer ensuite le test long.
+- **La marche mesurée**: les hésitants butaient à deux étoiles avec 14 clients (1 service réussi sur 28, 26 avec 12), les débutants réussissaient 0 service sur 28 à trois. Décision du 2026-12-29: trois étoiles passe de 20 à 16 clients (écart 13,5 s au lieu de 10,8), et ils en réussissent 13 sur 28. Si une vraie partie bloque encore, premier levier: la patience des clients à trois étoiles, avant les arrivées ou le nombre de clients; relancer ensuite le test long.
 - Temps mort: rien d'utile à faire, où que soit le joueur. Il est nul dès deux étoiles parce qu'il reste toujours une serviette à plier ou une assiette à laver.
 - **Ce qui rend cinq étoiles plus dur que quatre**: un duo rodé réussit 22 services sur 28 au lieu de 28, un duo lent 7 au lieu de 25. Cinq clients poussent la porte en douze secondes au lieu de trois, ils sont 21 au lieu de 20, et les plats restent 6,5 s sur le feu au lieu de 4. C'est la cuisson qui règle la difficulté: elle pèse autant sur tous les duos. Ajouter des clients écarte les duos lents bien avant de gêner les autres (à 24, aucun n'y arrive).
 - Toucher à `SERVICE.arrivals`, `client.eat`, `tip` ou au rythme d'un niveau demande de relancer les essais longs `service-rythme` et `service-tenue` (`tests/longues`): la suite rapide ne joue que l'ouverture.

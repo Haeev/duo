@@ -26,10 +26,10 @@ it.each([
 });
 
 // Plancher et plafond: un niveau devenu trop facile se voit autant qu'un niveau trop dur. Relevé du
-// 2026-12-30, sans aide: 92 %, 70 % et 76 % de clients servis, 28, 9 et 21 services réussis.
+// 2026-12-30, sans aide: 92 %, 82 % et 76 % de clients servis, 28, 25 et 21 services réussis.
 it.each([
   { stars: 1, average: [0.86, 0.97], won: [26, 28] },
-  { stars: 2, average: [0.64, 0.9], won: [5, 28] },
+  { stars: 2, average: [0.75, 0.9], won: [19, 28] },
   { stars: 3, average: [0.7, 0.83], won: [14, 26] },
 ] as const)('$stars étoile(s), duo ordinaire: ni trop dur ni trop facile', (band) => {
   const shares = SEEDS.map((seed) => shareServed(content, band.stars, seed, ORDINARY));
