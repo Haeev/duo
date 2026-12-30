@@ -33,6 +33,22 @@ export function landingForOne(files: Record<string, Json>): void {
     { type: 'reach', point: 'palier-cinquieme', who: 'one', radius: 2.5 },
   ];
   file.trigger = { at: null, when, repeat: 'once' };
+  // Sans l'attente du compte: la réplique suffit à ces essais, et le rôle suit le lieu du déclencheur.
+  file.beats = (file.beats as Json[]).filter((beat) => beat.do !== 'await');
+  // Une étape l'attend: c'est la suite qui ne continue pas sans l'autre.
+  const quest = files[`lieux/${HAUTEFONTE}/quetes/${QUEST}.json`] as {
+    chapters: { steps: { id: string; done: Json[] }[] }[];
+  };
+  const step = quest.chapters.flatMap((c) => c.steps).find((s) => s.id === 'escalier');
+  step?.done.push({ type: 'scene_seen', scene: 'onze-portes' });
+}
+
+/** La partie dit l'acte des visas ouvert à cette étape, celles d'avant franchies. */
+export function atStep(sim: Sim, step: string, passed: readonly string[]): void {
+  const quest = sim.world.progress.quests[QUEST];
+  if (quest === undefined) throw new Error('suite');
+  const before = ['arrivee', 'kiosque', 'guichet', ...passed];
+  Object.assign(quest, { chapter: 'quatre-visas', step, passed: before });
 }
 
 /** Une partie en ville à `minutes`, la Ceinture ouverte (étape `kiosque` faite), scènes levées. */

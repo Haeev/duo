@@ -11,11 +11,13 @@ import { bound } from '../src/interface/tramway/textes';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { aimOf } from '../src/simulation/briques/visee';
 import { remember } from '../src/simulation/regles/memoire';
+import { hurryNeed, rideNow, sceneKept } from '../src/simulation/tramway/lecture';
+import { rideOf } from '../src/simulation/tramway/places';
 import { installDom, type FakeElement } from './aides-dom';
-import { HAUTEFONTE } from './aides-hautefonte';
+import { HAUTEFONTE, QUEST } from './aides-hautefonte';
 import { act, contextOf, wait } from './aides-l3';
 import { put } from './aides-noyau';
-import { atDoor, inTown, putByStop, tramContent, until, landingForOne } from './aides-tram';
+import { atDoor, atStep, inTown, landingForOne, putByStop, tramContent, until } from './aides-tram';
 
 /** « Onze portes » y part pour un seul: la scène d'exemple des avis. */
 let content: Content;
@@ -164,6 +166,7 @@ describe('chacun sait où est l’autre', () => {
     const at = content.places[HAUTEFONTE]?.map.points['palier-cinquieme'];
     if (at === undefined) throw new Error('palier');
     remember(contextOf(sim), 'hautefonte.acte1.escalier', 'ouvert', 'duo');
+    atStep(sim, 'escalier', ['visas']);
     atDoor(sim, 0);
     wait(sim, 0.1);
     act(sim, 0, { type: 'act' });
@@ -181,6 +184,10 @@ describe('chacun sait où est l’autre', () => {
       'L’histoire attend Ada pour continuer ici : son tram arrive à 10 h 52',
     );
     expect(seats[1].screen.frame(sim.world, 1, false)).toBeNull();
+    // Et à celui qui roule, une fois aussi: on l'attend (T1).
+    expect(plain(seats[0].screen.frame(sim.world, 0, false)?.text() ?? '')).toBe(
+      'Zoé t’attend pour continuer l’histoire. Tu descends à 10 h 52',
+    );
     expect(seats[0].screen.frame(sim.world, 0, false)).toBeNull();
     // Il attendait son tour, et la scène a été vue: il ne paraît plus (RD02).
     remember(contextOf(sim), 'scenes.hautefonte.onze-portes', sim.world.common.day, 'duo');
@@ -193,6 +200,7 @@ describe('chacun sait où est l’autre', () => {
     if (at === undefined) throw new Error('salle');
     remember(contextOf(sim), 'hautefonte.acte1.visa-brasserie', 'ouvert', 'duo');
     remember(contextOf(sim), 'hautefonte.acte1.leonce-variante', 'demande', 'duo');
+    atStep(sim, 'visa-brasserie', ['visas']);
     put(sim, 1, at.x, at.y, 0);
     expect(plain(seats[1].screen.frame(sim.world, 1, false)?.text() ?? '')).toBe(
       'L’histoire continue ici à deux : Ada doit te rejoindre, son tram arrive à 10 h 52',
@@ -207,11 +215,22 @@ describe('chacun sait où est l’autre', () => {
     expect(sim.world.common.story?.scene?.id).toBe('leonce-sans-vous');
   });
 
-  it('« Onze portes » dans le jeu: l’avis dit qu’Ada doit rejoindre Zoé, pas que la scène part à la descente (RC06)', () => {
+  it('« Onze portes » dans le jeu: un moment à deux, sans lequel Zoé peut continuer (GC01)', () => {
     const { sim, seats } = alone(h(10, 5), real);
     expect(plain(seats[1].screen.frame(sim.world, 1, false)?.text() ?? '')).toBe(
-      'L’histoire continue ici à deux : Ada doit te rejoindre, son tram arrive à 10 h 52',
+      'Un moment à deux vous attend ici quand Ada sera là. Tu peux continuer sans elle',
     );
+    expect(plain(seats[0].screen.frame(sim.world, 0, false)?.text() ?? '')).toBe(
+      'Zoé t’attend pour un moment à deux. Tu descends à 10 h 52',
+    );
+    // Et c'est vrai: Corbière vu seule, l'étape passe; la scène n'est pas perdue.
+    remember(contextOf(sim), 'hautefonte.acte1.corbiere-visite', 'fait', 'duo');
+    wait(sim, 1);
+    expect(sim.world.progress.quests[QUEST]?.passed).toContain('escalier');
+    expect(sceneKept({ content: real, world: sim.world }, 1)).toMatchObject({
+      scene: 'onze-portes-apres',
+      needed: false,
+    });
     until(sim, h(10, 54));
     wait(sim, 2);
     expect(sim.world.common.story?.scene ?? null).toBeNull();
@@ -219,7 +238,53 @@ describe('chacun sait où est l’autre', () => {
     if (at === undefined) throw new Error('palier');
     put(sim, 0, at.x + 2, at.y, 0);
     wait(sim, 1.2);
-    expect(sim.world.common.story?.scene?.id).toBe('onze-portes');
+    expect(sim.world.common.story?.scene?.id).toBe('onze-portes-apres');
+  });
+
+  it('l’autre au noir: on dit qu’il attend son écran, on ne le presse pas (GC07)', () => {
+    const sim = inTown(content, h(10, 5));
+    const seats = screens(sim);
+    for (const p of [0, 1] as const) {
+      atDoor(sim, p, p);
+      wait(sim, 0.1);
+      play(seats, sim, act(sim, p, { type: 'act' }));
+    }
+    run(seats, sim, h(10, 14));
+    act(sim, 1, { type: 'picture', ready: false });
+    // Le noir d'un lot illisible dure plus que le plafond des scènes.
+    run(seats, sim, h(10, 24));
+    play(seats, sim, act(sim, 0, { type: 'act' }));
+    expect(strips()[0]).toContain('Zoé attend que son écran revienne');
+    expect(strips()[0]).not.toContain('appuyer aussi');
+    act(sim, 1, { type: 'picture', ready: true });
+    play(seats, sim, wait(sim, 0.1));
+    expect(strips()[0]).toContain('Zoé n’a plus qu’à appuyer aussi');
+  });
+
+  it('la rame de l’autre roule, trop près de son arrêt: on ne dit pas qu’elle ne roule pas (T1)', () => {
+    const sim = inTown(content, h(10, 5));
+    const look = { content, world: sim.world };
+    atDoor(sim, 1);
+    wait(sim, 0.1);
+    act(sim, 1, { type: 'act' });
+    expect(hurryNeed(look, 1)).toBe('roll');
+    // Le joueur 0 prend la suivante, et y veut faire filer l'heure pendant que la première arrive.
+    until(sim, h(10, 20));
+    const seats = screens(sim);
+    atDoor(sim, 0);
+    while (rideOf(sim.world.places[HAUTEFONTE], 0) === null && sim.world.minutes < h(10, 24)) {
+      act(sim, 0, { type: 'act' });
+      wait(sim, 0.6);
+    }
+    // Toutes deux entre deux arrêts.
+    until(sim, h(10, 35));
+    play(seats, sim, act(sim, 0, { type: 'act' }));
+    expect(strips()[0]).toContain('Zoé n’a plus qu’à appuyer aussi');
+    while (hurryNeed(look, 1) === 'press') play(seats, sim, wait(sim, 0.1));
+    expect(rideNow(look, 1)?.view.phase).toBe('rolling');
+    expect(hurryNeed(look, 1)).toBe('near');
+    expect(strips()[0]).toContain('Zoé est trop près de son arrêt pour appuyer');
+    expect(strips()[0]).not.toContain('quand sa rame roulera');
   });
 
   it('l’heure dite est celle où la scène commence: dès que l’autre descend (RC06)', () => {
