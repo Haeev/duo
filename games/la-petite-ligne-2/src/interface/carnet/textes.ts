@@ -155,6 +155,13 @@ export const CARNET_TEXTS = {
       nudge: 'un quart de marge en plus à la pêche, à la cuisine et au filet.',
       big: 'moitié plus de marge à la pêche, à la cuisine et au filet.',
     },
+    /** À la suite de la note, une fois un service de restaurant connu de la partie. */
+    assistServed: {
+      normal: '',
+      nudge:
+        '; quand vous servez à table, les clients patientent un quart de temps de plus, pour vous deux.',
+      big: '; quand vous servez à table, les clients patientent moitié plus longtemps, pour vous deux.',
+    },
     on: 'Oui',
     off: 'Non',
     presets: {

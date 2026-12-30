@@ -84,11 +84,11 @@ describe('carnet', () => {
     owned = true;
     // Page ouverte: la carte arrive, son titre se dit.
     const arrived = frame();
-    expect(arrived).toContain('Carte de ');
+    expect(arrived).toMatch(/Carte d[e’]/u);
     expect(arrived).not.toContain('guichet');
     book.close();
     const again = open('map');
-    expect(again).toContain('Carte de ');
+    expect(again).toMatch(/Carte d[e’]/u);
     expect(again).not.toContain('guichet');
     book.dispose();
   });
@@ -132,7 +132,7 @@ describe('carnet', () => {
     expect(places.length).toBeGreaterThan(10);
     const { book, open, key } = openBook(content, world, { sources: { ...real, map: here } });
     const all = open('map');
-    expect(all).toContain('Carte de ');
+    expect(all).toMatch(/Carte d[e’]/u);
     expect(all).toContain(`${String(places.length)} lieux. Tu es près de : `);
     expect(all).not.toContain('Quête suivie');
     // Un ou deux noms: celui du curseur, et le même dans « Tu es près de ».

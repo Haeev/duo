@@ -9,12 +9,17 @@ import { DEFAULT_UI_SETTINGS } from '../src/interface/carnet/lectures';
 import { loadUiSettings } from '../src/interface/carnet/memoire';
 import {
   adjustSetting,
+  knowsService,
+  SERVICE_FACTS,
   settingsModel,
   settingsAdvice,
   type SettingRowModel,
   type SettingsState,
 } from '../src/interface/carnet/options';
 import { DEFAULT_GRAPHICS_OPTIONS } from '../src/rendu/options';
+import { serviceKey } from '../src/simulation/service/lecture';
+import { SERVICE } from '../src/simulation/service/reglages';
+import { gameContent, newSim } from './aides';
 
 const state = (patch: Partial<SettingsState> = {}): SettingsState => ({
   ui: DEFAULT_UI_SETTINGS,
@@ -54,6 +59,33 @@ describe('ce que disent les réglages', () => {
     // L'appui n'y peut rien: il ne change pas en cachette le choix du carnet.
     expect(adjustSetting(imposed, 'motion', 1)).toEqual(imposed);
     expect(row(state(), 'motion')).toMatchObject({ value: 'Non', ratio: 0 });
+  });
+
+  it('l’aide dit qu’elle joue aussi à table, une fois un service connu de la partie (GD03)', () => {
+    const at = (assist: 'normal' | 'nudge' | 'big', served: boolean): string =>
+      row(state({ ui: { ...DEFAULT_UI_SETTINGS, assist }, served }), 'assist').note ?? '';
+    for (const assist of ['normal', 'nudge', 'big'] as const) {
+      expect(at(assist, false)).not.toMatch(/client|table/u);
+      expect(at(assist, false)).toMatch(/filet/u);
+    }
+    expect(at('normal', true)).toBe(at('normal', false));
+    expect(at('nudge', true)).toMatch(/filet; .*clients patientent un quart.*pour vous deux\.$/u);
+    expect(at('big', true)).toMatch(/filet; .*clients patientent moitié plus.*pour vous deux\.$/u);
+    // Connu: un service se tient, ou l'un de ses faits est écrit.
+    const { world } = newSim(gameContent());
+    expect(knowsService(world)).toBe(false);
+    expect(serviceKey('un-service', SERVICE.memory.played).startsWith(SERVICE_FACTS)).toBe(true);
+    world.progress.memory[serviceKey('un-service', SERVICE.memory.played)] = {
+      v: 1,
+      by: 'duo',
+      day: 1,
+    };
+    expect(knowsService(world)).toBe(true);
+    world.progress.memory = {};
+    const place = world.places[world.common.place];
+    if (place === undefined) throw new Error('lieu');
+    Object.assign(place, { service: {} });
+    expect(knowsService(world)).toBe(true);
   });
 
   it('un Duo qui ne garde rien se dit, avec quoi faire', () => {
