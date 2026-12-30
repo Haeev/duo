@@ -45,28 +45,41 @@ describe('Hautefonte: étapes de fabrication d’une tuile', () => {
 });
 
 describe('Hautefonte: budget par vue', () => {
-  it('tient les plafonds du décor: triangles, appels et écrans calculés', () => {
-    const over: string[] = [];
-    const screens: number[] = [];
-    for (const [name, x, y] of SPOTS)
-      for (const [width, minutes] of [
+  it.each([
+    [
+      'jour',
+      [
         [18, 735],
         [28, 450],
-        [28, 1350],
         [28, 735],
+      ],
+    ],
+    [
+      'soir et nuit',
+      [
         [28, 1080],
-      ] as const) {
-        city.look(x, y, width, minutes);
-        const { triangles, calls } = city.count();
-        screens.push(city.shaded().total);
-        const at = `${name}, ${String(width)} m, ${String(minutes)}`;
-        if (triangles > (DECOR_CEILING.hautefonte ?? 0)) over.push(`${at}: ${String(triangles)}`);
-        if (calls > DECOR_CALLS) over.push(`${at}: ${String(calls)} appels`);
-      }
-    expect(over).toEqual([]);
-    // Le même plafond que les vues d'Aubrune (`budget-vues.test.ts`).
-    expect(screens.reduce((a, b) => a + b, 0) / screens.length).toBeLessThan(1.7);
-  });
+        [28, 1350],
+      ],
+    ],
+  ] as const)(
+    'tient les plafonds du décor: triangles, appels et écrans calculés (%s)',
+    (_, views) => {
+      const over: string[] = [];
+      const screens: number[] = [];
+      for (const [name, x, y] of SPOTS)
+        for (const [width, minutes] of views) {
+          city.look(x, y, width, minutes);
+          const { triangles, calls } = city.count();
+          screens.push(city.shaded().total);
+          const at = `${name}, ${String(width)} m, ${String(minutes)}`;
+          if (triangles > (DECOR_CEILING.hautefonte ?? 0)) over.push(`${at}: ${String(triangles)}`);
+          if (calls > DECOR_CALLS) over.push(`${at}: ${String(calls)} appels`);
+        }
+      expect(over).toEqual([]);
+      // Le même plafond que les vues d'Aubrune (`budget-vues.test.ts`), tenu par chaque moitié.
+      expect(screens.reduce((a, b) => a + b, 0) / screens.length).toBeLessThan(1.7);
+    },
+  );
 });
 
 describe('Hautefonte: ombres écartées au soleil bas', () => {
