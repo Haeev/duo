@@ -433,6 +433,10 @@ function SettingsScreen({ state }: { state: AppState }): JSX.Element {
         <h2 class="surtitre">{t.reglages.affichage}</h2>
         <FullscreenSetting state={state} inputRef={box} />
       </div>
+      <div class="carte">
+        <h2 class="surtitre">{t.reglages.aPropos}</h2>
+        <p data-testid="version-duo">{t.reglages.version(state.appVersion)}</p>
+      </div>
     </section>
   );
 }
