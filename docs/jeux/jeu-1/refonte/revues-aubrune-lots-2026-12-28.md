@@ -14850,3 +14850,25 @@ Trois lots entrés sur 44e64c33, fusionnés à blanc en chaîne (0 conflit, 0 li
 Contrôles rapides sur la tête 450827c5, 25 sur 25 à 0 : Duo 838 essais, types et lint, trois lieux, deux builds, poids, sons, décors (426 modèles, 0 erreur), économie. Démarrage : 2 672 478 octets écrits en 47 lots, reste 27 522 sur 2 700 000. Données : 3 334 687 octets, marge 20 756. Jours d'achat inchangés (24, 19, 19 et 41, 32, 30).
 
 La suite complète attend la correction de l'essai trop long du lot A.
+
+## Entrée de la fournée 88 (30 décembre, 9 h 53)
+
+Sept lots entrés sur 9b0e40508d0f, chacun après « SHA CONFIRMÉ » (ou accepté par la maître avec le rouge connu de `fetes-perdues`), fusion à blanc en chaîne sans conflit, lignes retirées des essais et des outils lues par la maître, puis ses essais neufs ou modifiés rejoués seuls avec leur durée.
+
+| Lot | Sha | Essais rejoués par la maître | Lignes d'essais ou d'outils changées, jugées |
+|---|---|---|---|
+| Réseau | b42d3afef70a | jeu 10 sur 10, SDK 28 sur 28 | `pont.test.ts` l. 118 seule (`sdk: '1.3.1'`), accordée |
+| Rendu (lot J) | 6d5498329 | 105 sur 105 (voir plus bas) | `budget-vues` passe du plafond (200 000) à la cible (180 000): plus dur; `etapes-tuiles` juge chaque découpe à neuf à chaque passage: plus dur; crête des coteaux qui baisse avec la distance; `notes-de-nuanceur`, `aides-e2e/duo`, `appui-au-noir.spec` |
+| Sons (lot I) | d3e86fc1 | 68 sur 68 | borne du prologue à 2,1 s (départ commun aux deux machines), déjà accordée; silences annoncés |
+| Midi pile | ff9768dfb | 79 sur 79 | planchers du duo lent relevés à 92 et 83 %; bandes plancher et plafond du duo ordinaire ajoutées; 14 devient 12 clients à deux étoiles (décision prise); `lost` borné à 2 à cinq étoiles; recensement des écritures de faits de `service/moteur.ts` de 12 à 16 |
+| Relief de Combe | 7c9f92ea3d11 | 42 sur 42 | `marche-inchangee-habitants` fondu dans `marche-inchangee` (mêmes seuils de 20 et 50 m); outils du relief; `plan-vers-lieu`: `closeBeside` reçoit l'ensemble des pleins |
+| Tramway | 3c708e9a9 | 15 sur 15 | `arrivee-hautefonte` l. 98, plus dure, déjà accordée |
+| Petites tâches, tâche 30 | 08d93178a | 60 sur 60 | recette de l'îlot centrée au README (GZ04), cas de centrage ajouté |
+
+- **Un rouge expliqué.** Au premier rejeu du lot J, `tests/rendu/etapes-tuiles.test.ts` a rougi (Aubrune, tuile 50, étape 213: 5,8 ms pour une limite de 4,5). C'est un essai de durée, et la maître convertissait des images sur la même machine à ce moment-là. Rejoué seul trois fois, machine au repos: vert trois fois. La limite n'a pas été touchée. L'essai reste sensible à la charge (le lot I l'a vu rougir aussi): à surveiller dans la suite complète.
+- **Essais au-dessus de 8 s**, à surveiller sous la charge, aucun n'est neuf sauf mention: `arrivee-hautefonte` « un joueur seul » 11,2 s; `etapes-tuiles` Hautefonte 13,9 s; `aubrune-sans-etages` 11,8 à 12,5 s; `marche-inchangee` 8,1 et 11,8 s (le cas des habitants y est entré); `tailles-reelles` 8,2 s. La règle « aucun essai rapide au-dessus de 8 s » n'est donc pas tenue par ces cinq fichiers: dette à rendre aux équipes du rendu, du relief et du tramway.
+- **Non entré.** Lot C 749d79d8: trois conflits à blanc (ADR 0029, `src/interface/README.md`, `src/interface/ecrans-tardifs.ts`), renvoyé; il est le prochain à entrer dans `src/interface`. Lot A: pas de « SHA CONFIRMÉ »; l'essai `fetes-perdues` reste donc trop long (26 s pour un délai de 20) sur cette tête, et la suite complète attend sa correction.
+- **Contrôles rapides sur 533c0073e54f**: 25 sur 25 à code 0. Duo: types, lint, 838 essais sur 838. Jeu: types, eslint entier, trois lieux fabriqués et vérifiés sans erreur, cohérence des trois lieux sans erreur, deux builds, sons, décors (426 modèles, 0 erreur), dépôt (7 694 fichiers, aucun problème). Démarrage 2 677 093 octets écrits en 48 lots, reste 22 907 (plafond 2 700 000 inchangé). Données 3 334 687 octets, marge 20 756 sous 3 355 443. Jours d'achat inchangés (24, 19, 19 et 41, 32, 30).
+- **États corrigés d'après les équipes, à faire relire**: GE01, GE06, GE07 (Midi pile, dans ff9768dfb); VQ01, VQ02 (sons, dans d3e86fc1, `tests/theme-commun.test.ts` l. 130 et 241). La relecture du 30 décembre portait sur une tête qui ne les contenait pas.
+- **Décisions du client reçues dans le suivi** (questions 72 à 76, 9 h 25) et transmises: règle douce de l'hygiène (lot B), plafond des données porté à 3,5 Mo pour la ferme pleine et poids total à 56 Mo plus 10 Mo par lieu avec 200 Mo comme limite absolue (session du poids, pas encore branché), trois précisions de l'horloge des scènes (lot A), date de saison à l'écran (lot C).
+- **Défaut de rythme connu**: au jour 2, vers 13 h, un duo efficace attend près de deux heures de jeu le lit du potager (essai long `commande-radis`, 4,06 min pour un seuil de 4, vu depuis que le robot ne perd plus de temps aux portes). Ni le seuil ni le robot ne bougent: du contenu est demandé au lot B.
