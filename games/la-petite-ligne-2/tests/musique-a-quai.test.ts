@@ -520,7 +520,7 @@ describe('réglages et références', () => {
     expect(made.slice(0, made.indexOf('});'))).toContain('paused: () => session.paused(),');
     expect(made.slice(0, made.indexOf('});'))).toContain('lit: () => renderer?.lit() ?? true,');
     // Reprise en ville: ses sons aussi sont attendus, avant la boucle.
-    const wait = main.indexOf('await sound.readyToOpen()');
+    const wait = main.indexOf('await Promise.all([music.readyToOpen(), sound.readyToOpen()])');
     expect(wait).toBeGreaterThan(0);
     expect(wait).toBeLessThan(main.indexOf('duo.loop.start('));
   });
