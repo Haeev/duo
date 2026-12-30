@@ -285,7 +285,7 @@ Mesure de `13-densite.md` (sections 1.1 à 1.4), de jour, village abandonné, su
 
 Lecture: aucun cadre n'est sous le plancher de son type; avant les poses, les 738 l'étaient. Le « plus grand vide » est la distance à l'interaction la plus proche, au même étage. `python3 -I dessiner_plan.py` refuse maintenant (erreur) tout cadre sous le plancher et plus de deux points de fouille dans un cadre. `tests/combe-rayon-de-vide.test.ts` prouve le rayon sur la carte fabriquée, avec ce qui s'atteint à pied, et que chacun des deux joueurs a son geste à deux rayons de marche.
 
-Planches: `captures/2026-12-30-combe-contenu/` (quai, escalier A, placette, Grand-Rue ouest et est, trouée). Leur nom dit « rendu non entré »: elles viennent d'une copie où le rendu du relief était fusionné pour regarder; elles sont à refaire quand il sera entré.
+Planches: `captures/2026-12-30-combe-contenu/` (quai, escalier A, placette, Grand-Rue ouest et est, trouée, et les mêmes cadres à 20 h 30). Leur nom dit « rendu non entré »: elles viennent d'une copie où le rendu du relief était fusionné pour regarder; elles sont à refaire quand il sera entré.
 
 **Limites, dites.** Les façades comptent dans la grille comme signes d'abandon; ici elles ne comptent pas, parce qu'en jeu les maisons ont encore l'air intactes (modèles à faire). La règle des trois verbes différents dans deux cadres voisins (13-densite 5.4) n'est pas tenue partout: sept choses se lisent maintenant (horaire, tableau des habitants, affiche, avis, deux boîtes, borne), il en faudrait encore. Certains cadres montrent trois herbes, buissons, pierres ou branches du même modèle, toujours des plantes et des débris, jamais trois meubles, sauf la clôture du chef de gare, qui est une seule clôture.
 
