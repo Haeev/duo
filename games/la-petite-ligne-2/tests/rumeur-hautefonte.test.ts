@@ -4,15 +4,20 @@
  */
 import { statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { layerGains, layersHere } from '../src/audio/ambiance';
 import { dbToGain } from '../src/audio/espace';
 import { createAudioEngine, type AudioEngineOptions } from '../src/audio/moteur';
 import { loadTables } from '../src/audio/table';
+import type { Content } from '../src/donnees/charger';
 import { openHautefonte } from './aides-hautefonte';
 import { fakeAudio, fakeRandom } from './aides-regie';
 
 const tables = loadTables();
+let content: Content;
+beforeAll(async () => {
+  content = await openHautefonte();
+}, 60_000);
 const { ambience } = tables;
 const RUMOUR = 'effets/rue-rumeur.ogg';
 const NOON = 12 * 60;
@@ -54,7 +59,6 @@ describe('le fond d’Hautefonte', () => {
   });
 
   it('demandée à la ville, pas au lancement; elle s’éteint et se rend au départ, puis revient', async () => {
-    const content = await openHautefonte();
     const state: { place: string; travel: { to: string } | null } = {
       place: 'aubrune',
       travel: null,
