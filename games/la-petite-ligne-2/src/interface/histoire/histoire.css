@@ -406,10 +406,12 @@
 /*
  * L'avis d'une scène a trois places (`place-avis.ts` choisit, quand il paraît, celle qui ne cache ni tête
  * ni rien d'affiché, et la tient): `bas`, sous le personnage et au-dessus de la barre d'outils; `haut`, à
- * droite de l'horloge et sous les besoins; `sous`, pendant une scène, sous la carte des consignes, sur la
- * barre d'outils alors en retrait.
+ * droite de l'horloge et sous les besoins; `sous` et `sous-gauche`, pendant une scène, sous la carte des
+ * consignes, sur la barre d'outils alors en retrait, contre un bord.
  */
 .lpl-ui .scene-missed {
+  /* Sous la bulle d'action (30), qui peut paraître pendant la lecture: elle reste lisible. */
+  z-index: 28;
   top: auto;
   bottom: 5.25rem;
   width: min(42rem, 100% - 1.5rem);
@@ -424,10 +426,17 @@
   margin-inline: auto;
   transform: none;
 }
-.lpl-ui .scene-missed[data-place='sous'] {
-  bottom: 0.5rem;
-  width: min(60rem, 100% - 1.5rem);
-  padding-block: 0.375rem;
+.lpl-ui .scene-missed:is([data-place='sous'], [data-place='sous-gauche']) {
+  bottom: 0.375rem;
+  left: auto;
+  right: 0.75rem;
+  width: min(42rem, 100% - 1.5rem);
+  padding-block: 0.25rem;
+  transform: none;
+}
+.lpl-ui .scene-missed[data-place='sous-gauche'] {
+  left: 0.75rem;
+  right: auto;
 }
 /* Pendant une scène, la taille de la carte: trois lignes au plus, même au plus long, en texte agrandi. */
 .lpl-ui--scene .scene-missed {

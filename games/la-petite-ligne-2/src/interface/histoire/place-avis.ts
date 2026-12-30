@@ -8,7 +8,7 @@ import { isOffstage } from '../../etat/habitants';
 import type { ProjectToScreen } from '../hud';
 
 /** Les places (`histoire.css`): hors scène, puis pendant une scène, dans l'ordre de préférence. */
-const PLACES = { free: ['bas', 'haut'], scene: ['haut', 'bas', 'sous'] } as const;
+const PLACES = { free: ['bas', 'haut'], scene: ['haut', 'sous', 'sous-gauche'] } as const;
 
 /** Ce qui est déjà à l'écran et doit rester lisible ou se toucher. */
 const SHOWN = [
