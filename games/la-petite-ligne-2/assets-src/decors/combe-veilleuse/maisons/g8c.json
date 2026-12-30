@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "g8c",
+  "nom": "maison d'Oscar",
+  "detail": "fermée; du côté de la vallée, un volet entrouvert, comme si l'on guettait la gare",
+  "emprise": {
+    "largeur": 8,
+    "profondeur": 8
+  },
+  "budget": 4200,
+  "niveaux": 1,
+  "finition": "crepi",
+  "couleurs": {
+    "murs": "enduit_lichen",
+    "toit": "ardoise",
+    "volets": "bleu_passe",
+    "porte": "bleu_passe"
+  },
+  "toit": {
+    "forme": "deux-pans",
+    "pente": 34,
+    "faitage": "est-ouest"
+  },
+  "porte": {
+    "facade": "ouest",
+    "position": 0.5,
+    "modele": "pleine"
+  },
+  "facades": {
+    "ouest": {
+      "rdc": [
+        "porte"
+      ]
+    },
+    "sud": {
+      "rdc": [
+        "fenetre-close",
+        "fenetre-guingois"
+      ]
+    },
+    "est": {
+      "rdc": [
+        "fenetre-close",
+        "fenetre-close"
+      ]
+    },
+    "nord": {
+      "rdc": [
+        "fenetre-close",
+        "fenetre-close"
+      ]
+    }
+  },
+  "options": [
+    {
+      "piece": "cheminee",
+      "forme": "souche",
+      "position": 0.85
+    }
+  ],
+  "abandon": {
+    "manque": 0.025,
+    "glisse": 0.07,
+    "creux": 0.08
+  }
+}

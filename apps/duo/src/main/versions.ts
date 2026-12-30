@@ -197,8 +197,8 @@ export interface AppVersionCheckerDeps {
   readonly fetch: FetchLike;
   readonly machine: MachineContext;
   readonly journal: Journal;
-  /** Avis à montrer, ou `null` pour le retirer. */
-  readonly onChange: (view: AppUpdateView | null) => void;
+  /** Avis à montrer, ou `null` pour le retirer; `latest`: rien de plus récent n'est publié. */
+  readonly onChange: (view: AppUpdateView | null, latest: boolean) => void;
   readonly config?: AppVersionConfig;
 }
 
@@ -251,14 +251,14 @@ export class AppVersionChecker {
     if (this.notice === null) return;
     this.dismissed = this.notice.view.version;
     this.deps.journal.write('info', 'versions', 'notice-later', { version: this.dismissed });
-    this.deps.onChange(null);
+    this.deps.onChange(null, false);
   }
 
   /** Un salon attend cette mise à jour: « Plus tard » ne la cache plus, et elle se relit. */
   recheck(): void {
     if (this.dismissed !== null) {
       this.dismissed = null;
-      this.deps.onChange(this.notice?.view ?? null);
+      this.deps.onChange(this.notice?.view ?? null, false);
     }
     void this.check();
   }
@@ -312,6 +312,6 @@ export class AppVersionChecker {
       result: evaluation.kind === 'notice' ? evaluation.notice.view.kind : evaluation.reason,
     });
     this.notice = evaluation.kind === 'notice' ? evaluation.notice : null;
-    this.deps.onChange(this.visible()?.view ?? null);
+    this.deps.onChange(this.visible()?.view ?? null, evaluation.kind === 'none');
   }
 }
