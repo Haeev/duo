@@ -15372,3 +15372,15 @@ Tour des portes d'Aubrune par la maître (demande du client du 30 décembre): un
 Histoire, passes 2 ter entrées comme propositions: Combe-Veilleuse 45127e20b2c2, Aubrune a4b09767912e (un fichier chacune). Relecture par quatre tiers et deux contradicteurs en cours.
 
 Vu sur les planches de l'équipe des plans d'Hautefonte (d61f8d4422, pas entré): la maison des Tramways devenue une longue façade grise, la cour des voyageurs presque vide à 12 h 15, une pile de traverses contre un candélabre. Renvoyé. La branche contient encore bd4b33b62, retenu.
+
+### Contrôles rapides sur la fournée 99, trois lots de plus, troisième contrôle des histoires de Combe et d'Aubrune (15 h 04)
+
+Contrôles rapides sur 871fc5a31c3e (`c99`): 25 sur 25 à 0, fin à 15 h 01. Duo 63 fichiers et 886 essais; face à un vrai 0.4.0, 7 sur 7. Démarrage 2 626 096 octets en 48 lots, reste 73 904 (plafond 2 700 000 inchangé). Données 3 343 485 octets, marge 326 531.
+
+Entrés ensuite, chacun après fusion à blanc sans conflit:
+
+- Histoire d'Hautefonte, passe 2 quater et fiche du prototype du conseil (d1bac5c628): deux fichiers de documents. Le script des votes, extrait du document et relancé par la maître, rend la même sortie que le bloc du document (36 lignes). Pas de nouvelle relecture générale: le prototype gris juge.
+- Duo, tranche 35 (5c9052a1bd, lot H): corrections LD01 à LD13, 13 fichiers sous `apps/duo`. Aucune ligne retirée des essais existants (lu). Rejoué: `revue-lot-h-37.test.ts` et `revue-lot-h-15.test.ts`, 24 cas sur 24. Garde interne: le fichier neuf pose un délai d'essai de 20 s, le même que le reste de Duo. L'équipe signale un rouge au hasard dans `revue-lot-h-15` (« deux secondes: Duo patiente »): les quatre parcours partagent la liste des fichiers tenus par nom. Accord donné pour une seule ligne (les quatre dossiers se préparent avant le premier fichier tenu, mêmes affirmations, même délai), à rendre dans un sha à part. Relecture par trois tiers et trois contradicteurs lancée.
+- Atelier, lot J (e596bdeb54): le délai de stabilisation d'une image se compte après le chargement; la borne ne bouge pas. Une image de la place rendue par la maître après l'entrée: 14 s, code 0.
+
+Troisième contrôle des histoires (deux relecteurs et deux contradicteurs par texte, lecture seule): Combe-Veilleuse 7,5 et 7 sur 10, trois bloquants; Aubrune 7 et 7, aucun bloquant. Les 26 constats soumis aux contradicteurs sont tous confirmés. Documents: `combe-veilleuse/14-passe-2-ter-contradiction.md` (N01 à N20) et `histoire-aubrune-passe-2-ter-contradiction.md` (D01 à D20), avec les décisions de la maître. Une dernière passe sur papier, courte, puis une fiche d'une page par chapitre; ensuite le prototype juge.
