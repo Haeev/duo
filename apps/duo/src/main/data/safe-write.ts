@@ -265,6 +265,11 @@ export function writeFailureOf(error: unknown): WriteFailure {
   return 'other';
 }
 
+/** Efface `file` à son tour: lent, il n'emporte pas ce qui s'écrit après lui. */
+export function removeFileSafe(file: string): Promise<void> {
+  return enqueue(file, () => withRetries(() => rm(file, { force: true })));
+}
+
 /** Écrit `data` dans `file` sans jamais laisser un fichier à moitié écrit. */
 export function writeFileSafe(
   file: string,

@@ -35,6 +35,8 @@ interface Cached {
   readonly blockers: Blockers;
   /** Lisses baissées, le même tableau que `blockers.bars` (refait avec la couche mobile). */
   readonly bars: Bar[];
+  /** Traits fixes de la carte: les murets des rampes en biais (`stops`), ajoutés aux lisses. */
+  readonly stops: readonly Bar[];
   signature: number;
   /** État des verrous à la dernière construction (1 ouvert), dans l'ordre de la carte. */
   readonly locks: Uint8Array;
@@ -165,6 +167,17 @@ function mark(
   }
 }
 
+/** Les traits des murets d'une carte en étages: la normale regarde le mur, à droite du trait. */
+function wallStops(place: PlaceContent): Bar[] {
+  return (place.map.altitude?.walls ?? []).flatMap(({ stops = [] }) =>
+    stops.map(([x0, y0, x1, y1]) => {
+      const length = Math.hypot(x1 - x0, y1 - y0);
+      const [ax, ay] = [(x1 - x0) / length, (y1 - y0) / length];
+      return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, ax, ay, half: length / 2, nx: -ay, ny: ax };
+    }),
+  );
+}
+
 /** Les obstacles d'un lieu dans son état actuel; `world` dit quels verrous sont ouverts. */
 export function placeBlockers(
   content: Content,
@@ -192,6 +205,7 @@ export function placeBlockers(
     cached = {
       blockers: { width, height, fixed, props: new Uint8Array(width * height), bars },
       bars,
+      stops: wallStops(place),
       signature: Number.NaN,
       // 2: ni ouvert ni fermé, pour forcer la première construction.
       locks: new Uint8Array(lockCount(place)).fill(2),
@@ -239,6 +253,7 @@ export function placeBlockers(
     markVehicleCells(place, state, cached.blockers.props);
     // Une barrière de passage à niveau baissée: sa lisse, franchissable dans un seul sens.
     closedBars({ content, world }, place, cached.bars);
+    cached.bars.push(...cached.stops);
   }
   return cached.blockers;
 }
