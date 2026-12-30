@@ -502,6 +502,12 @@ function* waitingSpots(
   if (ground?.terrain !== true) return new Float64Array(0);
   const q = settings.walk.queue;
   const body = 0.35;
+  // Seuls les rails à portée d'une place ou d'une file comptent: des milliers de points à contrôler.
+  const far = Math.max(q.radius, out) + settings.walk.railClearance;
+  const near = {
+    ...ground,
+    rails: ground.rails.filter((r) => railGap({ ...ground, rails: [r] }, x, y, r.railway) <= far),
+  };
   const free = (px: number, py: number): boolean => {
     for (const [ox, oy] of [
       [0, 0],
@@ -514,8 +520,8 @@ function* waitingSpots(
       if ((bits & (GROUND.road | GROUND.wall | GROUND.solid | GROUND.ballast)) !== 0) return false;
     }
     return (
-      railGap(ground, px, py, true) >= settings.walk.railClearance &&
-      railGap(ground, px, py, false) >= settings.walk.railClearance
+      railGap(near, px, py, true) >= settings.walk.railClearance &&
+      railGap(near, px, py, false) >= settings.walk.railClearance
     );
   };
   // Joint au nœud en ligne droite, le corps compris (on n'enjambe pas un banc pour s'asseoir).
@@ -534,8 +540,8 @@ function* waitingSpots(
       const cx = x + (px - x) * t;
       const cy = y + (py - y) * t;
       if (
-        railGap(ground, cx, cy, false) < settings.walk.streetRail ||
-        railGap(ground, cx, cy, true) < settings.walk.railClearance
+        railGap(near, cx, cy, false) < settings.walk.streetRail ||
+        railGap(near, cx, cy, true) < settings.walk.railClearance
       )
         return false;
     }

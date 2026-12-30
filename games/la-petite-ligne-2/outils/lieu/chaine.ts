@@ -65,6 +65,22 @@ async function optionsPrettier(paquet: string): Promise<prettier.Options> {
   return { ...(await prettier.resolveConfig(file)), parser: 'json' };
 }
 
+type MiseEnForme = (texte: string) => Promise<string>;
+
+export interface OptionsFabrique {
+  /**
+   * Rend les fichiers sans les passer par Prettier: les mêmes données, sur une ligne. Pour qui les
+   * relit aussitôt (essais, simulateurs): la mise en forme prend neuf dixièmes de la fabrication.
+   */
+  readonly brut?: boolean;
+}
+
+async function miseEnForme(paquet: string, brut: boolean): Promise<MiseEnForme> {
+  if (brut) return (texte) => Promise.resolve(texte);
+  const options = await optionsPrettier(paquet);
+  return (texte) => prettier.format(texte, options);
+}
+
 /**
  * La foule du lieu (ADR 0026): validée par son schéma et contre la carte fabriquée (nœuds,
  * portes, trottoirs hors des murs et des voies), puis mise en forme. Le jeu la relit au
@@ -74,7 +90,7 @@ async function fabriquerFoule(
   source: unknown,
   carte: Readonly<Record<string, unknown>>,
   meubles: Contexte['meubles'],
-  options: prettier.Options,
+  enForme: MiseEnForme,
 ): Promise<{ readonly texte: string | null; readonly erreurs: readonly string[] }> {
   const chemin = 'foule.json';
   // Le code du jeu s'écrit pour Vite (imports sans extension): sous Node, les crochets le lisent.
@@ -104,7 +120,7 @@ async function fabriquerFoule(
       )
     : [`${chemin}: carte fabriquée illisible, foule non contrôlée`];
   return {
-    texte: await prettier.format(`${JSON.stringify(source)}\n`, options),
+    texte: await enForme(`${JSON.stringify(source)}\n`),
     erreurs,
   };
 }
@@ -189,6 +205,7 @@ export async function fabriquer(
   src: PlanSource,
   ctx: Contexte,
   paquet: string = PAQUET,
+  { brut = false }: OptionsFabrique = {},
 ): Promise<Fabrication> {
   const durees: Record<string, number> = {};
   let t = performance.now();
@@ -209,14 +226,14 @@ export async function fabriquer(
   const assemblage = assembler(planCompose, src, map, ctx);
   etape('assembler');
 
-  const options = await optionsPrettier(paquet);
+  const enForme = await miseEnForme(paquet, brut);
   const fichiers = new Map<string, string>();
   const [plan, carte, ...pieces] = await Promise.all([
-    prettier.format(textePlanCompose(planCompose), options),
-    prettier.format(`${JSON.stringify(assemblage.carte)}\n`, options),
+    enForme(textePlanCompose(planCompose)),
+    enForme(`${JSON.stringify(assemblage.carte)}\n`),
     ...[...assemblage.interieurs.values()].map((room) =>
       // Indentée avant Prettier: il garde éclaté un objet qui l'était, d'où des pièces lisibles ligne à ligne.
-      prettier.format(`${JSON.stringify(room, null, 1)}\n`, options),
+      enForme(`${JSON.stringify(room, null, 1)}\n`),
     ),
   ]);
   fichiers.set('plan.json', plan);
@@ -224,7 +241,7 @@ export async function fabriquer(
   const foule =
     ctx.foule === undefined
       ? null
-      : await fabriquerFoule(ctx.foule, assemblage.carte, ctx.meubles, options);
+      : await fabriquerFoule(ctx.foule, assemblage.carte, ctx.meubles, enForme);
   if (foule !== null && foule.texte !== null) fichiers.set('foule.json', foule.texte);
   [...assemblage.interieurs.keys()].forEach((id, i) =>
     fichiers.set(`interieurs/${id}.json`, pieces[i] ?? ''),

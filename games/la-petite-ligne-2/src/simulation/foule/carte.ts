@@ -206,6 +206,9 @@ export function railGap(ground: CrowdGround, x: number, y: number, railway: bool
       const a = rail.points[i - 1];
       const b = rail.points[i];
       if (a === undefined || b === undefined) continue;
+      // Déjà plus loin que le meilleur d'un seul côté: inutile de mesurer (cent mille points à placer).
+      if (Math.max(Math.min(a[0], b[0]) - x, x - Math.max(a[0], b[0])) >= best) continue;
+      if (Math.max(Math.min(a[1], b[1]) - y, y - Math.max(a[1], b[1])) >= best) continue;
       best = Math.min(best, segmentDistance(x, y, a[0], a[1], b[0], b[1]));
     }
   }

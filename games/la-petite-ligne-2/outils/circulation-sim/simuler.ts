@@ -136,7 +136,9 @@ function lieuDe(x: number, y: number): string {
 }
 
 export async function charger(): Promise<PlaceContent> {
-  const fab = await fabriquer(lirePlan(dossierPlan(LIEU)), chargerContexte(LIEU));
+  const fab = await fabriquer(lirePlan(dossierPlan(LIEU)), chargerContexte(LIEU), undefined, {
+    brut: true,
+  });
   if (fab.rapport.erreurs.length > 0) throw new Error(fab.rapport.erreurs.join('\n'));
   const lire = (nom: string): unknown => JSON.parse(fab.fichiers.get(nom) ?? 'null');
   const [{ MapSchema }, { CrowdSchema }, { crowdSolids }] = await Promise.all([

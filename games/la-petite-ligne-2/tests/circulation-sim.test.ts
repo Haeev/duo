@@ -70,32 +70,30 @@ describe('simulateur de circulation', () => {
 
   // Le 30 décembre, une voiture y gardait le carrefour devant un joueur et en bloquait deux autres 83 s;
   // une autre y perdait son tour à chaque passage du joueur, 48 s. Les 24 heures: `tests/longues/`.
-  it('au carrefour de la Lampisterie, un joueur qui va et vient n’arrête personne longtemps', async () => {
-    for (const graine of [7, 23, 101]) {
+  it.each([7, 23, 101])(
+    'au carrefour de la Lampisterie, un joueur qui va et vient n’arrête personne longtemps (foule %i)',
+    async (graine) => {
       const r = await simuler({
         ...{ jours: 1, heures: [8], de: 300, duree: 220 },
         ...{ joueurs: 'marchent', graine },
       });
-      expect(r.attentes, String(graine)).toEqual([]);
+      expect(r.attentes).toEqual([]);
       // Sur toute la durée simulée, pas seulement de 8 h à 9 h.
       expect(Math.max(...[...r.pires.values()].map((p) => p.duree))).toBeLessThan(60);
       expect(r.fenetres[0]?.arret.duree ?? Infinity).toBeLessThan(60);
-      expect([r.contacts, r.contactsJoueur, r.traverses], String(graine)).toEqual([0, 0, 0]);
-    }
-  }, 120_000);
+      expect([r.contacts, r.contactsJoueur, r.traverses]).toEqual([0, 0, 0]);
+    },
+  );
 
-  it('l’heure figée par une scène, ou qui file: personne n’est traversé, et la ville repart', async () => {
-    for (const cas of ['fige', 'file'] as const) {
+  it.each(['fige', 'file'] as const)(
+    'l’heure figée par une scène, ou qui file: personne n’est traversé, et la ville repart (%s)',
+    async (cas) => {
       const r = await simuler({
-        jours: 1,
-        heures: [18],
-        de: 1050,
-        duree: 60,
-        joueurs: 'aucun',
-        cas,
+        ...{ jours: 1, heures: [18], de: 1050, duree: 60 },
+        ...{ joueurs: 'aucun', cas },
       });
-      expect(r.attentes, cas).toEqual([]);
-      expect([r.contacts, r.boucles, r.traverses, r.traversesArret], cas).toEqual([0, 0, 0, 0]);
-    }
-  }, 60_000);
+      expect(r.attentes).toEqual([]);
+      expect([r.contacts, r.boucles, r.traverses, r.traversesArret]).toEqual([0, 0, 0, 0]);
+    },
+  );
 });

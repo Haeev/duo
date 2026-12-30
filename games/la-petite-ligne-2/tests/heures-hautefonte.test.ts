@@ -88,7 +88,7 @@ describe('la marchande des quatre-saisons', () => {
   });
 
   it('partie à 6 h 28 de chez elle, elle ouvre à 7 h, sans reprise de sauvegarde', () => {
-    set(TUESDAY, 6.3);
+    set(TUESDAY, 6.45);
     const live = resumed(sim);
     while (live.world.minutes < 410) wait(live, 0.5);
     expect(isShopOpen(live, 'quatre-saisons')).toBe(false);
@@ -284,6 +284,14 @@ describe('ce que la rue rentre et sort', () => {
         }
       }
     }
+    // Il dort de 5 h à 18 h 20, et marche de 21 h 10 à 21 h 49 (mesuré par l'essai long): rien ne brûle.
+    for (const [from, to] of [
+      [300, 1100],
+      [1271, 1309],
+    ] as const)
+      for (let minute = from; minute < to; minute++)
+        for (const id of present(TUESDAY, minute / 60, Object.keys(seen)))
+          alone.push(`${id} à ${String(minute)}, sans lui`);
     expect(alone).toEqual([]);
     expect(seen['feu-veilleur-lampisterie']).toBeGreaterThan(10);
     expect(seen['ville-feu-marche']).toBeGreaterThan(5);

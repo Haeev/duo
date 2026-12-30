@@ -10,7 +10,7 @@ const plan = lirePlan(dossierPlan(LIEU));
 const ctx = chargerContexte(LIEU);
 
 async function erreurs(src: PlanSource): Promise<string> {
-  return (await fabriquer(src, ctx)).rapport.erreurs.join('\n');
+  return (await fabriquer(src, ctx, undefined, { brut: true })).rapport.erreurs.join('\n');
 }
 function meubles(edit: (liste: PlanSource['mobilier']['meubles']) => typeof liste): PlanSource {
   return { ...plan, mobilier: { ...plan.mobilier, meubles: edit(plan.mobilier.meubles) } };
@@ -24,7 +24,12 @@ const avec = (type: string, x: number, y: number): PlanSource =>
 describe('rues dégagées', () => {
   it('les deux plans livrés passent', async () => {
     expect(await erreurs(plan)).toBe('');
-    const aubrune = await fabriquer(lirePlan(dossierPlan('aubrune')), chargerContexte('aubrune'));
+    const aubrune = await fabriquer(
+      lirePlan(dossierPlan('aubrune')),
+      chargerContexte('aubrune'),
+      undefined,
+      { brut: true },
+    );
     expect(aubrune.rapport.erreurs).toEqual([]);
   });
 

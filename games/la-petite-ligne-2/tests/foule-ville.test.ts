@@ -4,7 +4,13 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { fabriquer, type Fabrication } from '../outils/lieu/chaine';
-import { chargerContexte, dossierPlan, fichierFoule, lirePlan } from '../outils/lieu/source';
+import {
+  chargerContexte,
+  dossierPlan,
+  fichierFoule,
+  lirePlan,
+  type Contexte,
+} from '../outils/lieu/source';
 import { loadContent, type Content, type PlaceContent } from '../src/donnees/charger';
 import { crowdSpacing, sidestep } from '../src/rendu/foule/evitement';
 import { CROWD_LOOK } from '../src/rendu/foule/reglages';
@@ -35,6 +41,11 @@ function load(fab: Fabrication): Content {
   return loadContent(files);
 }
 
+/** La ville refaite avec un autre contexte, sans mise en forme: seules les données comptent. */
+function refaite(ctx: Contexte): Promise<Fabrication> {
+  return fabriquer(lirePlan(dossierPlan(LIEU)), ctx, undefined, { brut: true });
+}
+
 function placeOf(c: Content): PlaceContent {
   const place = c.places[LIEU];
   if (place === undefined) throw new Error('lieu absent');
@@ -61,7 +72,9 @@ function seen(plan: CrowdPlan, minutes: number, rect: CrowdRect): number {
 }
 
 beforeAll(async () => {
-  fabrication = await fabriquer(lirePlan(dossierPlan(LIEU)), chargerContexte(LIEU));
+  fabrication = await fabriquer(lirePlan(dossierPlan(LIEU)), chargerContexte(LIEU), undefined, {
+    brut: true,
+  });
   content = load(fabrication);
 });
 
@@ -84,15 +97,15 @@ describe('foule d’Hautefonte: le fichier du lieu', () => {
     // Une chaussée de 14 m dans une rue de 14 m: les trottoirs passent dans les façades.
     lampisterie.roadway = [0, 0, 0, 0, 0, 14, 14, 14, 14, 0];
     lampisterie.kinds = ['fantome'];
-    const fab = await fabriquer(lirePlan(dossierPlan(LIEU)), { ...ctx, foule: source });
+    const fab = await refaite({ ...ctx, foule: source });
     const erreurs = fab.rapport.erreurs.join('\n');
     expect(erreurs).toMatch(/fantome/);
     delete lampisterie.kinds;
     lampisterie.windows = [{ node: 'bd-s', minutes: [1, 2], pourquoi: 'ailleurs' }];
-    const fab2 = await fabriquer(lirePlan(dossierPlan(LIEU)), { ...ctx, foule: source });
+    const fab2 = await refaite({ ...ctx, foule: source });
     expect(fab2.rapport.erreurs.join('\n')).toMatch(/vitrine sur « bd-s »/);
     delete lampisterie.windows;
-    const fab3 = await fabriquer(lirePlan(dossierPlan(LIEU)), { ...ctx, foule: source });
+    const fab3 = await refaite({ ...ctx, foule: source });
     expect(fab3.rapport.erreurs.join('\n')).toMatch(/quais-lampisterie.*trottoir dans un mur/);
   });
 });
