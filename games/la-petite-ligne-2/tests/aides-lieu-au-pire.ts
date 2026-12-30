@@ -5,11 +5,14 @@
  */
 import type { Content, PlaceContent } from '../src/donnees/charger';
 import { IdSchema } from '../src/donnees/schemas/communs';
-import { BrickStatesSchema } from '../src/etat/briques';
-import { PlaceSlowSchema, type PlaceSlow } from '../src/etat/lieu';
-import { snap } from '../src/simulation/logement/pose';
+import { BrickStatesSchema, initialBrickStates } from '../src/etat/briques';
+import { StackSchema, type Stack } from '../src/etat/joueur';
+import { PlaceSlowSchema, type PlaceSlow, type PlaceState } from '../src/etat/lieu';
+import { placementRefusal, snap, snapCandidate } from '../src/simulation/logement/pose';
+import { ensureHousings } from '../src/simulation/logement/etat';
 import { createPlaceState } from '../src/simulation/noyau/monde';
 import { byteLength } from '../src/reseau/tranches';
+import { newSim } from './aides';
 
 type Node = Record<string, unknown>;
 const isNode = (value: unknown): value is Node => typeof value === 'object' && value !== null;
@@ -25,6 +28,8 @@ interface Names {
   readonly keys: Readonly<Record<string, readonly string[]>>;
   /** L'identifiant le plus long que ce champ peut porter, d'après son chemin. */
   id(path: string): string;
+  /** La pile la plus lourde qu'une case peut vraiment tenir. */
+  readonly stack: Stack;
 }
 
 const heavier = (a: unknown, b: unknown): unknown =>
@@ -44,6 +49,7 @@ function bound(schema: Node, type: string): number | undefined {
 /** La valeur la plus lourde que ce schéma accepte, avec les noms du contenu. */
 function heaviest(schema: unknown, names: Names, path = ''): unknown {
   if (schema === IdSchema) return names.id(path);
+  if (schema === StackSchema) return names.stack;
   if (!isNode(schema)) throw new Error(`schéma illisible: ${path}`);
   const inner = (sub: unknown, at: string): unknown => heaviest(sub, names, at);
   const list = (value: unknown): unknown[] => {
@@ -145,6 +151,55 @@ function idsOf(content: Content, place: PlaceContent): Record<string, readonly s
   };
 }
 
+/** La pile la plus lourde: au plus de ce qui s'empile, ou un outil presque usé. */
+export function heaviestStack(content: Content): Stack {
+  const stacks = Object.entries(content.items).map(([item, def]): Stack => {
+    const wear = def.tool?.durability;
+    return { item, count: def.stack, ...(wear === undefined ? {} : { wear }) };
+  });
+  return stacks.reduce((a, b) => (byteLength(b) > byteLength(a) ? b : a));
+}
+
+/**
+ * Les rangements que deux joueurs peuvent vraiment poser: la maison toute restaurée et vidée, remplie
+ * une pose après l'autre par les règles du mode déco (dos au mur, passage libre), le plus grand
+ * meuble d'abord. Un cas atteignable, pas un maximum prouvé.
+ */
+export function placedStores(content: Content, place: PlaceContent): PlaceState['placed'] {
+  const sim = newSim(content);
+  const { world } = sim;
+  const state = createPlaceState(content, place);
+  world.places[place.def.id] = state;
+  world.common.place = place.def.id;
+  ensureHousings(content, world.players, place, state, 1);
+  state.placed = [];
+  const slots = (type: string): number =>
+    initialBrickStates(content.props[type]?.bricks ?? []).store?.length ?? 0;
+  // Ceux qui s'achètent ou se fabriquent: un meuble des seuls lieux d'essai n'a pas d'objet.
+  const types = Object.values(content.items)
+    .flatMap((item) => (item.prop === undefined ? [] : [item.prop]))
+    .filter((type) => content.props[type]?.placeable === true && slots(type) > 0)
+    .sort((a, b) => slots(b) - slots(a));
+  for (const housing of Object.values(place.housings)) {
+    for (const room of Object.values(state.housing?.[housing.id]?.rooms ?? {}))
+      room.state = 'restored';
+    for (const type of types)
+      for (const { area } of housing.rooms)
+        for (let y = area.y; y <= area.y + area.h; y += 0.5)
+          for (let x = area.x; x <= area.x + area.w; x += 0.5)
+            for (const rotation of [0, 1, 2, 3] as const) {
+              const candidate = snapCandidate(content, { type, x, y, rotation });
+              const exclude = new Set<string>();
+              if (placementRefusal({ content, place, state, world, housing, candidate, exclude }))
+                continue;
+              const id = `pose-${String(state.placed.length)}`;
+              state.placed.push({ id, type, x: candidate.x, y: candidate.y, rotation });
+              break;
+            }
+  }
+  return state.placed;
+}
+
 /** Le lieu le plus lourd que ce contenu permet, meubles compris. */
 export function worstPlace(content: Content, place: PlaceContent): PlaceSlow {
   const here = place.def.id;
@@ -155,6 +210,7 @@ export function worstPlace(content: Content, place: PlaceContent): PlaceSlow {
   const known = idsOf(content, place);
   const any = longest([...Object.values(known).flat(), ...kept.map(([type]) => type)]);
   const names: Names = {
+    stack: heaviestStack(content),
     id(path) {
       const field = path.split('.').findLast((part) => part !== '*') ?? '';
       return longest(known[field] ?? [any]);
@@ -219,6 +275,17 @@ export function worstPlace(content: Content, place: PlaceContent): PlaceSlow {
     prop.x = snap(LONG_FLOAT, 1);
     prop.y = snap(LONG_FLOAT, 1);
   });
+  // Le mode déco ne pose que dans un logement. Des rangements pleins, puis d'autres meubles jusqu'au
+  // plafond du lieu.
+  if (housings.length === 0) worst.placed = [];
+  else
+    placedStores(content, place).forEach((store, i) => {
+      worst.placed[i] = store;
+    });
+  for (const { id, type } of worst.placed) {
+    const initial = initialBrickStates(content.props[type]?.bricks ?? []);
+    worst.objects[id] = heaviestBricks(initial, names);
+  }
   worst.ground.forEach((pile, i) => {
     pile.id = LONG_INT - i;
   });

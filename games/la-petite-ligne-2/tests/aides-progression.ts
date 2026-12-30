@@ -27,7 +27,8 @@ import { RACES } from '../src/simulation/courses/reglages';
 import { recipeKey } from '../src/simulation/cuisine/recettes';
 import { REQUESTS, requestKey, requestSeenKey } from '../src/simulation/demandes/reglages';
 import { heartKey, lastTalkKey } from '../src/simulation/dialogues/amitie';
-import { hasNews, heardKey, onceKey } from '../src/simulation/dialogues/conversation';
+import { DIALOGUES } from '../src/simulation/dialogues/reglages';
+import { exchanges, hasNews, heardKey, onceKey } from '../src/simulation/dialogues/conversation';
 import { orderKey, planKey } from '../src/simulation/fabrication/plans';
 import { departuresKey } from '../src/simulation/habitants/depart';
 import { villagerFactKey } from '../src/simulation/habitants/presence';
@@ -90,7 +91,7 @@ function handsOn(content: Content, open: readonly QuestStepDef[]): NonNullable<Q
       if ((c.type === 'remembered' || c.type === 'fact_at_least') && c.of === undefined)
         work[step.id] = [0, 1];
       if (c.type === 'deliver' && isDish(content, c.item))
-        for (const prefix of ['plat', 'duo']) work[`${prefix}-${c.item}`] = [0, 1];
+        for (const family of ['plat', 'duo', 'avant']) work[`${family}:${c.item}`] = [0, 1];
     }
   return work;
 }
@@ -137,16 +138,30 @@ export function worstHands(content: Content): Record<string, NonNullable<Quest['
   );
 }
 
+/** Cette conversation fait-elle changer de main un objet ou de l'argent ? */
+function hasExchange(dialogue: PlaceContent['dialogues'][number]): boolean {
+  return Object.values(dialogue.nodes).some((node) =>
+    node.kind === 'effects'
+      ? exchanges(node.effects)
+      : node.kind === 'choice' && node.options.some((option) => exchanges(option.effects)),
+  );
+}
+
 type Write = (key: string, value: FactValue, by?: Fact['by']) => void;
 
 function placeFacts(content: Content, id: string, place: PlaceContent, write: Write): void {
+  const keepers = new Set(Object.values(place.shops).map((shop) => shop.keeper));
   for (const dialogue of place.dialogues)
     for (const p of BOTH) {
       // Fini, il vaut `true`; arrêté en route, le nom de la page.
       if (dialogue.once !== null)
         write(onceKey(id, dialogue, p), longest(Object.keys(dialogue.nodes)), p);
-      // Au comptoir tenu, toute réplique d'histoire se retient, quelle que soit sa priorité.
-      else if (hasNews(dialogue)) write(heardKey(id, dialogue, p), COUNT, p);
+      // Au comptoir tenu, une réplique se retient quelle que soit sa priorité.
+      else if (hasNews(dialogue) || keepers.has(dialogue.villager))
+        write(heardKey(id, dialogue, p), COUNT, p);
+      // Un échange refusé (sale, poches pleines) retient sa page.
+      const refused = `${DIALOGUES.refusedPrefix}.${id}.${dialogue.id}.j${String(p)}`;
+      if (hasExchange(dialogue)) write(refused, longest(Object.keys(dialogue.nodes)), p);
     }
   for (const scene of Object.keys(place.scenes)) write(sceneKey(id, scene), DAY);
   for (const zone of Object.keys(place.map.zones ?? {})) write(zoneKey(id, zone), true);
@@ -209,11 +224,29 @@ function placeFacts(content: Content, id: string, place: PlaceContent, write: Wr
         write(full, COUNT);
 }
 
+/** Les faits du duo qu'une conversation écrit: eux seuls retiennent qui parlait (`signFact`). */
+function spokenFacts(content: Content): Set<string> {
+  const effects = Object.values(content.places)
+    .flatMap((place) => place.dialogues)
+    .flatMap((dialogue) => Object.values(dialogue.nodes))
+    .flatMap((node) =>
+      node.kind === 'effects'
+        ? node.effects
+        : node.kind === 'choice'
+          ? node.options.flatMap((option) => option.effects)
+          : [],
+    );
+  return new Set(
+    effects.flatMap((e) => (e.type === 'remember' || e.type === 'bump' ? [e.key] : [])),
+  );
+}
+
 /** Chaque fait que ce contenu permet d'écrire, à sa valeur la plus longue. */
 function everyFact(content: Content): Record<string, Fact> {
   const memory: Record<string, Fact> = {};
+  const spoken = spokenFacts(content);
   const write: Write = (key, v, by = 'duo') => {
-    const fact: Fact = { v, by, day: DAY, ...(by === 'duo' ? { who: 1 } : {}) };
+    const fact: Fact = { v, by, day: DAY, ...(by === 'duo' && spoken.has(key) ? { who: 1 } : {}) };
     const known = memory[key];
     if (known === undefined || byteLength(fact) > byteLength(known)) memory[key] = fact;
   };
