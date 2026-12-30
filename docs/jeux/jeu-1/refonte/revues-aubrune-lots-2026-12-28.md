@@ -15619,3 +15619,25 @@ Restes vus sur les planches, pour la reprise: la chaise de l'aiguilleur est seul
 - **Limites dites:** hauteur de tête assise valable pour un banc de 0,45 m, non lue sur le modèle; couché et « pff » prouvés par essai, pas à l'écran; devant un comptoir la cible reste souvent « Acheter ».
 
 **État des équipes.** Toutes celles prévenues à 16 h 01 ont fini et sont en veille. Restent hors de la branche, par choix: le falot de Combe (3c2b3fa339b0, sur sa branche). Sans nouvelle depuis la consigne d'arrêt, et laissés en veille: lot B, plans d'Hautefonte. La suite complète de l'ensemble est lancée sur le commit de cette section.
+
+## Point d'arrêt jouable: preuves sur l'ensemble c6f0944ec5f3 (18 h 13)
+
+Demande du client (16 h 00): laisser chaque équipe finir, ne rien commencer, s'arrêter au prochain point où le jeu est jouable. Ce point est le commit c6f0944ec5f3.
+
+| Preuve | Résultat | Par qui |
+|---|---|---|
+| Suite complète du jeu (`pnpm test`), d'un seul tenant | 584 fichiers, 5 925 essais sur 5 925, code 0, 1 780 s, finie à 18 h 00 | la maître |
+| 25 contrôles rapides (installation, types du dépôt, paquets, application Duo 903 sur 903 et face à une vraie 0.4.0 7 sur 7, tsc, eslint, les trois lieux, quêtes, fabrication ville montée et ville fermée, poids, démarrage, sons, décors, économie) | 25 sur 25 à 0, finis à 18 h 12, arbre propre | la maître |
+| Démarrage | 2 629 263 octets en 48 lots, reste 70 737 sur 2 700 000 | la maître |
+| Données | 3 351 886 octets, plafond 3 670 016, marge 318 130 | la maître |
+| Cohérence | Aubrune et Combe: 0 erreur, 0 alerte dehors. Hautefonte: 0 erreur, des alertes déjà connues (dont un réverbère devant une vitrine, une des trois poses questionnées) | la maître |
+
+**Non rejoué sur l'ensemble:** les essais au navigateur (scènes à deux, avis de scène, ville, décors de lieu). Chaque équipe les a joués sur son propre sha, aucun sur c6f0944ec5f3. **Jamais vérifié:** les vraies machines, les sons à l'oreille, une vraie partie de la 0.24.0 rouverte, l'histoire jouée par deux humains.
+
+**Entré depuis la demande d'arrêt (seize lots, tous finis par leurs équipes):** prototype S1 de Combe, pente de Combe et sa correction, tramway (trait caché), place d'Aubrune, corrections de Duo, mur aval de Combe, prototype du conseil, reprise des parties de la 0.24.0 et `hush`, poids (modèles lus à l'arrivée), rumeur d'Hautefonte, passants pendant une scène, rencontres d'Aubrune.
+
+**Laissé hors de la branche:** le falot de Combe (3c2b3fa339b0).
+
+**À la reprise, dans l'ordre proposé:** 1) le bord sud d'Aubrune (noir et plancher visibles), et vérifier Hautefonte; 2) rejouer les essais au navigateur sur l'ensemble; 3) le quatrième essai à l'aveugle du conseil; 4) falot et son modèle; 5) Duo: GP04, GF03, limite de LE05, relecture par des tiers; 6) le reste de la liste tenue dans les sections ci-dessus.
+
+**Non fait, par choix:** aucune publication (ni le jeu ni Duo 0.5.0), aucun report sur `main`.
