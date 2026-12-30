@@ -601,7 +601,7 @@ Les deux disent la même chose, aucune option n'est mauvaise, le désaccord atte
 - AMBROISE (dans la pendule): Elle est là, derrière la vitre. Je la vois tous les matins. Je préfère la voir que la savoir.
 - MARTHE (registre reposé): Firmin descend chez vous le jeudi. Il remonte avec de l'encre aux doigts. Je n'ai rien vu.
 - SOLANGE (registre porté): Firmin tient un livre, au guichet. Il tourne la page dès qu'on approche. Mauvais acteur.
-- FIRMIN (départ, dans les deux cas): Le registre. Je vous le prête. J'ai laissé la dernière ligne en blanc: vous me direz.
+- FIRMIN (départ, dans les deux cas): Et le registre, prenez-le. Je vous le prête. Un registre, ça se rend.
 - NARRATION (départ, Firmin seul): Au bout du quai, une lumière. Elle monte d'un coup, puis elle ne bouge plus.
 - NARRATION (départ, à deux): Deux lumières: une au quai, une à la barrière. Elles ne montent pas ensemble. Ambroise était en avance.
 
