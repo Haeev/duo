@@ -120,7 +120,7 @@
     "refus": {
       "kind": "line",
       "speaker": "odette",
-      "text": "Pas un sou ? Ça arrive aux meilleurs. Apporte-moi des œufs, je te les prends, et on en reparle.",
+      "text": "Il te manque {manque}. Ça arrive aux meilleurs. Apporte-moi des œufs, je te les prends, et on en reparle.",
       "next": null
     }
   }
