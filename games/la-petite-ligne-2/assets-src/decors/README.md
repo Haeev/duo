@@ -10,7 +10,7 @@ Tout ce que le jeu dessine dehors et dans les pièces sort de trois chaînes enc
 
 Chacune a son README (recette d'ajout sans code, contrôle, planche sur le rendu du jeu).
 
-Toutes les constructions passent par `assets-src/construire-ou-arreter.sh`: si l'une échoue ou s'interrompt, elle montre tout ce qu'elle a dit, remet les fichiers d'avant et sort en erreur. Une chaîne neuve fait pareil (`SORTIES` nomme ce qu'elle écrit, un chemin par ligne): `tests/verificateur-des-decors.test.ts` lit les `construire*.sh` sur le disque et éprouve chacun.
+Toutes les constructions passent par `assets-src/construire-ou-arreter.sh`: si l'une échoue ou s'interrompt, elle montre tout ce qu'elle a dit, remet les fichiers d'avant et sort en erreur. Une seule construction à la fois: la seconde refuse. Un contrôle qui échoue après une construction réussie laisse les fichiers neufs, exprès, pour qu'on les regarde (`git checkout` les rend). Limite: une construction tuée net (SIGKILL, coupure de courant) ne remet rien; la suivante le signale, et `git status` montre ce qu'elle a laissé. Une chaîne neuve fait pareil (`SORTIES` nomme ce qu'elle écrit, un chemin par ligne): `tests/verificateur-des-decors.test.ts` lit les `construire*.sh` sur le disque et éprouve chacun.
 
 `reperes-communs/` est une petite chaîne à part, pour ce que **plusieurs lieux** montrent: le point à fouiller et le creux déjà fouillé (`dig-spot`, `dig-spot-bare`), et le tronc à fente des commerces sans vendeur (`coin-box`, meuble `tronc-a-fente`), dans `assets/commun/decors/commun-reperes.glb`. Aucune chaîne de lieu ne réécrit ce fichier, et elle ne réécrit celui de personne.
 
@@ -24,6 +24,15 @@ Toutes les constructions passent par `assets-src/construire-ou-arreter.sh`: si l
 6. Branche la fiche du meuble: `"model": "<id>"`. Un meuble dont le modèle n'existe pas est refusé (exceptions nommées: `[meubles.sans_modele]` de `recoltables-aubrune/recoltables.toml`). Regarde-le: `pnpm atelier voir <lieu>`.
 
 Un modèle ne passe ici que si deux lieux au moins le montrent. Un modèle d'un seul lieu reste dans la chaîne de ce lieu.
+
+### Numéro de pièce: rien à faire
+
+Le trait entre deux décors voisins et la teinte d'un buisson viennent d'un numéro propre à chaque **modèle** (`pieceOf`, `src/rendu/lieu/numeros-de-piece.ts`):
+
+- un modèle de l'image livrée au 2026-12-28 garde le sien, écrit dans `src/rendu/lieu/pieces-livrees.json`. Cette liste est figée: on n'y ajoute rien, on n'en retire rien, même si le modèle change de fichier;
+- un modèle neuf tire le sien de son `id`. Le renommer change donc un peu son trait.
+
+Ajouter, retirer ou déplacer un décor ne change ainsi aucun de ses voisins. `tests/rendu/numeros-de-piece.test.ts` le garde, et refuse deux modèles neufs au même numéro (il faudrait en renommer un). Le trait n'a que 62 valeurs: deux modèles peuvent se partager la même à l'écran.
 
 ## Teintes en 16 bits (`quantifier_couleurs.py`)
 

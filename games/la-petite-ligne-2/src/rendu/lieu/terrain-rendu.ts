@@ -20,6 +20,7 @@ import {
   TILE_SETTINGS,
   type TileSettings,
 } from './reglages-tuiles';
+import { LANDMARK_LOOKS } from './reglages-files';
 import { tileRect } from './tuiles';
 import { laidTracks, subtract, trackLayout, TrackPath, type TrackWork } from './aiguillages';
 
@@ -85,7 +86,7 @@ function neighbours4(i: number, width: number, height: number, out: number[]): n
 
 /** Natures dessinées d'une carte (une carte sans terrain est toute en herbe). */
 export function groundField(
-  map: Pick<MapDef, 'terrain' | 'width' | 'height'>,
+  map: Pick<MapDef, 'terrain' | 'width' | 'height'> & Partial<Pick<MapDef, 'landmarks'>>,
   settings: TileSettings = TILE_SETTINGS,
   /** Aspect de chaque nature (les tests y ajoutent une nature factice). */
   table: Readonly<Record<string, GroundLook>> = GROUND_LOOKS,
@@ -161,6 +162,23 @@ export function groundField(
     for (const j of marked) cells[j] = target;
   }
 
+  // Pied d'un grand ouvrage (`forecourt`): le sol de ses abords va jusqu'à lui.
+  for (const mark of Object.values(map.landmarks ?? {})) {
+    const forecourt = LANDMARK_LOOKS[mark.kind ?? '']?.forecourt;
+    const ground = forecourt === undefined ? -1 : index(forecourt.nature);
+    if (forecourt === undefined || ground < 0) continue;
+    const over = new Set(forecourt.over.map(index));
+    const reach = waves(cells, width, height, (code) => code === ground);
+    for (let i = 0; i < n; i++)
+      if (
+        over.has(cells[i] ?? -1) &&
+        (reach[i] ?? 255) <= forecourt.cells &&
+        Math.hypot((i % width) + 0.5 - mark.x, Math.floor(i / width) + 0.5 - mark.y) <=
+          forecourt.radius
+      )
+        cells[i] = ground;
+  }
+
   // Distance à l'aménagé, par vagues depuis toutes les cases aménagées.
   const wild = waves(cells, width, height, (code) => BUILT.has(names[code] ?? ''));
   // Distance au couloir de jeu, par vagues depuis toute nature qui n'est pas `outside`.
@@ -176,7 +194,7 @@ const fields = new WeakMap<object, { settings: TileSettings; field: GroundField 
  * du 2026-11-11, mi7). Le champ rendu ne se modifie pas.
  */
 export function placeGroundField(
-  map: Pick<MapDef, 'terrain' | 'width' | 'height'>,
+  map: Pick<MapDef, 'terrain' | 'width' | 'height'> & Partial<Pick<MapDef, 'landmarks'>>,
   settings: TileSettings = TILE_SETTINGS,
 ): GroundField {
   const known = fields.get(map);

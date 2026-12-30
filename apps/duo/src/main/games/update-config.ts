@@ -15,6 +15,8 @@ export interface UpdateConfig {
   readonly retryDelaysMs: readonly number[];
   /** Un jeu abîmé n'attend plus qu'Internet, et la bibliothèque le promet: une recherche par minute. */
   readonly awaitingMs: number;
+  /** Téléchargement qui ne reçoit plus rien: abandonné au bout de ce délai, en ms. */
+  readonly downloadStallMs: number;
 }
 
 export const UPDATE_CONFIG: UpdateConfig = {
@@ -24,4 +26,5 @@ export const UPDATE_CONFIG: UpdateConfig = {
   doneVisibleMs: 6_000,
   retryDelaysMs: [60_000, 5 * 60_000, 15 * 60_000],
   awaitingMs: 60_000,
+  downloadStallMs: 30_000,
 };

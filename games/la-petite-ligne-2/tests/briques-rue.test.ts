@@ -168,13 +168,19 @@ describe('briques de la rue', () => {
     // La tranche « lieu » les porte vers l'invité, et son schéma les accepte.
     const message = JSON.parse(JSON.stringify(sliceMessage(sim.world, 'place'))) as unknown;
     expect(v.safeParse(SLICE_SCHEMAS.place, message).success).toBe(true);
-    // Densité (12-densite.md 1.5): chaque brique de la rue compte VOIR et INTERAGIR.
+    // Densité (12-densite.md 1.5): chaque brique de la rue compte VOIR et INTERAGIR, sauf attendre: INTERAGIR seul.
     for (const id of Object.keys(STREET_PROPS))
       expect(densityOf(content.props[id]?.bricks ?? [])).toEqual({
-        voir: 1,
+        voir: content.props[id]?.bricks.some((b) => b.brick === 'wait') === true ? 0 : 1,
         faire: 0,
         interagir: 1,
       });
+    // Un banc: « Jouer ici » s'efface sans instrument en main, il reste s'asseoir.
+    expect(densityOf(content.props.banc?.bricks ?? [])).toEqual({
+      voir: 0,
+      faire: 0,
+      interagir: 1,
+    });
   });
 
   it('lire: la bulle dit « Lire », les deux lisent la même variante, le carnet commun la retient', () => {
@@ -321,15 +327,20 @@ describe('briques de la rue', () => {
       before(sim, player, 'abri-essai', shift);
       press(sim, player);
     }
+    const spoken = waitView(told, sim.world, 0)?.line ?? '';
     queueScene(contextOf(sim), 'annonce', 0, HOOKS);
     run(sim, 0.1);
     expect(sceneHolds(contextOf(sim))).toBe(true);
     const { minutes } = sim.world;
+    // La carte ne promet pas que l'heure file quand elle est tenue (JJ03).
+    const line = (player: 0 | 1): string => waitView(told, sim.world, player)?.line ?? '';
+    for (const player of [0, 1] as const) expect(line(player)).not.toContain('l’heure file');
     run(sim, 1.5);
     expect(sim.world.minutes).toBe(minutes);
     const events = run(sim, 5);
     expect(sim.world.common.story?.scene ?? null).toBeNull();
     expect(events.filter((e) => e.type === 'wait_ended' && e.arrived)).toHaveLength(2);
+    expect(spoken).toContain('À deux, l’heure file');
   });
 
   it('attendre: qui repart n’attend plus, et l’autre ne voit aucun saut d’heure', () => {
