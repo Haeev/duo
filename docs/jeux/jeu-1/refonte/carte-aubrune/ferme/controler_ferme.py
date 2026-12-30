@@ -39,6 +39,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
 import marche_ferme  # noqa: E402
+import portes_ferme  # noqa: E402
 import mesurer_ferme as MF  # noqa: E402
 
 if len(sys.argv) > 1:
@@ -48,7 +49,7 @@ if len(sys.argv) > 1:
 MV, F = MF.MV, MF.FERME
 LARGEURS = {'route': 5, 'rue': 4, 'chemin': 3}
 BETES = {k for k, f in F['fiches_neuves'].items() if f.get('famille') == 'bete'}
-SOUS_LE_TOIT = BETES | {'tabouret-de-ferme', 'abreuvoir-de-pierre'}
+SOUS_LE_TOIT = BETES | {'tabouret-de-ferme', 'abreuvoir-de-pierre', 'lanterne-de-quai'}
 QUARTS = range(0, 1440, 15)
 fautes = []
 
@@ -155,7 +156,7 @@ def pre_ferme(version, els):
 
 def mufle(e):
     """Le bout du nez: une bête regarde le sud à la rotation 0, comme une façade."""
-    l = 1.32 if MF.modele(e['type'])[0][1] == 3 else 1.0
+    l = 1.4 if MF.modele(e['type'])[0][1] == 3 else 1.0
     dx, dy = ((0, 1), (1, 0), (0, -1), (-1, 0))[e['rotation']]
     return e['x'] + dx * l, e['y'] + dy * l
 
@@ -222,12 +223,13 @@ def betes(version, els):
 def passages(version, els):
     """Portes, trajet des laitières, couloir de vol."""
     solides = [e for e in els if MF.emprise(e)[2]]
-    for p in F['portes']:
-        (px, py), (vx, vy) = (p['x'], p['y']), p['vers']
-        zone = (px - 1, py, px + 1, py + 2) if vy else (px, py - 1, px + 2, py + 1)
-        for e in solides:
-            if croise(zone, rect(e)):
-                faute(version, '%s: devant la porte (%s)' % (e['id'], p['nom']))
+    autour = portes_ferme.releve(version)
+    for p in autour['portes']:
+        for q in p['devant']:
+            faute(version, '%s: devant la porte (%s)' % (q, p['nom']))
+    for p in autour['passages']:
+        for q in p['devant']:
+            faute(version, '%s: dans le passage (%s)' % (q, p['nom']))
     for g in els:
         if g['type'] == 'portillon-de-jardin':
             for d in (-1, 1):
@@ -290,6 +292,14 @@ def heures(version):
         faute(version, 'la barrière ouverte et la barrière fermée ne font pas le tour du jour')
     if not F['conditions']['laitieres-au-pre'].get('heure') or not F['conditions']['barriere-ouverte'].get('heure'):
         faute(version, 'une heure hors de la table')
+    # Paulin est à la barrière avant qu'elle s'ouvre: le chemin depuis son poste d'avant, à 1,4 m par seconde.
+    lieux = {p['id']: (p['x'], p['y']) for p in MF.MV.lire(MF.ICI, 'fiches.json')['points']}
+    flanc = next((e['x'], e['y']) for e in F['elements'] if e['id'] == 'tabouret-de-traite')
+    for ici, passage, avant in (('paulin-barriere-matin', 'passage-du-matin', flanc), ('paulin-barriere', 'passage-du-soir', lieux['paulin-au-labour'])):
+        but = lieux['paulin-a-la-barriere']
+        minutes = (abs(avant[0] - but[0]) + 0.42 * abs(avant[1] - but[1])) / 1.4 * 60 / 125
+        if table[ici]['de'] + minutes > table[passage]['de'] or table[ici]['a'] < table[passage]['a']:
+            faute(version, "%s: la barrière s'ouvre ou se ferme sans Paulin" % passage)
     fiches = MF.MV.lire(MF.ICI, 'fiches.json')
     for qui, lignes in fiches['horaires'].items():
         for s in lignes.get('brume', []) + lignes['par'] + [x for x in lignes.get('soir', {}).get('par', []) if x['at'].get('point') != 'pl']:

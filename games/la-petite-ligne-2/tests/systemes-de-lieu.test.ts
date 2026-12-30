@@ -136,6 +136,8 @@ describe('systèmes de lieu', () => {
     }
   }, 60_000);
 
+  // Vingt secondes de roulage après la reprise: la fin du trajet est gardée en longue
+  // (`tests/longues/reprise-tram.longue.ts`).
   it.each(['à bord', 'à l’arrêt'])(
     'une partie enregistrée %s se reprend moteur chargé, et le trajet continue',
     async (where) => {
@@ -159,21 +161,39 @@ describe('systèmes de lieu', () => {
       const sim: Sim = { ...played, content, world: structuredClone(played.world), events: [] };
       if (where === 'à l’arrêt') act(sim);
       expect(tram.now()?.rideNow(sim, 0)).not.toBeNull();
-      while (sim.world.minutes < 656) wait(sim, 1);
-      expect(tram.now()?.rideNow(sim, 0)).toBeNull();
+      const avant = tram.now()?.rideNow(sim, 0)?.view.since ?? Number.NaN;
+      wait(sim, 20);
+      expect(tram.now()?.rideNow(sim, 0)?.view.phase).toBe('rolling');
+      expect(tram.now()?.rideNow(sim, 0)?.view.since).toBeGreaterThan(avant);
     },
     30_000,
   );
 
+  let host: string[] = [];
+  // La première machine se charge et compte sa foule hors du cas: la seconde, dans le cas, doit dire
+  // la même.
+  beforeAll(async () => {
+    crowdSystem.provide(null as unknown as CrowdEngine);
+    host = (await ouvrir())(41);
+  });
+
   it('une partie reprise à Hautefonte retrouve sa foule, la même chez les deux joueurs', async () => {
-    const seen = async (seed: number): Promise<string[]> => {
-      crowdSystem.provide(null as unknown as CrowdEngine);
-      const { content, places } = machine(loadPlaceSystems, whole);
-      expect(crowdSystem.now()).toBeNull();
-      await places.load([HAUTEFONTE]);
-      const engine = crowdSystem.now();
-      const place = content.places[HAUTEFONTE];
-      if (engine === null || place === undefined) throw new Error('foule sans moteur');
+    const second = await ouvrir();
+    expect(host[0]?.split('\n').length).toBeGreaterThan(20);
+    expect(second(41)).toEqual(host);
+    expect(second(42)).not.toEqual(host);
+  }, 30_000);
+
+  /** Une machine neuve qui charge le lieu avec sa foule; rend ses passants pour une graine. */
+  async function ouvrir(): Promise<(seed: number) => string[]> {
+    crowdSystem.provide(null as unknown as CrowdEngine);
+    const { content, places } = machine(loadPlaceSystems, whole);
+    expect(crowdSystem.now()).toBeNull();
+    await places.load([HAUTEFONTE]);
+    const engine = crowdSystem.now();
+    const place = content.places[HAUTEFONTE];
+    if (engine === null || place === undefined) throw new Error('foule sans moteur');
+    return (seed) => {
       const plan = engine.prepareCrowd(place, seed, content.settings.clock.secondsPerHour);
       if (plan === null) throw new Error('foule absente');
       return [480, 750, 1110, 1380].map((minutes) => {
@@ -186,11 +206,7 @@ describe('systèmes de lieu', () => {
           .join('\n');
       });
     };
-    const host = await seen(41);
-    expect(host[0]?.split('\n').length).toBeGreaterThan(20);
-    expect(await seen(41)).toEqual(host);
-    expect(await seen(42)).not.toEqual(host);
-  }, 30_000);
+  }
 
   it('chaque lieu déclare les systèmes dont il a les fiches', async () => {
     const files = await hautefonteFiles();

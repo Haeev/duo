@@ -126,7 +126,8 @@
     ],
     "placement": {
      "family": "exterieur"
-    }
+    },
+    "neverFades": true
    },
    "essai": {
     "schema": 1,
@@ -185,12 +186,14 @@
        "bond": "duchesse",
        "resource": "traite-cremeuse",
        "favourite": 1
-      }
+      },
+      "duo": "vache-agitee"
      }
     ],
     "placement": {
      "family": "exterieur"
-    }
+    },
+    "neverFades": true
    },
    "essai": {
     "schema": 1,
@@ -253,6 +256,14 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#38332F",
+     "#B5602F": "#38332F",
+     "#F1EBDF": "#EFE8DA",
+     "#BA6633": "#EFE8DA",
+     "#D9A394": "#4A3F3C"
     }
    },
    "essai": {
@@ -312,11 +323,20 @@
        "bond": "reglisse",
        "resource": "traite-cremeuse",
        "favourite": 1
-      }
+      },
+      "duo": "vache-agitee"
      }
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#38332F",
+     "#B5602F": "#38332F",
+     "#F1EBDF": "#EFE8DA",
+     "#BA6633": "#EFE8DA",
+     "#D9A394": "#4A3F3C"
     }
    },
    "essai": {
@@ -381,6 +401,13 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#B9652F",
+     "#B5602F": "#B9652F",
+     "#F1EBDF": "#A25526",
+     "#BA6633": "#A25526"
     }
    },
    "essai": {
@@ -440,11 +467,19 @@
        "bond": "biscotte",
        "resource": "traite-cremeuse",
        "favourite": 1
-      }
+      },
+      "duo": "vache-agitee"
      }
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#B9652F",
+     "#B5602F": "#B9652F",
+     "#F1EBDF": "#A25526",
+     "#BA6633": "#A25526"
     }
    },
    "essai": {
@@ -508,6 +543,13 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#F2ECDF",
+     "#B5602F": "#F2ECDF",
+     "#F1EBDF": "#F2ECDF",
+     "#BA6633": "#F2ECDF"
     }
    },
    "essai": {
@@ -567,11 +609,19 @@
        "bond": "lune",
        "resource": "traite-cremeuse",
        "favourite": 1
-      }
+      },
+      "duo": "vache-agitee"
      }
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#F2ECDF",
+     "#B5602F": "#F2ECDF",
+     "#F1EBDF": "#F2ECDF",
+     "#BA6633": "#F2ECDF"
     }
    },
    "essai": {
@@ -632,6 +682,14 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#8E8C86",
+     "#B5602F": "#8E8C86",
+     "#F1EBDF": "#7B7973",
+     "#BA6633": "#7B7973",
+     "#D9A394": "#4A3F3C"
     }
    },
    "essai": {
@@ -704,6 +762,13 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#D3AE82",
+     "#B5602F": "#D3AE82",
+     "#F1EBDF": "#C39C6E",
+     "#BA6633": "#C39C6E"
     }
    },
    "essai": {
@@ -776,6 +841,14 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#9C9A94",
+     "#B5602F": "#EFE8DA",
+     "#F1EBDF": "#9C9A94",
+     "#BA6633": "#8E8C86",
+     "#D9A394": "#4A3F3C"
     }
    },
    "essai": {
@@ -848,6 +921,13 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#B97C4B",
+     "#B5602F": "#EFE8DA",
+     "#F1EBDF": "#A86D3E",
+     "#BA6633": "#A86D3E"
     }
    },
    "essai": {
@@ -920,6 +1000,14 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#F2ECDF",
+     "#B5602F": "#38332F",
+     "#F1EBDF": "#F2ECDF",
+     "#BA6633": "#38332F",
+     "#D9A394": "#4A3F3C"
     }
    },
    "essai": {
@@ -992,6 +1080,13 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#BC6F3F",
+     "#B5602F": "#EFE8DA",
+     "#F1EBDF": "#A85F32",
+     "#BA6633": "#A85F32"
     }
    },
    "essai": {
@@ -1064,6 +1159,13 @@
     ],
     "placement": {
      "family": "exterieur"
+    },
+    "neverFades": true,
+    "coat": {
+     "#EFE8DA": "#BC6F3F",
+     "#B5602F": "#EFE8DA",
+     "#F1EBDF": "#A85F32",
+     "#BA6633": "#A85F32"
     }
    },
    "essai": {
@@ -1144,6 +1246,39 @@
   "donnees/commun/meubles/banc-de-ruches.json": {
    "tranche": 2,
    "contenu": {
+    "schema": 1,
+    "id": "banc-de-ruches",
+    "name": "Banc de ruches",
+    "model": "beehives",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "ruches",
+      "duo": "cadre-de-miel"
+     },
+     {
+      "brick": "read",
+      "verb": "Écouter",
+      "title": "Au rucher",
+      "texts": [
+       "Un ronron, tout bas, derrière la planche. Elles sont là.",
+       "Ça ronfle comme Paulin après la soupe. En plus appliqué."
+      ],
+      "rotation": "day"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
     "schema": 1,
     "id": "banc-de-ruches",
     "name": "Banc de ruches",
@@ -2844,7 +2979,7 @@
    }
   },
   "donnees/commun/meubles/pigeons-du-toit.json": {
-   "tranche": 2,
+   "tranche": 1,
    "contenu": {
     "schema": 1,
     "id": "pigeons-du-toit",
@@ -3123,7 +3258,7 @@
    }
   },
   "donnees/commun/meubles/tas-de-fumier.json": {
-   "tranche": 2,
+   "tranche": 1,
    "contenu": {
     "schema": 1,
     "id": "tas-de-fumier",
@@ -3148,7 +3283,7 @@
    }
   },
   "donnees/commun/ressources/tas-de-fumier.json": {
-   "tranche": 2,
+   "tranche": 1,
    "contenu": {
     "schema": 1,
     "id": "tas-de-fumier",
@@ -3960,6 +4095,12 @@
         "key": "aubrune.ferme.panier",
         "value": true,
         "by": "duo"
+       },
+       {
+        "type": "remember",
+        "key": "rue.soin.panier.linge-de-margot",
+        "value": true,
+        "by": "duo"
        }
       ],
       "next": null
@@ -4024,6 +4165,12 @@
        {
         "type": "remember",
         "key": "aubrune.ferme.panier",
+        "value": true,
+        "by": "duo"
+       },
+       {
+        "type": "remember",
+        "key": "rue.soin.panier.auge-a-remplir",
         "value": true,
         "by": "duo"
        }
@@ -4092,6 +4239,12 @@
         "key": "aubrune.ferme.panier",
         "value": true,
         "by": "duo"
+       },
+       {
+        "type": "remember",
+        "key": "rue.soin.panier.orniere",
+        "value": true,
+        "by": "duo"
        }
       ],
       "next": null
@@ -4156,6 +4309,12 @@
        {
         "type": "remember",
         "key": "aubrune.ferme.panier",
+        "value": true,
+        "by": "duo"
+       },
+       {
+        "type": "remember",
+        "key": "rue.soin.panier.ruban",
         "value": true,
         "by": "duo"
        }
@@ -4224,6 +4383,12 @@
         "key": "aubrune.ferme.panier",
         "value": true,
         "by": "duo"
+       },
+       {
+        "type": "remember",
+        "key": "rue.soin.panier.rang-de-poireaux",
+        "value": true,
+        "by": "duo"
        }
       ],
       "next": null
@@ -4288,6 +4453,12 @@
        {
         "type": "remember",
         "key": "aubrune.ferme.panier",
+        "value": true,
+        "by": "duo"
+       },
+       {
+        "type": "remember",
+        "key": "rue.soin.panier.epouvantail",
         "value": true,
         "by": "duo"
        }
@@ -4356,6 +4527,12 @@
         "key": "aubrune.ferme.panier",
         "value": true,
         "by": "duo"
+       },
+       {
+        "type": "remember",
+        "key": "rue.soin.panier.cageot",
+        "value": true,
+        "by": "duo"
        }
       ],
       "next": null
@@ -4420,6 +4597,12 @@
        {
         "type": "remember",
         "key": "aubrune.ferme.panier",
+        "value": true,
+        "by": "duo"
+       },
+       {
+        "type": "remember",
+        "key": "rue.soin.panier.cloture",
         "value": true,
         "by": "duo"
        }
@@ -4519,7 +4702,7 @@
       "effects": [
        {
         "type": "give_item",
-        "item": "tabouret-de-ferme",
+        "item": "tabouret-de-paulin",
         "count": 1
        }
       ],
@@ -4602,7 +4785,7 @@
       "effects": [
        {
         "type": "give_item",
-        "item": "pots-de-gres",
+        "item": "pots-de-duchesse",
         "count": 1
        }
       ],
@@ -4641,7 +4824,7 @@
      "a": {
       "kind": "line",
       "speaker": "margot",
-      "text": "Biscotte a mis bas cette nuit ! Un petit roux. Paulin a dit: pas de nom. Il l'appelle Grelot depuis ce matin.",
+      "text": "Biscotte a mis bas cette nuit ! Un petit roux. La nuit, c'est Comtesse qui le garde. Paulin a dit: pas de nom. Il l'appelle Grelot depuis ce matin.",
       "next": "b"
      },
      "b": {
@@ -4787,6 +4970,801 @@
     }
    }
   },
+  "donnees/commun/gestes-a-deux/vache-agitee.json": {
+   "tranche": 1,
+   "pese_seulement": true,
+   "contenu": {
+    "schema": 1,
+    "id": "vache-agitee",
+    "seconds": 10,
+    "calms": 3,
+    "misses": 2,
+    "hold": {
+     "verb": "Calmer",
+     "at": {
+      "side": "head",
+      "distance": 0.7
+     },
+     "clip": "reach",
+     "item": null
+    },
+    "act": {
+     "verb": "Traire",
+     "at": {
+      "side": "flank",
+      "distance": 0.6
+     },
+     "clip": "pick-low",
+     "item": "seau"
+    },
+    "sign": {
+     "kind": "ears",
+     "calm": [
+      1.2,
+      3.2
+     ],
+     "upset": [
+      0.8,
+      1.6
+     ],
+     "for": "hold"
+    },
+    "texts": {
+     "hold": "Tu lui grattes le front. Regarde ses oreilles.",
+     "act": "Tu ne vois que ton seau. Écoute l'autre.",
+     "miss": "Elle fait un pas. On reprend.",
+     "done": "Le seau est plein. Elle n'a presque pas bougé."
+    }
+   }
+  },
+  "donnees/commun/gestes-a-deux/cadre-de-miel.json": {
+   "tranche": 2,
+   "pese_seulement": true,
+   "contenu": {
+    "schema": 1,
+    "id": "cadre-de-miel",
+    "seconds": 15,
+    "calms": 3,
+    "misses": 2,
+    "hold": {
+     "verb": "Enfumer",
+     "at": {
+      "side": "back",
+      "offset": -0.9
+     },
+     "clip": "reach",
+     "item": "enfumoir",
+     "hand": "right"
+    },
+    "act": {
+     "verb": "Lever le cadre",
+     "at": {
+      "side": "back",
+      "offset": 0
+     },
+     "clip": "reach",
+     "item": "cadre",
+     "hand": "both",
+     "moves": "beehives-toit",
+     "pick": "day"
+    },
+    "sign": {
+     "kind": "hum",
+     "calm": [
+      1.5,
+      3.5
+     ],
+     "upset": [
+      0.8,
+      1.6
+     ],
+     "for": "hold"
+    },
+    "texts": {
+     "hold": "Trois bouffées. Tends l'oreille: basses, elles sont calmes.",
+     "act": "Doucement. Tu ne vois que le cadre.",
+     "miss": "Elles montent. Repose le cadre, attends un souffle.",
+     "done": "Le toit est remis. Elles n'ont rien dit."
+    }
+   }
+  },
+  "donnees/commun/meubles/tabouret-de-paulin.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "tabouret-de-paulin",
+    "name": "Tabouret de Paulin",
+    "model": "stool-farm",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": true,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "sit",
+      "seats": 1,
+      "restPerMinute": 6
+     },
+     {
+      "brick": "read",
+      "verb": "Regarder",
+      "title": "Sous le tabouret",
+      "texts": [
+       "Sous l'assise, au couteau: « P. D. » Dessous, plus récent: « Duchesse, soixante jours. »"
+      ],
+      "rotation": "season"
+     }
+    ],
+    "deco": {
+     "layer": "floor",
+     "surface": false,
+     "where": "both",
+     "comfort": 2
+    },
+    "placement": {
+     "family": "siege"
+    }
+   }
+  },
+  "donnees/commun/objets/tabouret-de-paulin.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "tabouret-de-paulin",
+    "name": "Tabouret de Paulin",
+    "family": "furniture",
+    "stack": 1,
+    "food": null,
+    "tool": null,
+    "prop": "tabouret-de-paulin"
+   }
+  },
+  "donnees/commun/meubles/pots-de-duchesse.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "pots-de-duchesse",
+    "name": "Pots de Duchesse",
+    "model": "stoneware-pots",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": false,
+    "placeable": true,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "read",
+      "verb": "Regarder",
+      "title": "Sur le plus petit pot",
+      "texts": [
+       "À la craie, l'écriture de Margot: « Duchesse, première crème. » Dessous, celle de Paulin: « Propre. »"
+      ],
+      "rotation": "season"
+     }
+    ],
+    "deco": {
+     "layer": "top",
+     "surface": false,
+     "where": "indoor",
+     "comfort": 2
+    },
+    "placement": {
+     "family": "objet-pose",
+     "extent": 0.4,
+     "depth": 0.3
+    }
+   }
+  },
+  "donnees/commun/objets/pots-de-duchesse.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "pots-de-duchesse",
+    "name": "Pots de Duchesse",
+    "family": "furniture",
+    "stack": 1,
+    "food": null,
+    "tool": null,
+    "prop": "pots-de-duchesse"
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/leon-quotidien.json": {
+   "tranche": 1,
+   "remplace": true,
+   "contenu": {
+    "schema": 1,
+    "id": "leon-quotidien",
+    "villager": "leon",
+    "priority": 0,
+    "when": [],
+    "once": null,
+    "start": "tour",
+    "nodes": {
+     "tour": {
+      "kind": "branch",
+      "cases": [
+       {
+        "when": [
+         {
+          "type": "remembered",
+          "key": "aubrune.tour.leon",
+          "equals": 1
+         },
+         {
+          "type": "not",
+          "condition": {
+           "type": "remembered",
+           "key": "aubrune.acte3.pari",
+           "equals": "fait"
+          }
+         }
+        ],
+        "next": "b1-avant"
+       },
+       {
+        "when": [
+         {
+          "type": "remembered",
+          "key": "aubrune.tour.leon",
+          "equals": 1
+         }
+        ],
+        "next": "b1"
+       },
+       {
+        "when": [
+         {
+          "type": "remembered",
+          "key": "aubrune.tour.leon",
+          "equals": 2
+         }
+        ],
+        "next": "b2"
+       },
+       {
+        "when": [
+         {
+          "type": "remembered",
+          "key": "aubrune.tour.leon",
+          "equals": 3
+         }
+        ],
+        "next": "b3"
+       }
+      ],
+      "otherwise": "b0"
+     },
+     "b0": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "Salut ! J'ai déjà vu un loup. Enfin, un chien. Mais gros. Enfin, moyen.",
+      "next": "t0"
+     },
+     "t0": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "remember",
+        "key": "aubrune.tour.leon",
+        "value": 1,
+        "by": "duo"
+       }
+      ],
+      "next": "moment"
+     },
+     "b1": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "Salut ! Je sais lire l'heure, maintenant. Demande-moi. Non, pas maintenant: la pendule est trop loin.",
+      "next": "t1"
+     },
+     "t1": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "remember",
+        "key": "aubrune.tour.leon",
+        "value": 2,
+        "by": "duo"
+       }
+      ],
+      "next": "moment"
+     },
+     "b2": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "Tu sais que j'ai sauté du haut de la grange ? Enfin, du milieu. Enfin, de la botte de foin devant.",
+      "next": "t2"
+     },
+     "t2": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "remember",
+        "key": "aubrune.tour.leon",
+        "value": 3,
+        "by": "duo"
+       }
+      ],
+      "next": "moment"
+     },
+     "b3": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "Salut ! Jeanne dit qu'il y a un train la nuit. Moi, j'en ai déjà vu dix. Enfin, entendu. Enfin, elle m'a raconté.",
+      "next": "t3"
+     },
+     "t3": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "remember",
+        "key": "aubrune.tour.leon",
+        "value": 0,
+        "by": "duo"
+       }
+      ],
+      "next": "moment"
+     },
+     "moment": {
+      "kind": "branch",
+      "cases": [
+       {
+        "when": [
+         {
+          "type": "weather_is",
+          "weathers": [
+           "rain",
+           "storm"
+          ]
+         },
+         {
+          "type": "any",
+          "conditions": [
+           {
+            "type": "remembered",
+            "key": "aubrune.tour.leon",
+            "equals": 1
+           },
+           {
+            "type": "remembered",
+            "key": "aubrune.tour.leon",
+            "equals": 3
+           }
+          ]
+         }
+        ],
+        "next": "pluie"
+       },
+       {
+        "when": [
+         {
+          "type": "weather_is",
+          "weathers": [
+           "mist"
+          ]
+         },
+         {
+          "type": "any",
+          "conditions": [
+           {
+            "type": "remembered",
+            "key": "aubrune.tour.leon",
+            "equals": 1
+           },
+           {
+            "type": "remembered",
+            "key": "aubrune.tour.leon",
+            "equals": 3
+           }
+          ]
+         }
+        ],
+        "next": "brume"
+       },
+       {
+        "when": [
+         {
+          "type": "not",
+          "condition": {
+           "type": "remembered",
+           "key": "aubrune.verrou.v3"
+          }
+         }
+        ],
+        "next": "gue"
+       },
+       {
+        "when": [
+         {
+          "type": "time_is",
+          "from": 420,
+          "to": 840
+         }
+        ],
+        "next": "foin"
+       },
+       {
+        "when": [
+         {
+          "type": "time_is",
+          "from": 840,
+          "to": 1020
+         }
+        ],
+        "next": "place"
+       },
+       {
+        "when": [
+         {
+          "type": "time_is",
+          "from": 1020,
+          "to": 1140
+         }
+        ],
+        "next": "vaches"
+       }
+      ],
+      "otherwise": "lit"
+     },
+     "pluie": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "La pluie ? Même pas mouillé. Enfin, un peu. Enfin, maman dit que je dois changer de chaussettes.",
+      "next": null
+     },
+     "brume": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "Dans la brume, j'ai vu un cerf. Enfin, une forme. Enfin, c'était la brouette. Mais elle avait l'air d'un cerf.",
+      "next": null
+     },
+     "gue": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "On attend que le gué soit refait. Moi, je l'aurais traversé à la nage. Enfin, à pied. Enfin, s'il y avait le gué.",
+      "next": null
+     },
+     "foin": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "Le matin, je saute dans ma meule. C'est du travail: il faut la tasser. Enfin, c'est ce que je dis à papa. Là, je souffle.",
+      "next": null
+     },
+     "place": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "L'après-midi, je viens sur la place. Jeanne connaît tous les coins. Moi aussi. Enfin, elle me les a montrés.",
+      "next": null
+     },
+     "lit": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "Je dors pas, je me repose les yeux. À la ferme, on se couche avec les poules. Enfin, pas avec. En même temps.",
+      "next": null
+     },
+     "b1-avant": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "Salut ! Lire l'heure, c'est facile. Enfin, la petite aiguille. Enfin, je sais où elle est. Me demande pas.",
+      "next": "t1"
+     },
+     "vaches": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "Le soir, je compte les vaches qui rentrent. Quatre. Enfin, trois et demie: Biscotte était derrière le poteau.",
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/paulin-quotidien.json": {
+   "tranche": 1,
+   "remplace": true,
+   "contenu": {
+    "schema": 1,
+    "id": "paulin-quotidien",
+    "villager": "paulin",
+    "priority": 0,
+    "when": [],
+    "once": null,
+    "start": "tour",
+    "nodes": {
+     "tour": {
+      "kind": "branch",
+      "cases": [
+       {
+        "when": [
+         {
+          "type": "remembered",
+          "key": "aubrune.tour.paulin",
+          "equals": 1
+         }
+        ],
+        "next": "b1"
+       },
+       {
+        "when": [
+         {
+          "type": "remembered",
+          "key": "aubrune.tour.paulin",
+          "equals": 2
+         }
+        ],
+        "next": "b2"
+       },
+       {
+        "when": [
+         {
+          "type": "remembered",
+          "key": "aubrune.tour.paulin",
+          "equals": 3
+         }
+        ],
+        "next": "b3"
+       }
+      ],
+      "otherwise": "b0"
+     },
+     "b0": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "Non. Enfin, bonjour. Mais non quand même, au cas où tu demanderais quelque chose.",
+      "next": "t0"
+     },
+     "t0": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "remember",
+        "key": "aubrune.tour.paulin",
+        "value": 1,
+        "by": "duo"
+       }
+      ],
+      "next": "moment"
+     },
+     "b1": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "Bonjour. La terre est bonne, ici. Je ne le dirai pas deux fois: elle prendrait la grosse tête.",
+      "next": "t1"
+     },
+     "t1": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "remember",
+        "key": "aubrune.tour.paulin",
+        "value": 2,
+        "by": "duo"
+       }
+      ],
+      "next": "moment"
+     },
+     "b2": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "Tu veux des graines ? Vois Margot. Moi, je les donnerais, et après on n'a plus de quoi semer.",
+      "next": "t2"
+     },
+     "t2": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "remember",
+        "key": "aubrune.tour.paulin",
+        "value": 3,
+        "by": "duo"
+       }
+      ],
+      "next": "moment"
+     },
+     "b3": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "Bonjour. Léon dit qu'il a labouré le champ du haut tout seul. C'est le champ du bas, et c'était moi. Mais il a regardé.",
+      "next": "t3"
+     },
+     "t3": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "remember",
+        "key": "aubrune.tour.paulin",
+        "value": 0,
+        "by": "duo"
+       }
+      ],
+      "next": "moment"
+     },
+     "moment": {
+      "kind": "branch",
+      "cases": [
+       {
+        "when": [
+         {
+          "type": "weather_is",
+          "weathers": [
+           "rain",
+           "storm"
+          ]
+         },
+         {
+          "type": "any",
+          "conditions": [
+           {
+            "type": "remembered",
+            "key": "aubrune.tour.paulin",
+            "equals": 1
+           },
+           {
+            "type": "remembered",
+            "key": "aubrune.tour.paulin",
+            "equals": 3
+           }
+          ]
+         }
+        ],
+        "next": "pluie"
+       },
+       {
+        "when": [
+         {
+          "type": "weather_is",
+          "weathers": [
+           "mist"
+          ]
+         },
+         {
+          "type": "any",
+          "conditions": [
+           {
+            "type": "remembered",
+            "key": "aubrune.tour.paulin",
+            "equals": 1
+           },
+           {
+            "type": "remembered",
+            "key": "aubrune.tour.paulin",
+            "equals": 3
+           }
+          ]
+         }
+        ],
+        "next": "brume"
+       },
+       {
+        "when": [
+         {
+          "type": "not",
+          "condition": {
+           "type": "remembered",
+           "key": "aubrune.verrou.v3"
+          }
+         }
+        ],
+        "next": "gue"
+       },
+       {
+        "when": [
+         {
+          "type": "time_is",
+          "from": 420,
+          "to": 465
+         }
+        ],
+        "next": "flanc"
+       },
+       {
+        "when": [
+         {
+          "type": "time_is",
+          "from": 465,
+          "to": 540
+         }
+        ],
+        "next": "barriere"
+       },
+       {
+        "when": [
+         {
+          "type": "time_is",
+          "from": 540,
+          "to": 780
+         }
+        ],
+        "next": "matin"
+       },
+       {
+        "when": [
+         {
+          "type": "time_is",
+          "from": 780,
+          "to": 1035
+         }
+        ],
+        "next": "apres-midi"
+       },
+       {
+        "when": [
+         {
+          "type": "time_is",
+          "from": 1035,
+          "to": 1110
+         }
+        ],
+        "next": "barriere"
+       },
+       {
+        "when": [
+         {
+          "type": "time_is",
+          "from": 1110,
+          "to": 1200
+         }
+        ],
+        "next": "flanc"
+       }
+      ],
+      "otherwise": "nuit"
+     },
+     "pluie": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "Pluie. Bon pour les poireaux. Mauvais pour le foin. Je ne suis jamais content en entier. C'est un métier.",
+      "next": null
+     },
+     "brume": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "Brume. On ne voit pas le bout du rang. Je sais où il est. Enfin. Je sais où il devrait être.",
+      "next": null
+     },
+     "gue": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "Je ne bouge pas d'ici tant que le gué n'est pas refait. Non. Même pour manger. Margot m'apporte la soupe. C'est différent.",
+      "next": null
+     },
+     "matin": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "Le matin, je suis aux champs. Je bine. Un rang, puis l'autre. Ne me demande pas si ça avance: ça pousse, c'est tout.",
+      "next": null
+     },
+     "apres-midi": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "L'après-midi, je regarde lever ce que j'ai semé. Il ne se passe rien. C'est exactement ce qu'il faut.",
+      "next": null
+     },
+     "nuit": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "La journée est finie. Je ne parle pas après la soupe. Enfin, si. Mais moins.",
+      "next": null
+     },
+     "flanc": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "Je m'assois à côté de Duchesse. On ne se dit rien. C'est une bonne conversation.",
+      "next": null
+     },
+     "barriere": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "Matin et soir, elles passent là. Je compte. Quatre. Hier aussi, quatre. ... C'est bien, quatre.",
+      "next": null
+     }
+    }
+   }
+  },
   "donnees/lieux/aubrune/dialogues/margot-brume.json": {
    "tranche": 3,
    "contenu": {
@@ -4820,6 +5798,18 @@
       "kind": "line",
       "speaker": "margot",
       "text": "L'un reste ici et sonne la cloche. L'autre suit mes rubans jusqu'au dernier. Il sera au bout. Il est toujours au bout.",
+      "next": "c"
+     },
+     "c": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "remember",
+        "key": "aubrune.ferme.brume",
+        "value": "perdu",
+        "by": "duo"
+       }
+      ],
       "next": null
      }
     }
@@ -5039,42 +6029,12 @@
       "title": "Les rubans de Margot",
       "steps": [
        {
-        "id": "margot",
-        "objective": "La brume est tombée sur les champs. Margot cherche quelqu'un des yeux.",
-        "doneText": "Paulin est au bout des rubans.",
+        "id": "aller",
+        "objective": "Margot cherche quelqu'un des yeux: parle-lui. Puis l'un sonne la cloche, l'autre suit les rubans jusqu'à Paulin.",
+        "doneText": "Paulin rentre au son de la cloche.",
         "target": {
          "villager": "margot"
         },
-        "done": [
-         {
-          "type": "talked",
-          "dialogue": "margot-brume",
-          "node": "b"
-         }
-        ],
-        "together": false,
-        "onStart": [
-         {
-          "type": "remember",
-          "key": "aubrune.ferme.brume",
-          "value": "ouvert",
-          "by": "duo"
-         }
-        ],
-        "onDone": [
-         {
-          "type": "remember",
-          "key": "aubrune.ferme.brume",
-          "value": "perdu",
-          "by": "duo"
-         }
-        ]
-       },
-       {
-        "id": "cloche",
-        "objective": "L'un sonne la cloche de la cour. L'autre part dans la brume, de ruban en ruban, jusqu'au dernier. Parlez-vous.",
-        "doneText": "La cloche a porté jusqu'au bout des rangs.",
-        "target": null,
         "done": [
          {
           "type": "weather_is",
@@ -5089,37 +6049,24 @@
           "who": "one"
          },
          {
-          "type": "reach",
-          "point": "bout-des-rubans",
-          "radius": 4,
-          "who": "one"
-         }
-        ],
-        "together": false,
-        "onStart": [],
-        "onDone": []
-       },
-       {
-        "id": "paulin",
-        "objective": "Paulin est au dernier ruban. Dis-lui bonsoir, comme si de rien n'était.",
-        "doneText": "Paulin rentre au son de la cloche.",
-        "target": {
-         "villager": "paulin"
-        },
-        "done": [
-         {
           "type": "talked",
-          "dialogue": "paulin-brume",
-          "node": "b"
+          "dialogue": "paulin-brume"
          }
         ],
         "together": false,
-        "onStart": [],
+        "onStart": [
+         {
+          "type": "remember",
+          "key": "aubrune.ferme.brume",
+          "value": "ouvert",
+          "by": "duo"
+         }
+        ],
         "onDone": []
        },
        {
-        "id": "retour",
-        "objective": "Ramène Paulin à la cour, de ruban en ruban.",
+        "id": "cour",
+        "objective": "Ramenez Paulin à la cour, de ruban en ruban.",
         "doneText": "Paulin est rentré. Personne n'en parlera.",
         "target": {
          "point": "pied-de-la-cloche"
@@ -5315,7 +6262,7 @@
   },
   "cow": {
    "tranche": 1,
-   "taille": "2,64 m du mufle à la queue, 1,37 m au garrot; quatre jambes, tête et queue mobiles; une robe = quatre teintes",
+   "taille": "2,80 m du mufle à la queue, 1,37 m au garrot; quatre jambes, tête et queue mobiles; une robe = quatre teintes",
    "octets": 33299,
    "mesure": true,
    "fiche": {
@@ -5324,7 +6271,7 @@
     "family": "mobilier",
     "file": "aubrune-ferme.glb",
     "size": {
-     "d": 2.64,
+     "d": 2.8,
      "h": 1.37,
      "w": 0.75
     },
@@ -5409,7 +6356,7 @@
    }
   },
   "dung-heap": {
-   "tranche": 2,
+   "tranche": 1,
    "taille": "1,9 m, 90 cm de haut, paille sur le dessus, une fourche plantée",
    "octets": 8000,
    "mesure": false,
@@ -5655,7 +6602,7 @@
    "par": [
     {
      "from": 420,
-     "to": 480,
+     "to": 465,
      "at": {
       "seat": "tabouret-de-traite"
      },
@@ -5663,8 +6610,17 @@
      "gesture": null
     },
     {
-     "from": 480,
-     "to": 1050,
+     "from": 465,
+     "to": 540,
+     "at": {
+      "point": "paulin-a-la-barriere"
+     },
+     "activity": "travailler-aux-champs",
+     "gesture": null
+    },
+    {
+     "from": 540,
+     "to": 1035,
      "at": {
       "point": "paulin-au-labour"
      },
@@ -5672,7 +6628,7 @@
      "gesture": null
     },
     {
-     "from": 1050,
+     "from": 1035,
      "to": 1110,
      "at": {
       "point": "paulin-a-la-barriere"
@@ -5703,15 +6659,15 @@
     },
     {
      "item": "lait-cremeux",
-     "price": 260
+     "price": 300
     },
     {
      "item": "caille-aux-mures",
-     "price": 490
+     "price": 570
     },
     {
      "item": "creme-aux-noisettes",
-     "price": 470
+     "price": 550
     }
    ]
   },
@@ -5721,11 +6677,11 @@
    "lignes": [
     {
      "item": "miel",
-     "price": 300
+     "price": 380
     },
     {
      "item": "gouter",
-     "price": 520
+     "price": 600
     }
    ]
   },

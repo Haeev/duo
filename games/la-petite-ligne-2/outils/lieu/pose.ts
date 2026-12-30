@@ -115,6 +115,21 @@ export const ReglesSchema = v.strictObject({
     /** Une ouverture dans une cloison compte comme passage jusqu'à cette largeur (cases). */
     passage: v.pipe(v.number(), v.integer(), v.minValue(0)),
   }),
+  /**
+   * Portes des bâtiments, au dehors (`coherence-portes.ts`): la profondeur à garder libre est celle
+   * de `portes.degagement`. Hors de `regles`, dont chaque règle se juge sur un intérieur ou une zone.
+   */
+  portes_dehors: ReglageRegle,
+  /** Autres abords à garder libres au dehors (`coherence-abords.ts`), par règle. */
+  abords_dehors: v.strictObject({
+    /** Un objet moins haut est à fleur du sol: on marche dessus (m). */
+    fleur: Metres,
+    /** De chaque côté d'un passage piéton, la place d'une épaule (m). */
+    marge: Metres,
+    vitrine: ReglageRegle,
+    debouche: ReglageRegle,
+    'axe-de-chemin': ReglageRegle,
+  }),
   points: v.strictObject({
     /**
      * Rôles dont le point se pose sur le meuble même, s'il a l'une de ces briques (un siège sur
