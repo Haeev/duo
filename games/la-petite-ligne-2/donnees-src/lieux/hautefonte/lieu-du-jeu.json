@@ -11,7 +11,7 @@
   "links": [],
   "activities": [],
   "music": null,
-  "systems": ["foule", "tramway"],
+  "systems": ["foule", "tramway", "service"],
   "map": {
     "when": [{ "type": "remembered", "key": "hautefonte.acte1.kiosque", "equals": "fait" }],
     "hint": "Une ville pareille ne se devine pas. Il te faut un plan: le kiosque de la place de la Gare en a."

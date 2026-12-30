@@ -10,10 +10,11 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test, type Browser } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { createServer } from 'vite';
 import { startDuo, type Duo, type ProbeWorld, type Side } from '../aides-e2e/duo';
 import type * as Pilot from '../aides-e2e/pilote-service';
+import { listenGuest, type Traffic } from '../aides-e2e/trafic';
 import { agreedAim, aimAt, loadMapWithInteriors, settle, uiText, walk } from '../aides-e2e/contenu';
 import {
   calibrateYaw,
@@ -37,7 +38,7 @@ test.skip(
 );
 
 test.beforeAll(() => {
-  test.setTimeout(120_000);
+  test.setTimeout(240_000);
   const made = spawnSync(
     'pnpm',
     [
@@ -55,6 +56,7 @@ test.beforeAll(() => {
 
 interface ServiceProbe {
   readonly phase: string;
+  readonly patience: number;
   readonly posts: readonly (string | null)[];
   readonly tables: readonly { readonly state: string }[];
   readonly clients: readonly { readonly table: number | null; readonly state: string }[];
@@ -77,8 +79,15 @@ interface ServiceProbe {
 const serviceOf = (w: ProbeWorld): ServiceProbe | undefined =>
   (w.places.hautefonte as { readonly service?: ServiceProbe } | undefined)?.service;
 
-async function open(browser: Browser, save: string): Promise<Duo> {
-  const duo = await startDuo(browser, save, { save });
+async function open(
+  browser: Browser,
+  save: string,
+  onGuestPage?: (page: Page) => void,
+): Promise<Duo> {
+  const duo = await startDuo(browser, save, {
+    save,
+    ...(onGuestPage === undefined ? {} : { onGuestPage }),
+  });
   await settle(duo, 'hautefonte', 18);
   return duo;
 }
@@ -147,7 +156,9 @@ test('un client de bout en bout, au clavier: commande, plat, passe-plat, table',
       const gap = (p: Point): number => Math.hypot(p.x - here.x, p.y - here.y);
       return spots.reduce((x, y) => (gap(x) <= gap(y) ? x : y));
     };
-    await walk(duo, journal, map, [near(a, salle), near(b, cuisine)], `${a ?? ''} ${b ?? ''}`);
+    await walk(duo, journal, map, [near(a, salle), near(b, cuisine)], `${a ?? ''} ${b ?? ''}`, {
+      passed: true,
+    });
   };
   const state = async (): Promise<ServiceProbe> => {
     const world = await duo.host.world();
@@ -298,6 +309,16 @@ test('mi-service: les deux casquettes se lèvent, les postes changent ensemble',
     await host.press('Space');
     await expect.poll(() => text(guest, 'bandeau'), { timeout: 10_000 }).toContain(raised);
     await guest.press('Space');
+    // L'annonce et la consigne du nouveau poste, chez les deux: l'hôte ne les recevait pas.
+    await Promise.all(
+      [host, guest].map((side) =>
+        expect
+          .poll(() => text(side, 'note'), { timeout: 10_000, intervals: [100] })
+          .toContain('Casquettes échangées'),
+      ),
+    );
+    await expect.poll(() => text(host, 'bandeau')).toContain('Tu vois les tickets');
+    await expect.poll(() => text(guest, 'bandeau')).toContain('Tu vois les gens');
     const done = await duo.until(guest, 'échange fait', (w) => serviceOf(w)?.tally.swaps === 1);
     expect(serviceOf(done)?.posts).toEqual(['cuisine', 'salle']);
     await expect.poll(() => text(host, 'tete'), { timeout: 20_000 }).toContain('Cuisine');
@@ -371,23 +392,56 @@ async function anonymous(side: Side): Promise<void> {
     });
 }
 
-async function openStars(browser: Browser, save: string): Promise<Duo> {
-  const duo = await open(browser, save);
+/** Le trafic branché à l'ouverture. */
+function heard(traffic: Traffic | null): Traffic {
+  if (traffic === null) throw new Error('trafic de l’invité non branché');
+  return traffic;
+}
+
+async function openStars(
+  browser: Browser,
+  save: string,
+  onGuestPage?: (page: Page) => void,
+): Promise<Duo> {
+  const duo = await open(browser, save, onGuestPage);
   await anonymous(duo.host);
   await anonymous(duo.guest);
   return duo;
 }
 
-// Ce parcours prouve le déroulé, rien d'autre: tabliers pris, commandes, cuisson, passe-plat, table,
-// postes échangés, carte finale, tout aux touches. La difficulté se garde dans la simulation
-// (`tests/service-tenue.test.ts`): ici, le jeu tourne à quelques images par seconde.
-test('le déroulé complet d’un service aux touches: tabliers, postes échangés, carte finale', async ({
-  browser,
-}) => {
-  test.setTimeout(900_000);
-  const duo = await openStars(browser, 'etoiles-debut');
+// Le service entier, aux touches: étoile choisie au crochet, tabliers, commandes, cuisson, passe-plat,
+// table, postes échangés, carte finale. Ce parcours garde des mécanismes, pas une performance: ici le
+// jeu tourne à dix images par seconde et une touche de l'invité met près d'une seconde à agir, donc le
+// nombre de clients servis ne dit rien du jeu. Qu'un service se réussisse est gardé par la simulation:
+// à une étoile, 75 % des clients même par des débutants (`tests/longues/service-tenue.longue.ts`).
+/** L'invité règle l'aide au plus haut dans son carnet, comme un joueur. */
+async function askForHelp(guest: Side): Promise<void> {
+  await guest.press('KeyC');
+  const book = guest.game().locator('.lpl-ui .carnet');
+  await expect(book).toBeVisible();
+  await book.getByRole('tab', { name: 'Réglages' }).click();
+  const row = book.locator('.reglage').filter({ hasText: 'Aide aux mini-jeux' });
+  for (const level of ['Coup de pouce', 'Grand coup de pouce']) {
+    await row.getByRole('button', { name: '+' }).click();
+    await expect(row.locator('.reglage__valeur')).toHaveText(level);
+  }
+  await guest.press('KeyC');
+  await expect(book).toBeHidden();
+}
+
+/**
+ * Un service à une étoile, joué en entier aux touches, jusqu'à la carte de fin. Le déroulé gardé se
+ * joue avec l'aide partagée (les clients patientent moitié plus): en rendu logiciel, huit images par
+ * seconde et une seconde entre une touche de l'invité et l'hôte, une assiette partie à temps arrivait
+ * devant une chaise vide. La mesure (`swift`) se joue sans aide.
+ */
+async function playOneStar(
+  duo: Duo,
+  journal: Journal,
+  traffic: Traffic,
+  swift?: Pilot.Swift,
+): Promise<Awaited<ReturnType<typeof Pilot.playServiceByKeys>>> {
   const { host, guest } = duo;
-  const journal = new Journal('etoiles-entier.txt');
   const vite = await createServer({
     root: ROOT,
     configFile: false,
@@ -397,12 +451,22 @@ test('le déroulé complet d’un service aux touches: tabliers, postes échang�
     server: { middlewareMode: true, hmr: false, watch: null },
   });
   try {
+    if (swift === undefined) await askForHelp(guest);
     await host.press('Space');
     await expect
       .poll(() => text(guest, 'bandeau'), { timeout: 20_000 })
-      .toContain('a pris la salle');
+      .toContain('Service à 3 étoiles');
+    await host.press('ArrowLeft');
+    await expect.poll(() => text(guest, 'bandeau')).toContain('Service à 2 étoiles');
+    await host.press('ArrowLeft');
+    await expect.poll(() => text(guest, 'bandeau')).toContain('Service à 1 étoile');
     await guest.press('Space');
     await duo.until(guest, 'service ouvert', (w) => serviceOf(w)?.phase === 'open');
+    await duo.until(
+      host,
+      swift === undefined ? 'aide partagée au plus haut' : 'sans aide partagée',
+      (w) => serviceOf(w)?.patience === (swift === undefined ? 1.5 : 1),
+    );
     // Par Vite: le pilote lit la simulation, dont les réglages en JSON, que Playwright ne charge pas.
     const pilot = (await vite.ssrLoadModule('/tests/aides-e2e/pilote-service.ts')) as typeof Pilot;
     const done = await pilot.playServiceByKeys(
@@ -412,28 +476,93 @@ test('le déroulé complet d’un service aux touches: tabliers, postes échang�
       (line) => {
         journal.log(line);
       },
+      traffic,
+      swift,
     );
     for (const side of [host, guest])
       await expect
         .poll(() => text(side, 'fin'), { timeout: 60_000 })
-        .toMatch(/Fin du service.*clients servis sur 20/s);
+        .toMatch(/Fin du service.*clients? servis? sur 8/s);
     const end = await text(host, 'fin');
     journal.log(end);
-    // Chacun a tenu les deux postes, casquettes échangées à la mi-service: des gestes de salle et des
-    // gestes de cuisine pour les deux, et des assiettes du passe-plat jusqu'aux tables. Combien, ce
-    // parcours ne le dit pas: après l'échange, le second serveur peut n'en porter aucune à temps.
-    for (const acts of done) {
-      expect(acts).toContain('swap');
-      expect(acts).toContain('put-plate');
-      expect(acts.some((a) => ['take-order', 'bread', 'pick-plate', 'serve'].includes(a))).toBe(
-        true,
-      );
-    }
-    expect(done.flat()).toContain('serve');
+    return done;
+  } finally {
+    await vite.close();
+  }
+}
+
+test('le déroulé complet d’un service aux touches: tabliers, postes échangés, carte finale', async ({
+  browser,
+}) => {
+  test.setTimeout(900_000);
+  let traffic: Traffic | null = null;
+  const duo = await openStars(browser, 'etoiles-debut', (page) => {
+    traffic = listenGuest(page, 1);
+  });
+  const { host } = duo;
+  const journal = new Journal('etoiles-entier.txt');
+  try {
+    const done = await playOneStar(duo, journal, heard(traffic));
+    // L'hôte ouvre en salle, l'invité y passe à l'échange: chacun y sert au moins un client, l'un
+    // avant, l'autre après, et chacun pose au moins une assiette de l'autre côté.
+    const [first, second] = done;
+    const until = (acts: readonly string[]): readonly string[] =>
+      acts.slice(0, acts.indexOf('swap'));
+    const since = (acts: readonly string[]): readonly string[] =>
+      acts.slice(acts.lastIndexOf('swap') + 1);
+    for (const { acts } of done) expect(acts).toContain('swap');
+    expect(until(first.acts), 'l’hôte sert avant l’échange').toContain('serve');
+    expect(since(second.acts), 'l’invité sert après l’échange').toContain('serve');
+    expect(until(second.acts), 'l’invité envoie une assiette').toContain('put-plate');
+    expect(since(first.acts), 'l’hôte envoie une assiette').toContain('put-plate');
+    // Un appui donné à l'arrêt agit toujours sur ce que montrait la bulle, chez l'un comme chez
+    // l'autre (en marche: `tests/appui-invite-en-marche.test.ts`). Deux excuses: la cible n'était plus à faire (le client est parti), ou le meuble
+    // proposait déjà autre chose (le jeu refuse exprès, la bulle clignote). La seconde, une fois par
+    // service au plus: une bulle qui change souvent sous le doigt est un défaut du jeu.
+    const lost = done.flatMap((d) => d.lost);
+    expect(lost.filter((l) => l.why !== 'gone' && l.why !== 'changed')).toEqual([]);
+    expect(lost.filter((l) => l.why === 'changed').length).toBeLessThanOrEqual(1);
+    // Un refus de l'hôte que le pilote n'aurait pas compté est un appui perdu lui aussi.
+    // Après la fermeture, la touche ne vise plus le service.
+    const { refusals: all, presses, closed } = heard(traffic);
+    const refusals = all.filter((r) => r.tick < (closed[0] ?? Infinity));
+    expect(presses.length, 'le trafic de l’invité est écouté').toBeGreaterThan(5);
+    journal.log(
+      `refus reçus par l'invité: ${JSON.stringify(refusals)}; après la fermeture, comptés à part: ${JSON.stringify(all.slice(refusals.length))}`,
+    );
+    expect(refusals.length).toBeLessThanOrEqual(second.lost.length);
     await shot(host, 'etoiles-service-entier');
     expect(duo.errors).toEqual([]);
   } finally {
-    await vite.close();
+    await duo.close();
+  }
+});
+
+// Mesure, pas garde: l'invité appuie dès que son écran le montre arrêté devant la bonne bulle, comme
+// un vrai joueur. Chez l'hôte il peut glisser encore de deux pas (KF04, KF07). Ces appuis perdus se
+// comptent au journal et ne font pas rougir le service; seul un parcours qui ne mesure rien échoue.
+test('l’invité appuie dès l’arrêt à l’écran: appuis perdus comptés au journal', async ({
+  browser,
+}) => {
+  test.setTimeout(900_000);
+  let traffic: Traffic | null = null;
+  const duo = await openStars(browser, 'etoiles-debut', (page) => {
+    traffic = listenGuest(page, 1);
+  });
+  const journal = new Journal('etoiles-appui-des-l-arret.txt');
+  try {
+    const seen = heard(traffic);
+    const swift: Pilot.Swift = { pressed: [] };
+    await playOneStar(duo, journal, seen, swift);
+    const lost = swift.pressed.filter((p) => p.refusal !== null || !p.answered);
+    journal.log(
+      `dès l'arrêt: ${String(swift.pressed.length)} appuis, ${String(lost.length)} perdus`,
+    );
+    expect(swift.pressed.length).toBeGreaterThan(5);
+    expect(seen.presses.length).toBeGreaterThan(5);
+    expect(seen.seen.size).toBeGreaterThan(1000);
+    expect(duo.errors).toEqual([]);
+  } finally {
     await duo.close();
   }
 });

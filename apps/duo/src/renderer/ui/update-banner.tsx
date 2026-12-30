@@ -50,6 +50,8 @@ export const majTextes = {
   echecIntegrite: (game: string, version: string, installed: string): string =>
     fr`Le fichier de la mise à jour ${de(game)} vers ${version} est arrivé abîmé : Duo ne l'a pas installé. Ta version ${installed} reste jouable ; tu peux réessayer le téléchargement.`,
   reessayer: 'Réessayer',
+  maintenant: 'Mettre à jour maintenant',
+  maintenantHorsLigne: fr`Cet ordinateur a besoin d'Internet pour mettre le jeu à jour, ou installe-le depuis un fichier.`,
   jouerQuandMeme: (version: string): string => fr`Jouer quand même (version ${version})`,
   raisonMaj: fr`Attends la fin de la mise à jour pour jouer.`,
   raisonEchec: fr`Réessaie la mise à jour, ou choisis de jouer quand même.`,
@@ -107,6 +109,50 @@ function failureText(
   return check?.kind === 'unreachable'
     ? majTextes.echec(game.name, update.version)
     : majTextes.echecTelechargement(game.name, update.version);
+}
+
+/**
+ * Au salon, quand c'est à ce jeu de se mettre à jour: le geste reste là quoi qu'on ait répondu avant à un
+ * échec, sinon la phrase demande une chose que l'écran ne permet pas.
+ */
+export function UpdateNow({
+  game,
+  check,
+}: {
+  game: Pick<GameSummary, 'id' | 'name' | 'version' | 'update'>;
+  check: UpdateCheckView;
+}): JSX.Element {
+  const { update } = game;
+  const working =
+    check.kind === 'checking' ||
+    (update !== null && update.kind !== 'failed' && update.kind !== 'done');
+  // Un échec pas encore accepté est déjà dit par le bandeau.
+  const failed = update?.kind === 'failed' && update.playAnyway ? update : null;
+  const offline = check.kind === 'unreachable';
+  const reason = `maj-maintenant-${game.id}-raison`;
+  return (
+    <div class="bandeau-maj-actions" data-testid="salon-maj">
+      {(offline || failed !== null) && (
+        <p id={reason} class="petit" role="status" data-testid="salon-maj-raison">
+          {offline
+            ? majTextes.maintenantHorsLigne
+            : failed !== null && failureText(game, failed, check)}
+        </p>
+      )}
+      <button
+        type="button"
+        class="bouton bouton-secondaire"
+        data-testid="salon-maj-maintenant"
+        aria-disabled={working}
+        aria-describedby={offline || failed !== null ? reason : undefined}
+        onClick={() => {
+          if (!working) void send('update:retry', null);
+        }}
+      >
+        {majTextes.maintenant}
+      </button>
+    </div>
+  );
 }
 
 export function UpdateBanner({

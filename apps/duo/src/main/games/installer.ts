@@ -250,6 +250,8 @@ const fullManifestCheck = (
 export class GameInstaller {
   private queue: Promise<unknown> = Promise.resolve();
   private closed = false;
+  /** Version que `current.json` désigne depuis la dernière pose: rien d'autre ici ne l'écrit. */
+  private readonly pointed = new Map<string, string>();
 
   constructor(private readonly deps: InstallerDeps) {}
 
@@ -421,6 +423,7 @@ export class GameInstaller {
         if (request.move && given) await move(kept, request.archive).catch(() => undefined);
         throw error;
       });
+      this.pointed.set(id, version);
       forgetPending(gameDir);
     } catch (error) {
       if (staging !== null)
@@ -446,7 +449,12 @@ export class GameInstaller {
   /** La bibliothèque a relu `version` saine: l'ancienne peut partir. */
   sweep(id: string, version: string): Promise<void> {
     const run = this.queue.then(async () => {
-      if (this.mayStart()) await this.removeOthers(path.join(this.deps.gamesDir, id), version);
+      if (!this.mayStart()) return;
+      const gameDir = path.join(this.deps.gamesDir, id);
+      // Dernier garde-fou: rien ne s'efface autour d'une version qui n'est pas celle désignée.
+      const current = this.pointed.get(id);
+      if (current === version) await this.removeOthers(gameDir, version);
+      else this.deps.journal?.write('warn', 'games', 'sweep-skipped', { id, version, current });
     });
     this.queue = run.catch(() => undefined);
     return run;

@@ -1,15 +1,17 @@
 /**
- * Contrôles croisés des services, appelés par `donnees/valider.ts`: chaque meuble nommé est dans la
- * salle, chaque plat et chaque client existent, le tour de types suffit aux couverts, et l'ardoise
- * se remplit dès le premier jour. Une faute nomme son fichier.
+ * Contrôles croisés des services, appelés par `donnees/valider.ts` quand le moteur est là: chaque
+ * meuble nommé est dans la salle, chaque plat et chaque client existent, le tour de types suffit aux
+ * couverts, et l'ardoise se remplit dès le premier jour. Une faute nomme son fichier.
  */
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { ServiceDef } from '../../donnees/schemas/service';
 import type { Condition, Effect } from '../../donnees/schemas/regles';
 import { stepSeconds } from '../cuisine/recettes';
 import { interiorAt } from '../lieux/portes';
+import { closedDoor } from '../noyau/systeme-de-lieu';
 import { admittedTypes } from './lecture';
 import { dishGesture } from './plats';
+import { restaurant } from './porte';
 import { SERVICE } from './reglages';
 
 export interface ServiceCheckers {
@@ -106,6 +108,9 @@ export function validateServices(content: Content, check: ServiceCheckers): stri
       if (client.stars !== undefined && client.stars.from > client.stars.to)
         problems.push(`${at}: étoiles, \`from\` au-delà de \`to\``);
     }
+    // Sans son moteur, un service ne ferait rien sans le dire.
+    if (Object.keys(place.services).length > 0 && place.def.systems?.includes('service') !== true)
+      problems.push(closedDoor(restaurant, {}, `${base}/services`));
     for (const def of Object.values(place.services)) {
       const at = `${base}/services/${def.id}.json`;
       if (!place.villagers.some((v) => v.id === def.keeper))

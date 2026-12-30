@@ -36,7 +36,8 @@ import { validatePassages } from '../simulation/lieux/valider';
 import { checkPlans } from '../simulation/fabrication/valider';
 import { validateMusic } from '../simulation/musique/valider';
 import { validateArchives } from '../simulation/rapprochements/valider';
-import { validateServices } from '../simulation/service/valider';
+import { restaurant } from '../simulation/service/porte';
+import { closedDoor } from '../simulation/noyau/systeme-de-lieu';
 import { PLACE_SYSTEMS } from '../simulation/noyau/systemes-de-lieu';
 import { tram } from '../simulation/tramway/porte';
 import { validateStreet } from '../simulation/rue/valider';
@@ -816,6 +817,16 @@ function checkEvents(content: Content, problems: string[]): void {
   }
 }
 
+/** Des services sans leur moteur, donc sans leur contrôle: le lieu ne s'ouvre pas. */
+function unreadServices(content: Content): string[] {
+  return Object.values(content.places)
+    .filter(({ services }) => Object.keys(services).length > 0)
+    .map(({ def }) => {
+      const base = `lieux/${def.id}`;
+      return closedDoor(restaurant, { [`${base}/lieu.json`]: def }, `${base}/services`);
+    });
+}
+
 export function validateContent(content: Content): string[] {
   return drain(contentChecks(content));
 }
@@ -985,7 +996,12 @@ export function* contentChecks(content: Content): Steps<string[]> {
   yield;
   problems.push(...validateStreet(content));
   yield;
-  problems.push(...validateServices(content, { condition: checkCondition, effect: checkEffect }));
+  problems.push(
+    ...(restaurant
+      .now()
+      ?.validateServices(content, { condition: checkCondition, effect: checkEffect }) ??
+      unreadServices(content)),
+  );
   yield;
   for (const place of [
     ...Object.values(content.places).map((p) => p.def),
