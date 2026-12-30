@@ -12,6 +12,7 @@ import { evaluate } from '../src/simulation/regles/conditions';
 import { remember } from '../src/simulation/regles/memoire';
 import { equipBag, giveItem } from '../src/simulation/sac/actions';
 import { act, contentWith, contextOf, wait } from './aides-l3';
+import { obstaclesOnly } from './aides-scenes';
 import { visit } from './aides-visite';
 import { newSim } from './aides';
 
@@ -175,6 +176,8 @@ function aubruneContent(): Content {
 }
 
 const content = aubruneContent();
+/** Les mêmes obstacles, donc les mêmes chemins et les mêmes postes: un pas y coûte moins. */
+const town = obstaclesOnly(content);
 
 function placeOf(c: Content): NonNullable<Content['places'][string]> {
   const place = c.places[AUBRUNE];
@@ -226,7 +229,7 @@ function decisionOf(quest: string): { id: string; options: readonly string[] } {
 
 /** Aubrune après l'histoire: les vingt sont là, tout est ouvert, les six suites sont finies. */
 function aubrune(extra: readonly string[] = []): Sim {
-  const sim = newSim(content);
+  const sim = newSim(town);
   wait(sim, 0.5);
   for (const quest of QUESTS) finish(sim, quest);
   if (sim.world.common.story) sim.world.common.story.scene = null;
@@ -252,6 +255,16 @@ function dayAt(sim: Sim, day: number, minute: number): void {
   wait(sim, 1);
   sim.world.minutes = minute;
   wait(sim, 2);
+}
+
+/**
+ * Laisse au bourg ce temps (s) au plus pour y être, puis dix secondes: qui ne faisait que passer est
+ * reparti quand l'essai regarde.
+ */
+function waitUntil(sim: Sim, seconds: number, there: () => boolean): void {
+  let spent = 0;
+  for (; spent < seconds - 10 && !there(); spent++) wait(sim, 1);
+  wait(sim, 10);
 }
 
 /** Parle à un habitant et suit le dialogue, en prenant l'option donnée (sinon la première visible). */
@@ -489,7 +502,11 @@ describe('fêtes d’Aubrune', () => {
       expect(sim.world.progress.quests[Q]?.done).toBe(false);
 
       // Tout le bourg s'y rend à pied, et le train du samedi amène Rosalie, qui reste.
-      wait(sim, 170);
+      waitUntil(sim, 170, () =>
+        [...RESIDENTS, 'rosalie'].every(
+          (v) => present(sim, v) && distance(sim, v, feast.point) < feast.within,
+        ),
+      );
       for (const villager of [...RESIDENTS, 'rosalie']) {
         expect(present(sim, villager), villager).toBe(true);
         expect(distance(sim, villager, feast.point), villager).toBeLessThan(feast.within);
@@ -539,14 +556,7 @@ describe('fêtes d’Aubrune', () => {
       const [closingPoint, closingMinute] = feast.closingAt;
       sim.world.minutes = closingMinute;
       for (const p of [0, 1] as const) carry(sim, p, {});
-      wait(sim, feast.id === 'lumignons' ? 170 : 1);
-      if (feast.id === 'lumignons') {
-        // La nuit, une lumière par seuil: Firmin à la barrière, Martial au cimetière, Berthe au ponton.
-        expect(distance(sim, 'firmin', 'firmin-barriere')).toBeLessThan(3);
-        expect(distance(sim, 'martial', 'ci')).toBeLessThan(3);
-        expect(distance(sim, 'berthe', 'ponton')).toBeLessThan(3);
-        expect(talk(sim, 0, 'firmin')[0]).toBe('firmin-fete-lumignons#nuit');
-      }
+      wait(sim, 1);
       both(sim, closingPoint);
       wait(sim, 1);
       playScene(sim, feast.closing);
@@ -593,6 +603,23 @@ describe('fêtes d’Aubrune', () => {
       expect(count(sim, 0, feast.yearly) + count(sim, 1, feast.yearly)).toBeGreaterThanOrEqual(2);
     });
 
+  it('la Nuit des lumignons, la nuit: une lumière par seuil, chacun à la sienne', () => {
+    const sim = aubrune(['veillee.premiere']);
+    dayAt(sim, 27, 660);
+    remember(contextOf(sim), 'scenes.aubrune.la-cire-et-la-meche', 27, 'duo');
+    sim.world.minutes = 1240;
+    // Firmin à la barrière, Martial au cimetière, Berthe au ponton.
+    const posts = [
+      ['firmin', 'firmin-barriere'],
+      ['martial', 'ci'],
+      ['berthe', 'ponton'],
+    ] as const;
+    waitUntil(sim, 170, () => posts.every(([v, point]) => distance(sim, v, point) < 3));
+    for (const [villager, point] of posts)
+      expect(distance(sim, villager, point), villager).toBeLessThan(3);
+    expect(talk(sim, 0, 'firmin')[0]).toBe('firmin-fete-lumignons#nuit');
+  });
+
   it('une fête manquée ne bloque rien: sa suite attend l’an suivant, le concours attend sa suite', () => {
     const sim = aubrune(['veillee.premiere']);
     const feast = FEASTS[0];
@@ -630,7 +657,7 @@ describe('fêtes d’Aubrune', () => {
     sim.world.minutes = 1111;
     wait(sim, 2);
     expect(dayOf(sim)).toBe('premiere-veillee');
-    wait(sim, 170);
+    waitUntil(sim, 170, () => RESIDENTS.every((v) => distance(sim, v, 'quai') < 20));
     for (const villager of RESIDENTS)
       expect(distance(sim, villager, 'quai'), villager).toBeLessThan(20);
     // Les joueurs n'y vont pas: elle les attend le lendemain soir.
