@@ -127,6 +127,10 @@ function PresenceCard({ state, profile }: { state: AppState; profile: Profile })
 
 function Home({ state, profile }: { state: AppState; profile: Profile }): JSX.Element {
   const invitation = state.invitation;
+  const held = invitation === null ? null : joinReason(invitation.game, state.updateCheck);
+  /** Bandeau d'invitation fermé par « Plus tard »: la raison et les gestes se lisent ici. */
+  const later =
+    held !== null && invitation !== null && dismissedInvitation.value === invitationKey(invitation);
   // Focus par défaut: Héberger, ou Rejoindre si une invitation attend (UX 10).
   const hostButton = useInitialFocus<HTMLButtonElement>(
     invitation === null ? 'heberger' : 'rejoindre',
@@ -181,13 +185,26 @@ function Home({ state, profile }: { state: AppState; profile: Profile }): JSX.El
                 class="bouton bouton-principal bouton-grand"
                 ref={hostButton}
                 data-testid="accueil-rejoindre"
-                disabled={joinReason(invitation.game, state.updateCheck) !== null}
+                disabled={held !== null}
+                aria-describedby={later ? 'accueil-rejoindre-raison' : undefined}
                 onClick={() => {
                   void send('salon:join', null);
                 }}
               >
                 {t.accueil.rejoindreBouton}
               </button>
+              {later && (
+                <>
+                  <UpdateBanner game={invitation.game} check={state.updateCheck} />
+                  <p
+                    id="accueil-rejoindre-raison"
+                    class="petit texte-second"
+                    data-testid="accueil-rejoindre-raison"
+                  >
+                    {held}
+                  </p>
+                </>
+              )}
             </>
           )}
         </div>
@@ -233,6 +250,32 @@ function NewerBroken({
           </button>
         </div>
       )}
+    </>
+  );
+}
+
+/** La récente s'est abîmée à chaque retour: elle ne revient plus que si le joueur la redemande. */
+function NewerParked({ game }: { game: GameSummary }): JSX.Element | null {
+  if (game.parkedVersion === undefined) return null;
+  const id = `recente-en-attente-${game.id}`;
+  return (
+    <>
+      <p id={id} class="petit" role="status" data-testid={id}>
+        {t.abime.recenteEnAttente(game.name, game.parkedVersion)}
+      </p>
+      <div class="bandeau-maj-actions">
+        <button
+          type="button"
+          class="bouton bouton-secondaire"
+          aria-describedby={id}
+          data-testid={`${id}-reessayer`}
+          onClick={() => {
+            void send('update:retry', null);
+          }}
+        >
+          {t.abime.reessayer}
+        </button>
+      </div>
     </>
   );
 }
@@ -323,6 +366,7 @@ function Library({ state }: { state: AppState }): JSX.Element {
                 </button>
                 <UpdateBanner game={game} check={state.updateCheck} />
                 <NewerBroken game={game} playable={reason === null} />
+                <NewerParked game={game} />
                 {reason !== null && (
                   <p class="petit texte-second" data-testid={`raison-${game.id}`}>
                     {reason}
