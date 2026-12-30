@@ -1,43 +1,12 @@
 {
- "schema": 2,
- "note": "Les fiches que le plan demanderait, telles qu'elles seraient écrites: elles servent à la pesée et aux essais sur une copie. Rien n'est posé dans le jeu. Un chemin précédé de « pleine: » remplace la fiche commune dans la version pleine.",
+ "schema": 5,
+ "note": "Les fiches que le plan demanderait, telles qu'elles seraient écrites: elles servent à la pesée et aux essais sur une copie. Rien n'est posé dans le jeu. tranche: livraison où la fiche paraît. contenu: la fiche voulue, briques à coder comprises (soigner: « care », sonner: « ring », champs neufs de feed, harvest et field). essai: la même, dans ce que le jeu d'aujourd'hui sait charger. essai_seulement: une fiche qui ne serait pas livrée.",
  "fichiers": {
-  "donnees/commun/meubles/vache.json": {
-   "versions": [
-    "petite",
-    "pleine"
-   ],
+  "donnees/commun/ressources/traite.json": {
+   "tranche": 1,
    "contenu": {
     "schema": 1,
-    "id": "vache",
-    "name": "Vache",
-    "model": "cow",
-    "size": {
-     "w": 3,
-     "h": 1
-    },
-    "solid": true,
-    "placeable": false,
-    "series": null,
-    "bricks": [
-     {
-      "brick": "harvest",
-      "resource": "vache"
-     }
-    ],
-    "placement": {
-     "family": "exterieur"
-    }
-   }
-  },
-  "donnees/commun/ressources/vache.json": {
-   "versions": [
-    "petite",
-    "pleine"
-   ],
-   "contenu": {
-    "schema": 1,
-    "id": "vache",
+    "id": "traite",
     "name": "Vache",
     "kind": "pick",
     "verb": "Traire",
@@ -50,7 +19,7 @@
     "effort": 0,
     "after": "bare",
     "respawnDays": 1,
-    "takenText": "Un bol pour toi, le reste à Paulin",
+    "takenText": "Bol maigre: elle a le ventre creux",
     "toGround": false,
     "rolls": 1,
     "loot": [
@@ -76,28 +45,1104 @@
     }
    }
   },
-  "donnees/commun/objets/lait.json": {
-   "versions": [
-    "petite",
-    "pleine"
-   ],
+  "donnees/commun/ressources/traite-cremeuse.json": {
+   "tranche": 1,
    "contenu": {
     "schema": 1,
-    "id": "lait",
-    "name": "Lait",
-    "family": "food",
-    "stack": 6,
-    "food": {
-     "hunger": 1
+    "id": "traite-cremeuse",
+    "name": "Vache",
+    "kind": "pick",
+    "verb": "Traire",
+    "clip": "pick-low",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 6,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "Bol crémeux: elle a bien mangé",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [
+     {
+      "item": "lait-cremeux",
+      "min": 1,
+      "max": 1,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": []
+     }
+    ],
+    "feedback": {
+     "reaction": null,
+     "particles": {
+      "shape": "drop",
+      "colors": [
+       "#fffdf5"
+      ]
+     }
+    }
+   }
+  },
+  "donnees/commun/meubles/duchesse.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "duchesse",
+    "name": "Duchesse",
+    "model": "cow",
+    "size": {
+     "w": 3,
+     "h": 1
     },
-    "tool": null
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "duchesse",
+      "favourite": [
+       "pomme"
+      ],
+      "texts": "bete"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "duchesse",
+    "name": "Duchesse",
+    "model": "cow",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "duchesse"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/duchesse-a-traire.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "duchesse-a-traire",
+    "name": "Duchesse",
+    "model": "cow",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "traite",
+      "fedToday": {
+       "bond": "duchesse",
+       "resource": "traite-cremeuse",
+       "favourite": 1
+      }
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "duchesse-a-traire",
+    "name": "Duchesse",
+    "model": "cow",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "traite"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/reglisse.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "reglisse",
+    "name": "Réglisse",
+    "model": "cow",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "reglisse",
+      "favourite": [
+       "carotte"
+      ],
+      "texts": "bete"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "reglisse",
+    "name": "Réglisse",
+    "model": "cow",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "reglisse"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/reglisse-a-traire.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "reglisse-a-traire",
+    "name": "Réglisse",
+    "model": "cow",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "traite",
+      "fedToday": {
+       "bond": "reglisse",
+       "resource": "traite-cremeuse",
+       "favourite": 1
+      }
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "reglisse-a-traire",
+    "name": "Réglisse",
+    "model": "cow",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "traite"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/biscotte.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "biscotte",
+    "name": "Biscotte",
+    "model": "cow",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "biscotte",
+      "favourite": [
+       "radis",
+       "betterave"
+      ],
+      "texts": "bete"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "biscotte",
+    "name": "Biscotte",
+    "model": "cow",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "biscotte"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/biscotte-a-traire.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "biscotte-a-traire",
+    "name": "Biscotte",
+    "model": "cow",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "traite",
+      "fedToday": {
+       "bond": "biscotte",
+       "resource": "traite-cremeuse",
+       "favourite": 1
+      }
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "biscotte-a-traire",
+    "name": "Biscotte",
+    "model": "cow",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "traite"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/lune.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "lune",
+    "name": "Lune",
+    "model": "cow-lying",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "lune",
+      "favourite": [
+       "herbe"
+      ],
+      "texts": "bete"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "lune",
+    "name": "Lune",
+    "model": "cow-lying",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "lune"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/lune-a-traire.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "lune-a-traire",
+    "name": "Lune",
+    "model": "cow",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "traite",
+      "fedToday": {
+       "bond": "lune",
+       "resource": "traite-cremeuse",
+       "favourite": 1
+      }
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "lune-a-traire",
+    "name": "Lune",
+    "model": "cow",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "traite"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/comtesse.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "comtesse",
+    "name": "Comtesse",
+    "model": "cow-lying",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "comtesse",
+      "texts": "bete"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "comtesse",
+    "name": "Comtesse",
+    "model": "cow-lying",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "comtesse"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/marquise.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "marquise",
+    "name": "Marquise",
+    "model": "cow-lying",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "marquise",
+      "texts": "bete"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "marquise",
+    "name": "Marquise",
+    "model": "cow-lying",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "marquise"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/grisette.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "grisette",
+    "name": "Grisette",
+    "model": "cow-lying",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "grisette",
+      "texts": "bete"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "grisette",
+    "name": "Grisette",
+    "model": "cow-lying",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "grisette"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/noisette.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "noisette",
+    "name": "Noisette",
+    "model": "cow",
+    "size": {
+     "w": 2,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "noisette",
+      "texts": "bete"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "noisette",
+    "name": "Noisette",
+    "model": "cow",
+    "size": {
+     "w": 2,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "noisette"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/paquerette.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "paquerette",
+    "name": "Pâquerette",
+    "model": "cow",
+    "size": {
+     "w": 2,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "paquerette",
+      "texts": "bete"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "paquerette",
+    "name": "Pâquerette",
+    "model": "cow",
+    "size": {
+     "w": 2,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "paquerette"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/veau.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "veau",
+    "name": "Le veau",
+    "model": "cow",
+    "size": {
+     "w": 2,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "veau",
+      "texts": "bete"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "veau",
+    "name": "Le veau",
+    "model": "cow",
+    "size": {
+     "w": 2,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "veau"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/grelot.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "grelot",
+    "name": "Grelot",
+    "model": "cow",
+    "size": {
+     "w": 2,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "veau",
+      "texts": "bete"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "grelot",
+    "name": "Grelot",
+    "model": "cow",
+    "size": {
+     "w": 2,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Donner à manger",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "herbe",
+       "foin",
+       "carotte",
+       "pomme",
+       "radis",
+       "betterave"
+      ],
+      "flock": "aucun",
+      "bond": "veau"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/noisetier-en-haie.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "noisetier-en-haie",
+    "name": "Noisetier",
+    "model": "hazel",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [],
+    "placement": {
+     "family": "nature"
+    }
+   }
+  },
+  "donnees/commun/meubles/piquet-de-pature.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "piquet-de-pature",
+    "name": "Piquet de pâture",
+    "model": "tether-stake",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": false,
+    "placeable": false,
+    "series": null,
+    "bricks": [],
+    "placement": {
+     "family": "exterieur"
+    }
    }
   },
   "donnees/commun/meubles/banc-de-ruches.json": {
-   "versions": [
-    "petite",
-    "pleine"
-   ],
+   "tranche": 2,
    "contenu": {
     "schema": 1,
     "id": "banc-de-ruches",
@@ -114,6 +1159,16 @@
      {
       "brick": "harvest",
       "resource": "ruches"
+     },
+     {
+      "brick": "read",
+      "verb": "Écouter",
+      "title": "Au rucher",
+      "texts": [
+       "Un ronron, tout bas, derrière la planche. Elles sont là.",
+       "Ça ronfle comme Paulin après la soupe. En plus appliqué."
+      ],
+      "rotation": "day"
      }
     ],
     "placement": {
@@ -122,10 +1177,7 @@
    }
   },
   "donnees/commun/ressources/ruches.json": {
-   "versions": [
-    "petite",
-    "pleine"
-   ],
+   "tranche": 2,
    "contenu": {
     "schema": 1,
     "id": "ruches",
@@ -165,11 +1217,170 @@
     }
    }
   },
+  "donnees/commun/objets/lait.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "lait",
+    "name": "Lait",
+    "family": "food",
+    "stack": 6,
+    "food": {
+     "hunger": 1
+    },
+    "tool": null
+   }
+  },
+  "donnees/commun/objets/lait-cremeux.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "lait-cremeux",
+    "name": "Lait crémeux",
+    "family": "food",
+    "stack": 6,
+    "food": {
+     "hunger": 1
+    },
+    "tool": null
+   }
+  },
+  "donnees/commun/objets/herbe.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "herbe",
+    "name": "Poignée d'herbe",
+    "family": "material",
+    "stack": 10,
+    "food": null,
+    "tool": null
+   }
+  },
+  "donnees/commun/objets/foin.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "foin",
+    "name": "Poignée de foin",
+    "family": "material",
+    "stack": 10,
+    "food": null,
+    "tool": null
+   }
+  },
+  "donnees/commun/meubles/meule-a-foin.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "meule-a-foin",
+    "name": "Meule de foin",
+    "model": "haystack",
+    "size": {
+     "w": 2,
+     "h": 2
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "gather",
+      "verb": "Prendre",
+      "clip": "pickup",
+      "seconds": 0.5,
+      "gives": {
+       "item": "foin",
+       "count": 1
+      },
+      "stock": {
+       "count": 4,
+       "refillMinutes": 1440
+      },
+      "tool": null
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/trefle.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "trefle",
+    "name": "Trèfle",
+    "model": "clover-tuft",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": false,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "trefle"
+     }
+    ],
+    "placement": {
+     "family": "nature"
+    }
+   }
+  },
+  "donnees/commun/ressources/trefle.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "trefle",
+    "name": "Trèfle",
+    "kind": "pick",
+    "verb": "Cueillir",
+    "clip": "pick-low",
+    "seconds": 0.5,
+    "tool": null,
+    "minTier": 0,
+    "work": 1,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 2,
+    "toGround": false,
+    "rolls": 1,
+    "loot": [
+     {
+      "item": "herbe",
+      "min": 2,
+      "max": 2,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": [
+       "spring",
+       "summer",
+       "autumn"
+      ]
+     },
+     {
+      "item": "foin",
+      "min": 1,
+      "max": 1,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": [
+       "winter"
+      ]
+     }
+    ]
+   }
+  },
   "donnees/commun/objets/miel.json": {
-   "versions": [
-    "petite",
-    "pleine"
-   ],
+   "tranche": 2,
    "contenu": {
     "schema": 1,
     "id": "miel",
@@ -182,157 +1393,8 @@
     "tool": null
    }
   },
-  "pleine:donnees/commun/meubles/banc-de-ruches.json": {
-   "versions": [
-    "pleine"
-   ],
-   "contenu": {
-    "schema": 1,
-    "id": "banc-de-ruches",
-    "name": "Banc de ruches",
-    "model": "beehives",
-    "size": {
-     "w": 3,
-     "h": 1
-    },
-    "solid": true,
-    "placeable": false,
-    "series": null,
-    "bricks": [
-     {
-      "brick": "harvest",
-      "resource": "ruches"
-     },
-     {
-      "brick": "read",
-      "verb": "Écouter",
-      "title": "Au rucher",
-      "texts": [
-       "Un ronron, tout bas, derrière la planche. Elles sont là.",
-       "Ça ronfle comme Paulin après la soupe. En plus appliqué."
-      ],
-      "rotation": "day"
-     }
-    ],
-    "placement": {
-     "family": "exterieur"
-    }
-   }
-  },
-  "donnees/commun/meubles/vache-au-pre.json": {
-   "versions": [
-    "pleine"
-   ],
-   "contenu": {
-    "schema": 1,
-    "id": "vache-au-pre",
-    "name": "Vache",
-    "model": "cow",
-    "size": {
-     "w": 3,
-     "h": 1
-    },
-    "solid": true,
-    "placeable": false,
-    "series": null,
-    "bricks": [
-     {
-      "brick": "harvest",
-      "resource": "caresse"
-     }
-    ],
-    "placement": {
-     "family": "exterieur"
-    }
-   }
-  },
-  "donnees/commun/meubles/vache-couchee.json": {
-   "versions": [
-    "pleine"
-   ],
-   "contenu": {
-    "schema": 1,
-    "id": "vache-couchee",
-    "name": "Vache couchée",
-    "model": "cow-lying",
-    "size": {
-     "w": 3,
-     "h": 1
-    },
-    "solid": true,
-    "placeable": false,
-    "series": null,
-    "bricks": [
-     {
-      "brick": "harvest",
-      "resource": "caresse"
-     }
-    ],
-    "placement": {
-     "family": "exterieur"
-    }
-   }
-  },
-  "donnees/commun/meubles/genisse.json": {
-   "versions": [
-    "pleine"
-   ],
-   "contenu": {
-    "schema": 1,
-    "id": "genisse",
-    "name": "Génisse",
-    "model": "heifer",
-    "size": {
-     "w": 2,
-     "h": 1
-    },
-    "solid": true,
-    "placeable": false,
-    "series": null,
-    "bricks": [
-     {
-      "brick": "harvest",
-      "resource": "caresse"
-     }
-    ],
-    "placement": {
-     "family": "exterieur"
-    }
-   }
-  },
-  "donnees/commun/ressources/caresse.json": {
-   "versions": [
-    "pleine"
-   ],
-   "contenu": {
-    "schema": 1,
-    "id": "caresse",
-    "name": "Bête",
-    "kind": "pick",
-    "verb": "Caresser",
-    "clip": "reach",
-    "seconds": 0.6,
-    "tool": null,
-    "minTier": 0,
-    "work": 1,
-    "dirty": false,
-    "effort": 0,
-    "after": "bare",
-    "respawnDays": 1,
-    "takenText": "Elle rumine, contente",
-    "toGround": false,
-    "rolls": 1,
-    "loot": [],
-    "feedback": {
-     "reaction": null,
-     "particles": null
-    }
-   }
-  },
   "donnees/commun/meubles/meule-de-foin.json": {
-   "versions": [
-    "pleine"
-   ],
+   "tranche": 1,
    "contenu": {
     "schema": 1,
     "id": "meule-de-foin",
@@ -358,14 +1420,12 @@
    }
   },
   "donnees/commun/meubles/rang-a-biner.json": {
-   "versions": [
-    "pleine"
-   ],
+   "tranche": 2,
    "contenu": {
     "schema": 1,
     "id": "rang-a-biner",
-    "name": "Mauvaises herbes",
-    "model": "wild-herbs",
+    "name": "Liseron",
+    "model": "clover-tuft",
     "size": {
      "w": 1,
      "h": 1
@@ -385,13 +1445,11 @@
    }
   },
   "donnees/commun/ressources/rang-a-biner.json": {
-   "versions": [
-    "pleine"
-   ],
+   "tranche": 2,
    "contenu": {
     "schema": 1,
     "id": "rang-a-biner",
-    "name": "Mauvaises herbes",
+    "name": "Liseron",
     "kind": "pick",
     "verb": "Biner",
     "clip": "pick-low",
@@ -406,46 +1464,22 @@
     "takenText": "Le rang est propre",
     "toGround": false,
     "rolls": 1,
-    "loot": []
-   }
-  },
-  "donnees/commun/meubles/piquet-a-ruban.json": {
-   "versions": [
-    "pleine"
-   ],
-   "contenu": {
-    "schema": 1,
-    "id": "piquet-a-ruban",
-    "name": "Piquet au ruban rouge",
-    "model": "ribbon-stake",
-    "size": {
-     "w": 1,
-     "h": 1
-    },
-    "solid": true,
-    "placeable": false,
-    "series": null,
-    "bricks": [
+    "loot": [
      {
-      "brick": "read",
-      "verb": "Regarder",
-      "title": "Un piquet de Paulin",
-      "texts": [
-       "Un piquet de châtaignier, un ruban rouge. Le nœud est très soigné.",
-       "Au bout du rang, un piquet. Neuf mètres plus loin, un autre. Toujours du côté du logis."
-      ],
-      "rotation": "day"
+      "item": "herbe",
+      "min": 2,
+      "max": 2,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": []
      }
-    ],
-    "placement": {
-     "family": "exterieur"
-    }
+    ]
    }
   },
   "donnees/commun/meubles/panneau-du-rucher.json": {
-   "versions": [
-    "pleine"
-   ],
+   "tranche": 2,
    "contenu": {
     "schema": 1,
     "id": "panneau-du-rucher",
@@ -475,9 +1509,7 @@
    }
   },
   "donnees/commun/meubles/ardoise-du-troupeau.json": {
-   "versions": [
-    "pleine"
-   ],
+   "tranche": 3,
    "contenu": {
     "schema": 1,
     "id": "ardoise-du-troupeau",
@@ -496,9 +1528,7 @@
       "verb": "Lire",
       "title": "L'ordre du soir",
       "texts": [
-       "« Ce soir: d'abord celle qui a une oreille noire, puis la tachetée, puis la têtue, puis l'autre. »",
-       "« Ce soir: la têtue en premier, sinon elle boude. La tachetée ferme la marche. »",
-       "« Ce soir: l'oreille noire après la tachetée. Elles se sont disputées. »"
+       "« Ce soir. » Dessous, trois lignes à la craie, et la main de Paulin par-dessus."
       ],
       "rotation": "day"
      }
@@ -508,10 +1538,790 @@
     }
    }
   },
+  "donnees/commun/meubles/saule-tetard.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "saule-tetard",
+    "name": "Saule têtard",
+    "model": "pollard-willow",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "saule"
+     },
+     {
+      "brick": "read",
+      "verb": "Regarder",
+      "title": "Un saule têtard",
+      "texts": [
+       "Taillé court chaque hiver, coiffé long chaque été. Paulin dit que c'est de l'entretien. Margot dit que c'est une coupe."
+      ],
+      "rotation": "season"
+     }
+    ],
+    "placement": {
+     "family": "nature"
+    }
+   }
+  },
+  "donnees/commun/ressources/saule.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "saule",
+    "name": "Saule",
+    "kind": "pick",
+    "verb": "Couper",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 4,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "Demain, un autre brin",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [
+     {
+      "item": "herbe",
+      "min": 1,
+      "max": 1,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": [
+       "spring",
+       "summer",
+       "autumn"
+      ]
+     },
+     {
+      "item": "osier",
+      "min": 1,
+      "max": 1,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": [
+       "winter"
+      ]
+     }
+    ],
+    "feedback": {
+     "reaction": null,
+     "particles": null
+    }
+   }
+  },
+  "donnees/commun/objets/osier.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "osier",
+    "name": "Brin d'osier",
+    "family": "material",
+    "stack": 10,
+    "food": null,
+    "tool": null
+   }
+  },
+  "donnees/commun/objets/betterave.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "betterave",
+    "name": "Betterave",
+    "family": "material",
+    "stack": 10,
+    "food": null,
+    "tool": null
+   }
+  },
+  "donnees/commun/objets/graines-betterave.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "graines-betterave",
+    "name": "Graines de betterave",
+    "family": "seed",
+    "stack": 20,
+    "food": null,
+    "tool": null,
+    "held": {
+     "model": "held-seed-pouch",
+     "clips": [
+      "sow"
+     ],
+     "hand": "left"
+    }
+   }
+  },
+  "donnees/commun/cultures/betterave.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "betterave",
+    "name": "Betterave",
+    "model": "crop-radis",
+    "seed": "graines-betterave",
+    "seasons": [
+     "spring",
+     "summer",
+     "autumn"
+    ],
+    "stages": [
+     3,
+     3
+    ],
+    "regrowStage": null,
+    "qualities": [
+     {
+      "wateredShare": 0,
+      "item": "betterave",
+      "count": 1
+     },
+     {
+      "wateredShare": 0.5,
+      "item": "betterave",
+      "count": 2
+     },
+     {
+      "wateredShare": 1,
+      "item": "betterave",
+      "count": 3
+     }
+    ]
+   }
+  },
+  "donnees/commun/meubles/noisetier.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "noisetier",
+    "name": "Noisetier",
+    "model": "hazel",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "noisetier"
+     },
+     {
+      "brick": "read",
+      "verb": "Regarder",
+      "title": "Un noisetier",
+      "texts": [
+       "Pas de noisettes avant l'automne. Les mésanges tiennent le calendrier. Elles trichent."
+      ],
+      "rotation": "season"
+     }
+    ],
+    "placement": {
+     "family": "nature"
+    }
+   }
+  },
+  "donnees/commun/ressources/noisetier.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "noisetier",
+    "name": "Noisetier",
+    "kind": "pick",
+    "verb": "Secouer",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 2,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "Laisse les autres aux mésanges",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [
+     {
+      "item": "noisette",
+      "min": 2,
+      "max": 2,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": [
+       "autumn"
+      ]
+     }
+    ],
+    "feedback": {
+     "reaction": null,
+     "particles": null
+    }
+   }
+  },
+  "donnees/commun/objets/noisette.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "noisette",
+    "name": "Noisettes",
+    "family": "material",
+    "stack": 10,
+    "food": null,
+    "tool": null
+   }
+  },
+  "donnees/commun/meubles/linge-de-margot.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "linge-de-margot",
+    "name": "Linge de Margot",
+    "model": "clothesline",
+    "size": {
+     "w": 4,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "care",
+      "verb": "Étendre",
+      "clip": "reach",
+      "seconds": 0.6,
+      "work": 3,
+      "count": "linge-de-margot",
+      "before": {
+       "model": "clothesline-bare"
+      },
+      "texts": {
+       "done": "Trois draps au vent. Margot fait un signe.",
+       "already": "Le linge sèche"
+      }
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "linge-de-margot",
+    "name": "Linge de Margot",
+    "model": "clothesline",
+    "size": {
+     "w": 4,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "linge-de-margot"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/ressources/linge-de-margot.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "linge-de-margot",
+    "name": "Linge de Margot",
+    "kind": "pick",
+    "verb": "Étendre",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 3,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "Le linge sèche",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [],
+    "feedback": {
+     "reaction": null,
+     "particles": null
+    }
+   },
+   "essai_seulement": true
+  },
+  "donnees/commun/meubles/auge-a-remplir.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "auge-a-remplir",
+    "name": "Auge",
+    "model": "field-trough",
+    "size": {
+     "w": 2,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "care",
+      "verb": "Remplir",
+      "clip": "reach",
+      "seconds": 0.6,
+      "work": 2,
+      "count": "auge-a-remplir",
+      "before": {
+       "without": "trough-water"
+      },
+      "texts": {
+       "done": "L'eau monte. Elles boiront en rentrant.",
+       "already": "Pleine jusqu'à demain"
+      }
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "auge-a-remplir",
+    "name": "Auge",
+    "model": "field-trough",
+    "size": {
+     "w": 2,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "auge-a-remplir"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/ressources/auge-a-remplir.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "auge-a-remplir",
+    "name": "Auge",
+    "kind": "pick",
+    "verb": "Remplir",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 2,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "Pleine jusqu'à demain",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [],
+    "feedback": {
+     "reaction": null,
+     "particles": null
+    }
+   },
+   "essai_seulement": true
+  },
+  "donnees/commun/meubles/orniere.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "orniere",
+    "name": "Ornière",
+    "model": "wheel-rut-filled",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": false,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "care",
+      "verb": "Combler",
+      "clip": "reach",
+      "seconds": 0.6,
+      "work": 2,
+      "count": "orniere",
+      "before": {
+       "model": "wheel-rut"
+      },
+      "texts": {
+       "done": "Une pelletée, un coup de talon. La charrette passera.",
+       "already": "Le chemin est plat"
+      }
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "orniere",
+    "name": "Ornière",
+    "model": "wheel-rut-filled",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": false,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "orniere"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/ressources/orniere.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "orniere",
+    "name": "Ornière",
+    "kind": "pick",
+    "verb": "Combler",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 2,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "Le chemin est plat",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [],
+    "feedback": {
+     "reaction": null,
+     "particles": null
+    }
+   },
+   "essai_seulement": true
+  },
+  "donnees/commun/meubles/piquet-a-ruban.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "piquet-a-ruban",
+    "name": "Piquet au ruban rouge",
+    "model": "ribbon-stake",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/ruban-defait.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "ruban-defait",
+    "name": "Ruban défait",
+    "model": "ribbon-stake",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "care",
+      "verb": "Resserrer",
+      "clip": "reach",
+      "seconds": 0.6,
+      "work": 3,
+      "count": "ruban",
+      "before": {
+       "lean": 15
+      },
+      "texts": {
+       "done": "Un double nœud, comme Margot.",
+       "already": "Bien serré"
+      },
+      "gives": {
+       "item": "ficelle",
+       "count": 1
+      }
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "ruban-defait",
+    "name": "Ruban défait",
+    "model": "ribbon-stake",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "ruban-defait"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/ressources/ruban-defait.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "ruban-defait",
+    "name": "Ruban défait",
+    "kind": "pick",
+    "verb": "Resserrer",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 3,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "Bien serré",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [
+     {
+      "item": "ficelle",
+      "min": 1,
+      "max": 1,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": []
+     }
+    ],
+    "feedback": {
+     "reaction": null,
+     "particles": null
+    }
+   },
+   "essai_seulement": true
+  },
+  "donnees/commun/meubles/tas-de-pierres.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "tas-de-pierres",
+    "name": "Tas de pierres",
+    "model": "rock",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "tas-de-pierres"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/ressources/tas-de-pierres.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "tas-de-pierres",
+    "name": "Tas de pierres",
+    "kind": "pick",
+    "verb": "Prendre",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 1,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "Une par jour, il en restera",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [
+     {
+      "item": "pierre",
+      "min": 1,
+      "max": 1,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": []
+     }
+    ],
+    "feedback": {
+     "reaction": null,
+     "particles": null
+    }
+   }
+  },
+  "donnees/commun/meubles/eau-des-abeilles.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "eau-des-abeilles",
+    "name": "Eau des abeilles",
+    "model": "field-trough",
+    "size": {
+     "w": 2,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "care",
+      "verb": "Remplir",
+      "clip": "reach",
+      "seconds": 0.6,
+      "work": 2,
+      "count": "auge-a-remplir",
+      "before": {
+       "without": "trough-water"
+      },
+      "texts": {
+       "done": "Une abeille se pose au bord, tout de suite.",
+       "already": "Pleine jusqu'à demain"
+      }
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "eau-des-abeilles",
+    "name": "Eau des abeilles",
+    "model": "field-trough",
+    "size": {
+     "w": 2,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "eau-des-abeilles"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/ressources/eau-des-abeilles.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "eau-des-abeilles",
+    "name": "Eau des abeilles",
+    "kind": "pick",
+    "verb": "Remplir",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 2,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "Pleine jusqu'à demain",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [],
+    "feedback": {
+     "reaction": null,
+     "particles": null
+    }
+   },
+   "essai_seulement": true
+  },
   "donnees/commun/meubles/epouvantail-des-delmas.json": {
-   "versions": [
-    "pleine"
-   ],
+   "tranche": 2,
    "contenu": {
     "schema": 1,
     "id": "epouvantail-des-delmas",
@@ -526,29 +2336,34 @@
     "series": null,
     "bricks": [
      {
-      "brick": "read",
-      "verb": "Regarder",
-      "title": "L'épouvantail",
-      "texts": [
-       "Il porte l'ancienne veste de Paulin. Les corbeaux aussi le trouvent ronchon."
-      ],
-      "rotation": "season"
+      "brick": "care",
+      "verb": "Redresser",
+      "clip": "reach",
+      "seconds": 0.6,
+      "work": 2,
+      "count": "epouvantail",
+      "before": {
+       "lean": 18
+      },
+      "texts": {
+       "done": "Il tient. Pour ce soir.",
+       "already": "Il tient encore"
+      },
+      "gives": {
+       "item": "grain",
+       "count": 1
+      }
      }
     ],
     "placement": {
      "family": "exterieur"
     }
-   }
-  },
-  "donnees/commun/meubles/eau-des-abeilles.json": {
-   "versions": [
-    "pleine"
-   ],
-   "contenu": {
+   },
+   "essai": {
     "schema": 1,
-    "id": "eau-des-abeilles",
-    "name": "Eau des abeilles",
-    "model": "sink-stone",
+    "id": "epouvantail-des-delmas",
+    "name": "Épouvantail",
+    "model": "scarecrow",
     "size": {
      "w": 1,
      "h": 1
@@ -558,13 +2373,8 @@
     "series": null,
     "bricks": [
      {
-      "brick": "read",
-      "verb": "Regarder",
-      "title": "L'eau des abeilles",
-      "texts": [
-       "Une pierre creuse, de l'eau, trois cailloux pour se poser. Elles font la queue."
-      ],
-      "rotation": "season"
+      "brick": "harvest",
+      "resource": "epouvantail-des-delmas"
      }
     ],
     "placement": {
@@ -572,45 +2382,54 @@
     }
    }
   },
-  "donnees/commun/meubles/charrette-a-foin.json": {
-   "versions": [
-    "pleine"
-   ],
+  "donnees/commun/ressources/epouvantail-des-delmas.json": {
+   "tranche": 2,
    "contenu": {
     "schema": 1,
-    "id": "charrette-a-foin",
-    "name": "Charrette à foin",
-    "model": "hay-cart",
-    "size": {
-     "w": 4,
-     "h": 2
-    },
-    "solid": true,
-    "placeable": false,
-    "series": null,
-    "bricks": [
+    "id": "epouvantail-des-delmas",
+    "name": "Épouvantail",
+    "kind": "pick",
+    "verb": "Redresser",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 2,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "Il tient encore",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [
      {
-      "brick": "sit",
-      "seats": 2,
-      "restPerMinute": 6
+      "item": "grain",
+      "min": 1,
+      "max": 1,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": []
      }
     ],
-    "placement": {
-     "family": "exterieur"
+    "feedback": {
+     "reaction": null,
+     "particles": null
     }
-   }
+   },
+   "essai_seulement": true
   },
-  "donnees/commun/meubles/balancoire.json": {
-   "versions": [
-    "pleine"
-   ],
+  "donnees/commun/meubles/rang-de-poireaux.json": {
+   "tranche": 2,
    "contenu": {
     "schema": 1,
-    "id": "balancoire",
-    "name": "Balançoire",
-    "model": "tree-swing",
+    "id": "rang-de-poireaux",
+    "name": "Poireaux",
+    "model": "leek-row",
     "size": {
-     "w": 2,
+     "w": 1,
      "h": 1
     },
     "solid": false,
@@ -618,9 +2437,322 @@
     "series": null,
     "bricks": [
      {
-      "brick": "sit",
-      "seats": 2,
-      "restPerMinute": 6
+      "brick": "care",
+      "verb": "Butter",
+      "clip": "reach",
+      "seconds": 0.6,
+      "work": 3,
+      "count": "rang-de-poireaux",
+      "before": {
+       "without": "leek-mound"
+      },
+      "texts": {
+       "done": "La terre remonte. Ils auront le pied blanc.",
+       "already": "La terre est remontée"
+      }
+     }
+    ],
+    "placement": {
+     "family": "nature"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "rang-de-poireaux",
+    "name": "Poireaux",
+    "model": "leek-row",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": false,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "rang-de-poireaux"
+     }
+    ],
+    "placement": {
+     "family": "nature"
+    }
+   }
+  },
+  "donnees/commun/ressources/rang-de-poireaux.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "rang-de-poireaux",
+    "name": "Poireaux",
+    "kind": "pick",
+    "verb": "Butter",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 3,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "La terre est remontée",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [],
+    "feedback": {
+     "reaction": null,
+     "particles": null
+    }
+   },
+   "essai_seulement": true
+  },
+  "donnees/commun/meubles/feuilles-mortes.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "feuilles-mortes",
+    "name": "Feuilles mortes",
+    "model": "dead-leaves",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": false,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "feuilles-mortes"
+     }
+    ],
+    "placement": {
+     "family": "nature"
+    }
+   }
+  },
+  "donnees/commun/ressources/feuilles-mortes.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "feuilles-mortes",
+    "name": "Feuilles mortes",
+    "kind": "pick",
+    "verb": "Fouiller",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 3,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "Rien de plus ici",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [
+     {
+      "item": "noisette",
+      "min": 1,
+      "max": 1,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": []
+     }
+    ],
+    "feedback": {
+     "reaction": null,
+     "particles": null
+    }
+   }
+  },
+  "donnees/commun/meubles/mare.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "mare",
+    "name": "Mare",
+    "model": "pond-snails",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": false,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "mare"
+     }
+    ],
+    "placement": {
+     "family": "nature"
+    }
+   }
+  },
+  "donnees/commun/ressources/mare.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "mare",
+    "name": "Mare",
+    "kind": "pick",
+    "verb": "Puiser",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 2,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "L'eau se repose",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [
+     {
+      "item": "coquille-de-limnee",
+      "min": 1,
+      "max": 1,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": [
+       "spring",
+       "summer",
+       "autumn"
+      ]
+     },
+     {
+      "item": "bois-flotte",
+      "min": 1,
+      "max": 1,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": [
+       "winter"
+      ]
+     }
+    ],
+    "feedback": {
+     "reaction": null,
+     "particles": null
+    }
+   }
+  },
+  "donnees/commun/meubles/ronces-de-la-ferme.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "ronces-de-la-ferme",
+    "name": "Ronces",
+    "model": "bramble",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "ronces-de-la-ferme"
+     }
+    ],
+    "placement": {
+     "family": "nature"
+    }
+   }
+  },
+  "donnees/commun/ressources/ronces-de-la-ferme.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "ronces-de-la-ferme",
+    "name": "Ronces",
+    "kind": "pick",
+    "verb": "Cueillir",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 2,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "Demain, il y en aura",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [
+     {
+      "item": "mures",
+      "min": 2,
+      "max": 2,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": [
+       "summer",
+       "autumn"
+      ]
+     },
+     {
+      "item": "ficelle",
+      "min": 1,
+      "max": 1,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": [
+       "spring",
+       "winter"
+      ]
+     }
+    ],
+    "feedback": {
+     "reaction": null,
+     "particles": null
+    }
+   }
+  },
+  "donnees/commun/meubles/nichoir-des-champs.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "nichoir-des-champs",
+    "name": "Nichoir",
+    "model": "nichoir",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Garnir",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "grain"
+      ],
+      "flock": "aucun",
+      "bond": "mesanges"
      }
     ],
     "placement": {
@@ -628,15 +2760,525 @@
     }
    }
   },
-  "donnees/commun/meubles/croix-de-chemin.json": {
-   "versions": [
-    "pleine"
-   ],
+  "donnees/commun/meubles/cloture-a-relier.json": {
+   "tranche": 2,
    "contenu": {
     "schema": 1,
-    "id": "croix-de-chemin",
-    "name": "Croix de chemin",
-    "model": "wayside-cross",
+    "id": "cloture-a-relier",
+    "name": "Piquet de clôture",
+    "model": "tether-stake",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "care",
+      "verb": "Relier",
+      "clip": "reach",
+      "seconds": 0.6,
+      "work": 2,
+      "count": "cloture",
+      "before": {
+       "lean": 22
+      },
+      "texts": {
+       "done": "Droit comme Paulin le dimanche.",
+       "already": "Il est droit",
+       "missing": "Il te faut une ficelle."
+      },
+      "takes": [
+       "ficelle"
+      ]
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "cloture-a-relier",
+    "name": "Piquet de clôture",
+    "model": "tether-stake",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Relier",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "ficelle"
+      ],
+      "flock": "aucun",
+      "bond": "soin-cloture-a-relier"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/cageot-a-remplir.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "cageot-a-remplir",
+    "name": "Cageot du laitier",
+    "model": "spotted-fruit-crate",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "care",
+      "verb": "Remplir",
+      "clip": "reach",
+      "seconds": 0.6,
+      "work": 1,
+      "count": "cageot",
+      "before": {
+       "model": "spotted-fruit-crate-bare"
+      },
+      "texts": {
+       "done": "Le laitier le prendra ce soir, avec les bidons.",
+       "already": "Le cageot est plein",
+       "missing": "Il te faut un légume."
+      },
+      "takes": [
+       "carotte",
+       "poireau",
+       "radis",
+       "tomate",
+       "pomme-de-terre"
+      ]
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "cageot-a-remplir",
+    "name": "Cageot du laitier",
+    "model": "spotted-fruit-crate",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Remplir",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "carotte",
+       "poireau",
+       "radis",
+       "tomate",
+       "pomme-de-terre"
+      ],
+      "flock": "aucun",
+      "bond": "soin-cageot-a-remplir"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/pigeons-du-toit.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "pigeons-du-toit",
+    "name": "Pigeons",
+    "model": "pigeon-spot",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": false,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "feed",
+      "verb": "Nourrir",
+      "clip": "reach",
+      "seconds": 0.8,
+      "accepts": [
+       "grain"
+      ],
+      "flock": "pigeons",
+      "bond": "pigeons-du-toit"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/cabane-du-rucher.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "cabane-du-rucher",
+    "name": "Cabane du rucher",
+    "model": "tool-shed",
+    "size": {
+     "w": 2,
+     "h": 2
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "gather",
+      "verb": "Prendre",
+      "clip": "pickup",
+      "seconds": 0.5,
+      "gives": {
+       "item": "ficelle",
+       "count": 1
+      },
+      "stock": {
+       "count": 1,
+       "refillMinutes": 1440
+      },
+      "tool": null
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/bois-de-la-grange.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "bois-de-la-grange",
+    "name": "Bois de la grange",
+    "model": "woodpile",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "bois-de-la-grange"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/ressources/bois-de-la-grange.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "bois-de-la-grange",
+    "name": "Bois de la grange",
+    "kind": "pick",
+    "verb": "Prendre",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 1,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "Laisse le reste au poêle",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [
+     {
+      "item": "buche",
+      "min": 1,
+      "max": 1,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": []
+     }
+    ],
+    "feedback": {
+     "reaction": null,
+     "particles": null
+    }
+   }
+  },
+  "donnees/commun/meubles/quai-aux-bidons.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "quai-aux-bidons",
+    "name": "Quai aux bidons",
+    "model": "milk-stand",
+    "size": {
+     "w": 2,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "quai-aux-bidons"
+     },
+     {
+      "brick": "read",
+      "verb": "Lire",
+      "title": "Le quai aux bidons",
+      "texts": [
+       "À la craie, sur la planche: « Trois bidons. Le laitier prend les pleins, il laisse les vides, il ne laisse pas de mot. »",
+       "« Bidon cabossé: c'est Léon. Enfin, c'est la route. »",
+       "« Un bol pour qui passe. » L'écriture est de Margot. Le « Non. » dessous est de Paulin."
+      ],
+      "rotation": "day"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/ressources/quai-aux-bidons.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "quai-aux-bidons",
+    "name": "Quai aux bidons",
+    "kind": "pick",
+    "verb": "Se servir",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 1,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "Un bol par jour, dit Paulin",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [
+     {
+      "item": "lait",
+      "min": 1,
+      "max": 1,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": []
+     }
+    ],
+    "feedback": {
+     "reaction": null,
+     "particles": null
+    }
+   }
+  },
+  "donnees/commun/meubles/carre-prete.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "carre-prete",
+    "name": "Carré prêté",
+    "model": "garden-bed",
+    "size": {
+     "w": 6,
+     "h": 4
+    },
+    "solid": false,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "field",
+      "tools": [
+       "spade",
+       "can"
+      ],
+      "plots": [
+       {
+        "cells": 6,
+        "fact": null
+       }
+      ],
+      "crops": [
+       "betterave"
+      ]
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    },
+    "feedback": {
+     "reaction": null
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "carre-prete",
+    "name": "Carré prêté",
+    "model": "garden-bed",
+    "size": {
+     "w": 6,
+     "h": 4
+    },
+    "solid": false,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "field",
+      "tools": [
+       "spade",
+       "can"
+      ],
+      "plots": [
+       {
+        "cells": 6,
+        "fact": null
+       }
+      ]
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    },
+    "feedback": {
+     "reaction": null
+    }
+   }
+  },
+  "donnees/commun/meubles/tas-de-fumier.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "tas-de-fumier",
+    "name": "Tas de fumier",
+    "model": "dung-heap",
+    "size": {
+     "w": 2,
+     "h": 2
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "tas-de-fumier"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/ressources/tas-de-fumier.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "tas-de-fumier",
+    "name": "Tas de fumier",
+    "kind": "pick",
+    "verb": "Retourner",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 4,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "Déjà retourné",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [
+     {
+      "item": "grain",
+      "min": 3,
+      "max": 3,
+      "weight": 1,
+      "rare": false,
+      "hours": null,
+      "weathers": [],
+      "seasons": []
+     }
+    ],
+    "feedback": {
+     "reaction": null,
+     "particles": null
+    }
+   }
+  },
+  "donnees/commun/meubles/cloche-de-la-cour.json": {
+   "tranche": 3,
+   "contenu": {
+    "schema": 1,
+    "id": "cloche-de-la-cour",
+    "name": "Cloche de la cour",
+    "model": "bell",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "ring",
+      "verb": "Sonner",
+      "sound": "cloche-felee",
+      "radius": 70
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   },
+   "essai": {
+    "schema": 1,
+    "id": "cloche-de-la-cour",
+    "name": "Cloche de la cour",
+    "model": "bell",
     "size": {
      "w": 1,
      "h": 1
@@ -647,12 +3289,12 @@
     "bricks": [
      {
       "brick": "read",
-      "verb": "Regarder",
-      "title": "La croix de chemin",
+      "verb": "Sonner",
+      "title": "La cloche de la cour",
       "texts": [
-       "Une croix de pierre sur deux marches. La route continuait. L'herbe a pris la suite."
+       "Un coup. Le son passe la cour, le labour, la rivière. Quelque part, quelqu'un lève la tête."
       ],
-      "rotation": "season"
+      "rotation": "day"
      }
     ],
     "placement": {
@@ -660,10 +3302,74 @@
     }
    }
   },
+  "donnees/commun/meubles/baratte-de-paulin.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "baratte-de-paulin",
+    "name": "Baratte de Paulin",
+    "model": "butter-churn",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": true,
+    "series": null,
+    "bricks": [],
+    "placement": {
+     "family": "exterieur"
+    },
+    "deco": {
+     "layer": "floor",
+     "surface": false,
+     "where": "both",
+     "comfort": 2
+    }
+   }
+  },
+  "donnees/commun/objets/baratte-de-paulin.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "baratte-de-paulin",
+    "name": "Baratte de Paulin",
+    "family": "furniture",
+    "stack": 1,
+    "food": null,
+    "tool": null,
+    "prop": "baratte-de-paulin"
+   }
+  },
+  "donnees/commun/plans/panier-d-osier.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "panier-d-osier",
+    "name": "Panier d'osier",
+    "makes": {
+     "kind": "furniture",
+     "variants": [
+      {
+       "color": "#c8955a",
+       "item": "panier-a-linge"
+      }
+     ]
+    },
+    "station": "workbench",
+    "materials": [
+     {
+      "item": "osier",
+      "count": 8
+     }
+    ],
+    "work": 24,
+    "source": "villager",
+    "series": null
+   }
+  },
   "donnees/commun/meubles/etable-ouverte.json": {
-   "versions": [
-    "pleine"
-   ],
+   "tranche": 1,
    "contenu": {
     "schema": 1,
     "id": "etable-ouverte",
@@ -671,7 +3377,7 @@
     "model": "cow-shed",
     "size": {
      "w": 7,
-     "h": 5
+     "h": 6
     },
     "solid": false,
     "placeable": false,
@@ -683,9 +3389,7 @@
    }
   },
   "donnees/commun/meubles/barriere-de-pre.json": {
-   "versions": [
-    "pleine"
-   ],
+   "tranche": 1,
    "contenu": {
     "schema": 1,
     "id": "barriere-de-pre",
@@ -704,10 +3408,28 @@
     }
    }
   },
+  "donnees/commun/meubles/barriere-ouverte.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "barriere-ouverte",
+    "name": "Barrière ouverte",
+    "model": "field-gate",
+    "size": {
+     "w": 4,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
   "donnees/commun/meubles/cloture-de-pre.json": {
-   "versions": [
-    "pleine"
-   ],
+   "tranche": 1,
    "contenu": {
     "schema": 1,
     "id": "cloture-de-pre",
@@ -726,38 +3448,88 @@
     }
    }
   },
-  "donnees/commun/meubles/haie-vive.json": {
-   "versions": [
-    "pleine"
-   ],
+  "donnees/commun/objets/gouter.json": {
+   "tranche": 2,
    "contenu": {
     "schema": 1,
-    "id": "haie-vive",
-    "name": "Haie vive",
-    "model": "hedge-row-5",
-    "size": {
-     "w": 5,
-     "h": 1
+    "id": "gouter",
+    "name": "Goûter de la ferme",
+    "family": "food",
+    "stack": 3,
+    "food": {
+     "hunger": 4,
+     "stamina": {
+      "refill": 1,
+      "capacity": {
+       "extra": 0.5,
+       "seconds": 480
+      },
+      "recovery": {
+       "factor": 1.5,
+       "seconds": 480
+      }
+     }
     },
-    "solid": true,
-    "placeable": false,
-    "series": null,
-    "bricks": [],
-    "placement": {
-     "family": "nature"
+    "tool": null
+   }
+  },
+  "donnees/commun/recettes/gouter.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "gouter",
+    "name": "Goûter de la ferme",
+    "station": "kitchen",
+    "inputs": [
+     {
+      "item": "lait-cremeux",
+      "count": 2
+     },
+     {
+      "item": "miel",
+      "count": 1
+     },
+     {
+      "item": "farine",
+      "count": 1
+     }
+    ],
+    "output": {
+     "item": "gouter",
+     "count": 2
+    },
+    "seconds": 18,
+    "known": "learned",
+    "steps": [
+     {
+      "kind": "stir",
+      "count": 10
+     },
+     {
+      "kind": "heat",
+      "count": 5
+     }
+    ],
+    "quality": {
+     "perfect": {
+      "item": "gouter",
+      "count": 3
+     }
+    },
+    "service": {
+     "hint": "une brioche au lait",
+     "garnish": "miel"
     }
    }
   },
-  "donnees/commun/objets/lait-chaud-au-miel.json": {
-   "versions": [
-    "pleine"
-   ],
+  "donnees/commun/objets/caille-aux-mures.json": {
+   "tranche": 1,
    "contenu": {
     "schema": 1,
-    "id": "lait-chaud-au-miel",
-    "name": "Lait chaud au miel",
+    "id": "caille-aux-mures",
+    "name": "Caillé aux mûres",
     "family": "food",
-    "stack": 3,
+    "stack": 6,
     "food": {
      "hunger": 3,
      "stamina": {
@@ -767,51 +3539,117 @@
     "tool": null
    }
   },
-  "donnees/commun/recettes/lait-chaud-au-miel.json": {
-   "versions": [
-    "pleine"
-   ],
+  "donnees/commun/recettes/caille-aux-mures.json": {
+   "tranche": 1,
    "contenu": {
     "schema": 1,
-    "id": "lait-chaud-au-miel",
-    "name": "Lait chaud au miel",
-    "station": "stove",
+    "id": "caille-aux-mures",
+    "name": "Caillé aux mûres",
+    "station": "kitchen",
     "inputs": [
      {
-      "item": "lait",
-      "count": 2
+      "item": "lait-cremeux",
+      "count": 3
      },
      {
-      "item": "miel",
-      "count": 1
+      "item": "mures",
+      "count": 2
      }
     ],
     "output": {
-     "item": "lait-chaud-au-miel",
+     "item": "caille-aux-mures",
      "count": 2
     },
-    "seconds": 10,
-    "known": "start",
+    "seconds": 16,
+    "known": "learned",
     "steps": [
      {
-      "kind": "heat",
-      "count": 5
+      "kind": "chop",
+      "count": 8,
+      "pace": 0.8
      },
      {
       "kind": "stir",
       "count": 10
+     },
+     {
+      "kind": "plate",
+      "count": 5
      }
     ],
-    "service": {
-     "hint": "du lait doux",
-     "garnish": "miel"
+    "quality": {
+     "perfect": {
+      "item": "caille-aux-mures",
+      "count": 3
+     }
+    }
+   }
+  },
+  "donnees/commun/objets/creme-aux-noisettes.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "creme-aux-noisettes",
+    "name": "Crème aux noisettes",
+    "family": "food",
+    "stack": 6,
+    "food": {
+     "hunger": 3,
+     "stamina": {
+      "refill": 0.25
+     }
+    },
+    "tool": null
+   }
+  },
+  "donnees/commun/recettes/creme-aux-noisettes.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "creme-aux-noisettes",
+    "name": "Crème aux noisettes",
+    "station": "kitchen",
+    "inputs": [
+     {
+      "item": "lait-cremeux",
+      "count": 3
+     },
+     {
+      "item": "noisette",
+      "count": 3
+     }
+    ],
+    "output": {
+     "item": "creme-aux-noisettes",
+     "count": 2
+    },
+    "seconds": 16,
+    "known": "learned",
+    "steps": [
+     {
+      "kind": "chop",
+      "count": 8,
+      "pace": 0.8
+     },
+     {
+      "kind": "stir",
+      "count": 10
+     },
+     {
+      "kind": "plate",
+      "count": 5
+     }
+    ],
+    "quality": {
+     "perfect": {
+      "item": "creme-aux-noisettes",
+      "count": 3
+     }
     }
    }
   },
   "donnees/lieux/aubrune/dialogues/margot-souvenir-lait.json": {
-   "versions": [
-    "pleine"
-   ],
+   "tranche": 1,
    "contenu": {
     "schema": 1,
     "id": "margot-souvenir-lait",
@@ -835,10 +3673,1551 @@
     }
    }
   },
+  "donnees/lieux/aubrune/dialogues/margot-bol-maigre.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "margot-bol-maigre",
+    "villager": "margot",
+    "priority": 30,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "harvested",
+      "objects": [
+       "duchesse-a-l-etable",
+       "reglisse-a-l-etable",
+       "biscotte-a-l-etable",
+       "lune-a-l-etable"
+      ]
+     },
+     {
+      "type": "item_in_bag",
+      "item": "lait",
+      "count": 1
+     },
+     {
+      "type": "not",
+      "condition": {
+       "type": "item_in_bag",
+       "item": "lait-cremeux",
+       "count": 1
+      }
+     }
+    ],
+    "once": "player",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Tu as trait, et le bol est maigre ? Elle a le ventre creux. Donne-lui à manger avant le soir, le jour même, tu verras le bol.",
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/margot-preferees.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "margot-preferees",
+    "villager": "margot",
+    "priority": 30,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.lien.duchesse",
+      "value": 2
+     }
+    ],
+    "once": "player",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Chacune a son faible. Duchesse, ce n'est pas l'herbe. Je ne dis rien: essaie, et dis-le à l'autre. Paulin croit qu'il est le seul à savoir.",
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/paulin-recette-duchesse.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "paulin-recette-duchesse",
+    "villager": "paulin",
+    "priority": 30,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.lien.duchesse",
+      "value": 3
+     }
+    ],
+    "once": "duo",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "Le goûter de ma mère. Du lait crémeux, celui d'une bête nourrie. Du miel, de la farine. Duchesse est d'accord. Moi aussi. Ne dis rien.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "give_recipe",
+        "recipe": "gouter"
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/margot-recette-reglisse.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "margot-recette-reglisse",
+    "villager": "margot",
+    "priority": 30,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.lien.reglisse",
+      "value": 3
+     }
+    ],
+    "once": "duo",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Réglisse donne un lait qui caille tout seul. Trois bols crémeux, deux poignées de mûres. Sans miel, sans feu. Même Paulin sait le faire.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "give_recipe",
+        "recipe": "caille-aux-mures"
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/leon-recette-lune.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "leon-recette-lune",
+    "villager": "leon",
+    "priority": 30,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.lien.lune",
+      "value": 3
+     }
+    ],
+    "once": "duo",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "Le lait de Lune, je le bats avec des noisettes. Enfin, je regarde Margot. Trois bols crémeux, trois noisettes. Il y en a sous les feuilles.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "give_recipe",
+        "recipe": "creme-aux-noisettes"
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/leon-cadeau-genisses.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "leon-cadeau-genisses",
+    "villager": "leon",
+    "priority": 30,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.lien.noisette",
+      "value": 5
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.lien.paquerette",
+      "value": 5
+     }
+    ],
+    "once": "duo",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "Noisette et Pâquerette, c'est moi qui les ai dressées. Enfin, nourries. Enfin, c'est toi. Tiens, des œufs. Les poules, je leur ai parlé de loin.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "give_item",
+        "item": "oeuf",
+        "count": 3
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/margot-biscotte-attend.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "margot-biscotte-attend",
+    "villager": "margot",
+    "priority": 30,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "season_is",
+      "seasons": [
+       "winter"
+      ]
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.lien.biscotte",
+      "value": 15
+     }
+    ],
+    "once": "duo",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Biscotte mange pour deux, et ce n'est pas une façon de parler. Au printemps, on sera un de plus. Paulin compte les bottes. Il est ému.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "remember",
+        "key": "aubrune.ferme.biscotte-attend",
+        "value": true,
+        "by": "duo"
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/margot-panier-linge-de-margot.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "margot-panier-linge-de-margot",
+    "villager": "margot",
+    "priority": 20,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.soin.jours",
+      "value": 4
+     },
+     {
+      "type": "remembered",
+      "key": "rue.soin.favori",
+      "equals": "linge-de-margot"
+     },
+     {
+      "type": "not",
+      "condition": {
+       "type": "days_since",
+       "key": "aubrune.ferme.panier",
+       "atMost": 6
+      }
+     }
+    ],
+    "once": null,
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Le linge, presque toute la semaine ! Mes draps n'ont jamais été aussi droits. Tiens, des œufs. Le panier, tu le ramènes.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "give_item",
+        "item": "oeuf",
+        "count": 4
+       },
+       {
+        "type": "remember",
+        "key": "rue.soin.jours",
+        "value": 0,
+        "by": "duo"
+       },
+       {
+        "type": "remember",
+        "key": "aubrune.ferme.panier",
+        "value": true,
+        "by": "duo"
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/paulin-panier-auge-a-remplir.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "paulin-panier-auge-a-remplir",
+    "villager": "paulin",
+    "priority": 20,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.soin.jours",
+      "value": 4
+     },
+     {
+      "type": "remembered",
+      "key": "rue.soin.favori",
+      "equals": "auge-a-remplir"
+     },
+     {
+      "type": "not",
+      "condition": {
+       "type": "days_since",
+       "key": "aubrune.ferme.panier",
+       "atMost": 6
+      }
+     }
+    ],
+    "once": null,
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "L'auge était pleine. Presque tous les soirs. Je l'ai noté. ... Des noisettes. Elles étaient là. Prends le panier.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "give_item",
+        "item": "noisette",
+        "count": 9
+       },
+       {
+        "type": "remember",
+        "key": "rue.soin.jours",
+        "value": 0,
+        "by": "duo"
+       },
+       {
+        "type": "remember",
+        "key": "aubrune.ferme.panier",
+        "value": true,
+        "by": "duo"
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/leon-panier-orniere.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "leon-panier-orniere",
+    "villager": "leon",
+    "priority": 20,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.soin.jours",
+      "value": 4
+     },
+     {
+      "type": "remembered",
+      "key": "rue.soin.favori",
+      "equals": "orniere"
+     },
+     {
+      "type": "not",
+      "condition": {
+       "type": "days_since",
+       "key": "aubrune.ferme.panier",
+       "atMost": 6
+      }
+     }
+    ],
+    "once": null,
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "J'ai pris le chemin sans me casser une dent. Les ornières, c'est toi. Enfin, c'est plus elles. Tiens, des œufs. J'en ai cassé un. Deux.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "give_item",
+        "item": "oeuf",
+        "count": 3
+       },
+       {
+        "type": "remember",
+        "key": "rue.soin.jours",
+        "value": 0,
+        "by": "duo"
+       },
+       {
+        "type": "remember",
+        "key": "aubrune.ferme.panier",
+        "value": true,
+        "by": "duo"
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/margot-panier-ruban.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "margot-panier-ruban",
+    "villager": "margot",
+    "priority": 20,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.soin.jours",
+      "value": 4
+     },
+     {
+      "type": "remembered",
+      "key": "rue.soin.favori",
+      "equals": "ruban"
+     },
+     {
+      "type": "not",
+      "condition": {
+       "type": "days_since",
+       "key": "aubrune.ferme.panier",
+       "atMost": 6
+      }
+     }
+    ],
+    "once": null,
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Mes rubans tiennent. Tu fais un double nœud, j'ai vu. Il ne faut pas le dire à Paulin. Tiens, pour les goûters.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "give_item",
+        "item": "miel",
+        "count": 1
+       },
+       {
+        "type": "remember",
+        "key": "rue.soin.jours",
+        "value": 0,
+        "by": "duo"
+       },
+       {
+        "type": "remember",
+        "key": "aubrune.ferme.panier",
+        "value": true,
+        "by": "duo"
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/paulin-panier-rang-de-poireaux.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "paulin-panier-rang-de-poireaux",
+    "villager": "paulin",
+    "priority": 20,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.soin.jours",
+      "value": 4
+     },
+     {
+      "type": "remembered",
+      "key": "rue.soin.favori",
+      "equals": "rang-de-poireaux"
+     },
+     {
+      "type": "not",
+      "condition": {
+       "type": "days_since",
+       "key": "aubrune.ferme.panier",
+       "atMost": 6
+      }
+     }
+    ],
+    "once": null,
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "Les poireaux sont buttés. Bien. ... Trois pour toi. Ils ont le pied blanc. C'est tout ce que je dirai.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "give_item",
+        "item": "poireau",
+        "count": 3
+       },
+       {
+        "type": "remember",
+        "key": "rue.soin.jours",
+        "value": 0,
+        "by": "duo"
+       },
+       {
+        "type": "remember",
+        "key": "aubrune.ferme.panier",
+        "value": true,
+        "by": "duo"
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/leon-panier-epouvantail.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "leon-panier-epouvantail",
+    "villager": "leon",
+    "priority": 20,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.soin.jours",
+      "value": 4
+     },
+     {
+      "type": "remembered",
+      "key": "rue.soin.favori",
+      "equals": "epouvantail"
+     },
+     {
+      "type": "not",
+      "condition": {
+       "type": "days_since",
+       "key": "aubrune.ferme.panier",
+       "atMost": 6
+      }
+     }
+    ],
+    "once": null,
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "L'épouvantail tient debout toute la semaine, maintenant. Avant, on se ressemblait. Tiens, des œufs. Il ne les a pas vus partir.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "give_item",
+        "item": "oeuf",
+        "count": 3
+       },
+       {
+        "type": "remember",
+        "key": "rue.soin.jours",
+        "value": 0,
+        "by": "duo"
+       },
+       {
+        "type": "remember",
+        "key": "aubrune.ferme.panier",
+        "value": true,
+        "by": "duo"
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/margot-panier-cageot.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "margot-panier-cageot",
+    "villager": "margot",
+    "priority": 20,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.soin.jours",
+      "value": 4
+     },
+     {
+      "type": "remembered",
+      "key": "rue.soin.favori",
+      "equals": "cageot"
+     },
+     {
+      "type": "not",
+      "condition": {
+       "type": "days_since",
+       "key": "aubrune.ferme.panier",
+       "atMost": 6
+      }
+     }
+    ],
+    "once": null,
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Le laitier ne veut plus repartir sans ton cageot. Il a laissé des carottes du bourg en échange. Il rougit, tu sais.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "give_item",
+        "item": "carotte",
+        "count": 5
+       },
+       {
+        "type": "remember",
+        "key": "rue.soin.jours",
+        "value": 0,
+        "by": "duo"
+       },
+       {
+        "type": "remember",
+        "key": "aubrune.ferme.panier",
+        "value": true,
+        "by": "duo"
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/paulin-panier-cloture.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "paulin-panier-cloture",
+    "villager": "paulin",
+    "priority": 20,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.soin.jours",
+      "value": 4
+     },
+     {
+      "type": "remembered",
+      "key": "rue.soin.favori",
+      "equals": "cloture"
+     },
+     {
+      "type": "not",
+      "condition": {
+       "type": "days_since",
+       "key": "aubrune.ferme.panier",
+       "atMost": 6
+      }
+     }
+    ],
+    "once": null,
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "La clôture. Droite. ... J'ai cherché un piquet penché, je n'en ai pas trouvé. Prends les noisettes.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "give_item",
+        "item": "noisette",
+        "count": 9
+       },
+       {
+        "type": "remember",
+        "key": "rue.soin.jours",
+        "value": 0,
+        "by": "duo"
+       },
+       {
+        "type": "remember",
+        "key": "aubrune.ferme.panier",
+        "value": true,
+        "by": "duo"
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/paulin-graines.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "paulin-graines",
+    "villager": "paulin",
+    "priority": 15,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "season_is",
+      "seasons": [
+       "spring",
+       "summer",
+       "autumn"
+      ]
+     },
+     {
+      "type": "not",
+      "condition": {
+       "type": "days_since",
+       "key": "aubrune.ferme.graines",
+       "atMost": 5
+      }
+     }
+    ],
+    "once": null,
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "Le carré, au bord du labour. Je le prête. Betterave, pour les bêtes, rien d'autre. Voilà la graine. J'en ai d'autres.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "give_item",
+        "item": "graines-betterave",
+        "count": 6
+       },
+       {
+        "type": "remember",
+        "key": "aubrune.ferme.graines",
+        "value": true,
+        "by": "duo"
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/paulin-tabouret.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "paulin-tabouret",
+    "villager": "paulin",
+    "priority": 30,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.lien.duchesse",
+      "value": 60
+     }
+    ],
+    "once": "duo",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "Soixante jours. J'ai compté, cette fois. ... Je m'en suis taillé un autre. Celui-là a pris ta forme. Emporte-le. Il ne me sert plus.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "give_item",
+        "item": "tabouret-de-ferme",
+        "count": 1
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/leon-grelot.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "leon-grelot",
+    "villager": "leon",
+    "priority": 30,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.lien.veau",
+      "value": 30
+     }
+    ],
+    "once": "duo",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "leon",
+      "text": "Grelot ne tète plus ! Il est plus grand que moi. Enfin, plus large. Paulin dit qu'il reste. Il l'a dit à la vache. Moi, j'ai entendu.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "remember",
+        "key": "aubrune.ferme.grelot-grand",
+        "value": true,
+        "by": "duo"
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/margot-pots.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "margot-pots",
+    "villager": "margot",
+    "priority": 30,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.lien.duchesse",
+      "value": 10
+     }
+    ],
+    "once": "duo",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Dix jours que Duchesse te voit venir. Les pots de sa première crème, tiens. Paulin a dit non. C'est lui qui les a lavés.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "give_item",
+        "item": "pots-de-gres",
+        "count": 1
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/margot-veau.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "margot-veau",
+    "villager": "margot",
+    "priority": 30,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "season_is",
+      "seasons": [
+       "spring"
+      ]
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.lien.biscotte",
+      "value": 20
+     }
+    ],
+    "once": "duo",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Biscotte a mis bas cette nuit ! Un petit roux. Paulin a dit: pas de nom. Il l'appelle Grelot depuis ce matin.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "remember",
+        "key": "aubrune.ferme.veau",
+        "value": true,
+        "by": "duo"
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/paulin-baratte.json": {
+   "tranche": 1,
+   "contenu": {
+    "schema": 1,
+    "id": "paulin-baratte",
+    "villager": "paulin",
+    "priority": 30,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.lien.comtesse",
+      "value": 40
+     }
+    ],
+    "once": "duo",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "Quarante jours. Comtesse a compté. Pas moi. ... La baratte de ma mère. Elle ne sert plus. Elle peut ne plus servir chez toi.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "give_item",
+        "item": "baratte-de-paulin",
+        "count": 1
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/margot-fond-du-bidon.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "margot-fond-du-bidon",
+    "villager": "margot",
+    "priority": 30,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.lien.marquise",
+      "value": 15
+     },
+     {
+      "type": "fact_at_least",
+      "key": "rue.lien.grisette",
+      "value": 15
+     }
+    ],
+    "once": "duo",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Marquise et Grisette ne donnent plus. Tu les nourris quand même. Quinze jours. Tiens: le fond du bidon, c'est le meilleur.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "give_item",
+        "item": "lait-cremeux",
+        "count": 4
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/margot-panier-d-osier.json": {
+   "tranche": 2,
+   "contenu": {
+    "schema": 1,
+    "id": "margot-panier-d-osier",
+    "villager": "margot",
+    "priority": 30,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "season_is",
+      "seasons": [
+       "winter"
+      ]
+     }
+    ],
+    "once": "duo",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Les saules sont nus: c'est maintenant. Un brin par arbre et par jour. Huit brins, un établi, un panier. Je te montre une fois.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "give_plan",
+        "plan": "panier-d-osier"
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/margot-brume.json": {
+   "tranche": 3,
+   "contenu": {
+    "schema": 1,
+    "id": "margot-brume",
+    "villager": "margot",
+    "priority": 60,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.ferme.brume",
+      "equals": "ouvert"
+     },
+     {
+      "type": "weather_is",
+      "weathers": [
+       "mist"
+      ]
+     }
+    ],
+    "once": "duo",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Paulin n'est pas rentré. Avec cette brume. ... Il ne faut pas dire que je te l'ai dit.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "L'un reste ici et sonne la cloche. L'autre suit mes rubans jusqu'au dernier. Il sera au bout. Il est toujours au bout.",
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/paulin-brume.json": {
+   "tranche": 3,
+   "contenu": {
+    "schema": 1,
+    "id": "paulin-brume",
+    "villager": "paulin",
+    "priority": 60,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.ferme.brume",
+      "equals": "perdu"
+     },
+     {
+      "type": "weather_is",
+      "weathers": [
+       "mist"
+      ]
+     }
+    ],
+    "once": "duo",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "Je ne suis pas perdu. Je regarde le champ. ... On ne le voit pas, non.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "C'est la cloche de la cour, ça. Bon. Puisque quelqu'un sonne. Passe devant: je surveille les rubans.",
+      "next": "c"
+     },
+     "c": {
+      "kind": "effects",
+      "effects": [
+       {
+        "type": "remember",
+        "key": "aubrune.ferme.brume",
+        "value": "rentre",
+        "by": "duo"
+       }
+      ],
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/paulin-cloche.json": {
+   "tranche": 3,
+   "contenu": {
+    "schema": 1,
+    "id": "paulin-cloche",
+    "villager": "paulin",
+    "priority": 60,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.ferme.brume",
+      "equals": "rentre"
+     }
+    ],
+    "once": "duo",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "Cette cloche sonne faux. ... On l'entend du bout des rangs. On l'entend très bien.",
+      "next": "b"
+     },
+     "b": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "La soupe est chaude. Vous restez, tous les deux ? Il restait justement cinq assiettes.",
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/margot-brume-claire.json": {
+   "tranche": 3,
+   "contenu": {
+    "schema": 1,
+    "id": "margot-brume-claire",
+    "villager": "margot",
+    "priority": 60,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.ferme.brume",
+      "equals": "ouvert"
+     },
+     {
+      "type": "not",
+      "condition": {
+       "type": "weather_is",
+       "weathers": [
+        "mist"
+       ]
+      }
+     }
+    ],
+    "once": null,
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Paulin ? Il est rentré tout seul. La prochaine brume, peut-être. Garde l'oreille sur la cloche.",
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/margot-brume-levee.json": {
+   "tranche": 3,
+   "contenu": {
+    "schema": 1,
+    "id": "margot-brume-levee",
+    "villager": "margot",
+    "priority": 60,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.ferme.brume",
+      "equals": "perdu"
+     },
+     {
+      "type": "not",
+      "condition": {
+       "type": "weather_is",
+       "weathers": [
+        "mist"
+       ]
+      }
+     }
+    ],
+    "once": null,
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "La brume s'est levée, il est rentré tout seul. La prochaine fois, peut-être. Il reviendra au bout des rubans.",
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/margot-brume-fin.json": {
+   "tranche": 3,
+   "contenu": {
+    "schema": 1,
+    "id": "margot-brume-fin",
+    "villager": "margot",
+    "priority": 60,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.ferme.brume",
+      "equals": "fini"
+     }
+    ],
+    "once": "duo",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Il a dit qu'il était allé voir le champ. J'ai dit: il est beau, ton champ. Il a dit oui. Oui, tu entends ?",
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/quetes/la-brume.json": {
+   "tranche": 3,
+   "contenu": {
+    "schema": 1,
+    "id": "la-brume",
+    "kind": "errand",
+    "title": "Un soir de brume",
+    "giver": "margot",
+    "requires": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     },
+     {
+      "type": "remembered",
+      "key": "aubrune.confidence.paulin",
+      "equals": true
+     },
+     {
+      "type": "weather_is",
+      "weathers": [
+       "mist"
+      ]
+     },
+     {
+      "type": "time_is",
+      "from": 900,
+      "to": 990
+     }
+    ],
+    "chapters": [
+     {
+      "id": "les-rubans",
+      "title": "Les rubans de Margot",
+      "steps": [
+       {
+        "id": "margot",
+        "objective": "La brume est tombée sur les champs. Margot cherche quelqu'un des yeux.",
+        "doneText": "Paulin est au bout des rubans.",
+        "target": {
+         "villager": "margot"
+        },
+        "done": [
+         {
+          "type": "talked",
+          "dialogue": "margot-brume",
+          "node": "b"
+         }
+        ],
+        "together": false,
+        "onStart": [
+         {
+          "type": "remember",
+          "key": "aubrune.ferme.brume",
+          "value": "ouvert",
+          "by": "duo"
+         }
+        ],
+        "onDone": [
+         {
+          "type": "remember",
+          "key": "aubrune.ferme.brume",
+          "value": "perdu",
+          "by": "duo"
+         }
+        ]
+       },
+       {
+        "id": "cloche",
+        "objective": "L'un sonne la cloche de la cour. L'autre part dans la brume, de ruban en ruban, jusqu'au dernier. Parlez-vous.",
+        "doneText": "La cloche a porté jusqu'au bout des rangs.",
+        "target": null,
+        "done": [
+         {
+          "type": "weather_is",
+          "weathers": [
+           "mist"
+          ]
+         },
+         {
+          "type": "reach",
+          "point": "pied-de-la-cloche",
+          "radius": 3,
+          "who": "one"
+         },
+         {
+          "type": "reach",
+          "point": "bout-des-rubans",
+          "radius": 4,
+          "who": "one"
+         }
+        ],
+        "together": false,
+        "onStart": [],
+        "onDone": []
+       },
+       {
+        "id": "paulin",
+        "objective": "Paulin est au dernier ruban. Dis-lui bonsoir, comme si de rien n'était.",
+        "doneText": "Paulin rentre au son de la cloche.",
+        "target": {
+         "villager": "paulin"
+        },
+        "done": [
+         {
+          "type": "talked",
+          "dialogue": "paulin-brume",
+          "node": "b"
+         }
+        ],
+        "together": false,
+        "onStart": [],
+        "onDone": []
+       },
+       {
+        "id": "retour",
+        "objective": "Ramène Paulin à la cour, de ruban en ruban.",
+        "doneText": "Paulin est rentré. Personne n'en parlera.",
+        "target": {
+         "point": "pied-de-la-cloche"
+        },
+        "done": [
+         {
+          "type": "reach",
+          "point": "pied-de-la-cloche",
+          "radius": 6,
+          "who": "both"
+         },
+         {
+          "type": "talked",
+          "dialogue": "paulin-cloche",
+          "node": "b"
+         }
+        ],
+        "together": true,
+        "onStart": [],
+        "onDone": [
+         {
+          "type": "remember",
+          "key": "aubrune.ferme.brume",
+          "value": "fini",
+          "by": "duo"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
   "donnees/lieux/aubrune/dialogues/paulin-souvenir-ardoise.json": {
-   "versions": [
-    "pleine"
-   ],
+   "tranche": 3,
    "contenu": {
     "schema": 1,
     "id": "paulin-souvenir-ardoise",
@@ -864,11 +5243,178 @@
   }
  },
  "modeles": {
+  "leek-row": {
+   "tranche": 2,
+   "taille": "cinq poireaux en terre, sur 90 cm",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 120,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.3,
+     "h": 0.4,
+     "w": 0.9
+    },
+    "source": "ferme-aubrune",
+    "triangles": 30
+   }
+  },
+  "dead-leaves": {
+   "tranche": 2,
+   "taille": "une nappe de feuilles, 90 cm",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 90,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.8,
+     "h": 0.08,
+     "w": 0.9
+    },
+    "source": "ferme-aubrune",
+    "triangles": 30
+   }
+  },
+  "leek-mound": {
+   "tranche": 2,
+   "taille": "la terre remontée au pied des poireaux: une pièce de plus",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 60,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.4,
+     "h": 0.15,
+     "w": 0.9
+    },
+    "source": "ferme-aubrune",
+    "triangles": 20
+   }
+  },
+  "wheel-rut-filled": {
+   "tranche": 1,
+   "taille": "l'ornière comblée, une pièce de terre claire",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 60,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.5,
+     "h": 0.04,
+     "w": 0.9
+    },
+    "source": "ferme-aubrune",
+    "triangles": 20
+   }
+  },
+  "clothesline-bare": {
+   "tranche": 1,
+   "taille": "la corde à linge du jeu, sans les draps, le panier au pied",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 400,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.09,
+     "h": 1.85,
+     "w": 3.1
+    },
+    "source": "ferme-aubrune",
+    "triangles": 130
+   }
+  },
+  "field-trough": {
+   "tranche": 1,
+   "taille": "auge de bois vide, 1,7 m, un anneau de mousse au fond",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 200,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.5,
+     "h": 0.5,
+     "w": 1.7
+    },
+    "source": "ferme-aubrune",
+    "triangles": 90
+   }
+  },
+  "trough-water": {
+   "tranche": 1,
+   "taille": "l'eau de l'auge, à 5 cm du bord: une pièce de plus",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 30,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.4,
+     "h": 0.02,
+     "w": 1.5
+    },
+    "source": "ferme-aubrune",
+    "triangles": 10
+   }
+  },
+  "wheel-rut": {
+   "tranche": 1,
+   "taille": "un creux boueux de 90 cm",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 60,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.5,
+     "h": 0.06,
+     "w": 0.9
+    },
+    "source": "ferme-aubrune",
+    "triangles": 20
+   }
+  },
+  "tether-stake": {
+   "tranche": 2,
+   "taille": "piquet de 60 cm, un tour de corde lovée au pied; la corde tendue est un trait dessiné par le jeu",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 80,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.4,
+     "h": 0.6,
+     "w": 0.4
+    },
+    "source": "ferme-aubrune",
+    "triangles": 40
+   }
+  },
+  "clover-tuft": {
+   "tranche": 1,
+   "taille": "touffe de 60 cm, têtes roses; la même toute l'année",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 120,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.6,
+     "h": 0.3,
+     "w": 0.6
+    },
+    "source": "ferme-aubrune",
+    "triangles": 60
+   }
+  },
   "cow": {
-   "versions": [
-    "petite",
-    "pleine"
-   ],
+   "tranche": 1,
    "taille": "2,5 m du mufle à la queue, 1,35 m au garrot",
    "fiche": {
     "bottom": 0.0,
@@ -881,18 +5427,15 @@
      "w": 2.5
     },
     "source": "ferme-aubrune",
-    "triangles": 600
+    "triangles": 520
    }
   },
   "beehives": {
-   "versions": [
-    "petite",
-    "pleine"
-   ],
+   "tranche": 2,
    "taille": "3 ruches de 50 x 50 cm sur un banc de 2,6 m, 1,05 m de haut, entrées tournées de 45 degrés",
    "fiche": {
     "bottom": 0.0,
-    "budget": 750,
+    "budget": 600,
     "family": "mobilier",
     "file": "aubrune-ferme.glb",
     "size": {
@@ -901,13 +5444,11 @@
      "w": 2.6
     },
     "source": "ferme-aubrune",
-    "triangles": 600
+    "triangles": 450
    }
   },
   "cow-lying": {
-   "versions": [
-    "pleine"
-   ],
+   "tranche": 1,
    "taille": "2,3 m de long, 1 m de haut, tête levée",
    "fiche": {
     "bottom": 0.0,
@@ -920,33 +5461,12 @@
      "w": 2.3
     },
     "source": "ferme-aubrune",
-    "triangles": 600
-   }
-  },
-  "heifer": {
-   "versions": [
-    "pleine"
-   ],
-   "taille": "1,9 m de long, 1,15 m au garrot, licol compris",
-   "fiche": {
-    "bottom": 0.0,
-    "budget": 600,
-    "family": "mobilier",
-    "file": "aubrune-ferme.glb",
-    "size": {
-     "d": 0.6,
-     "h": 1.25,
-     "w": 1.9
-    },
-    "source": "ferme-aubrune",
-    "triangles": 500
+    "triangles": 480
    }
   },
   "haystack": {
-   "versions": [
-    "pleine"
-   ],
-   "taille": "1,9 m de large, 1,3 m de haut: ce qu'on monte à deux fourches, et d'où un enfant saute; creux à 45 cm",
+   "tranche": 1,
+   "taille": "1,9 m de large, 1,3 m de haut: ce qu'on monte à deux fourches; creux à 45 cm",
    "fiche": {
     "bottom": 0.0,
     "budget": 400,
@@ -958,13 +5478,11 @@
      "w": 1.9
     },
     "source": "ferme-aubrune",
-    "triangles": 240
+    "triangles": 200
    }
   },
   "ribbon-stake": {
-   "versions": [
-    "pleine"
-   ],
+   "tranche": 2,
    "taille": "1,3 m de haut, 8 cm de diamètre",
    "fiche": {
     "bottom": 0.0,
@@ -980,86 +5498,93 @@
     "triangles": 60
    }
   },
-  "hay-cart": {
-   "versions": [
-    "pleine"
-   ],
-   "taille": "3,6 x 1,8 m brancards compris, plateau à 80 cm",
+  "pollard-willow": {
+   "tranche": 2,
+   "taille": "tronc de 1,6 m, tête ronde, brins de 1,2 m; le même toute l'année",
    "fiche": {
     "bottom": 0.0,
-    "budget": 900,
+    "budget": 400,
     "family": "mobilier",
     "file": "aubrune-ferme.glb",
     "size": {
      "d": 1.8,
-     "h": 2.0,
-     "w": 3.6
+     "h": 3.0,
+     "w": 1.8
     },
     "source": "ferme-aubrune",
-    "triangles": 600
+    "triangles": 170
    }
   },
-  "tree-swing": {
-   "versions": [
-    "pleine"
-   ],
-   "taille": "planche de 1,2 m à 45 cm du sol, portique de bois de 2,4 m",
+  "hazel": {
+   "tranche": 1,
+   "taille": "cépée de 2,2 m; la même toute l'année",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 300,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 1.6,
+     "h": 2.2,
+     "w": 1.6
+    },
+    "source": "ferme-aubrune",
+    "triangles": 160
+   }
+  },
+  "dung-heap": {
+   "tranche": 1,
+   "taille": "1,9 m, 90 cm de haut, paille sur le dessus, une fourche plantée",
    "fiche": {
     "bottom": 0.0,
     "budget": 200,
     "family": "mobilier",
     "file": "aubrune-ferme.glb",
     "size": {
-     "d": 0.4,
-     "h": 2.4,
-     "w": 1.6
+     "d": 1.9,
+     "h": 0.9,
+     "w": 1.9
     },
     "source": "ferme-aubrune",
     "triangles": 100
    }
   },
-  "wayside-cross": {
-   "versions": [
-    "pleine"
-   ],
-   "taille": "1,9 m de haut sur deux marches de 95 cm",
+  "milk-stand": {
+   "tranche": 1,
+   "taille": "plate-forme de 1,8 m à 60 cm du sol, trois bidons de 65 cm",
    "fiche": {
     "bottom": 0.0,
-    "budget": 350,
+    "budget": 300,
     "family": "mobilier",
     "file": "aubrune-ferme.glb",
     "size": {
-     "d": 0.95,
-     "h": 1.9,
-     "w": 0.95
+     "d": 0.9,
+     "h": 1.3,
+     "w": 1.8
     },
     "source": "ferme-aubrune",
-    "triangles": 200
+    "triangles": 130
    }
   },
   "cow-shed": {
-   "versions": [
-    "pleine"
-   ],
-   "taille": "7 x 5 m, 3 m au mur, 2,2 m sur les poteaux; quatre stalles, une mangeoire à chaque bout",
+   "tranche": 1,
+   "taille": "7 x 6 m, dans la largeur de la grange; 3 m au mur, 2,2 m sur deux poteaux au sud, à 2 m derrière les vaches; ouverte à l'est, à l'ouest et au sud; mangeoire de bois au mur nord, 6,8 m de long, 60 cm du sol, du foin dedans",
    "fiche": {
     "bottom": 0.0,
     "budget": 800,
     "family": "mobilier",
     "file": "aubrune-ferme.glb",
     "size": {
-     "d": 5.0,
+     "d": 6.0,
      "h": 3.0,
      "w": 7.0
     },
     "source": "ferme-aubrune",
-    "triangles": 520
+    "triangles": 340
    }
   },
   "field-gate": {
-   "versions": [
-    "pleine"
-   ],
+   "tranche": 1,
    "taille": "vantail de 3,9 m, 1,2 m de haut",
    "fiche": {
     "bottom": 0.0,
@@ -1076,9 +5601,7 @@
    }
   },
   "field-fence-5": {
-   "versions": [
-    "pleine"
-   ],
+   "tranche": 1,
    "taille": "5 m, trois lisses, 1,1 m de haut",
    "fiche": {
     "bottom": 0.0,
@@ -1093,46 +5616,62 @@
     "source": "ferme-aubrune",
     "triangles": 90
    }
-  },
-  "hedge-row-5": {
-   "versions": [
-    "pleine"
-   ],
-   "taille": "5 m, 1,5 m de haut: cinq modules de la haie livrée",
-   "fiche": {
-    "bottom": 0.0,
-    "budget": 400,
-    "family": "mobilier",
-    "file": "aubrune-ferme.glb",
-    "size": {
-     "d": 0.85,
-     "h": 1.5,
-     "w": 5.0
-    },
-    "source": "ferme-aubrune",
-    "triangles": 280
-   }
   }
  },
  "points": [
   {
    "id": "leon-au-foin",
+   "tranche": 1,
    "x": 168,
    "y": 165,
    "role": "poste",
    "qui": "Léon",
-   "pourquoi": "au pied de la meule où il saute"
+   "pourquoi": "au pied de sa meule"
   },
   {
-   "id": "traite",
-   "x": 188.5,
-   "y": 177.5,
+   "id": "bout-des-rubans",
+   "tranche": 3,
+   "x": 254.5,
+   "y": 163.5,
    "role": "poste",
    "qui": "Paulin",
-   "pourquoi": "à l'entrée de l'étable, pour la traite"
+   "pourquoi": "au dernier piquet, les soirs de brume"
+  },
+  {
+   "id": "pied-de-la-cloche",
+   "tranche": 3,
+   "x": 196,
+   "y": 163.5,
+   "role": "poste",
+   "qui": "Paulin",
+   "pourquoi": "sous la cloche de la cour"
+  },
+  {
+   "id": "etal-delmas",
+   "tranche": 1,
+   "x": 203,
+   "y": 163.5,
+   "role": "poste",
+   "qui": "Margot",
+   "pourquoi": "derrière son étal"
   }
  ],
  "horaires": {
+  "margot": {
+   "remplace": "tenir-la-cour",
+   "par": [
+    {
+     "from": 420,
+     "to": 1200,
+     "at": {
+      "point": "etal-delmas"
+     },
+     "activity": "tenir-la-cour",
+     "gesture": null,
+     "shop": "cour-des-delmas"
+    }
+   ]
+  },
   "leon": {
    "remplace": "sauter-dans-le-foin",
    "par": [
@@ -1147,28 +5686,51 @@
     }
    ]
   },
-  "martial": {
-   "remplace": "mediter-a-la-croix",
-   "par": [
-    {
-     "from": 810,
-     "to": 990,
-     "at": {
-      "seat": "banc-de-la-croix"
-     },
-     "activity": "mediter-a-la-croix",
-     "gesture": null
-    }
-   ]
-  },
   "paulin": {
    "remplace": "travailler-aux-champs",
+   "brume": [
+    {
+     "from": 900,
+     "to": 1320,
+     "at": {
+      "point": "bout-des-rubans"
+     },
+     "activity": "chercher-la-cour",
+     "gesture": null,
+     "weathers": [
+      "mist"
+     ],
+     "when": [
+      {
+       "type": "remembered",
+       "key": "aubrune.ferme.brume",
+       "equals": "perdu"
+      }
+     ]
+    },
+    {
+     "from": 900,
+     "to": 1320,
+     "at": {
+      "point": "pied-de-la-cloche"
+     },
+     "activity": "rentrer-au-son-de-la-cloche",
+     "gesture": null,
+     "when": [
+      {
+       "type": "remembered",
+       "key": "aubrune.ferme.brume",
+       "equals": "rentre"
+      }
+     ]
+    }
+   ],
    "par": [
     {
      "from": 420,
      "to": 480,
      "at": {
-      "point": "traite"
+      "seat": "tabouret-de-traite"
      },
      "activity": "traire",
      "gesture": null
@@ -1186,12 +5748,60 @@
      "from": 1140,
      "to": 1200,
      "at": {
-      "point": "traite"
+      "seat": "tabouret-de-traite"
      },
      "activity": "traire",
      "gesture": null
     }
    ]
   }
- }
+ },
+ "rachats": [
+  {
+   "fichier": "donnees/lieux/aubrune/commerces/cafe-de-la-halte.json",
+   "tranche": 1,
+   "lignes": [
+    {
+     "item": "lait",
+     "price": 60
+    },
+    {
+     "item": "lait-cremeux",
+     "price": 230
+    },
+    {
+     "item": "caille-aux-mures",
+     "price": 430
+    },
+    {
+     "item": "creme-aux-noisettes",
+     "price": 410
+    }
+   ]
+  },
+  {
+   "fichier": "donnees/lieux/aubrune/commerces/cafe-de-la-halte.json",
+   "tranche": 2,
+   "lignes": [
+    {
+     "item": "miel",
+     "price": 300
+    },
+    {
+     "item": "gouter",
+     "price": 470
+    }
+   ]
+  },
+  {
+   "fichier": "donnees/lieux/aubrune/commerces/cour-des-delmas.json",
+   "tranche": 1,
+   "lignes": [
+    {
+     "item": "noisette",
+     "price": 20
+    }
+   ]
+  }
+ ]
 }

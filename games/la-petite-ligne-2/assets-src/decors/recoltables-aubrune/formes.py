@@ -541,6 +541,8 @@ class Atelier:
             tr /= np.linalg.norm(tr)
             q = [c + le * t * 1.5, c + tr * t * 0.62, c - le * t * 1.5, c - tr * t * 0.62]
             self.morceau(q, [(0, 1, 3), (1, 2, 3)], mat, couleur, m, garde=True, double=True, envers=couleur, rond=(0, 0.12, 0), sol=True)
+        # Le rang du haut, dans le monde: de quoi y poser un fruit au ras des feuilles.
+        return [m[:3, :3] @ np.array(v[q]) + m[:3, 3] for q in anneaux[0]]
 
     def masse(self, x, y, z, r, graine, couleur, mat="feuillage", segments=8, dome=0.72, dents=0.34, rangs=3, ventre=0.26, penche_max=0.1):
         """Une masse de feuillage FERMÉE (remplace la calotte ouverte pour les arbres et buissons):

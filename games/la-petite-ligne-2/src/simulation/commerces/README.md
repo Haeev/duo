@@ -4,10 +4,10 @@ On ne vend qu'aux commerçants: chacun ne rachète que ce qui touche à son mét
 
 ## Fichiers
 
-- `prix.ts`: lecture pure (hôte, invité, interface): ouverture, prix de base (objet, coefficient de famille, famille), besoin du jour (tiré de la graine et du jour, payé `dailyNeedFactor` fois), bonus d'amitié (`friendship`), modificateur `sellPrice` des besoins (repas `better_prices`), stock et réassort, plafond du jour, mémoire des prix.
+- `prix.ts`: lecture pure (hôte, invité, interface): ouverture, prix de base (objet, coefficient de famille, famille), besoin du jour (à tour de rôle, dans un ordre mélangé tiré de la graine et du cycle, payé `dailyNeedFactor` fois), bonus d'amitié (`friendship`), modificateur `sellPrice` des besoins (repas `better_prices`), stock et réassort, plafond du jour, mémoire des prix.
 - `index.ts`: système `commerces`: intentions `shop_buy` (avec `chest` pour le coffre commun), `shop_sell` et `shop_talk` (« Parler » de l'écran de boutique), `openShop` (brique et effet de dialogue), `rememberPrice`.
 - `brique.ts`: brique `shop` (comptoir), inscrite dans `briques/registre.ts`; comptoir tenu (`counterKeeper`).
-- `validation.ts`: contrôles appelés par `donnees/valider.ts` (objets connus, coefficient sans prix de famille, besoin du jour impossible, identifiant en double dans le jeu).
+- `validation.ts`: contrôles appelés par `donnees/valider.ts` (objets connus, coefficient sans prix de famille, besoin du jour impossible ou en double, identifiant en double dans le jeu).
 - `reglages.ts`: besoin du jour (x1,5), pas des prix (0,10 €), portée (2,5 m), quantité maximale.
 
 ## Ouvrir une boutique

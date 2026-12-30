@@ -23,7 +23,7 @@ import {
   spotById,
 } from '../src/simulation/peche/lecture';
 import { canStartFishing, createLocalFishing } from '../src/simulation/peche/local';
-import { fishOf, gameSeconds, shadowPosition } from '../src/simulation/peche/ombres';
+import { fishOf, shadowPosition, swimSeconds } from '../src/simulation/peche/ombres';
 import { FISHING } from '../src/simulation/peche/reglages';
 import { countItem } from '../src/simulation/sac/inventaire';
 import { act, contentWith, wait } from './aides-l3';
@@ -59,10 +59,7 @@ function aimAtShadow(sim: Sim): { x: number; y: number; catch: string } {
   if (spot === null) throw new Error('coin absent');
   const shadow = shadowsNow(sim.content, sim.world, spot)[0];
   if (shadow === undefined) throw new Error('aucune ombre');
-  const at = shadowPosition(
-    shadow,
-    gameSeconds(sim.content, sim.world.common.day, sim.world.minutes),
-  );
+  const at = shadowPosition(shadow, swimSeconds(sim.world));
   return { ...at, catch: shadow.catch };
 }
 

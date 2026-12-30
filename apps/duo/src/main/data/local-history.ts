@@ -164,6 +164,8 @@ function statsKey(entry: HistoryEntry): string {
   return JSON.stringify(entry.stats).replace(/\d+/g, (digits) => digits.padStart(16, '0'));
 }
 
+const isSudden = ({ reason }: HistoryEntry): boolean => reason === 'crash';
+
 /**
  * Laquelle des deux inscriptions a la bonne durée (ADR 0030, point 7). Proches, elles se valent: celle
  * de la vraie fin, ou la plus longue de deux arrêts brutaux, dont le marqueur date du dernier battement.
@@ -177,7 +179,7 @@ function trustedDuration(
 ): HistoryEntry {
   const measured = [mine, theirs].filter((entry) => entry.measured === true);
   if (measured.length === 0) return end;
-  const sudden = [mine, theirs].filter((entry) => entry.reason === 'crash').length;
+  const sudden = [mine, theirs].filter(isSudden).length;
   const apart = Math.abs(mine.durationMs - theirs.durationMs);
   const [short, long] = mine.durationMs <= theirs.durationMs ? [mine, theirs] : [theirs, mine];
   const margin = PLAY_CLOCK.hostMarginMs + (sudden > 0 ? PLAY_CLOCK.beatMs : 0);
@@ -223,7 +225,12 @@ export function mergeEntries(
     (date) =>
       date !== undefined && Math.abs(Date.parse(date) - Date.parse(end.endedAt)) > CLOCKS_AGREE_MS,
   );
-  const timed = trustedDuration(mine, theirs, end);
+  // D'ici, un marqueur d'arrêt brutal n'est qu'un battement plus ancien: la vraie fin, mesurée, sait mieux.
+  const settled =
+    from === 'here' && mine.reason !== theirs.reason && [mine, theirs].some(isSudden)
+      ? [mine, theirs].find((entry) => !isSudden(entry) && entry.measured === true)
+      : undefined;
+  const timed = settled ?? trustedDuration(mine, theirs, end);
   const merged: HistoryEntry = {
     ...mine,
     ...(timed.measured === true ? { measured: true as const } : {}),
@@ -252,7 +259,7 @@ function sameEntry(a: HistoryEntry, b: HistoryEntry): boolean {
  * retard ne la met pas au fond, une horloge en avance ne la laisse pas en tête, et l'ordre est le
  * même sur les deux ordinateurs. Aucune date possible: celle où cette machine l'a inscrite.
  */
-function rankOf({ entry, seenAt }: Known, now: number): string {
+function rankOf({ entry, seenAt }: Pick<Known, 'entry' | 'seenAt'>, now: number): string {
   const limit = now + 86_400_000;
   const possible = (date: string | null | undefined): date is string =>
     date !== null && date !== undefined && Date.parse(date) <= limit;
@@ -275,6 +282,14 @@ interface Known {
   entry: HistoryEntry;
   readonly file: string;
   readonly seenAt: string | null;
+}
+
+/** La plus récente d'abord, dans l'ordre de `all`; pour des séances réunies hors du disque. */
+export function bySession(entries: readonly HistoryEntry[], now = Date.now()): HistoryEntry[] {
+  return entries
+    .map((entry) => ({ entry, rank: rankOf({ entry, seenAt: null }, now) }))
+    .sort((a, b) => compareText(b.rank, a.rank) || compareText(a.entry.matchId, b.entry.matchId))
+    .map(({ entry }) => entry);
 }
 
 export class LocalHistory {
@@ -337,11 +352,20 @@ export class LocalHistory {
   absorb(gameId: string, theirs: readonly HistoryEntry[]): Promise<number> {
     return this.exclusive(async () => {
       const entries = await this.load(gameId);
+      // Séances d'ici que cette lecture n'a pas rendues: les écrire seules effacerait ce qu'elles savent.
+      const hidden = this.partial.has(gameId)
+        ? await readdir(this.gameDir(gameId)).catch((): string[] => [])
+        : [];
       let changed = 0;
       let failure: unknown = null;
       for (const entry of theirs) {
         const mine = entries.get(entry.matchId);
         if (mine === undefined && entries.size >= HISTORY_LIMITS.entries) continue;
+        // Libérée, elle sera proposée, et comparée, d'elle-même.
+        if (mine === undefined && hidden.some((name) => name.endsWith(`-${entry.matchId}.json`))) {
+          this.onRefused(gameId, new Error('séance tenue ici'));
+          continue;
+        }
         const merged =
           mine === undefined
             ? entry

@@ -12,10 +12,11 @@ import { startServer, type Serveur } from './serveur';
 export const CAPTURES = process.env.LPL2_CAPTURES ?? join(tmpdir(), 'lpl2-captures');
 
 /**
- * Plus long noir admis (s): le délai du jeu et son fondu, plus l'image qui charge le lieu, qui ne
- * compte pas dans le délai et dure plusieurs secondes en rendu logiciel.
+ * Plus long noir admis (s) une fois le lieu construit (« jeu prêt »): le délai du jeu, son fondu, et
+ * une image longue. Le temps de chargement d'avant dépend de la machine: écrit dans les mesures, il
+ * n'est pas jugé ici (à relever chez le client, touche F9).
  */
-const LONGEST_DARK = TRIP_SETTINGS.holdSeconds + TRIP_SETTINGS.fadeSeconds + 6;
+const LONGEST_DARK = TRIP_SETTINGS.holdSeconds + TRIP_SETTINGS.fadeSeconds + 3;
 
 export type Need = 'hunger' | 'sleep' | 'hygiene';
 
@@ -111,7 +112,7 @@ export interface Side {
   aim(player: number): Promise<{ id?: string; verb?: string; refusal?: string | null } | null>;
   /** Appuie une touche (code physique) dans le jeu de cette machine. */
   press(code: string, holdMs?: number): Promise<void>;
-  /** Attend que l'image de cette machine soit éclairée: au noir, rien de ce qu'on tape ne compte. */
+  /** Attend l’image éclairée chez les deux, et borne le dernier noir de chacun. */
   untilLit(): Promise<void>;
   shot(name: string): Promise<string>;
 }
@@ -146,6 +147,64 @@ interface WindowWithProbe {
     setNeed(p: number, n: Need, v: number): boolean;
     setMinutes(m: number): boolean;
   };
+}
+
+/** Ce que le guetteur du noir relève dans la page du jeu. */
+interface DarkWatch {
+  readonly lit: boolean;
+  /** Dernier noir, depuis que le lieu est construit (ms). */
+  readonly dark: number;
+  /** Chargement d'avant ce noir (ms): du jeu montré par Duo, ou de l'image éteinte, au lieu construit. */
+  readonly loading: number;
+}
+
+/**
+ * Guette le noir dans la page du jeu, image après image: `untilLit`, appelé tard, n'en verrait que
+ * la fin (JG07).
+ */
+function watchTheDark(): void {
+  if (window === window.top) return;
+  const watch = { lit: false, dark: 0, loading: 0 };
+  (window as unknown as { __noir: typeof watch }).__noir = watch;
+  let since = 0;
+  let shown = false;
+  let place: string | null = null;
+  // Jeu servi par une autre origine (le tramway, par Vite): la page de Duo ne se lit pas, on compte
+  // dès l'ouverture du cadre.
+  let parentPage: Document | null = null;
+  try {
+    parentPage = window.parent.document;
+  } catch {
+    parentPage = null;
+  }
+  const look = (): void => {
+    const probe = (
+      window as unknown as { __lplSonde?: { lit(): boolean; placeId(): string | null } }
+    ).__lplSonde;
+    const lit = probe?.lit() ?? false;
+    const built = probe?.placeId() ?? null;
+    const now = performance.now();
+    if (!shown) {
+      since = now;
+      shown =
+        parentPage === null ||
+        parentPage.querySelector<HTMLElement>('.vue')?.dataset.statut === 'running';
+    }
+    if (!lit && watch.lit) {
+      since = now;
+      watch.loading = 0;
+    }
+    // « Jeu prêt »: la première image qui suit la construction du lieu. Le noir se compte de là.
+    if (built !== null && built !== place) {
+      watch.loading = now - since;
+      since = now;
+      place = built;
+    }
+    if (!lit || !watch.lit) watch.dark = now - since;
+    watch.lit = lit;
+    requestAnimationFrame(look);
+  };
+  look();
 }
 
 function gameFrame(page: Page): Frame {
@@ -191,20 +250,31 @@ function side(page: Page, who: 'hôte' | 'invité', slug: string): Side {
       await page.keyboard.up(key);
     },
     async untilLit() {
-      const start = Date.now();
-      const lit = (): Promise<boolean> =>
+      const read = (): Promise<DarkWatch> =>
         gameFrame(page).evaluate(
           () =>
-            (window as unknown as { __lplSonde?: { lit(): boolean } }).__lplSonde?.lit() ?? false,
+            (window as unknown as { __noir?: DarkWatch }).__noir ?? {
+              lit: false,
+              dark: 0,
+              loading: 0,
+            },
         );
       await expect
-        .poll(lit, { message: 'image éclairée', timeout: 60_000, intervals: [100] })
+        .poll(async () => (await read()).lit, {
+          message: `image éclairée (${who})`,
+          timeout: 60_000,
+          intervals: [100],
+        })
         .toBe(true);
-      const seconds = (Date.now() - start) / 1000;
-      appendFileSync(join(CAPTURES, 'mesures.txt'), `${slug}: noir de ${seconds.toFixed(1)} s\n`);
+      const watch = await read();
+      const seconds = watch.dark / 1000;
+      appendFileSync(
+        join(CAPTURES, 'mesures.txt'),
+        `${slug} (${who}): chargement de ${(watch.loading / 1000).toFixed(1)} s, puis noir de ${seconds.toFixed(1)} s\n`,
+      );
       expect(
         seconds,
-        'le noir est borné: délai, fondu, et l’image qui charge le lieu',
+        `le noir est borné une fois le lieu construit: délai, fondu, une image longue (${who})`,
       ).toBeLessThan(LONGEST_DARK);
     },
     async shot(name) {
@@ -291,6 +361,7 @@ export async function startDuo(
       if (window === window.top)
         localStorage.setItem('duo-sdk-dev:profil', JSON.stringify(profile));
     }, PROFILES[i] ?? PROFILES[0]);
+  for (const ctx of contexts) await ctx.addInitScript(watchTheDark);
   // Le faux hôte ouvre `/jeu/` sans paramètre: une redirection y ajoute la sonde.
   for (const ctx of options.probe === false ? [] : contexts)
     await ctx.route(
@@ -326,8 +397,19 @@ export async function startDuo(
     await expect(page.locator('.vue')).toHaveAttribute('data-statut', 'running', {
       timeout: 60_000,
     });
-  const host = side(hostPage, 'hôte', slug);
-  const guest = side(guestPage, 'invité', slug);
+  const alone = [side(hostPage, 'hôte', slug), side(guestPage, 'invité', slug)] as const;
+  // L'image éclairée chez les deux: un geste de l'un compte souvent sur ce que l'autre voit.
+  const untilLit = async (): Promise<void> => {
+    await Promise.all(
+      alone.map(async (one) => {
+        await one.untilLit();
+      }),
+    );
+  };
+  const [host, guest] = [
+    { ...alone[0], untilLit },
+    { ...alone[1], untilLit },
+  ] as const;
   /** Appelle une méthode de réglage de la sonde chez l'hôte (seule machine qui fait autorité). */
   const hostProbe = async (
     method: 'teleport' | 'setNeed' | 'setMinutes',
@@ -343,12 +425,44 @@ export async function startDuo(
     );
     if (!ok) throw new Error(`sonde de l’hôte: ${method} refusé`);
   };
+  /**
+   * Un déplacement d'un coup éteint la vue comme une porte, et l'action donnée là est oubliée (JK03):
+   * on attend que cette machine l'ait vu, puis que son image soit revenue.
+   */
+  const afterJump = async (one: Side, player: number, x: number, y: number): Promise<void> => {
+    await one.game().evaluate(
+      async ({ player, x, y }) => {
+        interface Probe {
+          lit(): boolean;
+          world(): { players: { body: { x: number; y: number } }[] } | null;
+        }
+        const probe = (window as unknown as { __lplSonde?: Probe }).__lplSonde;
+        const image = (): Promise<number> => new Promise((done) => requestAnimationFrame(done));
+        const seen = (): boolean => {
+          const body = probe?.world()?.players[player]?.body;
+          return body !== undefined && Math.hypot(body.x - x, body.y - y) < 0.5;
+        };
+        const started = performance.now();
+        while (!seen() && performance.now() - started < 3000) await image();
+        for (let i = 0; i < 2; i++) await image();
+        while (probe?.lit() === false && performance.now() - started < 60_000) await image();
+      },
+      { player, x, y },
+    );
+  };
   const duo: Duo = {
     host,
     guest,
     contexts,
     errors,
-    teleport: (player, x, y, facing) => hostProbe('teleport', [player, x, y, facing]),
+    async teleport(player, x, y, facing) {
+      await hostProbe('teleport', [player, x, y, facing]);
+      await Promise.all(
+        [host, guest].map(async (one) => {
+          await afterJump(one, player, x, y);
+        }),
+      );
+    },
     setNeed: (player, need, value) => hostProbe('setNeed', [player, need, value]),
     setMinutes: (minutes) => hostProbe('setMinutes', [minutes]),
     async until(who, label, predicate, timeoutMs = 20_000) {

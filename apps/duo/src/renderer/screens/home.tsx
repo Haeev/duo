@@ -16,10 +16,16 @@ import { Icon, Logo, PlayerName, PlayerSymbol, Sky } from '../ui/components';
 import { FullscreenSetting } from '../ui/fullscreen-setting';
 import { markScreenChange, useEscape, useInitialFocus } from '../ui/keyboard';
 import { AppUpdateBanner } from '../ui/app-update-banner';
-import { BrokenGameCard } from '../ui/broken-game';
+import { BrokenGameCard, explain } from '../ui/broken-game';
 import { UpdateBanner, gateFor, gateReason, majTextes } from '../ui/update-banner';
 import { ClockGap } from './clock-gap';
 import { PairingReminder } from './pairing-dialog';
+
+/** Rejoindre n'attend pas la fin d'une recherche: seulement une mise à jour qu'elle a trouvée. */
+function joinReason(game: GameSummary, check: UpdateCheckView): string | null {
+  const gate = gateFor(game, check);
+  return gate.kind === 'checking' ? null : gateReason(gate);
+}
 
 export type Tab = 'home' | 'library' | 'settings';
 
@@ -175,7 +181,7 @@ function Home({ state, profile }: { state: AppState; profile: Profile }): JSX.El
                 class="bouton bouton-principal bouton-grand"
                 ref={hostButton}
                 data-testid="accueil-rejoindre"
-                disabled={gateReason(gateFor(invitation.game, state.updateCheck)) !== null}
+                disabled={joinReason(invitation.game, state.updateCheck) !== null}
                 onClick={() => {
                   void send('salon:join', null);
                 }}
@@ -187,6 +193,45 @@ function Home({ state, profile }: { state: AppState; profile: Profile }): JSX.El
         </div>
       </div>
     </section>
+  );
+}
+
+/** La récente est abîmée: ce que Duo fait, pourquoi il n'y arrive pas, et le geste qui reste. */
+function NewerBroken({
+  game,
+  playable,
+}: {
+  game: GameSummary;
+  playable: boolean;
+}): JSX.Element | null {
+  if (game.newerBroken === undefined) return null;
+  const mending = game.newerBroken === 'mending';
+  const id = `recente-abimee-${game.id}`;
+  return (
+    <>
+      <p id={id} class="petit" role="status" data-testid={id}>
+        {playable
+          ? t.abime.recente(game.name, game.version, mending)
+          : t.abime.recenteEnRoute(game.name)}{' '}
+        {t.abime.sauvegardes}
+        {game.newerView !== undefined && playable && ` ${explain(game.newerView)}`}
+      </p>
+      {!mending && game.update === null && (
+        <div class="bandeau-maj-actions">
+          <button
+            type="button"
+            class="bouton bouton-secondaire"
+            aria-describedby={id}
+            data-testid={`${id}-reessayer`}
+            onClick={() => {
+              void send('update:retry', null);
+            }}
+          >
+            {t.abime.reessayer}
+          </button>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -238,7 +283,11 @@ function Library({ state }: { state: AppState }): JSX.Element {
       <AppUpdateBanner update={state.appUpdate} />
       {state.games.length === 0 && broken.length === 0 ? (
         <p class="carte" data-testid="bibliotheque-vide">
-          {t.bibliotheque.vide}
+          {state.gamesFolder === 'unreadable'
+            ? t.bibliotheque.illisible
+            : state.gamesFolder === 'reading'
+              ? t.bibliotheque.enLecture
+              : t.bibliotheque.vide}
         </p>
       ) : (
         <div
@@ -271,12 +320,7 @@ function Library({ state }: { state: AppState }): JSX.Element {
                   <span class="petit texte-second vignette-description">{game.description}</span>
                 </button>
                 <UpdateBanner game={game} check={state.updateCheck} />
-                {game.newerBroken !== undefined && (
-                  <p class="petit" role="status" data-testid={`recente-abimee-${game.id}`}>
-                    {t.abime.recente(game.name, game.version, game.newerBroken === 'mending')}{' '}
-                    {t.abime.sauvegardes}
-                  </p>
-                )}
+                <NewerBroken game={game} playable={reason === null} />
                 {reason !== null && (
                   <p class="petit texte-second" data-testid={`raison-${game.id}`}>
                     {reason}
@@ -342,7 +386,7 @@ export function InvitationBanner({
   invitation: InvitationView;
   check: UpdateCheckView;
 }): JSX.Element | null {
-  const reason = gateReason(gateFor(invitation.game, check));
+  const reason = joinReason(invitation.game, check);
   const key = invitationKey(invitation);
   const join = useInitialFocus<HTMLButtonElement>(key);
   useEscape(
@@ -456,6 +500,7 @@ function BlockedInvitationBanner({
           type="button"
           class="bouton bouton-secondaire"
           disabled
+          aria-describedby="invitation-raison"
           data-testid="invitation-rejoindre"
         >
           {t.invitation.rejoindre}

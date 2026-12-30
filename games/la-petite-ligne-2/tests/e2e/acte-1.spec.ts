@@ -18,7 +18,7 @@ const QUEST = 'le-train-de-5h12';
 const TRAVEL = (
   JSON.parse(
     readFileSync(join(import.meta.dirname, '../../donnees/commun/reglages.json'), 'utf8'),
-  ) as { travel: { minSeconds: number; arrivalSeconds: number } }
+  ) as { travel: { berthedSeconds: number; arrivalSeconds: number } }
 ).travel;
 /** Attente murale du trajet: large, la machine de recette simule au ralenti (rendu logiciel). */
 const TRIP_WALL_MS = 120_000;
@@ -71,13 +71,14 @@ test('P18 départ: la fin du prologue mène les deux sur le quai d’Aubrune', a
     w.common.place === 'aubrune' && w.common.phase === 'day';
   const landed = await duo.until(host, 'quai d’Aubrune chez hôte', onPlatform, TRIP_WALL_MS);
   // Ni attente d'un vote, ni chargement qui traîne, ni voie barrée: la scène du trajet dure
-  // `travel.minSeconds`, la descente `travel.arrivalSeconds`, et la journée reprend aussitôt.
+  // `travel.berthedSeconds` (le train est déjà à quai), la descente `travel.arrivalSeconds`, et la
+  // journée reprend aussitôt.
   const tripSeconds = (landed.tick - since) * SIM_DT;
   expect(tripSeconds, 'durée du trajet, en secondes de jeu').toBeGreaterThanOrEqual(
-    TRAVEL.minSeconds + TRAVEL.arrivalSeconds,
+    TRAVEL.berthedSeconds + TRAVEL.arrivalSeconds,
   );
   expect(tripSeconds, 'durée du trajet, en secondes de jeu').toBeLessThan(
-    TRAVEL.minSeconds + TRAVEL.arrivalSeconds + TRIP_MARGIN_SECONDS,
+    TRAVEL.berthedSeconds + TRAVEL.arrivalSeconds + TRIP_MARGIN_SECONDS,
   );
   await duo.until(guest, 'quai d’Aubrune chez invité', onPlatform, TRIP_WALL_MS);
   // « On arrive toujours au matin »: le train de nuit dépose les deux à 8 h (« Il est 8 h »).

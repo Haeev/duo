@@ -1,6 +1,7 @@
 {
  "schema": 1,
  "conditions": {
+  "a-qui-veut": {"pourquoi": "ce qui se vend rentre à 19 h; ce qui se donne reste dehors jusqu'à minuit, pour ceux qui sortent de la brasserie et du dernier tram: les fleurs d'hier, la ficelle que le chiffonnier n'a pas prise", "when": [{"type": "time_is", "from": 480, "to": 0}]},
   "boulangerie-ouverte": {"pourquoi": "la boulangerie du Terminus vend de 6 h 30 à 19 h: Eustache sort son étal avec la première fournée", "when": [{"type": "time_is", "from": 380, "to": 1140}]},
   "boutiques-ouvertes": {"pourquoi": "ce qu'un commerçant sort sur le trottoir, il le rentre: de 8 h à 19 h", "when": [{"type": "time_is", "from": 480, "to": 1140}]},
   "buvette-ouverte": {"pourquoi": "la buvette du quai 9 est là quand Raoul la tient, aux deux pointes: de 5 h à 10 h et de 17 h à 20 h", "when": [{"type": "any", "conditions": [{"type": "time_is", "from": 285, "to": 600}, {"type": "time_is", "from": 1005, "to": 1200}]}]},
@@ -15,6 +16,8 @@
   "feu-des-cochers": {"pourquoi": "les cochers attendent de 21 h à 3 h ceux qui n'ont plus de tram", "when": [{"type": "time_is", "from": 1260, "to": 180}]},
   "feu-des-porteurs": {"pourquoi": "les porteurs se chauffent de 20 h à 23 h 30, jusqu'aux derniers voyageurs", "when": [{"type": "time_is", "from": 1200, "to": 1410}]},
   "feu-des-services": {"pourquoi": "les services de nuit se relaient au feu de 21 h à 5 h (Cité, quai 9)", "when": [{"type": "time_is", "from": 1260, "to": 300}]},
+  "feu-du-chasseur": {"pourquoi": "le chasseur de la brasserie se tient dehors de 19 h à 23 h 30: il appelle les fiacres pour ceux qui sortent de table", "when": [{"type": "time_is", "from": 1140, "to": 1410}]},
+  "feu-du-dernier-tram": {"pourquoi": "les tramways laissent un feu à l'arrêt de 20 h à 23 h 30: les rames s'espacent, on attend plus longtemps", "when": [{"type": "time_is", "from": 1200, "to": 1410}]},
   "feu-du-rempailleur": {"pourquoi": "le rempailleur brûle ses chutes de 20 h à 22 h 30, puis va se coucher", "when": [{"type": "time_is", "from": 1200, "to": 1350}]},
   "jour-des-pigeons": {"pourquoi": "les pigeons se posent de 6 h 30 à 20 h; la nuit ils dorment sous le viaduc", "when": [{"type": "time_is", "from": 390, "to": 1200}]},
   "kiosque-ouvert": {"pourquoi": "Nanou sort son ardoise en ouvrant le kiosque, à 5 h 30, et la rentre à 21 h", "when": [{"type": "time_is", "from": 330, "to": 1260}]},

@@ -32,6 +32,9 @@ export const SIGN_TEXT = { pattern: /^[A-Z0-9ÀÂÇÉÈÊËÎÏÔÙÛÜ' .-]{1,2
 export const SHOP_ID = /^[a-z][a-z0-9-]{0,31}$/u;
 export const SHOP_LIST_MAX = 12;
 
+/** Côtés qui donnent sur une cour: de grandes baies, sans boutique ni porte sur la rue. */
+export const YARD_SIDES = ['north', 'east', 'south', 'west'] as const;
+
 /** Niveaux d'un immeuble, rez-de-chaussée compris; hauteur de corniche admise (m). */
 export const CITY_LEVELS = { min: 1, max: 10 } as const;
 export const CITY_CORNICE = { min: 3, max: 40 } as const;

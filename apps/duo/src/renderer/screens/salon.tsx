@@ -22,6 +22,8 @@ import { UpdateBanner, UpdateNow, gateFor, gateReason } from '../ui/update-banne
 function versionGapText(gap: NonNullable<SalonView['versionGap']>, peer: string): string {
   switch (gap.kind) {
     case 'self-older':
+      if (gap.needsDuo === true)
+        return fr`Tu as la version ${gap.selfVersion}, ${peer} a la version ${gap.peerVersion}, qui demande une version plus récente de Duo. Mets Duo à jour pour jouer ensemble.`;
       return fr`Tu as la version ${gap.selfVersion}, ${peer} a la version ${gap.peerVersion}. Mets ton jeu à jour pour jouer ensemble.`;
     case 'peer-older':
       return fr`Tu as la version ${gap.selfVersion}, ${peer} a la version ${gap.peerVersion}. ${peer} doit mettre son jeu à jour pour jouer ensemble.`;
@@ -130,6 +132,8 @@ export function Salon({
   const [saveDialog, setSaveDialog] = useState<'new' | 'copies' | 'older' | null>(null);
   const seconds = useCountdown(salon.countdownEndsAt);
   const gap = salon.versionGap;
+  /** C'est à ce jeu-ci de se mettre à jour, et ce Duo le peut. */
+  const updatesHere = gap?.kind === 'self-older' && gap.needsDuo !== true;
   const reason = gateReason(gateFor(salon.game, state.updateCheck)) ?? saveReason(salon, peerName);
   const blocked = reason !== null || gap !== null;
   const launch = launching(salon);
@@ -261,19 +265,24 @@ export function Salon({
               <Icon name="warning" /> {t.salon.connexionPerdue(peerName)}
             </p>
           )}
-          <UpdateBanner game={salon.game} check={state.updateCheck} />
+          {!(updatesHere && salon.game.update?.kind === 'failed') && (
+            <UpdateBanner game={salon.game} check={state.updateCheck} />
+          )}
           {gap !== null && (
-            <p class="texte-erreur" data-testid="salon-versions">
+            <p id="salon-versions" class="texte-erreur" data-testid="salon-versions">
               <Icon name="warning" /> {versionGapText(gap, peerName)}
             </p>
           )}
-          {gap?.kind === 'self-older' && <UpdateNow game={salon.game} check={state.updateCheck} />}
+          {updatesHere && (
+            <UpdateNow game={salon.game} gap={gap} check={state.updateCheck} host={host} />
+          )}
           <button
             type="button"
             class={`bouton bouton-grand ${salon.selfReady ? 'bouton-secondaire' : 'bouton-principal'}`}
             ref={main}
             aria-pressed={salon.selfReady}
             aria-disabled={blocked && !salon.selfReady}
+            aria-describedby={gap !== null ? 'salon-versions' : 'salon-aide'}
             data-testid="salon-pret"
             onClick={() => {
               if (blocked && !salon.selfReady) return;
@@ -282,8 +291,9 @@ export function Salon({
           >
             {salon.selfReady ? t.salon.pasEncore : t.salon.cestParti}
           </button>
-          <p class="texte-second" data-testid="salon-aide">
-            {reason ?? (host || !salon.selfReady ? t.salon.aide : t.salon.aideInvite(peerName))}
+          <p id="salon-aide" class="texte-second" data-testid="salon-aide">
+            {(gap === null ? reason : null) ??
+              (host || !salon.selfReady ? t.salon.aide : t.salon.aideInvite(peerName))}
           </p>
           {reason === null && launch !== null && (
             <p class="texte-second" data-testid="salon-partie">

@@ -445,54 +445,6 @@
    "y": 399.3
   },
   {
-   "id": "g-aiguilleurs-e-n-s-0",
-   "genre": "cafe",
-   "x": 55.7,
-   "y": 343.7
-  },
-  {
-   "id": "g-aiguilleurs-e-n-s-1",
-   "genre": "cafe",
-   "x": 59,
-   "y": 343.7
-  },
-  {
-   "id": "g-aiguilleurs-e-n-s-2",
-   "genre": "tabac",
-   "x": 62.3,
-   "y": 343.7
-  },
-  {
-   "id": "g-aiguilleurs-e-n-s-3",
-   "genre": "bazar",
-   "x": 65.7,
-   "y": 343.7
-  },
-  {
-   "id": "g-aiguilleurs-e-n-s-4",
-   "genre": "chapelier",
-   "x": 69,
-   "y": 343.7
-  },
-  {
-   "id": "g-aiguilleurs-e-n-s-1",
-   "genre": "fleuriste",
-   "x": 75.7,
-   "y": 343.7
-  },
-  {
-   "id": "g-aiguilleurs-e-n-s-2",
-   "genre": "mercerie",
-   "x": 79,
-   "y": 343.7
-  },
-  {
-   "id": "g-aiguilleurs-e-n-s-3",
-   "genre": "librairie",
-   "x": 82.3,
-   "y": 343.7
-  },
-  {
    "id": "g-aiguilleurs-e-n-o-1",
    "genre": "cafe",
    "x": 53.3,
@@ -503,78 +455,6 @@
    "genre": "cafe",
    "x": 53.3,
    "y": 341.5
-  },
-  {
-   "id": "g-aiguilleurs-e-e-s-0",
-   "genre": "cremerie",
-   "x": 76.5,
-   "y": 372.2
-  },
-  {
-   "id": "g-aiguilleurs-e-e-s-1",
-   "genre": "boulangerie",
-   "x": 79.5,
-   "y": 372.2
-  },
-  {
-   "id": "g-aiguilleurs-e-e-s-2",
-   "genre": "librairie",
-   "x": 82.5,
-   "y": 372.2
-  },
-  {
-   "id": "g-aiguilleurs-e-e-o-0",
-   "genre": "lampisterie",
-   "x": 74.3,
-   "y": 344.6
-  },
-  {
-   "id": "g-aiguilleurs-e-e-o-1",
-   "genre": "cremerie",
-   "x": 74.3,
-   "y": 347.8
-  },
-  {
-   "id": "g-aiguilleurs-e-e-o-2",
-   "genre": "horlogerie",
-   "x": 74.3,
-   "y": 351
-  },
-  {
-   "id": "g-aiguilleurs-e-e-o-3",
-   "genre": "tabac",
-   "x": 74.3,
-   "y": 354.1
-  },
-  {
-   "id": "g-aiguilleurs-e-e-o-4",
-   "genre": "cafe",
-   "x": 74.3,
-   "y": 357.3
-  },
-  {
-   "id": "g-aiguilleurs-e-e-o-0",
-   "genre": "primeurs",
-   "x": 74.3,
-   "y": 360.5
-  },
-  {
-   "id": "g-aiguilleurs-e-e-o-1",
-   "genre": "fleuriste",
-   "x": 74.3,
-   "y": 363.6
-  },
-  {
-   "id": "g-aiguilleurs-e-e-o-2",
-   "genre": "pharmacie",
-   "x": 74.3,
-   "y": 366.8
-  },
-  {
-   "id": "g-aiguilleurs-e-e-o-3",
-   "genre": "bazar",
-   "x": 74.3,
-   "y": 369.9
   },
   {
    "id": "g-aiguilleurs-e-e2-s-0",
@@ -593,66 +473,6 @@
    "genre": "cremerie",
    "x": 82.5,
    "y": 413.7
-  },
-  {
-   "id": "g-aiguilleurs-e-e2-o-0",
-   "genre": "fleuriste",
-   "x": 74.3,
-   "y": 377.1
-  },
-  {
-   "id": "g-aiguilleurs-e-e2-o-1",
-   "genre": "mercerie",
-   "x": 74.3,
-   "y": 380.2
-  },
-  {
-   "id": "g-aiguilleurs-e-e2-o-2",
-   "genre": "librairie",
-   "x": 74.3,
-   "y": 383.3
-  },
-  {
-   "id": "g-aiguilleurs-e-e2-o-3",
-   "genre": "bazar",
-   "x": 74.3,
-   "y": 386.4
-  },
-  {
-   "id": "g-aiguilleurs-e-e2-o-0",
-   "genre": "cremerie",
-   "x": 74.3,
-   "y": 389.6
-  },
-  {
-   "id": "g-aiguilleurs-e-e2-o-1",
-   "genre": "cafe",
-   "x": 74.3,
-   "y": 392.7
-  },
-  {
-   "id": "g-aiguilleurs-e-e2-o-3",
-   "genre": "mercerie",
-   "x": 74.3,
-   "y": 398.9
-  },
-  {
-   "id": "g-aiguilleurs-e-e2-o-0",
-   "genre": "horlogerie",
-   "x": 74.3,
-   "y": 402.1
-  },
-  {
-   "id": "g-aiguilleurs-e-e2-o-1",
-   "genre": "pharmacie",
-   "x": 74.3,
-   "y": 405.2
-  },
-  {
-   "id": "g-aiguilleurs-e-e2-o-2",
-   "genre": "librairie",
-   "x": 74.3,
-   "y": 408.3
   },
   {
    "id": "g-aiguilleurs-e-s-s-0",
@@ -866,7 +686,7 @@
   },
   {
    "id": "g-lampisterie-o-o-o-0",
-   "genre": "journaux",
+   "genre": "pharmacie",
    "x": 95.3,
    "y": 395.6
   },
@@ -890,13 +710,13 @@
   },
   {
    "id": "g-lampisterie-o-n-s-0",
-   "genre": "horlogerie",
+   "genre": "boulangerie",
    "x": 97.5,
    "y": 394.4
   },
   {
    "id": "g-lampisterie-o-n-s-1",
-   "genre": "pharmacie",
+   "genre": "cremerie",
    "x": 100.5,
    "y": 394.4
   },
@@ -914,7 +734,7 @@
   },
   {
    "id": "g-lampisterie-o-n-o-2",
-   "genre": "chapelier",
+   "genre": "mercerie",
    "x": 95.3,
    "y": 392.1
   },
@@ -2678,6 +2498,7 @@
   }
  ],
  "clients": {
+  "420": [],
   "495": [
    {
     "x": 53.5,
@@ -2808,6 +2629,70 @@
    {
     "x": 187.5,
     "y": 407.4
+   }
+  ],
+  "1155": [
+   {
+    "x": 53.5,
+    "y": 341.6
+   },
+   {
+    "x": 53.5,
+    "y": 343.4
+   },
+   {
+    "x": 53.5,
+    "y": 345.6
+   },
+   {
+    "x": 127.5,
+    "y": 404.6
+   },
+   {
+    "x": 139.4,
+    "y": 375.5
+   },
+   {
+    "x": 140.4,
+    "y": 357.5
+   },
+   {
+    "x": 141.5,
+    "y": 358.6
+   },
+   {
+    "x": 141.6,
+    "y": 375.5
+   },
+   {
+    "x": 187.5,
+    "y": 409.6
+   }
+  ],
+  "1245": [
+   {
+    "x": 53.5,
+    "y": 339.4
+   },
+   {
+    "x": 53.5,
+    "y": 341.6
+   },
+   {
+    "x": 127.5,
+    "y": 398.4
+   },
+   {
+    "x": 127.5,
+    "y": 400.6
+   },
+   {
+    "x": 139.4,
+    "y": 375.5
+   },
+   {
+    "x": 141.5,
+    "y": 364.6
    }
   ],
   "1320": [

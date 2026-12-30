@@ -15,7 +15,7 @@ export const SAVE_TEXTS = {
     olderStage:
       'Cette partie d’essai date d’une étape précédente du jeu et ne peut plus être reprise.',
     newer:
-      'Cette sauvegarde vient d’une version plus récente du jeu. Mets le jeu à jour pour la reprendre.',
+      'Cette partie a été jouée avec une version plus récente du jeu. Mets le jeu à jour sur cet ordinateur pour la reprendre. Rien n’a été effacé.',
     damaged: 'Cette sauvegarde est abîmée et ne peut pas être lue.',
     otherDuo: 'Cette sauvegarde appartient à un autre duo.',
     unknownPlace: 'Cette sauvegarde se déroule dans un lieu que le jeu ne connaît plus.',
