@@ -692,10 +692,7 @@ async function ready(frozen = false): Promise<Diagnostic> {
       calm = busy ? 0 : calm + 1;
       if (frames >= need && calm >= (frozen ? need : Math.min(need, s.calmFrames))) break;
       const now = performance.now();
-      if (
-        (!frozen && frames >= s.maxFrames) ||
-        now - loaded > (frozen ? s.frozenMaxMs : s.maxMs)
-      ) {
+      if ((!frozen && frames >= s.maxFrames) || now - loaded > (frozen ? s.frozenMaxMs : s.maxMs)) {
         alerts.push(
           `image pas stabilisée après ${String(frames)} images: elle peut montrer un fondu en cours`,
         );
