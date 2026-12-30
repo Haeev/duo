@@ -92,12 +92,12 @@ Préférer un dictionnaire par identifiant à un grand tableau sans `id`: il par
 | ----------------------------------------------- | ------- | ----------- | ---------------------------------------- |
 | progression, tout fait en trente jours, Aubrune | 280 710 | 29 morceaux | 4 075 faits écrits, 75 oubliés           |
 | la même, avec Hautefonte                        | 297 032 | 31 morceaux | 4 746 faits écrits, 477 oubliés          |
-| lieu, Aubrune                                   | 148 692 | 15 morceaux | dont 101 770 de meubles                  |
-| lieu, Hautefonte montée                         | 68 084  | 8 morceaux  | service, tramway et archives compris     |
-| sauvegarde, lieux livrés, au jour 999           | 430 322 |             | budget d'essai 524 288                   |
-| la même, avec Hautefonte                        | 499 336 |             | même budget; mur du manifeste: 1 048 576 |
+| lieu, Aubrune                                   | 148 743 | 15 morceaux | dont 101 821 de meubles                  |
+| lieu, Hautefonte montée                         | 68 776  | 8 morceaux  | service, tramway et archives compris     |
+| sauvegarde, lieux livrés, au jour 999           | 430 316 |             | budget d'essai 524 288                   |
+| la même, avec Hautefonte                        | 499 098 |             | même budget; mur du manifeste: 1 048 576 |
 
-Meubles d'un lieu: 400 au plus portent un état (`PLACE_BRICK_OBJECTS_MAX`, contrôlé par `valider.ts`), d'après l'état de départ de leurs briques (`initialBrickStates`), pas d'après une liste. Un siège en porte un: qui y est assis. Hautefonte en a 187, plus 637 sans état. Portée à 400 avec des sièges: 78 624 octets en 9 morceaux, et la sauvegarde tient (`tests/tailles-reelles.test.ts`). Un meuble sans état ne coûte rien à la sauvegarde et environ 34 octets à la première révision du lieu: avec 8 000 de plus, 42 morceaux sur 64. Un rangement plein coûte, lui, environ 1 Ko: 213 armoires de plus feraient déborder la sauvegarde, et c'est l'essai en octets qui le dirait, pas le compte.
+Meubles d'un lieu: 400 au plus portent un état (`PLACE_BRICK_OBJECTS_MAX`, contrôlé par `valider.ts`), d'après l'état de départ de leurs briques (`initialBrickStates`), pas d'après une liste. Un siège en porte un: qui y est assis. Hautefonte en a 179, plus 668 sans état. Portée à 400 avec des sièges: 79 716 octets en 9 morceaux, et la sauvegarde tient (`tests/tailles-reelles.test.ts`). Un meuble sans état ne coûte rien à la sauvegarde et environ 34 octets à la première révision du lieu: avec 8 000 de plus, 42 morceaux sur 64. Un rangement plein coûte, lui, environ 1 Ko: 221 armoires de plus feraient déborder la sauvegarde, et c'est l'essai en octets qui le dirait, pas le compte.
 
 Mur des 64 morceaux (`MAX_PARTS`): la progression l'atteindrait vers 8 900 faits, près du double du pire d'aujourd'hui. Au-delà, l'invité refuse la révision et garde son dernier état; s'il relance son jeu, il n'est jamais prêt. Il lit une fois l'alerte générale d'un message refusé (`session.ts`), qui n'en dit pas la cause. L'hôte le journalise dès 58 morceaux, puis en erreur au-delà de 64, une fois par séance pour la progression et pour chaque lieu (`tests/reseau-murs.test.ts`). Rien ne le dit encore au joueur qui héberge.
 

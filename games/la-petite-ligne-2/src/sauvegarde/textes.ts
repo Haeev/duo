@@ -39,7 +39,7 @@ export const SAVE_TEXTS = {
     'La sauvegarde n’a pas pu être écrite chez l’hôte ({nom}). La partie continue, mais la place libre est à vérifier sur son disque.',
   /** Le service de restaurant en cours n'était plus lisible: lui seul est perdu. */
   lostService:
-    'Le service en cours au restaurant n’a pas pu être repris : reprenez vos tabliers pour en commencer un autre. Le reste de la partie est intact.',
+    'Le service en cours n’a pas pu être repris : reprenez vos tabliers pour en commencer un autre. Le reste de la partie est intact.',
   /** Même joueur, ordinateur remplacé ou dossier de Duo refait. */
   newComputer:
     '{name} joue depuis un nouvel ordinateur. Le personnage est à recréer, le reste est repris.',
