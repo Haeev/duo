@@ -10,9 +10,10 @@ au-dessus de 200 Hz pour les haut-parleurs de portable. Chaque fabrique rend un 
 - geste-cueillette-main: petit tiré de la main sur une tige, léger claquement (reach)
 - geste-cueillette-haut: bras tendu, branchage froissé, feuilles qui frottent (reach-up)
 - geste-secoue: tronc ébranlé puis pluie de feuilles et de fruits (shake)
+- geste-filet: filet à insectes qui fend l'air, bruit doux qui monte puis retombe (net_swung)
 
 Une variante par geste pour l'instant: le plafond de poids du paquet (tests/poids-paquet.test.ts)
-ne laisse de place qu'à six fichiers courts, encodés à qualité réduite (`QUALITE_GESTES`, generer.py).
+ne laisse de place qu'à sept fichiers courts, encodés à qualité réduite (`QUALITE_GESTES`, generer.py).
 Pour ajouter des variantes (graines différentes, mêmes recettes), monter le nombre dans `SONS` et
 ajouter les fichiers à `files` du son dans sons.json; le tirage entre variantes est déjà géré.
 """
@@ -95,6 +96,15 @@ def arbre_secoue(g: np.random.Generator) -> np.ndarray:
     return y
 
 
+def filet_air(g: np.random.Generator) -> np.ndarray:
+    # Un manche léger et une poche de tulle: du souffle seul, sans claquement de fouet.
+    n = n_ech(0.2)
+    souffle = dsp.pb_variable(g.standard_normal(n), lambda s: 600 + 1900 * np.sin(np.pi * min(s / 0.2, 1.0)), type_="band")
+    y = toile(0.22)
+    poser(y, souffle * np.sin(np.pi * np.arange(n) / n) ** 1.5, 0.0)
+    return y
+
+
 Fabrique = Callable[[np.random.Generator], np.ndarray]
 
 # identifiant: (fabrique, nombre de variantes); une variante = un fichier `<id>-<n>.ogg`.
@@ -105,6 +115,7 @@ SONS: dict[str, tuple[Fabrique, int]] = {
     "geste-cueillette-main": (cueillette_main, 1),
     "geste-cueillette-haut": (cueillette_haut, 1),
     "geste-secoue": (arbre_secoue, 1),
+    "geste-filet": (filet_air, 1),
 }
 
 
