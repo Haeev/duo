@@ -38,6 +38,17 @@ const manifests = [
     .map((file) => ({ file, schema: BuildingManifestSchema })),
 ];
 
+/** Le manifeste des décors tel que le jeu livré le lit: sans `triangles`, qu'il compte lui-même. */
+function withoutTriangles(file: string, manifest: unknown): unknown {
+  if (file !== DECORS) return manifest;
+  const { models, ...rest } = manifest as DecorManifest;
+  const light = Object.entries(models).map(([id, { triangles, ...sheet }]) => {
+    expect(triangles, id).toBeGreaterThan(0);
+    return [id, sheet];
+  });
+  return { ...rest, models: Object.fromEntries(light) as unknown };
+}
+
 describe('notes de production', () => {
   it('ôtées, le jeu lit exactement les mêmes manifestes', () => {
     expect(manifests.length).toBeGreaterThan(1);
@@ -48,7 +59,9 @@ describe('notes de production', () => {
       expect(JSON.stringify(light).length, file).toBeLessThan(
         JSON.stringify(JSON.parse(text)).length,
       );
-      expect(v.parse(schema, light), file).toEqual(v.parse(schema, JSON.parse(text)));
+      expect(v.parse(schema, light), file).toEqual(
+        withoutTriangles(file, v.parse(schema, JSON.parse(text))),
+      );
     }
   });
 
@@ -193,7 +206,29 @@ describe('vraie fabrication', () => {
       .find((text) => /^[a-z ]{20,}/.test(text));
     expect(reason).toBeDefined();
     expect(code.includes(reason ?? ''), 'pourquoi de la carte').toBe(false);
-    expect(NOTES.flatMap((entry) => entry.fields)).not.toContain('triangles');
+    // `triangles` ne part que de la table des décors: le jeu lit encore celui des bâtiments. Et rien
+    // d'autre ne part que les champs listés.
+    const table = (file: string, manifest: unknown): Record<string, Record<string, unknown>> =>
+      (manifest as Record<string, Record<string, Record<string, unknown>>>)[
+        file === DECORS ? 'models' : 'batiments'
+      ] ?? {};
+    for (const { file } of manifests) {
+      const text = readFileSync(file, 'utf8');
+      const light = table(file, stripNotes(file, text));
+      const listed = NOTES.find((entry) => entry.file.test(file))?.fields ?? [];
+      expect(listed.includes('triangles'), file).toBe(file === DECORS);
+      for (const [id, sheet] of Object.entries(table(file, JSON.parse(text)))) {
+        const gone = Object.keys(sheet).filter((field) => !(field in (light[id] ?? {})));
+        // Le compte par matériau se réduit à la braise: il part d'un décor qui n'en a pas.
+        const allowed = [...listed, 'trianglesParMateriau'];
+        expect(
+          gone.filter((field) => !allowed.includes(field)),
+          `${file}, ${id}`,
+        ).toEqual([]);
+        expect(sheet.triangles, id).toBeGreaterThan(0);
+        expect('triangles' in (light[id] ?? {}), `${file}, ${id}`).toBe(file !== DECORS);
+      }
+    }
   });
 
   it('ce qui ne sert pas au départ est hors des lots du démarrage', () => {

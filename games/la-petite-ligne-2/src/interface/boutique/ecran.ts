@@ -238,13 +238,15 @@ export function createShopScreen(
         ? fill(SHOP_TEXTS.unitPrice, { objet: tile.name, prix: formatEuros(tile.unit ?? 0) }) +
           (tile.state === 'out-of-stock'
             ? SHOP_TEXTS.outOfStock
-            : tile.state === 'too-expensive'
-              ? fill(SHOP_TEXTS.tooExpensive, {
-                  montant: formatEuros(
-                    (tile.unit ?? 0) - (last?.world.players[last.me].money ?? 0),
-                  ),
-                })
-              : '')
+            : tile.state === 'share-taken'
+              ? SHOP_TEXTS.shareTaken
+              : tile.state === 'too-expensive'
+                ? fill(SHOP_TEXTS.tooExpensive, {
+                    montant: formatEuros(
+                      (tile.unit ?? 0) - (last?.world.players[last.me].money ?? 0),
+                    ),
+                  })
+                : '')
         : tile.state === 'refused'
           ? `${tile.name} : ${fill(SHOP_TEXTS.notWanted, { nom: keeperName })}`
           : fill(SHOP_TEXTS.unitOwned, {
@@ -708,12 +710,13 @@ export function createShopScreen(
   function speak(m: ShopModel, panel: HTMLElement, side: HTMLElement): void {
     const focused = panel.querySelector<HTMLElement>('.shop-tile.focus');
     const at = `${m.tab}|${String(m.focus)}`;
-    const say = panel.querySelector<HTMLElement>('.shop-say');
     const foot = panel.querySelector<HTMLElement>('.shop-foot');
     const d = m.detail;
     const lines: SpokenLine[] = [
-      ['mot', say?.textContent ?? ''],
+      ['mot', message?.text ?? ''],
       ['enseigne', panel.getAttribute('aria-label') ?? ''],
+      // Comment on paie, une fois: l'écriteau revient à l'oeil sans couper la lecture de la une.
+      ['principe', m.shop.unattended?.principle ?? ''],
     ];
     if (m.shop.unattended === undefined)
       lines.push(['onglet', m.tab === 'buy' ? SHOP_TEXTS.buy : SHOP_TEXTS.sell]);
@@ -742,6 +745,7 @@ export function createShopScreen(
               etat: d.chestPart > 0 ? SHOP_TEXTS.yes : SHOP_TEXTS.no,
             }),
       ]);
+    lines.push(['parler', panel.querySelector('.shop-talk')?.getAttribute('aria-label') ?? '']);
     for (const text of [...spokenKeys(side), ...(foot === null ? [] : spokenKeys(foot))])
       lines.push(['touches', text]);
     voice.say(lines);

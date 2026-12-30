@@ -3,11 +3,12 @@ import type { Tour } from './plan.ts';
 import { REGLAGES } from './reglages.ts';
 import { ecartCorps, type Joueur, type Voiture } from './voitures.ts';
 
-export const SORTES = ['aucun', 'plantes', 'relais', 'marchent', 'parlent'] as const;
+export const SORTES = ['aucun', 'plantes', 'relais', 'marchent', 'parlent', 'occupes'] as const;
 /**
  * `plantes`: chacun se plante sur une file, 1 à 2 min, puis ailleurs. `relais`: au même endroit, l'un
  * remplace l'autre toutes les 15 s, 4 min durant. `marchent`: ils longent les files et les coupent en
  * courant. `parlent`: chacun ouvre un dialogue sur une file; il est d'abord posé au bord.
+ * `occupes`: comme `plantes`, mais en dialogue et restés sur la file, au pire cas: rien ne les touche.
  */
 export type Sorte = (typeof SORTES)[number];
 
@@ -27,6 +28,8 @@ export class Joueurs {
   ];
   private readonly files = [0, 0];
   private graine: number;
+  /** Le bord de l'endroit gardé: un long calcul, fait une fois. */
+  private bord: { x: number; y: number; libre: { x: number; y: number } } | null = null;
 
   constructor(
     private readonly sorte: Exclude<Sorte, 'aucun'>,
@@ -35,6 +38,7 @@ export class Joueurs {
     private readonly bouche: (x: number, y: number) => boolean,
   ) {
     this.graine = graine * 7919;
+    if (sorte === 'occupes') for (const j of this.liste) j.occupe = true;
   }
 
   private hasard(): number {
@@ -85,7 +89,7 @@ export class Joueurs {
       // Il rejoint sa place à pied, sans entrer dans une voiture.
       const d = Math.hypot(but.x - j.x, but.y - j.y);
       if (d < 0.05) return;
-      if (this.sorte === 'plantes') return;
+      if (this.sorte === 'plantes' || this.sorte === 'occupes') return;
       const pas = Math.min(d, (this.sorte === 'marchent' && k === 1 ? COURSE : MARCHE) * dt);
       const x = j.x + ((but.x - j.x) / d) * pas;
       const y = j.y + ((but.y - j.y) / d) * pas;
@@ -134,7 +138,8 @@ export class Joueurs {
     const i = this.rangs[0] ?? 0;
     const x = tour.x[i] ?? 0;
     const y = tour.y[i] ?? 0;
-    const bord = this.auBord(x, y);
+    if (this.bord?.x !== x || this.bord.y !== y) this.bord = { x, y, libre: this.auBord(x, y) };
+    const bord = this.bord.libre;
     const premier = Math.floor(t / 15) % 2;
     Object.assign(this.buts[premier] ?? {}, { x, y });
     Object.assign(this.buts[1 - premier] ?? {}, bord);
