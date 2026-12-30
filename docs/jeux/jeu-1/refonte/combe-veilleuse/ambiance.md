@@ -250,15 +250,7 @@ Le défaut vu à l'auberge est général: six poteaux sur douze sont à 50 cm ou
 
 ### Les deux outils
 
-`tests/aides-combe.ts` est fait (2026-12-30). `outils/planche-relief.ts` attend que l'équipe du relief le libère; le changement a été essayé sur une copie jetée ensuite, et la planche sort éteinte.
-
-`outils/planche-relief.ts`, à faire, avant la ligne 86 (`existsSync` y est déjà importé):
-
-```ts
-const climat = path.join(plan, '..', 'climat.json');
-if (existsSync(climat))
-  files[`lieux/${LIEU}/climat.json`] = JSON.parse(readFileSync(climat, 'utf8')) as unknown;
-```
+`tests/aides-combe.ts` et `outils/planche-relief.ts` lisent le climat du lieu depuis le 2026-12-30 (planche: `outil-planche-relief.webp`). La seconde photographie parfois les personnages avant la fin de leur chargement (mannequins, ou corps sans leurs couleurs): pour juger leur lisibilité, se fier aux planches de l'Atelier.
 
 ## 11. Charger les fiches avec le lieu, et non au démarrage
 
