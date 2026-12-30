@@ -76,6 +76,16 @@ function seuilDehors(
   return { arrivee, devant: bande(arrivee, sens, degagement) };
 }
 
+/** L'objet tient-il au sol ? Ni au mur, ni au plafond, ni posé sur un autre meuble. */
+export function estAuSol(o: CarteArbres['objects'][number], donnees: DonneesPose): boolean {
+  const fiche = donnees.fiches.get(o.type);
+  return (
+    fiche !== undefined &&
+    typeof o.on !== 'string' &&
+    !HORS_SOL.includes(resoudrePose(fiche, donnees.familles).appui)
+  );
+}
+
 /**
  * Les objets posés devant la porte d'un bâtiment. `largeurs`: la largeur des portes plus larges
  * qu'une case, par bâtiment (`porte.largeur` de sa fiche).
@@ -89,8 +99,7 @@ export function controlerPortes(
   if (!reglage.active) return [];
   const auSol = carte.objects.flatMap((o) => {
     const fiche = donnees.fiches.get(o.type);
-    if (fiche === undefined || typeof o.on === 'string') return [];
-    if (HORS_SOL.includes(resoudrePose(fiche, donnees.familles).appui)) return [];
+    if (fiche === undefined || !estAuSol(o, donnees)) return [];
     const rotation = (((o.rotation % 4) + 4) % 4) as 0 | 1 | 2 | 3;
     return [{ o, emprise: boite(o.x, o.y, fiche.w, fiche.h, rotation) }];
   });
