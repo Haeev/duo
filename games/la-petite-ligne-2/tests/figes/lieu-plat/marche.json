@@ -1,0 +1,14 @@
+{
+  "walkSpeed": 1.5,
+  "runSpeed": 3.2,
+  "radius": 0.3,
+  "accelSeconds": 0.15,
+  "brakeSeconds": 0.1,
+  "runShiftSeconds": 0.4,
+  "deadzone": 0.1,
+  "cornerNudgeStep": 0.05,
+  "cornerNudgeMax": 0.35,
+  "stuckSeconds": 1,
+  "freeCellRadius": 8,
+  "standUpGap": 0.05
+}

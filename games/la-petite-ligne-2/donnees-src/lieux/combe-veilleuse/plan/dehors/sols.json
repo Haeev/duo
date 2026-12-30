@@ -3,7 +3,8 @@
  "parcelles": [
   {"nom": "placette de la Fontaine", "rect": [28, 144, 24, 22], "couleur": "#cfc2a8", "nature": "place"},
   {"nom": "cour de la gare", "rect": [8, 218, 46, 4], "couleur": "#cfc2a8", "nature": "place"},
-  {"nom": "bout de quai", "rect": [62, 188, 32, 8], "couleur": "#b29468", "nature": "chemin"}
+  {"nom": "bout de quai", "rect": [62, 188, 32, 8], "couleur": "#b29468", "nature": "chemin"},
+  {"nom": "îlot du tilleul, terre défoncée par les racines", "rect": [31, 146, 3, 3], "couleur": "#b29468", "nature": "chemin"}
  ],
  "par_zone": {"terminus": "herbe-rase", "grand-rue": "herbe-rase"},
  "par_chemin": {"route": "empierre", "rue": "paves", "chemin": "terre", "sentier": "terre-tassee", "voie": "ballast", "interieur": "pierre", "escalier": "pierre"},

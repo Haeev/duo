@@ -29,6 +29,13 @@
   {"id": "brasero-bas", "type": "brasero", "x": 49.5, "y": 160.5, "rotation": 0, "pourquoi": "le feu du bas de la rue, à deux pas de l'arrivée de la rampe", "acte": 1},
   {"id": "brasero-milieu", "type": "brasero", "x": 99.5, "y": 160.5, "rotation": 0, "pourquoi": "dans la trouée, à l'abri du vent de la rue", "acte": 1},
   {"id": "brasero-haut", "type": "brasero", "x": 139.5, "y": 158.5, "rotation": 0, "pourquoi": "le feu du haut de la rue", "acte": 1},
+  {"id": "bordure-tilleul-n1", "type": "bordure-de-carre", "x": 31.5, "y": 146, "rotation": 0, "pourquoi": "une des sept planches qui restent autour du carré du tilleul; les racines ont soulevé et descellé les cinq autres, d'où les trous de la bordure", "acte": 1},
+  {"id": "bordure-tilleul-n2", "type": "bordure-de-carre", "x": 32.5, "y": 146, "rotation": 0, "pourquoi": "une des sept planches qui restent autour du carré du tilleul; les racines ont soulevé et descellé les cinq autres, d'où les trous de la bordure", "acte": 1},
+  {"id": "bordure-tilleul-e1", "type": "bordure-de-carre", "x": 34, "y": 146.5, "rotation": 1, "pourquoi": "une des sept planches qui restent autour du carré du tilleul; les racines ont soulevé et descellé les cinq autres, d'où les trous de la bordure", "acte": 1},
+  {"id": "bordure-tilleul-e3", "type": "bordure-de-carre", "x": 34, "y": 148.5, "rotation": 1, "pourquoi": "une des sept planches qui restent autour du carré du tilleul; les racines ont soulevé et descellé les cinq autres, d'où les trous de la bordure", "acte": 1},
+  {"id": "bordure-tilleul-s3", "type": "bordure-de-carre", "x": 33.5, "y": 149, "rotation": 0, "pourquoi": "une des sept planches qui restent autour du carré du tilleul; les racines ont soulevé et descellé les cinq autres, d'où les trous de la bordure", "acte": 1},
+  {"id": "bordure-tilleul-o2", "type": "bordure-de-carre", "x": 31, "y": 147.5, "rotation": 1, "pourquoi": "une des sept planches qui restent autour du carré du tilleul; les racines ont soulevé et descellé les cinq autres, d'où les trous de la bordure", "acte": 1},
+  {"id": "bordure-tilleul-o3", "type": "bordure-de-carre", "x": 31, "y": 148.5, "rotation": 1, "pourquoi": "une des sept planches qui restent autour du carré du tilleul; les racines ont soulevé et descellé les cinq autres, d'où les trous de la bordure", "acte": 1},
   {"id": "banc-de-la-trouee", "type": "banc", "x": 101.5, "y": 163.5, "rotation": 0, "pourquoi": "il regarde la combe par la trouée d'une maison tombée il y a longtemps", "acte": 1}
  ]
 }
