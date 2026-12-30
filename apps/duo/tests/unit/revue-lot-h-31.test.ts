@@ -1,6 +1,7 @@
 // Vingt-huitième tranche du lot H (réponses du 30 décembre 2026, 6 h 49).
 import type * as Fs from 'node:fs';
-import { rm, writeFile } from 'node:fs/promises';
+import type * as FsPromises from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { SimNetwork } from '@duo/liaison/sim';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -13,6 +14,8 @@ vi.setConfig({ testTimeout: 20_000 });
 
 /** Le disque ne répond plus aux écritures d'un téléchargement: le vrai flux de Node attend sa réponse. */
 let mute = false;
+/** Relecture de ce qui est déjà reçu: muette, ou lente mais vivante. */
+let reread: 'sound' | 'mute' | 'slow' = 'sound';
 vi.mock('node:fs', async (original) => {
   const real = await original<typeof Fs>();
   return {
@@ -31,6 +34,34 @@ vi.mock('node:fs', async (original) => {
             }
           : {}),
       }),
+    createReadStream: (file: string, options?: object) => {
+      if (reread === 'sound' || !file.includes('.incoming'))
+        return real.createReadStream(file, options);
+      const read = (...args: Parameters<typeof real.read>): void => {
+        if (reread === 'slow')
+          setTimeout(() => {
+            real.read(...args);
+          }, 60);
+      };
+      return real.createReadStream(file, {
+        ...options,
+        ...(reread === 'slow' ? { highWaterMark: 50 } : {}),
+        fs: { open: real.open, close: real.close, read },
+      });
+    },
+  };
+});
+
+/** Dossier de version qu'un antivirus abîme à chaque pose. */
+let spoil: string | null = null;
+vi.mock('node:fs/promises', async (original) => {
+  const real = await original<typeof FsPromises>();
+  return {
+    ...real,
+    rename: async (from: string, to: string) => {
+      await real.rename(from, to);
+      if (to === spoil) await real.writeFile(path.join(to, 'jeu.js'), '');
+    },
   };
 });
 
@@ -42,6 +73,8 @@ beforeAll(async () => {
 let running: { net: SimNetwork; a: Machine; library: GameLibrary } | null = null;
 afterEach(async () => {
   mute = false;
+  reread = 'sound';
+  spoil = null;
   running?.library.stop();
   if (running !== null) await shutdown(running.net, running.a);
   running = null;
@@ -115,6 +148,48 @@ describe('GL06: plus rien n’avance, disque ou connexion', () => {
   });
 });
 
+describe('relecture de ce qui était déjà reçu', () => {
+  /** Une version 1.1.0 dont `count` octets attendent dans `.incoming`; tous si absent. */
+  async function waiting(count?: number): Promise<{ a: Machine; shelf: Shelf }> {
+    const both = await alone({ downloadStallMs: 200 });
+    const { shelf } = both;
+    await shelf.library.importFile(packages.archive('1.0.0'));
+    const incoming = path.join(path.dirname(shelf.dir), '.incoming');
+    await mkdir(incoming, { recursive: true });
+    const bytes = await readFile(packages.archive('1.1.0'));
+    await writeFile(path.join(incoming, `${REAL_ID}-1.1.0.duogame.part`), bytes.subarray(0, count));
+    return both;
+  }
+  for (const [name, count] of [
+    ['le début', 200],
+    ['tout le paquet', undefined],
+  ] as const)
+    it(`${name} ne se relit plus: c’est le disque, et rien ne reste figé`, async () => {
+      const { a, shelf } = await waiting(count);
+      reread = 'mute';
+      await shelf.library.updater?.check();
+      expect(shown(a)?.update).toMatchObject({ kind: 'failed', cause: 'install', why: 'stuck' });
+      // Le disque répond de nouveau: l'essai suivant aboutit.
+      reread = 'sound';
+      await shelf.library.updater?.check();
+      expect(shown(a)?.version).toBe('1.1.0');
+    });
+
+  it('relecture lente mais vivante: plus longue que le silence toléré, elle aboutit', async () => {
+    const { a, shelf } = await waiting(400);
+    shelf.online.respond = (bytes, range) =>
+      new Response(new Uint8Array(bytes.subarray(range === null ? 0 : 400)), {
+        status: range === null ? 200 : 206,
+        headers: range === null ? {} : { 'content-range': 'bytes 400-1/2' },
+      });
+    reread = 'slow';
+    const from = performance.now();
+    await shelf.library.updater?.check();
+    expect(performance.now() - from).toBeGreaterThan(400);
+    expect(shown(a)?.version).toBe('1.1.0');
+  });
+});
+
 describe('une version plus ancienne remise à la place d’un jeu abîmé', () => {
   async function older(options: Options): Promise<{ a: Machine; shelf: Shelf }> {
     const both = await alone(options);
@@ -148,6 +223,31 @@ describe('une version plus ancienne remise à la place d’un jeu abîmé', () =
     const after = shelf.online.searches;
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(shelf.online.searches).toBeLessThanOrEqual(after + 1);
+  });
+
+  it('la récente vient d’échouer à le réparer: elle ne chasse pas en boucle l’ancienne qui marche', async () => {
+    const { a, shelf } = await alone();
+    // Un antivirus vide un fichier de la 1.1.0 dès qu'elle est posée.
+    spoil = path.join(shelf.dir, '1.1.0');
+    await shelf.library.importFile(packages.archive('1.1.0'));
+    shelf.library.start();
+    shelf.library.recheck();
+    const downloaded = (): number => shelf.online.downloads;
+    await eventually(() => {
+      expect(downloaded()).toBe(1);
+      expect(a.state().brokenGames?.[0]?.state).toBe('failed');
+    });
+    await a.platform.handleIntent('library:install-file', null);
+    await a.platform.handleIntent('library:install-older', null);
+    expect(shown(a)?.version).toBe('1.0.0');
+    for (let turn = 0; turn < 3; turn += 1) await shelf.library.updater?.check();
+    expect([downloaded(), shown(a)?.version]).toEqual([1, '1.0.0']);
+    // Demandé par le joueur, et l'antivirus réglé: elle revient.
+    spoil = null;
+    shelf.library.retry();
+    await eventually(() => {
+      expect(shown(a)?.version).toBe('1.1.0');
+    });
   });
 });
 
