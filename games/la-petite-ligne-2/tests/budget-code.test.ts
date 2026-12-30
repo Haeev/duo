@@ -121,6 +121,29 @@ describe('budget du démarrage', () => {
     expect(emballer(), 'le même dossier, accepté').toMatchObject({ status: 0 });
   }, 30_000);
 
+  it('GW05, GW06: dit ce qui se lit avant la première image et le poids des styles, sans rien refuser', async () => {
+    const poids = (motif: RegExp): number =>
+      readdirSync(path.join(racine, 'dist', 'assets'))
+        .filter((nom) => motif.test(nom))
+        .reduce((n, nom) => n + statSync(path.join(racine, 'dist', 'assets', nom)).size, 0);
+    dits.length = 0;
+    const demarrage = await fabriquer();
+    const style = poids(/\.css$/);
+    expect(style).toBeGreaterThan(0);
+    expect(dits.join('\n')).toContain(`avant la première image: ${String(demarrage)} octets`);
+    expect(dits.join('\n')).toContain(`0 octets avant la première image, ${String(style)} en tout`);
+    // Le lot tardif, si le jeu l'attend: son code et son style comptent, le plafond ne bouge pas.
+    dits.length = 0;
+    await fabriquer({ awaited: ['tardif'], startup: demarrage });
+    expect(dits.join('\n')).toContain(`avant la première image: ${String(poids(/\.js$/))} octets`);
+    expect(dits.join('\n')).toContain(
+      `${String(style)} octets avant la première image, ${String(style)} en tout`,
+    );
+    dits.length = 0;
+    await fabriquer({ awaited: ['renomme'] });
+    expect(dits.join('\n')).toMatch(/INCOMPLET, lot attendu introuvable: renomme/);
+  });
+
   it('le jeu le branche, avec le plafond décidé', () => {
     const config = readFileSync(new URL('../vite.config.ts', import.meta.url), 'utf8');
     expect(config).toMatch(/^const STARTUP_BUDGET = 2_700_000;$/m);
