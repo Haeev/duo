@@ -464,3 +464,75 @@ export const TILE_SETTINGS = {
 } as const;
 
 export type TileSettings = typeof TILE_SETTINGS;
+
+/** Le pied d'un arbre dans un sol pavé (`pied-d-arbre.ts`). Longueurs en mètres. */
+export interface FootStyle {
+  readonly pourquoi: string;
+  /** Côté du carré, et le plus étroit quand la chaussée est tout près. */
+  readonly side: number;
+  readonly least: number;
+  /** Ce qui s'enfonce sous le sol: rien ne flotte sur un pavé bombé. */
+  readonly bury: number;
+  readonly earth: { readonly top: number; readonly look: FootLook };
+  /** Le tour, en morceaux: largeur, longueur, dessus au-dessus du sol, joint, écart de hauteur. */
+  readonly rim: {
+    readonly width: number;
+    readonly length: number;
+    readonly top: number;
+    readonly joint: number;
+    readonly uneven: number;
+    readonly look: FootLook;
+  };
+  /** Barreaux d'une grille: pas, largeur, retrait sous le cadre, trou du tronc. */
+  readonly bars?: {
+    readonly step: number;
+    readonly width: number;
+    readonly drop: number;
+    readonly hole: number;
+  };
+}
+interface FootLook {
+  readonly color: string;
+  readonly layer: 'dirt' | 'tile' | 'plain';
+}
+
+export const TREE_FEET: {
+  /** Un style par nature de sol pavée; une nature absente n'a pas de pied (herbe, chaussée). */
+  readonly byNature: Readonly<Record<string, FootStyle | undefined>>;
+  /** Modèle d'une grille posée au plan: l'arbre qui en a une n'en reçoit pas d'autre. */
+  readonly grate: string;
+  /** Retrait devant une autre nature de sol, et pas de la recherche. */
+  readonly clear: number;
+  readonly step: number;
+} = {
+  byNature: {
+    place: {
+      pourquoi:
+        'la place du bourg: on a levé les pavés pour planter le tilleul, et rebordé la terre avec eux',
+      side: 1.5,
+      least: 1,
+      bury: 0.08,
+      earth: { top: 0.025, look: { color: '#8a6a4a', layer: 'dirt' } },
+      rim: {
+        ...{ width: 0.2, length: 0.36, top: 0.06, joint: 0.02, uneven: 0.015 },
+        look: { color: '#d2c3a4', layer: 'tile' },
+      },
+    },
+    trottoir: {
+      pourquoi:
+        'le trottoir de ville: une grille de fonte à fleur du pavé, l’eau y descend et le passant marche dessus',
+      side: 1.4,
+      least: 0.9,
+      bury: 0.08,
+      earth: { top: 0.012, look: { color: '#4a392c', layer: 'dirt' } },
+      rim: {
+        ...{ width: 0.09, length: 2, top: 0.045, joint: 0, uneven: 0 },
+        look: { color: '#2f5a4b', layer: 'plain' },
+      },
+      bars: { step: 0.17, width: 0.07, drop: 0.008, hole: 0.56 },
+    },
+  },
+  grate: 'tree-grate',
+  clear: 0.1,
+  step: 0.05,
+};
