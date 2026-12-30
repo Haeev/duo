@@ -149,6 +149,8 @@ const ATELIER = {
     maxMs: 30_000,
     /** Vue figée: images données à l'horloge une fois tout chargé, toujours le même nombre. */
     frozenFrames: 24,
+    /** Et plus longtemps pour tout charger: une grande ville demande une minute en rendu logiciel. */
+    frozenMaxMs: 150_000,
     /** On rend la main au navigateur au moins tous les (ms): décodage des textures, messages. */
     yieldMs: 60,
   },
@@ -676,7 +678,10 @@ async function ready(frozen = false): Promise<Diagnostic> {
       calm = busy ? 0 : calm + 1;
       if (frames >= need && calm >= (frozen ? need : Math.min(need, s.calmFrames))) break;
       const now = performance.now();
-      if (frames >= s.maxFrames || now - started > s.maxMs) {
+      if (
+        (!frozen && frames >= s.maxFrames) ||
+        now - started > (frozen ? s.frozenMaxMs : s.maxMs)
+      ) {
         alerts.push(
           `image pas stabilisée après ${String(frames)} images: elle peut montrer un fondu en cours`,
         );
