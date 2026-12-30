@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "g8f",
+  "nom": "maison vide (les Rouvière)",
+  "detail": "partis en 2001, la dernière famille: volets fermés avec soin, un seul a lâché, et le toit a cédé quand même",
+  "emprise": {
+    "largeur": 7,
+    "profondeur": 8
+  },
+  "budget": 4200,
+  "niveaux": 1,
+  "finition": "crepi",
+  "couleurs": {
+    "murs": "enduit_lichen",
+    "toit": "ardoise",
+    "volets": "rouge_passe",
+    "porte": "rouge_passe"
+  },
+  "toit": {
+    "forme": "deux-pans",
+    "pente": 34,
+    "faitage": "est-ouest"
+  },
+  "porte": {
+    "facade": "ouest",
+    "position": 0.5,
+    "modele": "condamnee"
+  },
+  "facades": {
+    "ouest": {
+      "rdc": [
+        "porte"
+      ]
+    },
+    "sud": {
+      "rdc": [
+        "fenetre-close",
+        "fenetre-pendue"
+      ]
+    },
+    "est": {
+      "rdc": [
+        "fenetre-close",
+        "fenetre-close"
+      ]
+    },
+    "nord": {
+      "rdc": [
+        "fenetre-close",
+        "fenetre-etoile"
+      ]
+    }
+  },
+  "options": [
+    {
+      "piece": "cheminee",
+      "forme": "souche",
+      "position": 0.8
+    }
+  ],
+  "abandon": {
+    "trous": [
+      {
+        "pan": "sud",
+        "u": -1.1,
+        "bas": 1.3,
+        "large": 1.9,
+        "haut": 1.8
+      }
+    ],
+    "manque": 0.04,
+    "glisse": 0.1,
+    "creux": 0.1
+  }
+}
