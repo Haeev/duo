@@ -17,6 +17,7 @@ import { postureOf } from '../../simulation/briques/postures';
 import { feastOfScene, feastSceneLeft, type FeastScene } from '../../simulation/quetes/fetes';
 import { canSkipNight } from '../../simulation/noyau/horloge';
 import { sceneIsOpen } from '../../simulation/quetes/lecture';
+import { gestureInReach } from '../../simulation/scenes/portee';
 import { dayItClosed, sceneIsStale } from '../../simulation/scenes/attente';
 import { watchKeys } from '../clavier-perdu';
 import { el, setAttr, setText, toggle } from '../dom';
@@ -723,7 +724,8 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       }
     },
     active() {
-      return visible && (model?.hasGesture ?? false);
+      if (!visible || latest === null || model?.hasGesture !== true) return false;
+      return gestureInReach({ world: latest.world, content: options.content }, latest.me);
     },
     dispose() {
       keyTarget.removeEventListener('keydown', onDown);

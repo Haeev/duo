@@ -1,0 +1,23 @@
+/**
+ * La touche d'action est-elle à la scène, pour ce joueur ? Seulement s'il est là où se fait son geste:
+ * ailleurs en ville, il parle, ouvre, monte, mange et pêche comme tous les jours, même si une scène
+ * laissée en route attend encore. La même mesure que l'envoi des touches (`gestureAsked`,
+ * `choiceTakesKeys`), plus le geste de se tenir quelque part. Vaut chez l'hôte et l'invité.
+ */
+import type { PlayerIndex } from '../../donnees/schemas/communs';
+import type { Look } from '../briques/types';
+import { atGesture, awaitOf, isThere } from './attente';
+import { playerOfRole } from './roles';
+
+export function gestureInReach(look: Look, player: PlayerIndex): boolean {
+  const run = look.world.common.story?.scene ?? null;
+  const def = run === null ? undefined : look.content.places[run.place]?.scenes[run.id];
+  const beat = run === null || def === undefined ? null : awaitOf(def, run);
+  if (run === null || beat === null) return false;
+  return beat.parts.some(
+    (part) =>
+      part.gesture !== undefined &&
+      playerOfRole(run, part.role) === player &&
+      (isThere(look, run, part) ?? atGesture(look, run, part.role, player)),
+  );
+}
