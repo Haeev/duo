@@ -15,6 +15,6 @@ Au plus près, il reste 0,6 m libres entre deux voitures (fiacre attelé de 4,9 
 
 À lever quand ça roulera, parce que sur une file, sur un arrêt ou à la place de celles qui rouleront (14 sur 36 à l'arrêt aujourd'hui): ville-fiacre-1, ville-fiacre-2, ville-voiture-buffet-2, ville-voiture-lamp-3, ville-voiture-compagnie-s-1, ville-voiture-compagnie-s-2, ville-voiture-aiguilleurs-2, ville-voiture-voyageurs-1, ville-voiture-voyageurs-2, ville-voiture-terminus-1, ville-voiture-terminus-4, ville-voiture-terminus-3, ville-voiture-aiguilleurs-5, ville-aiguilleurs-charrette.
 
-À tourner dans le sens de leur rue: ville-voiture-lamp-2 (nord).
+À tourner dans le sens de leur rue: aucune.
 
 Où la foule coupe une file (la Lampisterie et le carrefour sont peints, plan.md 5.8): (124; 389), 5 x 4 m, du hall et de la Lampisterie vers la rue des Voyageurs et le tram; (119; 414), 8 x 6 m, le carrefour: la Cité, le Terminus, la gare; (178; 392), 6 x 5 m, de la rue des Voyageurs au boulevard; (178; 412), 6 x 5 m, du Terminus au boulevard; (190.5; 376), 5 x 5 m, l'arrêt du tram; (178; 350), 5 x 5 m, l'Horloge; (49; 326), 7 x 5 m, les Aiguilleurs et le siège; (86; 328), 5 x 7 m, de la gare au siège; (87; 413), 5 x 5 m, le Terminus; (45; 413), 5 x 5 m, les logements des Aiguilleurs.

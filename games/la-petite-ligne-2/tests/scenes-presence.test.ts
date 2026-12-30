@@ -396,7 +396,9 @@ describe('présence des joueurs pendant une attente', () => {
     const sim = vigil();
     moveTo(sim, 0, 'pn-s');
     moveTo(sim, 1, 'quai');
-    sim.world.minutes = 345 + SCENE_WAITING.onStageMinutes + 10;
+    // À +10, l'heure figée resterait pile à la limite des 120 min: l'essai ne la passait que parce que
+    // l'heure repartait au bout de 60 s sans geste (90 maintenant).
+    sim.world.minutes = 345 + SCENE_WAITING.onStageMinutes + 11;
     // Ils essaient depuis plus d'une minute, un appui toutes les vingt secondes.
     for (let i = 0; i < 100 * 30; i++) stepHeld(sim, i % 600 < 30 ? [0] : []);
     const back = reopen(sim);

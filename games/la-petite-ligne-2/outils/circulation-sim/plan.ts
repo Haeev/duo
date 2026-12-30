@@ -9,6 +9,8 @@ import * as v from 'valibot';
 
 const Nombre = v.pipe(v.number(), v.finite());
 const PlanSchema = v.object({
+  /** Véhicules immobiles d'aujourd'hui que le plan retire quand ceux-ci rouleront. */
+  aLever: v.array(v.string()),
   tours: v.array(
     v.object({
       id: v.string(),
