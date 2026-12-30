@@ -247,6 +247,8 @@ export interface PlatformDeps {
   readonly parkedVersion?: (id: string) => string | null;
   /** « Réessayer » l'a redemandée, et elle n'est pas encore revenue. */
   readonly isReturnAsked?: (id: string) => boolean;
+  /** Duo cherche en ce moment à la remettre depuis une archive d'ici. */
+  readonly isReturning?: (id: string) => boolean;
   readonly gamesFolder?: () => 'reading' | 'unreadable' | null;
   /** Avis de nouvelle version de Duo (M-35); `null` sans fichier de version (versions de test). */
   readonly appUpdate: AppUpdateControls | null;
@@ -369,6 +371,8 @@ export class Platform {
   private profile: Profile | null;
   private settings: SettingsFile;
   private games = new Map<string, GameEntry>();
+  /** Jeu du salon où l'on est, passé de sa version installée à celle fournie avec Duo. */
+  private relayed: string | null = null;
   /** Sauvegarde lisible de chaque jeu, et la tête dont elle vient. */
   private readonly slots = new Map<string, SlotStatus>();
   private readonly timings: Timings;
@@ -1342,7 +1346,8 @@ export class Platform {
   async setGames(games: readonly GameEntry[]): Promise<void> {
     const before = this.games;
     this.games = new Map(games.map((game) => [game.manifest.id, game]));
-    this.leaveBrokenSalon(before);
+    this.watchRelay(before);
+    this.leaveBrokenSalon();
     this.tellGames();
     await this.refreshSaveSummaries();
     // Un jeu arrivé ou mis à jour depuis la connexion n'a pas été comparé (ou pas avec le plafond
@@ -1368,19 +1373,29 @@ export class Platform {
     this.publish();
   }
 
+  /** La version fournie avec Duo prend la place de l'installée, abîmée, dans le salon où l'on est. */
+  private watchRelay(before: ReadonlyMap<string, GameEntry>): void {
+    const id = this.active()?.session.salon?.game.id;
+    if (id === undefined) return;
+    const now = this.games.get(id)?.source;
+    if (now !== 'bundled') this.relayed = null;
+    else if (before.get(id)?.source === 'installed') this.relayed = id;
+  }
+
   /** Son jeu ne peut plus se lancer ici: le salon se ferme chez les deux, et la réparation peut commencer. */
-  private leaveBrokenSalon(before: ReadonlyMap<string, GameEntry>): void {
+  private leaveBrokenSalon(): void {
     const active = this.active();
     const id = active?.session.salon?.game.id;
     if (active === null || id === undefined || active.session.match !== null) return;
-    // La version fournie avec Duo vient de prendre le relais: salon ouvert, la récente ne se réparerait
-    // pas, et les deux joueurs resteraient face à face avec deux versions.
+    // La version fournie avec Duo a pris le relais, peut-être avant que la partie soit finie ici: salon
+    // ouvert, la récente ne se réparerait pas, et les deux joueurs resteraient avec deux versions.
     const replaced =
-      before.get(id)?.source === 'installed' && this.games.get(id)?.source === 'bundled'
+      this.relayed === id
         ? (this.deps.brokenGames?.().find((game) => game.id === id) ?? null)
         : null;
     const broken = this.brokenGame(id) ?? replaced;
     if (this.games.has(id) && broken === null) return;
+    this.relayed = null;
     const retained = broken?.held === true ? { held: true as const } : {};
     // « Retour au salon » serait faux: il se ferme.
     if (this.notice === null || this.notice.kind === 'load-failed')
@@ -2181,6 +2196,7 @@ export class Platform {
     return {
       parkedVersion: parked,
       ...(this.deps.isReturnAsked?.(id) === true ? { returnAsked: true as const } : {}),
+      ...(this.deps.isReturning?.(id) === true ? { returning: true as const } : {}),
     };
   }
 
@@ -2721,6 +2737,8 @@ export class Platform {
         this.sessions = event.sessions;
         this.withdrawReady();
         this.reconcileMatch();
+        if (this.active()?.session.salon?.game.id !== this.relayed) this.relayed = null;
+        if (this.relayed !== null) this.leaveBrokenSalon();
         this.absorbSummaries();
         break;
       case 'game':

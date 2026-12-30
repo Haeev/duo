@@ -119,6 +119,8 @@ export interface GameLibrary {
   parkedVersion(id: string): string | null;
   /** « Réessayer » l'a redemandée, et elle n'est pas encore revenue. */
   isReturnAsked(id: string): boolean;
+  /** Une archive d'ici se contrôle, ou se pose, pour la remettre. */
+  isReturning(id: string): boolean;
   /** Le dossier entier des jeux ne se lit pas: pas encore, ou plus du tout. */
   folder(): 'reading' | 'unreadable' | null;
   brokenGames(): ReturnType<GameShelf['brokenGames']>;
@@ -191,7 +193,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     gamesDir: deps.gamesDir,
     trustedKeys: deps.trustedKeys,
     effectiveVersion: (id) => host().gameVersion(id),
-    isBroken: (id) => shelf.isBroken(id),
+    isBroken: (id) => shelf.isBroken(id) || shelf.isCondemned(id),
     aside: (id) => returns.aside(id),
     mayReplace: () => host().mayReplaceGames(),
     onWork: (id, version, working) => {
@@ -217,6 +219,8 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
   /** Rien n'efface le jeu qui marchait avant que le neuf soit relu sain. */
   const sweep = (id: string, version: string): void => {
     if (shelf.isBroken(id) || host().gameVersion(id) !== version) return;
+    // Elle s'est déjà abîmée: l'ancienne reste, tant que la suite n'a pas montré que celle-ci tient.
+    if (returns.onTrial(id, version)) return;
     // Une partie a pu commencer entre-temps: l'ancienne version attendra la prochaine accalmie.
     if (host().mayReplaceGames()) void installer.sweep(id, version);
     else unswept.set(id, version);
@@ -230,6 +234,34 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       tidied.add(manifest.id);
       installer.adopt(manifest.id, manifest.version);
       sweep(manifest.id, manifest.version);
+    }
+  };
+
+  const outdone = new Set<string>();
+  /** Copies fausses, sans effet tant que Duo fournit le jeu: remises en état une fois, sans rien dire. */
+  const mendOutdone = async (): Promise<void> => {
+    for (const id of shelf.outdone()) {
+      const served = host().gameVersion(id);
+      if (!host().canRereadGames() || served === null || outdone.has(id)) continue;
+      outdone.add(id);
+      try {
+        const outcome = await installer.tryRepair(id);
+        if (outcome?.ok !== true && !(await installer.retire(id, served))) {
+          // Une partie a commencé: au prochain repos.
+          outdone.delete(id);
+          continue;
+        }
+        shelf.absolve(id);
+        await shelf.refresh();
+      } catch (error) {
+        // Elle reste écartée jusqu'à la fermeture de Duo; le contrôle suivant la reverra.
+        journal.write('warn', 'games', 'altered-copy-kept', {
+          id,
+          message: error instanceof Error ? error.message : String(error),
+        });
+      } finally {
+        release(id);
+      }
     }
   };
 
@@ -267,9 +299,9 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     idle: () => host().canRereadGames(),
     // Un salon ouvert laisse relire, pas un décompte: la partie partirait pendant l'échange.
     unplayed: () => host().mayReplaceGames(),
-    repair: async (id) => {
+    repair: async (id, final) => {
       unshown.delete(id);
-      const outcome = await installer.tryRepair(id);
+      const outcome = await installer.tryRepair(id, undefined, final);
       if (outcome?.ok !== true) release(id);
       note(id, outcome);
       if (outcome?.ok !== true) return outcome === null ? false : 'again';
@@ -298,6 +330,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
         announce(outcome);
       }
       tidy();
+      void mendOutdone();
     },
     changed: () => {
       host().publish?.();
@@ -387,7 +420,17 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
   /** Archive plus récente gardée ici après un retour en arrière: une tentative par lancement. */
   let returning: Promise<void> = Promise.resolve();
   let returned: () => void = () => undefined;
+  let bringing = 0;
   const bringBack = async (): Promise<void> => {
+    bringing += 1;
+    try {
+      await bringEach();
+    } finally {
+      bringing -= 1;
+      host().publish?.();
+    }
+  };
+  const bringEach = async (): Promise<void> => {
     for (const { manifest } of shelf.healthy()) {
       if (returns.parked(manifest.id) !== null) continue;
       const outcome = await installer.tryRepair(manifest.id, manifest.version);
@@ -476,6 +519,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
         unswept.delete(id);
         sweep(id, version);
       }
+      void mendOutdone();
       updater?.resume();
     },
     retry: () => {
@@ -522,6 +566,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     settlingVersion: (id) => unshown.get(id)?.version ?? null,
     parkedVersion: (id) => returns.tired(id),
     isReturnAsked: (id) => returns.isWaived(id),
+    isReturning: (id) => bringing > 0 && returns.isWaived(id),
     folder: () =>
       shelf.isBroken('*')
         ? 'unreadable'

@@ -26,8 +26,9 @@ export interface ShelfDeps {
   /**
    * Réinstalle un jeu abîmé depuis son archive locale. Faux: rien ici ne le permet. `again`: disque
    * plein ou fichier tenu, une autre tentative peut aboutir. `version`: celle qui vient d'être posée.
+   * `final`: la dernière tentative.
    */
-  readonly repair?: (id: string) => Promise<RepairResult>;
+  readonly repair?: (id: string, final: boolean) => Promise<RepairResult>;
   /** Réparé, et relu sain. */
   readonly repaired?: (game: GameEntry) => void;
   /** Un jeu est abîmé, et rien sur cet ordinateur ne permet de le réparer. */
@@ -68,6 +69,8 @@ export class GameShelf {
   private started = false;
   /** Un jeu a échoué en cours de route: ses joueurs, au salon, doivent savoir pourquoi. */
   private doubtful = false;
+  /** Demandes de relecture: une lecture déjà partie ne répond pas à celle qui arrive pendant elle. */
+  private doubts = 0;
   /** Relectures de suite où chaque jeu est resté tenu; `*`: le dossier entier. */
   private readonly tries = new Map<string, number>();
   /** Présents, et pourtant pas ceux du paquet: leurs empreintes l'ont dit. */
@@ -97,6 +100,7 @@ export class GameShelf {
   recheck(): void {
     if (!this.started) return;
     this.doubtful = true;
+    this.doubts += 1;
     this.later(0);
   }
 
@@ -134,6 +138,13 @@ export class GameShelf {
 
   isCondemned(id: string): boolean {
     return this.condemned.has(id);
+  }
+
+  /** Reconnus faux, et servis malgré cela par une version fournie avec Duo, au moins aussi récente. */
+  outdone(): string[] {
+    return [...this.condemned].filter(
+      (id) => !this.isBroken(id) && this.shown.get(id)?.source === 'bundled',
+    );
   }
 
   /** Remis en place, ou relu: ses empreintes viennent d'être contrôlées. */
@@ -190,7 +201,12 @@ export class GameShelf {
       ({ source, manifest }) => source !== 'installed' || !condemned.has(manifest.id),
     );
     // Servi par Duo dans une version aussi récente, il ne manque pas: la lecture ne l'a pas dit abîmé.
-    const lost = [...condemned].filter((id) => !games.some(({ manifest }) => manifest.id === id));
+    // Plus ancienne, elle le remplace: un de ses fichiers tenu n'y change rien, il reste abîmé.
+    const lost = [...condemned].filter(
+      (id) =>
+        !games.some(({ manifest }) => manifest.id === id) ||
+        scanned.heldNewer?.includes(id) === true,
+    );
     const catalog: Catalog = {
       ...scanned,
       games,
@@ -248,6 +264,7 @@ export class GameShelf {
   }
 
   private async reread(): Promise<void> {
+    const { doubts } = this;
     const catalog = await this.read(true);
     // Une partie a pu commencer pendant la lecture: rien ne change sous elle.
     if (!this.mayShow()) {
@@ -256,7 +273,7 @@ export class GameShelf {
     }
     this.late = false;
     // Tenu encore: le salon qui l'attend a besoin de la suite.
-    this.doubtful = this.doubtful && this.held.size > 0;
+    this.doubtful = this.doubtful && (this.held.size > 0 || this.doubts !== doubts);
     await this.publish(catalog);
     this.deps.settled?.();
     this.settle();
@@ -324,10 +341,12 @@ export class GameShelf {
         return;
       }
       this.mended.add(id);
-      this.attempts.set(id, (this.attempts.get(id) ?? 0) + 1);
+      const tried = (this.attempts.get(id) ?? 0) + 1;
+      const final = tried >= REPAIRS;
+      this.attempts.set(id, tried);
       this.unsettled.set(id, null);
       this.deps.changed?.();
-      this.unsettled.set(id, id !== '*' && ((await this.deps.repair?.(id)) ?? false));
+      this.unsettled.set(id, id !== '*' && ((await this.deps.repair?.(id, final)) ?? false));
     }
     if (!this.deps.idle()) {
       // Un salon s'est ouvert pendant la réparation: la relire libère le jeu, sans attendre sa fermeture.
