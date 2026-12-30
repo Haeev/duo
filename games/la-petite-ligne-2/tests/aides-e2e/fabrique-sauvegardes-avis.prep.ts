@@ -1,12 +1,14 @@
 /**
  * Départs de l'avis des scènes (`avis-de-scene.spec.ts`), le soir de la Veillée du premier train, sur le
  * quai où tout le bourg attend: `avis-rangee`, l'appel du registre rangé derrière les leviers, un peu
- * avant 19 h; `avis-manquee`, l'appel jamais commencé, un peu avant 19 h.
+ * avant 19 h; `avis-manquee`, l'appel jamais commencé, un peu avant 19 h; `geste-au-loin`, la draisine à
+ * son geste, le premier joueur au rendez-vous, le second au portail, affamé, du pain en main (LB01).
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { restoreWorld } from '../../src/sauvegarde/sauvegarde';
+import { aimOf } from '../../src/simulation/briques/visee';
 import { createSim } from '../../src/simulation/noyau/pas';
 import { HOOKS } from '../../src/simulation/quetes/crochets';
 import { storyOf } from '../../src/simulation/quetes/faits';
@@ -27,6 +29,7 @@ const OPENING = 'l-appel-du-registre';
 it.each([
   { save: 'avis-rangee', start: 1000, end: 1130 },
   { save: 'avis-manquee', start: 1000, end: 1130 },
+  { save: 'geste-au-loin', start: 700, end: 700 },
 ])('$save', ({ save, start, end }) => {
   const raw = JSON.parse(readFileSync(join(FIXTURES, 'aubrune-recette.json'), 'utf8')) as {
     dataSchema: number;
@@ -53,13 +56,35 @@ it.each([
     Object.assign(story, { paused: [run], scene: null });
     queueScene(contextOf(sim), 'les-leviers', 0, HOOKS);
     expect(sceneNow(sim)?.id).toBe('les-leviers');
-  } else expect(sceneNow(sim)).toBeNull();
+  } else if (save === 'avis-manquee') expect(sceneNow(sim)).toBeNull();
   // Au milieu du monde, un peu à l'est du rendez-vous: l'ouverture ne se lance pas (8 m).
   const quai = content.places.aubrune?.map.points.quai;
   if (quai === undefined) throw new Error('quai');
   sim.world.players.forEach(({ body }, i) =>
     Object.assign(body, { x: quai.x + 9 + i, y: quai.y, speed: 0 }),
   );
+  if (save === 'geste-au-loin') {
+    Object.assign(story, { scene: null, queue: [] });
+    queueScene(contextOf(sim), 'la-draisine', 0, HOOKS);
+    const run = sceneNow(sim);
+    if (run === null) throw new Error('pas de scène');
+    Object.assign(run, { beat: 4, parts: [false, false] });
+    both(sim, 'n2');
+    // Un endroit d'où rien ne se vise: la bulle « Manger » n'a pas d'objet où s'accrocher.
+    const far = sim.world.players[1];
+    const gate = content.places.aubrune?.map.points.portail;
+    if (gate === undefined) throw new Error('portail');
+    let free = false;
+    for (let i = 0; i < 400 && !free; i++) {
+      Object.assign(far.body, { x: gate.x + (i % 20) - 10, y: gate.y + Math.floor(i / 20) - 10 });
+      wait(sim, 0.1);
+      free = aimOf(sim, 1) === null && sceneNow(sim)?.beat === 4;
+    }
+    expect(free, 'une place sans cible').toBe(true);
+    far.toolbar[0] = { item: 'pain', count: 2 };
+    far.selected = 0;
+    for (const p of sim.world.players) p.needs.hunger = 30;
+  }
   sim.world.minutes = end;
   for (const p of [0, 1] as const) markLookRevealed(sim.world, p);
   mkdirSync(FIXTURES, { recursive: true });

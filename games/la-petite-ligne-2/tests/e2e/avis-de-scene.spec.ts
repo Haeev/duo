@@ -3,7 +3,7 @@
 // ni la barre, ni le personnage (QE07, VN03, VN04). Avec les plus longs textes que le jeu compose.
 import { expect, test, type Page } from '@playwright/test';
 import { settle } from '../aides-e2e/contenu';
-import { startDuo } from '../aides-e2e/duo';
+import { startDuo, type Side } from '../aides-e2e/duo';
 import { prepareNoticeSaves } from '../aides-e2e/preparer';
 import { crossings, hiddenBy, pin, scaleTo, type Part } from '../aides-e2e/haut-de-lecran';
 
@@ -237,6 +237,38 @@ for (const { save, at, says } of [
       await duo.close();
     });
 
+/** Comment la bulle d'action se lit, la carte des consignes affichée. */
+async function bubbleOver(side: Side): Promise<string> {
+  return await side.game().evaluate(() => {
+    const prompt = document.querySelector('.lpl-ui > .prompt:not([hidden])');
+    const layer = document.querySelector('.lpl-ui > .scene-layer');
+    if (prompt === null || layer === null) return 'aucune';
+    const mine = prompt.getBoundingClientRect();
+    const crossed = (css: string): boolean =>
+      [...layer.querySelectorAll(css)].some((node) => {
+        const box = node.getBoundingClientRect();
+        return (
+          mine.left < box.right &&
+          box.left < mine.right &&
+          mine.top < box.bottom &&
+          box.top < mine.bottom
+        );
+      });
+    if (crossed('.scene-card > *')) return 'couvre un mot';
+    const title = document.querySelector('.lpl-ui .scene-title')?.getBoundingClientRect();
+    if (
+      title !== undefined &&
+      title.width > 0 &&
+      mine.top < title.bottom &&
+      mine.left < title.right &&
+      title.left < mine.right
+    )
+      return 'sous le titre';
+    const [front, back] = [prompt, layer].map((n) => Number(getComputedStyle(n).zIndex));
+    return crossed('.scene-card') && (front ?? 0) <= (back ?? 0) ? 'derrière' : 'lisible';
+  });
+}
+
 // La carte des consignes, sur le quai plein: au centre elle cacherait des têtes, elle se range au bord et
 // n'en cache plus aucune; l'avis l'évite là où elle est (constat du tramway).
 test('la carte des consignes ne cache aucune tête', async ({ browser }) => {
@@ -257,25 +289,7 @@ test('la carte des consignes ne cache aucune tête', async ({ browser }) => {
     const at = await side.game().locator(card).getAttribute('data-side');
     const over = await hiddenBy(side, card, ['.lpl-ui > .hud-clock', '.lpl-ui > .stamina']);
     // La bulle d'action, quand il y en a une, se lit devant la carte, sans couvrir un de ses mots.
-    const bubble = await side.game().evaluate(() => {
-      const prompt = document.querySelector('.lpl-ui > .prompt:not([hidden])');
-      const layer = document.querySelector('.lpl-ui > .scene-layer');
-      if (prompt === null || layer === null) return 'aucune';
-      const mine = prompt.getBoundingClientRect();
-      const crossed = (css: string): boolean =>
-        [...layer.querySelectorAll(css)].some((node) => {
-          const box = node.getBoundingClientRect();
-          return (
-            mine.left < box.right &&
-            box.left < mine.right &&
-            mine.top < box.bottom &&
-            box.top < mine.bottom
-          );
-        });
-      if (crossed('.scene-card > *')) return 'couvre un mot';
-      const [front, back] = [prompt, layer].map((n) => Number(getComputedStyle(n).zIndex));
-      return crossed('.scene-card') && (front ?? 0) <= (back ?? 0) ? 'derrière' : 'lisible';
-    });
+    const bubble = await bubbleOver(side);
     await side.shot(`carte-${who}`);
     if (who === 'hote') expect(bubble, 'la bulle de l’hôte').toBe('lisible');
     else expect(['aucune', 'lisible']).toContain(bubble);
@@ -284,3 +298,27 @@ test('la carte des consignes ne cache aucune tête', async ({ browser }) => {
   expect(duo.errors).toEqual([]);
   await duo.close();
 });
+
+// L'un au geste, l'autre au loin, affamé, du pain en main: sa touche mange, et la bulle qui le dit, sans
+// objet où s'accrocher, ne reste pas derrière la carte (LB01). Au PC de référence, et en petite fenêtre.
+for (const width of [1536, 960])
+  test(`loin du geste, « Manger » se lit devant la carte, ${String(width)} points`, async ({
+    browser,
+  }) => {
+    test.setTimeout(240_000);
+    const size = (page: Page): Promise<void> =>
+      page.setViewportSize({ width, height: Math.round((width * 9) / 16) });
+    const duo = await startDuo(browser, `loin-${String(width)}`, {
+      save: 'geste-au-loin',
+      onHostPage: size,
+      onGuestPage: size,
+    });
+    await duo.guest.untilLit();
+    const layer = duo.guest.game().locator('.lpl-ui > .scene-layer');
+    await expect(layer).toBeVisible({ timeout: 40_000 });
+    await expect(duo.guest.game().locator('.lpl-ui > .prompt')).toContainText('Manger');
+    await duo.guest.shot(`loin-${String(width)}`);
+    expect(await bubbleOver(duo.guest)).toBe('lisible');
+    expect(duo.errors).toEqual([]);
+    await duo.close();
+  });

@@ -54,41 +54,44 @@ describe('la place choisie', () => {
 });
 
 describe('la bulle d’action', () => {
-  /** Une bulle de 200 points sur 36, son bas à `bottom`, relevée comme son style le dit. */
-  function lifted(x: number, bottom: number, zoom = 1): { up: () => number; frame: () => void } {
+  /** Une bulle de 200 points sur 36 là où le HUD la pose; où elle est après `liftPrompt`. */
+  function moved(x: number, bottom: number, side: string, zoom: number): number[] {
     const root = document.createElement('div');
     const prompt = document.createElement('div');
     prompt.className = 'prompt';
     root.append(prompt);
     const card = document.createElement('section');
+    card.dataset.side = side;
     card.getBoundingClientRect = () => boxOf(card);
-    const up = (): number =>
-      -Number(/-?[\d.]+(?=px$)/.exec(prompt.style.translate)?.[0] ?? 0) * zoom;
+    const shift = (): number[] => {
+      const [dx = 0, dy = 0] = (prompt.style.translate || '0 0').split(' ').map(Number.parseFloat);
+      return [dx * zoom, dy * zoom];
+    };
     prompt.getBoundingClientRect = () => {
-      const low = bottom - up();
-      return { left: x, right: x + 200, top: low - 36, bottom: low, width: 200 } as DOMRect;
+      const [dx = 0, dy = 0] = shift();
+      const [left, low] = [x + dx, bottom + dy];
+      return { left, right: left + 200, top: low - 36, bottom: low, width: 200 } as DOMRect;
     };
-    return {
-      up,
-      frame: () => {
-        liftPrompt(root, card, zoom);
-      },
-    };
+    // Plusieurs images: elle ne tremble pas.
+    for (let i = 0; i < 3; i++) liftPrompt(root, card, zoom);
+    return shift();
   }
 
   it.each([
-    ['juste sur le bord de la carte: elle ne bouge pas', 400, 308, 1, false],
-    ['à cheval sur le haut de la carte', 400, 330, 1, true],
-    ['derrière la carte', 400, 420, 1, true],
-    ['en interface agrandie', 400, 330, 1.15, true],
-    ['à côté de la carte', 750, 420, 1, false],
-    ['qui la frôle de côté', 692, 420, 1, false],
-    ['au-dessus de la carte', 400, 290, 1, false],
-  ])('%s', (_, x, bottom, zoom, moves) => {
-    const { up, frame } = lifted(x, bottom, zoom);
-    for (let i = 0; i < 3; i++) frame();
-    // Dix points sur le bord de la carte, pas plus, sans trembler d'une image à l'autre.
-    expect(Math.abs(up() - (moves ? bottom - 310 : 0))).toBeLessThan(1.2);
+    ['juste sur le bord: elle ne bouge pas', 400, 308, 'centre', 1, [0, 0]],
+    ['à cheval sur le haut: elle remonte', 400, 330, 'centre', 1, [0, -20]],
+    ['derrière la carte au centre: elle remonte', 400, 420, 'centre', 1, [0, -110]],
+    ['en interface agrandie: autant de points à l’écran', 400, 330, 'centre', 1.15, [0, -20]],
+    ['à côté: elle ne bouge pas', 750, 420, 'centre', 1, [0, 0]],
+    ['au-dessus: elle ne bouge pas', 400, 290, 'centre', 1, [0, 0]],
+    ['la frôle de côté: elle ne bouge pas', 692, 420, 'centre', 1, [0, 0]],
+    ['carte à gauche, bas de l’écran: un pas à droite', 360, 480, 'gauche', 1, [30, 0]],
+    ['carte à droite, bas de l’écran: un pas à gauche', 440, 480, 'droite', 1, [-30, 0]],
+    ['plus loin de côté que du haut: elle remonte', 690, 480, 'droite', 1, [0, -170]],
+  ])('%s', (_, x, bottom, side, zoom, expected) => {
+    const [dx = NaN, dy = NaN] = moved(x, bottom, side, zoom);
+    expect(Math.abs(dx - (expected[0] ?? NaN))).toBeLessThan(1);
+    expect(Math.abs(dy - (expected[1] ?? NaN))).toBeLessThan(1);
   });
 
   it('la carte partie, elle retrouve sa place', () => {
