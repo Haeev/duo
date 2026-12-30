@@ -9,7 +9,13 @@ import { evaluateAll } from '../../simulation/regles/conditions';
 import { lastCallRuns, waitsUntil, wayBack } from '../../simulation/scenes/attente';
 import { agreeFor } from '../../simulation/dialogues/accords';
 import { fill } from '../textes';
-import { feastAtStake, hoursOf, type FeastScene } from '../../simulation/quetes/fetes';
+import {
+  feastAtStake,
+  feastStepLeft,
+  hoursOf,
+  type FeastScene,
+} from '../../simulation/quetes/fetes';
+import { sceneIsOpen } from '../../simulation/quetes/lecture';
 import { hourText, returnOf, returnText, type SceneReturn } from '../../simulation/quetes/retour';
 import { againKey } from './modele';
 import { HISTOIRE_TEXTS } from './textes';
@@ -154,10 +160,17 @@ export function lostText(
 
 /** Ce que dormir à deux ferait perdre, `null`: rien. */
 export function bedText(world: ReadonlyWorld, content: Content): string | null {
-  const left = feastAtStake(world, content);
-  const hours = left === null ? null : hoursOf(world, content, left.scene);
-  if (left === null || hours === null) return null;
   const B = HISTOIRE_TEXTS.bed;
+  const left = feastAtStake(world, content);
+  if (left === null) {
+    const event = feastStepLeft(world, content);
+    return event === null ? null : fill(B.step, { nom: event.name, fin: hourText(event.hours.to) });
+  }
+  // Commencée, elle se finit même après son heure: ne plus donner cette limite.
+  if (sceneIsOpen(world, left.scene))
+    return fill(B.begun, { nom: left.event.name, titre: left.scene.title });
+  const hours = hoursOf(world, content, left.scene);
+  if (hours === null) return null;
   return fill(left.opens ? B.opening : hours.started ? B.closing : B.closingLater, {
     nom: left.event.name,
     debut: hourText(hours.from),

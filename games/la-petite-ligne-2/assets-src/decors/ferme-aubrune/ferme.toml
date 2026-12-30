@@ -1,5 +1,5 @@
 # Gabarits de la ferme d'Aubrune (plan: docs/jeux/jeu-1/refonte/carte-aubrune/ferme/).
-# ÉTUDE: rien n'est livré. Les modèles se construisent à part (`etude.sh`), le temps que la session du
+# ÉTUDE: rien n'est livré. Les modèles se construisent à part (`etude_ferme.py`), le temps que la session du
 # poids passe sur les GLB d'Aubrune.
 #
 # Ajouter une vache: une ligne de plus dans `[robes]`. Ajouter un modèle: une entrée `[[modeles]]`, sa
@@ -9,6 +9,7 @@
 corne = ["#D9CDB4", "#6A5B4C"]
 sabot = ["#3A332E"]
 mufle = ["#D9A394", "#4A3F3C"]
+oreille = ["#DCA799"]
 pis = ["#E3AFA2", "#CF8F84"]
 oeil = ["#1E1A18"]
 bois_ruche = ["#A98357", "#8E6B45"]
@@ -18,14 +19,17 @@ ruche_ocre = ["#DDB04E"]
 toit_ruche = ["#8A9296", "#737B80"]
 entree = ["#2B2320"]
 fer_blanc = ["#B9BDB8", "#969B98"]
+cire = ["#D9A441"]
 cuir = ["#8A5A38", "#6E4529"]
 laiton = ["#C79A45"]
 
 # Une robe: `fond` (le corps), `tache` (les plaques des flancs), `raie` (la ligne du dos), `dos` (les deux
 # plaques à cheval sur le dos, vues d'en haut), `mufle` (rang dans `[teintes].mufle`). Une bête d'une seule couleur donne la même teinte partout. Teintes
 # franches et éloignées l'une de l'autre: à 18 m, c'est la robe qui dit le nom.
+# La première est celle du modèle livré: ses teintes sont toutes différentes, pour que la robe d'une autre
+# bête (`coat` de sa fiche) puisse remplacer chacune à part.
 [robes]
-duchesse = { fond = "#EFE8DA", tache = "#B5602F", raie = "#EFE8DA", dos = "#B5602F", mufle = 0 }
+duchesse = { fond = "#EFE8DA", tache = "#B5602F", raie = "#F1EBDF", dos = "#BA6633", mufle = 0 }
 reglisse = { fond = "#38332F", tache = "#38332F", raie = "#EFE8DA", dos = "#EFE8DA", mufle = 1 }
 biscotte = { fond = "#B9652F", tache = "#B9652F", raie = "#A25526", dos = "#A25526", mufle = 0 }
 lune = { fond = "#F2ECDF", tache = "#F2ECDF", raie = "#F2ECDF", dos = "#F2ECDF", mufle = 0 }
@@ -37,7 +41,7 @@ id = "cow"
 sorte = "vache"
 graine = 5011
 budget = 460
-pourquoi = "vache de 2,6 m du mufle à la queue et 1,37 m au garrot: dos large et plat, hanches saillantes, ventre bas. Vue de haut, c'est la forme du dos et la robe que l'on lit"
+pourquoi = "vache de 2,8 m du mufle à la queue et 1,37 m au garrot: dos large et plat, hanches saillantes, ventre bas. Vue de haut, c'est la forme du dos et la robe que l'on lit"
 
 [[modeles]]
 id = "calf"
@@ -55,7 +59,16 @@ pourquoi = "banc de trois ruches de bois, chacune de sa couleur (les abeilles y 
 
 [[modeles]]
 id = "bee-smoker"
+tenu = true
 sorte = "enfumoir"
 graine = 5041
 budget = 120
 pourquoi = "enfumoir de fer-blanc à soufflet de cuir, 28 cm de haut: l'un enfume, l'autre lève le cadre"
+
+[[modeles]]
+id = "hive-frame"
+sorte = "cadre"
+tenu = true
+graine = 5051
+budget = 40
+pourquoi = "le cadre de cire que l'on tire à deux mains de la ruche ouverte, jusqu'à la poitrine"
