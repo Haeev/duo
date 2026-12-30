@@ -1,0 +1,61 @@
+# Gabarits de la ferme d'Aubrune (plan: docs/jeux/jeu-1/refonte/carte-aubrune/ferme/).
+# ÉTUDE: rien n'est livré. Les modèles se construisent à part (`etude.sh`), le temps que la session du
+# poids passe sur les GLB d'Aubrune.
+#
+# Ajouter une vache: une ligne de plus dans `[robes]`. Ajouter un modèle: une entrée `[[modeles]]`, sa
+# `sorte` dans `SORTES` de `ferme.py`.
+
+[teintes]
+corne = ["#D9CDB4", "#6A5B4C"]
+sabot = ["#3A332E"]
+mufle = ["#D9A394", "#4A3F3C"]
+pis = ["#E3AFA2", "#CF8F84"]
+oeil = ["#1E1A18"]
+bois_ruche = ["#A98357", "#8E6B45"]
+ruche_blanche = ["#E9E2CF"]
+ruche_bleue = ["#8FB0B8"]
+ruche_ocre = ["#DDB04E"]
+toit_ruche = ["#8A9296", "#737B80"]
+entree = ["#2B2320"]
+fer_blanc = ["#B9BDB8", "#969B98"]
+cuir = ["#8A5A38", "#6E4529"]
+laiton = ["#C79A45"]
+
+# Une robe: `fond` (le corps), `tache` (les plaques des flancs), `raie` (la ligne du dos), `dos` (les deux
+# plaques à cheval sur le dos, vues d'en haut), `mufle` (rang dans `[teintes].mufle`). Une bête d'une seule couleur donne la même teinte partout. Teintes
+# franches et éloignées l'une de l'autre: à 18 m, c'est la robe qui dit le nom.
+[robes]
+duchesse = { fond = "#EFE8DA", tache = "#B5602F", raie = "#EFE8DA", dos = "#B5602F", mufle = 0 }
+reglisse = { fond = "#38332F", tache = "#38332F", raie = "#EFE8DA", dos = "#EFE8DA", mufle = 1 }
+biscotte = { fond = "#B9652F", tache = "#B9652F", raie = "#A25526", dos = "#A25526", mufle = 0 }
+lune = { fond = "#F2ECDF", tache = "#F2ECDF", raie = "#F2ECDF", dos = "#F2ECDF", mufle = 0 }
+comtesse = { fond = "#8E8C86", tache = "#8E8C86", raie = "#7B7973", dos = "#7B7973", mufle = 1 }
+veau = { fond = "#C6753B", tache = "#C6753B", raie = "#C6753B", dos = "#C6753B", mufle = 0 }
+
+[[modeles]]
+id = "cow"
+sorte = "vache"
+graine = 5011
+budget = 460
+pourquoi = "vache de 2,6 m du mufle à la queue et 1,37 m au garrot: dos large et plat, hanches saillantes, ventre bas. Vue de haut, c'est la forme du dos et la robe que l'on lit"
+
+[[modeles]]
+id = "calf"
+sorte = "veau"
+graine = 5021
+budget = 360
+pourquoi = "le veau de Biscotte, 1,5 m du mufle à la queue et 0,84 m au garrot: pattes hautes, corps court, grosse tête et grandes oreilles. Une vache réduite de moitié se lirait comme une vache lointaine, pas comme un petit"
+
+[[modeles]]
+id = "beehives"
+sorte = "ruches"
+graine = 5031
+budget = 240
+pourquoi = "banc de trois ruches de bois, chacune de sa couleur (les abeilles y reconnaissent la leur, et les joueurs aussi), entrées tournées de 45 degrés"
+
+[[modeles]]
+id = "bee-smoker"
+sorte = "enfumoir"
+graine = 5041
+budget = 120
+pourquoi = "enfumoir de fer-blanc à soufflet de cuir, 28 cm de haut: l'un enfume, l'autre lève le cadre"
