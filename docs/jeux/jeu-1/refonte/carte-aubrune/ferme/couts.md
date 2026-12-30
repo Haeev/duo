@@ -8,12 +8,27 @@ Pesé à l'octet par `peser_ferme.py`: la vraie chaîne du jeu refabrique Aubrun
 |---|---|---|---|
 | **Petite** (14 touffes d'herbe retirées) | 14 | **3 074** | 4 339 |
 | Petite, herbes gardées | 14 | 9 516 | dépasse de 2 102 |
-| **Pleine, étape 1** | 135 | **111 702** | dépasse de 104 288 |
-| Pleine, étapes 1 et 2 | 136 | 113 194 | dépasse de 105 780 |
+| **Pleine, étape 1** | 135 | **111 672** | dépasse de 104 258 |
+| Pleine, étapes 1 et 2 | 136 | 113 164 | dépasse de 105 750 |
 
 La pleine a grossi de 30 000 octets depuis la version 3: plus d'éléments, la soirée de brume, les cadeaux, les fiches des bêtes nommées. **Elle ne tient que si Aubrune est allégée comme Hautefonte** (ADR 0029). Gain mesuré: 658 346 octets sans la ferme, environ 716 000 avec la pleine. La question 73 est chez le client.
 
-**Une autre limite est presque atteinte:** un lieu admet 400 meubles avec lesquels on agit (`PLACE_BRICK_OBJECTS_MAX`). Aubrune en aurait **398** à l'étape 1 et 399 à l'étape 2. Il ne resterait qu'une place pour tous les autres lots d'Aubrune. À trancher avec l'architecte avant de poser: relever la limite, ou retirer une vingtaine d'éléments, au prix de 5 points d'écrans vides environ.
+**Une autre limite est presque atteinte:** un lieu admet 400 meubles avec lesquels on agit (`PLACE_BRICK_OBJECTS_MAX`). Aubrune en aurait **398** à l'étape 1 et 399 à l'étape 2. Il ne resterait qu'une ou deux places pour tous les autres lots d'Aubrune. Le manager étudie cette limite: rien n'est retiré, rien n'est relevé ici.
+
+**La ferme en ajoute 92** à l'étape 1, un de plus à l'étape 2 (l'ardoise). La petite en ajoute 14. Aubrune en a 306 aujourd'hui.
+
+| Ce que l'on y fait | Meubles à briques | Nombre |
+|---|---|---|
+| Nourrir | les neuf bêtes et le veau | 10 |
+| Traire, récolter le miel | quatre vaches à l'étable, deux bancs de ruches | 6 |
+| Cueillir, ramasser, couper, fouiller | 11 noisetiers, 8 tas de pierres, 6 taupinières, 5 trèfles, 4 saules, 3 liserons, 3 ronces, 3 meules, fumier, laisse de crue | 45 |
+| S'asseoir | 11 bancs, tabouret, meule de Léon | 13 |
+| Se débarbouiller | deux pompes | 2 |
+| Lire, regarder, sonner | 6 piquets, 3 nichoirs, herse, croix, épouvantail, eau des abeilles, panneau, quai, cloche | 16 |
+
+**Onze pourraient n'être que du décor,** sans brique: les 3 nichoirs, la herse, la croix, l'épouvantail, l'eau des abeilles, et 4 des 6 piquets (le premier et le dernier gardent leur phrase). On les verrait encore, on ne les lirait plus. Aubrune descendrait à 387. **Le prix:** 49,1 % d'écrans sans rien à faire au lieu de 40,0 %, mais 62,1 % au lieu de 62,0 % quand on ne compte pas la lecture: on perd des phrases, pas du jeu. Avec les pistes de `plan.md`, on revient à 39,4 %, pour 390 meubles.
+
+**À garder:** le quai et la cloche (la sortie du gué, la soirée de brume), le panneau (il prévient avant les ruches), le dernier piquet (Paulin y attend).
 
 ## Le code à écrire
 
@@ -180,8 +195,6 @@ Triangles et poids estimés, à 80 octets par triangle; rien n'est fabriqué. Un
 | carte.json (objets) | 30 123 |
 | `lieux/aubrune/commerces/cafe-de-la-halte.json` | 224 |
 | `lieux/aubrune/commerces/cour-des-delmas.json` | 57 |
-| `lieux/aubrune/demandes/leon-goujon.json` | -892 |
-| `lieux/aubrune/demandes/leon-herbe.json` | 922 |
 | `lieux/aubrune/dialogues/leon-cadeau-genisses.json` | 866 |
 | `lieux/aubrune/dialogues/margot-brume-fin.json` | 466 |
 | `lieux/aubrune/dialogues/margot-brume.json` | 664 |
@@ -196,4 +209,4 @@ Triangles et poids estimés, à 80 octets par triangle; rien n'est fabriqué. Un
 | horaires (Léon, Margot, Martial, Paulin) | 1 088 |
 | plan.json (objets) | 39 924 |
 | `lieux/aubrune/quetes/un-soir-de-brume.json` | 3 384 |
-| **Total** | **111 702** |
+| **Total** | **111 672** |

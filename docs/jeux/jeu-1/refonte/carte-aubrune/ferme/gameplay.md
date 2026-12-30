@@ -54,7 +54,7 @@ Le jeu a déjà le secret de Paulin: il se perd dans ses champs par temps de bru
 | Écouter, lire, sonner | ruches, quai, piquets, nichoirs, panneau, herse, croix, cloche | un appui | une phrase | |
 | S'asseoir | 13 places | on y reste | du repos et une vue nommée | |
 
-**Une demande tournée vers les bêtes.** `leon-herbe` prend la place de `leon-goujon`: Léon veut trois poignées d'herbe pour Noisette, contre les mêmes trois œufs. La liste reste à douze; la borne n'a pas à bouger. On y perd une raison d'aller pêcher un goujon: au manager de dire si l'échange lui va.
+**Une des deux.** `leon-goujon` (un goujon à regarder de près) est dans le jeu et y reste. `leon-herbe` (trois poignées d'herbe pour Noisette, contre les mêmes trois œufs) est écrite dans `fiches.json`, ni pesée ni posée. La liste tient douze demandes: au manager de choisir, après la relecture. La boucle de la ferme marche sans elle.
 
 ## La rentrée des vaches: le geste à deux (étape 2)
 

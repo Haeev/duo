@@ -111,6 +111,27 @@ Une seule table, dans `ferme.json` (`horaires`). Les conditions des bêtes et de
 - Le soir, le milieu du pré: les laitières sont rentrées.
 - La sortie du gué n'est plus dans la liste.
 
+## Ce qui manque dans le plus grand vide: pistes, rien n'est posé
+
+**Ce que c'est.** Les 1 492 m² ne sont pas une place vide. Ce sont des bandes de quelques mètres entre les points, d'un seul tenant de la rive (x 215) au pré bas (x 321), avec le chemin des Champs au milieu. On y **voit** toujours quelque chose; ce qui manque, c'est une activité entre deux objets. Ajouter des objets un à un coûte cher et répète le même geste.
+
+**Piste 1, la meilleure: des insectes.** Le jeu sait les faire vivre par zones, sans meuble à brique. Deux zones sont déjà à la ferme (`pre-aux-foins` et `pre-bas`), et les mesures ci-dessus ne les comptent pas. On en propose quatre: l'oseraie (berge: libellules), le rucher (pré: bourdons, papillons), le labour (potager: coccinelles) et la haie du sud (lisière).
+
+**Piste 2: trois trouvailles que le jeu possède déjà,** là où la bande est la plus large: un creux d'eau dans le pré bas, avec ses coquilles (297,5 ; 174,5); du bois mort sous l'arbre du chemin (275,5 ; 161,5); les plumes du héron sur la rive (227,5 ; 142,5). Aucun modèle neuf.
+
+| Printemps, midi | Sans fourrage ni sièges | Plus grand vide | Sans ce qui se lit ou se regarde |
+|---|---|---|---|
+| Version 4 | 40,0 % | 1 492 m² | 62,0 % |
+| Avec les deux zones d'insectes déjà en place | 38,0 % | 1 326 m² | 59,5 % |
+| Piste 1 | 34,5 % | 1 090 m² | 55,3 % |
+| Piste 2 | 37,1 % | 799 m² | 59,0 % |
+| **Les deux pistes** | **31,7 %** | **441 m²** | **52,2 %** |
+| Les deux pistes, et onze objets à regarder sans brique | 39,4 % | 1 510 m² | 52,3 % |
+
+**Coût des deux pistes:** 1 919 octets, trois meubles à briques, aucun modèle. Essayé sur une copie: les données se chargent si l'on libère d'abord des briques (`couts.md`), et les jours 19 et 32 du duo médian ne bougent pas. Un seul essai d'accès refuse les plumes du héron: faute de repère de chemin sur la rive, le jeu les rattache à l'autre berge. Il faudra ce repère à la pose.
+
+**Limites.** Un insecte n'est pas toujours là: deux au plus par zone, il faut le filet, presque rien l'hiver, et le soir surtout l'été. Seul le cœur de chaque zone est compté. **Il reste plus de la moitié des écrans sans récolte ni travail,** même avec les deux pistes: au-delà, il faudrait davantage de choses qui vivent, pas davantage de choses posées.
+
 ## Les constats de la relecture
 
 | Constat | Réponse, à vérifier dans `ferme.json` ou `fiches.json` |

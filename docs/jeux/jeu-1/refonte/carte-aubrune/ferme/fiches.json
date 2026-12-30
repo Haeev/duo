@@ -1,8 +1,13 @@
 {
  "schema": 4,
- "retires": [
-  "donnees/lieux/aubrune/demandes/leon-goujon.json"
- ],
+ "retires": [],
+ "une_des_deux": {
+  "demandes": [
+   "leon-goujon",
+   "leon-herbe"
+  ],
+  "note": "Une des deux: leon-goujon est dans le jeu et y reste; leon-herbe est écrite ici, ni pesée ni posée, tant que le manager n'a pas choisi. La liste d'Aubrune tient douze demandes."
+ },
  "note": "Les fiches que le plan demanderait, telles qu'elles seraient écrites: elles servent à la pesée et aux essais sur une copie. Rien n'est posé dans le jeu. Un chemin précédé de « pleine: » remplace la fiche commune dans la version pleine.",
  "fichiers": {
   "donnees/commun/meubles/vache.json": {
@@ -2641,7 +2646,7 @@
   },
   "donnees/lieux/aubrune/demandes/leon-herbe.json": {
    "versions": [
-    "pleine"
+    "une des deux"
    ],
    "contenu": {
     "schema": 1,
@@ -2680,7 +2685,7 @@
      ],
      "bond": 8
     },
-    "pourquoi": "Prend la place de leon-goujon: Léon vit à la ferme, et la liste reste à douze. L'herbe se cueille au trèfle et aux saules, du printemps à l'automne."
+    "pourquoi": "Une des deux, avec leon-goujon: au manager de choisir. Léon vit à la ferme. L'herbe se cueille au trèfle et aux saules, du printemps à l'automne."
    }
   }
  },

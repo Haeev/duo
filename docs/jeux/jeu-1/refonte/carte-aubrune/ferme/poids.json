@@ -16,8 +16,8 @@
   },
   "reste_sous_le_plafond": 4339,
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1634 ms (valider 61, composer 63, carte brute 193, assembler 227, mettre en forme 944)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 123 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1464 ms (valider 55, composer 64, carte brute 180, assembler 180, mettre en forme 855)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 112 ms (détail: pnpm coherence aubrune)"
   ]
  },
  "petite, sans échange": {
@@ -37,13 +37,13 @@
   },
   "reste_sous_le_plafond": -2102,
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1502 ms (valider 70, composer 58, carte brute 187, assembler 172, mettre en forme 883)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 127 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1355 ms (valider 57, composer 51, carte brute 171, assembler 160, mettre en forme 789)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 109 ms (détail: pnpm coherence aubrune)"
   ]
  },
  "pleine": {
   "elements": 135,
-  "total": 111702,
+  "total": 111672,
   "detail": {
    "manifeste des modèles": 3091,
    "donnees/commun/meubles/banc-de-ruches.json": 604,
@@ -111,8 +111,6 @@
    "carte.json (objets)": 30123,
    "donnees/lieux/aubrune/commerces/cafe-de-la-halte.json": 224,
    "donnees/lieux/aubrune/commerces/cour-des-delmas.json": 57,
-   "donnees/lieux/aubrune/demandes/leon-goujon.json": -892,
-   "donnees/lieux/aubrune/demandes/leon-herbe.json": 922,
    "donnees/lieux/aubrune/dialogues/leon-cadeau-genisses.json": 866,
    "donnees/lieux/aubrune/dialogues/margot-brume-fin.json": 466,
    "donnees/lieux/aubrune/dialogues/margot-brume.json": 664,
@@ -128,15 +126,15 @@
    "plan.json (objets)": 39924,
    "donnees/lieux/aubrune/quetes/un-soir-de-brume.json": 3384
   },
-  "reste_sous_le_plafond": -104288,
+  "reste_sous_le_plafond": -104258,
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1587 ms (valider 66, composer 61, carte brute 188, assembler 170, mettre en forme 961)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 118 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1441 ms (valider 61, composer 49, carte brute 175, assembler 169, mettre en forme 864)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 107 ms (détail: pnpm coherence aubrune)"
   ]
  },
  "pleine, toutes les étapes": {
   "elements": 136,
-  "total": 113194,
+  "total": 113164,
   "detail": {
    "manifeste des modèles": 3091,
    "donnees/commun/meubles/ardoise-du-troupeau.json": 490,
@@ -205,8 +203,6 @@
    "carte.json (objets)": 30357,
    "donnees/lieux/aubrune/commerces/cafe-de-la-halte.json": 224,
    "donnees/lieux/aubrune/commerces/cour-des-delmas.json": 57,
-   "donnees/lieux/aubrune/demandes/leon-goujon.json": -892,
-   "donnees/lieux/aubrune/demandes/leon-herbe.json": 922,
    "donnees/lieux/aubrune/dialogues/leon-cadeau-genisses.json": 866,
    "donnees/lieux/aubrune/dialogues/margot-brume-fin.json": 466,
    "donnees/lieux/aubrune/dialogues/margot-brume.json": 664,
@@ -223,10 +219,10 @@
    "plan.json (objets)": 40229,
    "donnees/lieux/aubrune/quetes/un-soir-de-brume.json": 3384
   },
-  "reste_sous_le_plafond": -105780,
+  "reste_sous_le_plafond": -105750,
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1434 ms (valider 72, composer 52, carte brute 176, assembler 164, mettre en forme 850)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 107 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1368 ms (valider 59, composer 52, carte brute 167, assembler 165, mettre en forme 804)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 108 ms (détail: pnpm coherence aubrune)"
   ]
  }
 }
