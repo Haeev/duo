@@ -3,6 +3,7 @@
 // photo prend la rame qui part (KK06).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMealHint } from '../src/interface/astuce-plat-garde';
+import { screenLot } from '../src/interface/ecrans-tardifs';
 import { azertyLabel } from '../src/interface/index';
 import { eatPrompt } from '../src/interface/manger';
 import { refusalText, TEXTS } from '../src/interface/textes';
@@ -313,7 +314,7 @@ describe('KK03: le plat gardé se dit en peu de mots, et se mange depuis le sac'
     installDom();
     const { sim, refus } = oeufDesLumignons();
     expect(ANNEE.some((jour) => refus(jour) === 'quest-meal')).toBe(true);
-    const ecran = machine(sim, 0, heldLot().lot);
+    const ecran = machine(sim, 0, screenLot);
     ecran.frames(2);
     ecran.key('KeyC');
     ecran.frames(2);
@@ -343,7 +344,7 @@ describe('KK03: le plat gardé se dit en peu de mots, et se mange depuis le sac'
     installDom();
     const { sim, refus } = oeufDesLumignons();
     expect(ANNEE.some((jour) => refus(jour) === 'quest-meal')).toBe(true);
-    const ecran = machine(sim, 0, heldLot().lot);
+    const ecran = machine(sim, 0, screenLot);
     ecran.frames(2);
     ecran.key('KeyC');
     ecran.frames(2);

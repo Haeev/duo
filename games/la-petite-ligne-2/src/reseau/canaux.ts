@@ -79,8 +79,17 @@ export const SLICE_EVERY_TICKS: Readonly<Record<Slice, number>> = {
   progress: 15,
   place: 6,
 };
-/** Champs du service (`etat/service.ts`) qui font partir le lieu au pas même: ce que les mains font. */
-export const SERVICE_HANDS = ['work', 'carry', 'pick', 'posts', 'swap'] as const;
+/** Champs du service (`etat/service.ts`) qui font partir le lieu au pas même: ce que les mains
+ * font, l'étoile qu'elles choisissent et les assiettes qu'elles peuvent prendre. */
+export const SERVICE_HANDS = [
+  'work',
+  'carry',
+  'pick',
+  'posts',
+  'swap',
+  'stars',
+  'tickets',
+] as const;
 /** Sans changement, chaque tranche repart quand même tous les N pas (filet de sécurité). */
 export const SLICE_KEEPALIVE_TICKS = 150;
 

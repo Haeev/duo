@@ -456,6 +456,26 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
     trace.setAttribute('d', d);
   }
 
+  /**
+   * La place de la jauge: sa part de hauteur, et le bas à ne pas passer. Mesurer force une mise en
+   * page: seulement quand la fenêtre, la taille d'interface ou la consigne change.
+   */
+  let gaugeKey = '';
+  let gaugeFit = { share: 1, floor: Infinity };
+  function gaugeRoom(zoom: number): typeof gaugeFit {
+    const key = `${String(window.innerWidth)}x${String(window.innerHeight)}|${String(zoom)}|${notice.hidden ? '' : notice.textContent}`;
+    if (key === gaugeKey) return gaugeFit;
+    gaugeKey = key;
+    // Fenêtre basse: tassée en hauteur, mots à leur taille, elle tient entre l'avis et la consigne.
+    const share = root.clientHeight > 0 && root.clientHeight < LOW_WINDOW ? LOW_SHARE : 1;
+    gaugeSvg.setAttribute('height', String((GAUGE_H + 20) * share));
+    gaugeFit = {
+      share,
+      floor: notice.hidden ? Infinity : notice.offsetTop - gauge.offsetHeight - 8,
+    };
+    return gaugeFit;
+  }
+
   function drawGauge(
     force: number | null,
     zoom: number,
@@ -471,15 +491,12 @@ export function createSkittlesOverlay(options: SkittlesOverlayOptions): Skittles
       awaitedMate() === null;
     gauge.hidden = !show;
     if (!show) return;
-    // Fenêtre basse: tassée en hauteur, mots à leur taille, elle tient entre l'avis et la consigne.
-    const share = root.clientHeight > 0 && root.clientHeight < LOW_WINDOW ? LOW_SHARE : 1;
-    gaugeSvg.setAttribute('height', String((GAUGE_H + 20) * share));
+    const { share, floor } = gaugeRoom(zoom);
     const body = w.players[thrower].body;
     const at = project(body.x, body.y, 1.0);
     if (at !== null) {
       // À côté du lanceur, mais jamais sur la consigne du bas: en petite fenêtre, elle remonte.
       const beside = at.y / zoom - GAUGE_H * 0.8;
-      const floor = notice.hidden ? Infinity : notice.offsetTop - gauge.offsetHeight - 8;
       gauge.style.transform = `translate(${(at.x / zoom + 70).toFixed(0)}px, ${Math.min(beside, floor).toFixed(0)}px)`;
     }
     const b = SKITTLES.gauge.bands;

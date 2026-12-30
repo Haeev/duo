@@ -411,7 +411,8 @@ export function createMapTab(deps: TabDeps, options: MapTabOptions): Tab {
             ]),
           );
       }
-      const legend = el('div', { class: 'carte__legende' }, [
+      // Une clé de couleurs et de formes: rien à en dire à qui ne les voit pas.
+      const legend = el('div', { class: 'carte__legende', 'aria-hidden': 'true' }, [
         el('span', {}, [
           el('i', { class: 'token' }),
           el('i', { class: 'token token--other' }),
@@ -421,7 +422,15 @@ export function createMapTab(deps: TabDeps, options: MapTabOptions): Tab {
         el('span', {}, [icon('losange', 'ic ic--cible'), T.legendTarget]),
       ]);
       // Liste des lieux pour la lecture au clavier et par lecteur d'écran.
-      const list = el('ul', { class: 'sr-only' });
+      const me = read.players.find((p) => p.index === local);
+      const near = me === undefined ? null : placeNear(model, me.x, me.y);
+      const list = el('ul', {
+        class: 'sr-only',
+        'aria-label': fill(T.places, {
+          n: model.places.length,
+          lieu: model.places.find((p) => p.id === near)?.name ?? read.plan.nom,
+        }),
+      });
       for (const p of model.places)
         list.append(
           el('li', {
@@ -464,6 +473,10 @@ export function createMapTab(deps: TabDeps, options: MapTabOptions): Tab {
       cursor = nearestPlace(model.places, placeFor(read, model, local), dir);
       deps.invalidate();
       return true;
+    },
+    topic(world, local) {
+      if (timetable) return indicator === null ? 'horaires' : 'indicateur';
+      return options.read(world, local) === null ? 'sans carte' : `carte ${world.common.place}`;
     },
     hints() {
       if (timetable)

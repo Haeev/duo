@@ -185,7 +185,7 @@ export function createSession(options: SessionOptions): Session {
       if (restored.ok) {
         world = restored.world;
         if (restored.lost.length > 0)
-          duo.log.warn('sauvegarde: service illisible, retiré', { services: restored.lost });
+          duo.log.warn('sauvegarde: service en cours retiré', { services: restored.lost });
       } else {
         // Jamais d'écriture par-dessus une sauvegarde qu'on n'a pas su lire: le salon de Duo
         // laisse choisir; un Duo plus ancien joue une partie neuve, dite et non enregistrée.
@@ -225,10 +225,14 @@ export function createSession(options: SessionOptions): Session {
         },
       });
       const snapshot = (): SaveSnapshot => ({ ...snapshotOf(hostSim.world, content), weighed });
-      duo.saves.provide(snapshot);
+      // Partie arrêtée pour versions incompatibles: rien de joué, rien à écrire par-dessus.
+      duo.saves.provide(() => (blocked() ? null : snapshot()));
       duo.saves.onFailure(saveFailed);
       saves = createSaveTrigger({
-        target: duo.saves,
+        target: {
+          write: (moment, taken) =>
+            blocked() ? Promise.resolve('refused') : duo.saves.write(moment, taken),
+        },
         snapshot,
         warn: (message, details) => {
           duo.log.warn(message, details);

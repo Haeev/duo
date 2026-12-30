@@ -5,19 +5,22 @@ import { describe, expect, it } from 'vitest';
 import manifest from '../duo-game.json';
 import type { GameAction } from '../src/actions';
 import { DATA_SCHEMA } from '../src/etat/monde';
-import { restoreWorld } from '../src/sauvegarde/sauvegarde';
+import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
 import { SAVE_TEXTS } from '../src/sauvegarde/textes';
 import { createSession } from '../src/session';
 import { createPlaceState, createWorld } from '../src/simulation/noyau/monde';
 import { fingerprint } from '../src/simulation/noyau/pas';
+import { serviceOf } from '../src/simulation/service/lecture';
 import { gameContent, MEMBERS } from './aides';
 import { HAUTEFONTE, openHautefonte } from './aides-hautefonte';
+import { brasserieAt, takeAprons } from './aides-midi';
 import { livedWorld } from './aides-sauvegarde';
+import { playService } from './aides-service';
 
 const content = gameContent();
 const HALTE = 'essai-halte';
 /** Sans fiche, ou sans lieu dit par elle. */
-const SHORT = SAVE_TEXTS.lostService.replace('{where}', '');
+const SHORT = SAVE_TEXTS.lostService.replace('{where}', '').replace('{kept}', SAVE_TEXTS.keptRest);
 
 interface Raw {
   places: Record<string, Record<string, unknown>>;
@@ -41,7 +44,7 @@ describe('un service sauvé illisible', () => {
     const clean = reopen(saved());
     if (!back.ok || !clean.ok) throw new Error('refusée');
     expect(fingerprint(back.world)).toBe(fingerprint(clean.world));
-    expect(back.lost).toEqual([{ place: HALTE, service: 'midi-pile' }]);
+    expect(back.lost).toEqual([{ place: HALTE, service: 'midi-pile', tips: 0 }]);
     expect(back.notice).toEqual({ kind: 'info', message: SHORT });
     expect(clean.lost).toEqual([]);
     expect(clean.notice).toBeNull();
@@ -59,7 +62,7 @@ describe('un service sauvé illisible', () => {
     });
     const back = restoreWorld(city, { dataSchema: DATA_SCHEMA, data }, MEMBERS);
     expect(back.notice?.message).toMatch(
-      /^Le service en cours à la brasserie n’a pas pu être repris : reprenez vos tabliers/,
+      /^Le service en cours à la brasserie n’a pas pu être repris\. Reprenez vos tabliers/,
     );
   }, 30_000);
 
@@ -78,6 +81,70 @@ describe('un service sauvé illisible', () => {
     );
     expect(back).toMatchObject({ ok: false, notice: { kind: 'refused' } });
   });
+
+  it('les pourboires déjà gagnés vont aux deux bourses, et le message le dit (GT01)', () => {
+    const world = livedWorld(content);
+    const before = world.players.map((p) => p.money);
+    const withTips = (tips: unknown): unknown =>
+      saved((raw) => {
+        const service = { id: 'midi-pile', champ: 'inconnu', tally: { tips } };
+        Object.assign(raw.places[HALTE] ?? {}, { service });
+      });
+    const back = reopen(withTips(1235));
+    if (!back.ok) throw new Error(back.reason);
+    expect(back.world.players.map((p, i) => p.money - (before[i] ?? 0))).toEqual([618, 617]);
+    expect(back.notice?.message).toContain(SAVE_TEXTS.keptTips);
+    // Un compte abîmé ne vaut rien, et ne fait rien refuser.
+    for (const tips of [-5, 1.5, 'mille', null]) {
+      const odd = reopen(withTips(tips));
+      if (!odd.ok) throw new Error(odd.reason);
+      expect(odd.world.players.map((p) => p.money)).toEqual(before);
+      expect(odd.notice?.message).toContain(SAVE_TEXTS.keptRest);
+    }
+  });
+
+  it('un service lisible que sa fiche ne permet plus de finir se dit aussi (GT03)', async () => {
+    const city = await openHautefonte();
+    const sim = brasserieAt(city, 720, { seed: 7 });
+    takeAprons(sim, 0);
+    playService(sim, undefined, (one) => (serviceOf(one)?.state.tally.tips ?? 0) > 0);
+    const tips = serviceOf(sim)?.state.tally.tips ?? 0;
+    expect(tips).toBeGreaterThan(0);
+    const data: unknown = JSON.parse(JSON.stringify(snapshotOf(sim.world, city).data));
+    const place = city.places[HAUTEFONTE];
+    const def = place?.services['midi-pile'];
+    if (place === undefined || def === undefined) throw new Error('fiche absente');
+    const open = (services: typeof place.services, more: Partial<typeof city> = {}) => {
+      const places = { ...city.places, [HAUTEFONTE]: { ...place, services } };
+      const back = restoreWorld(
+        { ...city, places, ...more },
+        { dataSchema: DATA_SCHEMA, data },
+        MEMBERS,
+      );
+      if (!back.ok) throw new Error(back.reason);
+      return back;
+    };
+    // Rien n'a changé: il reprend, sans un mot.
+    const same = open(place.services);
+    expect(same.world.places[HAUTEFONTE]?.service).toBeDefined();
+    expect(same.notice).toBeNull();
+    const [table] = def.room.tables;
+    if (table === undefined) throw new Error('table absente');
+    const cases = [
+      open({}),
+      open({ 'midi-pile': { ...def, room: { ...def.room, tables: [table] } } }),
+      open({ 'midi-pile': { ...def, levels: def.levels.filter(({ stars }) => stars === 5) } }),
+      open(place.services, { recipes: {} }),
+    ];
+    for (const back of cases) {
+      expect(back.world.places[HAUTEFONTE]?.service).toBeUndefined();
+      expect(back.lost).toEqual([{ place: HAUTEFONTE, service: 'midi-pile', tips }]);
+      expect(back.notice?.message).toContain('n’a pas pu être repris');
+      expect(back.notice?.message).toContain(SAVE_TEXTS.keptTips);
+      const paid = back.world.players.map((p, i) => p.money - (sim.world.players[i]?.money ?? 0));
+      expect((paid[0] ?? 0) + (paid[1] ?? 0)).toBe(tips);
+    }
+  }, 60_000);
 
   it('l’hôte le journalise', async () => {
     const store = createMemoryStore();
@@ -99,7 +166,7 @@ describe('un service sauvé illisible', () => {
       expect(host.notice?.kind).toBe('info');
       // Le journal passe par le pont du faux hôte: il arrive un peu après.
       const told = (): number =>
-        duo.logs.filter((e) => e.message.includes('service illisible')).length;
+        duo.logs.filter((e) => e.message.includes('service en cours retiré')).length;
       await expect.poll(told).toBe(1);
       host.dispose();
     } finally {

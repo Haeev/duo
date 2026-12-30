@@ -10,7 +10,8 @@ Aubrune, puis on relève:
 - la sauvegarde et le réseau, avec `tests/tailles-reelles.test.ts` et `tests/tailles.test.ts`;
 - les triangles et les appels de dessin d'une vue de 28 m, avec le compteur du jeu (`buildPlaceView`), plus ceux de la
   ferme, comptés pour la scène et pour l'ombre;
-- la place des modèles neufs sous le plafond des décors, à 80 octets par triangle (les fichiers du jeu: 57 à 90);
+- la place des modèles neufs sous le plafond des décors, au poids mesuré par l'artiste quand il existe, sinon à 80 octets par triangle (les
+  fichiers du jeu: 57 à 90);
 - les meubles à briques et à état, comptés par le chargeur du jeu.
 Les fiches qui portent une brique à coder sont pesées telles qu'on les veut (`contenu`), et chargées dans leur version
 d'aujourd'hui (`essai`): la différence est ajoutée à la pesée. Le code à écrire, lui, s'estime dans `couts.md`.
@@ -26,7 +27,7 @@ import tempfile
 ICI = os.path.dirname(os.path.abspath(__file__))
 RACINE = os.path.normpath(os.path.join(ICI, *['..'] * 6))
 JEU = os.path.join('games', 'la-petite-ligne-2')
-PLAFOND = 3.2 * 1024 * 1024
+PLAFOND = int(3.5 * 1024 * 1024)  # décision du client, question 73, 30 décembre 2026
 PLAN = os.path.join('donnees-src', 'lieux', 'aubrune', 'plan', 'dehors')
 
 
@@ -311,9 +312,9 @@ def vues(jeu):
                 f = FICHES['fichiers'][c]['contenu'] if c in FICHES['fichiers'] else lire(jeu, c)
                 plus += 2 * tri(f['model'])
                 vus.add(f['model'])
-                betes += f['model'] == 'cow'
+                betes += f['model'] in ('cow', 'calf')
         # Deux matières par modèle, dans la scène et dans l'ombre; une bête animée: corps, tête et queue, dans les deux.
-        out.append({'vue': nom, 'minute': minute, 'aujourd_hui': [triangles, appels], 'avec_la_ferme': [triangles + plus, appels + 4 * len(vus - {'cow'}) + 6 * betes], 'betes': betes})
+        out.append({'vue': nom, 'minute': minute, 'aujourd_hui': [triangles, appels], 'avec_la_ferme': [triangles + plus, appels + 4 * len(vus - {'cow', 'calf'}) + 6 * betes], 'betes': betes})
     return out
 
 
@@ -360,7 +361,7 @@ if __name__ == '__main__':
     out['vues'] = VUES_DU_JEU
     out['decors'] = {'libre': libre, 'reste': {}}
     for t in (1, 2, 3):
-        cumul += 80 * sum(m['fiche']['triangles'] for m in FICHES['modeles'].values() if m['tranche'] == t)
+        cumul += sum(m['octets'] for m in FICHES['modeles'].values() if m['tranche'] == t)
         out['decors']['reste'][t] = libre - cumul
     print('Décors:', out['decors'])
     if '--json' in sys.argv:

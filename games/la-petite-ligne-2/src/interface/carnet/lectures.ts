@@ -10,14 +10,12 @@
  * « j'ai quelque chose », conditions de rencontre des collections, plan du lieu, zones fermées.
  */
 import { tram } from '../../simulation/tramway/porte';
-import type { AssistLevel } from '../../etat/joueur';
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import { bondKey } from '../../etat/progression';
 import { currentTarget, glanceTarget, journal } from '../../simulation/quetes/lecture';
 import { collectionBook } from '../../simulation/collections/registre';
 import type { ReadonlyWorld } from '../../etat/monde';
-import type { GraphicsOptions } from '../../rendu/options';
 import type { QuestLineDef } from '../../donnees/schemas/quete';
 import { interiorAt } from '../../simulation/lieux/index';
 import { closedWays, doorChain } from '../../simulation/lieux/traversee';
@@ -151,59 +149,7 @@ export interface MapRead {
 
 // ---------- Réglages ----------
 
-export type UiScale = 'normal' | 'large' | 'xlarge';
-
-/** Réglages de la machine, hors qualité graphique (portée par le rendu). */
-export interface UiSettings {
-  /** Volume général, 0 à 100. */
-  readonly volume: number;
-  readonly needsAlways: boolean;
-  readonly scale: UiScale;
-  readonly reducedMotion: boolean;
-  /** Barre d'outils toujours dépliée (CA-17: sinon elle se replie 3 s après le dernier changement). */
-  readonly toolbarAlways: boolean;
-  /** Vibration d'écran sur les gros coups (arbre qui tombe, gros poisson); coupée par `reducedMotion`. */
-  readonly shake: boolean;
-  /** Aide des mini-jeux de ce joueur (`simulation/aide`), envoyée à l'hôte, jamais montrée à l'autre. */
-  readonly assist: AssistLevel;
-}
-
-export const DEFAULT_UI_SETTINGS: UiSettings = {
-  volume: 80,
-  needsAlways: false,
-  scale: 'normal',
-  reducedMotion: false,
-  toolbarAlways: false,
-  shake: true,
-  assist: 'normal',
-};
-
-/** Facteur de chaque taille d'interface (police racine du carnet et du HUD). */
-export const UI_SCALE_FACTOR: Readonly<Record<UiScale, number>> = {
-  normal: 1,
-  large: 1.08,
-  xlarge: 1.15,
-};
-
-export interface SettingsLimits {
-  /** Le mouvement réduit est demandé par Duo ou par l'ordinateur: le carnet n'y peut rien. */
-  readonly motionImposed: boolean;
-  /** Duo garde ces réglages d'une partie à l'autre (faux: Duo d'avant le pont 1.3). */
-  readonly durable: boolean;
-}
-
-/**
- * Port des réglages: `graphics` et `setGraphics` sont ceux du rendu (`Renderer`); le reste
- * est tenu par l'interface (volume à brancher au SDK audio par `main.ts`).
- */
-export interface SettingsPort {
-  ui(): UiSettings;
-  setUi(next: UiSettings): void;
-  graphics(): GraphicsOptions;
-  setGraphics(options: GraphicsOptions): void;
-  /** Ce qui, hors du carnet, borne ces réglages; absent: rien. */
-  limits?(): SettingsLimits;
-}
+export * from './reglages-ui';
 
 // ---------- Sources ----------
 
