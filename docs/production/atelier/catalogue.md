@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 391 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 392 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -229,6 +229,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `avis-de-l-ascenseur` | Avis de l'ascenseur | panneau | 0,66 x 0,06 x 1,93 | 1 x 1 | read | 0 | 0 |
 | `avis-de-la-compagnie` | Avis de la Compagnie | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `avis-de-la-cour` | Avis de la cour | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
+| `avis-de-la-derniere-rame` | Avis de la dernière rame | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `avis-de-la-ville` | Avis de la ville | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `avis-des-tramways` | Avis des Tramways | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `avis-du-dortoir` | Avis du dortoir | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
