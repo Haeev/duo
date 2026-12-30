@@ -446,24 +446,9 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
 
   /** Depuis combien de temps (s) un thème prêt à sonner attend l'image; borné, sinon la musique ne viendrait plus. */
   let darkFor = 0;
-  /** Heure de départ annoncée avant une pause: passée, elle ne vaut plus, l'hôte en redira une. */
-  let staleTheme = 0;
-  /** Ce que l'hôte annonce (`simulation/ambiance/theme.ts`); absent: chaque machine décide seule. */
-  function hostTheme(): number | undefined {
-    const world = view.world();
-    return world?.places[world.common.place]?.theme;
-  }
-  /** Est-ce l'heure du thème ? Celle de l'hôte, la même pour les deux; sinon, l'image d'ici revenue. */
-  function themeDue({ at }: Queued): boolean {
-    const told = hostTheme();
-    const most = LISTENING.table.darkWaitSeconds;
-    if (told === undefined) return clock >= at && (lit() || darkFor >= most);
-    // L'hôte a sa propre borne; celle-ci ne sert que si son annonce ne vient jamais.
-    if (told === 0 || told === staleTheme) return clock >= at + 2 * most;
-    return options.sessionNow() / 1000 >= told;
-  }
+  const seen = (): boolean => lit() || darkFor >= LISTENING.table.darkWaitSeconds;
   function countDark(dt: number): void {
-    if (theme === null || lit() || hostTheme() !== undefined) darkFor = 0;
+    if (theme === null || lit()) darkFor = 0;
     else if (!paused() && clock >= theme.at) {
       const { darkWaitSeconds: most } = LISTENING.table;
       if (darkFor < most && darkFor + dt >= most)
@@ -490,7 +475,13 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       playJingle(id, own);
     }
     // Le thème passe après un petit air commencé: jamais deux mélodies à la fois.
-    if (theme !== null && !paused() && themeDue(theme) && clock >= (recent?.until ?? 0)) {
+    if (
+      theme !== null &&
+      !paused() &&
+      seen() &&
+      clock >= theme.at &&
+      clock >= (recent?.until ?? 0)
+    ) {
       const { id } = theme;
       theme = null;
       // Un thème qui ne part pas (pas encore décodé) ne fait pas attendre la musique.
@@ -727,7 +718,6 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     clock += dt;
     if (paused()) {
       if (view.world() === null) joining = true;
-      if (theme !== null) staleTheme = hostTheme() ?? 0;
       // À la reprise, l'air du trajet a le temps de s'éteindre avant lui.
       if (theme !== null)
         theme = {

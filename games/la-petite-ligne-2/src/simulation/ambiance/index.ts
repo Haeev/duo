@@ -18,7 +18,6 @@ import type { MusicTable } from '../../audio/musique/schemas';
 import type { Content } from '../../donnees/charger';
 import type { ReadonlyWorld, WorldState } from '../../etat/monde';
 import { SIM_DT } from '../noyau/constantes';
-import { HostTheme } from './theme';
 import { sessionNowOf } from '../noyau/heure-session';
 import type { GameSystem } from '../noyau/systemes';
 
@@ -35,9 +34,6 @@ const same = (a: Calm, b: Calm): boolean =>
 export class HostCalm {
   private readonly shared: SharedQuiet;
   private readonly reader: ContextReader;
-  private readonly welcome: HostTheme;
-  /** Départ du thème dont la minute garantie est déjà comptée. */
-  private counted: number | null = null;
   private place: string | null = null;
   private riding = false;
   private holdUntil = 0;
@@ -52,18 +48,11 @@ export class HostCalm {
   ) {
     this.shared = new SharedQuiet(table, seed, () => content.settings.clock.secondsPerHour);
     this.reader = new ContextReader(table, content);
-    this.welcome = new HostTheme(table);
-  }
-
-  /** Le thème d'arrivée: 0, il attend; sinon l'heure de session (s) où il part; `undefined`: rien. */
-  get theme(): number | undefined {
-    return this.welcome.told;
   }
 
   /** À chaque pas; `time`: heure de session (s). Ne recalcule qu'à la cadence de la régie. */
   look(world: ReadonlyWorld, time: number): Calm {
     const { timing, arrivals } = this.table;
-    this.welcome.step(world, time);
     const slot = Math.floor(time / timing.tickSeconds);
     if (slot === this.slot) return this.calm;
     this.slot = slot;
@@ -79,13 +68,6 @@ export class HostCalm {
       // tout de suite: une pause pendant le thème ne doit pas la trouver vide.
       const stop = rode ? timing.trainStopSeconds : 0;
       this.holdUntil = now.place in arrivals ? time + stop + timing.arrivalHoldSeconds : time;
-      return this.tell(this.shared.upcoming(now, this.holdUntil, CALM_AHEAD));
-    }
-    if (this.welcome.at !== null && this.welcome.at !== this.counted) {
-      // L'heure du thème est connue: la minute garantie se compte de là, pas de la descente.
-      this.counted = this.welcome.at;
-      this.holdUntil = this.welcome.at + timing.arrivalHoldSeconds;
-      this.shared.arrive();
       return this.tell(this.shared.upcoming(now, this.holdUntil, CALM_AHEAD));
     }
     return time < this.holdUntil
@@ -138,19 +120,9 @@ export const ambienceSystem: GameSystem = {
     const calm = host.look(world, now === null ? world.tick * SIM_DT : now / 1000);
     // Un lieu quitté ne garde pas l'annonce de celui où l'on est.
     for (const [id, other] of Object.entries(world.places))
-      if (id !== world.common.place) {
-        delete other.calm;
-        delete other.theme;
-      }
+      if (id !== world.common.place) delete other.calm;
     const place = world.places[world.common.place];
-    if (place === undefined) return;
-    const { theme } = host;
-    if (place.theme !== theme) {
-      if (theme === undefined) delete place.theme;
-      else place.theme = theme;
-      sim.touch('place');
-    }
-    if (same(place.calm ?? [], calm)) return;
+    if (place === undefined || same(place.calm ?? [], calm)) return;
     if (calm.length === 0) delete place.calm;
     else place.calm = calm.map(([from, to]) => [from, to]);
     sim.touch('place');

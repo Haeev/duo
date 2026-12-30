@@ -112,11 +112,6 @@ const placeSlow = {
       v.maxLength(5),
     ),
   ),
-  /**
-   * Thème d'arrivée (`simulation/ambiance/`), écrit par l'hôte seul: 0, attendez; sinon l'heure de
-   * session (s) où les deux machines le jouent. Donnée de séance: jamais sauvegardée. Absent: rien.
-   */
-  theme: v.exactOptional(v.pipe(IntSchema, v.minValue(0))),
   /** Dossiers d'archives ouverts (`simulation/rapprochements/`), absent: aucun. */
   archives: v.exactOptional(ArchiveStatesSchema),
 } as const;

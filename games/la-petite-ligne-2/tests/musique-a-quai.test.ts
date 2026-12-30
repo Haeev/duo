@@ -174,10 +174,7 @@ describe('le prologue, de « L’arrêt » au quai d’Aubrune, vraies scènes e
       expect(heard.heard(BRAKE)).toEqual([]);
       const themes = heard.heard(THEME);
       expect(themes).toHaveLength(1);
-      // Départ commun aux deux machines (VQ01), 2 s au plus: 0,5 s pour que chacune dise son noir,
-      // 0,5 s pour l'annonce de l'hôte, puis la seconde entière suivante; 0,1 s d'image et de
-      // réseau. Mesuré ici: 1,8 s.
-      expect((themes[0]?.from ?? 0) - (landed[i] ?? 0)).toBeLessThanOrEqual(2.1);
+      expect((themes[0]?.from ?? 0) - (landed[i] ?? 0)).toBeLessThan(1);
       expect(heard.director.state().track).toBe('bourg-matin');
       heard.dispose();
     }
