@@ -10,6 +10,7 @@
  * Cette couche HTML ne dessine que des étiquettes, la bulle et les panneaux: le fantôme, la grille
  * et les contours sont dans le rendu 3D (`DecoScene`), pour un coût de quelques pixels.
  */
+import { fill } from '../../elision';
 import type { GameAction } from '../../actions';
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
@@ -122,10 +123,6 @@ const DEFAULT_KEYS: Partial<Record<GameAction, readonly string[]>> = {
   'deco-store': ['Delete'],
   deco: ['KeyB'],
 };
-
-function fill(text: string, values: Readonly<Record<string, string>>): string {
-  return text.replace(/\{(\w+)\}/g, (_m, k: string) => values[k] ?? '');
-}
 
 function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => `&#${String(c.charCodeAt(0))};`);

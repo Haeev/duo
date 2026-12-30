@@ -3,7 +3,7 @@
  * trésor (réponses 28, 56 et 58): où, quand et par quel temps on le trouve. Moteurs au jalon 3.
  */
 import * as v from 'valibot';
-import { FileVersionSchema, FiniteSchema, IdSchema, IntSchema } from './communs';
+import { FileVersionSchema, FiniteSchema, IdSchema, IntSchema, ItemIdSchema } from './communs';
 import { FishTraitsSchema } from './peche';
 import { ConditionSchema, FactKeySchema } from './regles';
 
@@ -26,7 +26,7 @@ export const UniqueCatchSchema = v.strictObject({
   /** Condition de son apparition (fait d'histoire, étape de quête...). */
   when: v.array(ConditionSchema),
   /** Appât exigé (objet du sac), `null`: toute ligne. */
-  bait: v.nullable(IdSchema),
+  bait: v.nullable(ItemIdSchema),
   /** `solo`: le mini-jeu ordinaire; `pair`: l'un à la canne, l'autre à l'épuisette. */
   crew: v.picklist(['solo', 'pair']),
   /** Fait écrit à la sortie: c'est lui qui la rend unique (et que lisent les quêtes). */
@@ -41,7 +41,7 @@ export const CatchSchema = v.strictObject({
   id: IdSchema,
   kind: v.picklist(CATCH_KINDS),
   /** Objet obtenu (`objets/<id>.json`): c'est lui qui porte le nom et la pile. */
-  item: IdSchema,
+  item: ItemIdSchema,
   /** Lieux où on le trouve. */
   places: v.pipe(v.array(IdSchema), v.minLength(1)),
   /** Plage d'heures de jeu (elle peut passer minuit), météos et saisons; liste vide: toutes. */
@@ -61,7 +61,7 @@ export const CatchSchema = v.strictObject({
     v.pipe(
       v.array(
         v.strictObject({
-          item: IdSchema,
+          item: ItemIdSchema,
           factor: v.pipe(FiniteSchema, v.minValue(1), v.maxValue(5)),
         }),
       ),

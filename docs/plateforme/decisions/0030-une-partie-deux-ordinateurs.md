@@ -139,7 +139,7 @@ L'hôte dit à l'invité ce qu'est devenue la sauvegarde de sortie (`exit`, apr�
 
   Une mesure faussement courte l'emporte donc aussi: mieux vaut ne pas compter une séance que la compter à tort. La fiche garde la raison de fin et dit si la durée retenue est mesurée: refondre le résultat avec l'un des originaux redonne le même résultat.
 
-- **Fin qui n'a pas pu s'inscrire.** Le marqueur de partie en cours la garde, avec sa vraie raison, et ne s'efface qu'une fois elle inscrite; elle se redemande au départ suivant, ou au lancement.
+- **Fin qui n'a pas pu s'inscrire.** Elle est gardée à part, un fichier par partie (`historique-local/a-inscrire-<partie>.json`), avec sa vraie raison: le marqueur de partie en cours, lui, sert déjà à la suivante. Elle se redemande toutes les 30 s, puis au lancement. Hors schéma, elle ne remplace rien.
 - **Séance tenue par un autre programme.** Celle que le salon montrait reste montrée, même si l'autre joueur s'en va, et la version de l'autre ordinateur ne la remplace pas: les deux se réunissent une fois le fichier libéré.
 - **Tolérance.** Une coupure ne se voit qu'après environ 2 s de silence en partie: ces secondes comptent comme du jeu, à chaque coupure. Dix coupures dans une soirée ajoutent donc environ 20 s.
 - **Résumés.** De deux résumés de la même séance, le plus complet l'emporte (statistiques, puis avancement, puis issue); à égalité, celui d'une vraie fin plutôt que d'un arrêt brutal, puis le plus avancé (avancement, puis nombres des statistiques).

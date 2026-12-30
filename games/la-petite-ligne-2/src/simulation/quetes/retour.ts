@@ -50,6 +50,12 @@ export function openingOf(
   return found ?? null;
 }
 
+/** La scène du soir qui attend cette ouverture, `null`: aucune. */
+export function closingOf(content: Content, placeId: string, opening: SceneDef): SceneDef | null {
+  const scenes = Object.values(content.places[placeId]?.scenes ?? {});
+  return scenes.find((s) => before(s) === opening.id) ?? null;
+}
+
 /** Les événements dont le jour même empêche une scène (`not`, `event_is`, `today`). */
 function silencers(conditions: readonly StepCondition[]): readonly string[] {
   return conditions.flatMap((c) =>
@@ -114,8 +120,9 @@ const SEASON_OF: Readonly<Record<Season, string>> = {
   winter: 'de l’hiver',
 };
 
-/** « 5 h 12 », « 23 h »: l'heure de jeu d'une minute du jour. */
+/** « 5 h 12 », « 23 h », « minuit »: l'heure de jeu d'une minute du jour. */
 export function hourText(minute: number): string {
+  if (minute % 1440 === 0) return 'minuit';
   const rest = minute % 60;
   const tail = rest === 0 ? '' : `\u00a0${String(rest).padStart(2, '0')}`;
   return `${String(Math.floor(minute / 60) % 24)}\u00a0h${tail}`;

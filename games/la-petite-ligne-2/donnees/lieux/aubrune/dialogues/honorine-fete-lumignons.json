@@ -4,16 +4,8 @@
   "villager": "honorine",
   "priority": 45,
   "when": [
-    {
-      "type": "event_is",
-      "events": ["nuit-des-lumignons"],
-      "when": "begun"
-    },
-    {
-      "type": "time_is",
-      "from": 600,
-      "to": 120
-    }
+    { "type": "event_is", "events": ["nuit-des-lumignons"], "when": "begun" },
+    { "type": "time_is", "from": 600, "to": 120 }
   ],
   "once": null,
   "start": "heure",
@@ -22,23 +14,11 @@
       "kind": "branch",
       "cases": [
         {
-          "when": [
-            {
-              "type": "remembered",
-              "key": "aubrune.tour-fete.honorine",
-              "equals": 1
-            }
-          ],
+          "when": [{ "type": "remembered", "key": "aubrune.tour-fete.honorine", "equals": 1 }],
           "next": "e2"
         },
         {
-          "when": [
-            {
-              "type": "remembered",
-              "key": "aubrune.tour-fete.honorine",
-              "equals": 2
-            }
-          ],
+          "when": [{ "type": "remembered", "key": "aubrune.tour-fete.honorine", "equals": 2 }],
           "next": "e3"
         }
       ],
@@ -47,12 +27,7 @@
     "e1": {
       "kind": "effects",
       "effects": [
-        {
-          "type": "remember",
-          "key": "aubrune.tour-fete.honorine",
-          "value": 1,
-          "by": "duo"
-        }
+        { "type": "remember", "key": "aubrune.tour-fete.honorine", "value": 1, "by": "duo" }
       ],
       "next": "l1"
     },
@@ -66,12 +41,7 @@
     "e2": {
       "kind": "effects",
       "effects": [
-        {
-          "type": "remember",
-          "key": "aubrune.tour-fete.honorine",
-          "value": 2,
-          "by": "duo"
-        }
+        { "type": "remember", "key": "aubrune.tour-fete.honorine", "value": 2, "by": "duo" }
       ],
       "next": "l2"
     },
@@ -84,12 +54,7 @@
     "e3": {
       "kind": "effects",
       "effects": [
-        {
-          "type": "remember",
-          "key": "aubrune.tour-fete.honorine",
-          "value": 0,
-          "by": "duo"
-        }
+        { "type": "remember", "key": "aubrune.tour-fete.honorine", "value": 0, "by": "duo" }
       ],
       "next": "l3"
     },
@@ -101,18 +66,7 @@
     },
     "heure": {
       "kind": "branch",
-      "cases": [
-        {
-          "when": [
-            {
-              "type": "time_is",
-              "from": 1230,
-              "to": 120
-            }
-          ],
-          "next": "nuit"
-        }
-      ],
+      "cases": [{ "when": [{ "type": "time_is", "from": 1230, "to": 120 }], "next": "nuit" }],
       "otherwise": "tour"
     },
     "nuit": {

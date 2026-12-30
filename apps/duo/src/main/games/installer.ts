@@ -133,6 +133,8 @@ export type InstallOutcome =
       readonly id: string;
       readonly name: string;
       readonly version: string;
+      /** Version du paquet refusé. */
+      readonly offered?: string;
     }
   | {
       readonly ok: false;
@@ -158,6 +160,8 @@ export interface InstallRequest {
   readonly sha256?: string;
   /** Demandé par le joueur: la même version répare un jeu dont les fichiers ne sont plus ceux du paquet. */
   readonly again?: boolean;
+  /** Accepté par le joueur: une version plus ancienne remplace un jeu abîmé. */
+  readonly older?: boolean;
 }
 
 /** Suffixe des dossiers de passage: `removeOthers` les efface s'il en reste. */
@@ -233,8 +237,13 @@ async function passingPlace(gameDir: string, name: string): Promise<string> {
   }
 }
 
+const ListedFile = v.object({ path: v.string(), sha256: Sha256Schema });
+
 /** Les fichiers installés sont-ils encore, octet pour octet, ceux du paquet ? */
-async function sameContent(dir: string, files: FileList['files']): Promise<boolean> {
+async function sameContent(
+  dir: string,
+  files: readonly { readonly path: string; readonly sha256: string }[],
+): Promise<boolean> {
   try {
     for (const file of files) {
       const hash = createHash('sha256');
@@ -346,8 +355,20 @@ export class GameInstaller {
       request.again === true &&
       installed === version &&
       !(await watch(sameContent(path.join(this.deps.gamesDir, id, version), checked.files)));
-    if (previous !== null && (order < 0 || (order === 0 && !broken && !(await damaged())))) {
-      return { ok: false, reason: 'not-newer', id, name: manifest.name, version: previous };
+    const accepted = order < 0 && broken && request.older === true;
+    if (
+      previous !== null &&
+      !accepted &&
+      (order < 0 || (order === 0 && !broken && !(await damaged())))
+    ) {
+      return {
+        ok: false,
+        reason: 'not-newer',
+        id,
+        name: manifest.name,
+        version: previous,
+        offered: version,
+      };
     }
 
     // Le contrôle a pris du temps: une partie a pu commencer.
@@ -462,6 +483,22 @@ export class GameInstaller {
       await move(copy, kept);
     }
     await watch(flush(kept));
+  }
+
+  /** Les fichiers de la version installée sont-ils encore ceux du paquet ? Sans leur liste: on ne sait pas. */
+  async isIntact(id: string): Promise<boolean> {
+    const gameDir = path.join(this.deps.gamesDir, id);
+    try {
+      const pointer = await readCurrentPointer(gameDir);
+      if (pointer === null) return true;
+      const dir = path.join(gameDir, pointer.version);
+      const raw: unknown = JSON.parse(await readFile(path.join(dir, FILE_LIST_NAME), 'utf8'));
+      const list = v.safeParse(v.looseObject({ files: v.array(ListedFile) }), raw);
+      return !list.success || (await watch(sameContent(dir, list.output.files)));
+    } catch {
+      // Tenu ou déjà absent: la lecture ordinaire le dira.
+      return true;
+    }
   }
 
   /** Au lancement: la version que le pointeur désigne, telle que la bibliothèque vient de la lire. */

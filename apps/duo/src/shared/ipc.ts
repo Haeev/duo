@@ -55,6 +55,8 @@ export interface IntentArgs {
   'window:toggle-fullscreen': null;
   'window:set-fullscreen': { fullscreen: boolean };
   'library:install-file': null;
+  /** « Remettre la version ... », après un fichier plus ancien que le jeu abîmé. */
+  'library:install-older': null;
   /** Bibliothèque affichée: contrôle rapide des mises à jour si le dernier est ancien. */
   'library:opened': null;
   'update:retry': null;
@@ -101,6 +103,7 @@ export const INTENT_CHANNELS = [
   'window:toggle-fullscreen',
   'window:set-fullscreen',
   'library:install-file',
+  'library:install-older',
   'library:opened',
   'update:retry',
   'update:play-anyway',

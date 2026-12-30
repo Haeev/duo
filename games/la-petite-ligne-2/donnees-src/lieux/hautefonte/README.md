@@ -8,12 +8,14 @@ Le lieu n'est pas livré: ses fichiers de jeu attendent ici, un sous-dossier par
 4. Regarder: `pnpm lieu hautefonte`, puis copier ici vers `donnees/lieux/hautefonte/` les sous-dossiers et `lieu-du-jeu.json` (en `lieu.json`). Effacer ce dossier avant de committer. Le plan, la carte et les pièces entiers (pièces nommées, « pourquoi ») sont dans `.atelier/lieux/hautefonte/`: l'Atelier et `pnpm pourquoi` les y lisent, `donnees/` n'en a que ce que le jeu lit. Le plan change: relancer `pnpm lieu hautefonte`. `lot.json` dit ce qui, hors de ce dossier, ne sert qu'à Hautefonte et se charge à l'arrivée (ADR 0029).
 5. Ouvrir le lieu: les mêmes copies, `open` retiré. Parcours à deux navigateurs: `pnpm build`, puis `pnpm exec playwright test tests/e2e/midi-pile.spec.ts tests/e2e/rapprochements.spec.ts --trace off` (coque du faux hôte: `pnpm --dir ../../packages/sdk-dev build`, une fois).
 
-## « Onze portes »: une scène d'ambiance
+## « Onze portes »: un moment à deux
 
-`scenes/onze-portes.json` se joue la première fois que les deux joueurs sont ensemble sur le palier du cinquième (5 m, un compte chacun: les portes et le plan mural). Aucune étape ne l'attend: seul, on voit Corbière et la suite avance (CA-31). Elle peut donc ne jamais être vue, c'est voulu; elle ne doit jamais être fausse.
+Une scène, deux fichiers, une seule jouée par partie: `scenes/onze-portes.json` avant la visite à Corbière, `scenes/onze-portes-apres.json` après (« Vous repassez devant les portes »). Elle part la première fois que les deux joueurs sont ensemble sur le palier du cinquième (5 m). L'un compte les portes en allant au bout du couloir, l'autre lit le plan mural; chacun choisit sa réponse, et la conclusion attend les deux justes. Aucune étape ne l'attend: seul, on voit Corbière et la suite avance (CA-31). Elle peut donc ne jamais être vue, c'est voulu; elle ne doit jamais être fausse.
 
-- Début: l'étape `escalier` s'est ouverte (avant, le numéro 512 ne dit rien). Après la visite à Corbière elle reste vraie: onze portes, un plan qui s'arrête au 511.
-- Fin, à écrire avec l'acte 3: l'étape `fenetre-en-trop` conclut que le 512 existe derrière le 511; compter les portes n'a plus de sens. Ajouter alors au déclencheur `{ "type": "not", "condition": { "type": "remembered", "key": "hautefonte.acte3.fenetre-en-trop", "equals": "fait" } }`. Le contrôle des données refuse un fait que rien n'écrit encore: `tests/tramway-scenes.test.ts` rougit le jour où l'étape arrive sans cette borne.
+- Rien n'y dit onze ni 511 avant les réponses, le titre compris. Les deux se trouvent dans le décor: les numéros par les portes ouvertes, le plan par « Lire le plan ».
+- Les rôles se tirent (`draw`): l'hôte n'est pas toujours aux portes.
+- Le fait `hautefonte.acte1.onze-portes`, écrit au premier temps, empêche la seconde de s'ajouter à une première laissée en plein compte.
+- Fin, à écrire avec l'acte 3: l'étape `fenetre-en-trop` conclut que le 512 existe derrière le 511; compter les portes n'a plus de sens. Ajouter alors aux deux déclencheurs `{ "type": "not", "condition": { "type": "remembered", "key": "hautefonte.acte3.fenetre-en-trop", "equals": "fait" } }`. Le contrôle des données refuse un fait que rien n'écrit encore: `tests/onze-portes.test.ts` rougit le jour où l'étape arrive sans cette borne.
 - 5 m et pas plus: le hall du rez-de-chaussée est à 6 m du palier sur la carte des pièces.
 
 ## La caisse 512/D: une suite à part, pour l'instant
