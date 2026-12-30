@@ -143,7 +143,8 @@
   "pourquoi": "l'allure du modèle de l'artiste, à peine plus lente qu'un joueur qui marche; deux têtes de front à l'auge"
 },
 "vides": [
-  {"nom": "tout l'est", "x": 266, "y": 173, "tranches": [1], "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui. À l'ouest, le pré des laitières se compte avec: on y va chaque jour nourrir cinq bêtes, mais c'est un seul et même geste", "cite": ["comtesse", "duchesse-au-pre", "biscotte-au-pre"]},
+  {"nom": "tout l'est", "x": 266, "y": 173, "tranches": [1], "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui", "cite": []},
+  {"nom": "le pré des laitières", "x": 152, "y": 180, "tranches": [1], "decision": "gardé: on y va chaque jour nourrir cinq bêtes, Comtesse tout au sud, mais les nourrir est un seul et même geste, donc le pré compte vide", "cite": ["comtesse", "duchesse-au-pre", "biscotte-au-pre"]},
   {"nom": "le pré des laitières, vu des trois tranches", "x": 150, "y": 171, "tranches": [2, 3], "decision": "gardé: on y va chaque jour nourrir cinq bêtes; c'est un geste qui se répète, donc pas compté", "cite": ["comtesse", "duchesse-au-pre", "lune-au-pre"]},
   {"nom": "au sud du chemin des vaches", "x": 173, "y": 192, "tranches": [2, 3], "decision": "gardé: le chemin le longe, et ce qu'on y voit, matin et soir, ce sont les vaches qui marchent; de l'autre côté, de l'herbe", "cite": []},
   {"nom": "autour de l'étable", "x": 189, "y": 174, "tranches": [1], "decision": "gardé: l'étable est vide le jour, et les vaches y passent; le soir, on y trait", "cite": ["etable"]},
@@ -213,7 +214,7 @@
   {"id": "tabouret-de-traite", "type": "tabouret-de-ferme", "x": 186.5, "y": 174.5, "rotation": 3, "tranche": 1, "lieu": "etable", "pourquoi": "au flanc de Duchesse, sous le toit: Paulin s'y assied"},
   {"id": "lanterne-de-l-etable-1", "type": "lanterne-de-quai", "x": 186.5, "y": 178.5, "rotation": 0, "tranche": 1, "lieu": "etable", "pourquoi": "contre un poteau: elle éclaire les deux vaches de son allée"},
   {"id": "lanterne-de-l-etable-2", "type": "lanterne-de-quai", "x": 190.5, "y": 178.5, "rotation": 0, "tranche": 1, "lieu": "etable", "pourquoi": "contre un poteau: elle éclaire les deux vaches de son allée"},
-  {"id": "tas-de-fumier", "type": "tas-de-fumier", "x": 188, "y": 197.5, "rotation": 0, "tranche": 2, "lieu": "etable", "pourquoi": "au bout de la vieille route, où la brouette va tout droit: à 17 m de la pompe, qui n'est pas sous son vent"},
+  {"id": "tas-de-fumier", "type": "tas-de-fumier", "x": 188, "y": 197.5, "rotation": 0, "tranche": 1, "lieu": "etable", "pourquoi": "au bout de la vieille route, où la brouette va tout droit: à 17 m de la pompe, qui n'est pas sous son vent"},
   {"id": "meule-de-leon", "type": "meule-de-foin", "x": 168, "y": 163, "rotation": 0, "tranche": 1, "lieu": "foins", "pourquoi": "contre le chemin: celle de Léon"},
   {"id": "bois-de-la-grange", "type": "bois-de-la-grange", "x": 187.5, "y": 160.5, "rotation": 2, "tranche": 1, "lieu": "foins", "pourquoi": "contre le mur nord de la grange, au sec"},
   {"id": "pierres-de-la-route", "type": "tas-de-pierres", "x": 179.5, "y": 178.5, "rotation": 0, "tranche": 1, "lieu": "foins", "pourquoi": "au bord de la vieille route: ce que la charrue remonte, Paulin le jette là en rentrant"},
@@ -231,7 +232,7 @@
   {"id": "corde-de-margot", "type": "linge-de-margot", "x": 206, "y": 174.5, "rotation": 0, "tranche": 1, "lieu": "cour", "pourquoi": "au soleil de 10 h à 16 h: ni l'arbre de la cour ni la grange n'y portent leur ombre"},
   {"id": "banc-de-la-cour", "type": "banc-de-ferme", "x": 207.5, "y": 162, "rotation": 3, "tranche": 1, "lieu": "cour", "pourquoi": "face à l'étal et à la cour", "regarde": "etal-de-margot"},
   {"id": "lanterne-de-la-cour", "type": "lanterne-de-quai", "x": 200.5, "y": 161.5, "rotation": 0, "tranche": 1, "lieu": "cour", "pourquoi": "le soir, la cour reste le cœur de la ferme"},
-  {"id": "pigeons-du-toit", "type": "pigeons-du-toit", "x": 215.5, "y": 150.5, "rotation": 0, "tranche": 2, "lieu": "cour", "pourquoi": "au pied du pigeonnier"},
+  {"id": "pigeons-du-toit", "type": "pigeons-du-toit", "x": 215.5, "y": 150.5, "rotation": 0, "tranche": 1, "lieu": "cour", "pourquoi": "au pied du pigeonnier"},
   {"id": "cageot-a-remplir", "type": "cageot-a-remplir", "x": 219.5, "y": 157.5, "rotation": 0, "tranche": 2, "lieu": "cour", "pourquoi": "entre le potager et le chemin: on le remplit de ce qu'on y cueille, le laitier le prend en passant"},
   {"id": "cloche-de-la-cour", "type": "cloche-de-la-cour", "x": 194.5, "y": 163.5, "rotation": 1, "tranche": 3, "lieu": "cour", "pourquoi": "à l'entrée de la cour: elle appelle à la soupe et, par brume, elle ramène Paulin"},
   {"id": "piquet-1", "type": "piquet-a-ruban", "x": 208.5, "y": 161.5, "rotation": 0, "tranche": 2, "lieu": "champs", "pourquoi": "à 9 m du suivant: la file part du bout des rangs et finit à la cour"},

@@ -32,6 +32,7 @@ import {
   guardsAgainst,
   guardsOf,
 } from './dons-uniques';
+import { heldByDirt, isDirty, isWashRemark } from './proprete';
 import { DIALOGUES } from './reglages';
 import { answerLeaving, farewellTurn, isLeaving } from '../habitants/depart';
 import { orderOffered } from '../commandes/lecture';
@@ -365,6 +366,7 @@ export function stillRefused(
   const { world } = look;
   const fact = recall(world, refusedKey(world.common.place, dialogue, player));
   if (fact?.day !== world.common.day || typeof fact.v !== 'string') return false;
+  if (heldByDirt(look, player, dialogue) !== null) return true;
   const node = dialogue.nodes[fact.v];
   const full = (effects: readonly Effect[]): boolean => {
     const why = exchangeRefusal(look, player, effects);
@@ -390,7 +392,7 @@ export function failsForHygiene(
   player: PlayerIndex,
   effects: readonly Effect[],
 ): boolean {
-  if (!RULES.dialogue.failHygiene.includes(world.players[player].tiers.hygiene)) return false;
+  if (!isDirty(world, player)) return false;
   return effects.some((effect) => RULES.dialogue.exchangeEffects.includes(effect.type));
 }
 
@@ -530,6 +532,18 @@ function refuseGift(
   });
 }
 
+/** Trop sale pour donner ou recevoir: l'habitant dit pourquoi, et l'échange attend à `resume`. */
+function refuseDirty(
+  sim: SimContext,
+  player: PlayerIndex,
+  dialogue: DialogueDef,
+  resume: string,
+): void {
+  const target = sim.world.players[player].talk?.villager ?? null;
+  sim.emit({ type: 'refused', player, reason: 'too-dirty', target });
+  refuseGift(sim, player, dialogue, resume, DIALOGUES.tooDirty.node);
+}
+
 /**
  * Une scène jouée une seule fois (`once`) vient de s'achever et cet habitant a une demande du jour
  * ouverte que ce joueur peut entendre: la conversation enchaîne sur elle au lieu de se fermer, pour
@@ -653,9 +667,7 @@ function enter(
           storyExchange(dialogue, node.effects) &&
           failsForHygiene(sim.world, player, node.effects)
         ) {
-          const target = sim.world.players[player].talk?.villager ?? null;
-          sim.emit({ type: 'refused', player, reason: 'too-dirty', target });
-          refuseGift(sim, player, dialogue, id, DIALOGUES.tooDirty.node);
+          refuseDirty(sim, player, dialogue, id);
           return;
         }
         const refused = exchangeRefusal(sim, player, node.effects);
@@ -700,6 +712,12 @@ function enter(
         return;
       }
     }
+  }
+  // Écouté jusqu'au bout, mais ce que l'étape donne ou prend attend qu'il soit lavé.
+  const last = sim.world.players[player].talk?.node;
+  if (id === null && last !== undefined && heldByDirt(sim, player, dialogue) !== null) {
+    refuseDirty(sim, player, dialogue, last);
+    return;
   }
   // Allé au bout (ou arrêté par une faute de données): un dialogue `once` ne se rejouera plus.
   if (dialogue.once !== null)
@@ -756,7 +774,8 @@ export function startTalk(
   sim.touch('place');
   greet(sim, player, villager);
   sim.emit({ type: 'talk_started', player, villager, dialogue: dialogue.id });
-  enter(sim, player, dialogue, from);
+  if (heldByDirt(sim, player, dialogue) === 'start') refuseDirty(sim, player, dialogue, from);
+  else enter(sim, player, dialogue, from);
   return true;
 }
 
@@ -936,20 +955,15 @@ function orderOfferView(
 }
 
 /**
- * Où se laver, dit par cet habitant: sa remarque d'hygiène à lui, sinon la réplique commune; et
- * qu'il reste quelque chose à faire ici (`cleanFirst`), sans quoi le récit coupé semblerait fini.
+ * Pourquoi l'échange attend, et où se laver, dit par cet habitant (`tooDirty` de sa fiche). Sans
+ * elle: sa remarque d'hygiène et `cleanFirst`, sinon la réplique commune.
  */
 function washLine(content: Content, world: ReadonlyWorld, villager: string): string {
-  const own = placeContent(content, world)?.dialogues.find((d) => {
-    const [only, ...others] = d.when;
-    return (
-      d.villager === villager &&
-      others.length === 0 &&
-      only?.type === 'not' &&
-      only.condition.type === 'need_at_least' &&
-      only.condition.need === 'hygiene'
-    );
-  });
+  const said = placeContent(content, world)?.villagers.find((v) => v.id === villager)?.tooDirty;
+  if (said !== undefined) return said;
+  const own = placeContent(content, world)?.dialogues.find(
+    (d) => d.villager === villager && isWashRemark(d),
+  );
   const first = own?.nodes[own.start];
   const { tooDirty, cleanFirst } = content.settings.dialogue;
   return first?.kind === 'line' ? `${first.text} ${cleanFirst}` : tooDirty;
