@@ -2,6 +2,7 @@
 import { expect } from 'vitest';
 import type { Content, PlaceContent } from '../src/donnees/charger';
 import type { TramPause } from '../src/etat/tramway';
+import { CrowdAhead } from '../src/rendu/foule/avance';
 import { CrowdPlacer } from '../src/rendu/foule/placement';
 import { CrowdYield } from '../src/rendu/tramway/passants';
 import {
@@ -10,6 +11,7 @@ import {
   crowdAtTime,
   prepareCrowd,
 } from '../src/simulation/foule';
+import { SIM_DT } from '../src/simulation/noyau/constantes';
 import { crowdPassages } from '../src/simulation/tramway/foule';
 import { ramePoses, type RamePose } from '../src/simulation/tramway/rames';
 import { HAUTEFONTE } from './aides-hautefonte';
@@ -58,11 +60,13 @@ function inside(shown: readonly CrowdWalker[], rames: readonly RamePose[]): numb
 /**
  * Dix secondes ordinaires (chacun trouve sa place au bord), l'heure figée à `at` pendant `held` secondes, puis six secondes. Rend les
  * passants pris dans une rame, combien ont dégagé la voie, et le plus grand saut d'un passant (m).
+ * `ahead`: l'heure des passants, qui marchent encore pendant la scène; `null`: figés avec elle.
  */
 function scene(
   { content, place, plan }: Stage,
   at: number,
   held: number,
+  ahead: CrowdAhead | null,
 ): { hits: number; cleared: number; jump: number } {
   const per = (DT * 60) / content.settings.clock.secondsPerHour;
   const near = byStop(content, -14, -12);
@@ -76,6 +80,7 @@ function scene(
   let pauses: TramPause[] = [];
   let last = new Map<number, { x: number; y: number }>();
   const out = { hits: 0, cleared: 0, jump: 0 };
+  let tick = 0;
   let minutes = at - WARM * (per / DT);
   for (let t = -WARM; t < held + 6; t += DT) {
     const frozen = t >= 0 && t < held;
@@ -83,28 +88,34 @@ function scene(
     else minutes += per;
     const rames = pool.slice(0, ramePoses(content, HAUTEFONTE, minutes, pool, pauses));
     hold.begin(rames);
-    const n = crowdAtTime(plan, DAY + minutes, rect, walkers);
+    const now = DAY + minutes;
+    ahead?.follow(tick, now);
+    const n =
+      ahead === null
+        ? crowdAtTime(plan, now, rect, walkers)
+        : crowdAtTime(plan, now + ahead.minutesAhead, rect, walkers, undefined, ahead);
+    tick += DT / SIM_DT;
     const count = placer.place(walkers, order, n, [], 0, plan.settings.stride, DT, hold);
     const shown = placer.shown.slice(0, count);
     if (t >= 0) out.hits += inside(shown, rames);
-    const now = new Map(shown.map((w) => [w.id, { x: w.x, y: w.y }]));
-    for (const [id, { x, y }] of now) {
+    const seen = new Map(shown.map((w) => [w.id, { x: w.x, y: w.y }]));
+    for (const [id, { x, y }] of seen) {
       const was = last.get(id);
       if (was === undefined || t < 0) continue;
       const moved = Math.hypot(x - was.x, y - was.y);
       out.jump = Math.max(out.jump, moved);
       if (frozen && t > 0.2 && moved > 0.05) out.cleared += 1;
     }
-    last = now;
+    last = seen;
   }
   return out;
 }
 
 /** L'heure figée à chacune de ces minutes: personne dans une rame, personne ne saute, et le cas existe. */
-export function nobodyRunOver(stage: Stage, minutes: readonly number[]): void {
+export function nobodyRunOver(stage: Stage, minutes: readonly number[], walking = false): void {
   let cleared = 0;
   for (const at of minutes) {
-    const one = scene(stage, at, 10);
+    const one = scene(stage, at, 10, walking ? new CrowdAhead(stage.plan.secondsPerMinute) : null);
     expect(one.hits, `scène à ${at.toFixed(2)}`).toBe(0);
     // Un quart de mètre par image de 50 ms: 5 m/s, un passant qui presse le pas.
     expect(one.jump, `scène à ${at.toFixed(2)}`).toBeLessThan(0.25);

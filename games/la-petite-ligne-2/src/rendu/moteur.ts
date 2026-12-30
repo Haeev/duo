@@ -1712,6 +1712,7 @@ class Engine implements GameRenderer {
         this.loadPlace(placeId);
       }
     }
+    if (world !== null) this.crowd?.follow(view.world() ?? world);
     // Dans le train: la scène du trajet à la place du lieu (qui se construit derrière).
     const travelling =
       world?.common.phase === 'travel' && (world.common.travel?.since ?? null) !== null;

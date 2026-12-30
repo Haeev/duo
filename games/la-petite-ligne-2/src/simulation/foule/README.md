@@ -29,3 +29,12 @@ Couloirs à trottoirs: `trottoirs.ts` (chaque passant suit sa file, tourne aux c
 3. Heures d'ouverture (7 h à 23 h), affluence, durées: `TERRACE` (`reglages.ts`). Un lieu donne les siennes dans `foule.json`: `"terraces": { "opens": 480, "closes": 1320, "pourquoi": "..." }` (minutes du jour; `keys` facultatif pour l'affluence).
 4. Un joueur ou un habitant qui prend une chaise occupée (place tenue dans l'état partagé): le client s'écarte du côté opposé et repart à pied; qui venait vers cette chaise fait demi-tour (`SeatYields`).
 5. Test: `pnpm exec vitest run tests/terrasses.test.ts`.
+
+## Pendant une scène
+
+Une scène fige l'heure du jeu, pas la rue. Les passants marchent alors en avance sur elle (`src/rendu/foule/avance.ts`), puis ralentissent un peu le temps qu'elle les rattrape. `crowdAtTime` reçoit cette horloge en dernier paramètre: la densité, les montées et les descentes de tram se lisent à l'heure du jeu, la marche à l'heure montrée. Sans ce paramètre, tout est à l'heure du jeu.
+
+Limites connues:
+
+- Après une reconnexion ou un rechargement dans les minutes qui suivent une scène, les deux écrans peuvent montrer des passants différents pendant le rattrapage (cinq minutes réelles pour une scène de 60 s). L'état partagé ne garde pas la durée des scènes: un champ comme les pauses du tramway (`TramState.pauses`) la fermera. Les passants ne touchent pas les joueurs. L'écart est mesuré par `tests/rendu/foule-pendant-une-scene.test.ts`.
+- Les clients des terrasses restent à l'heure du jeu: ceux qui marchent s'arrêtent pendant la scène.

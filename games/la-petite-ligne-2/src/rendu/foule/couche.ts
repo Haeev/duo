@@ -32,6 +32,7 @@ import type { CrowdObstacle } from './evitement';
 import { packRgb } from './nuanceur';
 import { CrowdPlacer, type CrowdHold } from './placement';
 import { CROWD_LOOK, type CrowdLook } from './reglages';
+import { CrowdAhead } from './avance';
 import { crowdSilhouette } from './silhouette';
 
 export interface CrowdStats {
@@ -52,6 +53,11 @@ type Point = { readonly x: number; readonly y: number } | null;
 
 /** Un client délogé s'oublie après ce temps (minutes de jeu): bien plus qu'une visite au café. */
 const YIELD_MEMORY = 240;
+
+/** L'heure du jeu en minutes depuis le début de la partie. */
+function minutesOf(world: ReadonlyWorld): number {
+  return world.common.day * MINUTES_PER_DAY + world.minutes;
+}
 
 export class CrowdLayer {
   readonly mesh: InstancedMesh;
@@ -78,8 +84,10 @@ export class CrowdLayer {
     readonly hats: readonly number[];
     readonly skins: readonly number[];
   };
-  /** Heure affichée, en minutes depuis le début de la partie (continue à minuit). */
+  /** Heure affichée des passants, en minutes depuis le début de la partie (continue à minuit). */
   private readonly clock: ShownClock;
+  /** Ce qu'elle a d'avance sur l'heure du jeu, qu'une scène fige. */
+  private readonly ahead: CrowdAhead;
 
   constructor(
     private readonly place: PlaceContent,
@@ -114,6 +122,7 @@ export class CrowdLayer {
     this.mesh.receiveShadow = true;
     this.placer = new CrowdPlacer(cap, look.avoid);
     this.clock = new ShownClock(60 / content.settings.clock.secondsPerHour);
+    this.ahead = new CrowdAhead(content.settings.clock.secondsPerHour / 60);
     this.obstacles = Array.from({ length: look.avoid.maxObstacles }, () => ({ x: 0, y: 0 }));
     const p = look.palette;
     this.palette = {
@@ -225,6 +234,14 @@ export class CrowdLayer {
   }
 
   /**
+   * À chaque image, même quand la rue ne se voit pas: l'avance des passants se tient à jour. `world`:
+   * l'état reçu, dont les pas et l'heure vont ensemble (celui de l'image a une heure interpolée).
+   */
+  follow(world: ReadonlyWorld): void {
+    this.ahead.follow(world.tick, minutesOf(world));
+  }
+
+  /**
    * Une image: les passants de la vue à l'heure de `world` (lissée), écartés des personnages
    * affichés (`players`: pieds des deux joueurs, `null` s'ils ne sont pas posés).
    */
@@ -259,7 +276,10 @@ export class CrowdLayer {
     }
     const plan = this.plan;
     if (plan === null) return;
-    const time = this.clock.advance(dt, world.common.day * MINUTES_PER_DAY + world.minutes);
+    const { ahead } = this;
+    const walking = this.clock.advance(dt, minutesOf(world) + ahead.minutesAhead);
+    // Les terrasses ouvrent, se remplissent et ferment à l'heure du jeu.
+    const time = ahead.gameAt(walking);
     const reach = view.radius + this.look.viewMargin;
     const rect = this.rect;
     rect.minX = view.x - reach;
@@ -269,7 +289,7 @@ export class CrowdLayer {
     // Plus de passants que le plafond dans le rectangle (vue zoomée en arrière): on garde les plus
     // proches du milieu de la vue, jamais un couloir entier coupé par l'ordre de la recherche.
     const limit = this.look.gatherLimit;
-    let found = this.engine.crowdAtTime(plan, time, rect, this.walkers, limit);
+    let found = this.engine.crowdAtTime(plan, walking, rect, this.walkers, limit, ahead);
     if (this.terraces !== null && this.yields !== null) {
       this.readSeats(this.terraces, this.yields, world, players);
       this.yields.prune(time, YIELD_MEMORY);
