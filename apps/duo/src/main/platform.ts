@@ -46,7 +46,7 @@ import type { GameStorageFiles } from './data/game-storage';
 import type { BrokenGame, MissingGame } from './games/library';
 import { PLAY_CLOCK, TIMINGS, type Timings } from './config/delais';
 import { HistorySync } from './data/history-sync';
-import { resultOf, type HistoryEntry, type LocalHistory } from './data/local-history';
+import { bySession, resultOf, type HistoryEntry, type LocalHistory } from './data/local-history';
 import {
   isNewer,
   type Card,
@@ -76,7 +76,7 @@ import type { InstallOutcome } from './games/installer';
 import { readReleaseNotes } from './games/release-notes';
 import type { UpdatesSnapshot } from './games/updater';
 import { beat, playedUntil } from './play-clock';
-import { launchGate, type GameUpdateView } from '../shared/updates';
+import { isOffline, launchGate, type GameUpdateView } from '../shared/updates';
 import { compareVersions } from '@duo/paquet';
 
 type InstallSuccess = Extract<InstallOutcome, { ok: true }>;
@@ -231,6 +231,13 @@ export interface PlatformDeps {
   readonly missingGame?: (id: string) => MissingGame;
   /** Un jeu a échoué en cours de route: ses fichiers sont à relire. */
   readonly recheckGames?: () => void;
+  /** Le catalogue a une version que ce Duo ne sait pas faire tourner. */
+  readonly needsNewerDuo?: (id: string) => boolean;
+  /** Version au dernier catalogue lu; `null`: aucune. `undefined`: aucun catalogue lu. */
+  readonly offeredVersion?: (id: string) => string | null | undefined;
+  /** Version posée, qu'un autre programme tient encore: elle ne se montre pas. */
+  readonly settlingVersion?: (id: string) => string | null;
+  readonly gamesFolder?: () => 'reading' | 'unreadable' | null;
   /** Avis de nouvelle version de Duo (M-35); `null` sans fichier de version (versions de test). */
   readonly appUpdate: AppUpdateControls | null;
   /** Quitter Duo après confirmation (M-15). */
@@ -414,6 +421,8 @@ export class Platform {
   private wakers: (() => void)[] = [];
   private liveTimer: ReturnType<typeof setInterval> | null = null;
   private readonly historyWrites = new Set<Promise<void>>();
+  /** Vraies fins qui n'ont pas pu s'inscrire: le marqueur les garde, et elles se redemandent. */
+  private readonly unwritten = new Map<string, HistoryEntry>();
   /** Résumés de fin qui attendent une écriture. */
   private readonly reports = new Set<Promise<void>>();
   /** Invité, partie finie: ce qu'on attend de l'hôte, et jusqu'à quand. */
@@ -961,6 +970,7 @@ export class Platform {
       salon: this.salonView(),
       invitation: this.invitationView(),
       brokenGames: this.brokenList().map((game) => this.brokenView(game)),
+      gamesFolder: this.deps.gamesFolder?.() ?? null,
       blockedInvitation: this.blockedInvitationView(),
       match: this.matchView(),
       end: this.end,
@@ -1071,7 +1081,7 @@ export class Platform {
       case 'salon:join': {
         const gameId = this.sessions.peer?.salon?.game.id;
         if (this.blockedInvitationView() !== null) return { ok: false, error: 'jeu indisponible' };
-        if (gameId !== undefined && this.blockedByUpdate(gameId)) {
+        if (gameId !== undefined && this.updateHolds(gameId)) {
           return { ok: false, error: 'mise à jour du jeu en cours' };
         }
         // Après le contrôle: la recherche que ce geste déclenche ne doit pas le refuser.
@@ -1085,6 +1095,7 @@ export class Platform {
         return { ok: true };
       case 'salon:ready': {
         const ready = (arg as IntentArgs['salon:ready']).ready;
+        this.readyAside = null;
         // Même règle que l'interface: pas de lancement pendant une mise à jour ou entre deux versions.
         const salon = this.salonView();
         if (
@@ -1183,16 +1194,6 @@ export class Platform {
 
   // Jeux installés (ADR 0010) ----------------------------------------------------
 
-  /** Au repos: ni salon (le sien ou celui de l'autre), ni invitation, ni partie. */
-  isIdle(): boolean {
-    return (
-      this.running === null &&
-      this.stopping === null &&
-      this.active() === null &&
-      this.invitationView() === null
-    );
-  }
-
   /** Pas de partie en cours ni en arrêt: les mises à jour peuvent se télécharger et s'installer. */
   canUpdate(): boolean {
     return this.running === null && this.stopping === null;
@@ -1231,11 +1232,13 @@ export class Platform {
   /** L'installation a échoué: le joueur avait dit « C'est parti », il n'a pas à le redire. */
   private giveReadyBack(id: string): void {
     const aside = this.readyAside;
-    if (aside?.gameId !== id) return;
-    this.readyAside = null;
+    if (aside?.gameId !== id || this.installing.has(id)) return;
     const salon = this.salonView();
     const same = salon?.game.id === id && this.gameVersion(id) === aside.version;
-    if (!same || salon.versionGap !== null || this.blockedByUpdate(id)) return;
+    // En ligne, l'échec se lit d'abord: « Jouer quand même » rend aussi le « C'est parti ».
+    if (same && this.blockedByUpdate(id)) return;
+    this.readyAside = null;
+    if (!same || salon.versionGap !== null) return;
     if (salon.role === 'host' && this.saveBlocks(salon)) return;
     this.deps.liaison.setReady(true);
   }
@@ -1253,7 +1256,11 @@ export class Platform {
   /** État des mises à jour publié par la recherche. */
   setUpdates(snapshot: UpdatesSnapshot): void {
     this.updates = snapshot;
-    if (snapshot.check.kind !== 'checking') this.lastCheck = snapshot.check.kind;
+    const { check } = snapshot;
+    // Un serveur qui répond mal prouve qu'Internet marche.
+    if (check.kind !== 'checking')
+      this.lastCheck = check.kind === 'unreachable' && !isOffline(check) ? 'ok' : check.kind;
+    if (this.readyAside !== null) this.giveReadyBack(this.readyAside.gameId);
     this.publish();
   }
 
@@ -1266,6 +1273,12 @@ export class Platform {
 
   private blockedByUpdate(gameId: string): boolean {
     return launchGate(this.updateOf(gameId), this.updates.check).kind !== 'open';
+  }
+
+  /** Rejoindre n'attend pas la fin d'une recherche: seulement une mise à jour qu'elle a trouvée. */
+  private updateHolds(gameId: string): boolean {
+    const gate = launchGate(this.updateOf(gameId), this.updates.check).kind;
+    return gate === 'updating' || gate === 'failed';
   }
 
   /** Version que Duo fait tourner pour ce jeu, `null` s'il est absent. */
@@ -1309,6 +1322,12 @@ export class Platform {
     const id = active?.session.salon?.game.id;
     if (active === null || id === undefined || active.session.match !== null) return;
     if (this.games.has(id) && this.brokenGame(id) === null) return;
+    // « Retour au salon » serait faux: il se ferme.
+    if (this.notice === null || this.notice.kind === 'load-failed')
+      this.notice = {
+        kind: 'game-broken',
+        gameName: this.brokenGame(id)?.name ?? this.games.get(id)?.manifest.name ?? id,
+      };
     if (active.role === 'host') this.deps.liaison.closeSalon();
     else this.deps.liaison.leaveSalon();
   }
@@ -1333,7 +1352,8 @@ export class Platform {
   }
 
   private async installFromFile(): Promise<IntentResult> {
-    if (!this.isIdle()) {
+    // Le salon d'en face, simple invitation, n'empêche rien: c'est souvent lui qui réclame ce fichier.
+    if (!this.canRereadGames() || !this.mayReplaceGames()) {
       this.gameToast('install-busy', '', '');
       return { ok: true };
     }
@@ -1361,7 +1381,15 @@ export class Platform {
         this.gameToast('install-busy', '', '');
         break;
       case 'io':
-        this.gameToast('install-failed', '', '');
+        this.gameToast(
+          outcome.cause === 'disk-full'
+            ? 'install-failed'
+            : outcome.cause === 'locked'
+              ? 'install-held'
+              : 'install-error',
+          '',
+          '',
+        );
         break;
     }
     return { ok: true };
@@ -1983,8 +2011,16 @@ export class Platform {
           : { help: manifest.saves.help ?? null, onExit: manifest.saves.moments.includes('exit') },
       lastSave: this.saveSummary(manifest.id),
       update: this.updateOf(manifest.id),
-      ...(newer === undefined ? {} : { newerBroken: newer.mending ? 'mending' : 'waiting' }),
+      ...this.newerOf(newer),
     };
+  }
+
+  private newerOf(newer: BrokenGame | undefined): Partial<GameSummary> {
+    if (newer === undefined) return {};
+    const view = this.brokenView(newer);
+    return view.state === 'mending'
+      ? { newerBroken: 'mending' }
+      : { newerBroken: 'waiting', newerView: view };
   }
 
   private peerView(): PeerView {
@@ -2205,7 +2241,23 @@ export class Platform {
         : (told ?? selfVersion);
     if (peerVersion === selfVersion) return null;
     const kind = compareVersions(selfVersion, peerVersion) < 0 ? 'self-older' : 'peer-older';
-    return { kind, peerVersion, selfVersion };
+    if (kind === 'peer-older') return { kind, peerVersion, selfVersion };
+    const offered = this.deps.offeredVersion?.(salonGame.id);
+    const missing =
+      offered !== undefined &&
+      this.lastCheck === 'ok' &&
+      (offered === null || compareVersions(offered, peerVersion) < 0);
+    const needsDuo = !missing && this.deps.needsNewerDuo?.(salonGame.id) === true;
+    return {
+      kind,
+      peerVersion,
+      selfVersion,
+      ...(needsDuo ? { needsDuo: true as const } : {}),
+      ...(missing ? { notFound: true as const } : {}),
+      ...(this.deps.settlingVersion?.(salonGame.id) === peerVersion
+        ? { settling: true as const }
+        : {}),
+    };
   }
 
   /** Rejoindre vaut « C'est parti »: entre deux versions, ce oui se retire, autant de fois qu'il revient. */
@@ -2287,8 +2339,8 @@ export class Platform {
       case 'disk-full':
         return { ...view, state: 'disk-full' };
       case 'locked':
-      case 'stuck':
         return { ...view, state: 'failed', why: 'held' };
+      case 'stuck':
       case 'taken':
       case 'refused':
       case 'unsupported':
@@ -2427,7 +2479,14 @@ export class Platform {
     switch (event.type) {
       case 'peer':
         // L'historique montré est celui des deux joueurs présents.
-        if (event.peer?.machineId !== this.peer?.machineId) this.historyCache.clear();
+        if (event.peer?.machineId !== this.peer?.machineId) {
+          this.peer = event.peer;
+          // Relu aussi: mais une séance tenue ce soir reste celle que l'on montrait.
+          for (const [gameId, { entries }] of [...this.historyCache]) {
+            this.historyCache.set(gameId, this.historyOf(entries));
+            this.loadHistory(gameId);
+          }
+        }
         this.peer = event.peer;
         if (event.peer !== null) {
           this.lastPeerProfile = event.peer.profile;
@@ -2758,6 +2817,8 @@ export class Platform {
       this.sayClock();
       void this.keepLive();
     }, this.timings.beatMs);
+    // Le marqueur va changer de partie: les fins qu'il gardait s'inscrivent d'abord.
+    for (const entry of this.unwritten.values()) this.writeHistory(entry);
     void this.keepLive();
   }
 
@@ -2791,7 +2852,9 @@ export class Platform {
           this.deps.saves.head(entry.gameId),
           this.timings.writeGuardMs,
         ).catch(() => undefined);
-        if (head !== undefined) this.tellSudden(entry, live?.settled === true, head);
+        // Une vraie fin, gardée là faute d'avoir pu s'inscrire, n'a rien d'un arrêt brutal.
+        if (head !== undefined && entry.reason === 'crash')
+          this.tellSudden(entry, live?.settled === true, head);
       }
       if (entry !== null)
         this.deps.journal.write('warn', 'platform', 'match-recovered', { game: entry.gameId });
@@ -3171,6 +3234,19 @@ export class Platform {
     return known ?? { items: [], total: null };
   }
 
+  private historyOf(entries: readonly HistoryEntry[]): {
+    readonly entries: readonly HistoryEntry[];
+    readonly items: readonly HistoryItemView[];
+    readonly total: ScoreView | null;
+  } {
+    const elsewhere = (entry: HistoryEntry): boolean => !this.together(entry);
+    return {
+      entries,
+      items: entries.slice(0, HISTORY_FULL).map((entry) => historyItem(entry, elsewhere(entry))),
+      total: scoreOf(entries, this.deps.scoreRules ?? SCORE_RULES, elsewhere),
+    };
+  }
+
   private loadHistory(gameId: string): void {
     if (this.historyLoading.has(gameId)) {
       this.historyStale.add(gameId);
@@ -3185,18 +3261,9 @@ export class Platform {
           const known = this.historyCache.get(gameId)?.entries ?? [];
           const seen = new Set(read.map((entry) => entry.matchId));
           const entries = this.deps.history.isPartial(gameId)
-            ? [...read, ...known.filter((entry) => !seen.has(entry.matchId))].sort((a, b) =>
-                a.endedAt < b.endedAt ? 1 : a.endedAt > b.endedAt ? -1 : 0,
-              )
+            ? bySession([...read, ...known.filter((entry) => !seen.has(entry.matchId))])
             : read;
-          const elsewhere = (entry: HistoryEntry): boolean => !this.together(entry);
-          this.historyCache.set(gameId, {
-            entries,
-            items: entries
-              .slice(0, HISTORY_FULL)
-              .map((entry) => historyItem(entry, elsewhere(entry))),
-            total: scoreOf(entries, this.deps.scoreRules ?? SCORE_RULES, elsewhere),
-          });
+          this.historyCache.set(gameId, this.historyOf(entries));
         },
         (error: unknown) => {
           this.historyCache.set(gameId, { entries: [], items: [], total: null });
@@ -3324,14 +3391,17 @@ export class Platform {
   private writeHistory(entry: HistoryEntry): void {
     const write = this.deps.history.record(entry).then(
       async (stored) => {
+        this.unwritten.delete(entry.matchId);
         this.historySync.announce(stored);
         this.loadHistory(entry.gameId);
         // La vraie fin est inscrite: le marqueur ne doit plus la raconter autrement. Tant que le
         // résumé manque, il porte encore le dernier connu, au cas où tout s'arrête là.
-        if (this.running === null && !this.reportPending(entry))
+        if (this.running === null && this.unwritten.size === 0 && !this.reportPending(entry))
           await this.deps.history.keepLive(null).catch(() => undefined);
       },
-      (error: unknown) => {
+      async (error: unknown) => {
+        this.unwritten.set(entry.matchId, entry);
+        if (this.running === null) await this.deps.history.keepLive(entry).catch(() => undefined);
         this.deps.journal.write('error', 'platform', 'history-write-failed', {
           game: entry.gameId,
           error: String(error),
@@ -3540,7 +3610,8 @@ export class Platform {
   /** Efface le marqueur de partie en cours, une fois la vraie fin inscrite. */
   private clearLive(): void {
     const cleared = Promise.all(this.historyWrites).then(async () => {
-      if (this.running === null) await this.deps.history.keepLive(null).catch(() => undefined);
+      if (this.running === null && this.unwritten.size === 0)
+        await this.deps.history.keepLive(null).catch(() => undefined);
     });
     this.historyWrites.add(cleared);
     void cleared.finally(() => this.historyWrites.delete(cleared));
@@ -3568,15 +3639,24 @@ export class Platform {
     this.crashMatchId = reason === 'crash' ? running.matchId : null;
     this.handledEnds.add(running.matchId);
     this.pendingStop = { matchId: running.matchId, reason };
+    // Ce que le jeu dit de sa propre erreur: utile au studio, jamais aux joueurs d'abord.
+    const told = failure.reason === 'fatal' ? failure.detail.trim() : '';
+    const detail = told === '' ? {} : { detail: told };
     this.notice =
       reason === 'crash'
         ? {
             kind: 'game-crashed',
             gameName: running.game.manifest.name,
             where: 'self',
+            ...detail,
             ...fateOf(this.evening, running.matchId),
           }
-        : { kind: 'load-failed', gameName: running.game.manifest.name, where: 'self' };
+        : {
+            kind: 'load-failed',
+            gameName: running.game.manifest.name,
+            where: 'self',
+            ...detail,
+          };
     this.deps.journal.write('error', 'platform', 'game-stopped-by-failure', {
       reason: failure.reason,
     });

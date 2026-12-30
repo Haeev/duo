@@ -53,8 +53,8 @@ interface Instance {
  *
  * `model`: le modèle du meuble. Prête et pas entamée, sa ressource se montre à l'état du nom de la
  * saison (`spring`...) si ce modèle a les quatre: une planche de jardin montre ce qui s'y cueille.
- * Hors de sa saison, celle qui laisse un `bare` le montre aussi: pas de pommes à un arbre qui n'en
- * donne pas aujourd'hui.
+ * Hors de sa saison, celle qui laisse un `bare` le montre aussi (l'hiver, ses branches nues si le modèle
+ * les a): pas de pommes à un arbre qui n'en donne pas aujourd'hui.
  */
 export function objectState(
   look: Look,
@@ -71,8 +71,12 @@ export function objectState(
       if ((states?.harvest?.work ?? 0) > 0) return settings.states.worked;
       const season = model === undefined ? null : seasonState(look, model);
       if (season !== null) return season;
-      if (resource.after === settings.states.empty && outOfSeason(look, resource))
-        return resource.after;
+      if (resource.after === settings.states.empty && outOfSeason(look, resource)) {
+        const now = seasonOf(look.content.settings.clock, look.world.common.day);
+        // L'arbre qui a ses branches nues les montre en hiver.
+        const bare = now === 'winter' && model !== undefined && stateModel(model, now) !== null;
+        return bare ? now : resource.after;
+      }
     } else if (brick.brick === 'gather' && brick.stock !== null && states !== undefined) {
       if (gatherLeft(look, brick, states) === 0) return settings.states.empty;
     }

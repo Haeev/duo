@@ -97,7 +97,7 @@
     "refus": {
       "kind": "line",
       "speaker": "rosalie",
-      "text": "Pas les sous, ou pas la place dans tes poches. Le pot t'attend: Georgette le garde au frais.",
+      "text": "Il te manque {manque}. Le pot t'attend.",
       "next": null
     },
     "v-merci": {
@@ -122,15 +122,14 @@
         {
           "when": [
             {
-              "type": "remembered",
-              "key": "aubrune.train.en-gare",
-              "equals": true
+              "type": "money_at_least",
+              "amount": 200
             }
           ],
-          "next": "refus"
+          "next": "poches"
         }
       ],
-      "otherwise": "refus-soir"
+      "otherwise": "refus"
     },
     "merci-soir": {
       "kind": "line",
@@ -139,10 +138,10 @@
       "emote": "joy",
       "next": null
     },
-    "refus-soir": {
+    "poches": {
       "kind": "line",
       "speaker": "rosalie",
-      "text": "Pas les sous, ou pas la place dans tes poches. Le pot t'attend: je le garde dans ma musette.",
+      "text": "Tes poches sont pleines. Le pot t'attend.",
       "next": null
     }
   }

@@ -8,6 +8,7 @@ import { createRandom, deriveSeed } from '@duo/sdk/sim';
 import type { Content } from '../../donnees/charger';
 import type { FishingSpot, FishTraits, ShadowSize } from '../../donnees/schemas/peche';
 import { SEASONS, type CatchDef } from '../../donnees/schemas/prise';
+import { SIM_DT } from '../noyau/constantes';
 import { FISHING } from './reglages';
 
 export type Season = (typeof SEASONS)[number];
@@ -126,7 +127,15 @@ export function spotShadows(content: Content, spot: FishingSpot, when: ShadowCon
   return out;
 }
 
-/** Position d'une ombre à un instant (secondes de jeu); `out` évite une allocation par image. */
+/**
+ * Horloge des rondes (s): les pas de l'hôte, transmis avec le monde. Une scène fige l'heure du jeu,
+ * pas la rivière.
+ */
+export function swimSeconds(world: { readonly tick: number }): number {
+  return world.tick * SIM_DT;
+}
+
+/** Position d'une ombre à un instant (`swimSeconds`); `out` évite une allocation par image. */
 export function shadowPosition(
   shadow: Shadow,
   seconds: number,
@@ -136,9 +145,4 @@ export function shadowPosition(
   out.x = shadow.cx + Math.cos(a) * shadow.rx;
   out.y = shadow.cy + Math.sin(a * 1.7) * shadow.ry;
   return out;
-}
-
-/** Secondes de jeu écoulées depuis le début de la partie (horloge des rondes des ombres). */
-export function gameSeconds(content: Content, day: number, minutes: number): number {
-  return (absoluteMinutes(day, minutes) / 60) * content.settings.clock.secondsPerHour;
 }

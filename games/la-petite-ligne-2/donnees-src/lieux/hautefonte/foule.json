@@ -150,14 +150,18 @@
         },
         {
           "minute": 1290,
-          "density": 0.2
+          "density": 0.36
+        },
+        {
+          "minute": 1340,
+          "density": 0.3
         },
         {
           "minute": 1380,
-          "density": 0.04
+          "density": 0.08
         }
       ],
-      "pourquoi": "La rue commerçante et la rue du Terminus: moins creusée que la gare, elle vit toute la journée (on fait les vitrines entre deux trains), plus fort à midi et à la sortie des bureaux, puis la soirée des cafés."
+      "pourquoi": "La rue commerçante et la rue du Terminus: moins creusée que la gare, elle vit toute la journée (on fait les vitrines entre deux trains), plus fort à midi et à la sortie des bureaux, puis la soirée des cafés: jusqu'à 22 h 20 on sort de la Brasserie et des dernières rames, à 23 h la rue se vide."
     },
     "bureaux": {
       "keys": [

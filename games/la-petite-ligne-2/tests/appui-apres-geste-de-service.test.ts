@@ -33,6 +33,8 @@ interface Banc {
   pas(touche?: { neuf?: boolean; tenue?: boolean }): void;
   /** Appuis partis de cette machine. */
   readonly appuis: Extract<Intent, { type: 'act' }>[];
+  /** Appuis perdus dits à l'écran. */
+  readonly perdus: () => number;
   /** Un écran ordinaire, ouvert par-dessus. */
   ecran(ouvert: boolean): void;
   oublie(): void;
@@ -87,7 +89,11 @@ function banc(moi: 0 | 1, fin: 'geste' | 'fermeture' = 'geste'): Banc {
   let noir = false;
   // L'écran suit l'état à l'image d'après: le geste ouvert ou fermé se voit un pas plus tard.
   let jeu = false;
+  let perdus = 0;
   const controls = createControls({
+    onLost: () => {
+      perdus += 1;
+    },
     input: {
       isDown: (action: string) => action === 'act' && tenue,
       wasPressed: (action: string) => action === 'act' && neuf,
@@ -120,6 +126,7 @@ function banc(moi: 0 | 1, fin: 'geste' | 'fermeture' = 'geste'): Banc {
       jeu = enGeste();
     },
     appuis,
+    perdus: () => perdus,
     ecran(ouvert) {
       ecran = ouvert;
     },
@@ -216,6 +223,27 @@ describe.each([
     b.pas({ neuf: true });
     expect(b.appuis).toMatchObject([{ target: vue?.id }]);
     expect(b.appuis[0]?.verb).toMatch(/Essuyer/);
+  });
+
+  it('un appui perdu parce que la bulle a changé se voit, une fois; un appui joué ou annulé, non', () => {
+    const change = banc(moi);
+    change.pas({ neuf: true });
+    change.change('Essuyer');
+    attend(change, 3 * VERROU);
+    expect([change.appuis.length, change.perdus()]).toEqual([0, 1]);
+    const joue = banc(moi);
+    joue.pas({ neuf: true });
+    attend(joue, 3 * VERROU);
+    expect([joue.appuis.length, joue.perdus()]).toEqual([1, 0]);
+    const annule = banc(moi);
+    annule.pas({ neuf: true });
+    annule.oublie();
+    attend(annule, 3 * VERROU);
+    const fige = banc(moi);
+    fige.pas({ neuf: true });
+    fige.fige(2000);
+    attend(fige, 3 * VERROU);
+    expect([annule.perdus(), fige.perdus()]).toEqual([0, 0]);
   });
 
   it('KI03: le service ferme en plein geste, ou pendant le verrou: rien ne part', () => {

@@ -14,8 +14,11 @@ import {
   type BufferAttribute,
   type BufferGeometry,
   type Camera,
+  type InstancedMesh,
+  LOD,
   type Mesh,
   type OrthographicCamera,
+  Sphere,
   Vector3,
 } from 'three';
 import { SUN_LAYER } from '../encre/ombres';
@@ -31,6 +34,12 @@ export interface FusedPiece {
   readonly start: number;
   readonly count: number;
   readonly box: Box3;
+  /**
+   * Rayon autour de l'axe vertical du milieu de sa boîte, et rayon de sa sphère (m): vu de biais, un
+   * arbre tient bien moins large que sa boîte. Absents: la boîte seule.
+   */
+  readonly round?: number;
+  readonly ball?: number;
 }
 
 /** Passes où un maillage est dessiné: la vue, l'ombre du soleil, et les autres (en entier). */
@@ -38,6 +47,8 @@ export interface FusedPasses {
   readonly view: boolean;
   readonly sun: boolean;
   readonly others: boolean;
+  /** Rien n'y plie au vent (sol, murs): ses boîtes ne débordent pas. */
+  readonly rigid?: boolean;
 }
 
 export const TRIM_SETTINGS = {
@@ -63,8 +74,12 @@ export const TRIM_SETTINGS = {
   turning: { from: 0.05, to: 0.34, step: 0.115, settle: 30, angle: 0.02, pivot: 1 },
   /** Vue gardée plus large que la vue actuelle, de tant de fois: un zoom avant refait le tri. */
   zoom: 1.3,
-  /** Ce dont le vent peut écarter un sommet de sa boîte (m). */
-  sway: 0.6,
+  /**
+   * Ce dont le vent peut écarter un sommet de sa boîte, comme le nuanceur le plie (`SWAY` de
+   * `matiere.ts`): par mètre du pied, jusqu'à `foot` m, puis au carré de la hauteur; `leaf` (m),
+   * le frisson des feuilles. Au vent le plus fort des ambiances (`wind`).
+   */
+  sway: { foot: 0.5, perMetre: 0.08, square: 0.004, leaf: 0.022, wind: 2 },
   /** Plus bas point qui se voit (m): le fond de l'eau. */
   floor: -1,
 } as const;
@@ -157,6 +172,7 @@ const centre = new Vector3();
 const half = new Vector3();
 const sun = new Vector3();
 const now = new Screen();
+const SQRT3 = Math.sqrt(3);
 const VERTICAL = new Vector3(0, 1, 0);
 /** Vues gardées d'avance, au plus. */
 const AHEAD_VIEWS = Math.ceil(TRIM_SETTINGS.turning.to / TRIM_SETTINGS.turning.step);
@@ -168,6 +184,12 @@ function drawOf(pieces: readonly FusedPiece[]): number {
   return draw - Math.floor(draw);
 }
 
+/** Débord au plus d'un exemplaire de cette hauteur (m), le vent au plus fort. */
+export function swayOf(height: number): number {
+  const { foot, perMetre, square, leaf, wind } = TRIM_SETTINGS.sway;
+  return wind * (Math.min(height, foot) * perMetre + height * height * square + leaf);
+}
+
 /** Longueur du rayon du soleil d'une hauteur `y` jusqu'au plus bas point visible (m). */
 function sunReach(y: number, toSun: Vector3): number {
   const s = INK_SETTINGS.sunShadow;
@@ -176,13 +198,25 @@ function sunReach(y: number, toSun: Vector3): number {
 }
 
 /** La boîte (`toSun` nul), ou son ombre, peut-elle paraître dans la vue élargie de `margin` ? */
-function shows(screen: Screen, box: Box3, toSun: Vector3 | null, margin: number): boolean {
-  const { sway } = TRIM_SETTINGS;
+function shows(
+  screen: Screen,
+  { box, round = Infinity, ball = Infinity }: FusedPiece,
+  toSun: Vector3 | null,
+  margin: number,
+  rigid: boolean,
+): boolean {
   box.getCenter(centre);
-  box.getSize(half).multiplyScalar(0.5).addScalar(sway);
+  box.getSize(half);
+  const sway = rigid ? 0 : swayOf(half.y);
+  half.multiplyScalar(0.5).addScalar(sway);
   const { right, up } = screen;
-  const spread = (axis: Vector3): number =>
-    half.x * Math.abs(axis.x) + half.y * Math.abs(axis.y) + half.z * Math.abs(axis.z);
+  const spread = (axis: Vector3): number => {
+    const flat = Math.min(
+      half.x * Math.abs(axis.x) + half.z * Math.abs(axis.z),
+      (round + sway * Math.SQRT2) * Math.hypot(axis.x, axis.z),
+    );
+    return Math.min(flat + half.y * Math.abs(axis.y), ball + sway * SQRT3);
+  };
   const u = centre.dot(right) - screen.u;
   const v = centre.dot(up) - screen.v;
   const reachU = screen.halfWidth + margin + spread(right);
@@ -199,6 +233,7 @@ function shows(screen: Screen, box: Box3, toSun: Vector3 | null, margin: number)
 
 export class FusedTrim {
   private readonly margin: number;
+  private readonly rigid: boolean;
   /** Son tirage: il décale ses tris de ceux des autres. */
   private lot: number;
   /** Triangles gardés à part: la plage de la vue ou de l'ombre est réécrite depuis eux. */
@@ -227,6 +262,7 @@ export class FusedTrim {
     );
     // La plage entière ne va au processeur graphique que si une passe la demande.
     this.whole = passes.others;
+    this.rigid = passes.rigid === true;
     const size = this.source.length;
     let slots = this.whole ? 1 : 0;
     const pick = (wanted: boolean): Pick | null =>
@@ -357,7 +393,7 @@ export class FusedTrim {
       let shown = false;
       for (let i = 0; i < pick.used && !shown; i++) {
         const screen = pick.screens[i];
-        shown = screen !== undefined && shows(screen, piece.box, toSun, this.margin);
+        shown = screen !== undefined && shows(screen, piece, toSun, this.margin, this.rigid);
       }
       if (!shown) continue;
       if (piece.start !== to) {
@@ -391,6 +427,90 @@ export function trimFused(
   };
 }
 
+/**
+ * Règle le maillage qu'il porte avant que Three.js ne l'ajoute à la liste de dessin: `LOD.update`
+ * est appelé juste avant, avec la caméra de la passe. Plus tard (`onBeforeRender`), les matrices
+ * d'un `InstancedMesh` sont déjà parties (une image montrerait les places d'avant et le compte
+ * d'après), et un maillage dont rien n'est gardé coûte quand même un appel.
+ */
+export class PassSorter extends LOD {
+  constructor(private readonly choose: (camera: Camera) => void) {
+    super();
+    // Présent dans toutes les passes: chacune fait son choix.
+    this.layers.enableAll();
+  }
+
+  override update(camera: Camera): void {
+    this.choose(camera);
+  }
+}
+
+/**
+ * Trie des petits objets semés (touffes, cailloux: un `InstancedMesh` par tuile, sans ombre): seuls
+ * ceux que la vue montre restent en tête des tampons, le compte dessiné s'arrête à eux. Une tuile de
+ * 32 m en semait des centaines pour un coin de vue (JH03). Un seul appel, comme avant. Le maillage
+ * passe sous un `PassSorter`, rendu à l'appelant: c'est lui qui choisit.
+ */
+export function trimSown(mesh: InstancedMesh, eye: Eye): PassSorter {
+  const { count, instanceMatrix, instanceColor } = mesh;
+  const matrices = Float32Array.from(instanceMatrix.array);
+  const colors = instanceColor === null ? null : Float32Array.from(instanceColor.array);
+  mesh.geometry.computeBoundingSphere();
+  const { radius } = mesh.geometry.boundingSphere ?? { radius: 1 };
+  /** Rayon de chaque objet: celui de sa forme, à sa plus grande échelle. */
+  const reach = Float32Array.from({ length: count }, (_, i) => {
+    const m = matrices.subarray(i * 16, i * 16 + 16);
+    const scale = Math.max(
+      ...[0, 4, 8].map((c) => Math.hypot(m[c] ?? 0, m[c + 1] ?? 0, m[c + 2] ?? 0)),
+    );
+    return scale * radius + swayOf(scale * radius * 2);
+  });
+  let top: number = TRIM_SETTINGS.floor;
+  for (let i = 0; i < count; i++)
+    top = Math.max(top, (matrices[i * 16 + 13] ?? 0) + (reach[i] ?? 0));
+  const { margin: ordinary, spread } = TRIM_SETTINGS;
+  const draw = Math.sin((matrices[12] ?? 0) * 12.9898 + (matrices[14] ?? 0) * 78.233) * 43758.5453;
+  const margin = ordinary * (1 + spread * ((draw - Math.floor(draw)) * 2 - 1));
+  const screen = new Screen();
+  let valid = false;
+  const show = (keep: (i: number) => boolean): void => {
+    let at = 0;
+    for (let i = 0; i < count; i++) {
+      if (!keep(i)) continue;
+      instanceMatrix.array.set(matrices.subarray(i * 16, i * 16 + 16), at * 16);
+      if (colors !== null) instanceColor?.array.set(colors.subarray(i * 3, i * 3 + 3), at * 3);
+      at += 1;
+    }
+    mesh.count = at;
+    instanceMatrix.needsUpdate = true;
+    if (instanceColor !== null) instanceColor.needsUpdate = true;
+  };
+  const sorter = new PassSorter((camera) => {
+    const view = eye.camera;
+    if (view === null || camera !== view) {
+      if (mesh.count !== count) show(() => true);
+      valid = false;
+      return;
+    }
+    now.read(view);
+    const loose = screen.halfWidth > now.halfWidth * TRIM_SETTINGS.zoom + margin;
+    if (valid && !loose && screen.holds(now, TRIM_SETTINGS.floor, top, margin)) return;
+    screen.copy(now);
+    valid = true;
+    show((i) => {
+      corner.fromArray(matrices, i * 16 + 12);
+      const room = margin + (reach[i] ?? 0);
+      return (
+        Math.abs(corner.dot(screen.right) - screen.u) <= screen.halfWidth + room &&
+        Math.abs(corner.dot(screen.up) - screen.v) <= screen.halfHeight + room
+      );
+    });
+  });
+  mesh.parent?.add(sorter);
+  sorter.add(mesh);
+  return sorter;
+}
+
 /** Le tri de chaque géométrie de bâtiment: une tuile refaite, ou un état déjà vu, la retrouve. */
 const trims = new WeakMap<BufferGeometry, FusedTrim>();
 
@@ -406,29 +526,55 @@ export function trianglesOf(geometry: BufferGeometry): number {
  * Trie un bâtiment livré par morceaux (`spansOf`). Three.js le garde d'après sa sphère, bien plus
  * large que lui: une église partait entière, dans la vue et dans l'ombre, pour un coin de vue
  * qu'elle ne touche pas (JH03). Sa géométrie doit être à lui seul; l'histoire peut la remplacer.
+ * `cut`: ses morceaux déjà coupés, étape par étape (`needsCut`), dans son repère. Rien à montrer:
+ * il n'est pas dessiné du tout.
  */
 export function trimBuilding(
   mesh: Mesh,
   eye: Eye,
   spansOf: (geometry: BufferGeometry) => readonly FusedPiece[],
-): void {
-  const trimOf = (geometry: BufferGeometry): FusedTrim | null => {
+  cut: readonly FusedPiece[] | null = null,
+): PassSorter {
+  const trimOf = (
+    geometry: BufferGeometry,
+    spans: readonly FusedPiece[] | null,
+  ): FusedTrim | null => {
     const known = trims.get(geometry);
     if (known !== undefined) return known;
     if (geometry.index === null) return null;
     mesh.updateWorldMatrix(true, false);
-    const pieces = spansOf(geometry).map((piece) => ({
+    const pieces = (spans ?? spansOf(geometry)).map((piece) => ({
       ...piece,
       box: piece.box.clone().applyMatrix4(mesh.matrixWorld),
     }));
-    const trim = new FusedTrim(geometry, pieces, eye, { view: true, sun: true, others: true });
+    const trim = new FusedTrim(geometry, pieces, eye, {
+      view: true,
+      sun: true,
+      others: true,
+      rigid: true,
+    });
     trims.set(geometry, trim);
     return trim;
   };
-  mesh.userData.trimmed = true;
   // Une tuile refaite repart d'un choix neuf.
-  trimOf(mesh.geometry)?.forget();
-  mesh.onBeforeRender = (_renderer, _scene, camera): void => {
-    trimOf(mesh.geometry)?.apply(camera);
-  };
+  trimOf(mesh.geometry, cut)?.forget();
+  const sorter = new PassSorter((camera) => {
+    const { geometry } = mesh;
+    trimOf(geometry, null)?.apply(camera);
+    // Three.js écarte un maillage d'après sa sphère à lui, s'il en a une, avant celle de sa forme.
+    if (geometry.drawRange.count === 0) (mesh as Bounded).boundingSphere = NOWHERE;
+    else delete (mesh as Bounded).boundingSphere;
+  });
+  mesh.parent?.add(sorter);
+  sorter.add(mesh);
+  return sorter;
 }
+
+/** Cette géométrie de bâtiment n'est pas encore coupée en morceaux. */
+export function needsCut(geometry: BufferGeometry): boolean {
+  return !trims.has(geometry);
+}
+
+type Bounded = Mesh & { boundingSphere?: Sphere };
+/** Une sphère qu'aucun champ ne touche. */
+const NOWHERE = new Sphere(new Vector3(0, -1e6, 0), 0);

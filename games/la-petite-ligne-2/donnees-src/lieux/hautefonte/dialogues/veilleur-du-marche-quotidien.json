@@ -26,6 +26,16 @@
         {
           "when": [
             {
+              "type": "time_is",
+              "from": 1200,
+              "to": 1315
+            }
+          ],
+          "next": "rue"
+        },
+        {
+          "when": [
+            {
               "type": "remembered",
               "key": "hautefonte.tour.veilleur-du-marche",
               "equals": 1
@@ -41,6 +51,13 @@
       "speaker": "veilleur-du-marche",
       "text": "Les rats du marché sont plus propres. L'abreuvoir est par là-haut.",
       "emote": "surprise",
+      "next": null
+    },
+    "rue": {
+      "kind": "line",
+      "speaker": "veilleur-du-marche",
+      "text": "Jusqu'à dix heures, je garde les vitrines. Elles ont plus peur que les choux. Chauffe-toi, le feu est à tout le monde.",
+      "emote": null,
       "next": null
     },
     "b0": {

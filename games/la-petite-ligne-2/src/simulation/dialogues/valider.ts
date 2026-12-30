@@ -4,6 +4,7 @@
  */
 import type { Content } from '../../donnees/charger';
 import { checkAgreementTags, hasAgreementTag } from './accords';
+import { MISSING, priceOf } from './conversation';
 import { DIALOGUES } from './reglages';
 
 /** Tous les textes d'un dialogue, avec leur emplacement. */
@@ -23,6 +24,16 @@ export function validateDialogueTexts(content: Content): string[] {
   const problems: string[] = [];
   for (const { at, text } of textsOf(content))
     for (const problem of checkAgreementTags(text)) problems.push(`${at}: ${problem}`);
+  for (const place of Object.values(content.places))
+    for (const dialogue of place.dialogues)
+      for (const [id, node] of Object.entries(dialogue.nodes)) {
+        const at = `lieu ${place.def.id}, dialogue ${dialogue.id}, nœud ${id}`;
+        const says = (text: string): boolean => text.includes(MISSING);
+        if (node.kind === 'choice' && node.options.some((o) => says(o.text)))
+          problems.push(`${at}: « ${MISSING} » ne se remplit que dans une réplique`);
+        if (node.kind === 'line' && says(node.text) && priceOf(dialogue) === null)
+          problems.push(`${at}: « ${MISSING} » demande un seul prix (\`take_money\`)`);
+      }
   // La page « boutique » des commerçants porte un nœud réservé (`commerce.ts`).
   const reserved = [
     DIALOGUES.shopOffer.node,

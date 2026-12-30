@@ -4,7 +4,19 @@
 // Points calculés pour rien dehors (C27 et C67): la table et le sol des tuiles se dessinent après ce
 // qui les cache. Un seul montage d'Aubrune pour tous (relecture JR11); le balayage de tous les points:
 // `tests/longues/budget-points-de-vue.longue.ts`.
-import { Box3, BufferAttribute, BufferGeometry, Mesh, OrthographicCamera, Vector3 } from 'three';
+import {
+  Box3,
+  BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
+  Color,
+  InstancedMesh,
+  Matrix4,
+  Mesh,
+  MeshBasicMaterial,
+  OrthographicCamera,
+  Vector3,
+} from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { SUN_LAYER } from '../../src/rendu/encre/ombres';
 import {
@@ -12,31 +24,13 @@ import {
   type FusedPiece,
   trianglesOf,
   trimFused,
+  trimSown,
+  type PassSorter,
 } from '../../src/rendu/lieu/tri-exemplaires';
 import { gameContent } from '../aides';
-import { DECOR_CALLS, DECOR_CEILING } from './plafonds';
+import { DECOR_CALLS, DECOR_CEILING, DECOR_TARGET } from './plafonds';
+import { HOT } from './points-charges';
 import { type PlaceView, buildAubruneView } from './vue-aubrune';
-
-/** Les vues les plus chargées des 138 points du graphe de la carte (nom, x, y). */
-const HOT = [
-  ['v1', 32.5, 139.5],
-  ['vn', 26, 142.5],
-  ['tw5', 44, 97.5],
-  ['tw6', 80, 97.5],
-  ['pg0', 34, 100],
-  ['tw3', 63, 97.5],
-  ['d1', 35, 124],
-  ['bois hors jeu', 60, 60],
-  ['gr6', 259.5, 108],
-  ['porte-cafe', 254.5, 106.5],
-  ['gr5', 246.5, 108],
-  ['bj', 259.5, 126.8],
-  ['quai', 204, 102.5],
-  ['n1', 208.5, 92],
-  ['porte-ecole', 247.5, 106.5],
-  ['gr0', 182.5, 108],
-  ['porte-forge', 266.5, 106.5],
-] as const;
 
 /** Points de vue: x, y, largeur (m). Place, quai, bois serré, rivière, centre du bourg, voie. */
 const VIEWS = [
@@ -71,7 +65,7 @@ describe('budget par vue d’Aubrune', () => {
     });
 
   // Le joueur tourne la vue comme il veut, et s'arrête où il veut (JH03).
-  it('tient le plafond à tous les angles, et pendant que la caméra tourne', () => {
+  it('tient la cible à tous les angles, et pendant que la caméra tourne', () => {
     const over: string[] = [];
     for (const [name, x, y, minutes] of [
       ['porte-ecole', 247.5, 106.5, 1080],
@@ -80,7 +74,7 @@ describe('budget par vue d’Aubrune', () => {
       const turn = [...aubrune.spin(x, y, 28, minutes)].map((view) => view.triangles);
       expect(turn.length).toBeGreaterThan(90);
       const worst = Math.max(...turn);
-      if (worst > DECOR_TRIANGLES) over.push(`${name}: ${String(worst)}`);
+      if (worst > DECOR_TARGET) over.push(`${name}: ${String(worst)}`);
     }
     expect(over).toEqual([]);
   });
@@ -91,7 +85,7 @@ describe('budget par vue d’Aubrune', () => {
     if (church === undefined) throw new Error('église absente');
     const { geometry } = church;
     const drawn = (): number => {
-      (church.onBeforeRender as (...args: unknown[]) => void)(0, 0, aubrune.camera);
+      (church.parent as PassSorter).update(aubrune.camera);
       return geometry.drawRange.count / 3;
     };
     expect(drawn()).toBe(0);
@@ -349,5 +343,47 @@ describe('tri des exemplaires d’un maillage fusionné', () => {
     const view = eye.camera;
     eye.camera = null;
     expect(drawn(mesh, view).size).toBe(pieces.length);
+  });
+
+  it('ne montre des touffes et cailloux semés que ceux du champ, sans en perdre un (JH03)', () => {
+    const eye: Eye = { camera: camera(30, 30, 0.8, 0.8, 20) };
+    const cam = eye.camera;
+    if (cam === null) throw new Error('caméra absente');
+    const mesh = new InstancedMesh(new BoxGeometry(0.2, 0.2, 0.2), new MeshBasicMaterial(), 3600);
+    const spots = Array.from({ length: 3600 }, (_, i) => ({ x: i % 60, z: Math.floor(i / 60) }));
+    spots.forEach(({ x, z }, i) => {
+      mesh.setMatrixAt(i, new Matrix4().makeTranslation(x, 0.1, z));
+      mesh.setColorAt(i, new Color().setRGB(x / 60, z / 60, 0));
+    });
+    const sorter = trimSown(mesh, eye);
+    const drawn = (by: OrthographicCamera): Set<string> => {
+      sorter.update(by);
+      // Les matrices sont déjà parties quand Three.js appelle `onBeforeRender`: rien n'y bouge.
+      const sent = mesh.instanceMatrix.version;
+      (mesh.onBeforeRender as (...args: unknown[]) => void)(0, 0, by);
+      expect(mesh.instanceMatrix.version).toBe(sent);
+      const out = new Set<string>();
+      const at = new Matrix4();
+      const tint = new Color();
+      for (let i = 0; i < mesh.count; i++) {
+        mesh.getMatrixAt(i, at);
+        mesh.getColorAt(i, tint);
+        const [x, z] = [at.elements[12], at.elements[14]];
+        // Sa teinte l'a suivi.
+        expect(tint.r).toBeCloseTo(x / 60, 5);
+        out.add(`${String(x)};${String(z)}`);
+      }
+      return out;
+    };
+    for (let step = 0; step < 60; step++) {
+      aim(cam, 25 + step * 0.2, 30, 0.8 + step * 0.05, 0.8);
+      const shown = drawn(cam);
+      for (const { x, z } of spots)
+        if (seen(cam, new Vector3(x, 0.1, z)))
+          expect(shown.has(`${String(x)};${String(z)}`)).toBe(true);
+      expect(shown.size).toBeLessThan(1800);
+    }
+    // Une passe inconnue (la carte d'abri) reçoit tout.
+    expect(drawn(new OrthographicCamera()).size).toBe(3600);
   });
 });

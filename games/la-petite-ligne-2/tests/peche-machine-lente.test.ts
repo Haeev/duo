@@ -13,7 +13,7 @@ import { pairPhase, type Lane } from '../src/simulation/peche/a-deux';
 import { createAngler } from '../src/simulation/peche/combat';
 import { shadowsNow, spotById } from '../src/simulation/peche/lecture';
 import { createLocalFishing, type LocalPhase } from '../src/simulation/peche/local';
-import { gameSeconds, shadowPosition } from '../src/simulation/peche/ombres';
+import { shadowPosition, swimSeconds } from '../src/simulation/peche/ombres';
 import { FISHING } from '../src/simulation/peche/reglages';
 import { SIM_DT } from '../src/simulation/noyau/constantes';
 import { remember } from '../src/simulation/regles/memoire';
@@ -87,7 +87,7 @@ function fishSolo(angler: PlayerIndex, cadence: Cadence, seed: number): SoloOutc
       const spot = spotById(sim.content, world, 'etang');
       const shadow = spot === null ? undefined : shadowsNow(sim.content, world, spot)[0];
       if (shadow === undefined) throw new Error('aucune ombre');
-      const at = shadowPosition(shadow, gameSeconds(sim.content, world.common.day, world.minutes));
+      const at = shadowPosition(shadow, swimSeconds(world));
       cast = true;
       me.send({ type: 'fish_cast', x: at.x, y: at.y });
       local.update(0, world);
