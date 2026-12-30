@@ -10,7 +10,6 @@ import { loadUiSettings } from '../src/interface/carnet/memoire';
 import {
   adjustSetting,
   knowsService,
-  SERVICE_FACTS,
   settingsModel,
   settingsAdvice,
   type SettingRowModel,
@@ -71,21 +70,20 @@ describe('ce que disent les réglages', () => {
     expect(at('normal', true)).toBe(at('normal', false));
     expect(at('nudge', true)).toMatch(/filet; .*clients patientent un quart.*pour vous deux\.$/u);
     expect(at('big', true)).toMatch(/filet; .*clients patientent moitié plus.*pour vous deux\.$/u);
-    // Connu: un service se tient, ou l'un de ses faits est écrit.
+    // Connu: un service mené à son terme, dans n'importe quel restaurant.
     const { world } = newSim(gameContent());
-    expect(knowsService(world)).toBe(false);
-    expect(serviceKey('un-service', SERVICE.memory.played).startsWith(SERVICE_FACTS)).toBe(true);
-    world.progress.memory[serviceKey('un-service', SERVICE.memory.played)] = {
-      v: 1,
-      by: 'duo',
-      day: 1,
+    const put = (service: string, key: string, v: number): void => {
+      world.progress.memory = { [serviceKey(service, key)]: { v, by: 'duo', day: 1 } };
     };
-    expect(knowsService(world)).toBe(true);
-    world.progress.memory = {};
-    const place = world.places[world.common.place];
-    if (place === undefined) throw new Error('lieu');
-    Object.assign(place, { service: {} });
-    expect(knowsService(world)).toBe(true);
+    expect(knowsService(world)).toBe(false);
+    for (const service of ['midi-pile', 'un-autre']) {
+      put(service, SERVICE.memory.done, 1);
+      expect(knowsService(world), service).toBe(true);
+    }
+    put('midi-pile', SERVICE.memory.done, 0);
+    expect(knowsService(world)).toBe(false);
+    put('midi-pile', SERVICE.memory.played, 3);
+    expect(knowsService(world)).toBe(false);
   });
 
   it('un Duo qui ne garde rien se dit, avec quoi faire', () => {

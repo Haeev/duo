@@ -71,14 +71,17 @@ export interface SettingsState {
   readonly served?: boolean;
 }
 
-/** Début des faits d'un service (`SERVICE.memory.head`), écrit ici pour ne pas charger son moteur. */
-export const SERVICE_FACTS = 'services.';
+/**
+ * Le compteur des services menés à leur terme, `services.<id>.faits` (`SERVICE.memory.done`), quel que
+ * soit le restaurant. Écrit ici pour ne pas charger le moteur du service avec le carnet.
+ */
+const SERVICES_DONE = /^services\.[^.]+\.faits$/u;
 
-/** Un service se tient, ou la partie en a déjà joué un: avant, en parler gâcherait la surprise. */
+/** La partie a déjà joué un service: avant, en parler gâcherait la surprise. */
 export function knowsService(world: ReadonlyWorld): boolean {
-  if (Object.values(world.places).some((place) => place.service !== undefined)) return true;
-  for (const key in world.progress.memory) if (key.startsWith(SERVICE_FACTS)) return true;
-  return false;
+  return Object.entries(world.progress.memory).some(
+    ([key, fact]) => typeof fact.v === 'number' && fact.v >= 1 && SERVICES_DONE.test(key),
+  );
 }
 
 /** Ce que fait le cran d'aide choisi. */
