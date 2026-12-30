@@ -128,6 +128,7 @@ async function duo(options: Options = {}): Promise<Both> {
       needsNewerDuo: (id) => library?.needsNewerDuo(id) === true,
       recheckGames: (id, deep) => library?.recheck(id, deep),
       parkedVersion: (id) => library?.parkedVersion(id) ?? null,
+      isReturnAsked: (id) => library?.isReturnAsked(id) === true,
       settlingVersion: (id) => library?.settlingVersion(id) ?? null,
       installFromFile: () =>
         library?.importFile(packages.archive(pick.version)) ?? Promise.resolve(null),
@@ -214,7 +215,14 @@ it('LD04: plantage en partie, la version fournie prend le relais: le salon se fe
 });
 
 it('LD04: la récente déjà abîmée, un salon sur la version fournie reste ouvert', async () => {
-  const { net, a, b, shelf } = await duo({ bundled: true, online: { up: false } });
+  let reads = 0;
+  const { net, a, b, shelf } = await duo({
+    bundled: true,
+    online: { up: false },
+    onEvent: (event) => {
+      if (event === 'catalog') reads += 1;
+    },
+  });
   await shelf.library.importFile(packages.archive('1.1.0'));
   shelf.library.start();
   await rm(path.join(shelf.dir, '1.1.0.duogame'));
@@ -225,8 +233,11 @@ it('LD04: la récente déjà abîmée, un salon sur la version fournie reste ouv
   });
   await b.platform.handleIntent('salon:open', { gameId: REAL_ID });
   await until(net, 'ouvert', () => b.state().salon !== null);
+  const before = reads;
   shelf.library.recheck();
-  await new Promise((resolve) => setTimeout(resolve, 300));
+  await eventually(() => {
+    expect(reads).toBeGreaterThan(before);
+  });
   await settle(net, 300);
   expect(b.state().salon).not.toBeNull();
   expect(a.state().toasts).toEqual([]);

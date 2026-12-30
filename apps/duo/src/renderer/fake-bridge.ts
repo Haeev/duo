@@ -303,6 +303,9 @@ function scenarioState(name: string | null): AppState {
     case 'recente-en-attente-redemandee':
     case 'recente-en-attente-sans-internet':
     case 'recente-en-attente-echec':
+    case 'recente-en-attente-autre':
+    case 'recente-en-attente-injoignable':
+    case 'recente-en-attente-ici':
     case 'maj-acceptee':
     case 'maj-acceptee-en-route':
     case 'maj-lente': {
@@ -318,7 +321,27 @@ function scenarioState(name: string | null): AppState {
               : name.startsWith('recente-en-attente')
                 ? {
                     parkedVersion: '1.1.0',
-                    ...(name.endsWith('redemandee') ? { returnAsked: true as const } : {}),
+                    ...(name.endsWith('redemandee') || name.endsWith('injoignable')
+                      ? { returnAsked: true as const }
+                      : {}),
+                    ...(name.endsWith('-ici')
+                      ? { returnAsked: true as const, returning: true as const }
+                      : {}),
+                    ...(name.endsWith('-autre')
+                      ? {
+                          update: { kind: 'downloading' as const, version: '1.2.0', progress: 0.4 },
+                        }
+                      : {}),
+                    // Accord donné avant la coupure: la recherche le garde (updater.ts).
+                    ...(name.endsWith('injoignable')
+                      ? {
+                          update: {
+                            kind: 'available' as const,
+                            version: '1.1.0',
+                            playAnyway: true,
+                          },
+                        }
+                      : {}),
                   }
                 : { newerBroken: 'mending' }),
             ...(name === 'recente-abimee-manquee'
@@ -352,7 +375,10 @@ function scenarioState(name: string | null): AppState {
         ...BASE,
         games: [game],
         updateCheck: {
-          kind: name === 'maj-hors-ligne' || name.endsWith('redemandee') ? 'unreachable' : 'ok',
+          kind:
+            name === 'maj-hors-ligne' || name.endsWith('redemandee') || name.endsWith('injoignable')
+              ? 'unreachable'
+              : 'ok',
         },
       };
     }
@@ -415,18 +441,22 @@ function scenarioState(name: string | null): AppState {
         },
       };
     case 'salon-maj-acceptee':
+    case 'salon-maj-acceptee-decompte': {
+      const counting = name.endsWith('decompte');
       return {
         ...BASE,
         salon: {
           ...SALON,
-          selfReady: false,
-          peerReady: false,
+          selfReady: counting,
+          peerReady: counting,
+          countdownEndsAt: counting ? Date.now() + 60_000 : null,
           game: {
             ...GAME,
             update: { kind: 'failed', version: '1.1.0', playAnyway: true, cause: 'download' },
           },
         },
       };
+    }
     case 'salon-versions-hote':
     case 'salon-versions-invite':
     case 'salon-versions-hors-ligne':
@@ -1305,6 +1335,14 @@ function scenarioState(name: string | null): AppState {
   }
 }
 
+/** Un essai qui regarde une étape la fait durer: le faux pont n'avance alors qu'à sa demande. */
+interface HandDriven {
+  __fauxPontAPas?: boolean;
+  __fauxPontSuite?: () => boolean;
+  /** Intention sans clic: le focus reste où il est. */
+  __fauxPontInvoquer?: DuoApi['invoke'];
+}
+
 /** Scénarios où « Réessayer » suit pas à pas ce que publie la vraie recherche (updater.ts). */
 const REAL_RETRY = new Set([
   'recente-en-attente',
@@ -1313,6 +1351,8 @@ const REAL_RETRY = new Set([
   'invitation-maj-ratee',
   'salon-versions-aboutit',
   'salon-maj-acceptee',
+  'salon-maj-acceptee-decompte',
+  'bibliotheque-verifiee',
 ]);
 
 /** Vérification, annonce, téléchargement, installation; un accord donné tient jusqu'à l'installation. */
@@ -1346,7 +1386,11 @@ function realRetry(scenario: string, read: () => AppState, write: (next: AppStat
       });
     },
   ];
-  if (scenario.endsWith('sans-internet'))
+  if (scenario === 'bibliotheque-verifiee')
+    steps.push(() => {
+      show((game) => game);
+    });
+  else if (scenario.endsWith('sans-internet'))
     steps.push(() => {
       show((game) => game, { kind: 'unreachable' });
     });
@@ -1383,6 +1427,16 @@ function realRetry(scenario: string, read: () => AppState, write: (next: AppStat
         },
       );
   }
+  const hand = globalThis as HandDriven;
+  if (hand.__fauxPontAPas === true) {
+    steps.shift()?.();
+    // Faux: plus rien ne reste.
+    hand.__fauxPontSuite = () => {
+      steps.shift()?.();
+      return steps.length > 0;
+    };
+    return;
+  }
   steps.forEach((step, index) => {
     if (index === 0) step();
     else setTimeout(step, index * 120);
@@ -1410,7 +1464,7 @@ export function createFakeBridge(scenario: string | null): DuoApi {
       if (state.salon !== null) update({ ...state, salon: { ...state.salon, saveNote: null } });
     }, 2500);
   let retries = 0;
-  return {
+  const api: DuoApi = {
     invoke(channel, arg) {
       // Trace lue par les tests d'interface (Chromium seul) pour vérifier les intentions envoyées.
       (globalThis as { __fauxPontIntentions?: string[] }).__fauxPontIntentions ??= [];
@@ -1554,7 +1608,11 @@ export function createFakeBridge(scenario: string | null): DuoApi {
           if (state.salon !== null)
             update({
               ...state,
-              salon: { ...state.salon, selfReady: (arg as { ready: boolean }).ready },
+              salon: {
+                ...state.salon,
+                selfReady: (arg as { ready: boolean }).ready,
+                ...((arg as { ready: boolean }).ready ? {} : { countdownEndsAt: null }),
+              },
             });
           break;
         case 'end:dismiss':
@@ -1602,4 +1660,6 @@ export function createFakeBridge(scenario: string | null): DuoApi {
       };
     },
   };
+  (globalThis as HandDriven).__fauxPontInvoquer = (channel, arg) => api.invoke(channel, arg);
+  return api;
 }

@@ -5,7 +5,9 @@ import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { SimNetwork } from '@duo/liaison/sim';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
+import { createFakeBridge } from '../../src/renderer/fake-bridge';
 import type { GameLibrary } from '../../src/main/games/library';
+import type { GameUpdateView } from '../../src/shared/updates';
 import { RETURNS_FILE } from '../../src/main/games/returns';
 import { REAL_ID, makeLibrary, makePackages, type Packages, type Shelf } from './aides-jeux';
 import {
@@ -376,4 +378,47 @@ it('LE19: reconnue fausse pendant une relecture: le jeu ne disparaît jamais de 
     expect(shown(b)?.version).toBe('1.0.0');
   });
   expect(counts).not.toContain(0);
+});
+
+/** Suite des états publiés, sans les répétitions ni l'avancement. */
+function follow(seen: string[], update: GameUpdateView | null | undefined, check: string): void {
+  const accepted = update !== null && update !== undefined && 'playAnyway' in update;
+  const step = `${check} ${update?.kind ?? 'rien'}${accepted && update.playAnyway ? ' (accord)' : ''}`;
+  if (seen.at(-1) !== step) seen.push(step);
+}
+
+it('LE13: « Réessayer » après « Jouer quand même »: le faux pont des écrans suit la vraie recherche', async () => {
+  const { b, shelf } = await duo({ online: { status: 500 } });
+  await shelf.library.importFile(packages.archive('1.0.0'));
+  shelf.library.start();
+  await shelf.library.updater?.check();
+  expect(shown(b)?.update?.kind).toBe('failed');
+  await b.platform.handleIntent('update:play-anyway', { gameId: REAL_ID });
+  shelf.online.status = 200;
+  const real: string[] = [];
+  const set = b.platform.setUpdates.bind(b.platform);
+  vi.spyOn(b.platform, 'setUpdates').mockImplementation((snapshot) => {
+    follow(real, snapshot.games.get(REAL_ID), snapshot.check.kind);
+    set(snapshot);
+  });
+  await shelf.library.updater?.retry();
+
+  const bridge = createFakeBridge('invitation-maj-ratee');
+  const fake: string[] = [];
+  await bridge.invoke('update:play-anyway', { gameId: 'jeu-temoin' });
+  bridge.onState(({ invitation, updateCheck }) => {
+    follow(fake, invitation?.game.update, updateCheck.kind);
+  });
+  await bridge.invoke('update:retry', null);
+  await eventually(() => {
+    expect(fake.at(-1)).toContain('done');
+  });
+  expect(real).toEqual([
+    'checking failed (accord)',
+    'ok failed (accord)',
+    'ok downloading (accord)',
+    'ok installing',
+    'ok done',
+  ]);
+  expect(fake).toEqual(real);
 });
