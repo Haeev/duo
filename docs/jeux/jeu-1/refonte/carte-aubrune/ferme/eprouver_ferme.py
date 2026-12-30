@@ -103,6 +103,12 @@ ERREURS = [
     ('vaches trop lentes pour la traite', lambda d, e: d['marche'].update(pas=1.0), 'à leur stalle quand la traite'),
     ('barrière refermée avant la file', lambda d, e: next(h for h in d['horaires'] if h['id'] == 'passage-du-soir').update(a=1083), 'la barrière est fermée quand'),
     ('raison qui cite un objet ailleurs', lambda d, e: d['vides'][-1].update(cite=['duchesse-au-pre']), "n'est pas dans ce vide"),
+    # Version 8.2: ce qu'il y a autour des portes et des passages.
+    ('auge devant le portillon', bouge('auge-du-passage', x=163, y=162.5), 'dans le passage (portillon-nord)'),
+    ('fumier devant l\'étable', bouge('tas-de-fumier', x=188, y=179), "devant la porte (étable, au sud)"),
+    ('quai devant le logis', bouge('quai-aux-bidons', x=204.5, y=154.5), 'devant la porte (logis)'),
+    ('bête devant la barrière', bouge('duchesse-au-pre', x=159.5, y=169), 'dans le passage (la barrière du pré)'),
+    ('barrière sans Paulin, le matin', lambda d, e: next(h for h in d['horaires'] if h['id'] == 'paulin-barriere-matin').update(de=478), 'sans Paulin'),
     ("« rien n'y mène » au bord d'un chemin", lambda d, e: [v.update(decision="friche: rien n'y mène") for v in d['vides']], "dit que rien n'y mène"),
 ]
 
