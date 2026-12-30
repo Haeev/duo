@@ -1,0 +1,156 @@
+// Vingt-huitième tranche du lot H (réponses du 30 décembre 2026, 6 h 49).
+import type * as Fs from 'node:fs';
+import { rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { SimNetwork } from '@duo/liaison/sim';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { GameLibrary } from '../../src/main/games/library';
+import { de } from '../../src/renderer/textes';
+import { REAL_ID, makeLibrary, makePackages, type Packages, type Shelf } from './aides-jeux';
+import { bootMachine, shutdown, tempDir, type Machine } from './aides-plateforme';
+
+vi.setConfig({ testTimeout: 20_000 });
+
+/** Le disque ne répond plus aux écritures d'un téléchargement: le vrai flux de Node attend sa réponse. */
+let mute = false;
+vi.mock('node:fs', async (original) => {
+  const real = await original<typeof Fs>();
+  return {
+    ...real,
+    createWriteStream: (file: string, options: { flags: string }) =>
+      real.createWriteStream(file, {
+        ...options,
+        ...(mute
+          ? {
+              fs: {
+                open: real.open,
+                close: real.close,
+                write: () => undefined,
+                writev: () => undefined,
+              },
+            }
+          : {}),
+      }),
+  };
+});
+
+let packages: Packages;
+beforeAll(async () => {
+  packages = await makePackages(['1.0.0', '1.1.0']);
+});
+
+let running: { net: SimNetwork; a: Machine; library: GameLibrary } | null = null;
+afterEach(async () => {
+  mute = false;
+  running?.library.stop();
+  if (running !== null) await shutdown(running.net, running.a);
+  running = null;
+});
+const eventually = (check: () => void | Promise<void>): Promise<void> =>
+  vi.waitFor(check, { timeout: 10_000 });
+
+type Options = Omit<Parameters<typeof makeLibrary>[0], 'packages' | 'host'>;
+async function alone(options: Options = {}): Promise<{ a: Machine; shelf: Shelf }> {
+  const net = new SimNetwork({ seed: 9 });
+  let library: GameLibrary | null = null;
+  const a = await bootMachine(net, 'Camille', await tempDir('A'), {
+    deps: {
+      brokenGames: () => library?.brokenDetails() ?? [],
+      installFromFile: () =>
+        library?.importFile(packages.archive('1.0.0')) ?? Promise.resolve(null),
+      installOlder: () => library?.installOlder() ?? Promise.resolve(null),
+    },
+  });
+  const shelf = await makeLibrary({ packages, host: () => a.platform, ...options });
+  ({ library } = shelf);
+  running = { net, a, library };
+  return { a, shelf };
+}
+const shown = (a: Machine) => a.state().games.find(({ id }) => id === REAL_ID);
+
+describe('GL06: plus rien n’avance, disque ou connexion', () => {
+  const update = async (
+    disk: 'mute' | 'sound',
+    respond: (bytes: Buffer) => Response,
+    bytes: Buffer | null = null,
+  ) => {
+    const { a, shelf } = await alone({ downloadStallMs: 150 });
+    await shelf.library.importFile(packages.archive('1.0.0'));
+    shelf.online.bytes = bytes;
+    shelf.online.respond = (sent) => {
+      mute = disk === 'mute';
+      return respond(sent);
+    };
+    await shelf.library.updater?.check();
+    return shown(a)?.update;
+  };
+  const whole = (bytes: Buffer): Response => new Response(new Uint8Array(bytes));
+
+  it('le disque ne prend plus rien, et le paquet arrive encore: c’est le disque', async () => {
+    const seen = await update('mute', whole, Buffer.alloc(400_000));
+    expect(seen).toMatchObject({ kind: 'failed', cause: 'install', why: 'stuck' });
+  });
+
+  it('le paquet, petit, est arrivé en entier: c’est encore le disque', async () => {
+    expect(await update('mute', whole)).toMatchObject({
+      kind: 'failed',
+      cause: 'install',
+      why: 'stuck',
+    });
+  });
+
+  it('le disque a tout pris, et rien ne vient plus: c’est la connexion', async () => {
+    const seen = await update(
+      'sound',
+      (bytes) =>
+        new Response(
+          new ReadableStream({
+            start: (controller) => {
+              controller.enqueue(new Uint8Array(bytes.subarray(0, 200)));
+            },
+          }),
+        ),
+    );
+    expect(seen).toMatchObject({ kind: 'failed', cause: 'download', why: 'slow' });
+  });
+});
+
+describe('une version plus ancienne remise à la place d’un jeu abîmé', () => {
+  async function older(options: Options): Promise<{ a: Machine; shelf: Shelf }> {
+    const both = await alone(options);
+    const { a, shelf } = both;
+    await shelf.library.importFile(packages.archive('1.1.0'));
+    await rm(path.join(shelf.dir, '1.1.0.duogame'));
+    await writeFile(path.join(shelf.dir, '1.1.0', 'jeu.js'), '');
+    shelf.library.start();
+    shelf.library.recheck();
+    await eventually(() => {
+      expect(a.state().brokenGames?.[0]?.state).toBe('offline');
+    });
+    await a.platform.handleIntent('library:install-file', null);
+    await a.platform.handleIntent('library:install-older', null);
+    expect(shown(a)?.version).toBe('1.0.0');
+    return both;
+  }
+
+  it('Internet revient: la récente revient d’elle-même, sans clic', async () => {
+    const { a, shelf } = await older({ online: { up: false }, awaitingMs: 50 });
+    // Encore hors ligne un moment: la recherche ne s'arrête pas pour autant.
+    const before = shelf.online.searches;
+    await eventually(() => {
+      expect(shelf.online.searches).toBeGreaterThan(before + 2);
+    });
+    shelf.online.up = true;
+    await eventually(() => {
+      expect(shown(a)?.version).toBe('1.1.0');
+    });
+    // Revenue: plus rien ne presse.
+    const after = shelf.online.searches;
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(shelf.online.searches).toBeLessThanOrEqual(after + 1);
+  });
+});
+
+it('l’élision suit le prénom', () => {
+  expect(['Sacha', 'Élise', 'Alex'].map(de)).toEqual(['de Sacha', 'd’Élise', 'd’Alex']);
+});
