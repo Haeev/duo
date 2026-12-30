@@ -4017,6 +4017,8 @@ def exporter_prototype(ecrire=True):
 #   « attente »: il attend une brique nouvelle (read, listen, feed, wait, browse) ou une donnée du lieu (commerce,
 #   étape de quête, fiche de jeu). Il est posé et compté dans la mesure « plan »; la mesure « moteur » ne compte
 #   que les actifs. Les deux sont écrites dans plan.md.
+# Accord du client du 2026-12-29 (question 68): vitrines, clients des terrasses et mobilier neuf comptent, et tout se lit à
+# son heure. Aucun seuil n'a bougé; rien d'autre n'entre dans la mesure sans un nouvel accord.
 # Les seuils (cahier 1.3): type: (VOIR, FAIRE, INTERAGIR, trajet max sans rencontre, plus grand vide, rayon du FAIRE).
 SEUILS_DENSITE = {
     'place': (6, 2, 4, 12, 8, None),
@@ -4064,7 +4066,7 @@ VIDES_VOULUS = [
 EXCEPTIONS_DENSITE = []
 BRIQUES_FAIRE = {'shop', 'harvest', 'gather', 'perform', 'skittles', 'repair', 'relieve', 'cook', 'craft'}
 BRIQUES_INTERAGIR = {'sit', 'open', 'store', 'sleep', 'mirror', 'travel'}
-BRIQUES_NOUVELLES = {'read', 'listen', 'feed', 'wait', 'browse'}
+BRIQUES_NOUVELLES = {'read', 'listen', 'feed', 'wait', 'browse'}      # VOIR et INTERAGIR (cahier 1.5): le moteur les a depuis
 # Briques existantes qui demandent une donnée du lieu que Hautefonte n'a pas encore (commerce, fiche de jeu).
 BRIQUES_DONNEE_DU_LIEU = {'shop': 'un commerce de Hautefonte (gabarit commerce)',
                           'gather': "une fiche d'étal de Hautefonte",
@@ -4086,6 +4088,11 @@ DENSITE_TYPE = {
     'brasero': (1, 1, 1, 'un commerce de Hautefonte (marchand de marrons, E13)', 'braises et fumée, on achète un cornet'),
     # Mobilier de ville (H0m): fiches sans brique de la rue pour l'instant (cahier 1.5: les briques nouvelles donnent
     # VOIR et INTERAGIR); leurs fiches proposées sont dans plan/fiches-rue/.
+    # Question 68 (accord du client, 2026-12-29): les types neufs qui ont pris la place d'un type déjà compté ci-dessus.
+    'horloge-sur-pied': (1, 0, 0, None, "horloge de rue: l'heure se lit, comme les horloges de façade"),
+    'etal-de-tourtes': (1, 0, 0, None, "étal garni: remplace « etal-de-tourte »"),
+    'etal-de-la-boulangerie': (1, 0, 0, None, 'étal garni de pains'),
+    'etal-de-marche': (1, 0, 0, None, 'étal garni'),
     'colonne-d-affiches': (1, 0, 1, 'brique read (fiche proposée: plan/fiches-rue/)', "colonne d'affiches: on lit (E21)"),
     'abri-de-tram': (1, 0, 1, 'brique wait (fiche proposée: plan/fiches-rue/)', "abri du tram: on attend la rame (E23)"),
     'fiacre': (1, 0, 1, 'brique feed (fiche proposée: plan/fiches-rue/)', "fiacre attelé: le cheval vit, on lui donne une carotte"),
@@ -4115,6 +4122,17 @@ def _fiches_meubles():
     return out
 
 
+def _commerces_des_meubles():
+    """Le commerce que chaque type de meuble ouvre: il n'apporte rien quand ce commerce est fermé."""
+    d = os.path.join(JEU, 'donnees', 'commun', 'meubles')
+    out = {}
+    for f in os.listdir(d):
+        if f.endswith('.json'):
+            with open(os.path.join(d, f), encoding='utf-8') as fh:
+                out[f[:-5]] = [b['shop'] for b in json.load(fh).get('bricks', []) if b.get('brick') == 'shop']
+    return out
+
+
 def apport_element(typ, briques, ident=''):
     """(voir, faire, interagir, état, ce qui manque) d'un meuble: sa fiche, puis DENSITE_TYPE, puis DENSITE_ID."""
     v = f = i = 0
@@ -4124,6 +4142,8 @@ def apport_element(typ, briques, ident=''):
             f, i = 1, 1
         elif b in BRIQUES_INTERAGIR:
             i = 1
+        elif b in BRIQUES_NOUVELLES:
+            v, i = 1, 1
         if b in BRIQUES_DONNEE_DU_LIEU:
             manque.append(BRIQUES_DONNEE_DU_LIEU[b])
     ajouts = [DENSITE_TYPE[typ]] if typ in DENSITE_TYPE else []
@@ -4135,21 +4155,65 @@ def apport_element(typ, briques, ident=''):
     return v, f, i, ('attente' if manque else 'actif'), manque
 
 
+JOUR_DENSITE = 'tuesday'            # la mesure se fait un mardi: un jour de semaine ordinaire
+
+
+def _vrai_a(condition, minute):
+    """Une condition de présence (`quand` d'un meuble) à cette minute d'un mardi."""
+    k = condition['type']
+    if k == 'time_is':
+        a, b = condition['from'], condition['to']
+        return a <= minute < b if a < b else (minute >= a or minute < b)
+    if k == 'weekday_is':
+        return JOUR_DENSITE in condition['weekdays']
+    if k == 'not':
+        return not _vrai_a(condition['condition'], minute)
+    if k in ('any', 'all'):
+        return (any if k == 'any' else all)(_vrai_a(c, minute) for c in condition['conditions'])
+    raise SystemExit('densité: condition de présence inconnue « %s »' % k)
+
+
+def _heures_commerces():
+    d = os.path.join(JEU, 'donnees-src', 'lieux', 'hautefonte', 'commerces')
+    out = {}
+    for f in os.listdir(d):
+        with open(os.path.join(d, f), encoding='utf-8') as fh:
+            j = json.load(fh)
+        out[j['id']] = {'type': 'time_is', 'from': j['hours']['from'], 'to': j['hours']['to']}
+    return out
+
+
 def _actif_a(e, minute):
+    """Là et ouvert à cette minute (cahier 1.2, règle 1): son `quand`, les heures de son commerce, ou les siennes."""
+    if any(not _vrai_a(c, minute) for c in e.get('quand', ())):
+        return False
     for cle, (h0, h1) in HORAIRES_DENSITE.items():
         if e['id'] == cle or (cle.endswith('-') and e['id'].startswith(cle)):
             return h0 <= minute < h1
     return True
 
 
+def _vivant():
+    """Vitrines et clients relevés dans le jeu (`outils/densite-vivante.ts`, `pnpm densite:vivante`)."""
+    with open(os.path.join(ICI, 'vivant-densite.json'), encoding='utf-8') as f:
+        return json.load(f)
+
+
+# Une vitrine s'éclaire de 6 h à 21 h (`CITY_SETTINGS.night`), et tant qu'est ouvert le commerce tenu là; éteinte, elle ne se
+# lit plus. Immeuble: commerce.
+VITRINES_TENUES = {'brasserie': 'brasserie-du-terminus'}
+
+
 def elements_densite(proto):
     """Les éléments comptés: meubles posés, ressources, points d'intérêt, portes d'intérieur (lieu)."""
-    fiches = _fiches_meubles()
+    fiches, commerces, heures = _fiches_meubles(), _commerces_des_meubles(), _heures_commerces()
     out = []
     for m_ in proto['poses'] + proto['generes'] + proto['arbres']:
         v, f, i, etat, manque = apport_element(m_['type'], fiches.get(m_['type'], []), m_['id'])
+        quand = CONDITIONS[m_['quand']]['when'] if m_.get('quand') else []
+        quand = quand + [heures[c] for c in commerces.get(m_['type'], []) if c in heures]
         out.append({'id': m_['id'], 'type': m_['type'], 'x': m_['x'], 'y': m_['y'], 'v': v, 'f': f, 'i': i,
-                    'etat': etat, 'manque': manque})
+                    'etat': etat, 'manque': manque, 'quand': quand})
     for r_ in proto['ressources']:
         out.append({'id': r_['id'], 'type': 'ressource-' + r_['nature'], 'x': r_['x'], 'y': r_['y'], 'v': 0, 'f': 1, 'i': 1,
                     'etat': 'actif', 'manque': []})
@@ -4157,32 +4221,24 @@ def elements_densite(proto):
         v, f, i, manque = DENSITE_POINT[p_['type']]
         out.append({'id': p_['id'], 'type': 'point-' + p_['type'], 'x': p_['x'], 'y': p_['y'], 'v': v, 'f': f, 'i': i,
                     'etat': 'attente', 'manque': [manque]})
-    # Devantures (plan 8 bis): une tous les 6,5 m sur les faces sud et ouest des îlots à rez-de-chaussée commerçant,
-    # sur une rue commerçante; celles des faces nord et est, dos à la caméra, ne comptent pas (cahier 1.2, règle 5):
-    # il leur faut un étal ou une caisse posés sur le trottoir, comptés comme meubles. VOIR seulement, en attente de
-    # l'atlas de vitrines garnies (HF/10, P1): le rendu dessine aujourd'hui des vitrines anonymes.
-    portes_ = [b['porte'] for b in proto['batiments'] if b['porte']]
-    cx, cy, cw, ch = LIEU_CADRE
-    for il in ILOTS:
-        if il['z'] != 'gare' or il.get('rdc') != 'commerces' or il['id'] == 'brasserie':
+    # Vitrines garnies (question 68, accord du client du 2026-12-29): celles que le jeu dessine, faces sud et ouest; les
+    # autres tournent le dos à la caméra (cahier 1.2, règle 5). Elles remplacent l'estimation « une tous les 6,5 m ». Un seul
+    # type pour tous les genres: la règle de diversité garde sa force. Celles qui donnent sur un sol où l'on ne va pas ne
+    # comptent pas.
+    vivant, sol = _vivant(), grille_densite(proto)
+    ouvertes = {'type': 'time_is', 'from': 360, 'to': 1260}
+    for w in vivant['vitrines']:
+        if (int(w['x']), int(w['y'])) not in sol:
             continue
-        x, y, w, h = il['r']
-        for f in ('s', 'o'):
-            v = voisin_face(il['r'], f)
-            if v[0] != 'rue' or not RUE_PAR_ID[v[1]].get('commerce'):
-                continue
-            lg = w if f == 's' else h
-            for k in range(int(lg // 6.5)):
-                s = 3.25 + 6.5 * k
-                p = (x + s, y + h + 0.7) if f == 's' else (x - 0.7, y + s)
-                q = (p[0], p[1] - LIEU_DY)
-                if not (cx < q[0] < cx + cw and cy < q[1] < cy + ch):
-                    continue
-                if any(math.hypot(q[0] - d[0], q[1] - d[1]) < 2 for d in portes_):
-                    continue
-                out.append({'id': 'devanture-%s-%s-%d' % (il['id'], f, k), 'type': 'devanture', 'x': q[0], 'y': q[1],
-                            'v': 1, 'f': 0, 'i': 0, 'etat': 'attente',
-                            'manque': ["vitrine garnie (atlas de vitrines, HF/10 P1); aujourd'hui une vitrine anonyme"]})
+        tenue = next((heures[c] for b, c in VITRINES_TENUES.items() if w['id'].startswith(b + '-')), None)
+        quand = [{'type': 'any', 'conditions': [ouvertes] + ([tenue] if tenue else [])}]
+        out.append({'id': 'vitrine-' + w['id'], 'type': 'devanture', 'x': w['x'], 'y': w['y'], 'v': 1, 'f': 0, 'i': 0,
+                    'etat': 'actif', 'manque': [], 'quand': quand})
+    # Clients des terrasses, assis à l'heure mesurée (question 68).
+    for minute, assis in vivant['clients'].items():
+        for k, c in enumerate(assis):
+            out.append({'id': 'client-%s-%d' % (minute, k), 'type': 'client-de-terrasse', 'x': c['x'], 'y': c['y'], 'v': 1, 'f': 0,
+                        'i': 0, 'etat': 'actif', 'manque': [], 'quand': [{'type': 'time_is', 'from': int(minute), 'to': int(minute) + 1}]})
     for b in proto['batiments']:
         if b.get('interieur') and b['porte']:
             out.append({'id': 'porte-' + b['id'], 'type': 'porte-interieur', 'x': b['porte'][0], 'y': b['porte'][1],
@@ -4537,7 +4593,7 @@ def tableaux_densite(res, res_moteur, deps):
         l.append('| | | | aucun |')
     t['densite-depassements'] = '\n'.join(l)
     l = ['| Élément | Type | Où (lieu) | VOIR, FAIRE, INTERAGIR | Ce qu\'il attend |', '|---|---|---|---|---|']
-    dev = [e for e in res['elements'] if e['type'] == 'devanture']
+    dev = [e for e in res['elements'] if e['type'] == 'devanture' and e['etat'] == 'attente']
     if dev:
         l.append('| %d devantures (plan 8 bis), faces sud et ouest des rues commerçantes | devanture | une tous les 6,5 m | 1, 0, 0 | %s |' % (
             len(dev), dev[0]['manque'][0]))

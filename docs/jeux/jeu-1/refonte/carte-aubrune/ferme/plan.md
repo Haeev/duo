@@ -1,202 +1,244 @@
-# La ferme d'Aubrune remplie: des vaches au pré, du miel au rucher
+# La ferme d'Aubrune remplie: des vaches au pré, du miel au rucher (version 2)
 
-Proposition du 29 décembre 2026, à montrer au client. **Rien n'est posé dans le jeu.** Réponse du client (question 65): « Garder l'étendue et la remplir: vaches au pré et miel au rucher ». Aucune haie ni aucun talus n'avance; la limite de la ferme ne bouge pas.
+Proposition du 30 décembre 2026. **Rien n'est posé dans le jeu.** Réponse du client (question 65): « Garder l'étendue et la remplir: vaches au pré et miel au rucher ». Aucune haie ni aucun talus n'avance.
 
 ## Avis du manager, en attente du client
 
-Rien ne se construit avant la réponse du client.
-
-- **La version:** la pleine.
-- **L'allègement des données d'Aubrune:** dépend du client, à qui la question du plafond est posée.
-- **« Mener les bêtes » à deux:** après, si le lieu plaît.
-- **L'hiver:** les bêtes sortent aussi.
-- **Les vaches:** le mouvement de la tête et de la queue est livré avec le troupeau. Avant lui, une vache d'essai regardée à la caméra du jeu.
-
-Le dessin: `plan.png` (source `plan.svg`). À lire avec `gameplay.md` (ce qu'on y fait) et `couts.md` (les modèles et les octets).
+La version 1 avait reçu un avis favorable trop tôt: une relecture de près y a trouvé dix défauts importants (fournée 75, `../../revues-aubrune-lots-2026-12-28.md`). Celle-ci les corrige et attend une nouvelle relecture avant l'avis du manager. Restent valables: bêtes dehors l'hiver aussi; mouvement de la tête et de la queue livré avec le troupeau; une vache d'essai regardée à la caméra du jeu avant le troupeau. La place dans les données (question 73) dépend du client.
 
 ## En bref
 
-- **Deux versions.** La pleine: 82 éléments, dont 4 vaches (posées deux fois: au pré le jour, à l'étable le soir), 4 génisses, 6 ruches et une étable. La petite, qui tient dans 3 000 octets: 15 éléments, dont 6 vaches au piquet et 3 ruches.
-- **Les vides.** Aujourd'hui 94,8 % des écrans d'hiver n'ont rien à faire. Avec la petite version: 79,4 %. Avec la pleine: 41,3 %.
-- **La petite version ne remplit pas la ferme.** Elle amène les vaches et le miel, et laisse encore un vide de 3 082 m². Seule la pleine répond à « grandes mais pas vides ».
+- **La pleine:** 101 éléments. Quatre laitières (posées deux fois: au pré le jour, à l'étable la nuit), une vieille vache, deux vaches sans lait, deux génisses, six ruches, une étable, une cour meublée.
+- **La petite:** 14 éléments en 2 809 octets. Quatre vaches au piquet autour de deux pompes, trois ruches, sept bancs. Elle laisse la ferme vide pour l'essentiel.
+- **Les écrans sans rien à faire,** au printemps, la saison la plus creuse: 93,8 % aujourd'hui, 82,4 % avec la petite, 45,5 % avec la pleine à midi et 48,5 % à 21 h.
+- **La pleine demande du code neuf** (`couts.md`): les bêtes qui bougent et le passage du pré à l'étable. Sans lui, on ne la livre pas.
 
-## L'existant, regardé avant de dessiner
-
-Vrai rendu du jeu, le 29 décembre, midi, printemps (images de travail, non versionnées):
-
-| Vue de l'Atelier | Ce qu'on y voit |
-|---|---|
-| dessus, 210 m de large, centrée en (232 ; 172) | un grand pré uni, un labour, 22 arbres semés; tout le mobilier est autour du logis |
-| planche de la cour, (200 ; 165), rayon 14 m | grange et logis bien placés; un carré d'herbe libre au sud de la grange |
-| jeu, pré aux foins (156 ; 167) | de l'herbe, un bout de chemin, deux fleurs |
-| jeu, pré bas (292 ; 171), et sud-est (300 ; 195) | de l'herbe et rien d'autre |
-| jeu, labour (238 ; 176) | des rangs à perte de vue, aucun geste |
-| jeu, rucher (266 ; 168) | le repère s'appelle « les ruches »: il n'y en a pas |
-| jeu, Gros Noyer (161 ; 188), chemin (280 ; 157), grange (188 ; 172) | l'arbre effacé sur l'herbe; un chemin sans étape; le toit de la grange |
+Le dessin: `plan.png`, tracé depuis `ferme.json`, seule source des positions.
 
 ## Les lieux, et pourquoi là
 
-1. **Le pré des laitières (ouest, 31 m sur 60).** Le plus près de l'étable: une laitière fait le trajet deux fois par jour. Il est déjà fermé sur trois côtés (haie, rivière, haie). Il ne manque que l'est: 11 pans de clôture et une barrière. Le Gros Noyer sert de poteau.
-2. **La pompe et l'auge.** L'eau arrive par la nappe, à 8 m de la rivière. L'auge est sous le bec: on pompe, elles boivent.
-3. **La barrière.** En face du chemin qui vient de l'étable, à 45 m. Dessinée ouverte, rabattue contre la clôture: le jeu ne sait pas encore l'ouvrir et la fermer (`gameplay.md`).
-4. **L'étable ouverte.** Un appentis de 7 m sur 4 contre le pignon sud de la grange: abrité du nord, au soleil, le foin derrière le mur, le logis à 25 m, la pompe de la ferme à 16 m pour rincer les seaux.
-5. **Le pré aux foins.** Entre le chemin et la grange, hors de la clôture: les bêtes ne mangent pas le foin de l'hiver. Léon y saute déjà le matin.
-6. **Le Gros Noyer.** Une balançoire du côté du chemin, un banc du côté des bêtes. Elle pend à la branche de l'est d'un vrai noyer, ou à son portique de bois si le modèle du noyer ne tient pas dans le budget (`couts.md`).
-7. **La croix de chemin.** Au bout de la vieille route, avec le banc de Martial en face. Elle manquait déjà (constat C34).
-8. **La cour.** Deux bancs et un tabouret de traite, rien de plus: elle est déjà meublée.
-9. **Les champs.** Douze touffes dans les rangs, à biner; l'épouvantail au centre; la charrue posée au bout des sillons, là où on dételle.
-10. **La rive.** Trois bancs face à l'eau et deux meules de regain: le chemin des Champs fait 120 m, il lui faut des étapes.
-11. **Le rucher.** Deux bancs de trois ruches, ouverts au sud-est (soleil du matin). Le vent d'ouest est coupé par la cabane et trois buissons. À 15 m du chemin: on les voit sans se faire piquer. À côté: le pré bas en fleurs et la tournière aux coquelicots.
-12. **Le pré bas.** Quatre génisses au piquet. On ne les trait pas, donc elles peuvent être loin de l'étable. Le piquet évite 105 m de clôture. Le reste est fauché: quatre meules.
+1. **Le pré des laitières.** Le plus près de l'étable: elles font le trajet deux fois par jour. Une bête boit à la pompe. Une vieille vache sans lait y dort: le pré n'est jamais vide.
+2. **La barrière.** Un vantail de 4 m pour 4 m d'ouverture. Fermée le jour, puisque les bêtes sont dedans; rangée le long de la clôture la nuit, quand le pré est ouvert. La clôture va de l'eau à la haie du sud. Deux portillons laissent passer les joueurs.
+3. **L'étable.** Collée au pignon sud de la grange: abri du nord, foin derrière le mur, logis à 25 m. Quatre stalles, deux de chaque côté d'une allée, une mangeoire à chaque bout. Chaque vache a un flanc libre d'un mètre. Le tabouret est sous le toit. **Le toit s'efface** quand un joueur est dessous, comme ceux des bâtiments: à inscrire au rendu.
+4. **Le pré aux foins.** Le foin attend entre le chemin et la grange. La meule de Léon touche presque le chemin.
+5. **Le Gros Noyer.** La balançoire a son portique de bois et deux places. Le banc regarde la vieille vache.
+6. **La croix de chemin.** Martial est assis sur son banc, la croix en face. Un pan de clôture barre la vieille route: la route s'arrête, le pré continue.
+7. **La cour.** Le cœur de la ferme: l'étal de Margot et son cageot, la charrette devant la grange, le linge, deux bancs, une lanterne.
+8. **Les champs de Paulin.** Six piquets au ruban rouge au bout nord des rangs, tous les 9 m: de l'un on voit le suivant, et la file ramène vers le logis. Dix touffes à biner.
+9. **La rive.** Bancs face à l'eau, deux meules de regain, une charrette à charger, le panneau qui annonce les ruches.
+10. **Le rucher.** Entrées au sud-est, 10 m de haie vive en coupe-vent d'ouest, la cabane au nord. **Le pré reste en fleurs** à 10 m autour: aucune meule n'y est posée. Une pierre d'eau pour les abeilles, un banc derrière la haie, hors du vol.
+11. **Le pré bas.** Deux génisses et deux vaches sans lait, attachées par une corde de 3 m à portée d'une auge. Elles dorment dehors: plus de trajet à expliquer. Le reste est fauché.
+
+## Le soir et la nuit
+
+- **À l'étable:** quatre vaches à traire, à la lanterne, de 18 h 30 à 8 h. C'est là que la ferme vit le soir.
+- **Dehors:** la vieille vache, les deux vaches sans lait et les deux génisses, à caresser.
+- **Au rucher:** l'oreille contre la planche, on entend ronfler les abeilles, toute l'année.
+- **Dans la cour:** la lanterne, l'étal, deux bancs.
+- **Ce qui manque la nuit:** le pré des laitières n'a plus qu'une bête. C'est voulu: elles sont rentrées, et cela se voit.
 
 ## Qui s'en occupe, et quand
 
-| Heure | Qui | Quoi | Ce que l'horaire du jeu dit aujourd'hui |
+| Heure | Qui | Quoi | Changement |
 |---|---|---|---|
-| 7 h à 8 h | Paulin et Margot | traite du matin à l'étable | Paulin est aux champs et Margot à son étal dès 7 h: une ligne à ajouter à chacun |
-| 8 h | Paulin | mène les vaches au pré | à ajouter |
-| 7 h à 14 h | Léon | garde les vaches depuis le pré aux foins | inchangé: il est déjà en (164 ; 160), à 13 m d'elles |
-| 9 h à 18 h | Paulin | aux champs | inchangé |
-| 13 h 30 à 16 h 30 | Martial | assis à la croix | déjà écrit; le banc lui manquait |
-| 18 h 30 | Paulin | rentre les vaches; les génisses dorment dans la grange | à ajouter |
-| 19 h à 20 h | Paulin et Margot | traite du soir | à ajouter |
-| un samedi sur deux, printemps et été | Margot | visite les ruches, avec l'enfumoir | à ajouter |
-| 20 h | tous | souper au logis | inchangé |
+| 7 h à 8 h | Paulin | traite du matin | un poste neuf à l'étable |
+| 7 h à 20 h | Margot | tient son étal | aucun: elle ne trait pas, l'étal ne ferme pas |
+| 7 h à 14 h | Léon | saute dans le foin | son poste va au pied de sa meule |
+| 8 h à 19 h | Paulin | aux champs | horaire raccourci |
+| 13 h 30 à 16 h 30 | Martial | assis face à la croix | son poste devient le banc |
+| 19 h | Léon | soupe au logis | aucun |
+| 19 h à 20 h | Paulin | traite du soir | le même poste |
+| 20 h | Paulin et Margot | soupent | aucun |
 
-Dans la petite version, aucun horaire ne change: Paulin est aux champs, Léon près des vaches. La nuit, les bêtes sont dans la grange, portes fermées: on ne les voit pas. L'hiver, elles sortent aussi (climat doux); les garder à l'étable viderait le pré trois mois.
+**Les soirs de fête,** Paulin et Margot sont au bourg jusqu'à 22 h. Les vaches rentrent seules à 18 h 30 et la traite est aux joueurs. Paulin le dit déjà à la veillée: « les bêtes n'attendent pas ». Les bêtes n'apparaissent qu'une fois le gué refait et la ferme habitée.
 
-## Les vides, avant et après
+## Les vides
 
-**Rien à faire.** Méthode de l'essai QC01 (`tests/friche-du-tunnel.test.ts`): à chaque case où l'on marche, un cadre de 14 m sur 10,28 m, tourné de 45 degrés. Il est vide s'il ne contient aucun objet avec un geste possible en cette saison, à midi. Quarts coupés en x 214 et y 172. Les habitants, l'étal de Margot, la pêche et les insectes ne comptent pas.
+« Rien à faire »: la méthode de l'essai QC01, un écran de 14 m sur 10 m. « Rien à voir ni à faire »: l'écran du jeu, 18 m sur 13 m. Ce sont deux mesures différentes, séparées sous les vignettes. Les habitants, la pêche et les insectes ne comptent pas.
 
-| Cadres sans rien à faire (avant / petite / pleine) | Printemps | Été | Automne | Hiver |
+| | Aujourd'hui, midi | Petite, midi | Pleine, midi | Pleine, 21 h |
 |---|---|---|---|---|
-| Nord-ouest | 95,8 / 76,5 / 47,1 % | 95,8 / 76,5 / 47,1 % | 95,8 / 76,5 / 47,1 % | 95,8 / 76,5 / 47,1 % |
-| Nord-est | 93,0 / 73,2 / 43,0 % | 93,0 / 73,2 / 43,0 % | 96,2 / 77,5 / 44,7 % | 96,2 / 77,5 / 44,7 % |
-| Sud-ouest | 84,5 / 71,6 / 33,8 % | 84,5 / 71,6 / 33,8 % | 84,5 / 71,6 / 33,8 % | 84,5 / 71,6 / 33,8 % |
-| Sud-est | 100,0 / 85,5 / 35,6 % | 100,0 / 85,5 / 35,6 % | 100,0 / 88,2 / 39,9 % | 100,0 / 88,2 / 39,9 % |
-| Toute la ferme | 93,8 / 77,3 / 39,5 % | 93,8 / 77,3 / 39,5 % | 94,8 / 79,4 / 41,3 % | 94,8 / 79,4 / 41,3 % |
-| À vol d'oiseau, au plus loin d'une chose à faire | 83,8 / 39,6 / 18,5 m | 83,8 / 39,6 / 18,5 m | 86,2 / 39,6 / 18,5 m | 86,2 / 39,6 / 18,5 m |
+| Printemps: écrans sans rien à faire | 93,8 % | 82,4 % | 45,5 % | 48,5 % |
+| Été: écrans sans rien à faire | 93,8 % | 82,4 % | 37,1 % | 39,9 % |
+| Automne: écrans sans rien à faire | 94,8 % | 83,3 % | 37,1 % | 40,0 % |
+| Hiver: écrans sans rien à faire | 94,8 % | 83,3 % | 43,0 % | 45,9 % |
+| Printemps: le même, sans piquets, touffes ni panneaux | 93,8 % | 82,4 % | 56,5 % | 59,6 % |
+| Été: le même, sans piquets, touffes ni panneaux | 93,8 % | 82,4 % | 47,9 % | 50,9 % |
+| Automne: le même, sans piquets, touffes ni panneaux | 94,8 % | 83,3 % | 48,8 % | 51,7 % |
+| Hiver: le même, sans piquets, touffes ni panneaux | 94,8 % | 83,3 % | 48,8 % | 51,7 % |
+| Printemps: plus grand vide « rien à faire » | 11 591 m² | 10 150 m² | 1 862 m² | 1 862 m² |
+| Été: plus grand vide « rien à faire » | 11 591 m² | 10 150 m² | 631 m² | 758 m² |
+| Automne: plus grand vide « rien à faire » | 11 704 m² | 10 264 m² | 631 m² | 758 m² |
+| Hiver: plus grand vide « rien à faire » | 11 704 m² | 10 264 m² | 1 023 m² | 973 m² |
+| Printemps: plus grand vide « rien à voir ni à faire » | 8 217 m² | 6 772 m² | 540 m² | 544 m² |
+| Été: plus grand vide « rien à voir ni à faire » | 8 217 m² | 6 772 m² | 150 m² | 258 m² |
+| Automne: plus grand vide « rien à voir ni à faire » | 8 217 m² | 6 772 m² | 150 m² | 258 m² |
+| Hiver: plus grand vide « rien à voir ni à faire » | 8 217 m² | 6 772 m² | 370 m² | 370 m² |
 
-La cible de la friche est de 45 % au plus par quart. La pleine la tient dans trois quarts. Le nord-ouest est à 47,1 %: c'est la cour, où sont Margot, son étal et les portes, que la mesure ne compte pas. Écart à accepter, ou un banc de plus à poser.
+| Pleine, écrans sans rien à faire | Printemps | Été | Automne | Hiver |
+|---|---|---|---|---|
+| Nord-ouest, midi | 49,7 % | 44,3 % | 44,3 % | 44,6 % |
+| Nord-est, midi | 44,4 % | 33,5 % | 33,7 % | 37,6 % |
+| Sud-ouest, midi | 41,5 % | 39,3 % | 39,3 % | 39,5 % |
+| Sud-est, midi | 46,7 % | 34,4 % | 34,4 % | 49,4 % |
+| Nord-ouest, 21 h | 59,0 % | 53,0 % | 53,0 % | 53,3 % |
+| Nord-est, 21 h | 44,4 % | 33,5 % | 33,7 % | 37,6 % |
+| Sud-ouest, 21 h | 47,3 % | 44,9 % | 44,9 % | 45,0 % |
+| Sud-est, 21 h | 46,7 % | 34,4 % | 34,4 % | 49,4 % |
 
-**Rien à voir ni à faire.** Méthode de `../ajouts-2026-12-28/mesurer_vides.py`: le cadre par défaut du jeu (18 m sur 13,2 m), sans aucun objet, bâtiment, repère ni eau. Même résultat aux quatre saisons.
+**Lecture.** La cible de 45 % est tenue dans les quatre quarts à midi, en été et en automne. Elle ne l'est pas au printemps (nord-ouest et sud-est), l'hiver au sud-est, ni le soir au nord-ouest. Le vide du chemin des Champs, 2 898 m² en version 1, tombe à 631 m² en automne, où que ce soit dans la ferme. Au printemps il reste 1 862 m², écrits sur le plan: c'est un peu plus qu'en version 1 (1 589 m²), parce que les meules n'y sont plus toute l'année. La balançoire et l'ardoise comptent dans ces mesures, alors qu'elles attendent leur code.
 
-| Sans rien à voir ni à faire (cadre de 18 m) | Avant | Petite | Pleine |
-|---|---|---|---|
-| Plus grande surface d'un seul tenant | 8 217 m², vers (239 ; 180) | 3 082 m², vers (248 ; 181) | 120 m², vers (135 ; 198) |
-| Total, et part de la ferme | 8 218 m², 66,5 % | 5 466 m², 44,5 % | 781 m², 6,5 % |
-| Sol où l'on marche | 12 354 m² | 12 292 m² | 12 090 m² |
+**Vides voulus.**
+- Au printemps, le pré bas pousse: les meules ne se montent qu'en été. Cinq restent toute l'année, entamées jusqu'à la fenaison.
+- L'hiver, le labour dort sous la neige: on ne bine pas. L'épouvantail et les piquets restent.
+- Devant les ruches, personne ne s'assoit: c'est le couloir de vol.
 
-**À savoir.** Dans la pleine, 6 piquets et 12 touffes comptent autant qu'une vache. Ce sont de petits gestes: ils ferment les trous, ils ne font pas l'intérêt du lieu.
+## Les constats de la relecture
 
-## Le cadre de la caméra
+| Constat | Réponse |
+|---|---|
+| FM01, le pré ne ferme pas | **Corrigé ainsi:** ouverture et vantail de 4 m; vantail ouvert contre la clôture; clôture de l'eau à la haie; dessin tracé depuis `ferme.json`. `controler_ferme.py` refuse un pré ouvert |
+| FM02, piquets dispersés | **Corrigé ainsi:** en file au bout nord des rangs, à 9 m l'un de l'autre. Les textes ne disent que ce que l'on voit |
+| FM03, bancs sans vue | **Corrigé ainsi:** chaque banc nomme ce qu'il regarde, et le contrôle vérifie que c'est dans l'écran et devant lui |
+| FM04, génisses sans eau | **Corrigé ainsi:** quatre bêtes, deux points d'eau, chacune à moins d'une corde (3 m) |
+| FM05, cour vide | **Corrigé ainsi:** étal, cageot, charrette, linge, deux bancs, lanterne |
+| FM06, étal fermé pendant la traite | Réfuté par la relecture. Paulin trait seul, l'étal reste ouvert |
+| FM07, Léon et Martial | **Corrigé ainsi:** Léon au pied de sa meule, Martial assis sur son banc; leurs horaires sont pesés |
+| FM08, la nuit | **Corrigé ainsi:** mesures à 21 h; bêtes du pré bas et vieille vache dehors la nuit; deux lanternes; section « Le soir et la nuit » |
+| LP01, vaches en mur | **Corrigé ainsi:** quatre stalles, un flanc libre chacune; contrôlé, et essayé sur une copie du jeu |
+| LP02, la vache penche et perd des feuilles | **Corrigé ainsi:** fiches à réaction nulle, gouttes blanches à la traite, rien à la caresse ni au miel. Le vrai mouvement et la bouffée de fumée sont du code, chiffré |
+| LP03, « sans brique neuve » | **Corrigé ainsi:** la phrase est retirée; `couts.md` liste le code |
+| LP04, rien à deux | **Corrigé ainsi:** « La rentrée des vaches » (`gameplay.md`), que l'un tient et que l'autre mène. C'est du code neuf |
+| LP05, le grain | **Corrigé ainsi:** biner ne donne plus rien. La maison reste aux jours 19 et 32 |
+| LP06, la pompe | **Corrigé ainsi:** les auges en double sont retirées; la pompe sert à se débarbouiller, et son auge de pierre, déjà dans son modèle, abreuve les bêtes |
+| LP07, la balançoire | **Corrigé ainsi:** deux places. Se balancer est du code, chiffré; sans lui, elle n'est pas posée |
+| LP08, oublis | **Corrigé ainsi:** sons chiffrés; « Un bol pour toi, le reste à Paulin » explique le lait dans les deux versions; la marge est celle du dépôt, 10 246 octets |
+| État « échelle » | **Corrigé ainsi:** pigeonnier dessiné, barrière et clôture ci-dessus. **Gardé parce que** le semis du jeu n'est pas dans les données: les 22 arbres restent relevés à l'œil |
+| État « raisons » | **Corrigé ainsi:** tabouret sous le toit; fleurs autour des ruches et fauche ailleurs; haie feuillue; bout de la vieille route; meules et binage selon la saison |
+| État « trajets » | **Corrigé ainsi:** bêtes liées à la ferme habitée; génisses sans trajet; souper de Léon à 19 h; soirs de fête |
+| État « tailles » | **Corrigé ainsi:** étable collée au mur; effacement du toit écrit et chiffré; auge du sud de 2 m. **Gardé parce que** une meule de 1,9 m se monte à deux fourches et qu'un enfant en saute |
 
-Six écrans du jeu (18 m sur 13 m) sont posés sur le dessin, en bleu: le pré, l'étable, le labour, le rucher, le pré bas, la rive. Chacun montre quelque chose à faire: de deux à six éléments du plan, un seul à la rive (une meule), où l'eau fait le reste.
+## Contrôles
 
-## Relecture, élément par élément
+- `controler_ferme.py`: 0 faute, sur les deux versions. Éprouvé par six erreurs volontaires, toutes refusées. Il refuse aussi une ouverture plus large que le vantail, une vache sans flanc, un siège hors du toit, une corde trop courte.
+- Sur une copie du jeu: chaque vache se vise et se trait depuis son flanc, seul et à deux; les ruches se récoltent au printemps et s'écoutent l'hiver; à 21 h, la vieille vache et la génisse sont là, la laitière du pré n'y est plus. Les 72 essais ciblés du jeu passent sur chaque version (données, accès, commerces, verrous, cuisine, friche). Un seul rouge attendu dans la pleine: le budget des données.
 
-La question posée à chacun: bon endroit, bon sens, bonne taille, pourquoi ? Corrigé en relisant:
+## Élément par élément
 
-- la charrette était sur le chemin: elle est passée au sud, sur l'herbe;
-- l'étable mordait d'un mètre sur la vieille route: ramenée à 7 m de large;
-- les vaches du soir tournaient le dos à la mangeoire;
-- les ruches regardaient le nord-est: tournées au sud-est;
-- deux bancs et un piquet étaient refusés par l'essai d'accès du jeu: déplacés de quelques mètres.
-
-Contrôle: `controler_ferme.py` (82 éléments, 0 faute: ni eau, ni mur, ni chemin, ni arbre, ni chevauchement non voulu).
-
-| Élément | Place (x ; y) | Sens | Taille (large x profond, haut) | Pourquoi là | Petite |
-|---|---|---|---|---|---|
-| vache au pré (`vache-1`) | 151 ; 164 | tête à l'ouest | 2,5 x 0,8 m, 1,4 m | au milieu du pré, vue du chemin | oui |
-| vache au pré (`vache-2`) | 140 ; 160 | tête au sud | 2,5 x 0,8 m, 1,4 m | vers l'eau, au nord du pré | oui |
-| vache au pré (`vache-3`) | 137 ; 173 | tête à l'ouest | 2,5 x 0,8 m, 1,4 m | contre la haie de l'ouest, à l'abri du vent | oui |
-| vache au pré (`vache-4`) | 152 ; 177 | tête au sud | 2,5 x 0,8 m, 1,4 m | au sud du pré, vers le noyer | oui |
-| pompe (`pompe-du-pre`) | 155,5 ; 150,5 | sans | 1 x 1 m | l'eau de la nappe, à 8 m de la rivière | oui |
-| auge de pierre (`auge-du-pre`) | 154,5 ; 150,5 | sans | 0,96 x 0,81 m, 85 cm | sous le bec de la pompe: on pompe, elles boivent |  |
-| banc (`banc-rive-ouest`) | 154 ; 146,5 | nord | 2 m, deux places | face à la rivière, à 4 m de l'eau |  |
-| étable ouverte (appentis) (`etable`) | 188,5 ; 174,5 | sud | 7,0 x 4,0 m, 3,0 m | adossée au pignon sud de la grange: à l'abri du nord, près du foin, à 25 m du logis |  |
-| vache (`vache-1-soir`) | 186,1 ; 174,5 | tête au nord | 2,5 x 0,8 m, 1,4 m | sa place sous l'appentis, tête à la mangeoire |  |
-| vache (`vache-2-soir`) | 187,7 ; 174,5 | tête au nord | 2,5 x 0,8 m, 1,4 m | sa place sous l'appentis, tête à la mangeoire |  |
-| vache (`vache-3-soir`) | 189,3 ; 174,5 | tête au nord | 2,5 x 0,8 m, 1,4 m | sa place sous l'appentis, tête à la mangeoire |  |
-| vache (`vache-4-soir`) | 190,9 ; 174,5 | tête au nord | 2,5 x 0,8 m, 1,4 m | sa place sous l'appentis, tête à la mangeoire |  |
-| barrière de pré, ouverte (`barriere-du-pre`) | 160,5 ; 169 | sud | 3,6 x 0,3 m, 1,2 m | en face du passage de la grange; ouverte, rabattue contre la clôture |  |
-| clôture de pré, 5 m (`cloture-pre-1`) | 161,5 ; 145,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | clôt le pré à l'est, de la rivière à la barrière |  |
-| clôture de pré, 5 m (`cloture-pre-2`) | 161,5 ; 150,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | clôt le pré à l'est, de la rivière à la barrière |  |
-| clôture de pré, 5 m (`cloture-pre-3`) | 161,5 ; 155,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | clôt le pré à l'est, de la rivière à la barrière |  |
-| clôture de pré, 5 m (`cloture-pre-4`) | 161,5 ; 160,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | clôt le pré à l'est, de la rivière à la barrière |  |
-| clôture de pré, 5 m (`cloture-pre-5`) | 161,5 ; 165,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | clôt le pré à l'est, de la rivière à la barrière |  |
-| clôture de pré, 5 m (`cloture-pre-6`) | 161,5 ; 173,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | de la barrière au Gros Noyer, qui sert de poteau |  |
-| clôture de pré, 5 m (`cloture-pre-7`) | 161,5 ; 178,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | de la barrière au Gros Noyer, qui sert de poteau |  |
-| clôture de pré, 5 m (`cloture-pre-8`) | 161,5 ; 183,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | de la barrière au Gros Noyer, qui sert de poteau |  |
-| clôture de pré, 5 m (`cloture-pre-9`) | 161,5 ; 191 | nord-sud | 5,0 x 0,1 m, 1,1 m | du Gros Noyer à la haie du sud |  |
-| clôture de pré, 5 m (`cloture-pre-10`) | 161,5 ; 196 | nord-sud | 5,0 x 0,1 m, 1,1 m | du Gros Noyer à la haie du sud |  |
-| clôture de pré, 5 m (`cloture-pre-11`) | 161,5 ; 201 | nord-sud | 5,0 x 0,1 m, 1,1 m | du Gros Noyer à la haie du sud |  |
-| balançoire (`balancoire-du-noyer`) | 164,5 ; 187,5 | sud | 1,6 x 0,4 m, 2,4 m | pendue à la branche de l'est, du côté du chemin |  |
-| banc (`banc-du-noyer`) | 156 ; 188,5 | ouest | 2 m, deux places | à l'ombre du noyer, face aux bêtes |  |
-| meule de foin (`meule-du-noyer`) | 138 ; 186 | sud | 1,9 x 1,8 m, 1,3 m | le foin d'appoint, au fond du pré |  |
-| piquet au ruban rouge (`piquet-sud-ouest`) | 147,5 ; 196,5 | sans | 0,3 x 0,1 m, 1,3 m | borne au sud-ouest du pré |  |
-| meule de foin (`meule-1`) | 172 ; 163 | sud | 1,9 x 1,8 m, 1,3 m | entre le chemin et la grange: la prochaine à rentrer; celle où saute Léon |  |
-| meule de foin (`meule-2`) | 173,5 ; 175 | sud | 1,9 x 1,8 m, 1,3 m | second andain, à 12 m du premier |  |
-| charrette à foin (`charrette`) | 175,5 ; 158,5 | sud | 3,6 x 1,8 m, 2,0 m | entre le chemin et la vieille route, brancards vers la grange |  |
-| croix de chemin (`croix`) | 186,7 ; 194,5 | ouest | 0,9 x 0,9 m, 1,9 m | là où la vieille route continuait, à 1,7 m de la chaussée |  |
-| banc (`banc-de-la-croix`) | 177,5 ; 195,5 | est | 2 m, deux places | face à la croix: la place de Martial | oui |
-| piquet au ruban rouge (`piquet-cour`) | 206 ; 176 | sans | 0,3 x 0,1 m, 1,3 m | limite de la cour et du labour |  |
-| meule de foin (`meule-du-bout`) | 200 ; 197,5 | sud | 1,9 x 1,8 m, 1,3 m | au sud de la pompe de la ferme, pour les bêtes de passage |  |
-| mauvaises herbes dans le rang (`rang-1`) | 219,5 ; 169,5 | sans | 50 cm | dans un rang du labour, là où l'herbe revient |  |
-| mauvaises herbes dans le rang (`rang-2`) | 230,5 ; 172,5 | sans | 50 cm | dans un rang du labour, là où l'herbe revient |  |
-| mauvaises herbes dans le rang (`rang-3`) | 241,5 ; 168,5 | sans | 50 cm | dans un rang du labour, là où l'herbe revient |  |
-| mauvaises herbes dans le rang (`rang-4`) | 253,5 ; 171,5 | sans | 50 cm | dans un rang du labour, là où l'herbe revient |  |
-| mauvaises herbes dans le rang (`rang-5`) | 220,5 ; 181,5 | sans | 50 cm | dans un rang du labour, là où l'herbe revient |  |
-| mauvaises herbes dans le rang (`rang-6`) | 231,5 ; 184,5 | sans | 50 cm | dans un rang du labour, là où l'herbe revient |  |
-| mauvaises herbes dans le rang (`rang-7`) | 243,5 ; 180,5 | sans | 50 cm | dans un rang du labour, là où l'herbe revient |  |
-| mauvaises herbes dans le rang (`rang-8`) | 255,5 ; 183,5 | sans | 50 cm | dans un rang du labour, là où l'herbe revient |  |
-| épouvantail (`epouvantail-champs`) | 237,5 ; 176,5 | sud | 1,7 m | au centre du labour qu'il garde |  |
-| charrue (`charrue`) | 228 ; 194 | sud | 2,6 x 0,8 m, 1,0 m | au bout des sillons, sur la tournière du sud |  |
-| banc (`banc-des-champs`) | 241 ; 193,5 | nord | 2 m, deux places | sur la tournière, face aux rangs | oui |
-| piquet au ruban rouge (`piquet-champ-ouest`) | 214,5 ; 197,5 | sans | 0,3 x 0,1 m, 1,3 m | coin sud-ouest du labour |  |
-| meule de foin (`meule-des-champs`) | 256 ; 198 | sud | 1,9 x 1,8 m, 1,3 m | au bout de la tournière du sud |  |
-| banc (`banc-rive-1`) | 236 ; 146,5 | nord | 2 m, deux places | au nord du chemin, face à l'eau | oui |
-| meule de foin (`meule-rive-1`) | 253 ; 151 | sud | 1,9 x 1,8 m, 1,3 m | le regain de la rive, au bord du chemin |  |
-| banc (`banc-rive-2`) | 272 ; 147 | nord | 2 m, deux places | face à l'eau, à 5 m | oui |
-| meule de foin (`meule-rive-2`) | 294 ; 151 | sud | 1,9 x 1,8 m, 1,3 m | le regain de la rive |  |
-| banc (`banc-passerelle`) | 321 ; 152,5 | nord | 2 m, deux places | à côté de la passerelle, face à l'eau |  |
-| banc de trois ruches (`ruches-1`) | 273,5 ; 174,5 | sud-est | 2,6 x 0,6 m, 1,1 m | ouvertes au sud-est, à 15 m du chemin | oui |
-| banc de trois ruches (`ruches-2`) | 273,5 ; 179,5 | sud-est | 2,6 x 0,6 m, 1,1 m | le second banc, dans le même alignement |  |
-| cabane à outils (`cabane-du-rucher`) | 269,5 ; 170 | sud | 1,5 x 1,2 m, 2 m | au nord-ouest des ruches: elle coupe le vent et garde l'enfumoir |  |
-| buisson (`buisson-rucher-1`) | 270,5 ; 174,5 | sans | 1 m | coupe-vent d'ouest, dans le dos des ruches |  |
-| buisson (`buisson-rucher-2`) | 270,5 ; 177 | sans | 1 m | coupe-vent d'ouest, dans le dos des ruches |  |
-| buisson (`buisson-rucher-3`) | 270,5 ; 179,5 | sans | 1 m | coupe-vent d'ouest, dans le dos des ruches |  |
-| génisse au piquet (`genisse-1`) | 298 ; 170 | tête à l'ouest | 2,0 x 0,6 m, 1,2 m | au piquet, au milieu du pré bas | oui |
-| génisse au piquet (`genisse-2`) | 313 ; 177 | tête au sud | 2,0 x 0,6 m, 1,2 m | au piquet, à l'est |  |
-| génisse au piquet (`genisse-3`) | 298 ; 186 | tête à l'ouest | 2,0 x 0,6 m, 1,2 m | au piquet, au sud | oui |
-| génisse au piquet (`genisse-4`) | 325 ; 181 | tête à l'ouest | 2,0 x 0,6 m, 1,2 m | au piquet, vers la haie de l'est |  |
-| pompe (`pompe-pre-bas`) | 309,5 ; 161,5 | sans | 1 x 1 m | l'eau près de la rivière, au bord du chemin | oui |
-| auge de pierre (`auge-pre-bas`) | 308,5 ; 161,5 | sans | 0,96 x 0,81 m, 85 cm | sous le bec de la pompe |  |
-| meule de foin (`meule-pre-bas-1`) | 284 ; 167 | sud | 1,9 x 1,8 m, 1,3 m | premier andain du pré bas |  |
-| meule de foin (`meule-pre-bas-2`) | 281 ; 190 | sud | 1,9 x 1,8 m, 1,3 m | au sud du rucher, hors du vol des abeilles |  |
-| meule de foin (`meule-pre-bas-3`) | 326 ; 164 | sud | 1,9 x 1,8 m, 1,3 m | au coin nord-est du pré |  |
-| meule de foin (`meule-pre-bas-4`) | 309 ; 197 | sud | 1,9 x 1,8 m, 1,3 m | au bas du pré |  |
-| banc (`banc-pre-bas`) | 293 ; 198 | nord | 2 m, deux places | dos à la haie du sud: tout le pré devant soi | oui |
-| piquet au ruban rouge (`piquet-sud-est`) | 325,5 ; 196,5 | sans | 0,3 x 0,1 m, 1,3 m | la dernière borne de la ferme |  |
-| piquet au ruban rouge (`piquet-champ-est`) | 268,5 ; 199,5 | sans | 0,3 x 0,1 m, 1,3 m | entre le labour et le pré bas |  |
-| tabouret (`tabouret-de-traite`) | 193,5 ; 177,5 | ouest | 1 place | le siège de la traite, au sec sous le bord du toit, face aux bêtes |  |
-| banc (`banc-de-la-grange`) | 189 ; 160,5 | nord | 2 m, deux places | contre le pignon nord de la grange, à l'ombre, face au gué |  |
-| mauvaises herbes dans le rang (`rang-9`) | 225,5 ; 165,5 | sans | 50 cm | en tête de rang, près du chemin |  |
-| mauvaises herbes dans le rang (`rang-10`) | 236,5 ; 167,5 | sans | 50 cm | en tête de rang, près du chemin |  |
-| mauvaises herbes dans le rang (`rang-11`) | 259,5 ; 167,5 | sans | 50 cm | en tête de rang, près du chemin |  |
-| banc (`banc-du-rucher`) | 266 ; 162,5 | sud | 2 m, deux places | on voit le rucher sans s'en approcher | oui |
-| banc (`banc-du-gue`) | 177 ; 146 | est | 2 m, deux places | au bord de la vieille route, face au gué: on voit qui arrive du bourg |  |
-| banc (`banc-de-la-cour`) | 206,5 ; 163 | ouest | 2 m, deux places | au bord est de la cour, face à la grange et à l'étal de Margot |  |
-| piquet au ruban rouge (`piquet-ouest`) | 135,5 ; 166,5 | sans | 0,3 x 0,1 m, 1,3 m | borne à l'ouest du pré |  |
-| mauvaises herbes dans le rang (`rang-12`) | 225,5 ; 176,5 | sans | 50 cm | dans un rang du labour, là où l'herbe revient |  |
+| Élément | Place (x ; y) | Sens | Taille (large x profond, haut) | Quand | Pourquoi là | Versions |
+|---|---|---|---|---|---|---|
+| vache debout (`vache-1`) | 151,5 ; 164,5 | tête à l'ouest | 2,5 x 0,8 m, 1,4 m | 8 h à 18 h 30 | au milieu du pré, vue du chemin | pleine |
+| vache debout (`vache-2`) | 152,5 ; 150,5 | tête à l'est | 2,5 x 0,8 m, 1,4 m | 8 h à 18 h 30 | elle boit à l'auge de la pompe | pleine |
+| vache couchée (`vache-3`) | 137,5 ; 172,5 | tête à l'ouest | 2,3 x 1,1 m, 1,0 m | 8 h à 18 h 30 | contre la haie de l'ouest, à l'abri du vent | pleine |
+| vache debout (`vache-4`) | 152,5 ; 177,5 | tête au sud | 2,5 x 0,8 m, 1,4 m | 8 h à 18 h 30 | au sud du pré, vers le noyer | pleine |
+| vache couchée (`vieille-vache`) | 149,5 ; 188,5 | tête à l'est | 2,3 x 1,1 m, 1,0 m | jour et nuit | sans lait, elle dort dehors: le pré n'est jamais vide | pleine |
+| pompe (`pompe-du-pre`) | 155,5 ; 150,5 | sud | 0,8 x 1 m, 1,25 m | toujours | l'eau de la nappe, à 8 m de la rivière | petite et pleine |
+| banc (`banc-rive-ouest`) | 154 ; 146,5 | nord | 2 m, deux places | toujours | face à la rivière, à 4 m de l'eau | petite et pleine |
+| meule de foin (`meule-du-pre`) | 138 ; 186 | sud | 1,9 x 1,8 m, 1,3 m | été à hiver | le foin d'appoint des laitières | pleine |
+| meule de foin (`meule-du-pre-nord`) | 138 ; 161 | sud | 1,9 x 1,8 m, 1,3 m | été à hiver | le foin d'appoint, à l'autre bout | pleine |
+| banc (`banc-du-fond`) | 138 ; 191,5 | nord | 2 m, deux places | toujours | au fond du pré, face à la meule | pleine |
+| clôture de pré, 5 m (`cloture-1`) | 161,5 ; 143,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | toujours | clôt le pré à l'est, depuis l'eau | pleine |
+| clôture de pré, 5 m (`cloture-2`) | 161,5 ; 148,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | toujours | clôt le pré à l'est, depuis l'eau | pleine |
+| clôture de pré, 5 m (`cloture-3`) | 161,5 ; 153,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | toujours | clôt le pré à l'est, depuis l'eau | pleine |
+| clôture de pré, 5 m (`cloture-4`) | 161,5 ; 158,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | toujours | clôt le pré à l'est, depuis l'eau | pleine |
+| clôture de pré, 5 m (`cloture-5`) | 161,5 ; 163,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | toujours | clôt le pré à l'est, depuis l'eau | pleine |
+| portillon (`portillon-nord`) | 161,5 ; 166,5 | nord-sud | 1 m, 1 m | toujours | on passe, les vaches non | pleine |
+| barrière de pré (`barriere-fermee`) | 161,5 ; 169 | nord-sud | 3,9 x 0,1 m, 1,2 m | 8 h à 18 h 30 | fermée le jour: les vaches sont dedans | pleine |
+| barrière de pré (`barriere-ouverte`) | 160,5 ; 164 | nord-sud | 3,9 x 0,1 m, 1,2 m | 18 h 30 à 8 h | rangée le long de la clôture quand le pré est vide | pleine |
+| clôture de pré, 5 m (`cloture-6`) | 161,5 ; 173,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | toujours | de la barrière au Gros Noyer, qui sert de poteau | pleine |
+| clôture de pré, 5 m (`cloture-7`) | 161,5 ; 178,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | toujours | de la barrière au Gros Noyer, qui sert de poteau | pleine |
+| clôture de pré, 5 m (`cloture-8`) | 161,5 ; 183,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | toujours | de la barrière au Gros Noyer, qui sert de poteau | pleine |
+| portillon (`portillon-sud`) | 161,5 ; 188,5 | nord-sud | 1 m, 1 m | toujours | de la balançoire au banc, au pied du noyer | pleine |
+| clôture de pré, 5 m (`cloture-9`) | 161,5 ; 191,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | toujours | du portillon à la haie du sud | pleine |
+| clôture de pré, 5 m (`cloture-10`) | 161,5 ; 196,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | toujours | du portillon à la haie du sud | pleine |
+| clôture de pré, 5 m (`cloture-11`) | 161,5 ; 201,5 | nord-sud | 5,0 x 0,1 m, 1,1 m | toujours | du portillon à la haie du sud | pleine |
+| ardoise (`ardoise-du-troupeau`) | 162,5 ; 171,5 | est | 1 case | toujours | au poteau de la barrière: l'ordre du soir, pour qui la tient | pleine |
+| étable ouverte (`etable`) | 188,5 ; 174,5 | sud | 7,0 x 5,0 m, 3,0 m | toujours | collée au pignon sud de la grange: abri du nord, foin derrière le mur | pleine |
+| vache à traire (`vache-1-soir`) | 186,5 ; 173,5 | tête à l'ouest | 2,5 x 0,8 m, 1,4 m | 18 h 30 à 8 h | sa stalle, tête à la mangeoire du bout, un flanc libre | pleine |
+| vache à traire (`vache-2-soir`) | 186,5 ; 175,5 | tête à l'ouest | 2,5 x 0,8 m, 1,4 m | 18 h 30 à 8 h | sa stalle, tête à la mangeoire du bout, un flanc libre | pleine |
+| vache à traire (`vache-3-soir`) | 190,5 ; 173,5 | tête à l'est | 2,5 x 0,8 m, 1,4 m | 18 h 30 à 8 h | sa stalle, tête à la mangeoire du bout, un flanc libre | pleine |
+| vache à traire (`vache-4-soir`) | 190,5 ; 175,5 | tête à l'est | 2,5 x 0,8 m, 1,4 m | 18 h 30 à 8 h | sa stalle, tête à la mangeoire du bout, un flanc libre | pleine |
+| tabouret (`tabouret-de-traite`) | 187,5 ; 176,5 | nord | une place | toujours | sous le toit, au flanc de la vache du sud-ouest | pleine |
+| lanterne (`lanterne-de-l-etable`) | 193,5 ; 177,5 | ouest | 3 m de haut | toujours | on trait à la lumière; une lanterne du quai, reprise par Paulin | pleine |
+| meule de foin (`meule-de-leon`) | 168 ; 163 | sud | 1,9 x 1,8 m, 1,3 m | toujours | contre le chemin: celle où saute Léon | pleine |
+| meule de foin (`meule-de-la-grange`) | 175 ; 172 | sud | 1,9 x 1,8 m, 1,3 m | toujours | la prochaine à rentrer | pleine |
+| balançoire à deux places (`balancoire-du-noyer`) | 165 ; 187,5 | sud | 1,6 x 0,4 m, 2,4 m | toujours | pendue à la branche de l'est, du côté du chemin | pleine |
+| banc (`banc-du-noyer`) | 156 ; 188 | ouest | 2 m, deux places | toujours | à l'ombre, face à la vieille vache | pleine |
+| croix de chemin (`croix`) | 186,7 ; 194,5 | ouest | 0,9 x 0,9 m, 1,9 m | toujours | là où la vieille route continuait | pleine |
+| banc (`banc-de-la-croix`) | 179,5 ; 195 | est | 2 m, deux places | toujours | face à la croix: la place de Martial | pleine |
+| clôture de pré, 5 m (`fin-de-la-route`) | 182,5 ; 200,5 | est-ouest | 5,0 x 0,1 m, 1,1 m | toujours | barre la vieille route là où elle s'arrête | pleine |
+| banc (`banc-du-gue`) | 177 ; 146 | est | 2 m, deux places | toujours | face au gué: on voit qui arrive du bourg | petite et pleine |
+| table de l'étal (`etal-de-margot`) | 200 ; 156,5 | sud | 1,4 x 0,8 m, 0,75 m | toujours | à 3 m de Margot, hors du chemin: ses graines et ses légumes | pleine |
+| cageot (`cageot-de-margot`) | 201,5 ; 156,5 | sud | 0,6 x 0,4 m | toujours | au bout de l'étal | pleine |
+| charrette à foin (`charrette`) | 194 ; 164 | est | 3,6 x 1,8 m, 2,0 m | toujours | devant la porte de la grange, sans la boucher | pleine |
+| corde à linge (`corde-de-margot`) | 204 ; 166,5 | sud | 3 m, 1,85 m | toujours | au soleil, au bord de la cour | pleine |
+| banc (`banc-de-la-cour`) | 203,5 ; 162 | ouest | 2 m, deux places | toujours | face à l'étal et à la cour | pleine |
+| banc (`banc-du-logis`) | 202 ; 153,5 | sud | 2 m, deux places | toujours | contre le logis, à côté de la porte, face à l'étal | pleine |
+| lanterne (`lanterne-de-la-cour`) | 200,5 ; 161,5 | sud | 3 m de haut | toujours | le soir, la cour reste le cœur de la ferme | pleine |
+| piquet au ruban rouge (`piquet-1`) | 216,5 ; 162,5 | sud | 0,3 x 0,1 m, 1,3 m | toujours | au bout des rangs, à 9 m du suivant: la file ramène Paulin au logis | pleine |
+| piquet au ruban rouge (`piquet-2`) | 225,5 ; 162,5 | sud | 0,3 x 0,1 m, 1,3 m | toujours | au bout des rangs, à 9 m du suivant: la file ramène Paulin au logis | pleine |
+| piquet au ruban rouge (`piquet-3`) | 234,5 ; 162,5 | sud | 0,3 x 0,1 m, 1,3 m | toujours | au bout des rangs, à 9 m du suivant: la file ramène Paulin au logis | pleine |
+| piquet au ruban rouge (`piquet-4`) | 243,5 ; 162,5 | sud | 0,3 x 0,1 m, 1,3 m | toujours | au bout des rangs, à 9 m du suivant: la file ramène Paulin au logis | pleine |
+| piquet au ruban rouge (`piquet-5`) | 252,5 ; 162,5 | sud | 0,3 x 0,1 m, 1,3 m | toujours | au bout des rangs, à 9 m du suivant: la file ramène Paulin au logis | pleine |
+| piquet au ruban rouge (`piquet-6`) | 261,5 ; 162,5 | sud | 0,3 x 0,1 m, 1,3 m | toujours | au bout des rangs, à 9 m du suivant: la file ramène Paulin au logis | pleine |
+| touffe à biner (`rang-1`) | 219,5 ; 169,5 | sud | 0,5 m | sauf hiver | dans un rang du labour, là où l'herbe revient | pleine |
+| touffe à biner (`rang-2`) | 230,5 ; 172,5 | sud | 0,5 m | sauf hiver | dans un rang du labour, là où l'herbe revient | pleine |
+| touffe à biner (`rang-3`) | 241,5 ; 168,5 | sud | 0,5 m | sauf hiver | dans un rang du labour, là où l'herbe revient | pleine |
+| touffe à biner (`rang-4`) | 253,5 ; 171,5 | sud | 0,5 m | sauf hiver | dans un rang du labour, là où l'herbe revient | pleine |
+| touffe à biner (`rang-5`) | 220,5 ; 181,5 | sud | 0,5 m | sauf hiver | dans un rang du labour, là où l'herbe revient | pleine |
+| touffe à biner (`rang-6`) | 231,5 ; 184,5 | sud | 0,5 m | sauf hiver | dans un rang du labour, là où l'herbe revient | pleine |
+| touffe à biner (`rang-7`) | 243,5 ; 180,5 | sud | 0,5 m | sauf hiver | dans un rang du labour, là où l'herbe revient | pleine |
+| touffe à biner (`rang-8`) | 255,5 ; 183,5 | sud | 0,5 m | sauf hiver | dans un rang du labour, là où l'herbe revient | pleine |
+| touffe à biner (`rang-9`) | 225,5 ; 176,5 | sud | 0,5 m | sauf hiver | dans un rang du labour, là où l'herbe revient | pleine |
+| touffe à biner (`rang-10`) | 247,5 ; 175,5 | sud | 0,5 m | sauf hiver | dans un rang du labour, là où l'herbe revient | pleine |
+| épouvantail (`epouvantail-champs`) | 237,5 ; 176,5 | sud | 1 m, 1,7 m | toujours | au centre du labour qu'il garde | pleine |
+| banc (`banc-des-champs`) | 241 ; 193,5 | nord | 2 m, deux places | toujours | sur la tournière, face aux rangs | petite et pleine |
+| meule de foin (`meule-des-champs`) | 256 ; 198 | sud | 1,9 x 1,8 m, 1,3 m | été à hiver | au bout de la tournière du sud | pleine |
+| meule de foin (`meule-du-bout`) | 206 ; 199 | sud | 1,9 x 1,8 m, 1,3 m | toujours | la réserve de l'étable, à l'abri de la haie du sud | pleine |
+| banc (`banc-de-la-tourniere`) | 216 ; 194,5 | nord | 2 m, deux places | toujours | dans l'ombre des deux arbres, face aux rangs | pleine |
+| banc (`banc-du-labour`) | 264 ; 187 | ouest | 2 m, deux places | toujours | sous l'arbre du coin, face aux rangs | pleine |
+| banc (`banc-rive-1`) | 236 ; 146,5 | nord | 2 m, deux places | toujours | au nord du chemin, face à l'eau | petite et pleine |
+| meule de foin (`meule-rive-1`) | 251 ; 151 | sud | 1,9 x 1,8 m, 1,3 m | été à hiver | le regain de la rive, au bord du chemin | pleine |
+| banc (`banc-rive-2`) | 272 ; 147 | nord | 2 m, deux places | toujours | face à l'eau, à 5 m | petite et pleine |
+| meule de foin (`meule-rive-2`) | 295 ; 150,5 | sud | 1,9 x 1,8 m, 1,3 m | été à hiver | le regain de la rive | pleine |
+| banc (`banc-passerelle`) | 321 ; 152,5 | nord | 2 m, deux places | toujours | à côté de la passerelle, face à l'eau | petite et pleine |
+| panneau (`panneau-du-rucher`) | 264,5 ; 161 | sud | 1 case | toujours | au bord du chemin: il prévient avant les ruches | pleine |
+| charrette à foin (`charrette-de-regain`) | 281 ; 161 | sud | 3,6 x 1,8 m, 2,0 m | toujours | au bord du chemin des Champs: on charge le regain | pleine |
+| banc (`banc-des-betes`) | 295 ; 163 | est | 2 m, deux places | toujours | au bord du chemin, face aux bêtes du pré bas | pleine |
+| banc de trois ruches (`ruches-1`) | 273,5 ; 174,5 | entrées au sud-est | 2,6 x 0,6 m, 1,1 m | toujours | entrées au sud-est, à 15 m du chemin | petite et pleine |
+| banc de trois ruches (`ruches-2`) | 273,5 ; 179,5 | entrées au sud-est | 2,6 x 0,6 m, 1,1 m | toujours | le second banc, dans le même alignement | pleine |
+| haie vive, 5 m (`haie-des-ruches-1`) | 270,5 ; 173,5 | nord-sud | 5,0 x 0,8 m, 1,5 m | toujours | coupe-vent d'ouest, à 3 m dans le dos des ruches | pleine |
+| haie vive, 5 m (`haie-des-ruches-2`) | 270,5 ; 178,5 | nord-sud | 5,0 x 0,8 m, 1,5 m | toujours | la suite du coupe-vent | pleine |
+| cabane à outils (`cabane-du-rucher`) | 274 ; 169 | sud | 1,5 x 1,2 m, 2 m | toujours | au nord des ruches: elle garde l'enfumoir | pleine |
+| eau des abeilles (`eau-des-abeilles`) | 284 ; 172,5 | sud | 1 x 0,8 m, 0,85 m | toujours | dans la bande en fleurs, à 10 m devant les ruches: une abeille boit aussi | pleine |
+| banc (`banc-du-rucher`) | 267,5 ; 170 | est | 2 m, deux places | toujours | derrière la haie, hors du vol: on regarde les ruches | petite et pleine |
+| pompe (`pompe-pre-bas`) | 305,5 ; 165,5 | sud | 0,8 x 1 m, 1,25 m | toujours | son auge abreuve les deux bêtes attachées | petite et pleine |
+| génisse (`genisse-1`) | 302 ; 166,5 | tête à l'est | 1,9 x 0,6 m, 1,2 m | jour et nuit | au piquet, à portée de l'auge | pleine |
+| vache couchée (`tarie-1`) | 310,5 ; 164,5 | tête à l'ouest | 2,3 x 1,1 m, 1,0 m | jour et nuit | une vache sans lait, couchée, à portée de l'auge | pleine |
+| auge de pierre (`auge-du-sud`) | 300,5 ; 189,5 | sud | 1 x 0,8 m, 0,85 m | toujours | Paulin la remplit au tonneau | pleine |
+| auge de pierre (`auge-du-sud-2`) | 301,5 ; 189,5 | sud | 1 x 0,8 m, 0,85 m | toujours | la seconde moitié: une auge de 2 m | pleine |
+| tonneau (`tonneau-du-sud`) | 301,5 ; 188,5 | sud | 0,6 m, 0,85 m | toujours | l'eau de l'auge, amenée à la charrette | pleine |
+| génisse (`genisse-2`) | 297 ; 190,5 | tête à l'est | 1,9 x 0,6 m, 1,2 m | jour et nuit | au piquet, à portée de l'auge du sud | pleine |
+| vache couchée (`tarie-2`) | 306,5 ; 189,5 | tête à l'ouest | 2,3 x 1,1 m, 1,0 m | jour et nuit | couchée, à portée de l'auge du sud | pleine |
+| meule de foin (`meule-pre-bas-1`) | 298 ; 177 | sud | 1,9 x 1,8 m, 1,3 m | toujours | le foin des bêtes attachées, entre les deux auges | pleine |
+| meule de foin (`meule-pre-bas-6`) | 320 ; 176 | sud | 1,9 x 1,8 m, 1,3 m | toujours | la provision du pré bas: la dernière entamée, elle tient jusqu'à l'été | pleine |
+| meule de foin (`meule-pre-bas-2`) | 283 ; 192 | sud | 1,9 x 1,8 m, 1,3 m | été à hiver | au sud du rucher, hors de la bande en fleurs | pleine |
+| meule de foin (`meule-pre-bas-3`) | 326 ; 163 | sud | 1,9 x 1,8 m, 1,3 m | été à hiver | au coin nord-est du pré | pleine |
+| meule de foin (`meule-pre-bas-4`) | 327 ; 187 | sud | 1,9 x 1,8 m, 1,3 m | été à hiver | vers la haie de l'est | pleine |
+| banc (`banc-pre-bas`) | 296 ; 196,5 | nord | 2 m, deux places | toujours | dos à la haie, face à la génisse | pleine |
+| meule de foin (`meule-pre-bas-5`) | 317 ; 199 | sud | 1,9 x 1,8 m, 1,3 m | été à hiver | au bas du pré, la dernière montée | pleine |
+| banc (`banc-de-l-est`) | 322,5 ; 199 | ouest | 2 m, deux places | toujours | au bout de la ferme, face à la dernière meule | pleine |
+| vache à traire (`laitiere-1`) | 151,5 ; 150,5 | tête à l'est | 2,5 x 0,8 m, 1,4 m | jour et nuit | au piquet, à portée de l'auge | petite |
+| vache à traire (`laitiere-2`) | 160,5 ; 151,5 | tête à l'ouest | 2,5 x 0,8 m, 1,4 m | jour et nuit | au piquet, à portée de l'auge | petite |
+| vache à traire (`laitiere-3`) | 301,5 ; 166,5 | tête à l'est | 2,5 x 0,8 m, 1,4 m | jour et nuit | au piquet, à portée de l'auge | petite |
+| vache à traire (`laitiere-4`) | 310,5 ; 164,5 | tête à l'ouest | 2,5 x 0,8 m, 1,4 m | jour et nuit | au piquet, à portée de l'auge | petite |
 
 ## Refaire
 
-`python3 -I controler_ferme.py`, `mesurer_ferme.py --json`, `peser_ferme.py`, puis `dessiner_ferme.py`. La source est `ferme.json` (les places) et `fiches.json` (les fiches que le jeu recevrait). La pesée travaille sur une copie temporaire.
+`controler_ferme.py`, `mesurer_ferme.py --json`, `peser_ferme.py`, puis `dessiner_ferme.py`, tous avec `python3 -I`. Les places sont dans `ferme.json`, les fiches dans `fiches.json`.
 
 ## Non vérifié
 
-- Le rendu: aucun modèle n'existe. L'effet d'un pré de vaches immobiles à la caméra reste à voir dans l'Atelier.
-- Les 22 arbres semés ont été relevés à l'œil sur l'image du dessus (à un mètre près). À la pose, vérifier chaque objet proche d'un arbre.
-- Les vaches changent de place à 8 h et à 18 h 30 d'un coup, sans marcher. Un joueur qui les regarde à cette minute le verra.
+- Aucun modèle n'existe: rien n'a été vu dans le jeu.
+- L'allée de l'étable fait un mètre, un joueur 60 cm. Atteindre les flancs est contrôlé par cases, pas en marchant.
+- Les arbres semés sont relevés à un mètre près: revoir chaque voisin d'un arbre à la pose.
