@@ -443,16 +443,16 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 | place | 6, 2, 4; 12 m; 8 m | 15 h | 9 % / 2 % | 8,0 m (106; 330) | 12 m² | 6 m |
 | place | 6, 2, 4; 12 m; 8 m | 18 h | 9 % / 2 % | 7,4 m (96; 350) | 6 m² | 3 m |
 | place | 6, 2, 4; 12 m; 8 m | 19 h 15 | 8 % / 1 % | 8,0 m (106; 330) | 12 m² | 6 m |
-| place | 6, 2, 4; 12 m; 8 m | 20 h 45 | 5 % / 0 % | 8,0 m (106; 330) | 12 m² | 6 m |
-| place | 6, 2, 4; 12 m; 8 m | 22 h (nuit) | 9 % / 4 % | 8,0 m (106; 330) | 12 m² | 6 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 7 h | 1 % / 0 % | 10,8 m (202; 420) | 74 m² | 16 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 8 h 15 | 7 % / 3 % | 10,8 m (202; 420) | 60 m² | 9 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 12 h 15 | 8 % / 5 % | 10,8 m (202; 420) | 60 m² | 9 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 8 % / 5 % | 10,8 m (202; 420) | 60 m² | 9 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 18 h | 8 % / 5 % | 10,8 m (202; 420) | 60 m² | 9 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 19 h 15 | 3 % / 0 % | 10,8 m (202; 420) | 74 m² | 11 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 20 h 45 | 1 % / 0 % | 10,8 m (202; 420) | 134 m² | 20 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 27 % / 5 % | 11,0 m (204; 420) | 159 m² | 20 m |
+| place | 6, 2, 4; 12 m; 8 m | 20 h 45 | 5 % / 0 % | 8,0 m (126; 342) | 12 m² | 6 m |
+| place | 6, 2, 4; 12 m; 8 m | 22 h (nuit) | 9 % / 4 % | 8,2 m (126; 344) | 12 m² | 6 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 7 h | 1 % / 0 % | 10,8 m (202; 420) | 74 m² | 21 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 8 h 15 | 7 % / 3 % | 10,8 m (202; 420) | 64 m² | 9 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 12 h 15 | 8 % / 5 % | 10,8 m (202; 420) | 64 m² | 9 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 8 % / 5 % | 10,8 m (202; 420) | 64 m² | 9 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 18 h | 8 % / 5 % | 10,8 m (202; 420) | 64 m² | 9 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 19 h 15 | 3 % / 0 % | 10,8 m (202; 420) | 74 m² | 14 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 20 h 45 | 1 % / 0 % | 10,8 m (202; 420) | 134 m² | 21 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 27 % / 5 % | 11,0 m (204; 420) | 159 m² | 21 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 7 h | 23 % / 1 % | 7,1 m (116; 396) | 4 m² | 4 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 47 % / 13 % | 5,7 m (120; 434) | 0 m² | 4 m |
 | rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 54 % / 17 % | 5,7 m (120; 434) | 0 m² | 4 m |
@@ -493,14 +493,14 @@ Trois lectures côte à côte (part des centres, plus grand vide, plus long traj
 | Heure | Mesure | place | boulevard | rue commerçante | rue secondaire | cour d'îlot | hall et quai de gare |
 |---|---|---|---|---|---|---|---|
 | 12 h 15 | aujourd'hui | 9 %, 7,4 m, 3 m | 8 %, 10,8 m, 9 m | 54 %, 5,7 m, 4 m | 30 %, 13,8 m, 20 m | 2 %, 6,6 m, 3 m | 1 %, 10,0 m, 15 m |
-| 12 h 15 | après branchement, sans les 14 véhicules à lever ni leurs remplaçants | 9 %, 7,4 m, 3 m | 8 %, 10,8 m, 15 m | 50 %, 6,1 m, 4 m | 26 %, 13,8 m, 49 m | 2 %, 6,6 m, 3 m | 1 %, 10,0 m, 15 m |
+| 12 h 15 | après branchement, sans les 14 véhicules à lever ni leurs remplaçants | 9 %, 7,4 m, 3 m | 8 %, 10,8 m, 15 m | 50 %, 6,1 m, 4 m | 25 %, 13,8 m, 49 m | 2 %, 6,6 m, 3 m | 1 %, 10,0 m, 15 m |
 | 12 h 15 | pendant l'étape de l'histoire | 9 %, 6,7 m, 3 m | 8 %, 10,8 m, 9 m | 54 %, 5,7 m, 4 m | 30 %, 13,8 m, 20 m | 2 %, 6,6 m, 3 m | 1 %, 10,0 m, 15 m |
-| 19 h 15 | aujourd'hui | 8 %, 8,0 m, 6 m | 3 %, 10,8 m, 11 m | 34 %, 5,7 m, 4 m | 22 %, 13,3 m, 35 m | 2 %, 6,6 m, 3 m | 7 %, 7,8 m, 11 m |
+| 19 h 15 | aujourd'hui | 8 %, 8,0 m, 6 m | 3 %, 10,8 m, 14 m | 34 %, 5,7 m, 4 m | 22 %, 13,3 m, 35 m | 2 %, 6,6 m, 3 m | 7 %, 7,8 m, 11 m |
 | 19 h 15 | après branchement, sans les 14 véhicules à lever ni leurs remplaçants | 8 %, 8,0 m, 6 m | 3 %, 10,8 m, 15 m | 32 %, 6,4 m, 4 m | 16 %, 13,5 m, 49 m | 2 %, 6,6 m, 3 m | 7 %, 7,8 m, 11 m |
-| 19 h 15 | pendant l'étape de l'histoire | 8 %, 8,0 m, 6 m | 3 %, 10,8 m, 11 m | 34 %, 5,7 m, 4 m | 22 %, 13,3 m, 35 m | 2 %, 6,6 m, 3 m | 7 %, 7,8 m, 11 m |
-| 22 h | aujourd'hui | 9 %, 8,0 m, 6 m | 27 %, 11,0 m, 20 m | 50 %, 8,1 m, 10 m | 50 %, 15,3 m, 43 m | 51 %, 6,6 m, 3 m | 21 %, 10,0 m, 45 m |
-| 22 h | après branchement, sans les 14 véhicules à lever ni leurs remplaçants | 8 %, 8,0 m, 6 m | 26 %, 11,5 m, 27 m | 42 %, 8,1 m, 10 m | 43 %, 15,3 m, 66 m | 51 %, 6,6 m, 3 m | 21 %, 10,0 m, 45 m |
-| 22 h | pendant l'étape de l'histoire | 11 %, 8,0 m, 6 m | 27 %, 11,0 m, 20 m | 50 %, 8,1 m, 10 m | 50 %, 15,3 m, 43 m | 51 %, 6,6 m, 3 m | 21 %, 10,0 m, 45 m |
+| 19 h 15 | pendant l'étape de l'histoire | 8 %, 8,0 m, 6 m | 3 %, 10,8 m, 14 m | 34 %, 5,7 m, 4 m | 22 %, 13,3 m, 35 m | 2 %, 6,6 m, 3 m | 7 %, 7,8 m, 11 m |
+| 22 h | aujourd'hui | 9 %, 8,2 m, 6 m | 27 %, 11,0 m, 21 m | 50 %, 8,1 m, 10 m | 50 %, 15,3 m, 43 m | 51 %, 6,6 m, 3 m | 21 %, 10,0 m, 45 m |
+| 22 h | après branchement, sans les 14 véhicules à lever ni leurs remplaçants | 8 %, 8,2 m, 6 m | 26 %, 12,1 m, 27 m | 42 %, 8,1 m, 10 m | 42 %, 15,3 m, 66 m | 51 %, 6,6 m, 3 m | 21 %, 10,0 m, 45 m |
+| 22 h | pendant l'étape de l'histoire | 11 %, 8,2 m, 6 m | 27 %, 11,0 m, 21 m | 50 %, 8,1 m, 10 m | 50 %, 15,3 m, 43 m | 51 %, 6,6 m, 3 m | 21 %, 10,0 m, 45 m |
 <!-- genere:densite-variantes:fin -->
 
 <!-- genere:densite-nuit:debut -->
@@ -584,8 +584,8 @@ Ce que pèse chaque part (12 h 15 puis 22 h, le 30, avant le remplissage ci-dess
 
 | Centres qui tiennent, avant → après | 12 h 15 | 22 h | 22 h, l'éclairé seul | Plus grand vide |
 |---|---|---|---|---|
-| place | 9 → 9 % | 5 → 11 % | 0 → 4 % | 7,8 → 8,0 m |
-| boulevard | 8 → 10 % | 18 → 27 % | 8 → 16 % | 11,3 → 11,0 m, au carrefour |
+| place | 9 → 9 % | 5 → 11 % (9 % depuis DU05) | 0 → 4 % | 7,8 → 8,0 m |
+| boulevard | 8 → 10 % (8 % depuis DU04) | 18 → 27 % | 8 → 16 % | 11,3 → 11,0 m, au carrefour |
 | rue commerçante | 54 → 54 % | 24 → 50 % | 17 → 41 % | 12,4 → 9,2 m |
 | rue secondaire | 27 → 31 % | 34 → 50 % | 13 → 27 % | 30,7 → 15,3 m (39,1 → 15,3 m sans les points de l'histoire) |
 | cour d'îlot | 16 → 2 % (vitrines ôtées) | 51 → 51 % | 0 → 0 % | 6,6 m |
@@ -636,7 +636,7 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 |---|---|---|---|
 | 7 h, 8 h 15, 12 h 15, 15 h, 18 h, 19 h 15, 20 h 45, 22 h | boulevard | vide | à 22 h: 11,0 m en (203,5; 420,5), seuil 9 m |
 | 7 h, 8 h 15, 12 h 15, 15 h, 18 h, 19 h 15, 20 h 45, 22 h | boulevard | creux | à 22 h: 159 m² de x 176 à 190, y 387 à 416 |
-| 7 h, 20 h 45, 22 h | boulevard | trajet | à 20 h 45: 20 m de (194,0; 390,0) à (182,0; 398,0), seuil 15 m |
+| 7 h, 20 h 45, 22 h | boulevard | trajet | à 7 h: 21 m de (176,3; 424,1) à (176,5; 408,8), seuil 15 m |
 | 7 h, 8 h 15, 12 h 15, 15 h, 18 h, 19 h 15, 20 h 45, 22 h | boulevard | cadres | à 7 h: 1 % des centres tiennent (seuil 95 %); il manque surtout voir (606 centres, par ex. (190,5; 394,5)) |
 | 7 h, 8 h 15, 12 h 15, 15 h, 18 h, 19 h 15, 20 h 45, 22 h | cour d'îlot | cadres | à 7 h: 2 % des centres tiennent (seuil 95 %); il manque surtout voir (166 centres, par ex. (72,5; 402,5)) |
 | 7 h, 8 h 15, 12 h 15, 15 h, 18 h, 19 h 15, 20 h 45, 22 h | place | creux | à 15 h: 12 m² de x 100 à 108, y 330 à 333 |
@@ -652,6 +652,7 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | 12 h 15, 15 h, 20 h 45, 22 h | hall et quai de gare | vide | à 12 h 15: 10,0 m en (147,5; 303,5), seuil 9 m |
 | 15 h, 19 h 15, 20 h 45, 22 h | rue secondaire | trajet | à 22 h: 43 m de (84,5; 394,2) à (90,0; 394,0), seuil 20 m |
 | 20 h 45, 22 h | hall et quai de gare | trajet | à 20 h 45: 47 m de (167,0; 309,0) à (214,0; 309,0), seuil 20 m |
+| 22 h | place | vide | 8,2 m en (125,5; 343,5), seuil 8 m |
 | 22 h | rue commerçante | trajet | 10 m de (121,0; 414,5) à (120,8; 414,5), seuil 8 m |
 <!-- genere:densite-depassements:fin -->
 
