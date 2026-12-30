@@ -61,9 +61,10 @@ describe('SA03: fichiers de Duo tenus au lancement', () => {
   }
 
   it('deux secondes: Duo patiente, et retrouve tout', async () => {
+    // Les quatre dossiers d'abord: `held` vaut par nom, et tiendrait celui qu'un autre écrit encore.
+    const ready = await Promise.all(FILES.map(async (name) => ({ name, ...(await used()) })));
     await Promise.all(
-      FILES.map(async (name) => {
-        const { dir, id } = await used();
+      ready.map(async ({ name, dir, id }) => {
         held.set(name, Date.now() + 2000);
         expect(await new MachineStore(dir).load(), name).toMatchObject({
           machineId: id,
