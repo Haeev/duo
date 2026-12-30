@@ -4803,9 +4803,9 @@
       "id": "ouest-banc",
       "type": "banc-de-ferme",
       "x": 326,
-      "y": 72.5,
+      "y": 75.5,
       "rotation": 0,
-      "pourquoi": "le repos du cantonnier, à l'écart de la voie, face à son jardin"
+      "pourquoi": "le repos du cantonnier, à l'écart de la voie: assis, on a son jardin sous les yeux"
     },
     {
       "id": "pierre-levee",

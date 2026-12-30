@@ -492,7 +492,7 @@
   {"id": "poseurs-banc", "type": "banc-de-ferme", "x": 351.5, "y": 84.5, "rotation": 3, "pourquoi": "la halte des poseurs, à 6 m de l'axe de la voie, entre la voie et les traverses à poser: on s'y assoit face à la voie", "acte": 3},
   {"id": "friche-banc-signal", "type": "banc-de-ferme", "x": 342.5, "y": 76, "rotation": 1, "pourquoi": "entre la guérite et le signal, face à la voie: les poseurs y attendaient que la ligne soit libre", "acte": 3},
   {"id": "friche-banc-tunnel", "type": "banc-de-ferme", "x": 365.5, "y": 64, "rotation": 3, "pourquoi": "face à la voie, en contrebas du portail: on y regardait passer les trains sortis du tunnel", "acte": 3},
-  {"id": "ouest-banc", "type": "banc-de-ferme", "x": 326, "y": 72.5, "rotation": 0, "pourquoi": "le repos du cantonnier, à l'écart de la voie, face à son jardin", "acte": 3},
+  {"id": "ouest-banc", "type": "banc-de-ferme", "x": 326, "y": 75.5, "rotation": 0, "pourquoi": "le repos du cantonnier, à l'écart de la voie: assis, on a son jardin sous les yeux", "acte": 3},
   {"id": "pierre-levee", "type": "pierre-levee", "x": 119, "y": 23, "rotation": 0, "pourquoi": "la Pierre Levée, trois pas au-dessus du point où l'on fouille à son pied: le lieu portait son nom sans la pierre", "acte": 3},
   {"id": "oratoire-de-la-source", "type": "oratoire-de-la-source", "x": 240, "y": 16.5, "rotation": 0, "pourquoi": "au-dessus de la source, tourné vers le sentier et vers le ru qui en part", "acte": 3},
   {"id": "roche-aux-fossiles", "type": "gros-rocher", "x": 266, "y": 50, "rotation": 0, "pourquoi": "la roche dont tombent les fossiles, à deux pas du point de fouille, au nord du sentier des Crêtes", "acte": 3},

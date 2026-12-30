@@ -353,7 +353,7 @@ describe('la friche du tunnel', () => {
   }
 
   it.each([45, 90, 135])(
-    'PN02: tout ramassé, au zoom de départ, le nord-ouest garde une raison d’y aller (lacet %i)',
+    'PN02: tout ramassé, dans une vue de 18 m, le nord-ouest garde une raison d’y aller (lacet %i)',
     (lacet) => {
       // Ce qui reste une fois tout pris: s'asseoir, lire.
       const permanents = map.objects.filter((o) =>
@@ -371,6 +371,19 @@ describe('la friche du tunnel', () => {
     expect(banc.rotation).toBe(0);
     expect(jardin.y - banc.y).toBeGreaterThan(5);
     expect(Math.abs(jardin.x - banc.x)).toBeLessThan(1);
+  });
+
+  it.each([45, 90, 135])('QJ04: assis sur ce banc, on voit le jardin (lacet %i)', (lacet) => {
+    const banc = objet('ouest-banc');
+    const [cos, sin] = [Math.cos((lacet * Math.PI) / 180), Math.sin((lacet * Math.PI) / 180)];
+    // La vue de départ (14 m), centrée sur le joueur: plus de la moitié de la planche de 3 x 2 m.
+    let vus = 0;
+    for (let i = 0; i <= 12; i++)
+      for (let j = 0; j <= 8; j++) {
+        const [dx, dy] = [325 + i / 4 - banc.x, 81 + j / 4 - banc.y];
+        if (Math.abs(dx * cos + dy * sin) <= 7 && Math.abs(dx * sin - dy * cos) <= 5.14) vus++;
+      }
+    expect(vus / (13 * 9)).toBeGreaterThan(0.5);
   });
 
   it('KS08: au sud-est, il y a de quoi faire à chaque saison', () => {
