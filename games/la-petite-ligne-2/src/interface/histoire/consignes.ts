@@ -26,7 +26,7 @@ import { closed, createSpokenZone } from '../zone-dite';
 import { sideWord } from '../cote';
 import type { SceneCardModel, RowState, SceneRowModel } from './modele';
 import { createNotices } from './annonces';
-import { headsOf, placeNotice } from './place-avis';
+import { headsOf, placeCard, placeNotice } from './place-avis';
 import { answers, shownProgress, shownState } from './echo';
 import {
   bedText,
@@ -164,10 +164,16 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   let inBed = false;
   const doneBy = new Set<PlayerIndex>();
   let visible = false;
+  /** La scène dont la carte a déjà sa place (`placeCard`), `null`: à choisir. */
+  let seated: string | null = null;
   /** Un raté vient d'arriver: la zone reste vide une image, sinon le même texte ne s'entendrait pas. */
   let hush = false;
   /** Le chemin dit au début de ce temps. */
   let way = { key: '', text: '' };
+
+  function heads(world: ReadonlyWorld): ReturnType<typeof headsOf> {
+    return projectToScreen === undefined ? [] : headsOf(world, projectToScreen);
+  }
 
   function showNotice(now: number): void {
     const text = notices.frame(now);
@@ -175,8 +181,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     missed.hidden = text === null;
     if (text !== null && missed.textContent !== text) missed.replaceChildren(...unbroken(text));
     if (fresh && latest !== null) {
-      const heads = projectToScreen === undefined ? [] : headsOf(latest.world, projectToScreen);
-      placeNotice(missed, root, heads, playing() !== null);
+      placeNotice(missed, root, heads(latest.world), playing() !== null);
     }
     missedSaid.say(text ?? '');
   }
@@ -576,6 +581,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       tellBed(world, now);
       showNotice(now);
       model = read(world, me);
+      if (playing() === null) seated = null;
       const holding = model === null && frozen !== null && now < successUntil;
       if (model === null && !holding) {
         if (visible) {
@@ -624,6 +630,10 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       visible = true;
       layer.hidden = false;
       update(shown, now, model === null);
+      if (seated !== shown.scene) {
+        seated = shown.scene;
+        placeCard(card, heads(world));
+      }
       hush = false;
       placePin(shown, model === null);
     },

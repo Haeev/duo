@@ -153,3 +153,29 @@ for (const { save, at, says } of [
       expect(duo.errors).toEqual([]);
       await duo.close();
     });
+
+// La carte des consignes, sur le quai plein: au centre elle cacherait des têtes, elle se range au bord et
+// n'en cache plus aucune; l'avis l'évite là où elle est (constat du tramway).
+test('la carte des consignes ne cache aucune tête', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const size = (page: Page): Promise<void> => page.setViewportSize({ width: 960, height: 540 });
+  const duo = await startDuo(browser, 'carte', {
+    save: 'avis-rangee',
+    onHostPage: size,
+    onGuestPage: size,
+  });
+  await Promise.all([duo.host.untilLit(), duo.guest.untilLit()]);
+  const card = '.lpl-ui > .scene-layer > .scene-card';
+  for (const [side, who] of [
+    [duo.host, 'hote'],
+    [duo.guest, 'invite'],
+  ] as const) {
+    await expect(side.game().locator(card)).toBeVisible({ timeout: 40_000 });
+    const at = await side.game().locator(card).getAttribute('data-side');
+    const over = await hiddenBy(side, card, ['.lpl-ui > .hud-clock', '.lpl-ui > .stamina']);
+    await side.shot(`carte-${who}`);
+    expect(over, `${who}, ${at ?? 'sans place'}`).toEqual([]);
+  }
+  expect(duo.errors).toEqual([]);
+  await duo.close();
+});
