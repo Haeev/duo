@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Éprouve controler_ferme.py: chaque erreur volontaire, posée sur une copie du plan, doit être refusée.
 
-Usage: python3 -I eprouver_ferme.py     (cinq minutes; code 1 si une erreur passe)
+Usage: python3 -I eprouver_ferme.py     (près de six minutes: au moins dix minutes de délai; code 1 si une erreur passe)
 """
 import copy
 import json
@@ -109,6 +109,8 @@ ERREURS = [
     ('quai devant le logis', bouge('quai-aux-bidons', x=204.5, y=154.5), 'devant la porte (logis)'),
     ('bête devant la barrière', bouge('duchesse-au-pre', x=159.5, y=169), 'dans le passage (la barrière du pré)'),
     ('barrière sans Paulin, le matin', lambda d, e: next(h for h in d['horaires'] if h['id'] == 'paulin-barriere-matin').update(de=478), 'sans Paulin'),
+    # Version 8.3
+    ('indice qui ne fait que tinter', lambda d, e: d['indices'][-1].pop('voir'), 'ne passe que par le son'),
     ("« rien n'y mène » au bord d'un chemin", lambda d, e: [v.update(decision="friche: rien n'y mène") for v in d['vides']], "dit que rien n'y mène"),
 ]
 
