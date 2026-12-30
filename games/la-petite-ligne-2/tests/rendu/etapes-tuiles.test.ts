@@ -3,6 +3,9 @@
 // lourdes des deux grands lieux. Les durées sont ramenées à la vitesse de la machine par un travail
 // étalon, et chaque étape garde son meilleur temps de plusieurs passages (ni compilation ni ramassage
 // de la mémoire).
+// Ce qu'il ne juge donc pas: en jeu, la toute première découpe d'un bâtiment se fait à froid (3,6 ms
+// relevées une fois, isolée, le 2026-12-30). À regarder chez le client, touche F9, à la première
+// arrivée près de la halte ou du lavoir.
 import { BufferAttribute, BufferGeometry } from 'three';
 import { describe, expect, it } from 'vitest';
 import { boundsSteps, drain, joinSteps, Numbers } from '../../src/rendu/lieu/etapes';
@@ -28,6 +31,15 @@ function cloud(count: number): BufferGeometry {
   return geometry.setIndex([0, 1, 2]);
 }
 
+/**
+ * La même tuile, ses bâtiments jamais découpés: la découpe se garde d'une fabrication à l'autre, et ses
+ * étapes ne se jouaient qu'au premier passage.
+ */
+function anew(kit: TileKit, tile: number): TileKit {
+  const models = (kit.models?.get(tile) ?? []).map((b) => ({ ...b, geometry: b.geometry.clone() }));
+  return { ...kit, models: new Map([[tile, models]]) };
+}
+
 function standard(): number {
   const geometry = cloud(200_000);
   let best = Infinity;
@@ -50,17 +62,24 @@ describe('étapes de fabrication d’une tuile', () => {
       const long: string[] = [];
       for (const tile of HEAVY[id]) {
         const best: number[] = [];
+        const passes: number[] = [];
         for (let pass = 0; pass < PASSES; pass++) {
-          const work = buildTile(kit, tile);
+          const work = buildTile(anew(kit, tile), tile);
           for (let step = 0; ; step++) {
             const started = performance.now();
             const result = work.next();
             best[step] = Math.min(best[step] ?? Infinity, performance.now() - started);
+            passes[step] = (passes[step] ?? 0) + 1;
             if (result.done !== true) continue;
             result.value.dispose();
             break;
           }
         }
+        // Une étape vue une seule fois serait jugée à froid, compilation comprise.
+        expect(
+          passes.every((count) => count === PASSES),
+          `tuile ${String(tile)}: chaque étape à chaque passage`,
+        ).toBe(true);
         best.forEach((ms, step) => {
           if (ms > limit)
             long.push(`tuile ${String(tile)}, étape ${String(step)}: ${ms.toFixed(1)}`);

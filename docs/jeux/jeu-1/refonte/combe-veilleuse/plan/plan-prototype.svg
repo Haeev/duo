@@ -33,6 +33,9 @@
 <polygon points="224.0,80.0 1280.0,80.0 1280.0,280.0 1032.0,280.0 1032.0,296.0 432.0,296.0 432.0,304.0 224.0,304.0" fill="#DCD6C8"/>
 <polygon points="0.0,432.0 240.0,432.0 240.0,440.0 1280.0,440.0 1280.0,768.0 0.0,768.0" fill="#E2DCCD"/>
 <polyline points="432.0,300.0 1028.0,300.0 1036.0,284.0 1280.0,284.0" fill="none" stroke="#10181A" stroke-width="4.0"/>
+<polyline points="220.0,224.0 220.0,308.0 300.0,308.0" fill="none" stroke="#10181A" stroke-width="4.0"/>
+<polyline points="740.0,84.0 740.0,172.0" fill="none" stroke="#10181A" stroke-width="4.0"/>
+<polyline points="516.0,228.0 516.0,284.0" fill="none" stroke="#10181A" stroke-width="4.0"/>
 <polyline points="576.0,367.2 768.0,407.2 1104.0,456.0" fill="none" stroke="#10181A" stroke-width="4.0"/>
 <polygon points="0.0,-224.0 176.0,-224.0 176.0,-176.0 40.0,-176.0 40.0,32.0 0.0,32.0" fill="#A9A294" stroke="#10181A" stroke-width="1"/>
 <rect x="224.0" y="128.0" width="192.0" height="176.0" fill="#CBC3B2"/>
@@ -498,7 +501,8 @@
 <rect x="846.4" y="-941.6" width="11.2" height="11.2" fill="#E8B84A" stroke="#10181A" stroke-width="0.6"/>
 <circle cx="152.0" cy="-352.0" r="36.0" fill="#8A9384" stroke="#10181A" stroke-width="1.2"/>
 <circle cx="304.0" cy="192.0" r="12.0" fill="#8FA6A8" stroke="#10181A" stroke-width="1"/>
-<circle cx="256.0" cy="152.0" r="24.0" fill="#7E8C6A" stroke="#10181A" stroke-width="0.8"/>
+<rect x="248.0" y="144.0" width="24.0" height="24.0" fill="#8A6E4E" stroke="#10181A" stroke-width="0.8" stroke-dasharray="4 2"/>
+<circle cx="260.0" cy="156.0" r="24.0" fill="#7E8C6A" fill-opacity="0.45" stroke="#10181A" stroke-width="0.8"/>
 <rect x="784.0" y="-672.0" width="16.0" height="96.0" fill="#8A6E4E" stroke="#10181A" stroke-width="0.8"/>
 <rect x="966.4" y="-953.6" width="19.2" height="19.2" fill="#6E7682" stroke="#10181A" stroke-width="1.2"/>
 <line x1="1024.0" y1="-232.0" x2="1152.0" y2="-232.0" stroke="#10181A" stroke-width="2"/>
@@ -576,7 +580,8 @@
 <rect x="92.0" y="631.9" width="40.0" height="11.5" fill="#FFFDF5" opacity="0.88" rx="2"/><text x="112.0" y="640.4" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="middle">plaque</text>
 <rect x="308.0" y="441.5" width="136.0" height="11.5" fill="#FFFDF5" opacity="0.88" rx="2"/><text x="376.0" y="450.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="middle">escalier A: 47 marches</text>
 <rect x="732.0" y="445.5" width="136.0" height="11.5" fill="#FFFDF5" opacity="0.88" rx="2"/><text x="800.0" y="454.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="middle">rampe de la gare (9 %)</text>
-<rect x="262.0" y="193.5" width="52.0" height="11.5" fill="#FFFDF5" opacity="0.88" rx="2"/><text x="288.0" y="202.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="middle">placette</text>
+<rect x="213.0" y="161.5" width="94.0" height="11.5" fill="#FFFDF5" opacity="0.88" rx="2"/><text x="260.0" y="170.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="middle">tilleul mourant</text>
+<rect x="334.0" y="209.5" width="52.0" height="11.5" fill="#FFFDF5" opacity="0.88" rx="2"/><text x="360.0" y="218.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="middle">placette</text>
 <rect x="619.0" y="177.5" width="106.0" height="11.5" fill="#FFFDF5" opacity="0.88" rx="2"/><text x="672.0" y="186.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="middle">auberge du Relais</text>
 <rect x="690.0" y="235.1" width="172.0" height="11.5" fill="#FFFDF5" opacity="0.88" rx="2"/><text x="776.0" y="243.6" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="middle">Grand-Rue 7 m, 24 veilleuses</text>
 <rect x="879.0" y="177.5" width="34.0" height="11.5" fill="#FFFDF5" opacity="0.88" rx="2"/><text x="896.0" y="186.0" font-family="DejaVu Sans" font-size="10" fill="#10181A" text-anchor="middle">poste</text>
