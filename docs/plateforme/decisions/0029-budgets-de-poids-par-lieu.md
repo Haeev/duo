@@ -188,15 +188,15 @@ Hautefonte fermée, trois de ses fichiers de modèles se lisaient quand même au
 
 - `decors` (facultatif) dans `lot.json`: les fichiers GLB que seul ce lieu montre. Ils se demandent avec ses fiches et ses portraits; le lieu s'ouvre quand tout est là. Un lieu fermé ne lit rien. `ville-tramway.glb` reste demandé par le système du tramway (ADR 0031).
 - Un modèle de ces fichiers cité par le socle, un autre lieu ou un autre lot arrête la fabrication, qui nomme le modèle, le fichier et la clé.
-- Les deux modèles partagés passent dans `commun-voie.glb`, lu au lancement: même forme, même numéro de pièce.
+- Les modèles partagés passent dans `commun-voie.glb`, lu au lancement: même forme, même numéro de pièce. La charrette (`market-barrow`) les a rejoints le jour même, avec l'étal de l'épicerie d'Aubrune.
 - L'Atelier et les démonstrations lisent tout, comme avant.
 
 | Relevé (octets) | Avant | Après |
 |---|---|---|
-| modèles de décors lus au lancement, ville fermée | 9 795 604 | 7 377 464 |
+| modèles de décors lus au lancement, ville fermée | 9 795 604 | 7 420 420 |
 | dont fichiers `ville-*` | 2 443 196 | 0 |
-| décors hautefonte (budget 5 Mo) | 2 585 940 | 2 558 972 |
-| décors d'Aubrune et communs (budget 8,5 Mo) | 7 352 408 | 7 377 464 |
+| décors hautefonte (budget 5 Mo) | 2 585 940 | 2 510 908 |
+| décors d'Aubrune et communs (budget 8,5 Mo) | 7 352 408 | 7 420 420 |
 
 Aucun plafond ne bouge. Ce poids n'est pas dans la ligne « démarrage », qui compte le code: `tests/e2e/decors-de-lieu.spec.ts` lit dans le navigateur ce que le lancement demande.
 

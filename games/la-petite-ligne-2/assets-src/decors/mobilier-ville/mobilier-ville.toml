@@ -201,6 +201,7 @@ pourquoi = "banc de quai de gare (2 m): trois flasques de fonte, larges planches
 
 [[modeles]]
 id = "market-barrow"
+fichier = "commun-voie"  # l'étal de l'épicerie, sur la place d'Aubrune
 sorte = "charrette-quatre-saisons"
 graine = 3149
 cases = [2, 1]
