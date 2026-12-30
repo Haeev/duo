@@ -1,5 +1,6 @@
 /**
- * Les écrans d'activité, chargés après la première image dans un seul lot (`ecrans-lot.ts`).
+ * Le carnet et les écrans d'activité, chargés après la première image dans un seul lot
+ * (`ecrans-lot.ts`).
  * L'interface les tient comme s'ils étaient là: chacun a ici son remplaçant, qui garde ce qu'il
  * reçoit jusqu'à l'arrivée du lot (`a-la-demande.ts`).
  *
@@ -15,6 +16,8 @@ import { pairRole } from '../simulation/peche/a-deux';
 import { canStartFishing } from '../simulation/peche/lecture';
 import type { SkittlesTable } from '../simulation/quilles/table';
 import { createKeyRelay, createLateGroup, createLot, type Late, type Lot } from './a-la-demande';
+import type { Notebook } from './carnet';
+import { CLOSE_KEYS, swallowedAtOpening } from './carnet/onglet';
 import type { DecoMode } from './deco/deco';
 import type * as Screens from './ecrans-lot';
 import type { CharacterEditor } from './editeur/editeur';
@@ -44,6 +47,9 @@ export type SkittlesNews =
   | { readonly kind: 'leftStaked' | 'left' }
   /** Finie: sa part du lot (centimes). */
   | { readonly kind: 'over'; readonly share: number };
+
+/** Touches du Sac qui engagent: jeter, donner, coffre commun (dépôt, retrait). */
+const NOTEBOOK_ENGAGES: readonly string[] = ['KeyP', 'KeyT', 'KeyV', 'KeyR'];
 
 type KeyTarget = Pick<Window, 'addEventListener' | 'removeEventListener'>;
 type Opening = GameEvent['type'];
@@ -108,6 +114,11 @@ export interface StationSpec {
 }
 
 export interface LateScreens {
+  /** Le carnet et le rangement, un seul écran: `names` dit ce que le joueur a demandé. */
+  notebook(
+    names: Readonly<Record<'notebook' | 'store', string>>,
+    create: (lot: ScreenLot) => Notebook,
+  ): Omit<Notebook, 'tabs'>;
   counter<R>(spec: CounterSpec<R>): Counter<R>;
   station(spec: StationSpec): Station;
   /** `onMissed`: l'éditeur demandé n'est pas venu, il faut pouvoir le redemander. */
@@ -164,6 +175,81 @@ export function createLateScreens(options: LateScreensOptions): LateScreens {
     (validates(code) || engages.includes(code)) && late.fresh(openGuardMs);
 
   return {
+    notebook(names, create) {
+      let asked: 'notebook' | 'store' = 'notebook';
+      let askedAt = 0;
+      let firstKey = true;
+      const closeKeys = [...CLOSE_KEYS, ...pad.keysOf('notebook'), ...pad.keysOf('back')];
+      const look = (screen: Notebook): void => {
+        const w = world();
+        const me = local();
+        if (w !== null && me !== null) screen.frame(w, me);
+      };
+      const late = group.add<Notebook>({
+        get name() {
+          return names[asked];
+        },
+        // Il connaît le monde avant de s'ouvrir: une annonce « À lire » choisit son onglet.
+        create(loaded) {
+          const screen = create(loaded);
+          look(screen);
+          return screen;
+        },
+        advance: look,
+      });
+      const ask = (kind: typeof asked, at: number, call: (screen: Notebook) => void): void => {
+        asked = kind;
+        askedAt = at;
+        firstKey = true;
+        late.open(call);
+      };
+      return {
+        isOpen: () => late.screen()?.isOpen() ?? late.waiting(),
+        // Attendu, il ne se voit ni ne s'entend encore.
+        opened: () => late.screen()?.opened() ?? 'closed',
+        open(at, tab) {
+          ask('notebook', at, (s) => {
+            s.open(at, tab);
+          });
+        },
+        openStore(target, at) {
+          ask('store', at, (s) => {
+            s.openStore(target, at);
+          });
+        },
+        // Pas encore là, il n'a rien montré: l'avis reste au HUD.
+        onEvent: (event, me) => late.screen()?.onEvent(event, me) ?? false,
+        close() {
+          const screen = late.screen();
+          if (screen === null) late.cancel();
+          else screen.close();
+        },
+        frame(w, me) {
+          late.screen()?.frame(w, me);
+        },
+        key(code, shift, at) {
+          const screen = late.screen();
+          if (screen !== null)
+            return (
+              (screen.isOpen() && tooSoon(late, code, NOTEBOOK_ENGAGES)) ||
+              screen.key(code, shift, at)
+            );
+          if (!late.waiting()) return false;
+          const first = firstKey;
+          firstKey = false;
+          if (swallowedAtOpening(asked, code, at - askedAt, openGuardMs, first, closeKeys))
+            return true;
+          if (closeKeys.includes(code)) late.cancel();
+          else if (!validates(code) && !NOTEBOOK_ENGAGES.includes(code))
+            late.key((s) => s.key(code, shift, at));
+          return true;
+        },
+        dispose() {
+          late.dispose();
+        },
+      };
+    },
+
     counter<R>(spec: CounterSpec<R>): Counter<R> {
       const late = group.add<Counter<R>>({
         name: spec.name,

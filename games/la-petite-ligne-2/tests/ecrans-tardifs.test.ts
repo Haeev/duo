@@ -42,7 +42,9 @@ describe('écrans à la demande', () => {
     expect(held.reads.count).toBe(1);
     await held.arrive();
     m.frames();
-    expect(m.root.querySelector('.shop-layer')).not.toBeNull();
+    // Le carnet d'abord: c'est l'écran qu'on demande le plus.
+    expect(m.root.querySelector('.carnet-layer')).not.toBeNull();
+    expect(m.root.querySelector('.shop-layer')).toBeNull();
     expect(m.root.querySelector('.lpl-cook')).toBeNull();
     m.frames(12);
     // Même ordre que si tout avait été là: c'est lui qui dit quel écran passe devant.
