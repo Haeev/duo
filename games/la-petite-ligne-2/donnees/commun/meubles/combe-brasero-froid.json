@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "combe-brasero-froid",
+  "name": "Brasero froid",
+  "model": "brazier-dead",
+  "pourquoi": "Une réserve de flamme de la Grand-Rue: froide au début, elle se rallume d'un geste et retombe à l'aube. L'activité des veilleuses pourra changer sa condition sans toucher à la fiche.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "combe",
+  "bricks": [
+    {
+      "brick": "harvest",
+      "resource": "combe-rallumer-brasero"
+    }
+  ],
+  "placement": {
+    "family": "exterieur"
+  }
+}

@@ -335,6 +335,8 @@ export const t = {
     /** Revenue deux fois d'elle-même, et deux fois abîmée. */
     recenteEnAttente: (game: string, version: string): string =>
       fr`La version ${version} ${de(game)} s'est abîmée plusieurs fois sur cet ordinateur : Duo ne la remet plus tout seul. Vérifie ton antivirus, puis choisis « Réessayer ».`,
+    recenteRevient: (game: string, version: string): string =>
+      fr`Duo remet la version ${version} ${de(game)}. Attends un instant.`,
     /** Redemandée, et Internet manque. */
     recenteRedemandee: (game: string, version: string): string =>
       fr`Duo remettra la version ${version} ${de(game)} dès qu'il aura Internet. Tu peux aussi l'installer depuis un fichier.`,

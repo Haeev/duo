@@ -12,9 +12,11 @@ import {
 } from '../../donnees/schemas/altitude-champ';
 import type { StairDef } from '../../donnees/schemas/etages';
 import { FocusRise } from '../hauteur-visee';
-import { inkCode, LAYER } from '../encre/couches';
+import { inkCode, KEEP_INK, LAYER } from '../encre/couches';
 import type { GeometryBuilder } from './geometrie';
-import type { StoreyMap, Storeys } from './porte-etages';
+import type { EdgeField, EdgeSource } from './lisieres';
+import type { SmoothRoads, StoreyMap, Storeys } from './porte-etages';
+import type { Slab } from './relief';
 import { STOREY_LOOK } from './reglages-etages';
 import type { BoxItem, BuildingShape, FacadeQuad } from './terrain-rendu';
 
@@ -32,14 +34,24 @@ export interface CellRect {
  * monte de l'altitude sous lui, et les normales suivent la pente. Les bosses, joints et bordures du
  * relief fin gardent leur forme.
  */
-export function liftGround(geometry: BufferGeometry, field: AltitudeField): BufferGeometry {
+export function liftGround(
+  geometry: BufferGeometry,
+  field: AltitudeField,
+  roads: EdgeField | null = null,
+): BufferGeometry {
   clearWalls(geometry, field);
   const position = geometry.getAttribute('position');
   const normal = geometry.getAttribute('normal');
   const e = STOREY_LOOK.slopeSpan;
+  const ink = roads === null ? undefined : geometry.getAttribute('aInk');
   for (let i = 0; i < position.count; i++) {
-    const x = position.getX(i);
-    const z = position.getZ(i);
+    let x = position.getX(i);
+    let z = position.getZ(i);
+    // Un pavé reste où il est posé: il prend l'altitude du point de la grille que montre le sol.
+    if (ink !== undefined && ink.getX(i) >= KEEP_INK && roads?.sample(x, z) === true) {
+      x += roads.sx;
+      z += roads.sy;
+    }
     position.setY(i, position.getY(i) + field.groundAt(x, z));
     const gx = (field.groundAt(x + e, z) - field.groundAt(x - e, z)) / (2 * e);
     const gz = (field.groundAt(x, z + e) - field.groundAt(x, z - e)) / (2 * e);
@@ -50,6 +62,8 @@ export function liftGround(geometry: BufferGeometry, field: AltitudeField): Buff
     const k = 1 / (Math.hypot(nx, ny, nz) || 1);
     normal.setXYZ(i, nx * k, ny * k, nz * k);
   }
+  // Levés d'abord: la chaussée garde l'altitude de ses cases, elle ne monte pas sur le talus.
+  if (roads !== null) slideAlong(geometry, roads);
   position.needsUpdate = true;
   normal.needsUpdate = true;
   geometry.computeBoundingBox();
@@ -66,12 +80,14 @@ function clearWalls(geometry: BufferGeometry, field: AltitudeField): void {
   const walls = wallCells(field);
   if (index === null || walls.size === 0) return;
   const position = geometry.getAttribute('position');
+  const ink = geometry.getAttribute('aInk');
   const kept: number[] = [];
   for (let i = 0; i + 2 < index.count; i += 3) {
     const [a, b, c] = [index.getX(i), index.getX(i + 1), index.getX(i + 2)];
     const x = Math.floor((position.getX(a) + position.getX(b) + position.getX(c)) / 3);
     const z = Math.floor((position.getZ(a) + position.getZ(b) + position.getZ(c)) / 3);
-    if (!walls.has(z * field.width + x)) kept.push(a, b, c);
+    // Un pavé est déjà taillé au bord du mur.
+    if (ink.getX(a) >= KEEP_INK || !walls.has(z * field.width + x)) kept.push(a, b, c);
   }
   if (kept.length < index.count) geometry.setIndex(kept);
 }
@@ -88,6 +104,117 @@ function wallCells(field: AltitudeField): ReadonlySet<number> {
       for (let x = x0; x < x0 + n; x++) cells.add(y * field.width + x);
   wallSets.set(field, cells);
   return cells;
+}
+
+/**
+ * Ce que lisse le champ des routes: la chaussée, et les murs qui la bordent, dont le pied se
+ * redresse aussi. Une case d'herbe prise entre le mur et la route compte avec le mur: sinon le bord
+ * y resterait figé. Les autres murs sont droits et ne bougent pas.
+ */
+export function roadSource(source: EdgeSource, field: AltitudeField): EdgeSource {
+  const { natures, along, gap } = STOREY_LOOK.roads;
+  const w = source.width;
+  const cells = source.cells.map((code) => (natures.includes(source.names[code] ?? '') ? 1 : 0));
+  const around = (i: number): number[] => [i - w, i + w, i - 1, i + 1];
+  const besideRoad = (i: number): boolean => around(i).some((k) => cells[k] === 1);
+  const still = new Set<number>();
+  const walls = new Set<number>();
+  for (const { rows } of field.def.walls ?? []) {
+    const wall = rows.flatMap(([x0, y, n]) => Array.from({ length: n }, (_, k) => y * w + x0 + k));
+    const follows = wall.filter(besideRoad).length >= along * wall.length;
+    for (const i of wall) (follows ? walls : still).add(i);
+  }
+  const verge = new Set<number>();
+  for (const i of walls)
+    for (let dy = -gap; dy <= gap; dy++)
+      for (let dx = -gap; dx <= gap; dx++) {
+        const k = i + dy * w + dx;
+        if (cells[k] === 0 && !still.has(k) && !source.straight(k) && besideRoad(k)) verge.add(k);
+      }
+  // Le coin entre cette herbe et le mur: quatre natures s'y croiseraient.
+  for (const i of [...verge])
+    for (const k of around(i))
+      if (
+        cells[k] === 0 &&
+        !still.has(k) &&
+        !source.straight(k) &&
+        around(k).some((n) => walls.has(n))
+      )
+        verge.add(k);
+  for (const i of [...walls, ...verge]) cells[i] = 2;
+  return {
+    ...source,
+    names: ['', 'route', 'mur'],
+    cells,
+    straight: (i) => still.has(i) || (cells[i] === 0 && source.straight(i)),
+  };
+}
+
+/**
+ * Dallage des routes sous leur bord lissé: il déborde d'une case, à motif droit, et chaque pavé à
+ * cheval est taillé au bord dessiné. Le bord glisse, pas les pavés.
+ */
+export function roadPaving(
+  road: EdgeSource,
+  field: EdgeField,
+  paved: (index: number) => boolean,
+): Pick<SmoothRoads, 'spread' | 'trim'> {
+  const w = road.width;
+  const spread = new Map<number, number>();
+  road.cells.forEach((code, i) => {
+    if (code !== 1) return;
+    spread.set(i, i);
+    for (const dy of [-w, 0, w])
+      for (const dx of [-1, 0, 1]) {
+        const k = i + dy + dx;
+        if (road.cells[k] !== 1 && !road.straight(k)) spread.set(k, i);
+      }
+  });
+  const inside = (x: number, z: number): boolean => {
+    field.sample(x, z);
+    return paved(Math.floor(z + field.sy) * w + Math.floor(x + field.sx));
+  };
+  const trim = (slab: Slab): Slab | null => {
+    const { x0, z0, x1, z1 } = slab;
+    const corners = [
+      [x0, z0],
+      [x0, z1],
+      [x1, z1],
+      [x1, z0],
+    ] as const;
+    const within = corners.map(([x, z]) => inside(x, z));
+    if (within.every((yes) => yes)) return slab;
+    const cut: [number, number][] = [];
+    corners.forEach(([x, z], k) => {
+      const [nx, nz] = corners[(k + 1) % 4] ?? corners[0];
+      const here = within[k] === true;
+      if (here) cut.push([x, z]);
+      if (here === within[(k + 1) % 4]) return;
+      // Où le bord coupe ce côté, à un demi-centimètre près.
+      let [a, b] = [0, 1];
+      for (let n = 0; n < 6; n++) {
+        const t = (a + b) / 2;
+        if (inside(x + (nx - x) * t, z + (nz - z) * t) === here) a = t;
+        else b = t;
+      }
+      const t = here ? a : b;
+      cut.push([x + (nx - x) * t, z + (nz - z) * t]);
+    });
+    return cut.length < 3 ? null : { ...slab, cut };
+  };
+  return { spread, trim };
+}
+
+/** Fait glisser les sommets avec le bord lissé des routes: sol, bordures et murs, sauf les pavés. */
+function slideAlong(geometry: BufferGeometry, roads: EdgeField): void {
+  const position = geometry.getAttribute('position');
+  const ink = geometry.getAttribute('aInk');
+  for (let i = 0; i < position.count; i++) {
+    if (ink.getX(i) >= KEEP_INK) continue;
+    const x = position.getX(i);
+    const z = position.getZ(i);
+    if (roads.sample(x, z)) position.setXYZ(i, x - roads.sx, position.getY(i), z - roads.sy);
+  }
 }
 
 /** Normale d'une face plane, d'après trois de ses points (sens trigonométrique vu de la face). */
@@ -526,16 +653,39 @@ export function storeysFor(map: StoreyMap): Storeys {
   if (map.altitude === undefined) throw new Error('carte sans altitude');
   const field = new AltitudeField(map.altitude, map);
   const rise = new FocusRise();
+  let roads: EdgeField | null = null;
+  // Ce qui est posé lit le point de la grille que montre le sol à cet endroit.
+  const shown = <T>(read: (x: number, y: number) => T, x: number, y: number): T =>
+    roads?.sample(x, y) === true ? read(x + roads.sx, y + roads.sy) : read(x, y);
+  const standAt = (x: number, y: number): number => shown((u, v) => field.standAt(u, v), x, y);
   return {
-    standAt: (x, y) => field.standAt(x, y),
-    walled: (x, y) => wallCells(field).has(Math.floor(y) * field.width + Math.floor(x)),
-    lift: (geometry) => void liftGround(geometry, field),
-    parts: (builder, tint, rect) => storeyGeometry(builder, tint, field, rect),
+    standAt,
+    bent: (x, y) =>
+      Math.abs(
+        field.corner(x, y) +
+          field.corner(x + 1, y + 1) -
+          field.corner(x + 1, y) -
+          field.corner(x, y + 1),
+      ) > STOREY_LOOK.roads.bent,
+    walled: (x, y) =>
+      shown((u, v) => wallCells(field).has(Math.floor(v) * field.width + Math.floor(u)), x, y),
+    roads: (source, paved, build) => {
+      const road = roadSource(source, field);
+      const edges = build(road, STOREY_LOOK.roads.edges);
+      roads = edges;
+      return { field: edges, ...roadPaving(road, edges, paved) };
+    },
+    lift: (geometry) => void liftGround(geometry, field, roads),
+    parts: (builder, tint, rect) => {
+      const parts = storeyGeometry(builder, tint, field, rect);
+      if (parts !== null && roads !== null) slideAlong(parts, roads);
+      return parts;
+    },
     seat: (id) => {
       const building = map.buildings?.[id];
       return building === undefined ? 0 : seatOf(building, field);
     },
     raise: (shape) => raiseBuilding(shape, map.buildings?.[shape.id]?.door ?? null, field),
-    focus: (dt, x, y) => rise.update(dt, field.standAt(x, y)),
+    focus: (dt, x, y) => rise.update(dt, standAt(x, y)),
   };
 }

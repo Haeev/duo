@@ -122,7 +122,7 @@ function stowSurplus(data: unknown, bears: BearsOthers): unknown {
 export interface LostService {
   readonly place: string;
   readonly service: string | null;
-  /** Pourboires déjà gagnés (centimes), 0 s'ils ne se lisent plus. */
+  /** Pourboires déjà gagnés, primes comprises si le service se lit (centimes); 0 si rien ne se lit. */
   readonly tips: number;
 }
 

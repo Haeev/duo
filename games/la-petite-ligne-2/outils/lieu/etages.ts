@@ -208,6 +208,54 @@ function surTrace(
   return best;
 }
 
+/**
+ * Où l'on s'arrête contre un mur qui borde une rampe en biais: le bord de la chaussée, tronçon par
+ * tronçon, sur la longueur du mur. Le rendu tend la route et ce mur sur le même bord.
+ */
+function arretsDe(
+  cases: readonly number[],
+  largeur: number,
+  natures: readonly (NatureEtage | undefined)[],
+  rampes: readonly Rampe[],
+): { stops?: [number, number, number, number][] } {
+  const touche = cases.filter((i) =>
+    [i - largeur, i + largeur, i - 1, i + 1].some((k) => natures[k] === 'rampe'),
+  );
+  if (touche.length < REGLES_ETAGES.borde * cases.length) return {};
+  const stops: [number, number, number, number][] = [];
+  for (const { pts, largeur: chaussee } of rampes)
+    for (let k = 1; k < pts.length; k++) {
+      const a = pts[k - 1];
+      const b = pts[k];
+      if (a === undefined || b === undefined) continue;
+      const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const [ux, uy] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long];
+      if (Math.min(Math.abs(ux), Math.abs(uy)) < REGLES_ETAGES.droite) continue;
+      for (const cote of [1, -1]) {
+        // Le sens du trait met le mur à sa droite: la normale (-uy, ux) le regarde.
+        const [dx, dy] = [ux * cote, uy * cote];
+        const [ox, oy] = cote === 1 ? [a[0], a[1]] : [b[0], b[1]];
+        const [bx, by] = [ox - (dy * chaussee) / 2, oy + (dx * chaussee) / 2];
+        let [de, vers] = [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY];
+        for (const i of touche) {
+          const x = (i % largeur) + 0.5 - bx;
+          const y = Math.floor(i / largeur) + 0.5 - by;
+          const [t, d] = [x * dx + y * dy, y * dx - x * dy];
+          if (d < -1 || d > 2 || t < -1 || t > long + 1) continue;
+          de = Math.min(de, t - 0.5);
+          vers = Math.max(vers, t + 0.5);
+        }
+        if (vers <= de) continue;
+        const point = (t: number): [number, number] => {
+          const s = Math.min(long, Math.max(0, t));
+          return [Math.round((bx + dx * s) * 100) / 100, Math.round((by + dy * s) * 100) / 100];
+        };
+        stops.push([...point(de), ...point(vers)]);
+      }
+    }
+  return stops.length === 0 ? {} : { stops };
+}
+
 /** Distance (m) d'un point à un polygone, 0 dedans. */
 function aPolygone(poly: readonly Point[], x: number, y: number): number {
   if (dans(poly, x, y)) return 0;
@@ -377,14 +425,19 @@ export function calculerEtages(
         ]);
       }
   }
+  // Du plus bas au plus haut: passé la hauteur trouvée, plus aucun ne peut l'abaisser.
+  sources.sort((a, b) => a[2] - b[2]);
+  const plats = Float64Array.from(sources.flat());
   const bords = source.versants.map((versant) => bordsDuVersant(versant, largeur, dehors));
   for (let y = 0; y <= Math.min(dehors, hauteur - 1); y++)
     for (let x = 0; x < largeur; x++) {
       if (tenu[at(x, y)] === 1) continue;
       let h = plafond(source, x, y, bords);
-      for (const [sx, sy, sh] of sources) {
-        const dx = x - sx;
-        const dy = y - sy;
+      for (let k = 0; k < plats.length; k += 3) {
+        const sh = plats[k + 2] ?? 0;
+        if (sh >= h) break;
+        const dx = x - (plats[k] ?? 0);
+        const dy = y - (plats[k + 1] ?? 0);
         h = Math.min(h, sh + talus.pente * Math.sqrt(dx * dx + dy * dy));
       }
       metres[at(x, y)] = h;
@@ -465,7 +518,14 @@ export function calculerEtages(
     const cases = prises.get(m.id) ?? [];
     return cases.length === 0
       ? []
-      : [{ id: m.id, rows: enRangs(cases, largeur), parapet: m.parapet }];
+      : [
+          {
+            id: m.id,
+            rows: enRangs(cases, largeur),
+            parapet: m.parapet,
+            ...arretsDe(cases, largeur, natures, rampes),
+          },
+        ];
   });
   return {
     altitude: {

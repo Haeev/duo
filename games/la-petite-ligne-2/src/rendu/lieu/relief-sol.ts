@@ -334,6 +334,14 @@ function stone(builder: GeometryBuilder, item: Slab, color: Color, look: StoneLo
   builder.part(look.stroke);
   tint.copy(color).multiplyScalar(item.tone);
   side.copy(tint).multiplyScalar(sideShade);
+  if (item.cut !== undefined) {
+    const [a, ...rest] = item.cut.map(([x, z]) => [x, nw, z] as const);
+    rest.forEach((b, k) => {
+      const next = rest[k + 1];
+      if (a !== undefined && next !== undefined) builder.triangle([a, b, next], [0, 1, 0], tint);
+    });
+    return;
+  }
   if (item.outline !== undefined) {
     roughStone(builder, item, item.outline, flanks ? look.chamfer : 0);
     return;
@@ -509,16 +517,22 @@ function* paving(builder: GeometryBuilder, relief: Relief, rect: Rect): Generato
       const y = profile.level - profile.paving.depth;
       builder.piece(pieceOf(profile.paving));
       tint.set(look.color).multiplyScalar(mesh.jointShade);
-      builder.quad(
-        [
-          [cx, y, cy],
-          [cx, y, cy + 1],
-          [end, y, cy + 1],
-          [end, y, cy],
-        ],
-        [0, 1, 0],
-        [tint],
-      );
+      // Là où une rampe rejoint le plat, un carré d'une case percerait les pavés: par demi-case.
+      const step = relief.base?.bent(cx, cy) === true ? 0.5 : 1;
+      for (let z = cy; z < cy + 1; z += step)
+        for (let x = cx; x < end; x += step === 1 ? end - cx : step) {
+          const to = step === 1 ? end : x + step;
+          builder.quad(
+            [
+              [x, y, z],
+              [x, y, z + step],
+              [to, y, z + step],
+              [to, y, z],
+            ],
+            [0, 1, 0],
+            [tint],
+          );
+        }
       cx = end;
     }
   }
@@ -536,12 +550,15 @@ function* paving(builder: GeometryBuilder, relief: Relief, rect: Rect): Generato
       ? []
       : city.segments({ x0: rect.x0 - 1, y0: rect.y0 - 1, x1: rect.x1 + 1, y1: rect.y1 + 1 });
   yield;
-  const slabs = yield* relief.slabSteps(rect);
+  const { laid: floor, roads } = relief;
+  const slabs = yield* floor.slabSteps(rect);
   yield;
-  for (const slab of slabs) {
-    const [cx, cy] = cellOf(slab);
-    const paving = relief.profileAt(cx, cy)?.paving;
-    if (city === null) color.set(relief.lookAt(cx, cy)?.color ?? '#ffffff');
+  for (const whole of slabs) {
+    const slab = roads === null ? whole : roads.trim(whole);
+    if (slab === null) continue;
+    const [cx, cy] = cellOf(whole);
+    const paving = floor.profileAt(cx, cy)?.paving;
+    if (city === null) color.set(floor.lookAt(cx, cy)?.color ?? '#ffffff');
     else {
       if (edges.length > 0 && city.buried(slab, edges)) continue;
       const mx = (slab.x0 + slab.x1) / 2;

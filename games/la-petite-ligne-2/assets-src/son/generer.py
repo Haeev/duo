@@ -155,14 +155,6 @@ def sac_plein(g: np.random.Generator) -> np.ndarray:
     return dsp.pb(y, 1400)
 
 
-def monnaie(g: np.random.Generator) -> np.ndarray:
-    n = n_ech(0.7)
-    y = modes(n, [(2637, 1.0, 0.35), (3951, 0.6, 0.22), (5274, 0.25, 0.12), (1318, 0.3, 0.3)], g, 0.0003)
-    z = modes(n, [(3136, 1.0, 0.4), (4700, 0.5, 0.2), (6272, 0.2, 0.1)], g, 0.0003)
-    poser(y, z, 0.07, 0.8)
-    return dsp.pb(y, 9000)
-
-
 def papier(g: np.random.Generator, duree: float, bas: float, haut: float) -> np.ndarray:
     n = n_ech(duree)
     t = np.arange(n) / SR
@@ -443,7 +435,6 @@ def main() -> None:
         "rangement-ouvre": lambda: rangement_ouvre(rng("rangement-ouvre")),
         "rangement-ferme": lambda: rangement_ferme(rng("rangement-ferme")),
         "sac-plein": lambda: sac_plein(rng("sac-plein")),
-        "monnaie": lambda: monnaie(rng("monnaie")),
         "carnet-ouvre": lambda: carnet_ouvre(rng("carnet-ouvre")),
         "carnet-ferme": lambda: carnet_ferme(rng("carnet-ferme")),
         "page": lambda: page(rng("page")),
