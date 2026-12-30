@@ -15,7 +15,7 @@ import { act, contentWith, contextOf, wait } from './aides-l3';
 import { brasserieAt, SERVICE_ID, takeAprons } from './aides-midi';
 import { put } from './aides-noyau';
 import { standAt } from './aides-service';
-import { atDoor, inTown, tramContent } from './aides-tram';
+import { atDoor, inTown, sansFoule, tramContent } from './aides-tram';
 
 const AUBRUNE = contentWith((files) => {
   const settings = files['commun/reglages.json'] as { start: Record<string, unknown> };
@@ -34,7 +34,7 @@ const refus = (events: readonly GameEvent[]): string[] =>
 
 describe('KG01: le ticket décide de l’effet, la clé du service le porte', () => {
   it('l’appui parti pour un ticket ne prend pas le suivant; ailleurs l’objet suffit', async () => {
-    const content = await openHautefonte();
+    const content = await openHautefonte(sansFoule);
     const sim = brasserieAt(content, 720, { seed: 7 });
     takeAprons(sim, 0);
     const def = content.places[HAUTEFONTE]?.services[SERVICE_ID];
@@ -147,7 +147,7 @@ describe('KG04: ce que l’on vient soi-même d’arracher', () => {
 
 describe('KG05: la rame partie n’est dite qu’à qui l’a visée', () => {
   it('« Trop tard » pour la portière, pas pour un appui qui nomme autre chose', async () => {
-    const content = await tramContent();
+    const content = await tramContent(sansFoule);
     const juste = (target: string): string[] => {
       const sim = inTown(content, 605);
       atDoor(sim, 0);
