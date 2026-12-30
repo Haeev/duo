@@ -191,6 +191,11 @@ export class GameUpdater {
     this.abort?.abort();
   }
 
+  /** Relu après chaque attente: Duo a pu se fermer entre-temps. */
+  private isStopped(): boolean {
+    return this.stopped;
+  }
+
   /** Salon ouvert ou partie lancée: le téléchargement en cours s'interrompt. */
   suspend(): void {
     this.abort?.abort();
@@ -204,6 +209,7 @@ export class GameUpdater {
   /** Une recherche à la fois; reportée si Duo n'est pas au repos. */
   check(): Promise<CheckResult> {
     if (this.running !== null) return this.running;
+    if (this.stopped) return Promise.resolve({ kind: 'deferred' });
     const run = this.runCheck().finally(() => {
       this.running = null;
     });
@@ -268,7 +274,11 @@ export class GameUpdater {
       if (this.deps.isHeld?.(entry.id) === true) return false;
       return newer && bridgeCovers(entry.manifeste.sdk) && this.deps.allowUrl(entry.url);
     });
-    await this.sweepIncoming(wanted);
+    if (this.isStopped()) return { kind: 'deferred' };
+    // Tenu ou en réparation locale, un jeu aura peut-être encore besoin de son paquet.
+    await this.sweepIncoming(
+      entries.filter((entry) => wanted.includes(entry) || this.deps.isHeld?.(entry.id) === true),
+    );
     for (const [id, status] of this.statuses) {
       // Écarté après un essai, le jeu manque toujours: l'échec, et « Réessayer », restent affichés.
       const stays =
@@ -292,7 +302,7 @@ export class GameUpdater {
     let installed = 0;
     let failure: CheckResult | null = null;
     for (const entry of wanted) {
-      if (!this.deps.isIdle()) return { kind: 'deferred' };
+      if (this.isStopped() || !this.deps.isIdle()) return { kind: 'deferred' };
       const known = this.statuses.get(entry.id);
       const playAnyway = known?.kind === 'failed' && known.playAnyway;
       this.setStatus(entry.id, { kind: 'downloading', version: entry.version, progress: 0 });
@@ -315,9 +325,8 @@ export class GameUpdater {
         };
         continue;
       }
-      if (!this.deps.isIdle()) {
-        // L'archive contrôlée reste dans `.incoming`: elle sera retéléchargée, rien n'est installé en partie.
-        await rm(archive, { force: true });
+      if (this.isStopped() || !this.deps.isIdle()) {
+        // L'archive contrôlée reste dans `.incoming`, pour la recherche suivante.
         this.setStatus(entry.id, { kind: 'available', version: entry.version });
         return { kind: 'deferred' };
       }
@@ -329,6 +338,10 @@ export class GameUpdater {
         expected: { id: entry.id, version: entry.version },
         ...(entry.sha256 === undefined ? {} : { sha256: entry.sha256 }),
       });
+      if (!outcome.ok && outcome.reason === 'busy') {
+        this.setStatus(entry.id, { kind: 'available', version: entry.version });
+        return { kind: 'deferred' };
+      }
       // Fichier tenu ou disque plein un instant: le paquet, bon, resservira au prochain essai.
       const passing = !outcome.ok && outcome.reason === 'io';
       if (!passing) await rm(archive, { force: true }).catch(() => undefined);
