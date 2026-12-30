@@ -283,7 +283,7 @@ Mesure de `13-densite.md` (sections 1.1 à 1.4), de jour, village abandonné, su
 | Vide voulu: route le long de la friche | 40 | 0 / 0 (0) | 0 / 0 (1) | 0 / 0 (0) | 0 / 0 (0) | 99,0 m (10 m) | (136, 221) | 40 m | 40 |
 <!-- genere:densite:fin -->
 
-**État au 2026-12-30: avant les poses.** 99,0 m veut dire: aucune interaction à cet étage. Un premier jet de 216 poses (chacune avec son « pourquoi ») est dans `poses-preparees.json`, au format de `pnpm atelier appliquer`; il n'est pas dans le plan. Mesuré à part, il ramène le plus grand vide à 13,5 m (pied de l'escalier A), mais laisse encore 528 cadres sur 738 sous le plancher: il reste à compléter, surtout en signes d'abandon. Elles attendent que l'Atelier montre le relief: sans lui, on ne peut pas voir si un objet flotte ou s'enfonce sur la pente.
+**État au 2026-12-30: avant les poses.** 99,0 m veut dire: aucune interaction à cet étage. Un premier jet de 214 poses (chacune avec son « pourquoi ») est dans `poses-preparees.json`, au format de `pnpm atelier appliquer`; il n'est pas dans le plan. Mesuré à part, il ramène le plus grand vide à 13,5 m (pied de l'escalier A), mais laisse encore 528 cadres sur 738 sous le plancher: il reste à compléter, surtout en signes d'abandon. Rien de solide sur l'escalier A, la rampe ni les murs. Ces poses attendent que l'Atelier montre le relief: sans lui, on ne peut pas voir si un objet flotte ou s'enfonce sur la pente.
 
 ## 9. Ce que voit la caméra par défaut
 
