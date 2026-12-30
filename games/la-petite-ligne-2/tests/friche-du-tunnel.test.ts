@@ -108,7 +108,9 @@ describe('la friche du tunnel', () => {
       content.props[planche.type]?.model ?? 'aucun',
     );
     const terre = (matieres.get('terre') ?? []).flat();
-    const dessus = Math.max(...terre.map(([, y]) => y));
+    // La terre plate, relevée dans un coin: les restes de rangs montent plus haut (VP07).
+    const coin = terre.filter(([x, , z]) => x > 1.5 - 0.03 && z > 1 - 0.03);
+    const dessus = Math.max(...coin.map(([, y]) => y));
     // Au-dessus du bourrelet que le rendu donne au bord d'un sol (`reglages-relief.ts`).
     expect(dessus).toBeGreaterThan(0.035);
     for (const [sx, sz] of [
@@ -121,6 +123,8 @@ describe('la friche du tunnel', () => {
         terre.some(([x, y, z]) => y === dessus && x * sx > 1.5 - 0.03 && z * sz > 1 - 0.03),
         `coin ${String(sx)}, ${String(sz)}`,
       ).toBe(true);
+    // Rien de la terre ne dépasse les bordures.
+    expect(Math.max(...terre.map(([, y]) => y))).toBeLessThan(0.15);
     // Les bordures (2,4 cm) touchent la terre: pas de jour entre les deux.
     const bois = (matieres.get('bois') ?? []).flat();
     expect(Math.max(...bois.map(([x]) => x))).toBeCloseTo(1.5, 2);

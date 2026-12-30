@@ -1840,7 +1840,7 @@ Plus grand vide (distance au meuble, à la voie ou à la lisière la plus proche
 |---|---|
 | guérite (323; 88,5) | la voie, au sud, à 6 m |
 | halte des poseurs (351,5; 84,5) | la voie, à l'ouest, le brasero à côté |
-| ouest (326; 75,5) | le jardin du cantonnier, au sud, à 6 m, le dos aux arbres: assis à l'une ou l'autre place, au zoom de départ, on en voit au moins 91 % aux trois lacets; au zoom le plus serré (6 m) il est hors de l'image |
+| ouest (326; 75,5) | le jardin du cantonnier, au sud, à 6 m, le dos aux arbres: assis à l'une ou l'autre place, au zoom de départ, on en voit au moins 91 % aux trois lacets; au zoom le plus serré (6 m) il est hors de l'image, limite acceptée: on ne voit pas à 6,5 m quand le cadre en fait 6 |
 | signal (342,5; 76) | la voie, à l'est, à 6 m: on voit les rails |
 | tunnel (365,5; 64) | la voie, à l'ouest, à 7 m, en contrebas du portail: on y regardait passer les trains sortis du tunnel |
 
