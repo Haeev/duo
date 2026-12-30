@@ -260,7 +260,7 @@ describe('ce que la simulation importe du son', () => {
       times: 1,
       why: 'celui de la foule aussi',
     },
-    'simulation/service/index.ts': {
+    'simulation/service/porte.ts': {
       text: "import('./moteur')",
       times: 1,
       why: 'celui du service de restaurant aussi',

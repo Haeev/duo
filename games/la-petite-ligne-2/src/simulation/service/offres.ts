@@ -8,8 +8,16 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { ServiceDef } from '../../donnees/schemas/service';
 import type { ReadonlyWorld } from '../../etat/monde';
 import type { GestureSpec } from '../briques/types';
-import { dishStation, type DishStation } from './plats';
-import { moodOf, serviceOf, tableOfObject, type ReadonlyService } from './lecture';
+import {
+  chosenOf,
+  isWanted,
+  moodOf,
+  platesToTake,
+  serviceOf,
+  tableOfObject,
+  ticketsToStart,
+  type ReadonlyService,
+} from './lecture';
 import { SERVICE } from './reglages';
 
 export type OfferAct =
@@ -22,6 +30,8 @@ export type OfferAct =
   | 'set'
   | 'fold'
   | 'pick-plate'
+  | 'toss'
+  | 'put-back'
   | 'pick-bell'
   | 'serve-bell'
   | 'drop-dirty'
@@ -57,19 +67,6 @@ export function postObjects(def: ServiceDef, post: 'salle' | 'cuisine'): readonl
     : [...room.cook, ...room.prep, room.sink, room.pass, room.hooks.cuisine];
 }
 
-/** Le prochain ticket à faire à ce genre de poste: les relancés d'abord, puis le plus ancien. */
-export function nextTicketFor(
-  content: Content,
-  state: ReadonlyService,
-  station: DishStation,
-): number | null {
-  const todo = state.tickets.filter((t) => {
-    const recipe = content.recipes[t.dish];
-    return t.state === 'todo' && recipe !== undefined && dishStation(recipe) === station;
-  });
-  return (todo.find((t) => t.rushed) ?? todo[0])?.id ?? null;
-}
-
 /** Le ticket à faire du même plat, qui part avec celui-ci, `null`: aucun, ou pas à ce niveau. */
 function twinOf(state: ReadonlyService, def: ServiceDef, id: number): number | null {
   if (def.levels.find((l) => l.stars === state.stars)?.batch !== true) return null;
@@ -99,24 +96,45 @@ function salleOffer(
   if (object === def.room.pass) {
     if (carry?.what === 'dirty')
       return { act: 'drop-dirty', object, verb: 'Rendre la vaisselle', refusal: null };
-    const first = state.tickets.find((t) => t.state === 'pass');
-    if (first === undefined)
+    // Reposer ce qu'on a pris par erreur: X, qui jette, n'est jamais la seule issue.
+    if (carry !== null)
+      return {
+        act: 'put-back',
+        object,
+        verb: carry.what === 'plate' ? `Reposer le ${String(carry.ticket)}` : 'Reposer la cloche',
+        refusal: null,
+        ...(carry.what === 'plate' ? { ticket: carry.ticket } : {}),
+      };
+    const take = chosenOf(platesToTake(state), state.pick[player]);
+    const first = state.tickets.find((t) => t.id === take);
+    const wanted = first !== undefined && isWanted(state, first);
+    const bell = state.bell?.state === 'pass';
+    // Personne ne l'attend plus: elle se retire, mais ne passe devant rien (sauf si on la choisit).
+    if (first !== undefined && !wanted && (!bell || state.pick[player] === first.id))
+      return {
+        act: 'toss',
+        object,
+        verb: `Retirer le ${String(first.id)}: client parti`,
+        refusal: null,
+        ticket: first.id,
+      };
+    if (first === undefined || !wanted)
       // L'assiette oubliée passe après toutes les autres: personne ne l'attend.
-      return state.bell?.state === 'pass'
+      return bell
         ? {
             act: 'pick-bell',
             object,
             verb: 'Soulever la cloche',
-            refusal: carry === null ? null : 'service-hands-full',
+            refusal: null,
           }
-        : carry === null && state.napkins < SERVICE.napkin.max
+        : state.napkins < SERVICE.napkin.max
           ? { act: 'fold', object, verb: 'Plier une serviette', refusal: null }
           : null;
     return {
       act: 'pick-plate',
       object,
       verb: `Prendre le ${String(first.id)}`,
-      refusal: carry === null ? null : 'service-hands-full',
+      refusal: null,
       ticket: first.id,
     };
   }
@@ -173,9 +191,19 @@ function cuisineOffer(
   const carry = state.carry[player];
   const plate = carry?.what === 'plate' ? carry.ticket : null;
   const { room } = def;
+  const held = state.tickets.find((t) => t.id === plate);
+  // L'assiette d'un client parti se vide à la plonge, ou se retire du feu: elle n'occupe plus rien.
+  const gone = (t: { readonly id: number }): Offer => ({
+    act: 'toss',
+    object,
+    verb: `Retirer le ${String(t.id)}: client parti`,
+    refusal: null,
+    ticket: t.id,
+  });
+  if (object === room.sink && held !== undefined && !isWanted(state, held)) return gone(held);
   if (object === room.pass) {
     if (plate === null) return null;
-    const waiting = state.tickets.filter((t) => t.state === 'pass').length;
+    const waiting = state.tickets.filter((t) => t.state === 'pass' && isWanted(state, t)).length;
     return {
       act: 'put-plate',
       object,
@@ -196,6 +224,7 @@ function cuisineOffer(
   const noPlate = state.plates.clean === 0 ? 'service-no-plate' : null;
   if (room.cook.includes(object)) {
     const on = state.tickets.find((t) => t.station === object && t.state === 'cooking');
+    if (on !== undefined && carry === null && !isWanted(state, on)) return gone(on);
     if (on !== undefined)
       return {
         act: 'plate-dish',
@@ -209,7 +238,7 @@ function cuisineOffer(
               : noPlate,
         ticket: on.id,
       };
-    const next = nextTicketFor(content, state, 'cook');
+    const next = chosenOf(ticketsToStart(content, state, 'cook'), state.pick[player]);
     if (next === null) return null;
     const twin = twinOf(state, def, next);
     return {
@@ -226,15 +255,19 @@ function cuisineOffer(
     const ticket = state.tickets.find((t) => t.id === plate);
     const recipe = ticket === undefined ? undefined : content.recipes[ticket.dish];
     if (ticket === undefined || ticket.garnished) return null;
+    // « Sans beurre »: il n'y a rien à ajouter. Plus de garniture: on en coupe, l'assiette à côté.
+    if (ticket.plain) return null;
+    if (state.garnishes === 0)
+      return { act: 'mise', object, verb: 'Couper des garnitures', refusal: null };
     return {
       act: 'garnish',
       object,
       verb: `Ajouter: ${recipe?.service?.garnish ?? ''}`,
-      refusal: state.garnishes > 0 ? null : 'service-no-garnish',
+      refusal: null,
       ticket: plate,
     };
   }
-  const next = nextTicketFor(content, state, 'prep');
+  const next = chosenOf(ticketsToStart(content, state, 'prep'), state.pick[player]);
   if (next === null)
     return state.garnishes >= SERVICE.garnish.max
       ? null
@@ -279,15 +312,18 @@ export function serviceGesture(
 ): GestureSpec | null {
   const act = offerAt(look, player, object)?.act;
   const kind = act === undefined ? undefined : WORK_OF[act];
-  return kind === undefined ? null : SERVICE.work[kind];
+  if (kind === undefined) return null;
+  const spec = SERVICE.work[kind];
+  const napkins = serviceOf(look)?.state.napkins ?? 0;
+  return kind === 'set' && napkins > 0 ? { ...spec, seconds: SERVICE.napkin.set } : spec;
 }
 
 /** Permis, mais rien n'oblige à le faire: ne compte pas comme du travail en attente. */
-const OPTIONAL: ReadonlySet<OfferAct> = new Set(['swap', 'rush']);
+const OPTIONAL: ReadonlySet<OfferAct> = new Set(['swap', 'rush', 'put-back']);
 
 /**
  * Ce qui attend ce poste en ce moment, où que soit le joueur: ce qui peut se faire tout de suite
- * (le crochet et la relance à part). Vide: il n'a rien à faire. Lu par la mesure du rythme et par les robots.
+ * (le crochet, la relance et ce qu'on repose à part). Vide: il n'a rien à faire. Lu par la mesure du rythme et par les robots.
  */
 export function pendingOffers(look: Look, player: PlayerIndex): Offer[] {
   const found = serviceOf(look);

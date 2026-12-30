@@ -10,6 +10,11 @@ export const SERVICE_INTENTS = [
   }),
   /** Quitter le geste en cours: le ticket redevient à faire. */
   v.strictObject({ type: v.literal('service_gesture_cancel') }),
+  /**
+   * Choisir aux flèches: le ticket à cuire en cuisine, l'assiette à prendre en salle; avant
+   * l'ouverture, le nombre d'étoiles à jouer.
+   */
+  v.strictObject({ type: v.literal('service_pick'), step: v.picklist([-1, 1]) }),
   /** Lâcher ce qu'on porte (touche X). */
   v.strictObject({ type: v.literal('service_drop') }),
 ] as const;

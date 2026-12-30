@@ -212,7 +212,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       note(id, outcome);
       if (outcome?.ok !== true) return outcome === null ? false : 'again';
       journal.write('info', 'games', 'game-repaired', { id, version: outcome.version });
-      return true;
+      return { version: outcome.version };
     },
     repaired: ({ manifest }) => {
       mended(manifest.id, manifest.version);

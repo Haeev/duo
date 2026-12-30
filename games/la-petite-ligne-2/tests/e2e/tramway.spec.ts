@@ -9,6 +9,7 @@ import { expect, test, type Browser } from '@playwright/test';
 import { createServer, type ViteDevServer } from 'vite';
 import { startDuo, type Duo, type ProbeWorld, type Side } from '../aides-e2e/duo';
 import { settle, uiText } from '../aides-e2e/contenu';
+import { scaleTo } from '../aides-e2e/haut-de-lecran';
 
 const ROOT = join(import.meta.dirname, '../..');
 const SMALL = { width: 320, height: 180 } as const;
@@ -229,4 +230,58 @@ test('le panneau de l’arrêt et l’Indicateur: chacun sa moitié de billet', 
   } finally {
     await duo.close();
   }
+});
+
+/** Ce qui sort d'une fenêtre de 960 x 540, la plus petite, interface en grande taille (1,15). */
+async function overflow(side: Side, selector: string): Promise<string[]> {
+  await side.page.setViewportSize({ width: 960, height: 540 });
+  await scaleTo(side, 1.15);
+  await side.page.waitForTimeout(1500);
+  await side.shot(`etroit-${selector.replace(/\W+/g, '')}`);
+  return side.game().evaluate((wanted) => {
+    const node = document.querySelector<HTMLElement>(wanted);
+    if (node === null || node.hidden) return ['absent'];
+    const box = node.getBoundingClientRect();
+    const out = { gauche: -box.left, droite: box.right - innerWidth };
+    const tall = { haut: -box.top, bas: box.bottom - innerHeight };
+    return Object.entries({ ...out, ...tall }).flatMap(([edge, by]) =>
+      by > 0 ? [`${wanted}, ${edge}: ${by.toFixed(0)} points`] : [],
+    );
+  }, selector);
+}
+
+test('à 960 points, en grande taille, rien ne sort de l’écran', async ({ browser }) => {
+  test.setTimeout(400_000);
+  const out: string[] = [];
+  const stop = await open(browser, 'tram-horaires');
+  try {
+    await pressUntil(stop.host, 'Space', async () =>
+      (await uiText(stop.host, '.lpl-tram-card')).includes('Prochains départs'),
+    );
+    out.push(...(await overflow(stop.host, '.lpl-tram-card')));
+  } finally {
+    await stop.close();
+  }
+  const ride = await open(browser, 'tram-seul');
+  try {
+    await rolling(ride.guest);
+    out.push(...(await overflow(ride.guest, '.lpl-tram-strip')));
+    // Le mot du noir quand la rame ne s'affiche pas, au plus long.
+    await ride.guest.game().evaluate((said) => {
+      const sign = document.querySelector<HTMLElement>('.lpl-voile');
+      const layer = sign?.parentElement;
+      if (sign === null || layer === null || layer === undefined) throw new Error('voile');
+      const held = layer.cloneNode(true) as HTMLElement;
+      held.id = 'mot-du-noir';
+      held.hidden = false;
+      held.style.zoom = '1.15';
+      const copy = held.querySelector('.lpl-voile');
+      if (copy !== null) copy.textContent = said;
+      document.body.append(held);
+    }, 'Le tram ne s’affiche pas. Le voyage continue\u00a0: tu descends aux Hauteurs à 10\u00a0h\u00a052.');
+    out.push(...(await overflow(ride.guest, '#mot-du-noir .lpl-voile')));
+  } finally {
+    await ride.close();
+  }
+  expect(out).toEqual([]);
 });
