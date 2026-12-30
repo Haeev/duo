@@ -441,6 +441,8 @@ function fillEverything(sim: Sim): void {
     posts: ['salle', 'cuisine'],
     stars: 1,
     ranked: true,
+    heldAt: 5470,
+    held: 90,
     start: 1000,
     end: 8500,
     halfTold: true,
