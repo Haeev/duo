@@ -250,6 +250,125 @@ describe('rangée, puis la nuit dormie (EL01, EL03, EM02)', () => {
   });
 });
 
+describe('ouverture jouée devant l’écran, clôture perdue (GU01)', () => {
+  /** L'ouverture commence, se joue et se finit sous les yeux des deux; puis la clôture attend. */
+  function played(minutes: number) {
+    const sim = vigil(930, false);
+    const screens2 = [screen(() => sim.world, 0), screen(() => sim.world, 1)];
+    const run = (ms: number): void => {
+      for (const s of screens2) s.run(ms);
+    };
+    run(300);
+    both(sim, 'quai');
+    queueScene(contextOf(sim), OPENING, 0, HOOKS);
+    expect(
+      playThrough(sim, OPENING, {
+        visit: () => {
+          run(100);
+        },
+      }),
+    ).toBe(true);
+    both(sim, 'portail');
+    Object.assign(storyOf(sim.world), { scene: null, queue: [], paused: [] });
+    sim.world.minutes = minutes;
+    run(300);
+    return { sim, screens2, run };
+  }
+  const pass = {
+    '22 h passées': (sim: Sim) => (sim.world.minutes = 1321),
+    'nuit dormie': (sim: Sim) => {
+      sim.world.minutes = 360;
+      sim.world.common.day += 1;
+    },
+  } as const;
+
+  it.each([
+    ['22 h passées', false, /l’heure de la clôture est passée\. Pas de récompense/],
+    ['nuit dormie', false, /^Hier, .* : vous avez dormi sans voir la clôture\./],
+    ['22 h passées', true, /l’heure de la clôture est passée\. Pas de récompense/],
+    ['nuit dormie', true, /^Hier, .* : vous avez dormi sans voir la clôture\./],
+  ] as const)(
+    '%s (écran de l’invité rouvert: %s): un avis, le même aux deux',
+    (how, again, said) => {
+      const { sim, screens2, run } = played(1318);
+      if (again) {
+        screens2[1]?.overlay.dispose();
+        screens2[1] = screen(() => sim.world, 1);
+        run(300);
+      }
+      pass[how](sim);
+      run(20_000);
+      const [host, guest] = screens2.map((s) => s.seen);
+      expect(host).toHaveLength(1);
+      expect(host?.[0]).toMatch(said);
+      expect(guest).toEqual(host);
+    },
+  );
+});
+
+describe('au lit, l’avis dit vrai et vient à temps (GU02 à GU05)', () => {
+  it('scène commencée, heure limite passée: il ne donne plus cette heure (GU02)', () => {
+    const sim = vigil(930, false, whole);
+    queueScene(contextOf(sim), OPENING, 0, HOOKS);
+    sim.world.minutes = 1150;
+    const { seen, run } = screen(() => sim.world, 1, whole);
+    lie(sim, 0);
+    run(500);
+    const story = storyOf(sim.world);
+    Object.assign(story, { paused: story.scene === null ? [] : [story.scene], scene: null });
+    run(12_000);
+    const said = seen.filter((t) => t.includes('Dormir à deux'));
+    expect(said).toHaveLength(1);
+    expect(said[0]).toMatch(/« L'appel du registre » a commencé/);
+    expect(said[0]).not.toContain('19 h');
+  });
+
+  it('une sieste avant 15 h ne fait rien manquer; encore au lit à 15 h, si (GU03)', () => {
+    const sim = vigil(800, false, whole);
+    const { seen, run } = screen(() => sim.world, 1, whole);
+    lie(sim, 0);
+    run(12_000);
+    expect(seen).toEqual([]);
+    sim.world.minutes = 900;
+    run(500);
+    expect(seen).toHaveLength(1);
+  });
+
+  it('le second se couche bien après: l’avis revient, le temps que la nuit attend (GU04)', () => {
+    const sim = vigil(930, false, whole);
+    const { overlay, run } = screen(() => sim.world, 1, whole);
+    const up = (): boolean => page.body.querySelector('.scene-missed')?.hidden === false;
+    lie(sim, 0);
+    run(500);
+    expect(up()).toBe(true);
+    run(30_000);
+    expect(up()).toBe(false);
+    lie(sim, 1);
+    run(300);
+    expect(up()).toBe(true);
+    overlay.dispose();
+  });
+
+  it('clôture vue mais une étape reste: l’avis le dit, et la nuit attend (GU05)', () => {
+    const sim = vigil(1200, true, whole);
+    remember(contextOf(sim), `scenes.${AUBRUNE}.${CLOSING}`, VIGIL, 'duo');
+    sim.world.progress.quests['la-veillee-d-hiver'] = {
+      chapter: 'la-fete',
+      step: 'devise',
+      done: false,
+      passed: ['ouverture', 'pommes'],
+    };
+    const { seen, run } = screen(() => sim.world, 1, whole);
+    lie(sim, 0);
+    run(500);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toMatch(/il reste une étape au carnet, avant 22 h\. .*récompense/);
+    lie(sim, 1);
+    sleepThroughNight(contextOf(sim));
+    expect(sim.world.common.day).toBe(VIGIL);
+  });
+});
+
 describe('les mots de l’heure (EL05, EL07)', () => {
   it('minuit se dit « minuit »', () => {
     expect([0, 1440, 5, 720].map((m) => plain(hourText(m)))).toEqual([

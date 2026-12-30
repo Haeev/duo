@@ -39,6 +39,15 @@ Une fiche par meuble (`<id>.json`, gabarit `donnees/_gabarits/meuble.jsonc`, rec
 3. Poser par l'Atelier sur une case d'eau du plan (`pnpm atelier poser <id> nenuphars --dans aubrune --x .. --y .. --pourquoi "..."`), puis regarder de près (`voir --vue libre --largeur 6`).
 4. Test court: `tests/flottant.test.ts` (un décor flottant factice tiré du gabarit: à la surface sur l'eau, au sol sur la terre).
 
+## Une bête (champs `neverFades` et `coat`)
+
+1. Duplique la fiche d'une bête du même modèle, ou `pnpm nouveau meuble biscotte`: une fiche par bête, un seul modèle pour toutes.
+2. `"neverFades": true`: elle ne s'efface jamais entre la caméra et un joueur (comme les habitants). Un décor plus haut que les épaules, lui, s'efface.
+3. `"coat": { "#EFE8DA": "#38332F", "#B5602F": "#38332F" }`: sa robe. À gauche une teinte du modèle, à droite celle qui la remplace; une teinte absente de la liste reste celle du modèle. Les teintes d'un modèle sont dans sa source (`assets-src/decors/`, `[robes]` et `[teintes]`).
+4. `"placeable": false`: une bête ne se range pas dans un sac. La robe se lit sur les objets de la carte, pas sur ceux que les joueurs posent.
+5. Pose-la par l'Atelier, avec son `pourquoi`.
+6. Test court: `tests/bete-gabarit.test.ts` (des bêtes factices tirées du gabarit; il refuse aussi une robe qui nomme une teinte absente du modèle livré).
+
 ## Un siège (brique `sit`)
 
 1. `{ "brick": "sit", "seats": 1, "restPerMinute": 6 }`: les places se partagent la largeur du meuble (`size.w`), corps tourné vers la façade.

@@ -387,7 +387,219 @@
     "halte-printemps": { "extends": "printemps" },
     "halte-ete": { "extends": "ete" },
     "halte-automne": { "extends": "automne" },
-    "halte-hiver": { "extends": "hiver" }
+    "halte-hiver": { "extends": "hiver" },
+    "combe-printemps": {
+      "extends": "printemps",
+      "pourquoi": "Couleur partie, ombres longues, vitres noires: combe-veilleuse/ambiance.md",
+      "dehors": {
+        "midi": {
+          "sun": [205, 30],
+          "lit": [0.6, 0.67, 0.75],
+          "half": [0.48, 0.56, 0.66],
+          "shade": [0.35, 0.42, 0.58],
+          "ink": "#10181A",
+          "characterRimColor": "#FFDDB0",
+          "characterRimTint": 0.7,
+          "characterRim": 1,
+          "characterLift": 1,
+          "glintAmount": 0.2,
+          "mistColor": "#AFC0BC",
+          "particles": "aucune",
+          "vignetteColor": "#1A2220",
+          "vignette": 0.4,
+          "vignetteStart": 0.4,
+          "tint": [0.96, 1, 0.98],
+          "saturation": 0.72,
+          "contrast": 0.92
+        },
+        "apres-midi": {
+          "sun": [205, 30],
+          "lit": [0.6, 0.63, 0.7],
+          "half": [0.46, 0.49, 0.6],
+          "shade": [0.32, 0.35, 0.52],
+          "ink": "#10181A",
+          "glintAmount": 0.2,
+          "blackFill": 0.3,
+          "mistColor": "#9AA8AA",
+          "particles": "aucune",
+          "vignetteColor": "#141A1C",
+          "vignette": 0.6,
+          "tint": [0.98, 0.98, 1],
+          "saturation": 0.68,
+          "contrast": 1
+        },
+        "crepuscule": {
+          "sun": [205, 30],
+          "lit": [0.45, 0.45, 0.55],
+          "half": [0.36, 0.36, 0.47],
+          "shade": [0.25, 0.26, 0.4],
+          "ink": "#10181A",
+          "lampColor": [0.55, 0.36, 0.05],
+          "windowAmount": 0,
+          "spill": 0,
+          "mist": 0.8,
+          "mistTop": 1.6,
+          "mistColor": "#6F7280",
+          "particles": "aucune",
+          "vignetteColor": "#14161C",
+          "vignette": 0.75,
+          "tint": [0.98, 0.98, 1],
+          "saturation": 0.75
+        },
+        "nuit": {
+          "sun": [205, 30],
+          "lit": [0.28, 0.35, 0.46],
+          "half": [0.23, 0.29, 0.4],
+          "shade": [0.15, 0.2, 0.3],
+          "ink": "#0B1114",
+          "characterRim": 1.6,
+          "characterLift": 1,
+          "characterRimColor": "#C8DCF0",
+          "characterRimTint": 1,
+          "lampColor": [1, 0.64, 0.2],
+          "windowAmount": 0,
+          "spill": 0,
+          "mist": 1,
+          "mistTop": 1.8,
+          "mistColor": "#2E3B44",
+          "particles": "aucune",
+          "vignetteColor": "#070B0E",
+          "vignette": 0.95,
+          "saturation": 0.9
+        },
+        "aube": {
+          "sun": [205, 30],
+          "lit": [0.58, 0.65, 0.75],
+          "half": [0.47, 0.54, 0.65],
+          "shade": [0.33, 0.39, 0.54],
+          "ink": "#10181A",
+          "windowAmount": 0,
+          "spill": 0,
+          "mist": 1,
+          "mistTop": 2.5,
+          "mistColor": "#AFC0BC",
+          "vignetteColor": "#1A2220",
+          "vignette": 0.6,
+          "tint": [0.97, 1, 1.02],
+          "saturation": 0.6
+        }
+      },
+      "dedans": {
+        "midi": {
+          "glintAmount": 0
+        },
+        "apres-midi": {
+          "glintAmount": 0
+        },
+        "crepuscule": {
+          "mist": 0,
+          "windowAmount": 1
+        },
+        "nuit": {
+          "mist": 0
+        },
+        "aube": {
+          "mist": 0,
+          "windowAmount": 1
+        }
+      },
+      "piece": {
+        "midi": {
+          "sun": null
+        },
+        "apres-midi": {
+          "sun": null
+        },
+        "crepuscule": {
+          "sun": null
+        },
+        "nuit": {
+          "sun": null
+        },
+        "aube": {
+          "sun": null
+        }
+      },
+      "surfaces": {
+        "grass": {
+          "tint": "#7E8866",
+          "share": 0.9,
+          "gain": 0.85
+        },
+        "leaves": {
+          "tints": ["#6E7658", "#7F7A5C"],
+          "share": 0.8,
+          "gain": 0.85
+        }
+      }
+    },
+    "combe-ete": {
+      "extends": "combe-printemps",
+      "pourquoi": "Foin gris",
+      "dehors": {
+        "midi": {
+          "lit": [0.64, 0.69, 0.74]
+        }
+      },
+      "surfaces": {
+        "grass": {
+          "tint": "#968C5E",
+          "share": 0.9,
+          "gain": 0.9
+        },
+        "leaves": {
+          "tints": ["#5E6848", "#6C6C4C"],
+          "share": 0.8,
+          "gain": 0.8
+        }
+      }
+    },
+    "combe-automne": {
+      "extends": "combe-printemps",
+      "pourquoi": "Rouille, sol humide",
+      "dehors": {
+        "midi": {
+          "lit": [0.6, 0.64, 0.71]
+        }
+      },
+      "surfaces": {
+        "grass": {
+          "tint": "#86785A",
+          "share": 0.9,
+          "gain": 0.8
+        },
+        "leaves": {
+          "tints": ["#7C5A44", "#87704E"],
+          "share": 0.85,
+          "gain": 0.85
+        },
+        "wet": 0.3
+      }
+    },
+    "combe-hiver": {
+      "extends": "combe-printemps",
+      "pourquoi": "Neige grise",
+      "dehors": {
+        "midi": {
+          "lit": [0.58, 0.65, 0.76],
+          "saturation": 0.6
+        }
+      },
+      "surfaces": {
+        "grass": {
+          "tint": "#85877A",
+          "share": 0.9,
+          "gain": 0.85
+        },
+        "leaves": {
+          "tints": ["#6B5F55", "#62605A"],
+          "share": 0.85,
+          "gain": 0.8
+        },
+        "snow": 0.35,
+        "snowColor": "#C2CBD0"
+      }
+    }
   },
   "precipitations": {
     "pluie": {

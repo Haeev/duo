@@ -175,6 +175,23 @@
     transform: translate(-50%, 1rem);
   }
 }
+/* Contre un bord (`place-avis.ts`), quand le centre cacherait une tête: assez étroite pour le dégager. */
+.lpl-ui .scene-card:is([data-side='gauche'], [data-side='droite']) {
+  left: 0.75rem;
+  width: min(34rem, calc(50% - 2rem));
+  transform: none;
+  animation-name: scene-monte-bord;
+}
+.lpl-ui .scene-card[data-side='droite'] {
+  left: auto;
+  right: 0.75rem;
+}
+@keyframes scene-monte-bord {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
 .lpl-ui .scene-card__role {
   justify-self: start;
   margin: 0;
@@ -323,6 +340,17 @@
   }
   to {
     transform: translateX(-50%);
+  }
+}
+.lpl-ui .scene-card[data-state='ensemble']:is([data-side='gauche'], [data-side='droite']) {
+  animation-name: scene-ensemble-bord;
+}
+@keyframes scene-ensemble-bord {
+  from {
+    transform: scale(0.97);
+  }
+  to {
+    transform: none;
   }
 }
 .lpl-ui .scene-card[data-state='ensemble'] .scene-together {
@@ -727,6 +755,11 @@
 .lpl-ui--scene :is(.hud-clock, .needs, .toolbar, .glance-quest) {
   opacity: 0.45;
   transition: opacity var(--d-slow) var(--ease);
+}
+/* L'avis rangé tout en bas se lit à la place de la barre, qui passerait devant ses mots. */
+.lpl-ui:has(.scene-missed:is([data-place='sous'], [data-place='sous-gauche']):not([hidden]))
+  > .toolbar {
+  opacity: 0;
 }
 .lpl-ui:has(.scene-line:not([hidden])) .scene-card {
   bottom: 13.5rem;

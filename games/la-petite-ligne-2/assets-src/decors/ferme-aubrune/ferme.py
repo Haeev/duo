@@ -19,6 +19,8 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ICI, "..", "recoltables-aubrune"))
 sys.path.insert(0, os.path.join(ICI, "..", "mobilier-ville"))
 
+import numpy as np  # noqa: E402
+
 from amenagements import boite  # noqa: E402
 from formes import Atelier, at, hexa  # noqa: E402
 from ville import Teintes  # noqa: E402
@@ -81,10 +83,22 @@ def _jambes(s: Atelier, a: dict, robe: Robe, sabot, rayons):
             s.tube([(x, 0.1, z, bas * 1.1), (x, 0.0, z + 0.015, bas * 1.4)], 5, "etoffe", sabot, bouts=(True, False))
 
 
+def _oreille(s: Atelier, t: Teintes, robe: Robe, pivot, e, cote, oreille):
+    """Une oreille, `oreille`: longueur et demi-largeur."""
+    long, large = oreille
+    debut = len(s.tris)
+    x, y, z = (cote * 0.1 * e, pivot[1] + 0.16 * e, pivot[2] + 0.32 * e)
+    s.morceau([(x, y, z), (x + cote * long * 0.55, y + 0.01, z + large), (x + cote * long, y - 0.06, z), (x + cote * long * 0.5, y + 0.03, z - large)], [(0, 1, 2, 3)], "etoffe", robe.tache, double=True, envers=t.un("oreille"))
+    # Pour l'étude: où est l'oreille, et sa racine.
+    s.oreilles = [*getattr(s, "oreilles", []), (debut, len(s.tris), (x, y, z), cote)]
+
+
 def _tete(s: Atelier, t: Teintes, robe: Robe, ident, pivot, e, cornes: bool, oreille):
-    """Encolure, crâne en coin et mufle carré, oreilles à l'horizontale; `e`: échelle du crâne."""
+    """Encolure, crâne en coin et mufle carré; `e`: échelle du crâne. Les oreilles font corps avec la tête (deux
+    pièces de plus seraient quatre appels de dessin par vache): le geste tourne leurs sommets
+    (`src/rendu/lieu/oreilles.ts`), qui les reconnaît à ce qu'elles vont plus loin de côté que les cornes."""
     px, py, pz = pivot
-    with s.noeud(f"{ident}-tete", pivot, axe="x", debattement=62):
+    with s.noeud(f"{ident}-tete", pivot, axe="x", baissee=74, levee=0):
         s.tube([(0, py - 0.03 * e, pz - 0.12 * e, 0.2 * e), (0, py + 0.05 * e, pz + 0.2 * e, 0.15 * e), (0, py + 0.09 * e, pz + 0.38 * e, 0.12 * e)], 6, "etoffe", robe.fond, bouts=(True, False))
         zc, yc = pz + 0.34 * e, py + 0.12 * e
         coupes = [(zc - 0.06 * e, 0.11 * e, yc + 0.12 * e, yc - 0.1 * e), (zc + 0.1 * e, 0.12 * e, yc + 0.1 * e, yc - 0.13 * e), (zc + 0.32 * e, 0.075 * e, yc - 0.03 * e, yc - 0.17 * e), (zc + 0.42 * e, 0.09 * e, yc - 0.06 * e, yc - 0.19 * e)]
@@ -101,9 +115,7 @@ def _tete(s: Atelier, t: Teintes, robe: Robe, ident, pivot, e, cornes: bool, ore
         teintes += [robe.tache, robe.mufle]
         s.morceau(pts, faces, "etoffe", teintes, coeur=(0, yc - 0.04 * e, zc + 0.15 * e))
         for cote in (-1, 1):
-            x, long, large = cote * 0.1 * e, *oreille
-            y, z = yc + 0.04 * e, zc - 0.02 * e
-            s.morceau([(x, y, z), (x + cote * long * 0.55, y + 0.01, z + large), (x + cote * long, y - 0.06, z), (x + cote * long * 0.5, y + 0.03, z - large)], [(0, 1, 2, 3)], "etoffe", robe.tache, double=True, envers=t.un("mufle"))
+            _oreille(s, t, robe, pivot, e, cote, oreille)
             oeil = [(cote * 0.121 * e, yc + 0.03 * e, zc + 0.07 * e), (cote * 0.121 * e, yc - 0.015 * e, zc + 0.1 * e), (cote * 0.112 * e, yc + 0.03 * e, zc + 0.14 * e)]
             s.morceau(oeil, [(0, 1, 2)], "etoffe", t.un("oeil"), coeur=(0, yc, zc + 0.1 * e))
             if cornes:
@@ -135,7 +147,7 @@ def vache(e: dict, t: Teintes, robe: Robe):
     for x in (-0.055, 0.055):
         for z in (-0.29, -0.42):
             s.morceau([(x - 0.018, 0.49, z - 0.015), (x + 0.018, 0.49, z - 0.015), (x, 0.49, z + 0.02), (x, 0.41, z)], [(0, 1, 3), (1, 2, 3), (2, 0, 3)], "etoffe", fonce)
-    _tete(s, t, robe, e["ident"], (0.0, 1.1, 0.7), 1.18, True, (0.27, 0.085))
+    _tete(s, t, robe, e["ident"], (0.0, 1.1, 0.7), 1.4, True, (0.27, 0.085))
     _queue(s, robe, e["ident"], 1.26, -0.9, 0.75)
     return s
 
@@ -152,6 +164,11 @@ def veau(e: dict, t: Teintes, robe: Robe):
     return s
 
 
+def _plat(s: Atelier, w, d, y, z, mat, teinte):
+    """Un rectangle à plat, vu de dessus: demi-largeur `w`, demi-profondeur `d`."""
+    s.morceau([(-w, y, z - d), (w, y, z - d), (w, y, z + d), (-w, y, z + d)], [(0, 1, 2, 3)], mat, teinte, coeur=(0, y - 1, z))
+
+
 def ruches(e: dict, t: Teintes, _robe):
     """Banc de 2,6 m, trois ruches de 50 cm tournées de 45 degrés: corps, hausse, toit de zinc
     débordant, planche d'envol et entrée sombre du côté du vol."""
@@ -161,20 +178,49 @@ def ruches(e: dict, t: Teintes, _robe):
         boite(s, -1.3, 1.3, 0.34, 0.42, z - 0.05, z + 0.05, "bois", bois[0], tremble=0.004)
     for x in (-1.12, 0.0, 1.12):
         boite(s, x - 0.05, x + 0.05, 0.0, 0.34, -0.24, 0.24, "bois", bois[1], tremble=0.0)
-    for x, nom, haut in ((-0.88, "ruche_blanche", 0.44), (0.0, "ruche_bleue", 0.5), (0.88, "ruche_ocre", 0.38)):
+    for rang, (x, nom, haut) in enumerate(((-0.88, "ruche_blanche", 0.44), (0.0, "ruche_bleue", 0.5), (0.88, "ruche_ocre", 0.38)), 1):
         with s.groupe(at(x, 0.42, 0.0, ry=math.pi / 4)):
             teinte = t.un(nom)
             boite(s, -0.2, 0.2, 0.0, 0.05, -0.2, 0.27, "bois", bois[1], tremble=0.0)
             boite(s, -0.2, 0.2, 0.05, haut, -0.2, 0.2, "bois", teinte, tremble=0.0)
             # La ligne entre le corps et la hausse, celle qu'on lève au printemps.
             boite(s, -0.21, 0.21, 0.28, 0.305, -0.21, 0.21, "bois", bois[1], tremble=0.0, sans="")
-            s.box(0.47, 0.07, 0.47, at(0, haut + 0.035, 0), "metal", t.un("toit_ruche", 1), tremble=0.0, sans="", dessus=t.un("toit_ruche"))
+            # Toit enlevé: le creux sombre et trois têtes de cadre. Posé, il les cache.
+            _plat(s, 0.17, 0.17, haut + 0.004, 0.0, "bois", t.un("entree"))
+            for k in (-1, 0, 1):
+                _plat(s, 0.15, 0.022, haut + 0.012, k * 0.1, "bois", bois[0])
+            with s.noeud(f"{e['ident']}-toit-{rang}", (x, 0.42 + haut, 0.0)):
+                s.box(0.47, 0.07, 0.47, at(0, haut + 0.035, 0), "metal", t.un("toit_ruche", 1), tremble=0.0, sans="", dessus=t.un("toit_ruche"))
             s.morceau([(-0.1, 0.055, 0.203), (0.1, 0.055, 0.203), (0.1, 0.095, 0.203), (-0.1, 0.095, 0.203)], [(0, 1, 2, 3)], "bois", t.un("entree"), coeur=(0, 0.07, 0.0))
     return s
 
 
+def _en_main(s: Atelier, prise):
+    """Met l'origine dans la main. À la fin seulement: l'atelier ramène au sol ce qui passe dessous."""
+    s.tris = [(mat, p - np.array(prise), n, c) for mat, p, n, c in s.tris]
+    return s
+
+
+def cadre(e: dict, t: Teintes, _robe):
+    """Un cadre de 42 cm sur 25, tenu par les deux bouts de sa barre du haut: l'origine est au milieu de
+    cette barre. Cire des deux côtés, bois sur la tranche."""
+    s = Atelier(e["graine"])
+    bois = t.tons("bois_ruche")
+    s.box(0.42, 0.02, 0.026, at(0, 0.24, 0), "bois", bois[0], tremble=0.0, sans="")
+    w, haut, bas, d = 0.18, 0.23, 0.0, 0.011
+    pts = [(x, y, z) for z in (d, -d) for x, y in ((-w, bas), (w, bas), (w, haut), (-w, haut))]
+    cire = t.un("cire")
+    s.morceau(pts, [(0, 1, 2, 3), (5, 4, 7, 6), (0, 4, 5, 1), (1, 5, 6, 2), (3, 2, 6, 7), (4, 0, 3, 7)], "bois", [cire, cire] + [bois[1]] * 4, coeur=(0, 0.115, 0))
+    return _en_main(s, (0.0, 0.24, 0.0))
+
+
+# Milieu du soufflet, là où la main le serre (m, depuis le dessous du fût).
+PRISE_ENFUMOIR = (0.0, 0.1, -0.075)
+
+
 def enfumoir(e: dict, t: Teintes, _robe):
-    """Fût de fer-blanc, couvercle en bec, soufflet de cuir entre deux planchettes, crochet."""
+    """Fût de fer-blanc, couvercle en bec, soufflet de cuir entre deux planchettes. On le tient par le
+    soufflet: l'origine y est (`PRISE`), pouce en haut, bec vers l'avant, comme les outils en main."""
     s = Atelier(e["graine"])
     clair, fonce = t.tons("fer_blanc")
     s.tube([(0, 0.0, 0.03, 0.052), (0, 0.17, 0.03, 0.052)], 8, "metal", clair, bouts=(False, False))
@@ -184,7 +230,7 @@ def enfumoir(e: dict, t: Teintes, _robe):
     boite(s, -0.045, 0.045, 0.02, 0.18, -0.045, -0.033, "bois", bois[0], tremble=0.0, sans="")
     s.morceau([(-0.04, 0.03, -0.045), (0.04, 0.03, -0.045), (0.04, 0.17, -0.045), (-0.04, 0.17, -0.045), (-0.04, 0.035, -0.07), (0.04, 0.035, -0.07), (0.04, 0.17, -0.105), (-0.04, 0.17, -0.105)], [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], "etoffe", cuir[0])
     s.morceau([(-0.045, 0.02, -0.07), (0.045, 0.02, -0.07), (0.045, 0.18, -0.108), (-0.045, 0.18, -0.108), (-0.045, 0.02, -0.082), (0.045, 0.02, -0.082), (0.045, 0.18, -0.12), (-0.045, 0.18, -0.12)], [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], "bois", bois[1])
-    return s
+    return _en_main(s, PRISE_ENFUMOIR)
 
 
-SORTES = {"vache": vache, "veau": veau, "ruches": ruches, "enfumoir": enfumoir}
+SORTES = {"vache": vache, "veau": veau, "ruches": ruches, "cadre": cadre, "enfumoir": enfumoir}

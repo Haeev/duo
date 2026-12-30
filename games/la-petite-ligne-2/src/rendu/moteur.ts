@@ -118,6 +118,7 @@ import { TrainLayer, type TrainStats } from './lieu/trains';
 import { CrowdLayer, type CrowdStats } from './foule/couche';
 import { RailVehicleLayer } from './lieu/vehicules';
 import { BarrierLayer } from './lieu/barrieres';
+import { BeastLayer } from './lieu/betes';
 import type { TilePlants } from './lieu/tuile';
 import { HARVEST_LOOK } from './lieu/reglages-recoltes';
 import { TILE_SETTINGS, type SurfaceKind } from './lieu/reglages-tuiles';
@@ -553,6 +554,7 @@ class Engine implements GameRenderer {
   private skittlesGoal: { x: number; y: number; yaw: number; width: number } | null = null;
   /** Barrières de passage à niveau du lieu (`lieu/barrieres.ts`), `null` s'il n'en a pas. */
   private barriers: BarrierLayer | null = null;
+  private beasts: BeastLayer | null = null;
   private readonly fog = new Fog(0x000000, 1e4, 2e4);
   private overview: number | null = null;
   /** Vue imposée par un outil de conception, `null` en jeu. */
@@ -1340,6 +1342,7 @@ class Engine implements GameRenderer {
     this.slates?.dispose();
     this.slates = null;
     this.barriers = null;
+    this.beasts = null;
     this.signature = Number.NaN;
     this.harvested = Number.NaN;
     this.mapped = Number.NaN;
@@ -1447,6 +1450,8 @@ class Engine implements GameRenderer {
     }
     const barriers = new BarrierLayer(content, place);
     this.barriers = barriers.size > 0 ? barriers : null;
+    const beasts = new BeastLayer(content, place);
+    this.beasts = beasts.size > 0 ? beasts : null;
     if (tiled && TrainLayer.wanted(content, id)) {
       this.trains = new TrainLayer(
         place,
@@ -1693,6 +1698,7 @@ class Engine implements GameRenderer {
         this.slates?.dispose();
         this.slates = null;
         this.barriers = null;
+        this.beasts = null;
       } else {
         // Une partie s'ouvre (ou reprend): pas de décor qui paraît morceau par morceau.
         if (this.place === null && this.imposed === null) this.startCut();
@@ -1781,6 +1787,8 @@ class Engine implements GameRenderer {
     this.slates?.update(place, look);
     // Barrières de passage à niveau: baissées tant que leur passage sonne (état déduit des trains).
     this.barriers?.update(dt, world, place);
+    // Bêtes du pré: elles broutent à l'heure de l'état reçu, la même chez les deux joueurs.
+    this.beasts?.update(dt, world.minutes, place);
 
     const body = world.players[local].body;
     const imposed = this.imposed;
