@@ -118,6 +118,12 @@ export interface HarvestLookSettings {
       readonly state: string;
       readonly beyond: number;
       readonly shadow: boolean;
+      /**
+       * L'hiver, au fond du bois, l'ombre d'un arbre nu: la forme d'ombre de l'essence réduite à ce
+       * que couvrent ses branches. Entière, elle posait une nappe d'ombre pleine à côté des ombres
+       * de branches de la lisière. Absent: entière.
+       */
+      readonly nakedShrink?: number;
       readonly shadowShrink: number;
       /** Côté (m) des morceaux de tuile où se rangent les ombres portées. */
       readonly shadowChunk: number;
@@ -209,6 +215,7 @@ export const HARVEST_LOOK: HarvestLookSettings = {
       beyond: 3,
       shadow: true,
       shadowShrink: 0.96,
+      nakedShrink: 0.35,
       shadowChunk: 16,
       deepShadow: 'shade',
       variants: false,
