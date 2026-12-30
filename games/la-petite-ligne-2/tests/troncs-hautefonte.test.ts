@@ -43,4 +43,9 @@ describe('les troncs d’Hautefonte', () => {
       if (shop.unattended?.pages !== undefined)
         expect(shop.hours.from, shop.id).toBeGreaterThanOrEqual(dayStart);
   });
+
+  it('la table à pain porte un vrai tronc à fente, pas un autre meuble qui vend', () => {
+    const tronc = place.map.objects.find((o) => o.id === 'depot-pain-tronc');
+    expect(tronc?.type).toBe('tronc-a-fente');
+  });
 });

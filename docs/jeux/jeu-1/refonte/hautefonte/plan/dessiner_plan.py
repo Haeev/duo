@@ -18,6 +18,7 @@ Lancer: python3 -I dessiner_plan.py   (puis rsvg-convert pour les PNG, voir plan
 """
 
 import functools
+import hashlib
 import importlib.util
 import heapq
 import json
@@ -2712,6 +2713,8 @@ COMMERCES_IMMEUBLES = {
     'g-terminus-2-n': ['librairie', 'pharmacie', 'mercerie', 'bazar', 'cremerie'],
     'g-terminus-2-e': ['tabac', 'cremerie', 'bazar', 'horlogerie', 'fleuriste'],          # la crémerie et ses bidons (y 440)
 }
+# Les faces qui donnent sur la cour de la loge (question 68): on ne tient pas boutique dans une cour de logements.
+COTES_SUR_COUR = {'g-aiguilleurs-e-n': ['sud'], 'g-aiguilleurs-e-e': ['sud', 'ouest'], 'g-aiguilleurs-e-e2': ['ouest']}
 _HALLE = {'base': 'immeuble', 'niveaux': 1, 'corniche': 6, 'toit': 'deux-pans', 'rdc': 'edifice', 'facades': ['brique'],
           'note': "halle de remisage de brique, un niveau de 6 m, pignon et porte cochère sur le boulevard, une voie par porte"}
 HALLES_DEPOT_Y = [386.75, 397.25, 407.75]      # milieu des portes cochères (plan)
@@ -3059,7 +3062,7 @@ POSES_DENSITE = [
      "borne-fontaine du terre-plein des tilleuls, au débouché de la rue de l'Horloge: on y boit en allant au tram"),
     ('colonne-bd', 'colonne-d-affiches', 187.5, 370.5, 0,
      "colonne d'affiches du terre-plein, face à l'arrêt du tram: on lit le programme en attendant la Ceinture"),
-    ('caisse-bd', 'caisse-de-legumes', 188.5, 414.5, 0,
+    ('caisse-bd', 'caisse-de-legumes', 189.5, 414.5, 0,
      "cagettes du primeur du coin de la rue du Terminus, sorties sur le terre-plein à côté des seaux du fleuriste"),
     ('abri-arret', 'abri-de-tram', 210, 363.5, 3,
      "l'abri de l'arrêt « Gare », sur le quai du tram, entre le poteau et le banc: on y attend la Ceinture à couvert"),
@@ -3375,7 +3378,7 @@ POSES_DENSITE += [('feu-' + i, 'brasero', x, y, 0, pq, quand) for i, x, y, quand
 # horloges de rue sont à côté d'un candélabre, jamais à sa place: on lit l'heure à sa lumière.
 POSES_DENSITE += [
     ('bd-candelabre-terminus', 'candelabre', 188.5, 424.5, 0, "candélabre au coin de la rue du Terminus: il éclaire l'angle, le trottoir et la colonne d'affiches"),
-    ('bd-colonne-terminus', 'colonne-d-affiches', 190.5, 424.5, 0, "colonne d'affiches sur la ligne des tilleuls, à deux pas du candélabre: le programme du cabaret se lit à l'heure où l'on y va, le trottoir reste libre"),
+    ('bd-colonne-terminus', 'colonne-d-affiches', 190.5, 424.5, 0, "colonne d'affiches au bord de la bordure, un mètre devant la rangée des tilleuls, à deux pas du candélabre: le programme du cabaret se lit à l'heure où l'on y va, le trottoir reste libre"),
     ('lamp-candelabre-cite', 'candelabre', 125.5, 428.5, 0, "candélabre au bord de la Lampisterie, au sud du passage: l'angle de la Cité, le feu des livreurs et la table à pain s'éclairent"),
     ('bd-horloge-terminus', 'horloge-sur-pied', 190.5, 426.5, 0, "horloge à quatre cadrans au coin de la rue du Terminus et du boulevard, au bord de la bordure, sous la lumière du candélabre: on voit si l'on a le temps d'attraper son tram"),
     ('lamp-horloge-cite', 'horloge-sur-pied', 127.5, 433, 0, "horloge à quatre cadrans contre la façade de la Cité, entre la table à pain et la boîte aux lettres, sous la lumière du candélabre: les cheminots de la Cité y règlent leur montre en partant au service"),
@@ -3451,6 +3454,10 @@ CONDITIONS = {
                                'when': [{'type': 'time_is', 'from': 360, 'to': 1260}]},
     'depot-de-pain-ouvert': {'pourquoi': "la table d'Eustache sort garnie à 6 h 30, avec la première fournée, et rentre à 19 h: posée, elle vend",
                              'when': [{'type': 'time_is', 'from': 390, 'to': 1140}]},
+    'kiosque-ouvert': {'pourquoi': "Nanou sort son ardoise en ouvrant le kiosque, à 5 h 30, et la rentre à 21 h",
+                       'when': [{'type': 'time_is', 'from': 330, 'to': 1260}]},
+    'terrasses-servies': {'pourquoi': "l'ardoise d'un café sort et rentre avec ses chaises: de 7 h à 23 h, comme toutes les terrasses de la ville",
+                          'when': [{'type': 'time_is', 'from': 420, 'to': 1380}]},
     'boutiques-ouvertes': {'pourquoi': "ce qu'un commerçant sort sur le trottoir, il le rentre: de 8 h à 19 h",
                            'when': [{'type': 'time_is', 'from': 480, 'to': 1140}]},
 }
@@ -3476,6 +3483,8 @@ QUAND |= {pid: 'etals-ouverts' for pid in (
     'gateaux-parvis', 'gateaux-cagette', 'gateaux-ardoise')}
 QUAND |= {pid: 'buvette-ouverte' for pid in ('buvette-quai-9', 'cagette-buvette', 'ardoise-buvette')}
 QUAND['caisse-bd'] = 'boutiques-ouvertes'
+QUAND['kiosque-ardoise'] = 'kiosque-ouvert'
+QUAND['buffet-ardoise'] = 'terrasses-servies'
 QUAND |= {pid: 'marche-ouvert' for pid in (
     'marche-tonneau', 'marche-caisse', 'marche-etal-1', 'marche-cagette-1', 'marche-cagette-2', 'marche-cagette-5',
     'marche-sacs-1', 'marche-ardoise-1', 'marche-cagette-3', 'marche-etal-2', 'marche-cagette-4', 'marche-cagette-6', 'marche-ardoise-2')}
@@ -3683,7 +3692,8 @@ def exporter_prototype(ecrire=True):
             return
         bats.append({'id': bid, 'nom': nom, 'rect': rr, 'porte': _lieu(porte) if porte else None, 'noeud': noeud,
                      'qui': qui, 'raison': raison, 'acte': 1, 'ancien': None, 'interieur': interieur or INTERIEURS_IMMEUBLES.get(bid), 'sur_rail': None,
-                     'gabarit': dict(gab, commerces=COMMERCES_IMMEUBLES[bid]) if bid in COMMERCES_IMMEUBLES else gab})
+                     'gabarit': dict(gab, **({'commerces': COMMERCES_IMMEUBLES[bid]} if bid in COMMERCES_IMMEUBLES else {}),
+                                     **({'cour': COTES_SUR_COUR[bid]} if bid in COTES_SUR_COUR else {}))})
 
     ajouter('siege', "l'Hôtel de la Compagnie (siège)", (8, 281, 37, 39), (40, 320), 'siege',
             'Compagnie: guichet des badges, archives, bureau 512',
@@ -4057,8 +4067,6 @@ ENDROITS = [
 VIDES_VOULUS = [
     ('quai 9 bis', (48.5, 309, 47.5, 5),
      "« personne n'y passe » (HF/03): la coulisse de la Petite Ligne; son calme fait éclater la rame de la voie 9 à 4 m (cahier 4.1). Ses repères (banc, lanternes, avis, horloge) restent posés"),
-    ('cour du siège', (45, 281, 3.5, 38),
-     "lieu de scène (compter ses pas, étape fenetre-en-trop), cachée de la caméra par sa façade (plan, section 9)"),
     ('chaussée du tram, Ceinture', (204.5, 357, 3, 91),
      "le tram passe: rien n'y est posé, rien n'y compte (cahier 4.1)"),
     ('chaussée du tram, Rapide', (200.5, 357, 3, 9),
@@ -4140,12 +4148,14 @@ def apport_element(typ, briques, ident=''):
     v = f = i = 0
     manque = []
     for b in briques:
+        if b == 'perform' and len(briques) > 1:
+            continue                             # « Jouer ici » s'efface sans instrument en main (`inert`): un banc sert à s'asseoir
         if b in BRIQUES_FAIRE:
             f, i = 1, 1
         elif b in BRIQUES_INTERAGIR:
             i = 1
         elif b in BRIQUES_NOUVELLES:
-            v, i = 1, 1
+            v, i = (0 if b == 'wait' else 1), 1      # un quai où l'on attend n'est pas quelque chose à voir
         if b in BRIQUES_DONNEE_DU_LIEU:
             manque.append(BRIQUES_DONNEE_DU_LIEU[b])
     ajouts = [DENSITE_TYPE[typ]] if typ in DENSITE_TYPE else []
@@ -4324,8 +4334,37 @@ def grille_densite(proto):
     return cases
 
 
-def mesurer_densite(proto, seulement_actifs=False):
-    elems = [e for e in elements_densite(proto) if e['etat'] == 'actif' or not seulement_actifs]
+LAMPES_DE_FAMILLE = {'reverbere': 5.2, 'lampe': 3.6, 'applique': 3.4}      # `INK_SETTINGS.lampFamilies` (m)
+RAYON_BRAISE = 2.2                                                         # `INK_SETTINGS.emberLamp` (m)
+
+
+def lampes_densite(proto):
+    """Ce qui éclaire le sol: (x, y, rayon, quand). Le rayon est celui du modèle livré; les fenêtres et les vitrines n'y sont pas."""
+    with open(os.path.join(JEU, 'assets', 'commun', 'decors', 'decors.json'), encoding='utf-8') as fh:
+        modeles = json.load(fh)['models']
+    out = []
+    for m_ in proto['poses'] + proto['generes']:
+        with open(os.path.join(JEU, 'donnees', 'commun', 'meubles', m_['type'] + '.json'), encoding='utf-8') as fh:
+            mod = modeles.get(json.load(fh)['model'], {})
+        rayon = mod.get('light', {}).get('radius') or LAMPES_DE_FAMILLE.get(mod.get('family'))
+        if rayon is None and 'brasero' in m_['type']:
+            rayon = RAYON_BRAISE
+        if rayon:
+            out.append((m_['x'], m_['y'], rayon, CONDITIONS[m_['quand']]['when'] if m_.get('quand') else []))
+    return out
+
+
+def nuit_eclairee(proto):
+    """Part des centres qui tiennent à 22 h si l'on ne garde que ce qu'une lampe éclaire (relecture VH02). À côté du tableau: la
+    règle de nuit du cahier ne demande pas la lumière, elle ne change pas."""
+    lib, minute = HEURES_DENSITE[-1]
+    lampes = [q for q in lampes_densite(proto) if all(_vrai_a(c, minute) for c in q[3])]
+    res = mesurer_densite(proto, garder=lambda e: any(math.hypot(e['x'] - x, e['y'] - y) <= r_ for x, y, r_, _ in lampes))
+    return {typ: (t_['ok'], t_['centres']) for typ, t_ in res['heures'][lib][2].items()}
+
+
+def mesurer_densite(proto, seulement_actifs=False, garder=lambda e: True):
+    elems = [e for e in elements_densite(proto) if (e['etat'] == 'actif' or not seulement_actifs) and garder(e)]
     cases = grille_densite(proto)
     couloirs, zones_foule = couloirs_foule(proto['noeuds'])
     # bande de chaque couloir, une fois
@@ -4536,41 +4575,52 @@ def depassements_densite(res):
     for lib, (minute, nuit, par_type, _) in res['heures'].items():
         for typ, t_ in sorted(par_type.items()):
             sv, sf, si, trajet_max, vide_max, _ = SEUILS_DENSITE[typ]
-            if nuit and typ != 'place':
-                continue
             r, p = t_['vide']
             if r > vide_max and not excepte(typ, p, 'vide'):
-                out.append((lib, typ, 'vide', '%s m en (%s; %s), seuil %d m' % (nombre(r, 1), nombre(p[0], 1), nombre(p[1], 1), vide_max)))
+                out.append((lib, typ, 'vide', r, '%s m en (%s; %s), seuil %d m' % (nombre(r, 1), nombre(p[0], 1), nombre(p[1], 1), vide_max)))
             if t_.get('creux_max'):
                 xs = [c[0] for c in t_['creux_max']]
                 ys = [c[1] for c in t_['creux_max']]
                 cp = (sum(xs) / len(xs) + 0.5, sum(ys) / len(ys) + 0.5)
                 if not excepte(typ, cp, 'vide'):
-                    out.append((lib, typ, 'creux', '%d m² de x %d à %d, y %d à %d' % (len(xs), min(xs), max(xs) + 1, min(ys), max(ys) + 1)))
+                    out.append((lib, typ, 'creux', len(xs), '%d m² de x %d à %d, y %d à %d' % (len(xs), min(xs), max(xs) + 1, min(ys), max(ys) + 1)))
             tr = t_.get('trajet')
             if tr and tr[0] > trajet_max and not excepte(typ, ((tr[1][0] + tr[2][0]) / 2, (tr[1][1] + tr[2][1]) / 2), 'trajet'):
-                out.append((lib, typ, 'trajet', '%d m de (%s; %s) à (%s; %s), seuil %d m' % (
+                out.append((lib, typ, 'trajet', tr[0], '%d m de (%s; %s) à (%s; %s), seuil %d m' % (
                     tr[0], nombre(tr[1][0], 1), nombre(tr[1][1], 1), nombre(tr[2][0], 1), nombre(tr[2][1], 1), trajet_max)))
-            if not nuit and t_['centres']:
+            if t_['centres']:
                 part = t_['ok'] / t_['centres']
                 if part < 0.95:
                     pire = max(t_['manque'].items(), key=lambda kv: len(kv[1]))
-                    out.append((lib, typ, 'cadres', '%d %% des centres tiennent (seuil 95 %%); il manque surtout %s (%d centres, par ex. (%s; %s))' % (
+                    out.append((lib, typ, 'cadres', -part, '%d %% des centres tiennent (seuil 95 %%); il manque surtout %s (%d centres, par ex. (%s; %s))' % (
                         round(100 * part), pire[0], len(pire[1]), nombre(pire[1][0][0], 1), nombre(pire[1][0][1], 1))))
-    # un dépassement par type et par mesure: le pire (premier rencontré dans l'ordre des heures), avec ses heures
+    # un dépassement par type et par mesure: ses heures, et la pire en chiffres
     groupes = {}
-    for lib, typ, mes, txt in out:
-        g = groupes.setdefault((typ, mes), [[], txt])
-        g[0].append(lib)
-    out = [(', '.join(h), typ, mes, txt) for (typ, mes), (h, txt) in groupes.items()]
+    for lib, typ, mes, poids, txt in out:
+        groupes.setdefault((typ, mes), []).append((poids, lib, txt))
+    out = []
+    for (typ, mes), g in groupes.items():
+        _, lib, txt = max(g, key=lambda q: q[0])
+        out.append((', '.join(q[1] for q in g), typ, mes, txt if len(g) == 1 else 'à %s: %s' % (lib, txt)))
     erreurs = ['exception de densité qui ne sert plus: %s, %s (%s)' % (t, m_, raison)
                for k, (t, r, m_, raison) in enumerate(EXCEPTIONS_DENSITE) if k not in servies]
     erreurs += ['vide voulu sans raison: %s' % nom for nom, _, raison in VIDES_VOULUS if not raison.strip()]
     return out, erreurs
 
 
-def tableaux_densite(res, res_moteur, deps):
+def tableaux_densite(res, res_moteur, deps, eclairee):
     t = {}
+    l = ['| À 22 h | ' + ' | '.join(NOM_ENDROIT[typ] for typ in SEUILS_DENSITE if typ in eclairee) + ' |', '|---|' + '---|' * sum(typ in eclairee for typ in SEUILS_DENSITE)]
+    par_type = res['heures'][HEURES_DENSITE[-1][0]][2]
+    for nom, vals in (('règle du cahier', {k: (v['ok'], v['centres']) for k, v in par_type.items()}), ("sans ce qui n'est dans aucune flaque de lumière", eclairee)):
+        l.append('| %s | ' % nom + ' | '.join('%d %%' % round(100 * vals[typ][0] / max(1, vals[typ][1])) for typ in SEUILS_DENSITE if typ in eclairee) + ' |')
+    t['densite-nuit'] = '\n'.join(l)
+    # L'empreinte dit de quel relevé viennent ces tableaux: `tests/densite-vivante.test.ts` la compare.
+    with open(os.path.join(ICI, 'vivant-densite.json'), 'rb') as fh:
+        brut = fh.read()
+    vivant, vues = json.loads(brut), sum(e['type'] == 'devanture' for e in res['elements'])
+    t['densite-releve'] = 'Relevé du jeu: %d vitrines, dont %d sur un sol où l\'on marche; clients assis: %s. Empreinte `%s`.' % (
+        len(vivant['vitrines']), vues, ', '.join('%d à %s' % (len(vivant['clients'][str(m)]), lib) for lib, m in HEURES_DENSITE), hashlib.sha1(brut).hexdigest()[:12])
     l = ['| Type d\'endroit | Seuils (VOIR, FAIRE, INTERAGIR; trajet; vide) | Heure | Centres qui tiennent (plan / moteur) | Plus grand vide | Surface creuse | Plus long trajet sans rencontre |',
          '|---|---|---|---|---|---|---|']
     for typ in SEUILS_DENSITE:
@@ -4660,7 +4710,7 @@ def main():
         f.write(dessiner_chaleur(dens))
     if os.path.exists(os.path.join(ICI, 'plan.md')):
         t_ = tableaux(m)
-        t_.update(tableaux_densite(dens, dens_moteur, deps))
+        t_.update(tableaux_densite(dens, dens_moteur, deps, nuit_eclairee(proto)))
         injecter(t_)
     for lib, typ, mes, txt in deps:
         print('DÉPASSEMENT (densité, %s, %s, %s): %s' % (lib, NOM_ENDROIT[typ], mes, txt))
