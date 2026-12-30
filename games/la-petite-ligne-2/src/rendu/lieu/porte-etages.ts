@@ -6,6 +6,9 @@
 import type { BufferGeometry, Color } from 'three';
 import type { MapDef } from '../../donnees/schemas/lieu';
 import type { GeometryBuilder } from './geometrie';
+import type { EdgeField, EdgeSource } from './lisieres';
+import type { EdgeSettings } from './reglages-lisieres';
+import type { Slab } from './relief';
 import type { BuildingShape } from './terrain-rendu';
 
 interface Rect {
@@ -13,6 +16,15 @@ interface Rect {
   readonly y0: number;
   readonly x1: number;
   readonly y1: number;
+}
+
+/** Le bord lissé des routes, et leur dallage qui déborde dessous. */
+export interface SmoothRoads {
+  readonly field: EdgeField;
+  /** Case dallée, et la case de route qu'elle prolonge (elle-même sur la route). */
+  readonly spread: ReadonlyMap<number, number>;
+  /** Le pavé tel que le bord dessiné le taille; `null`: tout entier dehors. */
+  trim(slab: Slab): Slab | null;
 }
 
 /** Ce que le rendu d'un lieu en étages demande à l'altitude de base. */
@@ -25,6 +37,15 @@ export interface Storeys {
   lift(geometry: BufferGeometry): void;
   /** Escaliers et murs de soutènement d'une tuile, dans un constructeur vide; `null`: aucun. */
   parts(builder: GeometryBuilder, tint: Color, rect: Rect): BufferGeometry | null;
+  /**
+   * Bords lissés des routes en biais et de leurs murs: le champ que lit la teinte du sol, et que
+   * suivent les sommets levés. `build` est `EdgeField`, resté au démarrage.
+   */
+  roads(
+    source: EdgeSource,
+    paved: (index: number) => boolean,
+    build: (s: EdgeSource, e: EdgeSettings) => EdgeField,
+  ): SmoothRoads;
   /** Altitude (m) de la porte d'un bâtiment: son sol, et celui de son modèle livré. */
   seat(id: string): number;
   /** Le bâtiment posé à l'altitude de sa porte. */
