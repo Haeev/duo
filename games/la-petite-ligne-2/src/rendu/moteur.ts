@@ -685,6 +685,8 @@ class Engine implements GameRenderer {
   };
   /** Temps restant du fondu de sommeil (s), 0: aucun. */
   private sleepFade = 0;
+  /** Lumière du fondu de sommeil à cette image (0 à 1). */
+  private sleepLight = 1;
   /** Espaces du lieu (le dehors et ses pièces), `null` pour un lieu sans pièce. */
   private spaces: Spaces | null = null;
   /** Espace dessiné: la pièce du joueur local, `null` dehors; `undefined`: pas encore posé. */
@@ -816,14 +818,13 @@ class Engine implements GameRenderer {
 
   /** Exposition du fondu de sommeil: 1 hors fondu, descend à 0, tient, puis remonte. */
   private fadeExposure(dt: number): number {
-    if (this.sleepFade <= 0) return 1;
     this.sleepFade = Math.max(0, this.sleepFade - dt);
     const { seconds, holdPart } = RENDER_SETTINGS.sleepFade;
     const progress = 1 - this.sleepFade / seconds;
     const ramp = (1 - holdPart) / 2;
-    if (progress < ramp) return 1 - progress / ramp;
-    if (progress < ramp + holdPart) return 0;
-    return (progress - ramp - holdPart) / ramp;
+    // Descend, tient, remonte: la plus claire des deux pentes, jamais sous 0.
+    this.sleepLight = Math.max(0, 1 - progress / ramp, (progress - ramp - holdPart) / ramp);
+    return this.sleepLight;
   }
 
   /** Passe au noir dès cette image, même si son exposition est déjà calculée. */
@@ -1636,9 +1637,8 @@ class Engine implements GameRenderer {
 
   passing(): boolean {
     if (this.passage.blind) return true;
-    const { seconds, holdPart } = RENDER_SETTINGS.sleepFade;
-    // La nuit: jusqu'au milieu de la remontée.
-    return this.sleepFade > (seconds * (1 - holdPart)) / 4;
+    // La nuit: seulement tant que l'image ne se lit pas (0,7 s sur 1,6).
+    return this.sleepLight < RENDER_SETTINGS.sleepFade.readable;
   }
 
   blind(): boolean {
