@@ -54,7 +54,7 @@
           "by": "duo"
         }
       ],
-      "next": "l1"
+      "next": "ouverture-l1"
     },
     "l1": {
       "kind": "line",
@@ -72,7 +72,7 @@
           "by": "duo"
         }
       ],
-      "next": "l2"
+      "next": "ouverture-l2"
     },
     "l2": {
       "kind": "line",
@@ -96,6 +96,66 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Mon oncle fleurissait la sienne de capucines. Ça grimpe, ça s'accroche, ça gêne la manœuvre. Il disait: « Justement. »",
+      "next": null
+    },
+    "ouverture-l1": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 1020,
+              "to": 1320
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.les-lisses-en-fleurs",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l1-manquee"
+        }
+      ],
+      "otherwise": "l1"
+    },
+    "l1-manquee": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Pour fleurir les lisses, il fallait quatre mains de plus. Les vôtres. J'ai regardé ma montre jusqu'à dix-sept heures. L'an prochain, dès dix heures.",
+      "next": null
+    },
+    "ouverture-l2": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 1020,
+              "to": 1320
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.les-lisses-en-fleurs",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l2-manquee"
+        }
+      ],
+      "otherwise": "l2"
+    },
+    "l2-manquee": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "L'autre lisse attendait ta moitié. Un passage à niveau, ça se garde à deux. Vous nous avez manqué. Ce n'est pas dans le règlement, mais c'est noté.",
       "next": null
     }
   }

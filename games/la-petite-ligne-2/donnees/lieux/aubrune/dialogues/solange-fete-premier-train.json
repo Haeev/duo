@@ -73,7 +73,7 @@
           "by": "duo"
         }
       ],
-      "next": "l2"
+      "next": "ouverture-l2"
     },
     "l2": {
       "kind": "line",
@@ -97,6 +97,36 @@
       "kind": "line",
       "speaker": "solange",
       "text": "J'ai coiffé tout le bourg pour l'occasion. Même Basile. Il a dit: « Court. » J'ai fait court. Il a dit: « Bien. » Triomphe.",
+      "next": null
+    },
+    "ouverture-l2": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 1140,
+              "to": 1320
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.l-appel-du-registre",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l2-manquee"
+        }
+      ],
+      "otherwise": "l2"
+    },
+    "l2-manquee": {
+      "kind": "line",
+      "speaker": "solange",
+      "text": "On vous a gardé le premier rôle jusqu'à dix-neuf heures. Puis il a fallu jouer sans vous. L'an prochain, venez avant l'appel.",
       "next": null
     }
   }

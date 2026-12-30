@@ -72,7 +72,7 @@
           "by": "duo"
         }
       ],
-      "next": "l2"
+      "next": "ouverture-l2"
     },
     "l2": {
       "kind": "line",
@@ -96,6 +96,36 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "Le premier matin, je vous ai parlé d'un car. Il n'y a jamais eu de car. ... N'en parlons plus. Reprends de la tourte.",
+      "next": null
+    },
+    "ouverture-l2": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 1140,
+              "to": 1320
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.l-appel-du-registre",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l2-manquee"
+        }
+      ],
+      "otherwise": "l2"
+    },
+    "l2-manquee": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Le registre est clos depuis dix-neuf heures. Il y manquait deux gardes. Je n'ai rien écrit. L'an prochain, soyez sur le quai dès dix heures.",
       "next": null
     }
   }

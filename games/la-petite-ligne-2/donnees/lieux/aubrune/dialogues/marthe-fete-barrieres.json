@@ -90,12 +90,42 @@
           "by": "duo"
         }
       ],
-      "next": "l3"
+      "next": "ouverture-l3"
     },
     "l3": {
       "kind": "line",
       "speaker": "marthe",
       "text": "Je sonnerai à dix-sept heures. Un coup par lisse. Deux coups, donc. Honorine en voulait douze: c'est non.",
+      "next": null
+    },
+    "ouverture-l3": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 1020,
+              "to": 1320
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.les-lisses-en-fleurs",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l3-manquee"
+        }
+      ],
+      "otherwise": "l3"
+    },
+    "l3-manquee": {
+      "kind": "line",
+      "speaker": "marthe",
+      "text": "Dix-sept heures ont sonné et vous n'étiez pas à la barrière. J'ai sonné quand même. L'an prochain, venez dès dix heures. Je compterai.",
       "next": null
     }
   }

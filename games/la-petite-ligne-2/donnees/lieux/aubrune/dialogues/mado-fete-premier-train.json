@@ -91,12 +91,42 @@
           "by": "duo"
         }
       ],
-      "next": "l3"
+      "next": "ouverture-l3"
     },
     "l3": {
       "kind": "line",
       "speaker": "mado",
       "text": "J'ai serti le verre de la lanterne, tu te souviens ? Ce soir, on la lève. Si le verre tombe, je ne suis pas là, je n'ai jamais existé.",
+      "next": null
+    },
+    "ouverture-l3": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 1140,
+              "to": 1320
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.l-appel-du-registre",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l3-manquee"
+        }
+      ],
+      "otherwise": "l3"
+    },
+    "l3-manquee": {
+      "kind": "line",
+      "speaker": "mado",
+      "text": "Le verre de la lanterne, je l'avais serti pour vous deux ! Ha ! Il tiendra bien un an de plus. On la lèvera l'hiver prochain. Mais à l'heure.",
       "next": null
     }
   }

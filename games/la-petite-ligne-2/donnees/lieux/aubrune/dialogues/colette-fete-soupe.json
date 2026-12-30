@@ -73,7 +73,7 @@
           "by": "duo"
         }
       ],
-      "next": "l2"
+      "next": "ouverture-l2"
     },
     "l2": {
       "kind": "line",
@@ -97,6 +97,36 @@
       "kind": "line",
       "speaker": "colette",
       "text": "La panade de Berthe est bonne. Voilà, c'est dit. Si tu le répètes à Odette, je nierai, et elle fera semblant de me croire.",
+      "next": null
+    },
+    "ouverture-l2": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 1020,
+              "to": 1320
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.les-marmites-de-la-place",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l2-manquee"
+        }
+      ],
+      "otherwise": "l2"
+    },
+    "l2-manquee": {
+      "kind": "line",
+      "speaker": "colette",
+      "text": "On n'a pas de verdict, finalement: il manquait le jury. Odette dit qu'on a gagné. Berthe aussi. L'an prochain, venez nous départager.",
       "next": null
     }
   }

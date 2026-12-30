@@ -73,7 +73,7 @@
           "by": "duo"
         }
       ],
-      "next": "l2"
+      "next": "ouverture-l2"
     },
     "l2": {
       "kind": "line",
@@ -97,6 +97,36 @@
       "kind": "line",
       "speaker": "odette",
       "text": "La panade de Berthe ? Très bien. Pour une panade. C'est du pain mouillé, quand même. Je n'ai rien dit, tu n'as rien entendu.",
+      "next": null
+    },
+    "ouverture-l2": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 1020,
+              "to": 1320
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.les-marmites-de-la-place",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l2-manquee"
+        }
+      ],
+      "otherwise": "l2"
+    },
+    "l2-manquee": {
+      "kind": "line",
+      "speaker": "odette",
+      "text": "La nôtre était la meilleure. Tu n'y étais pas, ta moitié non plus: il faudra me croire. Ou revenir la goûter l'an prochain, avant dix-sept heures.",
       "next": null
     }
   }

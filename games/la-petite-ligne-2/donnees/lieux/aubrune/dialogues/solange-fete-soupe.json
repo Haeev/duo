@@ -73,7 +73,7 @@
           "by": "duo"
         }
       ],
-      "next": "l2"
+      "next": "ouverture-l2"
     },
     "l2": {
       "kind": "line",
@@ -97,6 +97,36 @@
       "kind": "line",
       "speaker": "solange",
       "text": "J'ai goûté en fermant les yeux, comme au théâtre quand la pièce est mauvaise. Là, c'était pour mieux sentir. Nuance.",
+      "next": null
+    },
+    "ouverture-l2": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 1020,
+              "to": 1320
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.les-marmites-de-la-place",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l2-manquee"
+        }
+      ],
+      "otherwise": "l2"
+    },
+    "l2-manquee": {
+      "kind": "line",
+      "speaker": "solange",
+      "text": "Quand le jury ne vient pas, au théâtre, on joue quand même. Ici, on a mangé quand même. L'an prochain, soyez là au lever du rideau: dix heures.",
       "next": null
     }
   }

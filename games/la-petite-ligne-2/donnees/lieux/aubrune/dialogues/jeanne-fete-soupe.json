@@ -73,7 +73,7 @@
           "by": "duo"
         }
       ],
-      "next": "l2"
+      "next": "ouverture-l2"
     },
     "l2": {
       "kind": "line",
@@ -97,6 +97,36 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Je n'aime pas la soupe. Mais j'aime le concours. Alors je goûte en fermant le nez. Ça compte, Honorine l'a dit.",
+      "next": null
+    },
+    "ouverture-l2": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 1020,
+              "to": 1320
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.les-marmites-de-la-place",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l2-manquee"
+        }
+      ],
+      "otherwise": "l2"
+    },
+    "l2-manquee": {
+      "kind": "line",
+      "speaker": "jeanne",
+      "text": "Vous n'étiez pas là pour la louche, ta moitié et toi. Honorine l'a gardée sur ses genoux. Elle n'a interdit aucun poireau. Aucun.",
       "next": null
     }
   }

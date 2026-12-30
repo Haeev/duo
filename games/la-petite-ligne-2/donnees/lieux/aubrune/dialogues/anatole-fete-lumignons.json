@@ -72,7 +72,7 @@
           "by": "duo"
         }
       ],
-      "next": "l2"
+      "next": "ouverture-l2"
     },
     "l2": {
       "kind": "line",
@@ -96,6 +96,31 @@
       "kind": "line",
       "speaker": "anatole",
       "text": "On allume pour ceux qui partent, je crois. Je pars toutes les nuits. Je ne savais pas que c'était pour moi aussi.",
+      "next": null
+    },
+    "ouverture-l2": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.la-cire-et-la-meche",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l2-manquee"
+        }
+      ],
+      "otherwise": "l2"
+    },
+    "l2-manquee": {
+      "kind": "line",
+      "speaker": "anatole",
+      "text": "Pas de lumignon à votre barrière. Dis à ta moitié que j'ai ralenti quand même. Colonne « voyageurs attendus », j'ai mis un point d'interrogation.",
       "next": null
     }
   }

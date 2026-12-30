@@ -73,7 +73,7 @@
           "by": "duo"
         }
       ],
-      "next": "l2"
+      "next": "ouverture-l2"
     },
     "l2": {
       "kind": "line",
@@ -97,6 +97,36 @@
       "kind": "line",
       "speaker": "lucie",
       "text": "J'ai accroché une enveloppe vide à la lisse, avec les fleurs. Pour les lettres qui arriveront. Ça compte comme une fleur, non ?",
+      "next": null
+    },
+    "ouverture-l2": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 1020,
+              "to": 1320
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.les-lisses-en-fleurs",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l2-manquee"
+        }
+      ],
+      "otherwise": "l2"
+    },
+    "l2-manquee": {
+      "kind": "line",
+      "speaker": "lucie",
+      "text": "Ha ! Sur ma photo de dix heures, il y a deux places vides, côté manivelle. Je vous y ai laissé du ciel. On la refait l'an prochain ?",
       "next": null
     }
   }

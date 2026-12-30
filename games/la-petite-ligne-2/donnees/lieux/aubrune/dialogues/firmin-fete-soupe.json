@@ -72,7 +72,7 @@
           "by": "duo"
         }
       ],
-      "next": "l2"
+      "next": "ouverture-l2"
     },
     "l2": {
       "kind": "line",
@@ -96,6 +96,36 @@
       "kind": "line",
       "speaker": "firmin",
       "text": "J'ai goûté les deux. Je ne me prononce pas. Un chef de halte ne prend pas parti entre deux voies. Il reprend des deux.",
+      "next": null
+    },
+    "ouverture-l2": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 1020,
+              "to": 1320
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.les-marmites-de-la-place",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l2-manquee"
+        }
+      ],
+      "otherwise": "l2"
+    },
+    "l2-manquee": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Deux marmites, aucun verdict: le jury manquait. Personne n'a perdu. C'est régulier. Mais l'an prochain, présentez-vous dès dix heures.",
       "next": null
     }
   }

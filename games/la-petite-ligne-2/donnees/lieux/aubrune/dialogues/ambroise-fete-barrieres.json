@@ -54,7 +54,7 @@
           "by": "duo"
         }
       ],
-      "next": "l1"
+      "next": "ouverture-l1"
     },
     "l1": {
       "kind": "line",
@@ -96,6 +96,36 @@
       "kind": "line",
       "speaker": "ambroise",
       "text": "Autrefois, la fête commençait quand la pendule marquait dix heures. C'est moi qui la réglais. Ce matin, elle a marqué dix heures. Pile.",
+      "next": null
+    },
+    "ouverture-l1": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 1020,
+              "to": 1320
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.les-lisses-en-fleurs",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l1-manquee"
+        }
+      ],
+      "otherwise": "l1"
+    },
+    "l1-manquee": {
+      "kind": "line",
+      "speaker": "ambroise",
+      "text": "Il est plus de dix-sept heures. De combien, je préfère ne pas le dire. On vous attendait. L'an prochain: dix heures. Pas « vers » dix heures.",
       "next": null
     }
   }

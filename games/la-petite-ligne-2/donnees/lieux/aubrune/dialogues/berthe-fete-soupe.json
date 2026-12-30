@@ -72,7 +72,7 @@
           "by": "duo"
         }
       ],
-      "next": "l2"
+      "next": "ouverture-l2"
     },
     "l2": {
       "kind": "line",
@@ -96,6 +96,36 @@
       "kind": "line",
       "speaker": "berthe",
       "text": "Je ne suis pas venue pour gagner. Je suis venue pour qu'on arrête de dire « c'est du pain mouillé ». Odette l'a dit, je l'ai vue.",
+      "next": null
+    },
+    "ouverture-l2": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 1020,
+              "to": 1320
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.les-marmites-de-la-place",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l2-manquee"
+        }
+      ],
+      "otherwise": "l2"
+    },
+    "l2-manquee": {
+      "kind": "line",
+      "speaker": "berthe",
+      "text": "Ma marmite vous a gardé deux bols jusqu'à dix-sept heures. Après, Barnabé est passé. L'an prochain, venez avant lui: dès dix heures.",
       "next": null
     }
   }

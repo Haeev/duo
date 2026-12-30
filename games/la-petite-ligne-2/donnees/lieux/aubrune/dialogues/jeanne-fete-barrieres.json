@@ -73,7 +73,7 @@
           "by": "duo"
         }
       ],
-      "next": "l2"
+      "next": "ouverture-l2"
     },
     "l2": {
       "kind": "line",
@@ -97,6 +97,36 @@
       "kind": "line",
       "speaker": "jeanne",
       "text": "Quand la lisse remonte, il pleut des pétales. Honorine dit qu'un pétale attrapé au vol, c'est un an de chance. Elle ment peut-être.",
+      "next": null
+    },
+    "ouverture-l2": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 1020,
+              "to": 1320
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.les-lisses-en-fleurs",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l2-manquee"
+        }
+      ],
+      "otherwise": "l2"
+    },
+    "l2-manquee": {
+      "kind": "line",
+      "speaker": "jeanne",
+      "text": "J'avais parié sur l'heure où vous relèveriez la barrière. Personne n'a gagné: vous n'y étiez pas. Je garde les caramels pour l'an prochain.",
       "next": null
     }
   }

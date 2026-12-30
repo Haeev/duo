@@ -72,7 +72,7 @@
           "by": "duo"
         }
       ],
-      "next": "l2"
+      "next": "ouverture-l2"
     },
     "l2": {
       "kind": "line",
@@ -96,6 +96,36 @@
       "kind": "line",
       "speaker": "margot",
       "text": "Quand on est descendus de ce train, on ne connaissait personne. Ce soir, je connais le prénom de tout le quai, et de trois poules.",
+      "next": null
+    },
+    "ouverture-l2": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "time_is",
+              "from": 1140,
+              "to": 1320
+            },
+            {
+              "type": "not",
+              "condition": {
+                "type": "days_since",
+                "key": "scenes.aubrune.l-appel-du-registre",
+                "atMost": 0
+              }
+            }
+          ],
+          "next": "l2-manquee"
+        }
+      ],
+      "otherwise": "l2"
+    },
+    "l2-manquee": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "Tout le bourg a signé le registre avant dix-neuf heures. Même Paulin. Il manque deux noms, les vôtres. On vous a laissé la ligne du bas.",
       "next": null
     }
   }
