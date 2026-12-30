@@ -501,7 +501,7 @@ describe('relecture de la fournée 76 (RF02, RF04, RF05, RF07, RF08)', () => {
     '`ecoute.json` abîmé (%j): dit au journal, le réglage sûr sert (RF08)',
     (raw) => {
       const { table: read, problems } = readListening(raw);
-      expect(read).toEqual({ memoryLagSeconds: 2, townWaitSeconds: 2 });
+      expect(read).toEqual({ memoryLagSeconds: 2, townWaitSeconds: 2, darkWaitSeconds: 10 });
       expect(problems.join()).toMatch(/^ecoute\.json: /);
     },
   );

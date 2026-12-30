@@ -7,7 +7,15 @@ import { LISTENING } from '../src/audio/musique/contexte';
 import type { StageAudio } from '../src/audio/musique/scene';
 import { loadMusicTable } from '../src/audio/musique/table';
 import type { AirScore } from '../src/donnees/schemas/air';
+import { silentSound } from '../src/interface/musique/index';
+import { giveEntry } from '../src/simulation/regles/recompenses';
+import { createDesk } from '../src/simulation/musique/poste';
+import { SIM_DT } from '../src/simulation/noyau/constantes';
+import { idleInput } from '../src/simulation/noyau/entrees';
+import type { GameEvent } from '../src/simulation/noyau/evenements';
+import { step, type AuthoredIntent } from '../src/simulation/noyau/pas';
 import { gameContent, newSim } from './aides';
+import { contentWith, contextOf } from './aides-l3';
 import { ears } from './aides-oreille';
 
 const SCORE = { tempo: 96, startMs: 0, lengthMs: 20_000 } as unknown as AirScore;
@@ -187,6 +195,107 @@ describe('le son d’instrument arrive après la première image', () => {
   });
 });
 
+describe('un duo dont une machine n’a pas son lot', () => {
+  const CANON = 'air-canon-de-la-repetition';
+  const STEP_MS = SIM_DT * 1000;
+
+  /** Joue le canon à deux; `silent`: la machine qui ne reçoit jamais son lot. Rend ce que l'hôte a jugé. */
+  function duo(silent: 0 | 1 | null): {
+    verdicts: readonly (readonly string[])[];
+    finished: Extract<GameEvent, { type: 'music_finished' }>;
+  } {
+    const content = contentWith((files) => {
+      const objects = files['lieux/essai-gare/carte.json']?.objects as object[];
+      objects.push({ id: 'pupitre-1', type: 'pupitre', x: 20, y: 20.9, rotation: 0 });
+    });
+    const sim = newSim(content);
+    Object.assign(sim.world.players[0].body, { x: 18.5, y: 20 });
+    Object.assign(sim.world.players[1].body, { x: 21.5, y: 20 });
+    for (const player of sim.world.players) {
+      player.toolbar[0] = { item: 'cornet', count: 1 };
+      player.selected = 0;
+    }
+    giveEntry(contextOf(sim), 0, CANON);
+    const now = (): number => sim.world.tick * STEP_MS;
+    const queue: AuthoredIntent[] = [];
+    const seats = ([0, 1] as const).map((player) => {
+      const late =
+        player === silent
+          ? createLateStage({ music: { hush: () => undefined }, sessionNow: now } as never, () =>
+              Promise.reject(new Error('absent')),
+            )
+          : null;
+      const desk = createDesk({
+        content,
+        world: () => sim.world,
+        local: () => player,
+        send: (intent) => queue.push({ player, intent }),
+        sessionNow: now,
+        sound: late ?? silentSound(now),
+      });
+      return {
+        desk,
+        load:
+          late === null
+            ? null
+            : (): void => {
+                late.frame();
+              },
+        next: 0,
+      };
+    });
+    const verdicts: string[][] = [[], []];
+    const ends: Extract<GameEvent, { type: 'music_finished' }>[] = [];
+    const tick = (): void => {
+      step(sim, [idleInput(sim.world.tick), idleInput(sim.world.tick)], queue.splice(0));
+      for (const event of [...sim.events]) {
+        if (event.type === 'music_note') verdicts[event.player]?.push(event.verdict);
+        if (event.type === 'music_finished') ends.push(event);
+        for (const { desk } of seats) desk.onEvent(event);
+      }
+      for (const seat of seats) {
+        seat.load?.();
+        seat.desk.frame(STEP_MS);
+        const view = seat.desk.view();
+        if (view.kind !== 'play') continue;
+        // Chacun frappe quand SON air dit que c'est l'heure, une note sur sept en retard.
+        const due = view.mine.notes[seat.next];
+        const late = seat.next % 7 === 3 ? 140 : 0;
+        if (due !== undefined && view.airMs >= due[0] + late) {
+          seat.desk.press(due[1], view.airMs);
+          seat.next += 1;
+        }
+      }
+    };
+    for (const player of [0, 1] as const) {
+      queue.push({
+        player,
+        intent: { type: 'use_brick', target: 'pupitre-1', brick: 'perform' },
+      });
+      tick();
+    }
+    const view = seats[0]?.desk.view();
+    if (view?.kind !== 'book') throw new Error('cahier fermé');
+    seats[0]?.desk.move(view.lines.findIndex(({ air }) => air.id === CANON) - view.selected);
+    seats[0]?.desk.confirm();
+    for (let i = 0; i < 90 / SIM_DT && ends.length === 0; i++) tick();
+    const [finished] = ends;
+    if (finished === undefined) throw new Error('air jamais fini');
+    return { verdicts, finished };
+  }
+
+  it('l’air va au bout, et l’hôte comme l’invité sont jugés comme s’ils l’avaient', () => {
+    const both = duo(null);
+    expect(both.finished.duo).toBe(true);
+    expect(new Set(both.verdicts.flat()).size).toBeGreaterThan(1);
+    for (const silent of [0, 1] as const) {
+      const one = duo(silent);
+      expect(one.verdicts).toEqual(both.verdicts);
+      expect(one.finished.results).toEqual(both.finished.results);
+    }
+  });
+});
+
 describe('image restée noire à l’arrivée', () => {
   it('le thème part à la borne, puis la musique du lieu', async () => {
     const content = gameContent();
@@ -196,7 +305,12 @@ describe('image restée noire à l’arrivée', () => {
     const table = loadMusicTable();
     const theme = table.jingles['arrivee-aubrune']?.file ?? '';
     const pause = { on: false };
-    const heard = await ears(content, () => world, { lit: () => false, paused: () => pause.on });
+    const warn = vi.fn<(message: string) => void>();
+    const heard = await ears(content, () => world, {
+      lit: () => false,
+      paused: () => pause.on,
+      warn,
+    });
     const { darkWaitSeconds } = LISTENING.table;
     await heard.frames(darkWaitSeconds / 2);
     // Une pause ne compte pas: l'image ne pouvait pas s'éclairer.
@@ -205,8 +319,12 @@ describe('image restée noire à l’arrivée', () => {
     pause.on = false;
     await heard.frames(darkWaitSeconds / 2 - 1);
     expect(heard.heard(theme)).toEqual([]);
+    expect(warn).not.toHaveBeenCalled();
     await heard.frames(2);
     expect(heard.heard(theme)).toHaveLength(1);
+    expect(warn.mock.calls).toEqual([
+      [`musique: image noire depuis ${String(darkWaitSeconds)} s, le thème part quand même`],
+    ]);
     await heard.frames(table.timing.arrivalHoldSeconds + 2);
     expect(heard.director.state().track).toBe('bourg-matin');
     heard.dispose();

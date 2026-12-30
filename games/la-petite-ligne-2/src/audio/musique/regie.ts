@@ -449,7 +449,12 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   const seen = (): boolean => lit() || darkFor >= LISTENING.table.darkWaitSeconds;
   function countDark(dt: number): void {
     if (theme === null || lit()) darkFor = 0;
-    else if (!paused() && clock >= theme.at) darkFor += dt;
+    else if (!paused() && clock >= theme.at) {
+      const { darkWaitSeconds: most } = LISTENING.table;
+      if (darkFor < most && darkFor + dt >= most)
+        warn(`musique: image noire depuis ${String(most)} s, le thème part quand même`);
+      darkFor += dt;
+    }
   }
 
   /** À chaque image: ce qui attendait son tour. */
