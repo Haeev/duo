@@ -55,7 +55,7 @@ import { createArchiveScreenOnDemand } from './rapprochements/a-la-demande';
 import { createServiceScreenOnDemand } from './service/a-la-demande';
 import { tram as tramDoor } from '../simulation/tramway/porte';
 import { createTramScreenOnDemand } from './tramway/a-la-demande';
-import type { TramNotice } from './tramway/index';
+import type { LateNotice, TramNotice } from './tramway/index';
 import type { SkittlesInput } from './quilles/index';
 import type { SkittlesTable } from '../simulation/quilles/table';
 import type { StageSoundPort } from './musique/index';
@@ -489,7 +489,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     return view.localIndex();
   }
 
-  function tramSays(notice: TramNotice | null): void {
+  function tramSays(notice: TramNotice | LateNotice | null): void {
     if (notice !== null) hud.queueNotice('train', notice.text, 0, notice.key);
   }
   function streetSays(notice: string | null): void {

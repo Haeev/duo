@@ -14,7 +14,6 @@ export const FactSchema = v.strictObject({
 });
 export type Fact = v.InferOutput<typeof FactSchema>;
 
-/** Avancement d'une suite de quêtes (moteur au jalon 2). */
 /**
  * Clé de `work`: une étape, ou un plat attendu en remise, `plat:` (chacun le sien), `duo:` (un même,
  * à deux) ou `avant:` (déjà fait dans une partie de la version 2), suivi de l'objet. Le deux-points
@@ -28,6 +27,7 @@ export const WorkKeySchema = v.pipe(
   ),
 );
 
+/** Avancement d'une suite de quêtes (moteur au jalon 2). */
 export const QuestSchema = v.strictObject({
   chapter: IdSchema,
   step: IdSchema,

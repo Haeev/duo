@@ -58,17 +58,21 @@ ETAGES = [
     {'id': 'ecailles', 'n': 2, 'nom': 'Les Écailles', 'alt': (19, 26), 'acte': 3, 'coul': '#D0D3CE',
      'poly': [(0, 106), (160, 106), (160, 132), (0, 132)]},
     {'id': 'grand-rue', 'n': 1, 'nom': 'La Grand-Rue', 'alt': (8, 15), 'acte': 1, 'coul': '#DCD6C8',
-     'poly': [(24, 138), (160, 138), (160, 168), (24, 168)]},
+     'poly': [(28, 138), (160, 138), (160, 163), (129, 163), (129, 165), (54, 165), (54, 166), (28, 166)]},
     {'id': 'terminus', 'n': 0, 'nom': 'Le Terminus', 'alt': (0, 0), 'acte': 1, 'coul': '#E2DCCD',
-     'poly': [(0, 180), (160, 180), (160, 224), (0, 224)]},
+     'poly': [(0, 182), (30, 182), (30, 183), (160, 183), (160, 224), (0, 224)]},
 ]
 # Talus entre étages: pente raide tenue par des murs de pierre sèche, non praticable hors des
-# chemins (rampe, escaliers, lacets). Bandes (y0, y1).
-TALUS = [(24, 26, 60), (70, 72, 24), (100, 106, 0), (132, 138, 0), (168, 180, 0)]
+# chemins (rampe, escaliers, lacets). Bandes (y0, y1, x0); un étage qui y entre passe devant.
+# Talus du Terminus élargi le 2026-12-29 (ADR 0028: 35 degrés au plus, sinon un mur; plan.md 4.6).
+TALUS = [(24, 26, 60), (70, 72, 24), (100, 106, 0), (132, 138, 0), (163, 183, 0)]
+# Murs de soutènement du prototype: ce que le talus ne peut pas tenir (donnees-src, etages.json).
+MURS = [('mur de la Grand-Rue', [(54, 165.5), (128.5, 165.5), (129.5, 163.5), (160, 163.5)]),
+        ('muret aval de la rampe', [(72, 173.9), (96, 178.9), (138, 185)])]
 # Hors jeu: rochers et pentes de la combe (flancs ouest et nord-ouest).
 HORS_JEU = [
     [(0, 0), (60, 0), (60, 26), (24, 26), (24, 70), (4, 72), (4, 100), (0, 100)],
-    [(0, 138), (24, 138), (24, 168), (0, 168)],
+    [(0, 138), (28, 138), (28, 166), (0, 166)],
 ]
 FRONT_CARRIERE = [(0, 100), (22, 100), (22, 106), (5, 106), (5, 132), (0, 132)]  # front de taille
 
@@ -146,6 +150,7 @@ bat('T10', 'maison du chef de gare', (8, 207, 14, 11), 2, 0, (15, 218), 'S', 'at
 bat('T6', 'remise aux machines', (2, 168, 24, 14), 1, 0, (16, 182), 'S', 'neutre', 'terminus', h=9.0)
 bat('T12', "cabine d'aiguillage", (24, 188, 6, 8), 2, 0, (27, 196), 'S', 'attache', 'terminus')
 bat('T9', "château d'eau et guérite", (104, 195, 8, 8), 1, 0, (104, 199), 'O', 'ouvrage', 'terminus', h=18.0)
+# T7: à poser quand la règle des voies saura un wagon garé (un bâtiment sur une voie est refusé).
 bat('T7', 'wagon de service (logement)', (66, 197.5, 20, 3), 1, 0, (87, 199), 'E', 'logement', 'terminus', h=4.0)
 # La Grand-Rue (1): côté amont (nord), façades au sud, 2 niveaux; côté aval (sud), un niveau
 # sous la rue et un au-dessus (base 3 m sous la rue).
@@ -203,7 +208,8 @@ for i in range(24):
     VEILLEUSES.append((x, 148.8 if i % 2 == 0 else 150.4))   # niche (façade) ou poteau (bord amont)
 BRASEROS = [(49.0, 160.0), (99.0, 159.0), (139.0, 158.5)]   # bas (placette), milieu (trouée), haut
 POTAGER = [(64.5 + 3.3 * i, 189.6) for i in range(8)]       # 8 bacs de 2 x 1,2 m (T11)
-FONTAINE = (38.0, 152.0)
+# Un puits au prototype: le seul modèle de fontaine est une fontaine de ville, réservée à Hautefonte.
+PUITS = (38.0, 152.0)
 TILLEUL_PLACETTE = (32.0, 147.0)
 KIOSQUE = (19.0, 84.0, 4.5)
 TERRASSE_KIOSQUE = (8, 75, 20, 20)
@@ -625,7 +631,7 @@ def controler():
             if hit:
                 erreurs.append('%s sur le chemin %s en (%.1f, %.1f)' % (b['code'], hit, p[0], p[1]))
                 break
-            if any(t[0] <= p[1] < t[1] and p[0] >= t[2] for t in TALUS) and b['code'] not in ('T6',):
+            if any(t[0] <= p[1] < t[1] and p[0] >= t[2] for t in TALUS) and etage_de(p) is None and b['code'] not in ('T6',):
                 erreurs.append('%s sur un talus en (%.1f, %.1f)' % (b['code'], p[0], p[1]))
                 break
         # La porte touche le réseau à pied.
@@ -638,7 +644,7 @@ def controler():
     # Objets posés: ni dans un bâtiment, ni sur l'eau, ni sur une voie.
     objets = ([('lanterne', p) for p in LANTERNES_QUAI] + [('lanterne de jalon', p) for p in lanternes_de_jalon()] + [('veilleuse', p) for p in VEILLEUSES] +
               [('brasero', p) for p in BRASEROS] + [('bac', p) for p in POTAGER] +
-              [('samovar', SAMOVAR), ('fontaine', FONTAINE)])
+              [('samovar', SAMOVAR), ('puits', PUITS)])
     for nom, p in objets:
         for b in B:
             if dans_rect(p, b['rect'], -0.01) and nom != 'veilleuse':
@@ -740,7 +746,7 @@ POINTS_VUS = [
     ('porte de la halle sur le quai', (50, 210, 0), None),
     ('porte du bureau T3', (26, 218.2, 0), 'T3'),
     ('pied de l\'escalier A', (42, 183, 0), None),
-    ('placette, fontaine', (38, 153, 8), None),
+    ('placette, puits', (38, 153, 8), None),
     ('porte de l\'auberge G2', (83, 149.2, alt_gr(83)), 'G2'),
     ('porte de la poste G3', (112, 149.2, alt_gr(112)), 'G3'),
     ('porte du dispensaire G4', (129, 149.2, alt_gr(129)), 'G4'),
@@ -801,7 +807,7 @@ ELEMENTS_VUS = [
     ("château d'eau (citerne)", (108, 199, 14.0)), ('voie de brume au sol', (104, 204, 0.2)),
     ('pied de l\'escalier A', (42, 183, 0.5)), ('haut de l\'escalier A', (42, 166, 8.5)), ('rampe de la gare', (96, 176, 4.3)),
     ('toit crevé du fournil G7', (59, 160, alt_gr(59) + 5.8)), ('façade ouest du fournil G7', (54, 160, alt_gr(59) - 2.0)), ('remise T6', (14, 175, 9.0)),
-    ('placette (fontaine)', (38, 152, 9.0)), ('toits crevés de la Grand-Rue aval', (70, 161, alt_gr(70) + 5.8)),
+    ('placette (puits)', (38, 152, 9.0)), ('toits crevés de la Grand-Rue aval', (70, 161, alt_gr(70) + 5.8)),
     ('façades de la Grand-Rue amont', (83, 145, alt_gr(83) + 6.0)), ('bout de quai, potager', (70, 190, 0.5)),
 ]
 
@@ -1047,12 +1053,14 @@ def dessiner_fond(o, K, ox, oy, w, h, et, prototype=False):
     for poly in HORS_JEU:
         o.append('<polygon points="%s" fill="#C9C3B4"/><polygon points="%s" fill="url(#h-rocher)"/>' % (
             pts(poly, K, ox, oy), pts(poly, K, ox, oy)))
-    for e in ETAGES:
-        o.append('<polygon points="%s" fill="%s"/>' % (pts(e['poly'], K, ox, oy), e['coul']))
     for y0, y1, x0 in TALUS:
         r = [(x0, y0), (L, y0), (L, y1), (x0, y1)]
         o.append('<polygon points="%s" fill="#BDB6A5"/><polygon points="%s" fill="url(#h-talus)"/>' % (
             pts(r, K, ox, oy), pts(r, K, ox, oy)))
+    for e in ETAGES:
+        o.append('<polygon points="%s" fill="%s"/>' % (pts(e['poly'], K, ox, oy), e['coul']))
+    for _nom, trace in MURS:
+        o.append('<polyline points="%s" fill="none" stroke="%s" stroke-width="%.1f"/>' % (pts(trace, K, ox, oy), ENCRE, 0.5 * K))
     o.append('<polygon points="%s" fill="#A9A294" stroke="%s" stroke-width="1"/>' % (pts(FRONT_CARRIERE, K, ox, oy), ENCRE))
     # Placette, carreau, jardins, terrasse, quai, bout de quai, trouée.
     for r, c in ((PLACETTE, '#CBC3B2'), (CARREAU, '#B4B2AB'), (JARDIN, '#A7B08E'), (JARDINS_COTTAGES, '#9DA585'),
@@ -1135,12 +1143,12 @@ def dessiner_fond(o, K, ox, oy, w, h, et, prototype=False):
             dx, dy = b['porte']
             o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#E8B84A" stroke="%s" stroke-width="0.6"/>' % (
                 (dx - 0.7 - ox) * K, (dy - 0.7 - oy) * K, 1.4 * K, 1.4 * K, ENCRE))
-    # Kiosque, fontaine, ponton, Veilleuse du col.
+    # Kiosque, puits, ponton, Veilleuse du col.
     kx, ky, kr = KIOSQUE
     o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#8A9384" stroke="%s" stroke-width="1.2"/>' % (
         (kx - ox) * K, (ky - oy) * K, kr * K, ENCRE))
     o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#8FA6A8" stroke="%s" stroke-width="1"/>' % (
-        (FONTAINE[0] - ox) * K, (FONTAINE[1] - oy) * K, 1.5 * K, ENCRE))
+        (PUITS[0] - ox) * K, (PUITS[1] - oy) * K, 1.5 * K, ENCRE))
     o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#7E8C6A" stroke="%s" stroke-width="0.8"/>' % (
         (TILLEUL_PLACETTE[0] - ox) * K, (TILLEUL_PLACETTE[1] - oy) * K, 3.0 * K, ENCRE))
     o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#8A6E4E" stroke="%s" stroke-width="0.8"/>' % (
@@ -1221,7 +1229,7 @@ def dessiner_ensemble(m):
     o.append('<g transform="translate(0,%d)">' % TOP)
     dessiner_fond(o, K, 0, 0, LW, LH, et)
     # Brume: creux du Terminus (la nuit), lac de brume, col.
-    for r in ((0, 180, 160, 44), (56, 28, 82, 30), (60, 0, 100, 22)):
+    for r in ((0, 183, 160, 41), (56, 28, 82, 30), (60, 0, 100, 22)):
         o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="url(#h-brume)" opacity="0.55"/>' % (
             r[0] * K, r[1] * K, r[2] * K, r[3] * K))
     # Voie de brume: au sol, tracée par ses lanternes (l'autorail ne quitte jamais le sol).
@@ -1327,8 +1335,8 @@ def dessiner_ensemble(m):
     kx = 3.2
     ky = 2.0
     prof = [(0, 52), (24, 51), (26, 44), (56, 43), (62, 44), (66, alt_ba(84)), (70, 38.6), (72, alt_ti(84)),
-            (100, alt_ti(84)), (106, alt_ec(84)), (132, alt_ec(84)), (138, alt_gr(84)), (168, alt_gr(84)),
-            (180, 0), (224, 0)]
+            (100, alt_ti(84)), (106, alt_ec(84)), (132, alt_ec(84)), (138, alt_gr(84)), (165, alt_gr(84)), (166, alt_gr(84) - 2),
+            (183, 0), (224, 0)]
     pts_c = ' '.join('%.1f,%.1f' % (x0 + p[0] * kx, cy0 - p[1] * ky) for p in prof)
     o.append('<polygon points="%s %.1f,%.1f %.1f,%.1f" fill="#CFC7B6" stroke="%s" stroke-width="1.2"/>' % (
         pts_c, x0 + 224 * kx, cy0 + 4, x0, cy0 + 4, ENCRE))

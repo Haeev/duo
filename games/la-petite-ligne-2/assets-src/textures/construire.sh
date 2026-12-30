@@ -9,10 +9,15 @@ ICI="$(cd "$(dirname "$0")" && pwd)"
 PAQUET="$(cd "$ICI/../.." && pwd)"
 DEPOT="$(cd "$PAQUET/../.." && pwd)"
 SORTIE="$PAQUET/assets/commun/textures"
+source "$ICI/../construire-ou-arreter.sh"
 if [ "$#" -gt 0 ]; then
-  duo-python "$ICI/construire_textures.py" "$ICI/gabarits.toml" "$ICI/.essai" "$@"
+  SORTIES="$ICI/.essai" construire_ou_arreter "essai de textures" "^TEXTURES" \
+    duo-python "$ICI/construire_textures.py" "$ICI/gabarits.toml" "$ICI/.essai" "$@"
   exit 0
 fi
-duo-python "$ICI/construire_textures.py" "$ICI/gabarits.toml" "$SORTIE"
+SORTIES="$SORTIE" construire_ou_arreter textures "^TEXTURES" \
+  duo-python "$ICI/construire_textures.py" "$ICI/gabarits.toml" "$SORTIE"
 duo-python "$ICI/verifier_textures.py" "$ICI/gabarits.toml" "$SORTIE"
-duo-python "$ICI/planche.py" "$SORTIE" "$DEPOT/docs/jeux/jeu-1/refonte/planches/textures.png"
+SUITE="les textures, elles, sont construites et contrôlées" SORTIES="$DEPOT/docs/jeux/jeu-1/refonte/planches/textures.png" \
+  construire_ou_arreter "planche des textures" "." \
+  duo-python "$ICI/planche.py" "$SORTIE" "$DEPOT/docs/jeux/jeu-1/refonte/planches/textures.png"

@@ -1,13 +1,13 @@
 # ADR 0030: Une partie, deux ordinateurs
 
-| Champ               | Valeur                                                                                                                                                                                      |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Champ               | Valeur                                                                                                                                                                                                               |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Statut              | acceptée. Décisions du manager du 2026-12-28 aux points 1 à 9, après relectures (HR01 à HR22, HV01 à HY10, HZ01 à HE07); définition du score (point 6): question 66 du suivi, décision du client du 29 décembre 2026 |
-| Date                | 2026-12-28                                                                                                                                                                                  |
-| Rédacteur           | lot H des corrections d'Aubrune (sauvegardes, historique et Duo)                                                                                                                            |
-| À relire par        | manager, dev-plateforme, dev-reseau, lot I (réglages du jeu, C26)                                                                                                                           |
-| Fonctions du cahier | F07, F08, F09; constats C15 à C19 et C26 de l'audit du 28 décembre 2026                                                                                                                     |
-| Liens               | ADR 0004 (stockage de la page effacé), 0005 (pont), 0006 (compatibilité), 0007 (liaison), 0009 (données du duo; son point 10 est amendé ici, au point 6), 0017 (refus d'une ancienne étape) |
+| Date                | 2026-12-28                                                                                                                                                                                                           |
+| Rédacteur           | lot H des corrections d'Aubrune (sauvegardes, historique et Duo)                                                                                                                                                     |
+| À relire par        | manager, dev-plateforme, dev-reseau, lot I (réglages du jeu, C26)                                                                                                                                                    |
+| Fonctions du cahier | F07, F08, F09; constats C15 à C19 et C26 de l'audit du 28 décembre 2026                                                                                                                                              |
+| Liens               | ADR 0004 (stockage de la page effacé), 0005 (pont), 0006 (compatibilité), 0007 (liaison), 0009 (données du duo; son point 10 est amendé ici, au point 6), 0017 (refus d'une ancienne étape)                          |
 
 ## Contexte
 
@@ -103,7 +103,7 @@ La cause (disque plein, dossier bloqué, partie trop grosse, autre) s'affiche en
 
 - **Une séance compte dès qu'elle a duré 5 minutes**, quelle que soit sa fin: la partie enregistrée a avancé même si la soirée finit par une coupure. « Interrompue » reste une mention sur sa ligne. Le nombre de séances trop courtes est affiché.
 - Un jeu `match` garde la règle de l'ADR 0009: une partie interrompue n'a pas de vainqueur et ne compte pas.
-- L'avancement n'est pas un total: il se dit à côté de la partie proposée, comme son état.
+- L'avancement n'est pas un total: il se dit à côté de la partie proposée, comme son état (proposé par le studio, question 77 au suivi, en attente de la réponse du client).
 
 - Si le jeu plante, les nombres de la séance sont ceux de sa dernière sauvegarde (`sessionProgress`): exactement ce que la partie reprise contient, donc rien n'est perdu ni compté deux fois. Même chose si le jeu ne répond pas à l'arrêt, ou si sa sauvegarde de sortie échoue. Un jeu d'avant le pont 1.3 ne donne ses nombres qu'à la fin: s'il plante, ils manquent; si sa seule sauvegarde de sortie échoue, ils sont gardés, à une sauvegarde automatique près.
 
@@ -130,6 +130,8 @@ L'hôte dit à l'invité ce qu'est devenue la sauvegarde de sortie (`exit`, apr�
 - **Arrêt du système.** Windows prévient la fenêtre (`query-session-end`), macOS l'application (`shutdown`): s'il reste quelque chose à ranger, Duo demande un délai et tente la même fin, sans question, en 4,5 s au plus. Windows propose de forcer l'arrêt d'une application qui le retient plus de 5 s.
 - **Veille.** Le capot fermé n'est pas du jeu: le compteur s'arrête et la partie se met en pause à la mise en veille. En filet, un battement toutes les 30 s: un écart de plus de 90 s entre deux battements ne compte pas, chez l'hôte comme chez l'invité.
 - **Durée jouée.** Elle se mesure sur l'horloge du processus, qu'une remise à l'heure du système ne recule pas, sans les pauses, les coupures ni les veilles. L'invité garde sa propre mesure quand celle de l'hôte la dépasse de plus de 5 s: un hôte en Duo 0.4.0 compte ses veilles. À la réunion de deux inscriptions de la même séance, la durée est celle de la fin retenue, sauf dans deux cas: une durée mesurée ainsi (`measured`) l'emporte sur celle d'un Duo 0.4.0; et de deux arrêts brutaux, la plus longue l'emporte, car chaque marqueur date de son dernier battement (30 s au plus).
+- **Tolérance.** Une coupure ne se voit qu'après environ 2 s de silence en partie: ces secondes comptent comme du jeu.
+- **Résumés.** De deux résumés de la même séance, le plus complet l'emporte (statistiques, puis avancement, puis issue); à égalité, celui d'une vraie fin plutôt que d'un arrêt brutal, puis celui de la séance la plus longue.
 
 ### 8. Réglages gardés par un jeu
 
@@ -139,10 +141,10 @@ L'hôte dit à l'invité ce qu'est devenue la sauvegarde de sortie (`exit`, apr�
 
 Ajouts: `init.storage`, `storageWrite`, `saveFailed`, `saveRefused`, `sessionProgress`. Mineure du pont, comme le veut l'ADR 0005, point 6: `init.storage` n'est envoyé qu'à un jeu qui annonce 1.3, les messages neufs qu'à une plateforme 1.3.
 
-| Duo                            | Jeu               | Résultat                                                                                                     |
-| ------------------------------ | ----------------- | ------------------------------------------------------------------------------------------------------------ |
-| neuf                           | 0.24.0 (pont 1.2) | tourne; copie, confirmation et score marchent (côté Duo)                                                     |
-| 0.4 (pont 1.1)                 | neuf (pont 1.3)   | tourne; réglages gardés le temps d'une partie, échec dit par le jeu, pas de copie                            |
+| Duo                            | Jeu               | Résultat                                                                                                                                                                            |
+| ------------------------------ | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| neuf                           | 0.24.0 (pont 1.2) | tourne; copie, confirmation et score marchent (côté Duo)                                                                                                                            |
+| 0.4 (pont 1.1)                 | neuf (pont 1.3)   | tourne; réglages gardés le temps d'une partie, échec dit par le jeu, pas de copie                                                                                                   |
 | neuf d'un côté, 0.4 de l'autre |                   | on joue; la partie et l'historique ne se partagent pas; le salon du Duo neuf le dit pour la partie, qu'il héberge ou non, et les historiques se réunissent une fois les deux à jour |
 
 ### 10. Rester lisible par Duo 0.4.0

@@ -305,6 +305,23 @@ export const t = {
     installerFichier: 'Installer un jeu depuis un fichier',
     retour: 'Retour',
   },
+  /** Jeu dont il manque des fichiers: sa carte dit pourquoi, et quoi faire. */
+  abime: {
+    mention: 'Abîmé sur cet ordinateur',
+    repare: (game: string): string => fr`Duo répare ${game}… Tes sauvegardes ne sont pas touchées.`,
+    disquePlein: (game: string): string =>
+      fr`Duo n'a pas pu réparer ${game} : il n'y a plus de place sur le disque. Libère un peu d'espace, puis réessaie.`,
+    horsLigne: (game: string): string =>
+      fr`Il manque des fichiers à ${game}. Duo le réinstallera dès qu'il aura Internet.`,
+    retenu: (game: string): string =>
+      fr`Il manque des fichiers à ${game} et Duo n'a pas pu les remettre. Ton antivirus les retient peut-être : autorise Duo, puis réessaie.`,
+    reessayer: 'Réessayer',
+    installerFichier: 'Installer depuis un fichier',
+    invitation: (game: string, name: string): string =>
+      fr`Le jeu ${game} est abîmé sur cet ordinateur : répare-le dans la bibliothèque pour rejoindre ${name}.`,
+    absent: fr`Tu n'as pas ce jeu sur cet ordinateur.`,
+    voir: 'Voir dans la bibliothèque',
+  },
   /** Avis de nouvelle version de Duo (M-35, ADR 0011). */
   versionDuo: {
     titre: (version: string): string => fr`Duo ${version} est disponible`,
@@ -1003,7 +1020,9 @@ export function gameToastText(kind: GameToastKind, game: string, version: string
     case 'game-repaired':
       return fr`${game} était abîmé sur cet ordinateur : Duo l'a réparé. Vos sauvegardes n'ont pas bougé.`;
     case 'game-unreadable':
-      return fr`Un jeu installé est abîmé sur cet ordinateur. Duo le réinstallera dès qu'il aura Internet. Vos sauvegardes ne sont pas touchées.`;
+      return game === ''
+        ? fr`Un jeu est abîmé sur cet ordinateur. La bibliothèque dit quoi faire.`
+        : fr`Le jeu ${game} est abîmé sur cet ordinateur. La bibliothèque dit quoi faire.`;
     case 'game-settings-failed':
       return fr`${game} : tes réglages n'ont pas pu être enregistrés sur cet ordinateur.`;
   }

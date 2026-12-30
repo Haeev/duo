@@ -1,19 +1,22 @@
 // Un tour de Ceinture vu de la rame, sur les vraies fiches: l'entrée en gare se vit à bord, la ville
 // d'un tronçon ne se rebâtit pas à l'arrêt, et personne ne change de place en route.
 import '../../src/rendu/tramway/emprunts';
-import { MeshStandardMaterial } from 'three';
+import { InstancedMesh, MeshStandardMaterial } from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Content } from '../../src/donnees/charger';
 import { castOf } from '../../src/rendu/tramway/equipage';
 import { rideMoment } from '../../src/rendu/tramway/moment';
 import { TramLayer } from '../../src/rendu/tramway/rames';
-import type { RideMoment } from '../../src/rendu/tramway/voyage-scene';
-import { rideMotion } from '../../src/rendu/tramway/voyage-sequence';
+import { type RideMoment, RideScene, type Scenery } from '../../src/rendu/tramway/voyage-scene';
+import { planRide, rideMotion } from '../../src/rendu/tramway/voyage-sequence';
 import { RIDE_SETTINGS } from '../../src/rendu/tramway/voyage-reglages';
-import { outdoorShare } from '../../src/rendu/tramway/voyage-ville';
+import { outdoors } from '../../src/rendu/tramway/voyage-ville';
 import type { Sim } from '../../src/simulation/noyau/pas';
+import { rideNow } from '../../src/simulation/tramway/lecture';
+import { sceneryShows } from '../../src/simulation/tramway/parcours';
+import { rideLine, stretchOf, textOf } from '../../src/simulation/tramway/paroles';
 import { TRAMWAY } from '../../src/simulation/tramway/reglages';
-import type { RamePose } from '../../src/simulation/tramway/rames';
+import { type RamePose, secondsPerMinute } from '../../src/simulation/tramway/rames';
 import { HAUTEFONTE } from '../aides-hautefonte';
 import { inTown, tramContent } from '../aides-tram';
 
@@ -157,33 +160,202 @@ describe('un tour vu de la rame', () => {
   });
 });
 
+/** Une scène du voyage montée comme en jeu, sans les modèles livrés. */
+function rideScene(): RideScene {
+  const line = content.time.trams[HAUTEFONTE]?.lines.ceinture;
+  return new RideScene(new MeshStandardMaterial(), true, null, line?.consist ?? []);
+}
+
 describe('les passants à la tombée de la nuit', () => {
-  it('rentrent et reparaissent un par un, sur vingt à trente minutes, jamais d’un coup', () => {
+  /** Les passants que l'on voit: leur place, et leur taille (0: absent). */
+  function walkers(scene: RideScene): { x: number; size: number }[] {
+    const seen: { x: number; size: number }[] = [];
+    scene.root.traverse((child) => {
+      if (!(child instanceof InstancedMesh)) return;
+      const { array } = child.instanceMatrix;
+      for (let i = 0; i < array.length; i += 16)
+        seen.push({ x: array[i + 12] ?? 0, size: array[i + 5] ?? 0 });
+    });
+    return seen;
+  }
+  const moment: RideMoment = {
+    leg: 'A/ceinture/2',
+    scenery: ['rue'],
+    progress: 1,
+    seconds: 14.58,
+    stopped: true,
+    doorsOpen: true,
+    stopName: 'Port',
+    seed: 7,
+    aboard: [true, true],
+  };
+
+  it.each([
+    ['le soir', RIDE_SETTINGS.walkers.nightFrom, true],
+    ['au matin', RIDE_SETTINGS.walkers.nightTo, false],
+  ] as const)(
+    '%s, rame arrêtée: aucun ne paraît, ne disparaît ni ne change de taille dans le cadre',
+    (_, turn, leaving) => {
+      const scene = rideScene();
+      // La vue la plus large montre 17 m de part et d'autre.
+      const frame = Math.max(...Object.values(RIDE_SETTINGS.widths)) / 2;
+      const image = 1 / 30 / RIDE_SETTINGS.walkers.secondsPerMinute;
+      const count = (): number => walkers(scene).filter((w) => w.size > 0).length;
+      scene.apply(moment, 1 / 30, turn - 2);
+      const start = count();
+      let before = walkers(scene);
+      let changed = 0;
+      for (let m = turn - 2; m < turn + 45; m += image) {
+        scene.apply(moment, 1 / 30, m);
+        const now = walkers(scene);
+        now.forEach((walker, i) => {
+          const was = before[i];
+          if (was === undefined || Math.abs(walker.size - was.size) < 1e-6) return;
+          changed += 1;
+          expect(Math.abs(walker.x), `à ${m.toFixed(1)}`).toBeGreaterThan(frame);
+        });
+        before = now;
+      }
+      expect(changed).toBeGreaterThan(8);
+      expect(count() < start).toBe(leaving);
+      scene.dispose();
+    },
+  );
+
+  it('ils rentrent sur vingt à trente minutes, et reparaissent de même', () => {
     const { nightFrom, nightTo, nightShare } = RIDE_SETTINGS.walkers;
     const ranks = Array.from({ length: 200 }, (_, i) => (i + 0.5) / 200);
     const out = (minutes: number): number =>
-      ranks.reduce((sum, rank) => sum + outdoorShare(minutes, rank), 0) / ranks.length;
+      ranks.filter((rank) => outdoors(minutes, rank)).length / ranks.length;
     for (const [turn, from, to] of [
       [nightFrom, 1, nightShare],
       [nightTo, nightShare, 1],
     ] as const) {
-      expect(out(turn - 0.01)).toBeCloseTo(from, 2);
-      expect(out(turn + 20)).not.toBeCloseTo(to, 2);
+      expect(out(turn - 0.01)).toBeCloseTo(from, 1);
+      expect(Math.abs(out(turn + 12.5) - (from + to) / 2)).toBeLessThan(0.05);
+      expect(Math.abs(out(turn + 20) - to)).toBeGreaterThan(0.05);
       expect(out(turn + 30)).toBeCloseTo(to, 2);
-      // À l'image (un trentième de seconde): personne ne saute, et peu de monde bouge à la fois.
-      const image = 1 / 30 / RIDE_SETTINGS.walkers.secondsPerMinute;
-      for (let m = turn - 1; m < turn + 27; m += image)
-        for (const rank of [0.2, 0.36, 0.5, 0.7, 0.99])
-          expect(Math.abs(outdoorShare(m + image, rank) - outdoorShare(m, rank))).toBeLessThan(
-            0.02,
-          );
-      const moving = ranks.filter((rank) => {
-        const share = outdoorShare(turn + 12, rank);
-        return share > 0 && share < 1;
-      });
-      expect(moving.length / ranks.length).toBeLessThan(0.1);
     }
     expect(out(0)).toBeCloseTo(nightShare, 2);
     expect(out(720)).toBe(1);
+  });
+});
+
+describe('les voyageurs à l’arrêt', () => {
+  it('descendent puis montent un par un, portes ouvertes; tous à leur place avant le départ', () => {
+    const line = content.time.trams[HAUTEFONTE]?.lines.ceinture;
+    const service = line?.services[0];
+    if (line === undefined || service === undefined) throw new Error('ligne');
+    const call = { service, departure: DEPART };
+    const scene = rideScene();
+    const inner = scene as unknown as {
+      cars: { inside: { geometry: object } }[];
+      aboard: unknown[][];
+      doorOpen: number;
+    };
+    const image = 1 / 30;
+    const at = (stopped: boolean, rank: number, progress: number): RideMoment => ({
+      leg: `tour-${String(stopped ? rank - 1 : rank)}`,
+      scenery: ['rue'],
+      progress,
+      seconds: 14.58,
+      stopped,
+      doorsOpen: stopped,
+      stopName: 'Port',
+      seed: 7,
+      aboard: [true, true],
+      cast: castOf(content, HAUTEFONTE, line, call, rank),
+    });
+    scene.apply(at(false, 1, 0.99), image, DEPART);
+    const people = (): number => inner.aboard.reduce((sum, seats) => sum + seats.length, 0);
+    const first = inner.aboard.map((seats) => [...seats]);
+    let steps = 0;
+    let before = inner.cars.map((car) => car.inside.geometry);
+    let count = people();
+    // L'arrêt dure trois minutes de jeu: six secondes.
+    for (let t = 0; t < 6.2; t += image) {
+      const open = inner.doorOpen;
+      scene.apply(at(true, 2, 1), image, DEPART + 7);
+      const now = inner.cars.map((car) => car.inside.geometry);
+      const moved = now.filter((geometry, i) => geometry !== before[i]).length;
+      before = now;
+      if (moved === 0) continue;
+      steps += 1;
+      expect(open, 'portes ouvertes').toBe(1);
+      expect(moved, 'une caisse à la fois').toBe(1);
+      expect(Math.abs(people() - count), 'une personne à la fois').toBe(1);
+      count = people();
+    }
+    expect(steps).toBeGreaterThan(2);
+    expect(inner.aboard).toEqual(castOf(content, HAUTEFONTE, line, call, 2).cars);
+    expect(inner.aboard).not.toEqual(first);
+    // Au départ, plus rien ne bouge.
+    scene.apply(at(false, 2, 0.01), image, DEPART + 10);
+    expect(inner.cars.map((car) => car.inside.geometry)).toEqual(before);
+    scene.dispose();
+  });
+});
+
+describe('ce que l’on annonce est à l’image', () => {
+  it('chaque décor de chaque tronçon, chaque phrase liée, et la rame d’en face tout entière', () => {
+    const { sim, shot, dispose } = aboard();
+    const network = content.time.trams[HAUTEFONTE] ?? null;
+    const shownIn = new Map<string, Set<Scenery>>();
+    const wanted = new Map<string, readonly Scenery[]>();
+    const tied = new Map<string, Scenery>();
+    for (const line of Object.values(network?.lines ?? {})) {
+      const legs = line.services.flatMap((s) => s.calls.flatMap((c) => c.leg ?? []));
+      const said = [
+        ...line.crew.flatMap((c) => Object.values(c.towards).flat()),
+        ...legs.flatMap((leg) => [...leg.riders, ...(leg.sight === undefined ? [] : [leg.sight])]),
+      ];
+      for (const one of said)
+        if (typeof one !== 'string' && one.scenery !== undefined)
+          tied.set(textOf(one), one.scenery);
+    }
+    let phrases = 0;
+    const crossing: number[] = [];
+    for (let i = 0; i < 41 * 20; i += 1) {
+      const minutes = DEPART + i / 20;
+      const { seen } = shot(minutes);
+      const now = rideNow(sim, 0);
+      if (now?.view.phase !== 'rolling') continue;
+      const { view, ride } = now;
+      const leg = stretchOf(
+        network,
+        view.service,
+        view.rank,
+        view.minutes * secondsPerMinute(content),
+      );
+      const key = String(view.rank);
+      wanted.set(key, [...leg.scenery, ...(leg.ends?.slice(1) ?? [])]);
+      const line = rideLine(sim, ride, view);
+      const scenery = line === null ? undefined : tied.get(line.text);
+      if (scenery !== undefined) {
+        phrases += 1;
+        expect(seen, line?.text).not.toBeNull();
+        expect(sceneryShows(leg, scenery, view.progress), line?.text).toBe(true);
+      }
+      if (seen === null) continue;
+      const shown = shownIn.get(key) ?? new Set<Scenery>();
+      shownIn.set(key, shown);
+      for (const one of wanted.get(key) ?? [])
+        if (sceneryShows(leg, one, seen.progress)) shown.add(one);
+      if (seen.crosses !== true) continue;
+      const plan = planRide(seen);
+      const mover = plan.traffic.find((one) => one.kind === 'rame');
+      if (mover === undefined) throw new Error('rame d’en face');
+      const way = rideMotion(seen.progress, seen.seconds, { distance: 0, speed: 0 });
+      crossing.push((mover.at - way.distance) * (1 - mover.pace / RIDE_SETTINGS.motion.cruise));
+    }
+    dispose();
+    expect(wanted.size).toBe(4);
+    for (const [rank, sceneries] of wanted)
+      for (const scenery of sceneries)
+        expect([...(shownIn.get(rank) ?? [])], `tronçon ${rank}`).toContain(scenery);
+    expect(phrases).toBeGreaterThan(20);
+    // Elle entre d'un côté du cadre et sort de l'autre, sans coupure: 13 m de long, 17 m de vue.
+    expect(Math.max(...crossing)).toBeGreaterThan(24);
+    expect(Math.min(...crossing)).toBeLessThan(-24);
   });
 });

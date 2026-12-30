@@ -1,19 +1,23 @@
 """Contrôle des bâtiments livrés, sans Blender.
 
-    python3 verifier.py <dossier des GLB> <dossier des fiches> [plan.json]
+    python3 verifier.py <dossier des GLB> <dossier des fiches> [plan.json [empreintes.json]]
 
 Par fiche: entrée au manifeste, GLB lisible, un nœud du nom de la fiche, matériaux aux noms
 stables, triangles comptés dans le fichier égaux au manifeste et sous le budget, rien sous le
 sol (sauf une roue déclarée), murs sur l'emprise, débords déclarés. Avec le plan: emprise et
 porte (façade, point du seuil) identiques à celles du plan. États: surcouche lisible au bon nœud,
 retouches dans les bornes du modèle de base et de la surcouche, triangles recomposés égaux au
-manifeste et sous le budget. Total des GLB sous 25 Mo.
+manifeste et sous le budget. Total des GLB sous 25 Mo. Avec les empreintes: chaque modèle est sorti de
+la fiche telle qu'elle est aujourd'hui (une fiche refusée garde sinon son ancien modèle sans rien dire).
 """
 
 import json
 import os
 import struct
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from empreinte import empreinte  # noqa: E402
 
 MATERIAUX = {"pierre", "moellon", "crepi", "tuile", "bois", "bardage", "volet", "vitre", "metal", "braise"}
 POIDS_MAX = 25_000_000
@@ -147,6 +151,10 @@ def main():
             plan = json.load(f)
     with open(os.path.join(dossier, "batiments.json"), encoding="utf8") as f:
         manifeste = json.load(f)
+    empreintes = None
+    if len(sys.argv) > 4:
+        with open(sys.argv[4], encoding="utf8") as f:
+            empreintes = json.load(f)
     total_erreurs, poids, triangles = 0, 0, 0
     ids = []
     for nom in sorted(os.listdir(fiches)):
@@ -165,6 +173,8 @@ def main():
             total_erreurs += 1
             continue
         erreurs, notes = controler(ident, fiche, entree, dossier, plan)
+        if empreintes is not None and empreintes.get(ident) != empreinte(fiche):
+            erreurs.append("la fiche a changé depuis son modèle, qui est l'ancien (relancer construire.sh avec cet identifiant)")
         poids += entree["octets"] + sum(v["octets"] for v in entree.get("etats", {}).values())
         triangles += entree["triangles"]
         for e in erreurs:

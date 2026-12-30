@@ -8,6 +8,7 @@
 import {
   cheminInterieur,
   ErreurPlan,
+  FICHIER_ETAGES,
   FICHIERS,
   ID_MAX,
   idJeu,
@@ -15,6 +16,7 @@ import {
   type Interieur,
   type PlanSource,
 } from './schema.ts';
+import { calculerEtages } from './etages.ts';
 import { fautesImmeuble } from './immeubles.ts';
 import { fautesReserves } from './reserves.ts';
 import type { Contexte } from './source.ts';
@@ -401,6 +403,10 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
     }
   }
   validerModelesVerrous(src, ctx, dire);
+
+  if (src.etages !== undefined)
+    for (const faute of calculerEtages(src.etages, largeur, hauteur).fautes)
+      dire(`${FICHIER_ETAGES.chemin}: ${faute}`);
 
   // ---- zones, sols, nature
   for (const id of zones)
