@@ -19,10 +19,7 @@
   "feedback": {
     "particles": {
       "shape": "chip",
-      "colors": [
-        "#e0662b",
-        "#f2b04a"
-      ]
+      "colors": ["#e0662b", "#f2b04a"]
     }
   }
 }
