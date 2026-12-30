@@ -289,6 +289,11 @@ export class LocalHistory {
 
   constructor(private readonly dir: string) {}
 
+  /** Une lecture de ce jeu vient de manquer des séances (`true`), ou de toutes les retrouver. */
+  onPartial: (gameId: string, partial: boolean) => void = () => undefined;
+  /** Une séance venue de l'autre machine n'a pas pu s'écrire. */
+  onRefused: (gameId: string, error: unknown) => void = () => undefined;
+
   private gameDir(gameId: string): string {
     return path.join(this.dir, 'historique-local', gameId);
   }
@@ -348,6 +353,7 @@ export class LocalHistory {
         } catch (error) {
           // Un fichier tenu n'arrête pas les autres; la connexion suivante redemandera celle-ci.
           failure ??= error;
+          this.onRefused(gameId, error);
         }
       }
       if (changed === 0 && failure !== null)
@@ -410,8 +416,11 @@ export class LocalHistory {
     }
     if (whole) {
       this.loaded.set(gameId, found);
-      this.partial.delete(gameId);
-    } else this.partial.add(gameId);
+      if (this.partial.delete(gameId)) this.onPartial(gameId, false);
+    } else {
+      this.partial.add(gameId);
+      this.onPartial(gameId, true);
+    }
     return found;
   }
 

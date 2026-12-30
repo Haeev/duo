@@ -456,7 +456,11 @@ export class Platform {
   /** Dernières entrées de l'historique par jeu; absent: à lire. */
   private readonly historyCache = new Map<
     string,
-    { readonly items: readonly HistoryItemView[]; readonly total: ScoreView | null }
+    {
+      readonly entries: readonly HistoryEntry[];
+      readonly items: readonly HistoryItemView[];
+      readonly total: ScoreView | null;
+    }
   >();
   private readonly historyLoading = new Set<string>();
   /** Entrées écrites pendant cette exécution, par partie: le résumé du jeu peut les compléter. */
@@ -569,6 +573,15 @@ export class Platform {
     deps.liaison.pairing?.subscribe((request, end) => {
       this.onPairing(request, end);
     });
+    deps.history.onPartial = (gameId, partial) => {
+      this.onHistoryPartial(gameId, partial);
+    };
+    deps.history.onRefused = (gameId, error) => {
+      this.deps.journal.write('warn', 'platform', 'history-entry-refused', {
+        game: gameId,
+        error: String(error),
+      });
+    };
     deps.liaison.onMemoryHeld?.((held) => {
       if (held) this.toast('memory-held');
       else this.dropToasts('memory-held');
@@ -3080,19 +3093,18 @@ export class Platform {
     void this.deps.history
       .all(gameId)
       .then(
-        (entries) => {
-          if (this.deps.history.isPartial(gameId)) {
-            this.retryHistory(gameId);
-            // Une lecture où il manque des séances ne remplace pas une plus complète; une séance de
-            // plus, celle qu'on vient de jouer, se montre toujours.
-            const shown = this.historyCache.get(gameId)?.total;
-            const count = (shown?.sessions ?? 0) + (shown?.ignored ?? 0);
-            if (entries.length <= count) return;
-          } else if (this.historyRetries.delete(gameId))
-            // Libérée depuis la connexion: l'autre ordinateur ne la connaît pas encore.
-            this.historySync.offer(gameId);
+        (read) => {
+          // Des séances manquent à cette lecture: celles que l'on montrait restent, avec les neuves.
+          const known = this.historyCache.get(gameId)?.entries ?? [];
+          const seen = new Set(read.map((entry) => entry.matchId));
+          const entries = this.deps.history.isPartial(gameId)
+            ? [...read, ...known.filter((entry) => !seen.has(entry.matchId))].sort((a, b) =>
+                a.endedAt < b.endedAt ? 1 : a.endedAt > b.endedAt ? -1 : 0,
+              )
+            : read;
           const elsewhere = (entry: HistoryEntry): boolean => !this.together(entry);
           this.historyCache.set(gameId, {
+            entries,
             items: entries
               .slice(0, HISTORY_FULL)
               .map((entry) => historyItem(entry, elsewhere(entry))),
@@ -3100,7 +3112,7 @@ export class Platform {
           });
         },
         (error: unknown) => {
-          this.historyCache.set(gameId, { items: [], total: null });
+          this.historyCache.set(gameId, { entries: [], items: [], total: null });
           this.deps.journal.write('warn', 'platform', 'history-read-failed', {
             game: gameId,
             error: String(error),
@@ -3114,6 +3126,18 @@ export class Platform {
       });
   }
 
+  /** Vu à toute lecture, même celle de l'échange entre ordinateurs, salon ouvert ou non. */
+  private onHistoryPartial(gameId: string, partial: boolean): void {
+    if (partial) {
+      this.retryHistory(gameId);
+      return;
+    }
+    this.historyRetries.delete(gameId);
+    // Libérée depuis la connexion: l'autre ordinateur ne la connaît pas encore.
+    this.historySync.offer(gameId);
+    if (this.historyCache.has(gameId)) this.loadHistory(gameId);
+  }
+
   /** Fichier de séance tenu par un autre programme: le total se refait dès qu'il se libère. */
   private retryHistory(gameId: string): void {
     if (this.historyWaiting.has(gameId)) return;
@@ -3123,6 +3147,7 @@ export class Platform {
     setTimeout(
       () => {
         this.historyWaiting.delete(gameId);
+        // Elle rappelle `onHistoryPartial`: tenue encore, une relecture de plus se prévoit.
         if (this.closing === null) this.loadHistory(gameId);
       },
       Math.min(HISTORY_RETRY_MAX_MS, HISTORY_RETRY_MS * 2 ** tries),
