@@ -29,6 +29,8 @@ import {
 import { publicKeyFromRaw, verifyBytes, type TrustedKey } from './keys.ts';
 
 export type PackageProblem =
+  /** Le système a refusé (disque plein, fichier tenu): rien ne dit que le paquet est mauvais. */
+  | 'io'
   | 'unreadable'
   | 'too-large'
   | 'bad-entry-name'
@@ -66,14 +68,38 @@ export type VerifyResult =
       readonly files: FileList['files'];
       readonly totalBytes: number;
     }
-  | { readonly ok: false; readonly problem: PackageProblem; readonly detail: string };
+  | {
+      readonly ok: false;
+      readonly problem: PackageProblem;
+      readonly detail: string;
+      /** Avec `io`: code du système (`ENOSPC`, `EBUSY`...). */
+      readonly code?: string;
+    };
 
 class PackageError extends Error {
   readonly problem: PackageProblem;
-  constructor(problem: PackageProblem, detail: string) {
+  readonly code: string | undefined;
+  constructor(problem: PackageProblem, detail: string, code?: string) {
     super(detail);
     this.problem = problem;
+    this.code = code;
   }
+}
+
+/** Code d'une erreur du système; `undefined` pour un zip mal formé, ou une archive qui n'existe pas. */
+function systemCode(error: unknown): string | undefined {
+  if (typeof error !== 'object' || error === null || !('code' in error)) return undefined;
+  const { code } = error;
+  return typeof code === 'string' && /^E(?!RR_)[A-Z0-9]+$/.test(code) && code !== 'ENOENT'
+    ? code
+    : undefined;
+}
+
+/** Une erreur du système n'accuse pas le paquet. */
+function failReading(error: unknown, prefix = ''): never {
+  const detail = `${prefix}${error instanceof Error ? error.message : String(error)}`;
+  const code = systemCode(error);
+  throw new PackageError(code === undefined ? 'unreadable' : 'io', detail, code);
 }
 
 function fail(problem: PackageProblem, detail: string): never {
@@ -147,6 +173,7 @@ async function collectEntries(zip: yauzl.ZipFile): Promise<Map<string, yauzl.Ent
   } catch (error) {
     if (error instanceof PackageError) throw error;
     const message = error instanceof Error ? error.message : String(error);
+    if (systemCode(error) !== undefined) failReading(error);
     fail(YAUZL_NAME_ERROR.test(message) ? 'bad-entry-name' : 'unreadable', message);
   }
   return entries;
@@ -210,6 +237,48 @@ function checkFileList(listBytes: Buffer, entries: Map<string, yauzl.Entry>): Fi
   return list;
 }
 
+function refusal(error: unknown): Extract<VerifyResult, { ok: false }> {
+  const detail = error instanceof Error ? error.message : String(error);
+  const known = error instanceof PackageError ? error : null;
+  const code = known === null ? systemCode(error) : known.code;
+  return {
+    ok: false,
+    problem: known?.problem ?? (code === undefined ? 'unreadable' : 'io'),
+    detail,
+    ...(code === undefined ? {} : { code }),
+  };
+}
+
+const ZIP_OPTIONS = {
+  lazyEntries: true,
+  autoClose: false,
+  decodeStrings: true,
+  validateEntrySizes: true,
+  strictFileNames: true,
+} as const;
+
+/** Liste signée des fichiers d'une archive, sans relire leur contenu. */
+export async function readPackageList(
+  file: string,
+  trustedKeys: readonly TrustedKey[],
+): Promise<{ readonly ok: true; readonly list: FileList } | Extract<VerifyResult, { ok: false }>> {
+  let zip: yauzl.ZipFile | null = null;
+  try {
+    zip = await yauzl.openPromise(file, ZIP_OPTIONS);
+    const entries = await collectEntries(zip);
+    const [listEntry, signatureEntry] = [entries.get(FILE_LIST_NAME), entries.get(SIGNATURE_NAME)];
+    if (listEntry === undefined || signatureEntry === undefined)
+      fail('missing-signature', `${FILE_LIST_NAME} ou ${SIGNATURE_NAME} absent`);
+    const bytes = await readSmall(zip, listEntry);
+    checkSignature(await readSmall(zip, signatureEntry), bytes, trustedKeys);
+    return { ok: true, list: checkFileList(bytes, entries) };
+  } catch (error) {
+    return refusal(error);
+  } finally {
+    zip?.close();
+  }
+}
+
 export async function verifyPackage(file: string, options: VerifyOptions): Promise<VerifyResult> {
   let zip: yauzl.ZipFile | null = null;
   try {
@@ -217,21 +286,15 @@ export async function verifyPackage(file: string, options: VerifyOptions): Promi
     try {
       size = (await stat(file)).size;
     } catch (error) {
-      return fail('unreadable', error instanceof Error ? error.message : String(error));
+      return failReading(error);
     }
     // L'archive compressée ne dépasse pas, à quelques en-têtes près, la taille extraite.
     if (size > MAX_PACKAGE_BYTES + MAX_METADATA_BYTES)
       fail('too-large', `archive de ${size} octets`);
     try {
-      zip = await yauzl.openPromise(file, {
-        lazyEntries: true,
-        autoClose: false,
-        decodeStrings: true,
-        validateEntrySizes: true,
-        strictFileNames: true,
-      });
+      zip = await yauzl.openPromise(file, ZIP_OPTIONS);
     } catch (error) {
-      return fail('unreadable', error instanceof Error ? error.message : String(error));
+      return failReading(error);
     }
     const entries = await collectEntries(zip);
     const listEntry = entries.get(FILE_LIST_NAME);
@@ -286,10 +349,7 @@ export async function verifyPackage(file: string, options: VerifyOptions): Promi
         });
         await consume(stream, hasher, target);
       } catch (error) {
-        fail(
-          'unreadable',
-          `${record.path}: ${error instanceof Error ? error.message : String(error)}`,
-        );
+        failReading(error, `${record.path}: `);
       }
       if (digest !== record.sha256) fail('hash-mismatch', record.path);
       totalBytes += record.size;
@@ -305,14 +365,7 @@ export async function verifyPackage(file: string, options: VerifyOptions): Promi
       totalBytes,
     };
   } catch (error) {
-    if (error instanceof PackageError) {
-      return { ok: false, problem: error.problem, detail: error.message };
-    }
-    return {
-      ok: false,
-      problem: 'unreadable',
-      detail: error instanceof Error ? error.message : String(error),
-    };
+    return refusal(error);
   } finally {
     zip?.close();
   }

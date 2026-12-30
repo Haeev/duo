@@ -236,13 +236,14 @@ it('un autre habitant prend la parole: la voix dit son nom, pas « Toi » (DK05)
   const root = document.createElement('div') as unknown as FakeElement;
   page.body.append(root);
   const content = aubruneContent();
+  const babble: string[] = [];
   const talk = createDialogue(
     root as unknown as HTMLElement,
     content,
     () => undefined,
     azertyLabel,
-    () => true,
-    () => undefined,
+    () => false,
+    ({ villager }) => babble.push(villager),
     0,
     () => 'Alix',
     // Une touche de validation changée par le joueur (DG02).
@@ -270,6 +271,25 @@ it('un autre habitant prend la parole: la voix dit son nom, pas « Toi » (DK05)
   expect(zone('replique-dite')).toBe(`${nameOf(guest.d.villager)} : Bonjour.`);
   talk.sync(view(guest.node, guest.n.speaker, 'Moi aussi.'), 100);
   expect(zone('replique-dite')).toBe(`${nameOf(guest.n.speaker)} : Moi aussi.`);
+  // L'écran montre la même personne que la voix, et c'est elle qu'on entend babiller.
+  // Le dessin, sans les numéros internes, propres à chaque portrait posé.
+  const draw = (node: FakeElement): string =>
+    `${node.tagName}${[...node.attributes].flat().join(' ')}${node.children.map(draw).join('')}`;
+  const face = (): string => {
+    const [portrait] = root.querySelector('.dlg__bust')?.children ?? [];
+    return portrait === undefined ? '' : draw(portrait).replace(/lpl-p\d+-/g, '');
+  };
+  expect(root.querySelector('.dlg__plate')?.textContent).toBe(nameOf(guest.n.speaker));
+  const visitor = face();
+  talk.frame(500);
+  expect([...new Set(babble)]).toEqual([guest.n.speaker]);
+  // Un choix garde à l'écran la dernière réplique, et qui l'a dite.
+  const reply = { id: 'a', text: 'Oui.', fails: null, blocked: null };
+  talk.sync({ ...view('n1', 'player', '', [reply]), text: null }, 150);
+  expect(face()).toBe(visitor);
+  talk.sync(view('n1b', guest.d.villager, 'Et voilà.'), 160);
+  expect(root.querySelector('.dlg__plate')?.textContent).toBe(nameOf(guest.d.villager));
+  expect(face()).not.toBe(visitor);
   talk.sync(view('n2', 'player', 'Merci.'), 200);
   expect(zone('replique-dite')).toBe('Toi : Merci.');
   const option = { id: 'a', text: 'Oui.', fails: null, blocked: null };

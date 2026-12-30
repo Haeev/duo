@@ -11,11 +11,17 @@ export interface Notice {
   readonly ms: number;
   /** Doit-elle attendre en ce moment ? */
   readonly held: () => boolean;
+  /** Ce qui la distingue des autres (`waits`). */
+  readonly key?: string;
+  /** Elle vient de paraître à l'écran. */
+  readonly onShown?: () => void;
 }
 
 export interface Notices {
   push(notice: Notice, now: number): void;
   empty(): boolean;
+  /** Une annonce de cette clé est-elle dans la file ? */
+  waits(key: string): boolean;
   /** À chaque image: le texte à montrer, `null`: rien. */
   frame(now: number): string | null;
 }
@@ -44,6 +50,7 @@ export function createNotices(): Notices {
       queue.push({ notice, at: now, seen: 0 });
     },
     empty: () => queue.length === 0,
+    waits: (key) => queue.some((item) => item.notice.key === key),
     frame(now) {
       if (shown !== null) {
         shown.seen += now - last;
@@ -62,6 +69,7 @@ export function createNotices(): Notices {
           continue;
         }
         shown = item;
+        item.notice.onShown?.();
         return text;
       }
       return null;
