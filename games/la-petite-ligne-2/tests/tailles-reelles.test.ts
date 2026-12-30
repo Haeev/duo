@@ -7,6 +7,8 @@ import * as v from 'valibot';
 import { beforeAll, describe, expect, it } from 'vitest';
 import manifest from '../duo-game.json';
 import { loadContent, type Content } from '../src/donnees/charger';
+import { PLACE_BRICK_OBJECTS_MAX } from '../src/donnees/schemas/lieu';
+import { initialBrickStates } from '../src/etat/briques';
 import { PlaceSlowSchema, type PlaceSlow, type PlaceState } from '../src/etat/lieu';
 import { ProgressSchema, WorkKeySchema, type ProgressState } from '../src/etat/progression';
 import { BUDGET_BYTES } from '../src/reseau/canaux';
@@ -345,5 +347,33 @@ describe('trente jours de jeu où tout se fait, la règle d’oubli en marche', 
     );
     expect(Math.max(soon, late)).toBeLessThanOrEqual(SAVE_BUDGET);
     expect(Math.max(soon, late)).toBeLessThan(manifest.saves.maxBytes * 0.9);
+  });
+
+  it('une ville meublée jusqu’au plafond tient: 400 meubles à état et tous les siens sans état', () => {
+    const city = both.places[HAUTEFONTE];
+    const model = city?.map.objects[0];
+    if (city === undefined || model === undefined) throw new Error('Hautefonte absente');
+    const bricks = (type: string) => initialBrickStates(both.props[type]?.bricks ?? []);
+    const { objects } = city.map;
+    const stateful = objects.filter((o) => Object.keys(bricks(o.type)).length > 0);
+    // Des sièges, ce qu'une ville ajoute: leur état dit qui y est assis.
+    const seat = stateful.find((o) => Object.keys(bricks(o.type)).join() === 'sit')?.type ?? '';
+    const more = Array.from({ length: PLACE_BRICK_OBJECTS_MAX - stateful.length }, (_, i) => ({
+      ...model,
+      id: `place-de-la-gare-meuble-${String(i)}`,
+      type: seat,
+    }));
+    expect(more.length).toBeGreaterThan(0);
+    const full = { ...city, map: { ...city.map, objects: [...objects, ...more] } };
+    const state = worstPlace(both, full);
+    const head = { target: HAUTEFONTE, rev: 0, baseRev: -1, tick: 1 };
+    const { parts } = keyedParts(null, state, head, NET_SETTINGS.place.partBytes);
+    expect(parts.length).toBeLessThan(PARTS_WARNED);
+    const played = { ...both, places: { ...both.places, [HAUTEFONTE]: full } };
+    const bytes = saveBytes(played, thirtyDays(both, worst, LATE));
+    process.stdout.write(
+      `Hautefonte à ${String(PLACE_BRICK_OBJECTS_MAX)} meubles à état (${String(stateful.length)} aujourd’hui) et ${String(objects.length - stateful.length)} sans état: ${String(byteLength(state))} octets en ${String(parts.length)} morceaux, sauvegarde ${String(bytes)}\n`,
+    );
+    expect(bytes).toBeLessThanOrEqual(SAVE_BUDGET);
   });
 });
