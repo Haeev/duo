@@ -2,7 +2,7 @@
 // trouve de quoi s'occuper à moins du rayon de vide. Sur la vraie carte, avec ce qui s'atteint
 // vraiment à pied, et sans compter une cueillette qui n'a rien à donner selon la saison.
 import { beforeAll, describe, expect, it } from 'vitest';
-import { type AltitudeField, altitudeOf } from '../src/donnees/schemas/altitude';
+import { type AltitudeField, altitudeOf } from '../src/donnees/schemas/altitude-champ';
 import { type Blockers, reachableCells } from '../src/simulation/noyau/grille';
 import { footprintOf } from '../src/simulation/noyau/obstacles';
 import { buildCombe, type Combe } from './aides-combe';
