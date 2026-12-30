@@ -1,6 +1,6 @@
 // Une scène et un voyage: ce que l'un déclenche pendant que l'autre est à bord attend la descente. Sans
 // lieu, elle se joue alors, même si son déclencheur ne vaut plus. Avec un lieu, on doit y être, et son
-// étape aussi doit encore l'attendre. L'étape « escalier » ne passe pas sans « Onze portes »: jamais perdue.
+// étape aussi doit encore l'attendre. « Onze portes » veut les deux sur le palier, sans retenir son étape.
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import type { Sim } from '../src/simulation/noyau/pas';
@@ -10,7 +10,7 @@ import { recall, remember } from '../src/simulation/regles/memoire';
 import { rideOf } from '../src/simulation/tramway/places';
 import { act, contextOf, wait } from './aides-l3';
 import { HAUTEFONTE, QUEST, storyFiles } from './aides-hautefonte';
-import { atDoor, inTown, tramContent } from './aides-tram';
+import { atDoor, inTown, landingForOne, tramContent } from './aides-tram';
 
 const KEY = 'essai.declencheur';
 const SCENES = Object.keys(storyFiles()).flatMap((file) => {
@@ -22,8 +22,11 @@ const BEFORE = 10 * 60 + 5;
 let real: Content;
 /** Le même jeu, où chaque scène part quand `KEY` dit son nom. */
 let forced: Content;
+/** Le même jeu, où « Onze portes » part pour un seul joueur sur le palier. */
+let forOne: Content;
 beforeAll(async () => {
   real = await tramContent();
+  forOne = await tramContent(landingForOne);
   forced = await tramContent((files) => {
     for (const id of SCENES) {
       const file = files[`lieux/${HAUTEFONTE}/scenes/${id}.json`];
@@ -67,7 +70,75 @@ describe('un déclencheur vu pendant un voyage', () => {
     expect(sim.world.common.story?.queue).not.toContain(id);
   });
 
-  describe('« Onze portes »: l’un au cinquième, l’autre en tram', () => {
+  describe('« Onze portes » veut les deux sur le palier', () => {
+    const ID = 'onze-portes';
+    const goTo = (sim: Sim, player: 0 | 1, point: string): void => {
+      const at = real.places[HAUTEFONTE]?.map.points[point];
+      if (at === undefined) throw new Error(point);
+      Object.assign(sim.world.players[player].body, { x: at.x - player * 0.8, y: at.y });
+    };
+    const steps = (sim: Sim): readonly string[] => sim.world.progress.quests[QUEST]?.passed ?? [];
+    /** L'étape « escalier » ouverte, le joueur 0 en tram, le joueur 1 sur le palier. */
+    const waiting = (): Sim => {
+      const sim = inTown(real, BEFORE);
+      const quest = sim.world.progress.quests[QUEST];
+      if (quest === undefined) throw new Error('suite');
+      Object.assign(quest, {
+        chapter: 'quatre-visas',
+        step: 'escalier',
+        passed: ['arrivee', 'kiosque', 'guichet', 'visas'],
+      });
+      door(sim, true);
+      remember(contextOf(sim), 'hautefonte.acte1.escalier', 'ouvert', 'duo');
+      goTo(sim, 1, 'palier-cinquieme');
+      wait(sim, 1.5);
+      expect(played(sim, ID)).toBe(false);
+      return sim;
+    };
+
+    it('l’autre descendu à la gare, rien ne part; elle commence quand il arrive sur le palier (RC06)', () => {
+      const sim = waiting();
+      door(sim, false);
+      wait(sim, 2);
+      expect(played(sim, ID)).toBe(false);
+      // Au pied de l'escalier non plus: le hall est tout près sur la carte, pas dans l'immeuble.
+      const { map } = real.places[HAUTEFONTE] ?? {};
+      const stairs = map?.doors?.['siege-esc-siege-cinquieme'];
+      const landing = map?.points['palier-cinquieme'];
+      if (stairs === undefined || landing === undefined) throw new Error('escalier');
+      for (const y of [stairs.y, landing.y]) {
+        Object.assign(sim.world.players[0].body, { x: stairs.x, y });
+        wait(sim, 1.5);
+        expect(played(sim, ID)).toBe(false);
+      }
+      goTo(sim, 0, 'palier-cinquieme');
+      wait(sim, 0.5);
+      expect(sim.world.common.story?.scene?.id).toBe(ID);
+    });
+
+    it('la visite à Corbière franchit l’étape sans elle, et elle se joue quand même ensuite', () => {
+      const sim = waiting();
+      remember(contextOf(sim), 'hautefonte.acte1.corbiere-visite', 'fait', 'duo');
+      wait(sim, 1);
+      expect(steps(sim)).toContain('escalier');
+      expect(recall(sim.world, 'hautefonte.acte1.escalier')?.v).toBe('fait');
+      door(sim, false);
+      goTo(sim, 0, 'palier-cinquieme');
+      wait(sim, 0.5);
+      expect(sim.world.common.story?.scene?.id).toBe(ID);
+    });
+
+    it('le jour où l’étape qui trouve le bureau 512 existe, la scène doit être bornée par elle', () => {
+      const place = real.places[HAUTEFONTE];
+      const found = Object.values(place?.quests ?? {}).some((quest) =>
+        quest.chapters.some((c) => c.steps.some((s) => s.id === 'fenetre-en-trop')),
+      );
+      const when = JSON.stringify(place?.scenes[ID]?.trigger?.when ?? []);
+      expect(when.includes('fenetre-en-trop')).toBe(found);
+    });
+  });
+
+  describe('une scène à lieu pour un seul (« Onze portes » d’exemple): l’un au cinquième, l’autre en tram', () => {
     const STAIRS = 'hautefonte.acte1.escalier';
     const ID = 'onze-portes';
     const queued = (sim: Sim): boolean => sim.world.common.story?.queue.includes(ID) === true;
@@ -78,7 +149,7 @@ describe('un déclencheur vu pendant un voyage', () => {
     };
     /** Le joueur 1 est passé sur le palier pendant que le joueur 0 roule: la scène est en file. */
     const waiting = (): Sim => {
-      const sim = inTown(real, BEFORE);
+      const sim = inTown(forOne, BEFORE);
       door(sim, true);
       remember(contextOf(sim), STAIRS, 'ouvert', 'duo');
       goTo(sim, 'palier-cinquieme');
@@ -95,41 +166,8 @@ describe('un déclencheur vu pendant un voyage', () => {
       expect(sim.world.common.story?.scene).toMatchObject({ id: ID, roleA: 1 });
     });
 
-    it('Corbière vu avant la descente: l’étape l’attend, et la scène se joue au retour sur le palier', () => {
-      const sim = inTown(real, BEFORE);
-      const quest = sim.world.progress.quests[QUEST];
-      if (quest === undefined) throw new Error('suite');
-      Object.assign(quest, {
-        chapter: 'quatre-visas',
-        step: 'escalier',
-        passed: ['arrivee', 'kiosque', 'guichet', 'visas'],
-      });
-      const steps = (): readonly string[] => sim.world.progress.quests[QUEST]?.passed ?? [];
-      door(sim, true);
-      remember(contextOf(sim), STAIRS, 'ouvert', 'duo');
-      goTo(sim, 'palier-cinquieme');
-      wait(sim, 1.5);
-      // Il va jusqu'au bout du couloir, Corbière lui parle, puis il redescend.
-      remember(contextOf(sim), 'hautefonte.acte1.corbiere-visite', 'fait', 'duo');
-      goTo(sim, 'arret-gare');
-      wait(sim, 1);
-      expect(steps()).not.toContain('escalier');
-      expect(queued(sim)).toBe(true);
-      door(sim, false);
-      wait(sim, 1.5);
-      expect(steps()).not.toContain('escalier');
-      goTo(sim, 'palier-cinquieme');
-      wait(sim, 0.5);
-      expect(sim.world.common.story?.scene?.id).toBe(ID);
-      for (let i = 0; i < 80 && !steps().includes('escalier'); i += 1) {
-        for (const p of [0, 1] as const) act(sim, p, { type: 'scene_next' });
-        wait(sim, 0.5);
-      }
-      expect(steps()).toContain('escalier');
-    });
-
     it('sans voyage non plus, le rôle des portes ne va pas à celui qui est dans la rue', () => {
-      const sim = inTown(real, BEFORE);
+      const sim = inTown(forOne, BEFORE);
       remember(contextOf(sim), STAIRS, 'ouvert', 'duo');
       goTo(sim, 'palier-cinquieme');
       wait(sim, 1.5);

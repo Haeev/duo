@@ -14,6 +14,7 @@ import { fareOf, parseRameAim, rameAt } from '../../simulation/tramway/cible';
 import {
   boardOf,
   hurryLeft,
+  hurryNeed,
   landingOf,
   rideLine,
   promenade,
@@ -98,9 +99,11 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
   let aboard = false;
   /** Le dernier arrêt dit au lecteur d'écran. */
   let stopTold = '';
-  /** La touche, les portes et l'autre joueur, tels qu'on vient de les dire. */
-  let keyTold = '';
-  /** L'heure filait à l'image d'avant. */
+  /** La touche ou les portes, puis ce qui regarde l'autre, tels qu'on vient de les dire. */
+  let usefulTold: string | null = null;
+  let aboutTold: string | null = null;
+  /** À l'image d'avant: ce joueur voulait que l'heure file, et elle filait vraiment. */
+  let wished = false;
   let hurried = false;
   /** Où il vient de descendre, et quand (minute du jour); `null`: il y a longtemps, ou jamais. */
   let landed: { readonly stop: string; readonly at: number } | null = null;
@@ -113,12 +116,6 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
 
   const chip = (action: 'act' | 'back'): HTMLElement =>
     el('span', { class: 'key', text: pad.label(action) });
-
-  /** Ce joueur attend un passage (sous un abri, ou ailleurs). */
-  function waits(world: ReadonlyWorld, player: PlayerIndex): boolean {
-    const objects = world.places[world.common.place]?.objects ?? {};
-    return Object.values(objects).some((o) => (o.wait?.[player] ?? null) !== null);
-  }
 
   function close(): void {
     board = null;
@@ -214,8 +211,9 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
       const latest = options.world();
       const now = latest === null ? null : sceneKept({ content, world: latest }, me);
       if (now?.scene !== kept.scene) return '';
-      const words = { titre: now.title, nom, heure: clock(now.at), porte: now.shut ?? '' };
-      return bound(fill(now.shut === null ? T.notices.sceneKept : T.notices.sceneKeptShut, words));
+      const { sceneKept: alone, sceneKeptBoth, sceneKeptShut } = T.notices;
+      const said = now.shut !== null ? sceneKeptShut : now.both ? sceneKeptBoth : alone;
+      return bound(fill(said, { nom, heure: clock(now.at), porte: now.shut ?? '' }));
     };
     return { text, key: 'tram-scene' };
   }
@@ -228,7 +226,9 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
       asked = null;
       stopTold = '';
       hurried = false;
-      keyTold = '';
+      wished = false;
+      usefulTold = null;
+      aboutTold = null;
       stopSaid.say('');
       lineSaid.say('');
       if (landed !== null && Math.abs(world.minutes - landed.at) > LANDED_MINUTES) landed = null;
@@ -272,12 +272,18 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
           ? T.ride.alight
           : null;
     const share = Math.round((step / (calls.length - 1)) * 100);
-    // Tous les meubles du lieu se lisent pour savoir s'il attend: seulement quand l'heure file.
-    const hint = hurry
-      ? rideNow({ content, world }, other)?.ride.hurry === true || waits(world, other)
+    // Ce qui manque à l'autre, ou à soi: les deux écrans le tirent du même calcul (`hurryNeed`).
+    const nom = nameOf(other);
+    const need = hurry ? hurryNeed({ content, world }, other) : null;
+    const asks = !hurry && canHurry && rideNow({ content, world }, other)?.ride.hurry === true;
+    const vow = hurry
+      ? need === null
         ? T.ride.hurrying
-        : fill(T.ride.waitOther, { nom: nameOf(other) })
-      : whereIs(world, me, other, view.phase);
+        : fill(T.ride.needs[need], { nom })
+      : asks
+        ? fill(T.ride.yourTurn, { nom })
+        : null;
+    const hint = vow ?? whereIs(world, me, other, view.phase);
     const signature = JSON.stringify([label, view.stop.id, share, line, action, doors, hint]);
     if (signature === drawnStrip) return;
     drawnStrip = signature;
@@ -292,11 +298,21 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
     const useful =
       action === null ? doors : fill(T.ride.keySaid, { touche: pad.label('act'), action });
     // Le vœu retombe de lui-même en vue de l'arrêt: sans appui, rien d'autre ne le dirait.
-    const slowed = hurried && !hurry && action === null ? T.ride.slowed : null;
-    const told = [useful, hint].filter((part) => part !== null).join('. ');
-    if (told !== keyTold) keySaid.say(bound([slowed, told].filter(Boolean).join('. ')));
-    keyTold = told;
-    hurried = hurry;
+    const fell = wished && !hurry && action === null;
+    const outcome = !fell ? null : hurried ? T.ride.slowed : T.ride.tooLate;
+    // Où est l'autre se dit avant le départ; ensuite, l'avis du départ l'a dit, et le bandeau l'écrit.
+    const about = vow ?? (view.phase === 'waiting' ? hint : null);
+    const news = [
+      outcome,
+      useful === usefulTold ? null : useful,
+      about === aboutTold ? null : about,
+    ];
+    if (useful !== usefulTold || about !== aboutTold || outcome !== null)
+      keySaid.say(bound(news.filter((part) => part !== null).join('. ')));
+    usefulTold = useful;
+    aboutTold = about;
+    wished = hurry;
+    hurried = hurry && need === null;
     strip.replaceChildren(
       el('div', { class: 'lpl-tram-strip__where' }, [
         lineBadge(view.line.letter, view.line.color),
@@ -373,11 +389,19 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
       if (event.type === 'tram_hurry') {
         if (mine) asked = event.on;
         if (mine || !event.on || world === null) return null;
-        if (aboard) return about(T.notices.otherHurry);
-        if (waits(world, me)) return null;
-        // Là où une scène l'attend, on ne l'envoie pas ailleurs.
-        const kept = sceneKept({ content, world }, me) !== null;
-        return about(kept ? T.notices.otherHurry : T.notices.otherHurryAshore);
+        const look = { content, world };
+        switch (hurryNeed(look, me)) {
+          // À bord, le bandeau le dit à côté de la touche.
+          case null:
+          case 'press':
+            return null;
+          case 'roll':
+            return about(T.notices.otherHurry);
+          case 'shelter':
+            return about(
+              sceneKept(look, me) === null ? T.notices.otherHurryAshore : T.notices.otherHurryKept,
+            );
+        }
       }
       if (event.type === 'tram_sight') {
         if (!mine || world === null) return null;

@@ -8,12 +8,14 @@
   z-index: 44;
   pointer-events: none;
   display: grid;
+  /* En %, pas en vw ni vh: eux ignorent la taille d'interface (`zoom`), et la carte débordait. */
+  grid-template: 100% / 100%;
   place-items: center;
 }
 .lpl-ui .lpl-tram-card {
   pointer-events: auto;
-  width: min(38rem, calc(100vw - 2rem));
-  max-height: calc(100vh - 4rem);
+  width: min(38rem, calc(100% - 2rem));
+  max-height: calc(100% - 4rem);
   overflow: auto;
   padding: 1.25rem 1.5rem 1rem;
   background: var(--paper);
@@ -179,7 +181,7 @@
   grid-template-columns: max-content 1fr;
   align-items: center;
   gap: 0.375rem 1.25rem;
-  width: min(48rem, calc(100vw - 2rem));
+  width: min(48rem, calc(100% - 2rem));
   padding: 0.75rem 1.25rem;
   background: var(--paper);
   color: var(--ink);
