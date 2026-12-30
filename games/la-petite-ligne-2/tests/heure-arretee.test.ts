@@ -1,6 +1,7 @@
 // L'heure s'arrête pendant une scène d'histoire (cahier 4.3, AR25), et ses deux écarts: un train qui
 // roule finit son mouvement, une scène que personne ne regarde ou n'essaie plus ne retient rien.
 import { describe, expect, it } from 'vitest';
+import { NEED_IDS } from '../src/donnees/schemas/communs';
 import { trainPoses, type TrainPose } from '../src/simulation/monde/trains';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { HOOKS } from '../src/simulation/quetes/crochets';
@@ -174,6 +175,35 @@ describe('les écarts', () => {
     expect(sim.world.minutes).toBeGreaterThan(minutes);
     expect(sim.world.players[0].needs.hunger).toBeLessThan(hunger);
   });
+
+  it.each(['un essai puis plus rien', 'personne n’a jamais essayé'])(
+    'les trois jauges des deux joueurs: figées à 89 s, reparties à 91 s (%s)',
+    (how) => {
+      const sim = quietAubrune(stationOnly(content), 700, 3);
+      queueScene(contextOf(sim), 'la-draisine', 0, HOOKS);
+      both(sim, 'n2');
+      playThrough(sim, 'la-draisine', { until: 4 });
+      both(sim, 'n2');
+      if (how === 'un essai puis plus rien') {
+        stepHeld(sim, [0, 1]);
+        for (let i = 0; i < 15; i++) stepHeld(sim, []);
+      }
+      const gauges = (): number[] =>
+        sim.world.players.flatMap(({ needs }) => NEED_IDS.map((id) => needs[id]));
+      const before = gauges();
+      const { minutes } = sim.world;
+      wait(sim, 88.8);
+      expect([sceneHolds(contextOf(sim)), clockStands(contextOf(sim))]).toEqual([true, true]);
+      expect(sim.world.minutes).toBe(minutes);
+      expect(gauges()).toEqual(before);
+      wait(sim, 2);
+      expect([sceneHolds(contextOf(sim)), clockStands(contextOf(sim))]).toEqual([false, false]);
+      expect(sim.world.minutes).toBeGreaterThan(minutes);
+      gauges().forEach((now, i) => {
+        expect(now, `jauge ${String(i)}`).toBeLessThan(before[i] ?? 0);
+      });
+    },
+  );
 
   it('un geste que personne n’essaie plus laisse repartir l’heure et les besoins', () => {
     const sim = quietAubrune(content, 600, 3);
