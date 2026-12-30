@@ -3,8 +3,9 @@
 // fichiers livrés, tables de sons, règles d'événements, musique et document sonore.
 // Les mots (noms, familles, phrases « où et quand ») sont dans `sons-sources.json`.
 // Le jeu livre de l'OGG, que Safari lit mal: chaque son est réencodé en AAC dans un conteneur MP4 (.mp4).
-// Usage: node outils/tableau-de-bord/outils/publier-sons.mjs [--tout]
+// Usage: node outils/tableau-de-bord/outils/publier-sons.mjs [--tout | --verifier]
 //   --tout: réencode tout, même les fichiers déjà à jour.
+//   --verifier: contrôle noms et phrases et les affiche en JSON, sans rien encoder ni écrire.
 import { execFileSync } from 'node:child_process';
 import {
   existsSync,
@@ -25,6 +26,7 @@ const CONFIG = lireJson(path.join(ICI, 'sons-sources.json'));
 const JEU = path.join(RACINE, CONFIG.jeu);
 const SON = path.join(JEU, 'assets', 'commun', 'son');
 const FORCER = process.argv.includes('--tout');
+const VERIFIER = process.argv.includes('--verifier');
 const MO = 1024 * 1024;
 
 const erreurs = [];
@@ -514,6 +516,11 @@ function ajouter(section, entree) {
   if (!nom) erreurs.push(`nom manquant dans sons-sources.json (noms): « ${id} »`);
   // La page publiée ne sert pas l'extension .m4a: même conteneur MP4, extension .mp4.
   const fichier = `${id}.mp4`;
+  if (VERIFIER) {
+    const ou = assembler(entree.ou) || section.nonBranche || CONFIG.nonBranche;
+    index.push({ id, nom: nom ?? id, ou, description: entree.description ?? '' });
+    return;
+  }
   const sortie = path.join(SORTIE, fichier);
   const canaux = encoder(sources, sortie, mode, gainsDb);
   const ou = assembler(entree.ou);
@@ -545,7 +552,7 @@ const autres = Object.keys(sons).filter((id) => !effetsRanges.has(id));
 if (autres.length)
   avis.push(`effets sans famille, rangés dans « Autres effets »: ${autres.join(', ')}`);
 
-mkdirSync(SORTIE, { recursive: true });
+if (!VERIFIER) mkdirSync(SORTIE, { recursive: true });
 for (const section of CONFIG.sections) {
   if (section.sorte === 'morceaux' || section.sorte === 'airs') {
     for (const [id, morceau] of Object.entries(musique.tracks)) {
@@ -665,6 +672,17 @@ for (const section of CONFIG.sections) {
 
 /* ---------- Contrôles et écriture ---------- */
 
+function refuserSiErreurs() {
+  if (!erreurs.length) return;
+  process.stderr.write(`Publication des sons refusée:\n- ${[...new Set(erreurs)].join('\n- ')}\n`);
+  process.exit(1);
+}
+if (VERIFIER) {
+  refuserSiErreurs();
+  writeFileSync(process.stdout.fd, `${JSON.stringify(index)}\n`);
+  process.exit(0);
+}
+
 const total = index.reduce((t, s) => t + s.octets, 0);
 for (const s of index)
   if (s.octets > CONFIG.plafondFichierMo * MO)
@@ -679,10 +697,7 @@ if (total > CONFIG.plafondTotalMo * MO)
 const attendus = new Set(index.map((s) => s.fichier).concat('index.json'));
 for (const f of readdirSync(SORTIE)) if (!attendus.has(f)) rmSync(path.join(SORTIE, f));
 
-if (erreurs.length) {
-  process.stderr.write(`Publication des sons refusée:\n- ${[...new Set(erreurs)].join('\n- ')}\n`);
-  process.exit(1);
-}
+refuserSiErreurs();
 const sections = CONFIG.sections
   .map((s) => ({ id: s.id, titre: s.titre }))
   .filter((s) => index.some((x) => x.section === s.id));

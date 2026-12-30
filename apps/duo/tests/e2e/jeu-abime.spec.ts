@@ -398,6 +398,34 @@ test('fichier plus ancien que le jeu abîmé: proposé, avec ce que cela change'
   await page.close();
 });
 
+for (const [scenario, text] of [
+  ['fichier-plus-ancien', /que si l.autre ordinateur a aussi la version 1\.0\.0/],
+  ['fichier-plus-ancien-egal', /Sacha a aussi la version 1\.0\.0.*vous pourrez jouer ensemble/],
+  ['fichier-plus-ancien-autre', /Sacha a la version 1\.1\.0.*vous ne pourrez pas jouer ensemble/],
+] as const)
+  test(`${scenario}: la condition pour jouer ensemble se lit (GX03)`, async () => {
+    const page = await open(scenario);
+    await expect(page.getByTestId('ancienne-ensemble')).toContainText(text);
+    await fits(page, scenario);
+    await page.close();
+  });
+
+test('versions différentes: « Laisser comme ça » a le focus et la mise en avant', async () => {
+  const other = await open('fichier-plus-ancien-autre');
+  await other.waitForTimeout(350);
+  await expect(other.getByTestId('ancienne-laisser')).toBeFocused();
+  await expect(other.getByTestId('ancienne-laisser')).toHaveClass(/bouton-principal/);
+  await expect(other.getByTestId('ancienne-remettre')).toHaveClass(/bouton-secondaire/);
+  await other.keyboard.press('Enter');
+  expect(await intentions(other)).toContain('notice:dismiss');
+  expect(await intentions(other)).not.toContain('library:install-older');
+  await other.close();
+  const same = await open('fichier-plus-ancien-egal');
+  await expect(same.getByTestId('ancienne-remettre')).toBeFocused();
+  await expect(same.getByTestId('ancienne-remettre')).toHaveClass(/bouton-principal/);
+  await same.close();
+});
+
 test('jeu tombé en pleine partie, abîmé: la fenêtre le dit, avec la raison', async () => {
   const page = await open('jeu-tombe-abime');
   await expect(page.getByText(/a rencontré un problème et s.est fermé/)).toBeVisible();
