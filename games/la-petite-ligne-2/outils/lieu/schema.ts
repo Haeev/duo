@@ -6,6 +6,7 @@
  * Unité: 1 m; x vers l'est, y vers le sud; un intérieur a son repère (0, 0 au coin nord-ouest).
  */
 import * as v from 'valibot';
+import { EtagesSchema, type Etages } from './etages.ts';
 
 const Num = v.pipe(v.number(), v.finite());
 const Int = v.pipe(v.number(), v.integer());
@@ -730,9 +731,14 @@ export interface PlanSource {
   readonly conditions: v.InferOutput<typeof ConditionsSchema>;
   readonly mobilier: v.InferOutput<typeof MobilierSchema>;
   readonly histoire: v.InferOutput<typeof HistoireSchema>;
+  /** Relief en étages (ADR 0028); absent: le lieu est plat. */
+  readonly etages?: Etages;
   /** Par identifiant, dans l'ordre de `lieu.interieurs`. */
   readonly interieurs: Readonly<Record<string, Interieur>>;
 }
+
+/** Le seul fichier facultatif du dehors: les étages d'un lieu en pente. */
+export const FICHIER_ETAGES = { chemin: 'dehors/etages.json', schema: EtagesSchema } as const;
 
 /** Les fichiers du dehors et de l'histoire: clé du plan, chemin dans le dossier, schéma. */
 export const FICHIERS = {

@@ -11,7 +11,7 @@ import { DIALOGUES } from '../src/simulation/dialogues/reglages';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
-import { countItem } from '../src/simulation/sac/inventaire';
+import { countItem, removeItem } from '../src/simulation/sac/inventaire';
 import { act, contentWith, contextOf, wait } from './aides-l3';
 import { put } from './aides-noyau';
 import { newSim } from './aides';
@@ -204,6 +204,93 @@ describe('comptoir tenu', () => {
     expect(sim.world.players[0].talk?.dialogue).toBe(id);
     expect(countItem(sim.world.players[0], item)).toBe(0);
   });
+
+  /** Le joueur se place là où la touche d'action vise ce comptoir, côté client, tenu ou non. */
+  function standAt(sim: Sim, counter: string): void {
+    const at = content.places[AUBRUNE]?.map.objects.find((o) => o.id === counter);
+    if (at === undefined) throw new Error(counter);
+    for (let i = 0; i < 48; i++) {
+      const angle = (i % 16) * (Math.PI / 8);
+      const far = 0.9 + Math.floor(i / 16) * 0.3;
+      put(sim, 0, at.x + Math.cos(angle) * far, at.y + Math.sin(angle) * far, angle + Math.PI);
+      wait(sim, 0.1);
+      if (aimOf(sim, 0)?.id === counter && aimOf(sim, 0)?.verb === 'Parler') return;
+    }
+    throw new Error(`${counter}: jamais visé`);
+  }
+
+  const DIRTY = 5;
+  const CLEAN = 90;
+  it.each([
+    ['odette-radis-merci', COUNTER, 'aubrune.soupe.radis', 'la-guerre-de-la-soupe', 'radis'],
+    ['odette-graines-encore', COUNTER, 'aubrune.acte1.potager', 'le-train-de-5h12', 'potager'],
+    ['achille-lecon', 'fournil-comptoir', 'aubrune.acte2.lecon', 'la-minute-d-ecart', 'lecon'],
+    [
+      'colette-legumes-du-repas',
+      'cafe-comptoir',
+      'aubrune.acte3.repas',
+      'ceux-qui-partent',
+      'repas',
+    ],
+  ] as const)(
+    '%s au comptoir: refusé, second appui, la boutique s’ouvre; la cause levée, l’échange passe (AD01)',
+    (id, counter, fact, quest, step) => {
+      for (const cause of ['sale', 'poches pleines'] as const) {
+        // Une remise ne se refuse pas pour des poches pleines: rien n'est donné.
+        if (cause === 'poches pleines' && id === 'odette-radis-merci') continue;
+        const sim = sim10h(content);
+        const ctx = contextOf(sim);
+        const line = content.places[AUBRUNE]?.quests[quest];
+        const steps = line?.chapters.flatMap((c) => c.steps.map((s) => s.id)) ?? [];
+        sim.world.progress.quests[quest] = {
+          chapter: line?.chapters[0]?.id ?? '',
+          step,
+          done: false,
+          passed: steps.slice(0, steps.indexOf(step)),
+        };
+        remember(ctx, 'aubrune.acte1.graines', true, 'duo');
+        // Colette est arrivée, et déjà derrière son zinc.
+        remember(ctx, 'aubrune.acte2.train', 'fait', 'duo');
+        const colette = sim.world.places[AUBRUNE]?.villagers.colette;
+        if (colette?.life !== undefined) {
+          colette.life.presence = 'here';
+          Object.assign(colette.body, { x: 110.5, y: 210.5 });
+        }
+        wait(sim, 2);
+        sim.world.common.day += 1;
+        remember(ctx, fact, 'ouvert', 'duo');
+        if (id === 'odette-radis-merci') giveItem(ctx, 0, 'radis', 4);
+        const [me] = sim.world.players;
+        me.needs.hygiene = cause === 'sale' ? DIRTY : CLEAN;
+        if (cause === 'poches pleines') while (giveItem(ctx, 0, 'pierre', 1) > 0);
+        standAt(sim, counter);
+        const press = () => act(sim, 0, { type: 'act' });
+        const refusedAt: string =
+          cause === 'sale' ? DIALOGUES.tooDirty.node : DIALOGUES.giftRefused.node;
+        press();
+        for (let i = 0; i < 6 && me.talk?.node !== refusedAt; i++)
+          act(sim, 0, { type: 'talk_next' });
+        expect(me.talk, `${id}, ${cause}`).toMatchObject({ dialogue: id, node: refusedAt });
+        act(sim, 0, { type: 'talk_next' });
+        expect(me.talk).toBeNull();
+        expect(aimOf(sim, 0)?.verb).toBe('Acheter');
+        expect(press(), `${id}, ${cause}`).toContainEqual(
+          expect.objectContaining({ type: 'shop_opened', player: 0 }),
+        );
+        // La cause levée: la même touche redonne la parole au commerçant.
+        me.needs.hygiene = CLEAN;
+        if (cause === 'poches pleines') {
+          while (removeItem(me, 'pierre', 1));
+          // La pierre de trop est tombée devant le comptoir: la touche la viserait.
+          const place = sim.world.places[AUBRUNE];
+          if (place !== undefined) place.ground = [];
+        }
+        wait(sim, 0.2);
+        press();
+        expect(me.talk?.dialogue, `${id}, ${cause}`).toBe(id);
+      }
+    },
+  );
 
   it('le commerçant est hors de portée de la touche d’action depuis le côté client', () => {
     const sim = sim10h(content);

@@ -197,11 +197,17 @@ export function noteGesture(look: Look, run: SceneRun): void {
   presenceOf(look, run).gesture = look.world.tick;
 }
 
+/** Quelqu'un fait-il le geste demandé ? Se tenir au point (`stand`) n'en est pas un: on y reste. */
+function inGesture(def: SceneDef, run: SceneRun): boolean {
+  const parts = awaitOf(def, run)?.parts ?? [];
+  return parts.some((p, i) => p.gesture?.type !== 'stand' && run.gestures?.[i]?.down === true);
+}
+
 /** À appeler à chaque contrôle: note si quelqu'un est à son poste, sur place, ou fait le geste. */
 export function notePresence(look: Look, def: SceneDef, run: SceneRun): void {
   const beat = awaitOf(def, run);
   if (beat === null) return;
-  const busy = run.gestures?.some((g) => g.down) === true;
+  const busy = inGesture(def, run);
   if (busy) noteGesture(look, run);
   const here =
     busy ||
@@ -513,7 +519,7 @@ export type Missed = 'away' | 'late';
  * L'heure de la scène (ou sa fête) est-elle passée pendant qu'elle attendait les joueurs quelque
  * part, à un rendez-vous ou pour un geste ? Alors on l'abandonne: son déclencheur la rejouera (pas
  * d'autorail en plein midi). Jamais après des effets (ils ne se rejouent pas), ni en plein geste.
- * Quelqu'un sur place la garde `onStageMinutes`, et plus tant qu'il essaie; quelqu'un dans le
+ * Quelqu'un sur place la garde `onStageMinutes`, et plus tant qu'il essaie (`untriedSeconds`); quelqu'un dans le
  * secteur, `nearbyMinutes`. Une partie acquise n'y change rien: sinon le guet de 23 h reprendrait à
  * midi. Rangée sans pouvoir reprendre avant la fin d'une autre, elle attend son tour, au plus
  * `onStageMinutes`: l'absence ne se compte qu'ensuite, trajet du retour en plus. `null`: elle
@@ -527,7 +533,7 @@ export function missedItsHour(
   noteCall(look, def, run);
   if (!canMiss(def, run)) return null;
   const late = minutesLate(look, def);
-  if (late === 0 || run.gestures?.some((g) => g.down) === true) return null;
+  if (late === 0 || inGesture(def, run)) return null;
   const seen = presenceOf(look, run);
   // À l'horloge seule: la fête s'arrête parfois avec l'heure, l'attente ne fait que commencer.
   const past = minutesPast(look, def);
@@ -541,7 +547,11 @@ export function missedItsHour(
   const patience = SCENE_WAITING.idleSeconds + seen.walk;
   const away = (seconds: number): boolean => Math.min(seconds, closed) >= patience;
   if (!away(idleFor(look, run))) {
-    const trying = !away(since(look, run, seen.gesture));
+    // Jamais tant que l'heure est encore arrêtée (`tenue.ts`): le même délai, et le même choix.
+    const beat = awaitOf(def, run);
+    const trying =
+      untriedFor(look, run) < SCENE_WAITING.untriedSeconds ||
+      (beat !== null && thinkingTogether(look, run, beat));
     return late > SCENE_WAITING.onStageMinutes && !trying ? 'late' : null;
   }
   if (late > SCENE_WAITING.nearbyMinutes) return 'away';

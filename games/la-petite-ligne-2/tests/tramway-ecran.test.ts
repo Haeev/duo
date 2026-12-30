@@ -15,7 +15,7 @@ import { installDom, type FakeElement } from './aides-dom';
 import { HAUTEFONTE } from './aides-hautefonte';
 import { act, contextOf, wait } from './aides-l3';
 import { put } from './aides-noyau';
-import { atDoor, inTown, tramContent, until } from './aides-tram';
+import { atDoor, inTown, putByStop, tramContent, until } from './aides-tram';
 
 let content: Content;
 beforeAll(async () => {
@@ -131,25 +131,105 @@ describe('chacun sait où est l’autre', () => {
     }
   });
 
-  it('seul au palier pendant que l’autre roule: la scène l’attend, on le lui dit une fois (RA01)', () => {
-    const sim = inTown(content, h(10, 5));
-    const seats = screens(sim);
+  /** Le joueur 1 au palier du cinquième, le joueur 0 en tram depuis un quart d'heure de jeu. */
+  function alone(minutes: number): { sim: Sim; seats: readonly [Seat, Seat] } {
+    const sim = inTown(content, minutes);
     const at = content.places[HAUTEFONTE]?.map.points['palier-cinquieme'];
     if (at === undefined) throw new Error('palier');
     remember(contextOf(sim), 'hautefonte.acte1.escalier', 'ouvert', 'duo');
     atDoor(sim, 0);
     wait(sim, 0.1);
     act(sim, 0, { type: 'act' });
-    until(sim, h(10, 20));
-    const told = (me: PlayerIndex): string | undefined =>
-      seats[me].screen.frame(sim.world, me, false)?.text;
-    expect(told(1)).toBeUndefined();
+    until(sim, minutes + 15);
+    const seats = screens(sim);
+    expect(seats[1].screen.frame(sim.world, 1, false)).toBeNull();
     put(sim, 1, at.x, at.y, 0);
-    expect(plain(told(1) ?? '')).toBe(
-      'La suite se joue à deux : Ada est en tram, de retour à 10 h 52. Attends ici, ou reviens à cette heure-là',
+    return { sim, seats };
+  }
+
+  it('seul au palier pendant que l’autre roule: on lui dit une fois ce que la scène attend (RA01)', () => {
+    const { sim, seats } = alone(h(10, 5));
+    const notice = seats[1].screen.frame(sim.world, 1, false);
+    expect(plain(notice?.text() ?? '')).toBe(
+      '« Onze portes » attend que Ada descende du tram, à 10 h 52',
     );
-    expect(told(1)).toBeUndefined();
-    expect(told(0)).toBeUndefined();
+    expect(seats[1].screen.frame(sim.world, 1, false)).toBeNull();
+    expect(seats[0].screen.frame(sim.world, 0, false)).toBeNull();
+    // Il attendait son tour, et la scène a été vue: il ne paraît plus (RD02).
+    remember(contextOf(sim), 'scenes.hautefonte.onze-portes', sim.world.common.day, 'duo');
+    expect(notice?.text()).toBe('');
+  });
+
+  it('l’heure dite est celle où la scène commence: dès que l’autre descend (RC06)', () => {
+    const { sim, seats } = alone(h(10, 5));
+    const told = /à (\d+) h (\d+)$/.exec(
+      plain(seats[1].screen.frame(sim.world, 1, false)?.text() ?? ''),
+    );
+    const at = h(Number(told?.[1]), Number(told?.[2]));
+    let start = Number.NaN;
+    while (Number.isNaN(start) && sim.world.minutes < at + 3) {
+      expect(sim.world.common.story?.scene ?? null).toBeNull();
+      // Il descend dès que les portes le laissent passer.
+      if (sim.world.minutes > at) act(sim, 0, { type: 'act' });
+      wait(sim, 0.3);
+      if (sim.world.common.story?.scene?.id === 'onze-portes') start = sim.world.minutes;
+    }
+    expect(start).toBeGreaterThanOrEqual(at);
+    expect(start - at).toBeLessThan(1.5);
+  });
+
+  it('la scène déjà commencée: aucun avis (RD02)', () => {
+    const { sim, seats } = alone(h(10, 5));
+    const { story } = sim.world.common;
+    if (story === undefined) throw new Error('histoire');
+    story.scene = {
+      id: 'onze-portes',
+      place: HAUTEFONTE,
+      beat: 1,
+      since: sim.world.tick,
+      roleA: 1,
+      read: [false, false],
+      parts: [false, false],
+      camera: null,
+      fade: 'clear',
+    };
+    expect(seats[1].screen.frame(sim.world, 1, false)).toBeNull();
+  });
+
+  it('là où une scène l’attend, on ne l’envoie pas sous l’abri (RC05, RD04)', () => {
+    const { sim, seats } = alone(h(10, 5));
+    const said = (): string =>
+      plain(seats[1].screen.onEvent({ type: 'tram_hurry', player: 0, on: true }, 1, 0)?.text ?? '');
+    expect(said()).toBe('Ada aimerait que l’heure file');
+    putByStop(sim, 1, 4, 4, 0);
+    expect(said()).toContain('sous l’abri du tram');
+  });
+
+  it('le siège fermé à l’heure du retour: pas d’heure, mais ce que dit sa porte (RD03)', () => {
+    const { sim, seats } = alone(h(17, 29));
+    const text = plain(seats[1].screen.frame(sim.world, 1, false)?.text() ?? '');
+    expect(text).toMatch(
+      /^« Onze portes » attend que Ada descende du tram\. Le siège ouvre de 8 h 30/,
+    );
+  });
+
+  it('en vue de l’arrêt, « faire filer l’heure » ne se propose plus, et l’appui ne promet rien (RC07)', () => {
+    const sim = inTown(content, h(10, 5));
+    const seats = screens(sim);
+    atDoor(sim, 0);
+    wait(sim, 0.1);
+    act(sim, 0, { type: 'act' });
+    const bar = (): string => {
+      seats[0].screen.frame(sim.world, 0, false);
+      return strips()[0] ?? '';
+    };
+    until(sim, h(10, 45));
+    expect(bar()).toContain('faire filer l’heure');
+    until(sim, h(10, 50));
+    expect(bar()).toContain('Prochain arrêt');
+    expect(bar()).not.toContain('filer');
+    expect(act(sim, 0, { type: 'act' }).map((e) => e.type)).not.toContain('tram_hurry');
+    expect(bar()).not.toContain('filer');
   });
 
   it('après minuit, le coup d’œil dit que le service est fini et quand il reprend', () => {
@@ -442,10 +522,10 @@ describe('au lecteur d’écran', () => {
     }
     expect(stops).toEqual([
       'Départ à 10 h 12 : Gare',
-      'Prochain arrêt : Port',
-      'Prochain arrêt : Arcades',
-      'Prochain arrêt : Hauteurs',
-      'Prochain arrêt : Gare',
+      'Prochain arrêt : Port, à 10 h 22',
+      'Prochain arrêt : Arcades, à 10 h 32',
+      'Prochain arrêt : Hauteurs, à 10 h 42',
+      'Prochain arrêt : Gare, à 10 h 52',
     ]);
     expect(lines.length).toBeGreaterThan(6);
     for (const line of lines) expect(line).toMatch(/^[^:]+ : \S/);
@@ -458,5 +538,128 @@ describe('au lecteur d’écran', () => {
     screen.frame(sim.world, 0, false);
     expect(zone('tram-arret-dit').textContent).toBe('');
     expect(zone('tram-replique-dite').textContent).toBe('');
+  });
+
+  /** Monte à 10 h 05 et relève, à chaque image, chaque texte nouveau de la zone de la touche. */
+  function listen(): {
+    readonly sim: Sim;
+    readonly heard: string[];
+    readonly play: (minutes: number) => void;
+    readonly press: () => void;
+    readonly frame: () => void;
+  } {
+    const sim = inTown(content, h(10, 5));
+    const { screen } = screens(sim)[0];
+    const heard: string[] = [];
+    let last = '';
+    const frame = (): void => {
+      screen.frame(sim.world, 0, false);
+      const text = plain(root.querySelector('.tram-touche-dite')?.textContent ?? '');
+      if (text !== last) heard.push(text);
+      last = text;
+    };
+    const relay = (events: Sim['events']): void => {
+      for (const event of events) screen.onEvent(event, 0, 0);
+    };
+    const play = (minutes: number): void => {
+      while (sim.world.minutes < minutes) {
+        relay(wait(sim, 0.1));
+        frame();
+      }
+    };
+    const press = (): void => {
+      relay(act(sim, 0, { type: 'act' }));
+      frame();
+    };
+    atDoor(sim, 0);
+    wait(sim, 0.1);
+    press();
+    return { sim, heard, play, press, frame };
+  }
+
+  it('la touche et ce qu’elle fait, les portes, et l’autre resté à quai (RE02, RE03)', () => {
+    const { heard, play } = listen();
+    // Le vrai libellé de la touche (`keyLabel`), pas un mot écrit d'avance.
+    expect(heard).toEqual([
+      'Space : descendre. Zoé n’est pas à bord : la rame part à l’heure, sans attendre',
+    ]);
+    play(h(10, 11.8));
+    expect(heard[1]).toMatch(/^Les portes se ferment\. Zoé n’est pas à bord/);
+    play(h(10, 14));
+    expect(heard[2]).toBe('Space : faire filer l’heure. Zoé est à quai. De retour à 10 h 52');
+    expect(heard).toHaveLength(3);
+  });
+
+  it('faire filer l’heure: la réponse à l’appui, l’autre qu’on attend, et le vœu retombé (RE04)', () => {
+    const { heard, play, press, sim } = listen();
+    play(h(10, 14));
+    heard.length = 0;
+    press();
+    expect(heard).toEqual([
+      'Space : ne plus faire filer l’heure. On attend Zoé : sous l’abri du tram, ou à bord et d’accord avec toi',
+    ]);
+    // Un second appui trop proche ne compterait pas.
+    play(h(10, 14.5));
+    press();
+    expect(heard.at(-1)).toBe('Space : faire filer l’heure. Zoé est à quai. De retour à 10 h 52');
+    // Vers la Gare, le vœu tenu jusqu'en vue de l'arrêt retombe tout seul.
+    play(h(10, 43));
+    press();
+    heard.length = 0;
+    play(h(10, 50));
+    expect(sim.world.places[HAUTEFONTE]?.tramway?.rides[0]?.hurry).toBe(false);
+    expect(heard).toEqual(['L’heure a repris son allure. Zoé est à quai. De retour à 10 h 52']);
+  });
+
+  it('au terminus: les portes, la touche, puis la descente d’office (RE06)', () => {
+    const { heard, play, sim } = listen();
+    play(h(10, 51.5));
+    heard.length = 0;
+    play(h(10, 54));
+    expect(sim.world.places[HAUTEFONTE]?.tramway?.rides[0]).toBeNull();
+    const said = heard.map((text) => text.replace(/\. Zoé.*$/, ''));
+    expect(said).toEqual([
+      'Les portes s’ouvrent',
+      'Space : descendre',
+      'Tu es sur le quai, arrêt « Gare »',
+    ]);
+    // Cinq minutes plus tard, la page ne le dit plus à qui la parcourt.
+    play(h(11, 0));
+    expect(heard.at(-1)).toBe('');
+  });
+
+  it('on roule sans rien toucher: aucun flot, trois annonces de touche au plus par tronçon', () => {
+    const { heard, play } = listen();
+    play(h(10, 14));
+    for (const end of [h(10, 19), h(10, 29), h(10, 39), h(10, 51.9)]) {
+      heard.length = 0;
+      play(end);
+      expect(heard.length, `jusqu’à ${String(end)}`).toBeLessThanOrEqual(3);
+      expect(new Set(heard).size, 'rien ne se redit').toBe(heard.length);
+    }
+  });
+
+  it('le panneau d’arrêt prend le focus et dit son nom; l’heure y avance sans le refaire (RE08)', () => {
+    const sim = inTown(content, h(10, 5));
+    const { screen } = screens(sim)[0];
+    screen.onEvent({ type: 'tram_board_read', player: 0, stop: 'gare' }, 0, 0);
+    screen.frame(sim.world, 0, false);
+    const card = root.querySelector('.lpl-tram-card');
+    if (card === null) throw new Error('panneau');
+    expect(document.activeElement).toBe(card);
+    expect(card.getAttribute('role')).toBe('dialog');
+    expect(card.getAttribute('aria-label')).toContain('Gare');
+    const table = card.querySelector('.lpl-tram-table');
+    sim.world.minutes = h(10, 8);
+    screen.frame(sim.world, 0, false);
+    expect(root.querySelector('.lpl-tram-card')).toBe(card);
+    expect(card.querySelector('.lpl-tram-table')).toBe(table);
+    expect(plain(card.querySelector('time')?.textContent ?? '')).toBe('10 h 08');
+    // Un départ passe: le tableau seul se refait, le focus ne bouge pas.
+    sim.world.minutes = h(10, 13);
+    screen.frame(sim.world, 0, false);
+    expect(root.querySelector('.lpl-tram-card')).toBe(card);
+    expect(card.querySelector('.lpl-tram-table')).not.toBe(table);
+    expect(document.activeElement).toBe(card);
   });
 });

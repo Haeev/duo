@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.join(ICI, "..", ".."))
 
 import assembleur  # noqa: E402
 import etats_legers  # noqa: E402
+from empreinte import empreinte  # noqa: E402
 import manifestes  # noqa: E402  (`assets-src/`)
 from atelier import MATERIAUX, Atelier  # noqa: E402
 
@@ -160,6 +161,17 @@ def batir_etats(fiche: dict, nuancier: dict, economie: int, sortie: str, base_gl
     return entrees, hors
 
 
+def noter_empreintes(chemin: str, neuves: dict, partiel: bool):
+    """De quelle fiche chaque modèle est sorti: `verifier.py` voit qu'une fiche a changé depuis."""
+    anciennes = {}
+    if partiel and os.path.exists(chemin):
+        with open(chemin, encoding="utf8") as f:
+            anciennes = json.load(f)
+    with open(chemin, "w", encoding="utf8") as f:
+        json.dump({**anciennes, **neuves}, f, ensure_ascii=False, indent=2, sort_keys=True)
+        f.write("\n")
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     opt = {args[i][2:]: args[i + 1] for i in range(0, len(args) - 1, 2) if args[i].startswith("--")}
@@ -192,6 +204,7 @@ def main():
         with open(chemin_manifeste, encoding="utf8") as f:
             manifeste = json.load(f)
     erreurs = 0
+    trouves, empreintes = set(), {}
     # `--fiches` accepte aussi une seule fiche (le gabarit commenté, pour le test factice).
     seule = os.path.isfile(opt["fiches"])
     for nom in [os.path.basename(opt["fiches"])] if seule else sorted(os.listdir(opt["fiches"])):
@@ -201,6 +214,8 @@ def main():
         ident = fiche["id"]
         if seulement and ident not in seulement:
             continue
+        trouves.add(ident)
+        empreintes[ident] = empreinte(fiche)
         try:
             s, notice = batir(fiche, nuancier)
         except assembleur.FicheInvalide as erreur:
@@ -237,6 +252,12 @@ def main():
         print(f"BATIMENT {ident}: {s.triangles} triangles (budget {notice['budget']}, économie {notice['economie']}), {os.path.getsize(chemin) // 1024} Ko, {etat}")
         if s.triangles > notice["budget"]:
             erreurs += 1
+    if "empreintes" in opt and not erreurs:
+        noter_empreintes(opt["empreintes"], empreintes, partiel=seulement is not None)
+    # Un nom mal écrit ne construit rien: le dire, au lieu de finir sur les anciens fichiers.
+    for ident in sorted((seulement or set()) - trouves):
+        print(f"BATIMENT {ident}: aucune fiche de ce nom")
+        erreurs += 1
     with open(chemin_manifeste, "w", encoding="utf8") as f:
         json.dump(manifeste, f, ensure_ascii=False, indent=1, sort_keys=True)
         f.write("\n")

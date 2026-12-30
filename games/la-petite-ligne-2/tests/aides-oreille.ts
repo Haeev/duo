@@ -71,6 +71,7 @@ export async function ears(
     readonly local?: 0 | 1;
     readonly now?: () => number;
     readonly paused?: () => boolean;
+    readonly lit?: () => boolean;
     readonly table?: MusicTable;
   } = {},
 ): Promise<Ears> {
@@ -97,6 +98,7 @@ export async function ears(
     random: fakeRandom,
     sessionNow: options.now ?? (() => (1_798_000_000 + audio.now()) * 1000),
     ...(options.paused === undefined ? {} : { paused: options.paused }),
+    ...(options.lit === undefined ? {} : { lit: options.lit }),
   });
   const engine = createAudioEngine({
     ...shared,

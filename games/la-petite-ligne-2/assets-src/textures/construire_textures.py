@@ -156,6 +156,10 @@ def construire(gab: dict, sortie: str, seulement: list[str]) -> None:
         print(f"TEXTURES {fid}: {len(couches)} couches de {w}x{h}")
     if not seulement:
         manifestes.ecrire(os.path.join(sortie, "textures.json"), description)
+    # Un nom mal écrit ne dessine rien: le dire, au lieu de finir sur « 0 textures ».
+    inconnus = sorted(set(seulement or ()) - {t["id"] for t in gab["textures"]})
+    if inconnus:
+        raise SystemExit(f"TEXTURES: aucune entrée de ce nom dans gabarits.toml: {', '.join(inconnus)}")
     print(f"TEXTURES {len(description['textures'])} textures en {time.time() - t0:.1f} s")
 
 
