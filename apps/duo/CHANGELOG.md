@@ -36,7 +36,7 @@ Les changements de l'application Duo, version par version, écrits pour les deux
 - Si l'ordinateur de l'hôte s'éteint d'un coup, vous lisez tous les deux de quelle sauvegarde vous repartirez.
 - Si tes réglages d'un jeu ne peuvent pas être lus au lancement, Duo te le dit et les garde pour la prochaine partie.
 - Si un antivirus retient les fichiers de Duo au lancement, Duo patiente et le dit à l'écran; s'il ne peut pas démarrer, il explique pourquoi au lieu de ne rien afficher. Un jeu retenu de la même façon revient de lui-même dans la bibliothèque, sans se retélécharger.
-- Un jeu abîmé sur ton ordinateur se répare tout seul, même sans Internet quand c'est possible. Tu peux aussi réinstaller la même version depuis un fichier.
+- Un jeu abîmé sur ton ordinateur se répare tout seul, même sans Internet quand c'est possible. S'il n'y arrive pas, le jeu reste dans la bibliothèque avec la raison et un bouton « Réessayer ». Tu peux aussi réinstaller la même version depuis un fichier.
 - Une mise à jour de jeu réussie n'est plus annoncée en échec quand l'antivirus tient encore l'ancienne version.
 - Pendant une coupure, l'invité peut arrêter la partie et rentrer à l'accueil, même si l'ordinateur de l'hôte est éteint. L'accueil ne dit plus « est là » d'un ordinateur éteint pendant la coupure.
 - Si vos deux ordinateurs ne sont pas à la même heure, Duo vous dit lequel paraît faux et où le corriger.

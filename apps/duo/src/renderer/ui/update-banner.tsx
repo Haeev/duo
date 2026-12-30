@@ -46,7 +46,11 @@ export function gateReason(gate: LaunchGate): string | null {
   }
 }
 
-export function UpdateBanner({ game }: { game: GameSummary }): JSX.Element | null {
+export function UpdateBanner({
+  game,
+}: {
+  game: Pick<GameSummary, 'id' | 'name' | 'version' | 'update'>;
+}): JSX.Element | null {
   const update = game.update;
   if (update === null) return null;
   const testId = `maj-${game.id}`;

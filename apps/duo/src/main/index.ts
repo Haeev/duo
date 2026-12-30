@@ -444,20 +444,19 @@ async function start(shown: () => void): Promise<void> {
     settings: loaded.settings,
     games: catalog.games,
     installFromFile,
-    updates:
-      updater === null
-        ? null
-        : {
-            checkIfStale: () => {
-              updater.checkIfStale();
-            },
-            retry: () => {
-              library.retry();
-            },
-            playAnyway: (gameId) => {
-              updater.playAnyway(gameId);
-            },
-          },
+    brokenGames: () => library.brokenDetails(),
+    updates: {
+      checkIfStale: () => {
+        updater?.checkIfStale();
+      },
+      // Sans recherche en ligne, la réparation locale marche encore.
+      retry: () => {
+        library.retry();
+      },
+      playAnyway: (gameId) => {
+        updater?.playAnyway(gameId);
+      },
+    },
     appUpdate:
       versionChecker === null
         ? null

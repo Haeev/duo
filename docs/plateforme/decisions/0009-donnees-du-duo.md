@@ -156,7 +156,7 @@ Si les deux machines ont perdu leurs données en même temps, rien ne peut être
 
 Le score cumulé est une fonction pure de l'historique du duo, recalculée à l'affichage: victoires de chaque membre par jeu et au total, égalités, pour les jeux `versus`; nombre de parties et dernière progression déclarée pour les jeux `coop`. Les entrées `interrupted` ne comptent pour rien dans le score (ni victoire, ni égalité, ni nombre de parties, ni progression); l'historique les affiche « interrompue » avec leur durée (CA-PF-062, CA-PF-067).
 
-Amendement (ADR 0030, point 6; question 66 du suivi, décision du client du 29 décembre 2026): une séance d'un jeu `session` compte dès 5 minutes, quelle que soit sa fin, et l'avancement n'est plus un total. La règle ci-dessus reste celle des jeux avec fin de partie.
+Amendement (ADR 0030, point 6; question 66 du suivi, décision du client du 29 décembre 2026): une séance d'un jeu `session` compte dès 5 minutes, quelle que soit sa fin. L'avancement n'est plus un total: cela, le studio le propose (question 77 au suivi, en attente de la réponse du client). La règle ci-dessus reste celle des jeux avec fin de partie.
 
 ### 11. Format du dossier et migrations
 
@@ -173,7 +173,7 @@ Le dossier ne contient, en fait de données personnelles, que les pseudos. Ni no
 - Le salon attend la fin de la comparaison des index pour proposer les sauvegardes: quelques dizaines de millisecondes en temps normal, davantage s'il faut recopier une grosse sauvegarde (une seconde ou deux pour 20 Mo compressés en Wi-Fi).
 - L'invité ne voit une partie interrompue par lui pendant une coupure qu'après la reconnexion: le critère CA-PF-047 est à préciser en ce sens (`resolution-hypotheses.md`).
 - Le message M-23 a trois choix au lieu de deux; ux-ui-designer écrit son texte.
-- La progression n'est pas dans le score: elle se dit au salon, à côté de la partie proposée, d'après sa dernière sauvegarde (ADR 0030, point 6; question 66 du suivi, décision du client du 29 décembre 2026).
+- La progression n'est pas dans le score: elle se dit au salon, à côté de la partie proposée, d'après sa dernière sauvegarde (ADR 0030, point 6; proposé par le studio, question 77 au suivi, en attente de la réponse du client).
 
 ### À vérifier
 
