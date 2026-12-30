@@ -407,6 +407,8 @@ export const INK_SETTINGS = {
    *   les pierres en travers: plus de damier pierre par pierre); `pavedFineShare`: son poids.
    * - `soilPatch`: mailles par mètre des plaques de neige sur la terre d'un meuble (planche de
    *   jardin), au grain de celles du sol; sa part est celle de `snowByLayer.dirt`.
+   * - `shoreTop`: hauteur (m, le pré est à 0) sous laquelle une berge reste sans neige, au bord de
+   *   l'eau; la terre nue d'un coteau, peinte comme elle mais plus haute, la prend.
    * - `jointLead`: avance de la neige dans les joints d'un dallage et sur les bordures (elle s'y
    *   loge avant de couvrir les pierres).
    * - `stoneSplit`: poids du tirage pierre par pierre, et `stoneFrom`: parts de neige entre
@@ -427,6 +429,7 @@ export const INK_SETTINGS = {
     pavedFine: 2.3,
     pavedFineShare: 0.35,
     soilPatch: 3.2,
+    shoreTop: -0.1,
     jointLead: 0.3,
     stoneSplit: 0.14,
     stoneFrom: [0.8, 1] as const,

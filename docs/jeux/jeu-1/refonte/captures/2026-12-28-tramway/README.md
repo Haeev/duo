@@ -28,6 +28,7 @@ Vrai rendu du jeu. 01 à 03: Atelier (`pnpm atelier voir hautefonte`). 04 à 10:
 - 42: prise dans le jeu, à deux navigateurs, une image toutes les demi-minutes de jeu: l'entrée à la Gare vue de la rame, de 10 h 49 à 10 h 53. Verrières, tour et place passent en entier, le cadran donne la bonne heure; la rue ne revient que rame arrêtée. Le bandeau couvre la rame parce que la fenêtre est petite (960 x 540).
 - 43: le Port, rame arrêtée, à 21 h 30, 35, 40, 45, 50, 55, puis 22 h 05 et 22 h 15 (page d'essai, l'heure avancée quart de minute par quart de minute): les passants rentrent un par un, à leur taille, et ne quittent la scène que hors du cadre. Ceux qui restent sont les flâneurs du quai et la part de la nuit.
 - 44: un arrêt, image par image, vue de près (page d'essai): la rame s'arrête, les portes s'ouvrent, ceux qui descendent s'en vont un par un, puis les autres montent; les portes sont ouvertes tout du long.
+- 45: les mots croisés du café (scène « En attendant la demie »), jeu réel à deux navigateurs, 1536 x 864, après une erreur: en haut celui des cinq cases, en bas celui des sept; grille, définition, choix et retour tiennent ensemble.
 - La tour de loin se voit du Port et du quai qui le suit. Vers la Gare on ne la montre pas: elle passerait derrière la rame avant de revenir devant (`distantTowerFrom`).
 - Le fond a une période de 96 m et chaque arrêt y a sa place (`mid.at`, `far.at`): quatre arrêts, quatre fonds.
 - 14: le carrefour de la rue du Terminus (21 h 29): candélabres sur leurs terre-pleins, rien sur la voie.

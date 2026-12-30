@@ -16,7 +16,7 @@ import {
   type Interieur,
   type PlanSource,
 } from './schema.ts';
-import { calculerEtages } from './etages.ts';
+import { assisesDe, calculerEtages, fautesGraphe, fautesMarches } from './etages.ts';
 import { fautesImmeuble } from './immeubles.ts';
 import { fautesReserves } from './reserves.ts';
 import type { Contexte } from './source.ts';
@@ -317,6 +317,42 @@ function validerModelesVerrous(
 }
 
 /** Lève `ErreurPlan` avec toutes les fautes de fond du plan. */
+/** Les étages (ADR 0028): pentes, marches et murs, bâtiments à plat, graphe d'accord, marches libres. */
+function validerEtages(src: PlanSource, ctx: Contexte, dire: (faute: string) => void): void {
+  const { etages, chemins } = src;
+  const aretes = chemins.aretes.flatMap((e) => {
+    const [a, b] = [chemins.noeuds[e.a], chemins.noeuds[e.b]];
+    if (a === undefined || b === undefined || a.dans !== undefined || b.dans !== undefined)
+      return [];
+    const { classe, largeur } = e;
+    return [
+      { nom: `${e.a} - ${e.b}`, classe, largeur, a: [a.x, a.y] as const, b: [b.x, b.y] as const },
+    ];
+  });
+  for (const faute of fautesGraphe(etages, aretes)) dire(`${FICHIERS.chemins.chemin}: ${faute}`);
+  if (etages === undefined) return;
+  const { largeur, hauteur } = src.lieu.taille;
+  const batiments = src.batiments.batiments;
+  const relief = calculerEtages(etages, largeur, hauteur, hauteur, assisesDe(batiments));
+  for (const faute of relief.fautes) dire(`${FICHIER_ETAGES.chemin}: ${faute}`);
+  // Le pinceau des façades compte ses étages depuis l'altitude 0: un immeuble plus haut serait mal peint.
+  for (const b of batiments)
+    if (b.gabarit.base === 'immeuble' && Math.abs(relief.planchers.get(b.id)?.sol ?? 0) > 0.05)
+      dire(
+        `${FICHIERS.batiments.chemin}: « ${b.id} »: un immeuble à façades peintes ne se pose qu'à l'altitude 0 (ADR 0028)`,
+      );
+  const pleins = [
+    ...src.mobilier.meubles,
+    ...src.nature.arbres.map((a) => ({ ...a, rotation: 0 })),
+  ].flatMap((m) => {
+    const fiche = m.type === null ? undefined : ctx.meubles.get(m.type);
+    if (fiche?.solid !== true) return [];
+    const [w, h] = m.rotation % 2 === 0 ? [fiche.w, fiche.h] : [fiche.h, fiche.w];
+    return [{ id: m.id, x: m.x, y: m.y, w, h }];
+  });
+  for (const faute of fautesMarches(etages, pleins)) dire(faute);
+}
+
 export function validerPlan(src: PlanSource, ctx: Contexte): void {
   const fautes: string[] = [];
   const dire = (faute: string): void => {
@@ -404,9 +440,7 @@ export function validerPlan(src: PlanSource, ctx: Contexte): void {
   }
   validerModelesVerrous(src, ctx, dire);
 
-  if (src.etages !== undefined)
-    for (const faute of calculerEtages(src.etages, largeur, hauteur).fautes)
-      dire(`${FICHIER_ETAGES.chemin}: ${faute}`);
+  validerEtages(src, ctx, dire);
 
   // ---- zones, sols, nature
   for (const id of zones)

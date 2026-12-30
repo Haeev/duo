@@ -91,7 +91,7 @@ Coordonnées en mètres (x, y), coin nord-ouest. Les codes sont ceux de CV/03 et
 
 | Élément | Où | Pourquoi |
 |---|---|---|
-| Placette de la Fontaine (G1) | x 28 à 52, y 144 à 166; puits (en attendant une fontaine de village, section 4.6), tilleul, bancs, brasero bas | Le bas de la rue, au débouché de l'escalier A et de la rampe: le premier lieu du village qu'on atteint |
+| Placette de la Fontaine (G1) | x 28 à 52, y 144 à 166; puits (en attendant une fontaine de village, section 4.6), tilleul mourant dans son carré de terre défoncé (3 m, planches de bordure en partie arrachées, pas de grille), bancs, brasero bas | Le bas de la rue, au débouché de l'escalier A et de la rampe: le premier lieu du village qu'on atteint |
 | Grand-Rue | axe y 153, 7 m, de x 52 (+8) à x 146 (+14,4): pente de 6,8 % | La route qui traverse le village, en pente douce le long de la courbe de niveau |
 | Côté amont (nord), portes au sud | G8a, G8b, auberge G2 (x 75 à 92), tabac G5, ruine D1, poste G3, dispensaire G4, fruitière G6 | Les commerces sont du côté amont, face à la caméra et au soleil. L'auberge ferme le tronçon bas, la poste le tronçon du milieu, l'escalier B le haut (08 section 6). La fruitière, au haut, garde sa cave d'affinage creusée dans la pente (fraîche toute l'année) et touche l'étage des Écailles (CV/03 l.177) |
 | Côté aval (sud) | fournil G7, D2, G8c, G8d, trouée, G8e, D3, G8f, G7b | Maisons basses qui descendent vers la gare. La trouée (x 94 à 104) est une maison tombée il y a longtemps: un banc y regarde la combe, le brasero du milieu y est posé |
@@ -148,9 +148,13 @@ Règle: un talus fait 35 degrés au plus (sinon la caméra au plus près ne voit
 | Pied du talus du Terminus | y 180 | y 183 (182 devant la remise T6) | 3 m de plus au talus: il descend jusqu'au ruisseau et au pied de l'escalier A, sans bande perdue entre les deux |
 | Bord sud de la Grand-Rue | y 168 | y 166 à la placette, 165 jusqu'à x 129, 163 au-delà | au nu des maisons d'aval et au haut de l'escalier; à l'est, le mur recule là où il est le plus haut pour ne pas cacher qui monte la rampe |
 | Bord ouest de la Grand-Rue | x 24 | x 28 | le bord de la placette: rien n'était posé dans ces 4 m, le flanc de la combe commence là |
-| Mur de la Grand-Rue | aucun | y 165 à 166, 4,7 m au plus haut | la rampe passe trop près sous la rue pour un talus; le mur porte les maisons d'aval, et la trouée devient un belvédère |
+| Mur de la Grand-Rue | aucun | y 165 à 166, 4,2 m au plus haut | la rampe passe trop près sous la rue pour un talus; le mur porte les maisons d'aval, et la trouée devient un belvédère |
+| Sol des bâtiments | suit la pente | à plat, au niveau de la porte | sans cela le sol traversait la remise T6 (9 m de montée dans son emprise) et l'auberge (0,6 m); chaque maison a son replat |
+| Mur de la placette | aucun | au coin sud-ouest, x 27 à 38, y 156 à 167, 7,1 m au plus haut | la remise est creusée au pied du versant: ce mur tient la placette au-dessus d'elle |
+| Marches dans deux venelles | aucune | x 92 (auberge, tabac) et x 64 (fournil, D2), 1 m | deux planchers à plat dans une rue en pente laissent une marche entre eux |
 | Muret aval de la rampe | aucun | de x 72 à 138, 1,9 m au plus haut | la rampe serre le ruisseau |
 | Fontaine de la placette | fontaine | puits | le seul modèle de fontaine est une fontaine de ville, réservée à Hautefonte; la placette garde son nom, la fontaine de village reste à faire |
+| Tilleul de la placette | sur le pavé | dans un carré de terre de 3 m, 7 planches de bordure sur 12 | un arbre ne pousse pas dans un pavé nu, et personne n'a posé de grille dans un village vide. Limite: en jeu, il a encore le feuillage d'un tilleul sain et une bordure de bois; le tilleul mourant et la bordure de pierre descellée restent à modéliser |
 | Wagon (T7) | posé | dessiné, pas encore posé en jeu | la règle des voies refuse un bâtiment sur une voie: à poser quand elle saura un wagon garé |
 
 **À revoir par le level designer, hors prototype**: les Écailles (+19 à +26 m) dominent la Grand-Rue (+8 à +14,4 m) de 5 à 16 m sur une bande de talus de 6 m seulement (y 132 à 138). À 35 degrés, 6 m de large n'en montent que 4: ce serait une falaise presque partout. Rien n'est tranché ici.

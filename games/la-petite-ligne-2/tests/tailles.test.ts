@@ -139,6 +139,7 @@ function worstCase(): ReturnType<typeof newSim> {
     1_798_000_000 + i * 300,
     1_798_000_145 + i * 300,
   ]);
+  place.theme = 1_798_000_000;
   sim.world.common.story = worstStory();
   sim.world.common.outlook = {
     weather: 'overcast',
