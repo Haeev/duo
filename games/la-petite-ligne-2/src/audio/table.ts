@@ -76,6 +76,10 @@ export function crossProblems(tables: AudioTables): readonly string[] {
   for (const [place, { outside }] of Object.entries(ambience.aboard))
     if (!(outside in ambience.layers))
       problems.push(`ambiances.json: aboard.${place}.outside: couche inconnue « ${outside} »`);
+  for (const [place, { layers }] of Object.entries(ambience.places))
+    for (const id of layers)
+      if (!(id in ambience.layers))
+        problems.push(`ambiances.json: places.${place}: couche inconnue « ${id} »`);
   if (!(voices.fallback in voices.voices)) problems.push('voix.json: fallback: voix inconnue');
   for (const [id, voice] of Object.entries(voices.voices)) {
     const timbre = voices.timbres[voice.timbre];

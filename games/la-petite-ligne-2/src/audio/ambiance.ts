@@ -35,6 +35,21 @@ export function aboardLayer(
   return Object.entries(table.layers).find(([, { when }]) => when === 'travel')?.[0] ?? null;
 }
 
+/** Les gains `gains` que ce lieu garde: ses couches à lui, et celle du voyage, qui n'est d'aucun lieu. */
+export function layersHere(
+  table: AmbienceTable,
+  place: string,
+  gains: Readonly<Record<string, number>>,
+): Record<string, number> {
+  const own = table.places[place]?.layers ?? [];
+  return Object.fromEntries(
+    Object.entries(gains).map(([id, gain]) => [
+      id,
+      own.includes(id) || table.layers[id]?.when === 'travel' ? gain : 0,
+    ]),
+  );
+}
+
 export function onlyLayer(table: AmbienceTable, only: string): Record<string, number> {
   return Object.fromEntries(Object.keys(table.layers).map((id) => [id, id === only ? 1 : 0]));
 }
