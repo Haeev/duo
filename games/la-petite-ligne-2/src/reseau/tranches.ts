@@ -41,6 +41,31 @@ function shelvedForGuest({ id, place, beat, roleA, parts }: SceneRun): SceneRun 
   };
 }
 
+/** La scène qui se joue ici: celle d'un lieu quitté ne se montre à personne (AJ07, GK3). */
+function sceneHere(common: Pick<CommonState, 'place' | 'story'>): SceneRun | null {
+  const run = common.story?.scene ?? null;
+  return run?.place === common.place ? run : null;
+}
+
+/**
+ * L'état que l'hôte affiche: le sien, moins la scène du lieu quitté, qu'il ne range qu'au retour de
+ * la lumière chez l'autre. Une copie seulement dans ce cas, une fois par pas.
+ */
+export function createHostView(world: WorldState): () => WorldState {
+  let copy: { readonly tick: number; readonly world: WorldState } | null = null;
+  return () => {
+    const { common, tick } = world;
+    const { story } = common;
+    if (story === undefined || story.scene === null || sceneHere(common) !== null) return world;
+    if (copy?.tick !== tick)
+      copy = {
+        tick,
+        world: { ...world, common: { ...common, story: { ...story, scene: null } } },
+      };
+    return copy.world;
+  };
+}
+
 /**
  * Ce que l'invité lit de l'histoire: la scène qui se joue, la rame et ses heures, les suites
  * suivies, la fin de chapitre, et où mène un départ demandé (chaque machine en charge les lots
@@ -58,9 +83,7 @@ function commonForGuest(state: CommonState): CommonState {
   if (common.phase === 'travel') delete common.outlook;
   if (common.story === undefined) return common;
   const { tracked, train, ending, departure } = common.story;
-  // Une scène se joue dans son lieu: celle d'un lieu quitté ne part à aucune phase (AJ07).
-  const { scene: run } = common.story;
-  const scene = run?.place === common.place ? run : null;
+  const scene = sceneHere(common);
   const story: StoryState = {
     tracked,
     scene: scene === null ? null : sceneForGuest(scene),
