@@ -10,11 +10,12 @@ export const FISHING_TEXTS = {
   bait: 'Appât: {appat} ({touche} pour changer)',
   noBait: 'Sans appât ({touche} pour changer)',
   /** Clavier parti pendant qu'on tenait la canne ou le moulinet. */
-  dropped: 'Canne lâchée: rappuie pour reprendre.',
+  dropped: 'Canne lâchée\u00a0: rappuie pour reprendre.',
   /** Clavier parti sans rien tenir: la ligne attend aussi. */
-  waiting: 'Ta ligne t’a attendu: appuie pour reprendre.',
+  waiting: 'Ta ligne t’a attendu\u00a0: appuie pour reprendre.',
   /** Rangée par l'hôte après une longue absence. */
-  putAway: 'Ligne rangée: elle attendait depuis trop longtemps. Rien n’est perdu, ni l’appât.',
+  putAway:
+    'Ligne rangée\u00a0: elle attendait depuis trop longtemps. Rien n’est perdu, ni l’appât.',
   /** Pêche à deux: l'autre a quitté son clavier. Le temps, lui, continue. */
   mateAway: {
     rod: '{nom} a lâché sa canne.',
@@ -34,7 +35,8 @@ export const FISHING_TEXTS = {
   /** Elle a cassé la ligne: aucune punition, on peut réessayer. */
   pairEscaped: 'Elle a filé. Elle reviendra: réessayez ce soir ou demain.',
   /** La même, parce que l'un des deux avait quitté son clavier. */
-  pairEscapedAway: 'Elle a filé pendant l’absence: l’appât est rendu. Réessayez ce soir ou demain.',
+  pairEscapedAway:
+    'Elle a filé pendant l’absence\u00a0: l’appât est rendu. Réessayez ce soir ou demain.',
 } as const;
 
 /** Taille en centimètres, à la française: « 23,4 cm ». */
