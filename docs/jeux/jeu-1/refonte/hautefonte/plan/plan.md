@@ -437,47 +437,81 @@ Lecture: les vides et les trajets baissent partout, aucun type ne tient encore s
 <!-- genere:densite-cadres:debut -->
 | Type d'endroit | Seuils (VOIR, FAIRE, INTERAGIR; trajet; vide) | Heure | Centres qui tiennent (plan / moteur) | Plus grand vide | Surface creuse | Plus long trajet sans rencontre |
 |---|---|---|---|---|---|---|
-| place | 6, 2, 4; 12 m; 8 m | 8 h 15 | 8 % / 0 % | 6,7 m (110; 346) | 2 m² | 1 m |
-| place | 6, 2, 4; 12 m; 8 m | 12 h 15 | 9 % / 0 % | 6,7 m (110; 346) | 2 m² | 1 m |
-| place | 6, 2, 4; 12 m; 8 m | 15 h | 9 % / 0 % | 7,1 m (102; 330) | 4 m² | 6 m |
-| place | 6, 2, 4; 12 m; 8 m | 18 h | 9 % / 0 % | 6,7 m (110; 346) | 2 m² | 1 m |
-| place | 6, 2, 4; 12 m; 8 m | 22 h (nuit) | 5 % / 0 % | 7,8 m (122; 344) | 22 m² | 8 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 8 h 15 | 6 % / 0 % | 11,3 m (178; 426) | 74 m² | 10 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 12 h 15 | 8 % / 2 % | 11,3 m (178; 426) | 74 m² | 10 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 8 % / 1 % | 11,3 m (178; 426) | 93 m² | 14 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 18 h | 8 % / 2 % | 11,3 m (178; 426) | 74 m² | 10 m |
-| boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 18 % / 1 % | 11,3 m (178; 426) | 347 m² | 41 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 47 % / 3 % | 5,7 m (120; 434) | 0 m² | 4 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 54 % / 6 % | 5,7 m (120; 434) | 0 m² | 4 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 53 % / 5 % | 5,7 m (120; 434) | 0 m² | 4 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 53 % / 6 % | 5,7 m (120; 434) | 0 m² | 4 m |
-| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 24 % / 0 % | 12,4 m (114; 390) | 106 m² | 15 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 27 % / 8 % | 30,7 m (46; 282) | 384 m² | 20 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 27 % / 8 % | 30,7 m (46; 282) | 384 m² | 20 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 25 % / 6 % | 30,7 m (46; 282) | 432 m² | 26 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 18 h | 28 % / 8 % | 30,7 m (46; 282) | 384 m² | 20 m |
-| rue secondaire | 3, 1, 2; 20 m; 9 m | 22 h (nuit) | 34 % / 4 % | 30,7 m (46; 282) | 495 m² | 54 m |
-| cour d'îlot | 3, 1, 2; 15 m; 8 m | 8 h 15 | 16 % / 5 % | 6,3 m (64; 368) | 0 m² | 0 m |
-| cour d'îlot | 3, 1, 2; 15 m; 8 m | 12 h 15 | 16 % / 5 % | 6,3 m (64; 368) | 0 m² | 0 m |
-| cour d'îlot | 3, 1, 2; 15 m; 8 m | 15 h | 16 % / 5 % | 6,3 m (64; 368) | 0 m² | 0 m |
-| cour d'îlot | 3, 1, 2; 15 m; 8 m | 18 h | 16 % / 5 % | 6,3 m (64; 368) | 0 m² | 0 m |
+| place | 6, 2, 4; 12 m; 8 m | 7 h | 4 % / 0 % | 7,4 m (96; 350) | 6 m² | 8 m |
+| place | 6, 2, 4; 12 m; 8 m | 8 h 15 | 8 % / 2 % | 7,4 m (96; 350) | 6 m² | 3 m |
+| place | 6, 2, 4; 12 m; 8 m | 12 h 15 | 9 % / 2 % | 7,4 m (96; 350) | 6 m² | 3 m |
+| place | 6, 2, 4; 12 m; 8 m | 15 h | 9 % / 2 % | 8,0 m (106; 330) | 12 m² | 6 m |
+| place | 6, 2, 4; 12 m; 8 m | 18 h | 9 % / 2 % | 7,4 m (96; 350) | 6 m² | 3 m |
+| place | 6, 2, 4; 12 m; 8 m | 19 h 15 | 6 % / 1 % | 8,0 m (106; 330) | 12 m² | 6 m |
+| place | 6, 2, 4; 12 m; 8 m | 20 h 45 | 5 % / 0 % | 8,0 m (106; 330) | 12 m² | 6 m |
+| place | 6, 2, 4; 12 m; 8 m | 22 h (nuit) | 9 % / 4 % | 8,0 m (106; 330) | 12 m² | 6 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 7 h | 1 % / 0 % | 10,8 m (202; 420) | 74 m² | 16 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 8 h 15 | 7 % / 3 % | 10,8 m (202; 420) | 60 m² | 9 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 12 h 15 | 8 % / 5 % | 10,8 m (202; 420) | 60 m² | 9 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 15 h | 8 % / 5 % | 10,8 m (202; 420) | 60 m² | 9 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 18 h | 8 % / 5 % | 10,8 m (202; 420) | 60 m² | 9 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 19 h 15 | 3 % / 0 % | 10,8 m (202; 420) | 74 m² | 24 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 20 h 45 | 1 % / 0 % | 10,8 m (202; 420) | 134 m² | 20 m |
+| boulevard | 5, 1, 3; 15 m; 9 m | 22 h (nuit) | 27 % / 5 % | 11,0 m (204; 420) | 159 m² | 20 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 7 h | 18 % / 0 % | 12,4 m (114; 390) | 19 m² | 6 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 8 h 15 | 47 % / 13 % | 5,7 m (120; 434) | 0 m² | 4 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 12 h 15 | 54 % / 17 % | 5,7 m (120; 434) | 0 m² | 4 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 15 h | 53 % / 15 % | 5,7 m (120; 434) | 0 m² | 4 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 18 h | 53 % / 17 % | 5,7 m (120; 434) | 0 m² | 4 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 19 h 15 | 18 % / 1 % | 7,1 m (116; 396) | 4 m² | 6 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 20 h 45 | 21 % / 0 % | 9,2 m (114; 438) | 21 m² | 11 m |
+| rue commerçante | 6, 2, 5; 8 m; 6 m | 22 h (nuit) | 50 % / 10 % | 9,2 m (114; 438) | 21 m² | 11 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 7 h | 23 % / 5 % | 13,8 m (40; 334) | 392 m² | 20 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 8 h 15 | 30 % / 9 % | 13,8 m (40; 334) | 392 m² | 20 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 12 h 15 | 30 % / 9 % | 13,8 m (40; 334) | 392 m² | 20 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 15 h | 28 % / 8 % | 13,8 m (40; 334) | 475 m² | 26 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 18 h | 31 % / 9 % | 13,8 m (40; 334) | 392 m² | 20 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 19 h 15 | 21 % / 7 % | 13,8 m (40; 334) | 493 m² | 37 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 20 h 45 | 22 % / 5 % | 13,3 m (40; 334) | 452 m² | 35 m |
+| rue secondaire | 3, 1, 2; 20 m; 9 m | 22 h (nuit) | 50 % / 17 % | 15,3 m (14; 426) | 500 m² | 43 m |
+| cour d'îlot | 3, 1, 2; 15 m; 8 m | 7 h | 2 % / 2 % | 6,6 m (74; 404) | 0 m² | 3 m |
+| cour d'îlot | 3, 1, 2; 15 m; 8 m | 8 h 15 | 2 % / 2 % | 6,6 m (74; 404) | 0 m² | 3 m |
+| cour d'îlot | 3, 1, 2; 15 m; 8 m | 12 h 15 | 2 % / 2 % | 6,6 m (74; 404) | 0 m² | 3 m |
+| cour d'îlot | 3, 1, 2; 15 m; 8 m | 15 h | 2 % / 2 % | 6,6 m (74; 404) | 0 m² | 3 m |
+| cour d'îlot | 3, 1, 2; 15 m; 8 m | 18 h | 2 % / 2 % | 6,6 m (74; 404) | 0 m² | 3 m |
+| cour d'îlot | 3, 1, 2; 15 m; 8 m | 19 h 15 | 2 % / 2 % | 6,6 m (74; 404) | 0 m² | 3 m |
+| cour d'îlot | 3, 1, 2; 15 m; 8 m | 20 h 45 | 6 % / 2 % | 6,6 m (74; 404) | 0 m² | 3 m |
 | cour d'îlot | 3, 1, 2; 15 m; 8 m | 22 h (nuit) | 51 % / 43 % | 6,6 m (74; 404) | 0 m² | 3 m |
+| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 7 h | 7 % / 1 % | 7,8 m (172; 316) | 6 m² | 11 m |
 | hall et quai de gare | 4, 1, 2; 20 m; 9 m | 8 h 15 | 7 % / 1 % | 7,8 m (172; 316) | 6 m² | 11 m |
 | hall et quai de gare | 4, 1, 2; 20 m; 9 m | 12 h 15 | 1 % / 1 % | 10,0 m (148; 304) | 12 m² | 15 m |
 | hall et quai de gare | 4, 1, 2; 20 m; 9 m | 15 h | 1 % / 1 % | 10,0 m (148; 304) | 12 m² | 15 m |
 | hall et quai de gare | 4, 1, 2; 20 m; 9 m | 18 h | 7 % / 1 % | 7,8 m (172; 316) | 6 m² | 11 m |
-| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 22 h (nuit) | 20 % / 14 % | 10,0 m (148; 304) | 59 m² | 45 m |
+| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 19 h 15 | 7 % / 1 % | 7,8 m (172; 316) | 6 m² | 11 m |
+| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 20 h 45 | 1 % / 0 % | 10,0 m (148; 304) | 43 m² | 47 m |
+| hall et quai de gare | 4, 1, 2; 20 m; 9 m | 22 h (nuit) | 21 % / 14 % | 10,0 m (148; 304) | 43 m² | 45 m |
 <!-- genere:densite-cadres:fin -->
+
+Trois lectures côte à côte (part des centres, plus grand vide, plus long trajet sans rencontre). Les fiacres et les charrettes immobiles s'en iront quand la circulation roulera: aucun ne se lève sans que son remplaçant soit posé. Les points de l'histoire ne comptent que pendant leur étape.
+
+<!-- genere:densite-variantes:debut -->
+| Heure | Mesure | place | boulevard | rue commerçante | rue secondaire | cour d'îlot | hall et quai de gare |
+|---|---|---|---|---|---|---|---|
+| 12 h 15 | aujourd'hui | 9 %, 7,4 m, 3 m | 8 %, 10,8 m, 9 m | 54 %, 5,7 m, 4 m | 30 %, 13,8 m, 20 m | 2 %, 6,6 m, 3 m | 1 %, 10,0 m, 15 m |
+| 12 h 15 | après branchement, sans les 14 véhicules à lever ni leurs remplaçants | 9 %, 7,4 m, 3 m | 8 %, 10,8 m, 15 m | 50 %, 6,1 m, 4 m | 26 %, 13,8 m, 49 m | 2 %, 6,6 m, 3 m | 1 %, 10,0 m, 15 m |
+| 12 h 15 | pendant l'étape de l'histoire | 9 %, 6,7 m, 3 m | 8 %, 10,8 m, 9 m | 54 %, 5,7 m, 4 m | 30 %, 13,8 m, 20 m | 2 %, 6,6 m, 3 m | 1 %, 10,0 m, 15 m |
+| 19 h 15 | aujourd'hui | 6 %, 8,0 m, 6 m | 3 %, 10,8 m, 24 m | 18 %, 7,1 m, 6 m | 21 %, 13,8 m, 37 m | 2 %, 6,6 m, 3 m | 7 %, 7,8 m, 11 m |
+| 19 h 15 | après branchement, sans les 14 véhicules à lever ni leurs remplaçants | 6 %, 8,0 m, 6 m | 3 %, 10,8 m, 24 m | 17 %, 7,1 m, 6 m | 16 %, 13,8 m, 49 m | 2 %, 6,6 m, 3 m | 7 %, 7,8 m, 11 m |
+| 19 h 15 | pendant l'étape de l'histoire | 6 %, 8,0 m, 6 m | 3 %, 10,8 m, 24 m | 18 %, 7,1 m, 6 m | 21 %, 13,8 m, 37 m | 2 %, 6,6 m, 3 m | 7 %, 7,8 m, 11 m |
+| 22 h | aujourd'hui | 9 %, 8,0 m, 6 m | 27 %, 11,0 m, 20 m | 50 %, 9,2 m, 11 m | 50 %, 15,3 m, 43 m | 51 %, 6,6 m, 3 m | 21 %, 10,0 m, 45 m |
+| 22 h | après branchement, sans les 14 véhicules à lever ni leurs remplaçants | 8 %, 8,0 m, 6 m | 26 %, 11,5 m, 27 m | 42 %, 9,2 m, 11 m | 43 %, 15,3 m, 66 m | 51 %, 6,6 m, 3 m | 21 %, 10,0 m, 45 m |
+| 22 h | pendant l'étape de l'histoire | 11 %, 8,0 m, 6 m | 27 %, 11,0 m, 20 m | 50 %, 9,2 m, 11 m | 50 %, 15,3 m, 43 m | 51 %, 6,6 m, 3 m | 21 %, 10,0 m, 45 m |
+<!-- genere:densite-variantes:fin -->
 
 <!-- genere:densite-nuit:debut -->
 | À 22 h | place | boulevard | rue commerçante | rue secondaire | cour d'îlot | hall et quai de gare |
 |---|---|---|---|---|---|---|
-| règle du cahier | 5 % | 18 % | 24 % | 34 % | 51 % | 20 % |
-| sans ce qui n'est dans aucune flaque de lumière | 0 % | 8 % | 17 % | 13 % | 0 % | 12 % |
+| règle du cahier | 9 % | 27 % | 50 % | 50 % | 51 % | 21 % |
+| sans ce qui n'est dans aucune flaque de lumière | 4 % | 16 % | 41 % | 27 % | 0 % | 13 % |
 <!-- genere:densite-nuit:fin -->
 
 <!-- genere:densite-releve:debut -->
-Relevé du jeu: 446 vitrines, dont 126 sur un sol où l'on marche; clients assis: 4 à 8 h 15, 13 à 12 h 15, 2 à 15 h, 12 à 18 h, 7 à 22 h. Empreinte `2502c045c028`.
+Relevé du jeu: 416 vitrines, dont 104 sur un sol où l'on marche; clients assis: 0 à 7 h, 4 à 8 h 15, 13 à 12 h 15, 2 à 15 h, 12 à 18 h, 9 à 19 h 15, 6 à 20 h 45, 7 à 22 h. Empreinte `8014c428a959`.
 <!-- genere:densite-releve:fin -->
 
 **La mesure a changé le 2026-12-29 (accord du client, question 68), puis s'est durcie le 30** (relecture VH01 à VH08). **Aucun seuil n'a bougé, aucun rayon, aucun cadre.**
@@ -493,11 +527,18 @@ Ce qui est entré le 29:
 Ce qui s'est durci le 30:
 
 - **Un banc ne donne plus FAIRE** (VH01): « Jouer ici » s'efface sans instrument en main. Il reste s'asseoir, donc INTERAGIR.
-- **Un vide n'est plus voulu parce qu'il est caché à la caméra** (VH03): le jeu efface l'immeuble dès qu'un joueur marche derrière. La cour du siège sort donc des vides voulus: ses 38 m de couloir donnent désormais le plus grand vide de la ville, 30,7 m en (46; 282). Elle est à remplir sur ses bords, son milieu restant droit et libre pour qui compte ses pas. Le quai 9 bis reste voulu, pour sa raison d'histoire; son vide s'affiche quand même au tableau.
-- **La cour de la loge reste flattée**: 22 vitrines sont peintes sur ses façades, alors que personne ne tient boutique dans une cour. Elle tient à 16 % de jour; sans elles, à 2 %. La correction est écrite et essayée (un champ `cour` au gabarit d'immeuble, 86 octets au démarrage; image: `../../captures/2026-12-29-la-lampisterie/cour-sans-boutique.webp`); elle attend que le démarrage ait la place.
-- **Les ardoises et le présentoir rentrent avec leur commerce**: kiosque à 21 h, tabac et librairie à 19 h, cafés à 23 h avec leurs chaises.
+- **Un vide n'est plus voulu parce qu'il est caché à la caméra** (VH03): le jeu efface l'immeuble dès qu'un joueur marche derrière. La cour du siège sort donc des vides voulus: ses 38 m de couloir donnaient alors le plus grand vide de la ville: 30,7 m en (46; 282) au tableau, en réalité 39,1 m sans le guichet des badges, qui comptait à toute heure (DU05). Elle est remplie depuis, sur son bord est seulement: la façade et le milieu restent droits et libres pour qui compte ses pas. Le quai 9 bis reste voulu, pour sa raison d'histoire; son vide s'affiche quand même au tableau.
+- **Plus de boutique dans la cour de la loge**: 22 vitrines y étaient peintes. Ses façades ont de grandes baies d'atelier, éclairées le soir (champ `cour` du gabarit d'immeuble; image: `../../captures/2026-12-29-la-lampisterie/cour-sans-boutique.webp`, un essai pris avant la livraison: le champ n'est entré que le 30). La cour ne tient plus que 2 % de jour, au lieu de 16: elle a de quoi s'asseoir et lire, presque rien à faire. Les deux tableaux qui suivent datent d'avant cette correction.
+- **Les ardoises et le présentoir rentrent avec leur commerce**: kiosque à 21 h, tabac et librairie à 19 h, cafés et brasserie à 23 h avec leurs chaises (celle de la porte de la Brasserie restait dehors toute la nuit jusqu'au 30 au soir).
 - **Le tableau des dépassements dit la pire heure**, et la nuit partout (VH07).
 - Le relevé vient du jeu: `vivant-densite.json`, refait par `pnpm densite:vivante`. `tests/densite-vivante.test.ts` refuse un relevé périmé, un relevé effondré, et un plan.md qui n'en vient pas.
+
+Durci encore le 30, après la relecture DU02 à DU05 (aucun seuil n'a bougé):
+
+- **Trois heures de plus**: 7 h, 19 h 15 et 20 h 45, les bords du jour, avec les seuils de jour. La rue commerçante y tombe à 18, 18 et 21 %, contre 53 à 18 h: les boutiques ferment toutes à 19 h, et les vitrines éclairées n'y suffisent pas.
+- **Après branchement**: quatorze fiacres et charrettes immobiles comptent aujourd'hui et s'en iront quand la circulation roulera. Le tableau des lectures montre la ville sans eux.
+- **Les pots du fleuriste ne comptent plus comme un achat**: au boulevard, on ne fait que les sentir. Les seaux de la rue de la Lampisterie, eux, se cueillent vraiment.
+- **Les points de l'histoire sortent du compte**: la descente de l'autorail, la boîte jaune et le guichet des badges n'apportent rien avant ni après leur étape. Ils ont leur ligne, et le guichet ses heures (8 h 30 à 18 h, pause de midi à 13 h).
 
 Centres qui tiennent, avant la question 68, le 29, puis le 30 (le plan n'a presque pas bougé, c'est la mesure):
 
@@ -510,7 +551,7 @@ Centres qui tiennent, avant la question 68, le 29, puis le 30 (le plan n'a presq
 | cour d'îlot | 0, 37, **16 %** | 0, 37, **16 %** | 0, 37, **16 %** | 0, 37, **16 %** | 17, 51, **51 %** |
 | hall et quai de gare | 1, 18, **7 %** | 1, 11, **1 %** | 1, 11, **1 %** | 1, 18, **7 %** | 1, 44, **20 %** |
 
-Ce que pèse chaque part (12 h 15 puis 22 h, le 30):
+Ce que pèse chaque part (12 h 15 puis 22 h, le 30, avant le remplissage ci-dessous):
 
 | | Place | Boulevard | Rue commerçante | Rue secondaire | Cour | Hall et quai |
 |---|---|---|---|---|---|---|
@@ -527,6 +568,25 @@ Ce que pèse chaque part (12 h 15 puis 22 h, le 30):
 - **Ce qu'elle ne voit toujours pas**, et que le cahier compte: les fenêtres allumées la nuit, les enseignes, les trams, les passants à qui l'on parle. Les dépôts de pain et de presse n'ont que FAIRE et INTERAGIR.
 - La colonne « moteur » reste trop basse: elle tient encore les commerces d'Hautefonte pour absents, alors qu'ils existent. Hors de l'accord, donc laissée.
 - Image de la cour et de trois cadres de nuit: `../../captures/2026-12-29-la-lampisterie/densite-cour-et-nuit.webp`.
+
+**Le remplissage du 30 décembre: la nuit d'abord.** À l'Atelier, aucun modèle neuf. Images: `../../captures/2026-12-30-remplissage/`.
+
+| Centres qui tiennent, avant → après | 12 h 15 | 22 h | 22 h, l'éclairé seul | Plus grand vide |
+|---|---|---|---|---|
+| place | 9 → 9 % | 5 → 11 % | 0 → 4 % | 7,8 → 8,0 m |
+| boulevard | 8 → 10 % | 18 → 27 % | 8 → 16 % | 11,3 → 11,0 m, au carrefour |
+| rue commerçante | 54 → 54 % | 24 → 50 % | 17 → 41 % | 12,4 → 9,2 m |
+| rue secondaire | 27 → 31 % | 34 → 50 % | 13 → 27 % | 30,7 → 15,3 m (39,1 → 15,3 m sans les points de l'histoire) |
+| cour d'îlot | 16 → 2 % (vitrines ôtées) | 51 → 51 % | 0 → 0 % | 6,6 m |
+| hall et quai de gare | 1 → 1 % | 20 → 21 % | 12 → 13 % | 10,0 m |
+
+- **Rue de la Lampisterie.** Une règle: ce qui se vend rentre à 19 h, ce qui se donne reste jusqu'à minuit (les fleurs d'hier, la ficelle des invendus, les bouts de bobine). Honoré, le veilleur du marché, garde d'abord la rue: de 20 h à 21 h 55 il se tient au feu de l'avancée, on lui parle et l'on se chauffe, puis il part au marché. Un candélabre éclaire l'angle nord-ouest du carrefour. La foule du soir dure jusqu'à 22 h 20.
+- **Le mur de la Brasserie, rue de l'Horloge.** Trente mètres sans porte: ses globes, son menu, un banc où l'on attend sa table, les journaux de la salle, la ficelle des journaux d'hier, le feu du chasseur qui appelle les fiacres, une colonne. Tout du côté de la bordure: 2 m restent libres contre le mur, la foule y passe.
+- **La descente du tram.** L'avis de la dernière rame, un banc tourné vers l'arrêt, une horloge à globes, un feu de 20 h à 23 h 30, à l'écart de la portière.
+- **Rue du Terminus, vers (178; 426), et contre-allée.** Un réverbère, un banc et un caniveau à fouiller au coin du boulevard; la pompe des cochers, une colonne, un réverbère.
+- **La cour du siège.** Fontaine, banc, horloge, avis et réverbère, tous contre la grille.
+- **Ce qui a été retiré pour tenir les 400 meubles à briques du lieu**: dix-sept bancs et deux ardoises, presque tous là où leur retrait ne changeait aucun centre de la mesure. Six bancs du parvis et de la place sont à remettre quand le plafond ne comptera plus que les meubles à état (`banc-parvis-0`, `banc-parvis-1`, `banc-parvis-2`, `banc-parvis-tour`, `banc-place-1`, `banc-place-2`). Regardés à la caméra du jeu, deux endroits s'ouvraient trop: le coin de la tour garde sa colonne, et le côté ouest de la place reçoit un banc tourné vers la station et un candélabre.
+- **Ce qui reste**: la place manque de choses à faire (9 %, avec ou sans les bancs retirés), la cour de la loge, le hall et le quai aussi; la rue de la Compagnie et la rue des Aiguilleurs gardent un creux de 480 m² la nuit.
 
 **Relevé d'avant ce changement** (même jour), pour mémoire: « sans les feux » retire les dix feux de nuit, « à l'heure vraie » ne garde que ce qui est présent un mardi, « ce qui répond vraiment » se calcule à part (`src/simulation/rue/densite.ts`).
 
@@ -563,41 +623,44 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 <!-- genere:densite-depassements:debut -->
 | Heure | Type | Mesure | Dépassement |
 |---|---|---|---|
-| 8 h 15, 12 h 15, 15 h, 18 h, 22 h | boulevard | vide | à 8 h 15: 11,3 m en (178,5; 426,5), seuil 9 m |
-| 8 h 15, 12 h 15, 15 h, 18 h, 22 h | boulevard | creux | à 22 h: 347 m² de x 176 à 204, y 386 à 427 |
-| 8 h 15, 12 h 15, 15 h, 18 h, 22 h | boulevard | cadres | à 8 h 15: 6 % des centres tiennent (seuil 95 %); il manque surtout voir (572 centres, par ex. (190,5; 394,5)) |
-| 8 h 15, 12 h 15, 15 h, 18 h, 22 h | cour d'îlot | cadres | à 8 h 15: 16 % des centres tiennent (seuil 95 %); il manque surtout faire (89 centres, par ex. (64,5; 378,5)) |
-| 8 h 15, 12 h 15, 15 h, 18 h, 22 h | place | creux | à 22 h: 22 m² de x 120 à 126, y 341 à 351 |
-| 8 h 15, 12 h 15, 15 h, 18 h, 22 h | place | cadres | à 22 h: 5 % des centres tiennent (seuil 95 %); il manque surtout faire (646 centres, par ex. (130,5; 380,5)) |
-| 8 h 15, 12 h 15, 15 h, 18 h, 22 h | hall et quai de gare | creux | à 22 h: 59 m² de x 117 à 125, y 318 à 330 |
-| 8 h 15, 12 h 15, 15 h, 18 h, 22 h | hall et quai de gare | cadres | à 12 h 15: 1 % des centres tiennent (seuil 95 %); il manque surtout voir (342 centres, par ex. (168,5; 314,5)) |
-| 8 h 15, 12 h 15, 15 h, 18 h, 22 h | rue commerçante | cadres | à 22 h: 24 % des centres tiennent (seuil 95 %); il manque surtout voir (162 centres, par ex. (124,5; 416,5)) |
-| 8 h 15, 12 h 15, 15 h, 18 h, 22 h | rue secondaire | vide | à 8 h 15: 30,7 m en (45,5; 281,5), seuil 9 m |
-| 8 h 15, 12 h 15, 15 h, 18 h, 22 h | rue secondaire | creux | à 22 h: 495 m² de x 55 à 96, y 376 à 427 |
-| 8 h 15, 12 h 15, 15 h, 18 h, 22 h | rue secondaire | cadres | à 15 h: 25 % des centres tiennent (seuil 95 %); il manque surtout voir (1024 centres, par ex. (32,5; 330,5)) |
-| 12 h 15, 15 h, 22 h | hall et quai de gare | vide | à 12 h 15: 10,0 m en (147,5; 303,5), seuil 9 m |
-| 15 h, 22 h | rue secondaire | trajet | à 22 h: 54 m de (7,5; 420,0) à (62,0; 420,0), seuil 20 m |
-| 22 h | boulevard | trajet | 41 m de (200,4; 375,0) à (182,0; 398,0), seuil 15 m |
-| 22 h | hall et quai de gare | trajet | 45 m de (169,0; 309,0) à (214,0; 309,0), seuil 20 m |
-| 22 h | rue commerçante | vide | 12,4 m en (114,5; 389,5), seuil 6 m |
-| 22 h | rue commerçante | creux | 106 m² de x 114 à 125, y 384 à 396 |
-| 22 h | rue commerçante | trajet | 15 m de (116,0; 428,5) à (114,5; 443,5), seuil 8 m |
+| 7 h, 8 h 15, 12 h 15, 15 h, 18 h, 19 h 15, 20 h 45, 22 h | boulevard | vide | à 22 h: 11,0 m en (203,5; 420,5), seuil 9 m |
+| 7 h, 8 h 15, 12 h 15, 15 h, 18 h, 19 h 15, 20 h 45, 22 h | boulevard | creux | à 22 h: 159 m² de x 176 à 190, y 387 à 416 |
+| 7 h, 19 h 15, 20 h 45, 22 h | boulevard | trajet | à 19 h 15: 24 m de (199,8; 366,6) à (200,4; 375,0), seuil 15 m |
+| 7 h, 8 h 15, 12 h 15, 15 h, 18 h, 19 h 15, 20 h 45, 22 h | boulevard | cadres | à 7 h: 1 % des centres tiennent (seuil 95 %); il manque surtout voir (606 centres, par ex. (190,5; 394,5)) |
+| 7 h, 8 h 15, 12 h 15, 15 h, 18 h, 19 h 15, 20 h 45, 22 h | cour d'îlot | cadres | à 7 h: 2 % des centres tiennent (seuil 95 %); il manque surtout voir (166 centres, par ex. (72,5; 402,5)) |
+| 7 h, 8 h 15, 12 h 15, 15 h, 18 h, 19 h 15, 20 h 45, 22 h | place | creux | à 15 h: 12 m² de x 100 à 108, y 330 à 333 |
+| 7 h, 8 h 15, 12 h 15, 15 h, 18 h, 19 h 15, 20 h 45, 22 h | place | cadres | à 7 h: 4 % des centres tiennent (seuil 95 %); il manque surtout faire (655 centres, par ex. (130,5; 380,5)) |
+| 7 h, 8 h 15, 12 h 15, 15 h, 18 h, 19 h 15, 20 h 45, 22 h | hall et quai de gare | creux | à 20 h 45: 43 m² de x 143 à 153, y 303 à 310 |
+| 7 h, 8 h 15, 12 h 15, 15 h, 18 h, 19 h 15, 20 h 45, 22 h | hall et quai de gare | cadres | à 20 h 45: 1 % des centres tiennent (seuil 95 %); il manque surtout voir (381 centres, par ex. (168,5; 314,5)) |
+| 7 h, 19 h 15, 20 h 45, 22 h | rue commerçante | vide | à 7 h: 12,4 m en (114,5; 389,5), seuil 6 m |
+| 7 h, 19 h 15, 20 h 45, 22 h | rue commerçante | creux | à 20 h 45: 21 m² de x 114 à 118, y 434 à 442 |
+| 7 h, 8 h 15, 12 h 15, 15 h, 18 h, 19 h 15, 20 h 45, 22 h | rue commerçante | cadres | à 7 h: 18 % des centres tiennent (seuil 95 %); il manque surtout voir (157 centres, par ex. (124,5; 416,5)) |
+| 7 h, 8 h 15, 12 h 15, 15 h, 18 h, 19 h 15, 20 h 45, 22 h | rue secondaire | vide | à 22 h: 15,3 m en (14,5; 426,5), seuil 9 m |
+| 7 h, 8 h 15, 12 h 15, 15 h, 18 h, 19 h 15, 20 h 45, 22 h | rue secondaire | creux | à 22 h: 500 m² de x 13 à 56, y 324 à 396 |
+| 7 h, 8 h 15, 12 h 15, 15 h, 18 h, 19 h 15, 20 h 45, 22 h | rue secondaire | cadres | à 19 h 15: 21 % des centres tiennent (seuil 95 %); il manque surtout voir (1139 centres, par ex. (32,5; 330,5)) |
+| 12 h 15, 15 h, 20 h 45, 22 h | hall et quai de gare | vide | à 12 h 15: 10,0 m en (147,5; 303,5), seuil 9 m |
+| 15 h, 19 h 15, 20 h 45, 22 h | rue secondaire | trajet | à 22 h: 43 m de (84,5; 394,2) à (90,0; 394,0), seuil 20 m |
+| 20 h 45, 22 h | hall et quai de gare | trajet | à 20 h 45: 47 m de (167,0; 309,0) à (214,0; 309,0), seuil 20 m |
+| 20 h 45, 22 h | rue commerçante | trajet | à 20 h 45: 11 m de (116,0; 432,5) à (114,5; 443,5), seuil 8 m |
 <!-- genere:densite-depassements:fin -->
 
 <!-- genere:densite-vides-voulus:debut -->
 | Vide voulu | Où (lieu: x, y, l, p) | Plus grand vide, 12 h 15 puis 22 h | Raison |
 |---|---|---|---|
-| quai 9 bis | 48.5, 309, 47.5, 5 | 9,7 m en (61; 309) puis 9,7 m en (61; 309) | « personne n'y passe » (HF/03): la coulisse de la Petite Ligne; son calme fait éclater la rame de la voie 9 à 4 m (cahier 4.1). Ses repères (banc, lanternes, avis, horloge) restent posés |
+| quai 9 bis | 48.5, 309, 47.5, 5 | 12,0 m en (59; 309) puis 12,0 m en (59; 309) | « personne n'y passe » (HF/03): la coulisse de la Petite Ligne; son calme fait éclater la rame de la voie 9 à 4 m (cahier 4.1). Ses repères (banc, lanternes, avis, horloge) restent posés |
 | chaussée du tram, Ceinture | 204.5, 357, 3, 91 | 9,8 m en (204; 419) puis 10,4 m en (204; 421) | le tram passe: rien n'y est posé, rien n'y compte (cahier 4.1) |
-| chaussée du tram, Rapide | 200.5, 357, 3, 9 | 8,5 m en (200; 362) puis 8,5 m en (200; 362) | la voie de la Rapide au pied de la rampe, jusqu'au bout du quai de l'arrêt: le tram y rebrousse (cahier 4.1) |
+| chaussée du tram, Rapide | 200.5, 357, 3, 9 | 4,2 m en (202; 360) puis 4,2 m en (202; 360) | la voie de la Rapide au pied de la rampe, jusqu'au bout du quai de l'arrêt: le tram y rebrousse (cahier 4.1) |
 <!-- genere:densite-vides-voulus:fin -->
 
 <!-- genere:densite-attente:debut -->
 | Élément | Type | Où (lieu) | VOIR, FAIRE, INTERAGIR | Ce qu'il attend |
 |---|---|---|---|---|
 | ville-abri-arret | abri-de-tram | 210,0; 363,5 | 1, 0, 1 | brique wait (fiche proposée: plan/fiches-rue/) |
+| arret-tp-feu | brasero | 197,5; 361,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
 | brasero-marrons | brasero | 104,5; 354,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
+| brasserie-flanc-feu | brasero | 169,5; 353,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
 | feu-livreurs-lampisterie | brasero | 127,5; 429,0 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
+| feu-veilleur-lampisterie | brasero | 117,5; 395,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
 | ville-feu-boulevard-s | brasero | 199,5; 434,0 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
 | ville-feu-cite | brasero | 127,5; 439,7 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
 | ville-feu-cochers | brasero | 199,5; 338,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
@@ -610,8 +673,10 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | ville-feu-terminus | brasero | 98,5; 426,5 | 1, 1, 1 | un commerce de Hautefonte (marchand de marrons, E13) |
 | ville-buvette-quai-9 | buvette-de-quai | 143,0; 304,5 | 0, 1, 1 | un commerce de Hautefonte (gabarit commerce) |
 | caisse-tout-a-un-euro | caisse-a-un-euro | 114,5; 391,5 | 1, 1, 1 | une fiche de ressource « caisse tout à 1 € » (brique harvest existante, E45) |
+| brasserie-flanc-colonne | colonne-d-affiches | 171,0; 353,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | colonne-avancee-lampisterie | colonne-d-affiches | 118,0; 402,9 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | colonne-lampisterie-voyageurs | colonne-d-affiches | 131,5; 383,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
+| contre-allee-colonne | colonne-d-affiches | 178,5; 361,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-aiguilleurs-colonne-53-150 | colonne-d-affiches | 53,5; 430,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-aiguilleurs-colonne-53-86 | colonne-d-affiches | 53,5; 366,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-bd-colonne-terminus | colonne-d-affiches | 190,5; 424,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
@@ -626,6 +691,7 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | ville-compagnie-colonne-80-40 | colonne-d-affiches | 80,5; 320,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-compagnie-s-colonne-95-117 | colonne-d-affiches | 95,5; 397,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-compagnie-s-colonne-95-85 | colonne-d-affiches | 95,5; 365,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
+| ville-horloge-colonne-176-64 | colonne-d-affiches | 176,5; 344,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-horloge-colonne-tour | colonne-d-affiches | 148,5; 342,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-terminus-colonne-128-133 | colonne-d-affiches | 128,5; 413,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
 | ville-terminus-colonne-160-133 | colonne-d-affiches | 160,5; 413,5 | 1, 0, 1 | brique read (fiche proposée: plan/fiches-rue/) |
@@ -679,18 +745,11 @@ La rue commerçante de jour est commentée dans `12-densite.md`, section 8.
 | ville-avis-rampe | panneau-d-affichage | 199,5; 348,5 | 1, 0, 1 | brique read |
 | brasserie | point-commerce | 143,0; 370,0 | 1, 1, 1 | un commerce de Hautefonte |
 | kiosque | point-commerce | 136,0; 372,7 | 1, 1, 1 | un commerce de Hautefonte |
-| arrivee-9bis | point-histoire | 52,0; 311,5 | 0, 1, 1 | l'étape de quête |
-| boite-jaune | point-histoire | 99,5; 350,5 | 0, 1, 1 | l'étape de quête |
-| guichet-badges | point-histoire | 40,0; 322,0 | 0, 1, 1 | l'étape de quête |
 | arret-gare | point-service | 208,5; 366,0 | 0, 1, 1 | la donnée du service |
 | consigne | point-service | 102,0; 309,8 | 0, 1, 1 | la donnée du service |
 | dortoir | point-service | 127,0; 437,5 | 0, 1, 1 | la donnée du service |
-| fleuriste-boulevard-1 | pot-de-fleurs | 190,5; 414,5 | 1, 1, 1 | un commerce de Hautefonte (fleuriste, E18) |
-| fleuriste-boulevard-2 | pot-de-fleurs | 190,5; 413,5 | 1, 1, 1 | un commerce de Hautefonte (fleuriste, E18) |
 | arret-poteau | poteau-indicateur | 208,5; 359,5 | 1, 0, 1 | brique read |
 | ville-tramways-plan | poteau-indicateur | 211,5; 332,0 | 1, 0, 1 | brique read |
-| fleuriste-lamp-1 | seau-de-bleuets | 114,5; 385,5 | 1, 1, 1 | un commerce de Hautefonte (fleuriste, E18) |
-| fleuriste-lamp-2 | seau-de-violettes | 114,5; 387,5 | 1, 1, 1 | un commerce de Hautefonte (fleuriste, E18) |
 | bois-cour-loge | tas-de-bois | 64,5; 344,5 | 0, 1, 1 | une fiche d'étal de Hautefonte |
 | quilles-cour-loge | tonneau-des-quilles | 69,5; 398,5 | 0, 1, 1 | une fiche de jeu de la cour (gabarit jeu-de-cafe) |
 <!-- genere:densite-attente:fin -->

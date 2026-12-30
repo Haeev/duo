@@ -88,20 +88,26 @@ export class TargetHighlight {
     baseScale: Vector3;
   } | null = null;
   private seconds = 0;
+  /** Le sol sous l'objet visé, `null` hors du rendu encré. */
+  private readonly groundAt: ((x: number, y: number) => number) | null;
 
   constructor(
     private readonly reduced: boolean,
     private readonly settings: TargetSettings = RENDER_SETTINGS.target,
     /** Rendu encré (ADR 0023): le liseré devient un aplat qui écrit aussi l'image du contour. */
-    ink: InkKit | null = null,
-    /** Le sol sous l'objet visé: ses morceaux enfouis n'ont pas de liseré (rendu encré). */
-    private readonly groundAt: (x: number, y: number) => number = () => Number.NEGATIVE_INFINITY,
+    inked: {
+      readonly kit: InkKit;
+      /** Le sol sous l'objet visé: ses morceaux enfouis n'ont pas de liseré. */
+      readonly groundAt: (x: number, y: number) => number;
+    } | null = null,
   ) {
-    if (ink === null) {
+    this.groundAt = inked?.groundAt ?? null;
+    if (inked === null) {
       this.rim = new MeshBasicMaterial({ color: settings.rimColor, side: BackSide });
       this.mask = null;
       return;
     }
+    const ink = inked.kit;
     this.rim = ink.flatMaterial(settings.rimColor, 0, BackSide, -settings.rimWidth * RIM_AHEAD);
     this.rim.stencilWrite = true;
     this.rim.stencilRef = STENCIL_REF;
@@ -172,7 +178,7 @@ export class TargetHighlight {
         source.add(mask);
         shells.push(mask);
       }
-      const shown = this.mask === null ? geometry : partsAboveGround(source, this.groundAt);
+      const shown = this.groundAt === null ? geometry : partsAboveGround(source, this.groundAt);
       if (shown !== geometry) own.push(shown);
       const shell = new Mesh(shown, this.rim);
       shell.renderOrder = RIM_ORDER;

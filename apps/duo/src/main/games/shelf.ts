@@ -1,5 +1,6 @@
 // Bibliothèque au lancement: un jeu dont un fichier est tenu par un autre programme (antivirus de
 // Windows) n'est pas un jeu absent. Il se relit jusqu'à ce qu'il se libère, sans rien retélécharger.
+import { compareVersions } from '@duo/paquet';
 import { within } from '../data/safe-write';
 import type { Journal } from '../journal';
 import type { Catalog, GameEntry } from './catalog';
@@ -151,13 +152,24 @@ export class GameShelf {
       this.delay = this.deps.delayMs ?? REREAD_MS;
       this.tries = 0;
     }
-    const read = new Set(catalog.games.map((game) => game.manifest.id));
-    const kept = [...this.shown].filter(([id]) => !read.has(id) && this.mayBeHeld(id));
-    return { ...catalog, games: [...catalog.games, ...kept.map(([, game]) => game)] };
+    const read = new Map(catalog.games.map((game) => [game.manifest.id, game]));
+    const kept = [...this.shown].filter(([id, { manifest }]) => {
+      const found = read.get(id);
+      if (!this.mayBeHeld(id)) return false;
+      // Un fichier tenu un instant ne fait pas revenir à la version, plus ancienne, fournie avec Duo.
+      return (
+        found === undefined ||
+        (!this.isBroken(id) && compareVersions(manifest.version, found.manifest.version) > 0)
+      );
+    });
+    for (const [id, game] of kept) read.set(id, game);
+    return { ...catalog, games: [...read.values()] };
   }
 
   async refresh(): Promise<void> {
     await this.publish(await this.read());
+    // Posé à l'instant, et tenu: même un salon ouvert ne doit pas en suspendre la relecture.
+    if (this.held.size > 0) this.doubtful = true;
     this.deps.settled?.();
     this.settle();
     // Repris par l'antivirus juste après sa pose: il se répare sans attendre le prochain lancement.
@@ -183,7 +195,8 @@ export class GameShelf {
       return;
     }
     this.late = false;
-    this.doubtful = false;
+    // Tenu encore: le salon qui l'attend a besoin de la suite.
+    this.doubtful = this.doubtful && this.held.size > 0;
     await this.publish(catalog);
     this.deps.settled?.();
     this.settle();
@@ -202,7 +215,17 @@ export class GameShelf {
     this.attempts.clear();
     this.mended.clear();
     this.lost.clear();
-    if (this.started && this.toMend().length > 0) this.later(0);
+    if (!this.started || (this.toMend().length === 0 && this.held.size === 0)) return;
+    this.doubtful = true;
+    this.later(0);
+  }
+
+  /** Jeux installés que la dernière lecture a trouvés entiers. */
+  healthy(): GameEntry[] {
+    return [...this.shown.values()].filter(
+      ({ source, manifest }) =>
+        source === 'installed' && !this.mayBeHeld(manifest.id) && !this.isBroken(manifest.id),
+    );
   }
 
   /** Jeux abîmés, et s'il reste une réparation locale à tenter ou en cours. */

@@ -29,7 +29,7 @@ import type { DeepReadonly, ReadonlyWorld } from '../etat/monde';
 import type { GameView } from '../session';
 import { SIM_HZ } from '../simulation/noyau/constantes';
 import { seasonOf } from '../simulation/outils/saison';
-import { tripSeconds } from '../simulation/voyage/index';
+import { tripLength, tripSeconds } from '../simulation/voyage/index';
 import {
   type CharacterLayer,
   type CharacterLayerFactory,
@@ -41,7 +41,6 @@ import {
   type CameraSettings,
   type MapBounds,
   CameraRig,
-  screenToWorld,
   towardCamera,
   viewRadius,
 } from './camera';
@@ -96,6 +95,7 @@ import {
 import { type TileStats, TiledPlace } from './lieu/grand-lieu';
 import { type ModelSource, PlaceScene } from './lieu/lieu';
 import { ChimneySmoke, smokeSources } from './lieu/fumees';
+import { FishShadows } from './lieu/ombres-de-poissons';
 import { ShopSlateLayer } from './lieu/ardoises-dessin';
 import { buildingStates, mapSignature, mapStates } from './lieu/presents';
 import { outdoorExits, type Spot } from './lieu/sorties';
@@ -305,7 +305,13 @@ export interface GameRenderer {
    * marcher, ni agir, ni lire (`main.ts`). Propre à chaque machine.
    */
   veiled(): boolean;
-  /** Le fondu d'après le noir est fini: l'image est éclairée à plein. */
+  /**
+   * Le joueur ne voit pas ce que ses touches viseraient: au noir (`veiled`), ou pendant qu'une porte
+   * ou la nuit change la vue (`passing`). L'interface, elle, ne se ferme que sur `veiled`.
+   */
+  blind(): boolean;
+  passing(): boolean;
+  /** Tout fondu est fini: l'image est éclairée à plein. */
   lit(): boolean;
   /** Lieu construit et affiché (`null`: aucun), pour annoncer `place_loaded` à l'hôte. */
   placeId(): string | null;
@@ -521,6 +527,8 @@ class Engine implements GameRenderer {
   ];
   /** Fumée des cheminées du lieu (rendu encré), `null` sans cheminée qui fume. */
   private smoke: ChimneySmoke | null = null;
+  /** Ombres des poissons dans les coins de pêche du lieu (rendu encré), `null` s'il n'en a pas. */
+  private fish: FishShadows | null = null;
   /** Ardoises de boutique du lieu (rendu encré), `null` s'il n'en a pas. */
   private slates: ShopSlateLayer | null = null;
   /** Option des effets: la fumée est-elle dessinée ? */
@@ -732,7 +740,7 @@ class Engine implements GameRenderer {
         ? new InkKit(undefined, { reducedMotion: options.reducedMotion ?? false })
         : null;
     this.cameraSettings = gameCameraSettings(this.ink === null ? 'aplats' : 'encre');
-    this.rig = new CameraRig(this.cameraSettings);
+    this.rig = new CameraRig(this.cameraSettings, options.reducedMotion === true);
     if (this.ink === null) {
       this.groundMaterial = new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
       this.standInMaterial = new MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
@@ -759,8 +767,7 @@ class Engine implements GameRenderer {
     this.highlight = new TargetHighlight(
       options.reducedMotion ?? false,
       RENDER_SETTINGS.target,
-      this.ink,
-      this.groundAt,
+      this.ink === null ? null : { kit: this.ink, groundAt: this.groundAt },
     );
     this.decoLayer = new DecoLayer(this.ink);
     this.scene.add(this.decoLayer.root);
@@ -862,10 +869,13 @@ class Engine implements GameRenderer {
     const gap = wanted - this.tripClock;
     if (Math.abs(gap) > 0.3) this.tripClock = wanted;
     else this.tripClock += gap * 0.1;
+    const arrival = world.common.travel?.arrival;
     const frame = tripFrame(
       this.tripClock,
-      this.options.view.content.settings.travel.minSeconds,
+      tripLength(this.options.view.content.settings.travel, arrival),
       this.tripFrame,
+      TRIP_SETTINGS,
+      arrival?.berthed === true,
     );
     this.trip.apply(frame);
     for (const index of PLAYER_INDICES) {
@@ -1060,6 +1070,7 @@ class Engine implements GameRenderer {
     if (this.tiled !== null) this.tiled.root.visible = shown;
     if (this.trains !== null) this.trains.root.visible = shown;
     if (this.smoke !== null) this.smoke.mesh.visible = shown && this.smokeOn;
+    if (this.fish !== null) this.fish.mesh.visible = shown;
     if (this.trams !== null) this.trams.root.visible = shown;
     if (this.crowd !== null) this.crowd.mesh.visible = shown;
     if (this.vehicles !== null) this.vehicles.root.visible = shown;
@@ -1311,6 +1322,8 @@ class Engine implements GameRenderer {
     this.service = null;
     this.smoke?.dispose();
     this.smoke = null;
+    this.fish?.dispose();
+    this.fish = null;
     this.slates?.dispose();
     this.slates = null;
     this.barriers = null;
@@ -1454,6 +1467,10 @@ class Engine implements GameRenderer {
         this.smoke.setEnabled(this.smokeOn);
         this.scene.add(this.smoke.mesh);
       }
+    }
+    if (this.ink !== null && this.tiled !== null && FishShadows.wanted(place)) {
+      this.fish = new FishShadows(content, place, this.ink.uniforms, this.waterAt);
+      this.scene.add(this.fish.mesh);
     }
     if (Object.keys(place.services).length > 0) {
       this.service = new ServiceLayer(content, this.standInMaterial, this.ink !== null);
@@ -1602,7 +1619,18 @@ class Engine implements GameRenderer {
   }
 
   lit(): boolean {
-    return !this.cut.running && !this.veiled();
+    return !this.cut.running && !this.veiled() && !this.passage.running && this.sleepFade <= 0;
+  }
+
+  passing(): boolean {
+    if (this.passage.blind) return true;
+    const { seconds, holdPart } = RENDER_SETTINGS.sleepFade;
+    // La nuit: jusqu'au milieu de la remontée.
+    return this.sleepFade > (seconds * (1 - holdPart)) / 4;
+  }
+
+  blind(): boolean {
+    return this.veiled() || this.passing();
   }
 
   frame(dt: number, alpha = 0): void {
@@ -1638,6 +1666,8 @@ class Engine implements GameRenderer {
         this.service = null;
         this.smoke?.dispose();
         this.smoke = null;
+        this.fish?.dispose();
+        this.fish = null;
         this.slates?.dispose();
         this.slates = null;
         this.barriers = null;
@@ -1877,6 +1907,7 @@ class Engine implements GameRenderer {
     if (this.vehicles !== null && room === null)
       this.vehicles.occlude(dt, subjects, this.toCamera, this.vehicles.carrying(local));
     this.pixelsPerMetre = this.bufferWidth / Math.max(1, pose.width);
+    this.fish?.update(dt, world, room === null ? this.held : null);
     // Fumée: les cheminées en vue qui fument, dans le budget de points du zoom (points du tampon).
     this.smoke?.update(
       look,
@@ -2139,7 +2170,7 @@ class Engine implements GameRenderer {
   }
 
   moveToWorld(right: number, up: number): { x: number; y: number } {
-    return screenToWorld(this.rig.walkYaw(), right, up);
+    return this.rig.steer(right, up);
   }
 
   setCamera(yawDeg: number, width: number): void {
@@ -2233,6 +2264,8 @@ class Engine implements GameRenderer {
     this.service = null;
     this.smoke?.dispose();
     this.smoke = null;
+    this.fish?.dispose();
+    this.fish = null;
     this.slates?.dispose();
     this.slates = null;
     this.characters.dispose();

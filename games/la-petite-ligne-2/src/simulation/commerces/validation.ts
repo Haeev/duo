@@ -162,7 +162,9 @@ export function shopProblems(content: Content, shop: ShopDef): string[] {
     else if ('factor' in line && basePrice(content, shop, line.item) === null)
       problems.push(`coefficient sans prix pour la famille de « ${line.item} »`);
   }
-  for (const item of shop.dailyNeeds ?? []) {
+  const needs = shop.dailyNeeds ?? [];
+  for (const [i, item] of needs.entries()) {
+    if (needs.indexOf(item) < i) problems.push(`besoin du jour en double: ${item}`);
     if (!known(item)) problems.push(`besoin du jour inconnu « ${item} »`);
     else if (basePrice(content, shop, item) === null)
       problems.push(`besoin du jour « ${item} » que le commerce ne rachète pas`);

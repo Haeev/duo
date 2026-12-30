@@ -109,7 +109,24 @@ export class FusedBuilder {
     (this.flags.array as Float32Array).fill(k, v, v + count);
     const index = geometry.index?.array ?? [];
     for (let j = 0; j < index.length; j++) faces[f + j] = (index[j] ?? 0) + v;
-    this.pieces.push({ start: f, count: index.length, box });
+    box.getCenter(point);
+    let round = 0;
+    let ball = 0;
+    for (let i = v * 3; i < (v + count) * 3; i += 3) {
+      const dx = (positions[i] ?? 0) - point.x;
+      const dy = (positions[i + 1] ?? 0) - point.y;
+      const dz = (positions[i + 2] ?? 0) - point.z;
+      const flat = dx * dx + dz * dz;
+      round = Math.max(round, flat);
+      ball = Math.max(ball, flat + dy * dy);
+    }
+    this.pieces.push({
+      start: f,
+      count: index.length,
+      box,
+      round: Math.sqrt(round),
+      ball: Math.sqrt(ball),
+    });
     this.vertex += count;
     this.face += index.length;
     return { flags: this.flags, start: v, count, scale: k };

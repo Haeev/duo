@@ -264,6 +264,11 @@ async function readEntry(
   };
 }
 
+function highest(a: string | null, b: string | null): string | null {
+  if (a === null || b === null) return a ?? b;
+  return compareVersions(a, b) >= 0 ? a : b;
+}
+
 /**
  * Un jeu par identifiant. Les dossiers de développement (`extra`, `dev`)
  * l'emportent dans l'ordre donné; sinon la version la plus récente entre
@@ -317,7 +322,15 @@ export async function scanGames(
     // Une autre source sert ce jeu, aussi récent: rien ne manque aux joueurs.
     const served = games.get(folder);
     const dir = roots.find((root) => root.source === 'installed')?.dir ?? '';
-    const present = served === undefined ? null : await presentVersion(path.join(dir, folder));
+    const gameDir = path.join(dir, folder);
+    // Le pointeur compte aussi: son dossier a pu disparaître en entier.
+    const present =
+      served === undefined
+        ? null
+        : highest(
+            await presentVersion(gameDir),
+            (await readCurrentPointer(gameDir, 0).catch(() => null))?.version ?? null,
+          );
     if (
       served === undefined ||
       (present !== null && compareVersions(served.manifest.version, present) < 0)

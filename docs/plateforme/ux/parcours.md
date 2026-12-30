@@ -731,18 +731,28 @@ La carte garde sa place, porte « Abîmé sur cet ordinateur », la raison, puis
 | paquet mauvais | Le fichier reçu pour Jeu témoin n'est pas bon : Duo ne l'a pas installé. Réessaie plus tard, ou installe le jeu depuis un fichier. |
 | Duo trop ancien | Jeu témoin demande une version plus récente de Duo. Mets Duo à jour, puis réessaie. |
 | rien au catalogue | Il manque des fichiers à Jeu témoin, et Duo n'a rien trouvé pour le réparer. Installe-le depuis un fichier. |
+| disque muet | Le disque ne répond pas : Duo n'a pas pu réparer Jeu témoin. Redémarre l'ordinateur, puis relance Duo. |
 | autre échec | Duo n'a pas pu réparer Jeu témoin. Réessaie ; si cela recommence, redémarre l'ordinateur. |
 
 | Jeu qui se joue encore | Texte |
 |---|---|
 | la récente est abîmée, celle fournie avec Duo se joue | Une version plus récente de Jeu témoin est abîmée sur cet ordinateur : Duo la répare. En attendant, tu joues à la version 1.0.0. Tes sauvegardes ne sont pas touchées. |
-| la même, réparation impossible pour l'instant | Une version plus récente de Jeu témoin est abîmée sur cet ordinateur, et Duo n'a pas encore pu la réparer. En attendant, tu joues à la version 1.0.0. Tes sauvegardes ne sont pas touchées. |
+| la récente revient, le jeu attend | Une version plus récente de Jeu témoin est abîmée sur cet ordinateur : Duo la remet en place. Tes sauvegardes ne sont pas touchées. |
+| la même, réparation impossible pour l'instant (suivie de la cause, et de « Réessayer ») | Une version plus récente de Jeu témoin est abîmée sur cet ordinateur, et Duo n'a pas encore pu la réparer. En attendant, tu joues à la version 1.0.0. Tes sauvegardes ne sont pas touchées. |
 | mise à jour: Internet absent | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire. Vérifie la connexion à Internet, puis réessaie. |
 | mise à jour: téléchargement raté, Internet présent | Le téléchargement de la mise à jour de Jeu témoin vers 1.1.0 n'a pas abouti. Réessaie dans un moment. |
 | mise à jour: disque plein | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire : il n'y a plus de place sur le disque. Libère un peu d'espace, puis réessaie. |
 | mise à jour: fichiers tenus | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire : un autre programme retient ses fichiers, souvent l'antivirus. Attends un instant, puis réessaie. |
 | mise à jour: paquet mauvais | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire : le fichier reçu n'est pas bon. Réessaie plus tard. |
+| mise à jour: disque muet | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire : le disque ne répond pas. Redémarre l'ordinateur, puis relance Duo. |
 | mise à jour: autre échec | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire. Réessaie ; si cela recommence, redémarre l'ordinateur. |
+
+| Bibliothèque, dossier des jeux | Texte |
+|---|---|
+| pas encore lu | Duo relit tes jeux. Attends un instant. |
+| illisible | Duo n'arrive pas à lire le dossier de tes jeux. Tes sauvegardes ne sont pas touchées. Redémarre l'ordinateur, puis relance Duo. Si cela recommence, regarde si ton antivirus bloque Duo. |
+
+Jeu trouvé abîmé alors qu'un salon est ouvert: le salon se ferme, et une fenêtre dit « Jeu témoin est abîmé sur cet ordinateur, et le salon s'est fermé. La bibliothèque dit quoi faire. Tes sauvegardes ne sont pas touchées. »
 
 | Invitation (E06) | Texte |
 |---|---|
@@ -831,6 +841,10 @@ Tab: vérifications et leurs boutons, puis « Relancer les vérifications », pu
 | bouton | Copier le rapport pour le studio |
 | confirmation | Rapport copié : colle-le dans ton message au studio. |
 
+### Jeu qui s'arrête sur une erreur qu'il nomme
+
+La fenêtre garde sa phrase (« Jeu témoin a rencontré un problème et s'est fermé. »). Le message transmis par le jeu (`fatal`, 500 caractères au plus) se déplie sous « Détail pour le studio », au clavier comme à la souris; il n'existe que sur l'ordinateur où le jeu s'est arrêté.
+
 ## 9. Versions incompatibles (F13)
 
 Les deux ordinateurs comparent leurs versions dès qu'ils se voient (et pas seulement au moment de rejoindre): le problème s'affiche sur l'accueil avant même d'essayer de jouer. On propose toujours de mettre à jour vers la version la plus récente, jamais de revenir en arrière. Les règles de compatibilité exactes (quelles versions peuvent jouer ensemble) sont fixées par architecte-technique et dev-reseau; ces écrans couvrent le cas « incompatibles ».
@@ -845,7 +859,7 @@ Les deux ordinateurs comparent leurs versions dès qu'ils se voient (et pas seul
 | jeu qui demande un Duo plus récent | bibliothèque | Exemple duel demande Duo 1.1 ou plus récent (ici 1.0.2). | | Comment mettre Duo à jour |
 | sauvegarde venue d'une version plus récente du jeu | salon | Cette sauvegarde vient d'une version plus récente d'Exemple coop. Mets le jeu à jour pour la reprendre. | | Mettre à jour (2 Mo) |
 
-État en 0.5.0, tant que la copie d'un ordinateur à l'autre n'existe pas: chacun lit au salon « Tu as la version 1.1.0, Sacha a la version 1.0.0. » puis qui doit mettre son jeu à jour; « C'est parti » reste inactif chez les deux. Chez celui qui est en retard, « Mettre à jour maintenant » est toujours là, avec la dernière cause d'échec si elle est connue; hors ligne: « Cet ordinateur a besoin d'Internet pour mettre le jeu à jour, ou installe-le depuis un fichier. » Si une version change au dernier instant, la partie est refusée: « Vous n'avez pas la même version du jeu : la partie n'a pas commencé. »
+État en 0.5.0, tant que la copie d'un ordinateur à l'autre n'existe pas: chacun lit au salon « Tu as la version 1.1.0, Sacha a la version 1.0.0. » puis qui doit mettre son jeu à jour; « C'est parti » reste inactif chez les deux. Chez celui qui est en retard, « Mettre à jour maintenant » est toujours là, avec la dernière cause d'échec si elle est connue; si la version d'en face demande un Duo plus récent: « Mets Duo à jour pour jouer ensemble. »; hors ligne: « Cet ordinateur a besoin d'Internet pour mettre le jeu à jour, ou installe-le depuis un fichier : quitte le salon, puis ouvre la bibliothèque. » (chez l'hôte: ferme le salon). Une seule raison à la fois, sans « Réessayer » ni « Jouer quand même »: la version posée est tenue (« La version 1.1.0 est installée, mais un autre programme retient ses fichiers, souvent l'antivirus. Duo réessaie tout seul : attends un instant. »), Internet manque, la mise à jour a échoué (sa cause), ou le catalogue ne l'a pas (« Duo n'a pas trouvé la version 1.1.0. Réessaie plus tard, ou installe-la depuis un fichier : quitte le salon, puis ouvre la bibliothèque. »). Si une version change au dernier instant, la partie est refusée: « Vous n'avez pas la même version du jeu : la partie n'a pas commencé. »
 
 ## 10. Liste des écrans
 
