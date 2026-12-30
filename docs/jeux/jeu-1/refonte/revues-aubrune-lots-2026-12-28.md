@@ -15098,7 +15098,7 @@ Correction proposée : Écrire la règle avant l'étape 9 : compte par soin sur 
 - **Plan de la place de la Gare** : la maître l'avait accepté à 11 h pour être posé. Les constats JY01 (l'ouest de la place, que GM06 demandait de remplir, perd ses objets : un vide de 7,4 m reste vers (96 ; 349) et la part vivante recule de 7 à 5 % à 22 h), JY02 (le pupitre de musique dans l'axe d'un chemin de foule) et JY06 (pigeons et horloge gardent des raisons d'être que le plan contredit) rouvrent cet accord : le plan se corrige d'abord, la pose ensuite. C'est aussi la demande du client du 30 décembre (regarder ce qu'il y a autour avant de poser).
 
 
-## Entrée de la fournée 91 (30 décembre, 11 h 26 à 11 h 45)
+## Entrée de la fournée 91 (30 décembre, 11 h 26 à 11 h 43)
 
 Trois lots confirmés par leurs équipes, fusionnés sur a692e3b8f937, chacun à 0 conflit en fusion à blanc, seul et en chaîne.
 
@@ -15123,3 +15123,5 @@ Trois lots confirmés par leurs équipes, fusionnés sur a692e3b8f937, chacun à
 **Décisions du client lues à 11 h 31 dans le suivi.** Question 77 : oui, la progression se dit au salon, les totaux dans les scores (passé au lot H pour l'historique du cahier de Duo). Question 78 : oui, le cahier prend le calcul plus juste, troisième pièce au jour 20 et étage au jour 32 pour le duo moyen (petite tâche 34). Question 79 posée : budget propre des bâtiments et décors de Combe-Veilleuse.
 
 **Abords, cas trouvés par la maître sur les planches du matin** (demande du client de 11 h 14), renvoyés aux équipes : à Combe, une veilleuse devant la devanture de la fruitière qui coupe l'enseigne, une contre le montant de la porte de l'auberge, une devant une porte de grange, un brasero allumé seul en plein jour, la rue pavée en dents de scie (au relief) ; à Hautefonte, un réverbère au débouché d'un passage piéton et un brasero seul à 22 h. La règle commandée à la sous-session « Portes dégagées » couvre maintenant trois cas : porte, vitrine ou enseigne, débouché d'un passage.
+
+**Contrôles rapides sur la fusion locale, finis à 11 h 43.** 25 sur 25 à code 0 : Duo 864 sur 864, types et lint, liaison, paquet, trois lieux fabriqués et cohérence à 0 erreur, builds fermé et monté, poids fermé et monté, sons, décors, économie inchangée. Démarrage : 2 608 484 octets, reste 91 516 sous 2 700 000 (inchangé depuis la fournée 90). Données : 3 334 687 octets, soit 335 329 de marge sous le nouveau plafond de 3 670 016. Pas de suite complète sur cette tête (la dernière verte est sur c9ac6591a7a7).
