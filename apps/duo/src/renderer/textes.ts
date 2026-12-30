@@ -322,6 +322,9 @@ export const t = {
     /** Le téléchargement a échoué: le bandeau dit pourquoi. */
     recenteManquee: (game: string, version: string): string =>
       fr`Une version plus récente ${de(game)} est abîmée sur cet ordinateur, et Duo n'a pas pu la remettre en place. Choisis « Jouer quand même » pour jouer à la version ${version} en attendant.`,
+    /** Revenue deux fois d'elle-même, et deux fois abîmée. */
+    recenteEnAttente: (game: string, version: string): string =>
+      fr`La version ${version} ${de(game)} s'est abîmée plusieurs fois sur cet ordinateur : Duo ne la remet plus tout seul. Vérifie ton antivirus, puis choisis « Réessayer ».`,
     repare: (game: string): string => fr`Duo répare ${game}…`,
     /** Dite à chaque état: c'est la première inquiétude. */
     sauvegardes: fr`Tes sauvegardes ne sont pas touchées.`,
@@ -367,6 +370,7 @@ export const t = {
     /** Au salon, quand le jeu d'en face demande un Duo plus récent. */
     mettreAJour: 'Mettre Duo à jour',
     cherche: fr`Duo cherche sa mise à jour. Il lui faut Internet.`,
+    aucune: fr`Aucune version plus récente de Duo n'est publiée pour l'instant. Duo continue de chercher.`,
     titre: (version: string): string => fr`Duo ${version} est disponible`,
     deuxOrdinateurs: fr`Installe-la par-dessus Duo sur les deux ordinateurs, pour continuer à jouer ensemble. Tes sauvegardes et tes jeux sont gardés.`,
     navigateur: fr`Le téléchargement s'ouvre dans ton navigateur.`,
@@ -903,7 +907,14 @@ export const t = {
     ancienne: {
       titre: fr`Une version plus ancienne`,
       texte: (game: string, broken: string, version: string): string =>
-        fr`La version ${broken} ${de(game)} est abîmée sur cet ordinateur. Ce fichier contient la version ${version}, plus ancienne : tu peux la remettre pour jouer en attendant.`,
+        fr`La version ${broken} ${de(game)} est abîmée sur cet ordinateur. Ce fichier contient la version ${version}, plus ancienne.`,
+      /** Deux versions différentes ne jouent pas ensemble: ce retour ne sert qu'à versions égales. */
+      memeVersion: (name: string, version: string): string =>
+        fr`${name} a aussi la version ${version} : si tu la remets, vous pourrez jouer ensemble en attendant.`,
+      autreVersion: (name: string, theirs: string, version: string): string =>
+        fr`Attention, ${name} a la version ${theirs} : avec la version ${version}, vous ne pourrez pas jouer ensemble. Cherche plutôt un fichier de la version ${theirs}.`,
+      versionInconnue: (version: string): string =>
+        fr`Vous ne pourrez jouer ensemble que si l'autre ordinateur a aussi la version ${version}.`,
       suite: fr`Une partie commencée avec la version plus récente devra attendre qu'elle revienne.`,
       remettre: (version: string): string => fr`Remettre la version ${version}`,
       laisser: 'Laisser comme ça',
@@ -1070,6 +1081,10 @@ export function gameToastText(kind: GameToastKind, game: string, version: string
   switch (kind) {
     case 'game-updated':
       return fr`${game} : mise à jour installée (version ${version}).`;
+    case 'game-older':
+      return fr`${game} est revenu à la version ${version}. Duo remettra la plus récente dès qu'il le pourra.`;
+    case 'game-older-parked':
+      return fr`${game} est revenu à la version ${version}. La plus récente attend « Réessayer » dans la bibliothèque.`;
     case 'game-installed':
       return fr`Nouveau jeu : ${game} est dans la bibliothèque.`;
     case 'install-invalid':

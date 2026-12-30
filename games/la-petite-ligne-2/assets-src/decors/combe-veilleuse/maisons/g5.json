@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "g5",
+  "nom": "tabac-café de la Combe",
+  "detail": "devanture close de panneaux, et la gouttière décrochée d'un bout, au-dessus du seuil d'Oscar",
+  "emprise": {
+    "largeur": 8,
+    "profondeur": 10
+  },
+  "budget": 4800,
+  "niveaux": 2,
+  "finition": "crepi",
+  "couleurs": {
+    "murs": "enduit_lichen",
+    "toit": "ardoise",
+    "volets": "rouge_passe",
+    "porte": "brun_passe"
+  },
+  "toit": {
+    "forme": "deux-pans",
+    "pente": 33,
+    "faitage": "est-ouest"
+  },
+  "porte": {
+    "facade": "sud",
+    "position": 0.22,
+    "modele": "pleine"
+  },
+  "facades": {
+    "sud": {
+      "rdc": [
+        "porte",
+        "vitrine-close"
+      ],
+      "etage": [
+        "fenetre-close",
+        "fenetre-etoile"
+      ]
+    },
+    "est": {
+      "rdc": [
+        "fenetre-close"
+      ]
+    },
+    "nord": {
+      "rdc": [
+        "fenetre-close"
+      ]
+    },
+    "ouest": {
+      "rdc": [
+        "fenetre-close",
+        "fenetre-close"
+      ],
+      "etage": [
+        "fenetre-close",
+        "fenetre-guingois"
+      ]
+    }
+  },
+  "options": [
+    {
+      "piece": "cheminee",
+      "forme": "souche",
+      "position": 0.85
+    }
+  ],
+  "abandon": {
+    "manque": 0.03,
+    "glisse": 0.08,
+    "creux": 0.1,
+    "gouttiere": "sud"
+  }
+}

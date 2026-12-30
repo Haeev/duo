@@ -701,7 +701,7 @@ function waterOf(kit: TileKit, tile: number): BufferGeometry | null {
         continue;
       }
       let end = x + 1;
-      while (end < x1 && covered(end, y) && !near(end, y)) end++;
+      while (end < x1 && (relief?.base ?? null) === null && covered(end, y) && !near(end, y)) end++;
       builder.quad(
         [
           [x, level, y],
@@ -715,7 +715,10 @@ function waterOf(kit: TileKit, tile: number): BufferGeometry | null {
       x = end;
     }
   }
-  return builder.build();
+  const sheet = builder.build();
+  // Un ruisseau descend avec son lit.
+  if (sheet !== null) relief?.base?.lift(sheet);
+  return sheet;
 }
 
 function instances(
@@ -995,14 +998,7 @@ function* fusePlantings(kit: TileKit, view: TileView, planted: Plantings): Gener
   const { eye } = kit;
   const visible = yield* fuse(view, shown, material, 'vegetation', false, eye, (slot, entry) => {
     const tree = entry.item.tree;
-    if (tree === null) return;
-    view.crownSlots[tree] = {
-      slot,
-      pose: posePlanting(entry.item).clone(),
-      color: '#ffffff',
-      geometry: entry.geometry,
-    };
-    view.crownBoxes[tree] = crownBox(manifest, entry.model, entry.item, tree);
+    if (tree !== null) putCrown(view, manifest, tree, entry, slot);
   });
   // L'ombre est portée par l'autre maillage: celui-ci n'en porte jamais.
   if (visible !== null) visible.userData.shadowTwin = true;
@@ -1010,6 +1006,23 @@ function* fusePlantings(kit: TileKit, view: TileView, planted: Plantings): Gener
   yield* fuse(view, cast, material, 'vegetation-ombre', true, eye, (slot, entry) => {
     if (entry.item.tree !== null) view.shadowSlots[entry.item.tree] = slot;
   });
+}
+
+/** Le houppier d'un arbre: sa place dans le maillage, et la boîte qui cache un joueur. */
+function putCrown(
+  view: TileView,
+  manifest: DecorManifest,
+  tree: number,
+  entry: PlantEntry,
+  slot: CrownSlot['slot'],
+): void {
+  view.crownSlots[tree] = {
+    slot,
+    pose: posePlanting(entry.item).clone(),
+    color: '#ffffff',
+    geometry: entry.geometry,
+  };
+  view.crownBoxes[tree] = crownBox(manifest, entry.model, entry.item, tree);
 }
 
 /** Exemplaires recopiés entre deux pauses de la construction. */
@@ -1064,14 +1077,7 @@ function batchPlantings(kit: TileKit, view: TileView, planted: Plantings): void 
   const { shown, cast } = drain(plantEntries(kit, planted, false));
   const visible = batchOf(view, shown, material, 'vegetation', false, (mesh, id, entry) => {
     const tree = entry.item.tree;
-    if (tree === null) return;
-    view.crownSlots[tree] = {
-      slot: new BatchSlot(mesh, id),
-      pose: posePlanting(entry.item).clone(),
-      color: '#ffffff',
-      geometry: entry.geometry,
-    };
-    view.crownBoxes[tree] = crownBox(manifest, entry.model, entry.item, tree);
+    if (tree !== null) putCrown(view, manifest, tree, entry, new BatchSlot(mesh, id));
   });
   if (visible !== null) visible.userData.shadowTwin = true;
   batchOf(view, cast, material, 'vegetation-ombre', true, (mesh, id, entry) => {
@@ -1274,18 +1280,38 @@ function* trimGround(kit: TileKit, mesh: Mesh, sun: boolean, rigid = false): Gen
   trimFused(mesh, pieces, kit.eye, { view: true, sun, others: true, rigid });
 }
 
+/** Ajoute à la tuile un maillage fusionné (files, lits de voie, étages), réduit à ce qui se voit. */
+function* addFused(
+  kit: TileKit,
+  view: TileView,
+  geometry: BufferGeometry,
+  name: string,
+): Generator<void, void> {
+  const mesh = new Mesh(view.tracker.track(geometry), kit.materials.ground);
+  mesh.name = name;
+  mesh.receiveShadow = true;
+  view.add(mesh);
+  yield* trimGround(kit, mesh, true);
+}
+
 function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void, void> {
   const { materials, shapes } = kit;
 
   const relief = kit.relief ?? null;
+  // `shadeless`: le sol en relief ne porte pas d'ombre (`TileView.add`).
+  const layGround = (geometry: BufferGeometry, shadeless: boolean): Mesh => {
+    const mesh = new Mesh(view.tracker.track(geometry), materials.ground);
+    mesh.name = 'sol';
+    mesh.renderOrder = GROUND_ORDER.tiles;
+    mesh.receiveShadow = true;
+    mesh.userData.ground = shadeless;
+    view.add(mesh);
+    return mesh;
+  };
   if (relief === null) {
     const flat = groundOf(kit, tile);
     if (flat !== null) {
-      const mesh = new Mesh(view.tracker.track(flat), materials.ground);
-      mesh.name = 'sol';
-      mesh.renderOrder = GROUND_ORDER.tiles;
-      mesh.receiveShadow = true;
-      view.add(mesh);
+      layGround(flat, false);
     }
   } else {
     // Le sol en relief va par morceaux: ceux qui sortent du champ ne sont pas dessinés.
@@ -1296,14 +1322,13 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
         const chunk = { x0: cx, y0: cy, x1: Math.min(x1, cx + side), y1: Math.min(y1, cy + side) };
         const shaped = yield* reliefGround(relief, chunk);
         if (shaped === null) continue;
-        const mesh = new Mesh(view.tracker.track(shaped), materials.ground);
-        mesh.name = 'sol';
-        mesh.renderOrder = GROUND_ORDER.tiles;
-        mesh.receiveShadow = true;
-        mesh.userData.ground = true;
-        view.add(mesh);
+        const mesh = layGround(shaped, true);
         yield* trimGround(kit, mesh, false, true);
       }
+    const parts = relief.base?.parts(new GeometryBuilder(), color, tileRect(kit.map, tile)) ?? null;
+    if (parts !== null) {
+      yield* addFused(kit, view, parts, 'etages');
+    }
   }
   yield;
   const water = waterOf(kit, tile);
@@ -1367,11 +1392,7 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
           ? yield* runSteps(cells, kit.plants, relief, runs.sorts[sort])
           : yield* builtRunSteps(cells, runs, built, relief);
       if (geometry === null) continue;
-      const mesh = new Mesh(view.tracker.track(geometry), materials.ground);
-      mesh.name = `file-${sort}`;
-      mesh.receiveShadow = true;
-      view.add(mesh);
-      yield* trimGround(kit, mesh, true);
+      yield* addFused(kit, view, geometry, `file-${sort}`);
       yield;
     }
 
@@ -1387,11 +1408,7 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
       kit.field,
     );
     if (geometry !== null) {
-      const mesh = new Mesh(view.tracker.track(geometry), materials.ground);
-      mesh.name = 'lit-de-voie';
-      mesh.receiveShadow = true;
-      view.add(mesh);
-      yield* trimGround(kit, mesh, true);
+      yield* addFused(kit, view, geometry, 'lit-de-voie');
       yield;
     }
   }
@@ -1404,7 +1421,8 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
       // Une touffe ou un caillou tiré dans une case ne pousse que là où sa nature se montre: pas
       // d'herbe sur un chemin dont le bord lissé a gagné sur le pré, ni l'inverse.
       const shown = (x: number, z: number): boolean =>
-        relief.shownLookAt(x, z) === relief.lookAt(Math.floor(x), Math.floor(z));
+        relief.shownLookAt(x, z) === relief.lookAt(Math.floor(x), Math.floor(z)) &&
+        relief.base?.walled(x, z) !== true;
       semis.pebbles = semis.pebbles.filter((p) => shown(p.x, p.z));
       semis.tufts = semis.tufts.filter((t) => shown(t.x, t.z));
       for (const pebble of semis.pebbles) pebble.y += relief.heightAt(pebble.x, pebble.z);
@@ -1749,7 +1767,7 @@ function* bankStones(
       for (let k = 0; k < tries; k++) {
         const px = x + hash01(x * 3 + k, y, 152);
         const pz = y + hash01(x, y * 3 + k, 153);
-        const h = relief.heightAt(px, pz);
+        const h = relief.fineAt(px, pz);
         // Sur la terre de la berge, ou dans l'eau jusqu'à 5 cm de fond.
         if (h < level - 0.05 || relief.waterDistance(px, pz) > bank.earth - 0.08) continue;
         if (keepOut?.free(px, pz, 0.05) === false) continue;
@@ -1757,7 +1775,7 @@ function* bankStones(
           bank.stoneSize[0] + hash01(x + k, y, 154) ** 2 * (bank.stoneSize[1] - bank.stoneSize[0]);
         out.push({
           x: px,
-          y: h + size * 0.12,
+          y: h + size * 0.12 + (relief.base?.standAt(px, pz) ?? 0),
           z: pz,
           rx: size * (0.8 + hash01(x, y + k, 155) * 0.6),
           ry: size * (0.5 + hash01(x + k, y, 156) * 0.35),
