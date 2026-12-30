@@ -2,12 +2,13 @@
  * Une séance de jeu sur cette machine: hôte (simulation, sauvegardes) ou invité (état reçu),
  * derrière la même `GameView`. Sans DOM: testable dans Node avec `startLocalDuo` du faux hôte.
  */
-import type { DuoContext, SaveStatus } from '@duo/sdk';
+import type { DuoContext, SaveSnapshot, SaveStatus } from '@duo/sdk';
 import type { GameAction } from './actions';
 import type { Content } from './donnees/charger';
 import type { PlaceLoader } from './donnees/lieux-a-la-demande';
 import type { PlayerIndex } from './donnees/schemas/communs';
 import type { ReadonlyWorld, WorldState } from './etat/monde';
+import { fill } from './elision';
 import {
   compatText,
   COMPAT_TEXTS,
@@ -17,6 +18,7 @@ import {
 } from './reseau/compatibilite';
 import { guardNet } from './reseau/garde';
 import { createGuest, type Guest } from './reseau/invite';
+import { createHostView } from './reseau/tranches';
 import { createHost, type Host } from './reseau/hote';
 import { createSaveTrigger, type SaveTrigger } from './sauvegarde/declencheur';
 import { createSaveNotice } from './sauvegarde/avis';
@@ -139,13 +141,13 @@ export function createSession(options: SessionOptions): Session {
   };
   const net = guardNet(duo.net, (rejection) => {
     if (rejection.count === 1) duo.log.warn('réseau: message refusé par son schéma', rejection);
-    raise({ kind: 'rejected', text: COMPAT_TEXTS.rejected.replaceAll('{nom}', peerName) });
+    raise({ kind: 'rejected', text: fill(COMPAT_TEXTS.rejected, { nom: peerName }) });
   });
   const saveNotice = createSaveNotice(net, (message) => {
     if (message.kind === 'failed') {
       // Les deux Duo se parlent des sauvegardes: leur bandeau l'a déjà dit.
       if (message.guarded && duo.role === 'guest' && duo.savesGuarded) return;
-      raise({ kind: 'save', text: SAVE_TEXTS.failedAtHost.replaceAll('{nom}', peerName) });
+      raise({ kind: 'save', text: fill(SAVE_TEXTS.failedAtHost, { nom: peerName }) });
       return;
     }
     raise({
@@ -180,8 +182,11 @@ export function createSession(options: SessionOptions): Session {
     if (loaded !== null) {
       const restored = restoreWorld(content, loaded, members);
       notice = restored.notice;
-      if (restored.ok) world = restored.world;
-      else {
+      if (restored.ok) {
+        world = restored.world;
+        if (restored.lost.length > 0)
+          duo.log.warn('sauvegarde: service illisible, retiré', { services: restored.lost });
+      } else {
         // Jamais d'écriture par-dessus une sauvegarde qu'on n'a pas su lire: le salon de Duo
         // laisse choisir; un Duo plus ancien joue une partie neuve, dite et non enregistrée.
         refusal = duo.saves.refuse(restored.notice.message) ? 'returned' : 'unsaved';
@@ -210,14 +215,21 @@ export function createSession(options: SessionOptions): Session {
         // Même quand Duo le dit ici: celui de l'invité est peut-être trop ancien pour l'entendre.
         saveNotice.tellFailure(duo.saves.guarded);
       };
-      duo.saves.provide(() => snapshotOf(hostSim.world, content));
-      duo.saves.onFailure(saveFailed);
-      const weigh = createWeightWatch(duo.manifest.saves?.maxBytes, (message, details) => {
-        duo.log.warn(message, details);
+      const weighed = createWeightWatch({
+        max: duo.manifest.saves?.maxBytes,
+        warn: (message, details) => {
+          duo.log.warn(message, details);
+        },
+        tell: () => {
+          saveNotice.announce('heavy');
+        },
       });
+      const snapshot = (): SaveSnapshot => ({ ...snapshotOf(hostSim.world, content), weighed });
+      duo.saves.provide(snapshot);
+      duo.saves.onFailure(saveFailed);
       saves = createSaveTrigger({
         target: duo.saves,
-        snapshot: () => weigh(snapshotOf(hostSim.world, content)),
+        snapshot,
         warn: (message, details) => {
           duo.log.warn(message, details);
         },
@@ -253,17 +265,18 @@ export function createSession(options: SessionOptions): Session {
     value: [Aim | null, Aim | null];
   } = { step: -1, known: null, tick: -1, value: [null, null] };
 
+  const shown = sim === null ? null : createHostView(sim.world);
   const view: GameView = {
     content,
     role: duo.role,
     world() {
-      return sim !== null ? sim.world : (guest?.world() ?? null);
+      return shown !== null ? shown() : (guest?.world() ?? null);
     },
     look() {
-      return sim !== null ? sim.world : (guest?.predicted() ?? null);
+      return shown !== null ? shown() : (guest?.predicted() ?? null);
     },
     frame(alpha) {
-      return sim !== null ? sim.world : (guest?.render(now(), alpha) ?? null);
+      return shown !== null ? shown() : (guest?.render(now(), alpha) ?? null);
     },
     aim(player) {
       const known = view.world();

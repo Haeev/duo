@@ -45,9 +45,13 @@ export function createLateStage(
   const held = new Map<number, Held>();
   let nextHeld = -1;
 
-  /** La musique du lieu se tait déjà sous l'air, comme le fera le vrai son. */
+  let hushed = false;
+  /** Comme le vrai son: la musique du lieu ne se tait que si l'air s'entend assez, `level` dit. */
   const hush = (): void => {
-    options.music.hush(air !== null && air.level > MUSIC.listen.hushAbove);
+    const on = air !== null && air.level > MUSIC.listen.hushAbove;
+    if (on === hushed) return;
+    hushed = on;
+    options.music.hush(on);
   };
   const airNow = (): number | null =>
     air === null ? null : options.sessionNow() - air.spec.startAtMs;
@@ -89,9 +93,11 @@ export function createLateStage(
         real.start(spec);
         return;
       }
+      // Un air en chasse un autre: la musique revient jusqu'à ce que `level` dise s'il s'entend.
+      air = null;
+      hush();
       air = { spec, level: 1 };
       lot.renew();
-      hush();
     },
     airNow: () => (real === null ? airNow() : real.airNow()),
     airAt(timeStampMs) {

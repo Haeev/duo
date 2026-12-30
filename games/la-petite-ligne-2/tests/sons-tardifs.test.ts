@@ -302,7 +302,7 @@ describe('chargement', () => {
 
   it('lecture ratée une fois: redemandée, et le son revient; perdue pour de bon: dite une fois (VQ05)', async () => {
     const [shaky, dead] = ['effets/rue-lire-1.ogg', 'effets/rue-lire-2.ogg'];
-    const { retrySeconds } = tables.tuning;
+    const { retrySeconds } = LISTENING.table;
     const asked: Record<string, number> = {};
     const said: string[] = [];
     const engine = createAudioEngine({

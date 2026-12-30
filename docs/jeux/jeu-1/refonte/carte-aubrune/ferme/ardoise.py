@@ -3,8 +3,9 @@
 
 Usage: python3 -I ardoise.py     (vingt secondes; code 1 si un tirage n'a pas une solution et une seule)
 Chaque soir, le jeu tire l'ordre des quatre laitières (24), deux indices parmi quatre (6 paires), et la vache que
-désigne chacun (4 x 4): 2 304 soirs. Les indices changent donc d'un soir à l'autre: un ruban au cou, une fleur à
-l'oreille, une vache couchée se voient; une cloche fêlée ne s'entend que du pré.
+désigne chacun (4 x 4): 2 304 soirs. Un ruban au cou, une fleur à l'oreille, de la paille sur le dos se voient; une cloche
+fêlée ne s'entend que du pré. Aucune bête du pré ne porte d'office l'un de ces signes: l'épreuve le refuse. L'ardoise
+commence par « Des quatre laitières »: Comtesse et le veau n'en sont pas.
 La phrase se choisit parmi des modèles; un modèle n'est gardé que si, ce soir-là:
 - lu avec les deux indices sous les yeux, il ne laisse qu'un ordre possible, le bon;
 - lu seul, sans voir le pré, il en laisse au moins six: celui qui tient la barrière a besoin de l'autre;
@@ -21,24 +22,27 @@ import os
 import sys
 
 VACHES = ('Duchesse', 'Réglisse', 'Biscotte', 'Lune')
-INDICES = ('celle au ruban', 'celle qui est couchée', 'celle à la fleur', 'celle à la cloche fêlée')
+PLAN = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ferme.json')
+with open(PLAN, encoding='utf-8') as _f:
+    FERME = json.load(_f)
+INDICES = tuple(i['mot'] for i in FERME['indices'])
 PAIRES = list(itertools.combinations(INDICES, 2))
-RUBAN, COUCHEE = INDICES[:2]  # la paire témoin: les autres s'y ramènent en changeant les mots
+RUBAN, PAILLE = INDICES[0], INDICES[2]  # la paire témoin: les autres s'y ramènent en changeant les mots
 LARGE, PROFOND = 28, 28 * 9 / 16 / math.sin(math.radians(50))  # le zoom le plus large du jeu (src/rendu, maxWidth)
 ORDRES = list(itertools.permutations(VACHES))
 RANGS = ('la première', 'la deuxième', 'la troisième', 'la dernière')
 
 
-def qui(nom, ruban, couchee):
-    return {RUBAN: ruban, COUCHEE: couchee}.get(nom, nom)
+def qui(nom, ruban, paille):
+    return {RUBAN: ruban, PAILLE: paille}.get(nom, nom)
 
 
-def vrai(regle, ordre, ruban, couchee):
+def vrai(regle, ordre, ruban, paille):
     sorte, a, b = regle
-    i = ordre.index(qui(a, ruban, couchee))
+    i = ordre.index(qui(a, ruban, paille))
     if sorte == 'rang':
         return i == b
-    j = ordre.index(qui(b, ruban, couchee))
+    j = ordre.index(qui(b, ruban, paille))
     return j == i + 1 if sorte == 'suivie' else i < j
 
 
@@ -49,8 +53,8 @@ def dire(regle):
     return '%s juste avant %s' % (a, b) if sorte == 'suivie' else '%s avant %s' % (a, b)
 
 
-def solutions(phrase, ruban, couchee):
-    return [o for o in ORDRES if all(vrai(r, o, ruban, couchee) for r in phrase)]
+def solutions(phrase, ruban, paille):
+    return [o for o in ORDRES if all(vrai(r, o, ruban, paille) for r in phrase)]
 
 
 def lus_seuls(phrase):
@@ -58,14 +62,14 @@ def lus_seuls(phrase):
     return {o for r in VACHES for c in VACHES for o in solutions(phrase, r, c)}
 
 
-NOMS = VACHES + (RUBAN, COUCHEE)
+NOMS = VACHES + (RUBAN, PAILLE)
 REGLES = [('rang', a, k) for a in NOMS for k in range(4)] + [(s, a, b) for s in ('suivie', 'avant') for a in NOMS for b in NOMS if a != b]
 
 
 def phrases():
-    """Trois règles, dont l'une parle du ruban et une autre de la vache couchée."""
+    """Trois règles, dont l'une parle du premier signe et une autre du second."""
     avec = lambda n: [r for r in REGLES if n in r]
-    return {tuple(sorted({a, b, c}, key=str)) for a in avec(RUBAN) for b in avec(COUCHEE) for c in REGLES if len({a, b, c}) == 3}
+    return {tuple(sorted({a, b, c}, key=str)) for a in avec(RUBAN) for b in avec(PAILLE) for c in REGLES if len({a, b, c}) == 3}
 
 
 def table():
@@ -73,18 +77,24 @@ def table():
     bonnes = [p for p in phrases() if len(lus_seuls(p)) >= 6]
     out = {}
     for ruban in VACHES:
-        for couchee in VACHES:
+        for paille in VACHES:
             for p in bonnes:
-                s = solutions(p, ruban, couchee)
+                s = solutions(p, ruban, paille)
                 if len(s) == 1:
-                    out.setdefault((s[0], ruban, couchee), []).append(p)
+                    out.setdefault((s[0], ruban, paille), []).append(p)
     return out
 
 
 def phrase(p, paire):
-    mots = dict(zip((RUBAN, COUCHEE), paire))
+    mots = dict(zip((RUBAN, PAILLE), paire))
     dits = [dire(tuple(mots.get(x, x) for x in r)) for r in sorted(p, key=lambda r: (r[0] != 'rang', str(r)))]
-    return '. '.join(d[0].upper() + d[1:] for d in dits) + '.'
+    return 'Des quatre laitières. ' + '. '.join(d[0].upper() + d[1:] for d in dits) + '.'
+
+
+def portes_d_office():
+    """Les signes qu'une bête du pré porte déjà, tous les jours: deux bêtes répondraient alors à l'indice."""
+    pre = {e['type'] for e in FERME['elements'] if e['lieu'] == 'pre'}
+    return [(i['mot'], t) for i in FERME['indices'] for t in sorted(pre) if FERME['fiches_neuves'].get(t, {}).get(i['signe'])]
 
 
 def celui_qui_tient(plan):
@@ -106,8 +116,9 @@ if __name__ == '__main__':
         paire = PAIRES[(0, 4, 5)[k]]
         p = min(t[(o, r, c)], key=lambda q: (len(phrase(q, paire)), str(q)))
         print('%s: %s; %s: %s. « %s » Ordre: %s' % (paire[0], r, paire[1], c, phrase(p, paire), ', '.join(o)))
-    with open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ferme.json'), encoding='utf-8') as f:
-        ardoise, loin, portee = celui_qui_tient(json.load(f))
+    ardoise, loin, portee = celui_qui_tient(FERME)
+    office = portes_d_office()
+    print('Signes portés d\'office par une bête du pré:', office or 'aucun')
     vues = [i for i, d in loin.items() if d <= portee]
     print("Celui qui tient le vantail ouvert a l'ardoise à %.1f m et voit jusqu'à %.1f m, au plus large; les laitières sont à" % (ardoise, portee), ', '.join('%s m' % d for d in loin.values()), '-> il en voit %d' % len(vues))
-    sys.exit(1 if sans or vues or ardoise > 2 else 0)
+    sys.exit(1 if sans or vues or office or ardoise > 2 else 0)

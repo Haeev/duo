@@ -13,6 +13,8 @@ export const SAVE_NOTICE_CHANNEL = 10;
 const SaveNoticeSchema = v.variant('kind', [
   v.strictObject({ kind: v.literal('unsaved') }),
   v.strictObject({ kind: v.literal('unprepared') }),
+  /** La sauvegarde approche du mur du manifeste (`poids.ts`). */
+  v.strictObject({ kind: v.literal('heavy') }),
   /** Échec d'écriture chez l'hôte. `guarded`: son Duo le dit à celui de l'invité. */
   v.strictObject({ kind: v.literal('failed'), guarded: v.boolean() }),
   /** Ce que la reprise a changé (personnage à recréer), déjà écrit par l'hôte. */
