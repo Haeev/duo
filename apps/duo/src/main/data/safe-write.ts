@@ -23,6 +23,8 @@ const LASTING_CODES = new Set([
 ]);
 const RETRY_WINDOW_MS = 1000;
 const RETRY_STEP_MS = 50;
+/** Patience devant un antivirus, qui examine justement ce qui vient d'être écrit. */
+export const HELD_PATIENCE_MS = 5000;
 
 const queues = new Map<string, Promise<unknown>>();
 

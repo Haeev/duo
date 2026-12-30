@@ -487,6 +487,8 @@ export type GameToastKind =
   | 'game-repaired'
   /** Jeu abîmé, que rien sur cet ordinateur ne permet de réparer. */
   | 'game-unreadable'
+  /** Installé, sans que sa copie de secours ait pu se garder. */
+  | 'archive-not-kept'
   /** Réglages du jeu non enregistrés sur cette machine (M-22). */
   | 'game-settings-failed';
 

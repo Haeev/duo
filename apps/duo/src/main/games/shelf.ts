@@ -28,6 +28,8 @@ export interface ShelfDeps {
   readonly broken: (names: readonly string[]) => void;
   /** Une réparation commence ou finit: ce qu'en dit la bibliothèque a changé. */
   readonly changed?: () => void;
+  /** Bibliothèque relue et montrée. */
+  readonly settled?: () => void;
   readonly journal: Journal;
   readonly delayMs?: number;
 }
@@ -127,6 +129,7 @@ export class GameShelf {
 
   async refresh(): Promise<void> {
     await this.publish(await this.read());
+    this.deps.settled?.();
     this.settle();
     // Repris par l'antivirus juste après sa pose: il se répare sans attendre le prochain lancement.
     if (this.started && this.toMend().length > 0) this.later(this.mendDelay());
@@ -152,6 +155,7 @@ export class GameShelf {
     }
     this.late = false;
     await this.publish(catalog);
+    this.deps.settled?.();
     this.settle();
     await this.mend();
   }
@@ -226,7 +230,8 @@ export class GameShelf {
       this.unsettled.delete(id);
       const game = this.shown.get(id);
       if (!this.isBroken(id)) {
-        this.attempts.delete(id);
+        // Repris plus tard, il aura droit aux mêmes réparations.
+        this.forget(id);
         if (done === true && game !== undefined) this.deps.repaired?.(game);
       } else if (done !== false && (this.attempts.get(id) ?? 0) < REPAIRS) this.mended.delete(id);
     }

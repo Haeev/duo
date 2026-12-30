@@ -467,7 +467,7 @@ async function start(shown: () => void): Promise<void> {
             },
           },
     onIdleChange: (idle) => {
-      if (idle) updater?.resume();
+      if (idle) library.resume();
       else updater?.suspend();
     },
     requestQuit: () => {

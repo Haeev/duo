@@ -442,6 +442,9 @@ export class Platform {
   /** Après un refus: la fenêtre ne surgit plus, et l'accueil montre la demande. */
   private quietTimer: ReturnType<typeof setTimeout> | null = null;
   private lastIdle = true;
+  private lastFree = true;
+  /** « C'est parti » retiré par l'installation de ce jeu: rendu si elle n'a rien changé. */
+  private readyAside: { readonly gameId: string; readonly version: string } | null = null;
   private updates: UpdatesSnapshot = { check: { kind: 'never' }, games: new Map() };
   private appUpdate: AppUpdateView | null = null;
   private hintTimer: ReturnType<typeof setTimeout> | null = null;
@@ -1046,12 +1049,13 @@ export class Platform {
           this.chooseSave(gameId, arg as IntentArgs['salon:choose-save']),
         );
       case 'salon:join': {
-        this.deps.updates?.checkIfStale();
         const gameId = this.sessions.peer?.salon?.game.id;
         if (this.blockedInvitationView() !== null) return { ok: false, error: 'jeu indisponible' };
         if (gameId !== undefined && this.blockedByUpdate(gameId)) {
           return { ok: false, error: 'mise à jour du jeu en cours' };
         }
+        // Après le contrôle: la recherche que ce geste déclenche ne doit pas le refuser.
+        this.deps.updates?.checkIfStale();
         if (liaison.joinSalon()) return { ok: true };
         this.toast('join-late');
         return { ok: false, error: 'hôte injoignable' };
@@ -1193,9 +1197,31 @@ export class Platform {
       this.installing.set(id, version);
       // Déjà dit « C'est parti »: l'arrivée de l'autre lancerait la partie au milieu de l'installation.
       const salon = this.salonView();
-      if (salon?.game.id === id && salon.selfReady) this.deps.liaison.setReady(false);
-    } else this.installing.delete(id);
+      if (salon?.game.id === id && salon.selfReady) {
+        this.readyAside = { gameId: id, version: this.gameVersion(id) ?? '' };
+        this.deps.liaison.setReady(false);
+      }
+    } else {
+      this.installing.delete(id);
+      this.giveReadyBack(id);
+    }
     this.publish();
+  }
+
+  /** L'installation a échoué: le joueur avait dit « C'est parti », il n'a pas à le redire. */
+  private giveReadyBack(id: string): void {
+    const aside = this.readyAside;
+    if (aside?.gameId !== id) return;
+    this.readyAside = null;
+    const salon = this.salonView();
+    const same = salon?.game.id === id && this.gameVersion(id) === aside.version;
+    if (!same || salon.versionGap !== null || this.blockedByUpdate(id)) return;
+    if (salon.role === 'host' && this.saveBlocks(salon)) return;
+    this.deps.liaison.setReady(true);
+  }
+
+  announceNoArchive(name: string): void {
+    this.gameToast('archive-not-kept', name, '');
   }
 
   /** Avis de nouvelle version de Duo, ou `null` pour le retirer. */
@@ -1354,6 +1380,10 @@ export class Platform {
           this.lastIdle = idle;
           this.deps.onIdleChange(idle);
         }
+        // Décompte annulé: une installation refusée pendant ce temps reprend.
+        const free = this.mayReplaceGames();
+        if (free && !this.lastFree) this.deps.onIdleChange(true);
+        this.lastFree = free;
         this.window?.publish(this.snapshot());
         const { salon } = this.sessions.own;
         if (salon !== null) this.sync.saySlot(salon.game.id);

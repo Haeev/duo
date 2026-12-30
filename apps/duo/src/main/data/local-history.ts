@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import { readdir } from 'node:fs/promises';
 import path from 'node:path';
 import * as v from 'valibot';
+import { PLAY_CLOCK } from '../config/delais';
 import type { HistoryItemView } from '../../shared/state';
 import { errorCode, readJsonSafe, removeFile, writeFileSafe } from './safe-write';
 import { DateSchema } from './save-head';
@@ -158,15 +159,41 @@ function first(...orders: readonly (() => number)[]): number {
 
 const compareText = (a: string, b: string): number => (a === b ? 0 : a < b ? -1 : 1);
 
+/** Statistiques comparables par leurs nombres: 9 jours avant 10. */
+function statsKey(entry: HistoryEntry): string {
+  return JSON.stringify(entry.stats).replace(/\d+/g, (digits) => digits.padStart(16, '0'));
+}
+
+/**
+ * Laquelle des deux inscriptions a la bonne durée (ADR 0030, point 7). Proches, elles se valent: celle
+ * de la vraie fin, ou la plus longue de deux arrêts brutaux, dont le marqueur date du dernier battement.
+ * Éloignées, l'une a compté une attente ou une veille: la mesurée l'emporte, et de deux mesurées, la
+ * plus courte. Mieux vaut ne pas compter une séance que la compter à tort.
+ */
+function trustedDuration(
+  mine: HistoryEntry,
+  theirs: HistoryEntry,
+  end: HistoryEntry,
+): HistoryEntry {
+  const measured = [mine, theirs].filter((entry) => entry.measured === true);
+  if (measured.length === 0) return end;
+  const sudden = [mine, theirs].filter((entry) => entry.reason === 'crash').length;
+  const apart = Math.abs(mine.durationMs - theirs.durationMs);
+  const [short, long] = mine.durationMs <= theirs.durationMs ? [mine, theirs] : [theirs, mine];
+  const margin = PLAY_CLOCK.hostMarginMs + (sudden > 0 ? PLAY_CLOCK.beatMs : 0);
+  if (apart <= margin) return sudden === 2 ? long : end;
+  return measured.length === 1 ? (measured[0] ?? end) : short;
+}
+
 /**
  * Deux inscriptions d'une même séance: la fin de la mieux placée, le résumé de la plus complète.
  * Même résultat dans les deux sens, donc les deux machines finissent avec la même. La place, les
  * joueurs et l'identifiant restent ceux de `mine`. `from`: `peer` quand `theirs` vient de l'autre
  * machine; à fin égale, celle de l'hôte l'emporte alors.
  *
- * La durée est celle de la fin retenue, sauf dans deux cas: une durée mesurée l'emporte sur celle d'un
- * Duo 0.4, qui comptait les veilles; et de deux arrêts brutaux, la plus longue est la plus juste, car
- * le marqueur de chacun date de son dernier battement.
+ * La durée suit la règle de `trustedDuration`; `measured` dit si celle retenue a été mesurée. Tout le
+ * reste se choisit d'après le seul contenu: refondre le résultat avec l'un des deux originaux, comme à
+ * chaque connexion, redonne le résultat.
  */
 export function mergeEntries(
   mine: HistoryEntry,
@@ -175,18 +202,8 @@ export function mergeEntries(
 ): HistoryEntry {
   const byEnd = first(
     () => REASON_RANK[mine.reason] - REASON_RANK[theirs.reason],
-    () => (from === 'here' ? 0 : mine.role === 'host' ? -1 : 1),
-    () => theirs.durationMs - mine.durationMs,
-    () => compareText(mine.endedAt, theirs.endedAt),
-    () => compareText(mine.gameVersion, theirs.gameVersion),
-  );
-  const byMeasure = first(
-    () => Number(mine.measured !== true) - Number(theirs.measured !== true),
-    () =>
-      mine.reason === 'crash' && theirs.reason === 'crash'
-        ? theirs.durationMs - mine.durationMs
-        : 0,
-    () => byEnd,
+    // De la même machine, `theirs` est déjà inscrite: l'autre machine l'a peut-être complétée depuis.
+    () => (from === 'here' ? 1 : mine.role === 'host' ? -1 : 1),
   );
   const summary = (entry: HistoryEntry): string =>
     JSON.stringify([entry.outcome, entry.progress, entry.stats]);
@@ -194,9 +211,10 @@ export function mergeEntries(
     () => theirs.stats.length - mine.stats.length,
     () => Number(mine.progress === null) - Number(theirs.progress === null),
     () => Number(mine.outcome === null) - Number(theirs.outcome === null),
-    // Aussi complets l'un que l'autre: celui d'un marqueur, ou de la séance la plus courte, est plus vieux.
+    // Aussi complets l'un que l'autre: celui d'un arrêt brutal est plus vieux; sinon, le plus avancé.
     () => Number(mine.reason === 'crash') - Number(theirs.reason === 'crash'),
-    () => theirs.durationMs - mine.durationMs,
+    () => (theirs.progress ?? 0) - (mine.progress ?? 0),
+    () => compareText(statsKey(theirs), statsKey(mine)),
     () => compareText(summary(mine), summary(theirs)),
   );
   const end = byEnd <= 0 ? mine : theirs;
@@ -205,21 +223,24 @@ export function mergeEntries(
     (date) =>
       date !== undefined && Math.abs(Date.parse(date) - Date.parse(end.endedAt)) > CLOCKS_AGREE_MS,
   );
-  return {
+  const timed = trustedDuration(mine, theirs, end);
+  const merged: HistoryEntry = {
     ...mine,
+    ...(timed.measured === true ? { measured: true as const } : {}),
     gameVersion: end.gameVersion,
     endedAt: end.endedAt,
-    durationMs: (byMeasure <= 0 ? mine : theirs).durationMs,
+    durationMs: timed.durationMs,
     reason: end.reason,
     outcome: told.outcome,
     progress: told.progress,
     stats: told.stats,
     ...(otherEnd === undefined ? {} : { otherEnd }),
-    ...(mine.measured === true || theirs.measured === true ? { measured: true as const } : {}),
     ...((mine.members ?? theirs.members) === undefined
       ? {}
       : { members: mine.members ?? theirs.members }),
   };
+  if (timed.measured !== true) delete merged.measured;
+  return merged;
 }
 
 function sameEntry(a: HistoryEntry, b: HistoryEntry): boolean {

@@ -33,6 +33,8 @@ export interface LibraryHost {
   announceInstalled(outcome: Installed): void;
   announceRepaired(name: string, version: string): void;
   announceUnreadable(name: string): void;
+  /** Jeu installé, sans copie de secours pour le réparer sans Internet. */
+  announceNoArchive?(name: string): void;
   /** Ce que la bibliothèque dit des jeux abîmés a changé. */
   publish?(): void;
   /** Ni partie, ni décompte: les fichiers d'un jeu peuvent changer. */
@@ -59,6 +61,7 @@ export interface LibraryDeps {
   /** Relectures et réparations (essais). */
   readonly delayMs?: number;
   readonly patienceMs?: number;
+  readonly stallMs?: number;
 }
 
 export interface GameLibrary {
@@ -72,6 +75,8 @@ export interface GameLibrary {
   rootOf(id: string): string | null;
   /** Fichier choisi par le joueur; `null` si la bibliothèque dira elle-même la suite. */
   importFile(file: string): Promise<InstallOutcome | null>;
+  /** Plus de partie ni de décompte: ce qui avait dû attendre reprend. */
+  resume(): void;
   /** « Réessayer »: réparation locale, puis en ligne. */
   retry(): void;
   brokenGames(): ReturnType<GameShelf['brokenGames']>;
@@ -111,6 +116,16 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     roots = new Map(read.games.map((game) => [game.manifest.id, game.root]));
   };
 
+  /** Jeux posés, pas encore relus: aucune partie n'en démarre sur l'ancien dossier. */
+  const placed = new Map<string, string>();
+  const release = (id?: string): void => {
+    for (const [game, version] of [...placed]) {
+      if (id !== undefined && id !== game) continue;
+      placed.delete(game);
+      host().setInstalling(game, version, false);
+    }
+  };
+
   const installer = new GameInstaller({
     gamesDir: deps.gamesDir,
     trustedKeys: deps.trustedKeys,
@@ -118,15 +133,23 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     isBroken: (id) => shelf.isBroken(id),
     mayReplace: () => host().mayReplaceGames(),
     onWork: (id, version, working) => {
-      host().setInstalling(id, version, working);
+      if (working) host().setInstalling(id, version, true);
+      else placed.set(id, version);
     },
     keepsOld: true,
+    onNoArchive: (name) => {
+      host().announceNoArchive?.(name);
+    },
+    ...(deps.stallMs === undefined ? {} : { stallMs: deps.stallMs }),
     journal,
   });
+  const unswept = new Map<string, string>();
   /** Rien n'efface le jeu qui marchait avant que le neuf soit relu sain. */
   const sweep = (id: string, version: string): void => {
     if (shelf.isBroken(id) || host().gameVersion(id) !== version) return;
-    void installer.sweep(id, version);
+    // Une partie a pu commencer entre-temps: l'ancienne version attendra la prochaine accalmie.
+    if (host().mayReplaceGames()) void installer.sweep(id, version);
+    else unswept.set(id, version);
   };
 
   const shelf: GameShelf = new GameShelf({
@@ -139,6 +162,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     idle: () => host().canRereadGames(),
     repair: async (id) => {
       const outcome = await installer.tryRepair(id);
+      if (outcome?.ok !== true) release(id);
       note(id, outcome);
       if (outcome?.ok !== true) return outcome === null ? false : 'again';
       journal.write('info', 'games', 'game-repaired', { id, version: outcome.version });
@@ -149,6 +173,9 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       host().announceRepaired(manifest.name, manifest.version);
       // Écarté de la recherche en ligne le temps de sa réparation: une version neuve l'attend peut-être.
       void updater?.checkAnew();
+    },
+    settled: () => {
+      release();
     },
     changed: () => {
       host().publish?.();
@@ -176,6 +203,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
           incomingDir: path.join(deps.gamesDir, '.incoming'),
           install: async (request) => {
             const outcome = await installer.install(request);
+            if (!outcome.ok) release();
             if (request.expected !== undefined) note(request.expected.id, outcome);
             return outcome;
           },
@@ -212,6 +240,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     rootOf: (id) => roots.get(id) ?? null,
     importFile: async (file) => {
       const outcome = await installer.install({ archive: file, move: false, again: true });
+      if (!outcome.ok) release();
       journal.write(outcome.ok ? 'info' : 'warn', 'games', 'import', {
         ok: outcome.ok,
         ...(outcome.ok
@@ -222,6 +251,13 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       if (outcome.ok) shelf.forget(outcome.id);
       await afterInstall(outcome);
       return outcome.ok && shelf.isBroken(outcome.id) ? null : outcome;
+    },
+    resume: () => {
+      for (const [id, version] of [...unswept]) {
+        unswept.delete(id);
+        sweep(id, version);
+      }
+      updater?.resume();
     },
     retry: () => {
       // D'abord: elle oublie les paquets écartés, et laisse de côté ce qui se répare d'ici.

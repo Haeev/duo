@@ -25,7 +25,7 @@ import {
   type CatalogueEntry,
 } from '@duo/paquet';
 import type { GameUpdateView, UpdateCheckView } from '../../shared/updates';
-import { watch, withRetries } from '../data/safe-write';
+import { HELD_PATIENCE_MS, watch, withRetries } from '../data/safe-write';
 import type { Journal } from '../journal';
 import type { InstallOutcome, InstallRequest } from './installer';
 import { bridgeCovers } from './manifest';
@@ -87,6 +87,9 @@ class Busy extends Error {}
 
 /** Archive reçue dont l'empreinte SHA-256 diffère de celle du catalogue: jamais installée. */
 class IntegrityError extends Error {}
+
+/** Paquet reçu entier, que le système n'a pas laissé ranger: il resservira. */
+class NotPlaced extends Error {}
 
 function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -316,11 +319,16 @@ export class GameUpdater {
         }
         // Les autres jeux continuent: un échec ne laisse pas leurs mises à jour en attente.
         // La version installée n'est pas touchée: elle reste jouable (« Jouer quand même »).
-        const cause = error instanceof IntegrityError ? 'integrity' : 'download';
+        const placing = error instanceof NotPlaced;
+        const cause = placing
+          ? 'install'
+          : error instanceof IntegrityError
+            ? 'integrity'
+            : 'download';
         this.setStatus(entry.id, { kind: 'failed', version: entry.version, playAnyway, cause });
         failure ??= {
           kind: 'failed',
-          step: 'download',
+          step: placing ? 'install' : 'download',
           detail: `${entry.id}@${entry.version}: ${describe(error)}`,
         };
         continue;
@@ -403,7 +411,7 @@ export class GameUpdater {
   private async sweepIncoming(wanted: readonly CatalogueEntry[]): Promise<void> {
     const keep = new Set(wanted.map((entry) => packageFileName(entry.id, entry.version)));
     for (const name of await readdir(this.deps.incomingDir).catch((): string[] => []))
-      if (!keep.has(name))
+      if (!keep.has(name.replace(/\.part$/, '')))
         await rm(path.join(this.deps.incomingDir, name), { force: true }).catch(() => undefined);
   }
 
@@ -420,12 +428,23 @@ export class GameUpdater {
     }
   }
 
+  /** Le contenu vient d'être jugé bon: une panne d'ici là n'accuse ni lui, ni Internet. */
+  private async place(partial: string, target: string): Promise<string> {
+    try {
+      await withRetries(() => rename(partial, target), HELD_PATIENCE_MS);
+      return target;
+    } catch (error) {
+      throw new NotPlaced(describe(error));
+    }
+  }
+
   /** Télécharge un paquet dans `.incoming`, contrôle sa taille et son empreinte. */
   private async download(entry: CatalogueEntry): Promise<string> {
     await mkdir(this.deps.incomingDir, { recursive: true });
     const target = path.join(this.deps.incomingDir, packageFileName(entry.id, entry.version));
     if (await watch(this.received(entry, target))) return target;
     const partial = `${target}.part`;
+    if (await watch(this.received(entry, partial))) return this.place(partial, target);
     const controller = new AbortController();
     this.abort = controller;
     try {
@@ -481,10 +500,11 @@ export class GameUpdater {
       } else if (digest !== entry.sha256) {
         throw new IntegrityError(`empreinte SHA-256 ${digest}, ${entry.sha256} attendue`);
       }
-      await withRetries(() => rename(partial, target));
-      return target;
+      return await this.place(partial, target);
     } catch (error) {
-      await rm(partial, { force: true });
+      if (error instanceof NotPlaced) throw error;
+      // Tenu, il s'effacera une autre fois: ce qui compte est la cause de l'échec.
+      await rm(partial, { force: true }).catch(() => undefined);
       if (controller.signal.aborted) throw new Busy('téléchargement interrompu');
       throw error;
     } finally {

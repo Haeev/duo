@@ -1019,6 +1019,8 @@ export function gameToastText(kind: GameToastKind, game: string, version: string
       return fr`L'installation n'a pas abouti. Vérifie la place sur le disque, puis réessaie.`;
     case 'game-repaired':
       return fr`${game} était abîmé sur cet ordinateur : Duo l'a réparé. Vos sauvegardes n'ont pas bougé.`;
+    case 'archive-not-kept':
+      return fr`Le jeu ${game} est installé, mais Duo n'a pas pu garder sa copie de secours : s'il s'abîme, il faudra Internet pour le réparer.`;
     case 'game-unreadable':
       return game === ''
         ? fr`Un jeu est abîmé sur cet ordinateur. La bibliothèque dit quoi faire.`

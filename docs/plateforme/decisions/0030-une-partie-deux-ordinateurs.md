@@ -129,9 +129,17 @@ L'hôte dit à l'invité ce qu'est devenue la sauvegarde de sortie (`exit`, apr�
 - **Plafond.** La fermeture dure 20 s au plus, quoi que fasse le disque; l'écran l'annonce. Les délais sont dans `config/delais.ts`.
 - **Arrêt du système.** Windows prévient la fenêtre (`query-session-end`), macOS l'application (`shutdown`): s'il reste quelque chose à ranger, Duo demande un délai et tente la même fin, sans question, en 4,5 s au plus. Windows propose de forcer l'arrêt d'une application qui le retient plus de 5 s.
 - **Veille.** Le capot fermé n'est pas du jeu: le compteur s'arrête et la partie se met en pause à la mise en veille. En filet, un battement toutes les 30 s: un écart de plus de 90 s entre deux battements ne compte pas, chez l'hôte comme chez l'invité.
-- **Durée jouée.** Elle se mesure sur l'horloge du processus, qu'une remise à l'heure du système ne recule pas, sans les pauses, les coupures ni les veilles. L'invité garde sa propre mesure quand celle de l'hôte la dépasse de plus de 5 s: un hôte en Duo 0.4.0 compte ses veilles. À la réunion de deux inscriptions de la même séance, la durée est celle de la fin retenue, sauf dans deux cas: une durée mesurée ainsi (`measured`) l'emporte sur celle d'un Duo 0.4.0; et de deux arrêts brutaux, la plus longue l'emporte, car chaque marqueur date de son dernier battement (30 s au plus).
+- **Durée jouée.** Elle se mesure sur l'horloge du processus, qu'une remise à l'heure du système ne recule pas, sans les pauses, les coupures ni les veilles. L'invité garde sa propre mesure quand celle de l'hôte la dépasse de plus de 5 s: un hôte en Duo 0.4.0 compte ses veilles. À la réunion de deux inscriptions de la même séance:
+  1. Marge de 5 s, ou de 35 s si l'une des fins est un arrêt brutal, dont le marqueur peut dater de 30 s.
+  2. Écart dans la marge: les deux se valent. La durée est celle de la vraie fin, même venue d'un Duo 0.4.0; de deux arrêts brutaux, la plus longue.
+  3. Au-delà, une seule mesurée (`measured`): la mesurée.
+  4. Au-delà, deux mesurées: la plus courte, quels que soient la place et la raison; l'autre a compté une attente ou une veille.
+  5. Aucune mesurée: la durée de la fin retenue, comme avant.
+
+  Une mesure faussement courte l'emporte donc aussi: mieux vaut ne pas compter une séance que la compter à tort. La fiche garde la raison de fin et dit si la durée retenue est mesurée: refondre le résultat avec l'un des originaux redonne le même résultat.
+
 - **Tolérance.** Une coupure ne se voit qu'après environ 2 s de silence en partie: ces secondes comptent comme du jeu.
-- **Résumés.** De deux résumés de la même séance, le plus complet l'emporte (statistiques, puis avancement, puis issue); à égalité, celui d'une vraie fin plutôt que d'un arrêt brutal, puis celui de la séance la plus longue.
+- **Résumés.** De deux résumés de la même séance, le plus complet l'emporte (statistiques, puis avancement, puis issue); à égalité, celui d'une vraie fin plutôt que d'un arrêt brutal, puis le plus avancé (avancement, puis nombres des statistiques).
 
 ### 8. Réglages gardés par un jeu
 
