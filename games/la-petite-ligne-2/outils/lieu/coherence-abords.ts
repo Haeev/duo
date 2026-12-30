@@ -4,8 +4,10 @@
  * les lieux ont des cas (gravité: `abords_dehors` de `donnees-src/pose/regles.json`):
  *
  * - `vitrine`: devant une ouverture vitrée du rez-de-chaussée (`fenetres.profondeur`), rien de plus
- *   haut que son appui. Les ouvertures viennent du manifeste des bâtiments livrés: un lieu sans
- *   manifeste n'est pas jugé (Hautefonte peint ses devantures au rendu, Combe n'en a pas au plan).
+ *   haut que son appui. Les ouvertures viennent du manifeste des bâtiments livrés, et celles des
+ *   immeubles de ville du calcul du rendu (`travees.ts`). Devant une devanture de ville, le mobilier
+ *   du commerce (`devanture.commerce`: des familles de pose) est à sa place tant qu'il n'atteint pas
+ *   l'enseigne. Un lieu sans manifeste ni immeuble de ville n'est pas jugé (Combe-Veilleuse).
  * - `debouche`: au bout d'un passage piéton, la case où l'on arrive et la bande d'après
  *   (`portes.degagement`), sur toute la largeur des bandes blanches et `marge` de chaque côté.
  * - `axe-de-chemin`: la même longueur dans l'axe d'une arête du graphe, là où elle entre sur une
@@ -14,7 +16,7 @@
  * Mêmes objets jugés que les portes, mêmes exceptions (`dehors/exceptions.json`). Module pur.
  */
 import type { CarteArbres, DiagnosticArbre, FicheArbre, Taille } from '../coherence.ts';
-import { boite, chevauche, type Boite } from './coherence.ts';
+import { aire, boite, chevauche, type Boite } from './coherence.ts';
 import { estAuSol } from './coherence-portes.ts';
 import type { DonneesPose } from './pose.ts';
 import type { ReglesRues } from './rues.ts';
@@ -37,6 +39,8 @@ export interface Vitrage {
   readonly ny: number;
   readonly largeur: number;
   readonly appui: number;
+  /** Une devanture peinte: hauteur du pied de son enseigne (m). */
+  readonly enseigne?: number;
 }
 
 export interface CarteAbords extends CarteArbres {
@@ -60,6 +64,8 @@ interface Zone {
   readonly boite: Boite;
   /** Un objet qui ne dépasse pas cette hauteur ne gêne pas (m). */
   readonly bas: number;
+  /** Pied de l'enseigne d'une devanture (m). */
+  readonly enseigne?: number;
 }
 
 function fr(n: number): string {
@@ -149,6 +155,7 @@ function zones(carte: CarteAbords, ctx: ContexteAbords): Zone[] {
       dit: `devant une ouverture vitrée de « ${v.batiment} » (${fr(v.x)}; ${fr(v.y)}), dont l'appui est à ${fr(v.appui)} m`,
       boite: couloir(v.x, v.y, v.nx, v.ny, fenetres.profondeur, v.largeur / 2 - fenetres.marge),
       bas: v.appui,
+      ...(v.enseigne === undefined ? {} : { enseigne: v.enseigne }),
     });
   const sol = solDe(carte);
   const noeuds = carte.graph?.nodes ?? {};
@@ -213,15 +220,27 @@ export function controlerAbords(carte: CarteAbords, ctx: ContexteAbords): Diagno
     const haut = modele?.haut ?? Infinity;
     const rotation = (((o.rotation % 4) + 4) % 4) as 0 | 1 | 2 | 3;
     const prise = boite(o.x, o.y, taille.w, taille.h, rotation);
-    return aGarder
-      .filter((z) => haut > z.bas && chevauche(prise, z.boite))
+    const pose = ctx.donnees.fiches.get(o.type)?.placement?.family;
+    const marchand = pose !== undefined && reglages.devanture.commerce.includes(pose);
+    const gene = (z: Zone): boolean =>
+      haut > z.bas &&
+      // Un commerce sort son étal, sa terrasse et son ardoise devant sa vitrine, sous l'enseigne.
+      !(marchand && z.enseigne !== undefined && haut <= z.enseigne) &&
+      chevauche(prise, z.boite);
+    const genees = aGarder.filter(gene);
+    // À cheval sur deux devantures, l'objet se dit une fois, devant celle qu'il masque le plus.
+    const devantures = genees
+      .filter((z) => z.enseigne !== undefined)
+      .sort((a, b) => aire(prise, b.boite) - aire(prise, a.boite));
+    return genees
+      .filter((z) => z.enseigne === undefined || z === devantures[0])
       .map((z) => ({
         regle: z.regle,
         id: o.id,
         x: o.x,
         y: o.y,
         gravite: reglages[z.regle].gravite,
-        raison: `(${o.type}${o.when === undefined ? '' : ', présent sous condition'}) ${z.dit}`,
+        raison: `(${o.type}${o.when === undefined ? '' : ', présent sous condition'}) ${z.dit}${z.enseigne !== undefined && haut > z.enseigne ? `, et coupe l’enseigne (à ${fr(z.enseigne)} m)` : ''}`,
       }));
   });
   // Deux arêtes peuvent finir au même endroit: un cas ne se dit qu'une fois.

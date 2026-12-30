@@ -8,6 +8,7 @@
   "fleur": 0.1,
   "marge": 0.5,
   "vitrine": {"active": true, "gravite": "alerte", "dit": "rien de plus haut que l'appui d'une vitrine ou d'une fenêtre du rez-de-chaussée n'est posé devant elle"},
+  "devanture": {"appui": 0.42, "commerce": ["comptoir", "etal", "panneau", "siege", "table"]},
   "debouche": {"active": true, "gravite": "alerte", "dit": "la case où débouche un passage piéton et le mètre d'après sont libres"},
   "axe-de-chemin": {"active": true, "gravite": "alerte", "dit": "l'axe d'un chemin est libre là où il entre sur une place"}
  },
