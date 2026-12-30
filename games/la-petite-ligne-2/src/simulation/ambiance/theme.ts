@@ -11,9 +11,6 @@ import type { MusicTable } from '../../audio/musique/schemas';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { someoneInTheDark } from '../voyage/noir';
 
-/** Laissé à chaque machine pour dire son noir après l'arrivée, puis à l'annonce pour lui parvenir (s). */
-const SAY_SECONDS = 0.5;
-
 export class HostTheme {
   private readonly whereabouts = new Whereabouts();
   private place: string | null = null;
@@ -25,6 +22,8 @@ export class HostTheme {
   /** Pas avant cette heure (s); `null`: rien n'attend. */
   private from: number | null = null;
   private litSince: number | null = null;
+  /** Dernier pas avant la pause de Duo en cours (s); `null`: les pas n'ont pas été arrêtés. */
+  private pausedAt: number | null = null;
   private last: number | null = null;
   /** Heure annoncée, `null`: pas encore. */
   at: number | null = null;
@@ -37,11 +36,20 @@ export class HostTheme {
     return this.from !== null || this.coming ? 0 : undefined;
   }
 
+  /**
+   * Duo arrête les pas des deux machines. Un saut de l'heure ne le dit pas: une longue image chez
+   * l'hôte en fait un aussi, et l'autre machine, elle, joue le thème à l'heure annoncée.
+   */
+  pause(): void {
+    this.pausedAt ??= this.last;
+  }
+
   /** À chaque pas; `time`: heure de session (s). */
   step(world: ReadonlyWorld, time: number): void {
     const { timing, arrivals } = this.table;
-    const paused = this.last !== null && time - this.last > 2 * timing.tickSeconds;
-    const before = this.last;
+    const { themeNoticeSeconds: notice } = timing;
+    const before = this.pausedAt;
+    this.pausedAt = null;
     this.last = time;
     const { place, phase } = this.whereabouts.read(world, time);
     const rode = this.riding;
@@ -53,7 +61,7 @@ export class HostTheme {
       this.at = null;
       this.litSince = null;
       this.from = place in arrivals ? time + this.stop : null;
-    } else if (paused && this.waited(before ?? time)) {
+    } else if (before !== null && this.waited(before)) {
       // Il attendait quand la pause est tombée: l'invité descend peut-être seulement maintenant.
       this.at = null;
       this.litSince = null;
@@ -63,11 +71,11 @@ export class HostTheme {
     if (this.from === null) return;
     if (someoneInTheDark(world)) this.litSince = null;
     else this.litSince ??= time;
-    const seen = this.litSince !== null && time - this.litSince >= SAY_SECONDS;
+    const seen = this.litSince !== null && time - this.litSince >= notice;
     const late = time >= this.from + LISTENING.table.darkWaitSeconds;
     if (!seen && !late) return;
-    if (time + SAY_SECONDS < this.from) return;
-    this.at = Math.ceil(Math.max(this.from, time + SAY_SECONDS));
+    if (time + notice < this.from) return;
+    this.at = Math.ceil(Math.max(this.from, time + notice));
     this.from = null;
   }
 

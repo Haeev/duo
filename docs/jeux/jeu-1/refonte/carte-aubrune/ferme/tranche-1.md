@@ -1,33 +1,23 @@
 # Tranche 1, « le lait »: à construire dans cet ordre
 
-72 fiches, 59 éléments à poser, 13 modèles, 18 320 octets de code, dont 3 200 au démarrage. Onze étapes; chacune se regarde avant la suivante. Les fiches sont prêtes dans `fiches.json`, les places dans `ferme.json`; rien n'est à inventer.
+72 fiches, 59 éléments à poser, 13 modèles, 19 290 octets de code, dont 3 870 au démarrage. Onze étapes; chacune se regarde avant la suivante. Les fiches sont prêtes dans `fiches.json`, les places dans `ferme.json`; rien n'est à inventer.
 
 **Cette tranche ne se montre pas seule comme « la ferme finie ».** À la mesure sévère, 86,3 % de ses écrans n'ont aucun geste varié, et 50,2 % n'ont rien à voir ni à faire: tout l'est reste comme aujourd'hui. **Les trois tranches sont dues.**
 
 ## Avant de commencer
 
-- **Ce qui doit être entré:** le poids par lieu (`claude/hautefonte-poids-par-lieu-1`: données à 3,5 Mo, décors en 16 bits) et les bêtes (`claude/aubrune-lot-k-1`: `coat`, `neverFades`, `robes.ts`, `betes.ts`, le pas). La tranche prend 78 727 octets de données, il en reste 254 560; 154 730 octets de décors sur 1 560 488.
+- **Ce qui doit entrer avant:** les bêtes (`claude/aubrune-lot-k-1`: `coat`, `neverFades`, `robes.ts`, `betes.ts`, le pas). Le reste y est déjà. La tranche prend 78 814 octets de données, il en reste 254 473; 154 730 octets de décors sur 1 560 488.
 - **`contenu` et `essai`.** Dans `fiches.json`, `contenu` est la fiche voulue. Quand elle a besoin d'un champ que le jeu refuse encore, `essai` est celle qu'il charge aujourd'hui. **Si les schémas entrent d'abord (lot C, premier temps), `essai` ne sert pas.** Les trois ressources des soins (`auge-a-remplir`, `linge-de-margot`, `orniere`) n'existent que pour lui: ne pas les copier.
 - **Deux fiches remplacent des fiches du jeu:** `leon-quotidien` et `paulin-quotidien`. Elles entrent avec les horaires, à la quatrième étape, ni avant ni après.
 - **Tranche 1 sans betterave:** retirer `betterave` des `accepts`, l'objet arrive à la tranche 2.
 - **On pose avec l'atelier** (`pnpm atelier poser`), à la place et à la rotation des tableaux, puis `pnpm lieu aubrune` et `pnpm coherence aubrune`. Une bête regarde le sud à la rotation 0, l'est à 1, le nord à 2, l'ouest à 3.
 - **Les conditions** à écrire dans le plan du lieu, au fur et à mesure: `barriere-fermee`, `barriere-ouverte`, `betes-dehors`, `grelot-grand`, `laitieres-au-pre`, `laitieres-rentrees`, `veau-ne`. Leur contenu est dans `ferme.json`, `conditions`. Tout ne s'ouvre qu'une fois le gué refait.
-- **Vérifié sur le clone:** les onze étapes, posées l'une après l'autre avec les fiches `essai`, se fabriquent sans erreur, et 111 essais du jeu passent à chacune (données, accès, commerces, cuisine, friche, dialogues). Les fiches `contenu` ne se chargent pas encore: leurs champs attendent le lot C.
+- **Vérifié sur la tête `93b9e135b`:** les onze étapes, posées l'une après l'autre avec les fiches `essai`, se fabriquent sans erreur, et 111 essais du jeu passent à chacune (données, accès, commerces, cuisine, friche, dialogues). Les fiches `contenu` ne se chargent pas encore: leurs champs attendent le lot C.
 
-## Les modèles, dans deux hypothèses
+## Les modèles
 
-| | Normales en 16 bits entrées | Pas entrées |
-|---|---|---|
-| Place dans les décors d'Aubrune | 1 560 488 | 150 116 |
-| Ce que la tranche demande | 154 730, reste 1 405 758 | 161 906, **il manque 11 790** |
-| Ce qui attend | rien | **le tas de fumier (8 000) et le quai aux bidons (10 400),** livrés à la tranche 2 |
-| Après cela | | 143 506, reste 6 610 |
-| **Le veau** | gardé | **gardé** |
-| Vrai vide, au printemps | 86,3 % | 88,0 % |
-
-- **Pourquoi ces deux-là.** Aucune recette ni aucun dialogue n'en dépend: on perd un bol de lait par jour (0,60 €) et trois grains. Les pigeons restent, ils n'ont pas de modèle neuf; leur grain s'achète déjà chez Margot. L'étable, la meule, la barrière, l'auge et la clôture portent la boucle.
-- **Jusqu'où cela tient.** Les modèles pas encore pesés sont comptés à 80 octets par triangle; la seconde hypothèse tient jusqu'à 86,9. Au-delà, l'ornière attend aussi (3 200 octets, un soin et un panier sur trois).
-- **Un seul modèle pour toutes les vaches,** la robe étant un champ de la fiche (`coat`): c'est déjà compté ainsi. Une bête ne s'efface jamais devant un joueur (`neverFades`).
+- **Les normales en 16 bits sont entrées:** la tranche demande 154 730 octets sur 1 560 488. Rien n'attend: ni le veau, ni le fumier, ni le quai aux bidons.
+- **Un seul modèle pour toutes les vaches,** la robe étant un champ de la fiche (`coat`). Une bête ne s'efface jamais devant un joueur (`neverFades`).
 - **Le poids de la vache** est celui de la planche d'étude. Avec la tête à 1,40, les triangles ne changent pas (414); à confirmer par l'artiste à la livraison.
 
 ## Quatre lots qui n'écrivent pas dans les mêmes fichiers
@@ -36,7 +26,7 @@ Tous les chemins partent de `games/la-petite-ligne-2/`. **Un fichier n'a qu'un s
 
 | Lot | Qui | Ce qu'il fait | Ce qu'il attend |
 |---|---|---|---|
-| **M. Modèles** | artiste 3D, artiste 2D | 13 modèles, 10 vignettes | le poids par lieu |
+| **M. Modèles** | artiste 3D, artiste 2D | 13 modèles, 10 vignettes | rien: le poids par lieu est entré |
 | **C. Code** | gameplay 3D | la porte `ferme`, les briques, la marche | les bêtes du lot K, déjà écrites |
 | **F. Fiches et dialogues** | game designer | 69 fiches, les rachats, les textes | les schémas de C et les modèles de M: une fiche au champ ou au modèle inconnu est refusée |
 | **P. Plan et pose** | level designer | 59 éléments, conditions, postes, horaires, trajet | les fiches de F; **la fin du lot B**, qui touche `reperes.json` et les trois habitants |
@@ -45,7 +35,7 @@ Tous les chemins partent de `games/la-petite-ligne-2/`. **Un fichier n'a qu'un s
 
 | Temps | M | C | F | P |
 |---|---|---|---|---|
-| **1** | la vache (`cow`), les oreilles en deux pièces | tous les schémas, la porte vide | | |
+| **1** | la vache (`cow`), tête et queue à part | tous les schémas, la porte vide | | |
 | **2** | l'étable, la clôture, la meule, le vantail, l'auge | la vache vit; nourrir; la marche | Duchesse, l'herbe, le foin | Duchesse seule: **étape 1, on la montre** |
 | **3** | la corde nue, les ornières, le quai, le fumier; les vignettes | le toit; soigner; la gourmandise | les bêtes, les meubles, les récoltes, les objets, au fil des modèles | étapes 2 à 4 |
 | **4** | le veau | chacun son rôle; le compte des soins | les recettes, les paniers, tous les dialogues, les rachats | étapes 5 à 9 |
@@ -103,18 +93,18 @@ Mesuré, cumulé, sans la fiche du trajet. Il reste 333 287 octets sous 3,5 Mo.
 | 3. L'étable et la traite | 30 864 | 302 423 |
 | 4. La barrière et la marche | 39 466 | 293 821 |
 | 5. Le bol crémeux et la gourmandise | 42 257 | 291 030 |
-| 6. La vache agitée, à deux | 42 977 | 290 310 |
-| 7. Les trois soins | 45 774 | 287 513 |
-| 8. Le tour de la ferme | 60 233 | 273 054 |
-| 9. Les deux recettes | 63 578 | 269 709 |
-| 10. Le petit panier | 67 852 | 265 435 |
-| 11. Le veau et les cadeaux tardifs | 78 027 | 255 260 |
+| 6. La vache agitée, à deux | 43 064 | 290 223 |
+| 7. Les trois soins | 45 861 | 287 426 |
+| 8. Le tour de la ferme | 60 320 | 272 967 |
+| 9. Les deux recettes | 63 665 | 269 622 |
+| 10. Le petit panier | 67 939 | 265 348 |
+| 11. Le veau et les cadeaux tardifs | 78 114 | 255 173 |
 
 ## 1. Une vache d'essai
 
 **Modèles à livrer:** vache debout (`cow`, 33 299 octets, pesé).
 
-**Code à écrire:** la porte du système « ferme » (environ 300 octets), robe par bête (environ 0 octets), la vache vit et répond (environ 1 900 octets).
+**Code à écrire:** la porte du système « ferme » (environ 300 octets), robe par bête (environ 670 octets), la vache vit et répond (environ 2 200 octets).
 
 **Fiches:** objets: `herbe`, `foin`.
 
@@ -255,7 +245,7 @@ Mesuré, cumulé, sans la fiche du trajet. Il reste 333 287 octets sous 3,5 Mo.
 
 **Fiches:** gestes-a-deux: `vache-agitee`.
 
-**C'est bon quand:** un soir, l'un voit les oreilles, l'autre trait; trois temps calmes; deux ratés, un seul bol; seul, on trait comme avant.
+**C'est bon quand:** un soir, à la caméra du jeu et **le son coupé,** l'un voit la vache secouer la tête, piétiner et fouetter de la queue, l'autre ne voit que son seau; trois temps calmes; deux ratés, un seul bol; seul, on trait comme avant.
 
 ## 7. Les trois soins
 
@@ -352,5 +342,5 @@ Mesuré, cumulé, sans la fiche du trajet. Il reste 333 287 octets sous 3,5 Mo.
 
 ## Laissé de côté, exprès
 
-- Le meuglement: pas de place dans les sons. Le lait dans le seau, oui.
+- Tout son neuf: le meuglement, le ronron. Le lait et la cloche reprennent des sons du jeu.
 - Deux allures selon la saison pour le trèfle et le noisetier: la place existe, ce n'est pas compté.

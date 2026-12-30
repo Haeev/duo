@@ -40,6 +40,14 @@ Le client veut au réveil une **démo d'environ une heure de La Petite Ligne**, 
 - Jeu témoin minimal à deux, pour éprouver toute la chaîne (réseau, entrées, son, rendu 2D et 3D).
 - Recette sur le Mac et le PC du client.
 
+### Dette de la plateforme
+
+| Point | Référence | État au 2026-12-30 |
+|---|---|---|
+| Rapport de diagnostic en un clic: validé par le client le 2026-10-30 (Q6), absent de l'application. Le journal, lui, s'écrit; en attendant, le fichier du jour s'envoie à la main | F14 du cahier de Duo, ADR 0015 | après la 0.5.0 |
+| Une version récente d'un jeu peut tarder à revenir après un retour en arrière et une relance sans Internet; ouvrir la bibliothèque ou un salon relance la recherche | GX05, ADR 0010 | après la 0.5.0 |
+| Deux jeux abîmés réparés à la suite, salon ouvert au milieu: le premier reste en installation; fermer le salon le libère | GL01 (reste), `shelf.ts` | après la 0.5.0 |
+
 ## Phase 3 et suivantes: les jeux
 
 Un jeu à la fois: cadrage, cahier des charges validé, prototype, alpha, bêta, 1.0.

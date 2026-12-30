@@ -52,6 +52,7 @@ import {
   STATION_SHIFT,
 } from '../lieu/reglages-immeubles';
 import { RELIEF_SETTINGS } from '../lieu/reglages-relief';
+import { TILE_SETTINGS } from '../lieu/reglages-tuiles';
 import {
   fireBeat,
   hex,
@@ -1778,6 +1779,7 @@ void main() {
     float foam = 0.0;
     float flatGround = step(4.5, kind) * step(kind, 5.5);
     float water = step(5.5, kind) * step(kind, 6.5);
+    vec3 waterTint = vColor;
     // Fond des joints d'un dallage: relevé à l'ombre (les hachures courtes s'y lisent encore).
     float joint = step(6.5, kind) * step(kind, 7.5);
     if (flatGround > 0.5) {
@@ -1839,6 +1841,15 @@ void main() {
         base *= mix(${RUTS.shade.toFixed(2)}, mix(1.09, 1.0, step(${(RUTS.width * 1.7).toFixed(3)}, rut)), step(${RUTS.width.toFixed(3)}, rut));
         layer = ${String(LAYER.dirt)}.0;
         fine = 0.0;
+        border = 0.0;
+      }
+      // Une rivière sort de la carte: son eau s'y prolonge, au lieu de la terre de son lit.
+      if (uGroundRect.z > 0.0 && wet > 0.5 && max(past.x, past.y) > 0.5) {
+        flatGround = 0.0;
+        water = 1.0;
+        waterTint = vec3(${hex(TILE_SETTINGS.water.color)
+          .map((c) => c.toFixed(4))
+          .join(', ')});
         border = 0.0;
       }
       // Berge: à moins de 80 cm environ de l'eau, l'herbe laisse voir la terre (bord tremblé, l'ourlet
@@ -1947,10 +1958,12 @@ void main() {
           + (fract(vMeta.w * 0.618034 + vMeta.y * 0.1) - 0.5) * ${S.stoneSplit.toFixed(3)} * keepInk
             * smoothstep(${S.stoneFrom[0].toFixed(3)}, ${S.stoneFrom[1].toFixed(3)}, snowy)
           + joint * ${S.jointLead.toFixed(3)};
-      // Sur la terre, des plaques plus menues, au grain de celles du sol voisin; la tache
-      // de la texture, trop large pour une planche, n'y compte pas.
+      // Sur la terre, des plaques plus menues, au grain de celles du sol voisin et à son seuil (la
+      // force des toits est retirée: elle blanchissait un talus plus que le pré); la tache de la
+      // texture, trop large pour une planche, n'y compte pas. Rien sur un flanc.
       if (snowy > 0.001 && soil > 0.0)
-        each = (valueNoise(vWorld.xz * ${S.soilPatch.toFixed(3)}) + valueNoise(vWorld.xz * ${(S.soilPatch * 2.3).toFixed(3)} + 17.0) - 1.0) * 0.9;
+        each = ${snowEdgeGlsl('snowy * soil')} - soil * snowy * ${S.capGain.toFixed(3)} - step(soil, 0.05)
+          - (valueNoise(vWorld.xz * ${S.soilPatch.toFixed(3)}) + valueNoise(vWorld.xz * ${(S.soilPatch * 2.3).toFixed(3)} + 17.0) - 1.0) * ${S.soilSpread.toFixed(3)};
       float cap = step(0.001, snowy) * step(0.5, up * snowy * ${S.capGain.toFixed(3)} + (drawn.g - 0.5) * 0.6 * step(soil, 0.0) + each);
       // Sous la pluie, toute face tournée vers le ciel d'une pierre, d'une dalle, d'une bordure ou
       // d'un meuble fonce (pas les toits, la végétation ni les vitres), sauf à l'abri.
@@ -1996,7 +2009,7 @@ void main() {
           min(waterCell(gs + vec2(r2, -r2) * 0.707), waterCell(gs - vec2(r2, -r2) * 0.707)));
       }
       shallow = max(shallow, shore);
-      base = vColor * tone * mix(1.0, ${INK_SETTINGS.water.shallow.toFixed(2)}, shallow);
+      base = waterTint * tone * mix(1.0, ${INK_SETTINGS.water.shallow.toFixed(2)}, shallow);
       vec3 rim = vec3(${hex(INK_SETTINGS.water.rim)
         .map((c) => c.toFixed(4))
         .join(', ')});
