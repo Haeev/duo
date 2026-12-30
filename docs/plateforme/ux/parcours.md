@@ -742,6 +742,7 @@ La carte garde sa place, porte « Abîmé sur cet ordinateur », la raison, puis
 | la même, réparation impossible pour l'instant (suivie de la cause, et de « Réessayer ») | Une version plus récente de Jeu témoin est abîmée sur cet ordinateur, et Duo n'a pas encore pu la réparer. En attendant, tu joues à la version 1.0.0. Tes sauvegardes ne sont pas touchées. |
 | la récente, remplacée par une plus ancienne, est revenue deux fois et s'est abîmée deux fois (avec « Réessayer ») | La version 1.1.0 de Jeu témoin s'est abîmée plusieurs fois sur cet ordinateur : Duo ne la remet plus tout seul. Vérifie ton antivirus, puis choisis « Réessayer ». |
 | la même, redemandée par « Réessayer » sans Internet | Duo remettra la version 1.1.0 de Jeu témoin dès qu'il aura Internet. Tu peux aussi l'installer depuis un fichier. |
+| la même, redemandée par « Réessayer », pendant que Duo la remet (« Réessayer » inactif, sans perdre le focus) | Duo remet la version 1.1.0 de Jeu témoin. Attends un instant. |
 | mise à jour: Internet absent | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire. Vérifie la connexion à Internet, puis réessaie. |
 | mise à jour: téléchargement raté, Internet présent | Le téléchargement de la mise à jour de Jeu témoin vers 1.1.0 n'a pas abouti. Réessaie dans un moment. |
 | mise à jour: disque plein | La mise à jour de Jeu témoin vers 1.1.0 n'a pas pu se faire : il n'y a plus de place sur le disque. Libère un peu d'espace, puis réessaie. |

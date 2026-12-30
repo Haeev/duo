@@ -93,7 +93,7 @@ Précisions du 2026-12-29 (constats SG01 à SG05):
 - Au lancement, si la version installée, plus récente, ne se lit pas encore, celle que Duo fournit ne se montre pas à sa place: Duo dit qu'il relit ses jeux, puis, s'il n'y arrive pas, montre l'ancienne en le disant.
 - Une mise à jour ratée d'un jeu sain dit sa cause: Internet seulement si le catalogue ne répond pas; sinon la place, les fichiers tenus, le paquet mauvais, ou un téléchargement qui n'a pas abouti.
 - Quand un jeu abîmé n'attend plus qu'Internet, la recherche recommence chaque minute, sans se montrer ni remplir le journal, et s'arrête dès que le jeu est remis: la carte ne promet que ce que Duo fait.
-- Un jeu qui plante, ou qui ne se charge pas, se fait relire aussitôt, même salon ouvert. S'il est abîmé, le salon se ferme chez les deux.
+- Un jeu qui plante, ou qui ne se charge pas, se fait relire aussitôt, même salon ouvert. S'il est abîmé, le salon se ferme chez les deux. Il se ferme aussi quand la version fournie avec Duo prend le relais: ce n'est plus celle que le salon avait choisie. Un salon ouvert sur la version fournie, la récente déjà abîmée, reste ouvert.
 - Une version posée mais encore tenue par l'antivirus ne s'annonce, et n'efface l'ancienne, qu'une fois montrée. Un paquet refusé n'est plus retéléchargé tant que le joueur ne demande pas « Réessayer ».
 - Aucune partie de ce jeu ne démarre pendant son installation, et rien ne s'installe pendant une partie ou son décompte.
 - Importer la version déjà installée compare ses fichiers à ceux du paquet, empreintes comprises, et la réinstalle s'ils diffèrent.
