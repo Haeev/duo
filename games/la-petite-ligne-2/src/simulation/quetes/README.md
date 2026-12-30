@@ -36,3 +36,12 @@ Une suite (`donnees/lieux/<lieu>/quetes/<id>.json`, schéma `src/donnees/schemas
 8. Tradition rejouée chaque année: `"reopens": ["<événement du lieu>"]` dans `decision`. Au début de chaque occurrence de l'événement (`monde/index.ts`), la décision prise passe dans `decisions.<id>.precedente` (celle d'avant dans `.avant`, pour la relecture au carnet) et les choix s'effacent (`reopenDecision`); `decision_is` à l'état `last` (avec `option`) lit l'an dernier. Le dialogue qui l'offre se tait une fois l'accord pris: `{ "type": "not", "condition": { "type": "decision_is", "decision": "<id>", "state": "agreed" } }` dans son `when`; l'étape ne doit donc pas attendre ce dialogue par `talked` (fermé juste après le vote, il ne se rejoue plus): l'accord suffit. Exemple: les quatre fêtes d'Aubrune. Test court: `tests/agenda-evenements.test.ts`.
 
 Événement `reward_given`: récompenses qui ne sont pas des objets (`regles/recompenses.ts`).
+
+## Suite d'un moment (recette)
+
+Pour « cet après-midi-là », jamais pour l'histoire principale: ce qui n'est pas fait est perdu.
+
+1. `pnpm nouveau quete <id> <lieu>`, puis `"until": [<conditions>]` à côté de `requires` (mêmes conditions, toutes vraies).
+2. Avant, elle se joue et récompense comme une autre. Dès que `until` est vrai, elle ne s'ouvre plus; ouverte, elle se range (`done`) sans avis ni récompense et les joueurs cessent de la suivre.
+3. Les faits d'ouverture (`remember` de `onStart`) des étapes laissées s'effacent: les répliques qui les lisent se taisent, le carnet ne la montre plus. Aucune autre suite n'attend une de ses étapes.
+4. Rien de plus dans la sauvegarde: `done` suffit. Exemple: `la-veille-du-toit.json`. Test court: `tests/suite-d-un-moment.test.ts`.

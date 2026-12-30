@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "achille-paniers",
+  "villager": "achille",
+  "priority": 62,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.veille.paniers",
+      "equals": "ouvert"
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "achille",
+      "text": "Mmh... Je me suis assis une minute, et elle a duré. Deux pains attendent encore leur table.",
+      "next": "fin"
+    },
+    "fin": {
+      "kind": "line",
+      "speaker": "achille",
+      "text": "Un pour Firmin, un pour Ambroise. Un chacun, et on se retrouve ici: vous me direz s'ils sont fâchés.",
+      "emote": "idea",
+      "next": null
+    }
+  }
+}

@@ -4,7 +4,7 @@ Fichiers `*.longue.ts`, hors de `pnpm test`: parties de plus d'une journée de j
 
 `budget-points-de-vue.longue.ts`: triangles et appels du décor à chaque point du graphe d'Aubrune et d'Hautefonte (30 s).
 
-`commande-radis.longue.ts`: actes 1 et 2 par de vrais gestes, potager arrosé ou non. Côte à côte: `RADIS_ARROSE=0` et `RADIS_ARROSE=1`; `RADIS_ACTE_1=1` pour les premiers jours seulement. Échoue si le temps mort (rien au carnet avant 15 h) atteint 4 minutes réelles le jour de l'arrivée, 10 le lendemain. Journaux: `.atelier/robot/radis-*.txt`.
+`commande-radis.longue.ts`: actes 1 et 2 par de vrais gestes, potager arrosé ou non. Côte à côte: `RADIS_ARROSE=0` et `RADIS_ARROSE=1`; `RADIS_ACTE_1=1` pour les premiers jours seulement; `RADIS_RONCES_TARD=1`: le duo débroussaille après les voisins. Échoue si le temps mort (rien au carnet avant 15 h) atteint 4 minutes réelles le jour de l'arrivée, 10 le lendemain. Journaux: `.atelier/robot/radis-*.txt`.
 
 `musique-decalage.longue.ts`: silences de la musique sur deux machines décalées, dix cas et quarante-cinq graines (1 min). La suite rapide en joue cinq.
 

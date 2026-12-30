@@ -398,6 +398,8 @@
     "siege-banc-berge": { "x": 249.5, "y": 123.5 },
     "siege-tonnelle": { "x": 196.5, "y": 117.5 },
     "guet-moulin": { "x": 136, "y": 111 },
+    "maison-coin-so": { "x": 167.6, "y": 119.4 },
+    "maison-coin-ne": { "x": 179.4, "y": 110.6 },
     "peche-ponton": { "x": 204, "y": 131.5 },
     "peche-aval": { "x": 294.5, "y": 133.5 },
     "peche-fosse": { "x": 132, "y": 131.4 },

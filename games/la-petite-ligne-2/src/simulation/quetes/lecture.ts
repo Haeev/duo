@@ -467,6 +467,9 @@ export function journal(
     if (found === null) continue;
     const { line, place } = found;
     const passed = state.passed ?? [];
+    const total = line.chapters.reduce((n, c) => n + c.steps.length, 0);
+    // Passée d'heure sans être finie (`until`): ni à faire, ni « terminée ».
+    if (state.done && line.until !== undefined && passed.length < total) continue;
     const checklist = checklistOf(world, content, line, passed);
     const feast = state.done
       ? ({ kind: 'ordinary' } as const)
@@ -494,7 +497,7 @@ export function journal(
               together: s.together,
             })),
       passed: passed.length,
-      total: line.chapters.reduce((n, c) => n + c.steps.length, 0),
+      total,
       tracked: tracked === quest,
       ...(feast.kind === 'resting' ? { resting: true as const } : {}),
       ...(line.saga === undefined ? {} : { saga: line.saga }),

@@ -32,12 +32,22 @@ const tooDirty = (villager: string): string =>
   place.villagers.find((v) => v.id === villager)?.tooDirty ?? '';
 
 const starts = new Map<string, Sim>();
+/** L'acte 1 l'après-midi du deuxième jour: la première nuit n'est pas passée. */
+const DAY_TWO = (place.quests['le-train-de-5h12']?.chapters ?? [])
+  .flatMap((c) => c.steps.map((s) => s.id))
+  .reduce<string[]>((ids, id) => (ids.at(-1) === 'souper' ? ids : [...ids, id]), []);
 
 /** Une partie où cette étape vient de s'ouvrir; J1 est sale, ou propre. */
 function opened(line: QuestLineDef, step: QuestStepDef, hygiene: number): Sim {
   const all = line.chapters.flatMap((c) => c.steps.map((s) => s.id));
   // Une partie par suite, recopiée pour chaque étape: la fabriquer coûte bien plus que la jouer.
-  const start = starts.get(line.id) ?? aubruneAt(content, { [line.id]: [] });
+  const start =
+    starts.get(line.id) ??
+    aubruneAt(content, {
+      [line.id]: [],
+      // Une suite d'un moment (`until`): la nuit à la pension, qui la range, est encore devant.
+      ...(line.until === undefined ? {} : { 'le-train-de-5h12': DAY_TWO }),
+    });
   starts.set(line.id, start);
   const sim = createSim(content, structuredClone(start.world));
   const before = all.slice(0, all.indexOf(step.id));

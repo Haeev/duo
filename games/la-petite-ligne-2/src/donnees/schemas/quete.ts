@@ -224,6 +224,11 @@ export const QuestLineSchema = v.strictObject({
   giver: v.nullable(IdSchema),
   /** Ce qui l'ouvre (toutes vraies). */
   requires: v.array(StepConditionSchema),
+  /**
+   * Suite d'un moment (« ce jour-là, avant la nuit »): dès que tout est vrai, elle ne s'ouvre plus, et
+   * ouverte elle se range sans rien donner ni rien annoncer. Absent: elle attend tant qu'il faut.
+   */
+  until: v.exactOptional(v.pipe(v.array(StepConditionSchema), v.minLength(1))),
   chapters: v.pipe(
     v.array(
       v.strictObject({

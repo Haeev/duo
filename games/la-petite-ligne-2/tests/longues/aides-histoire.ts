@@ -143,6 +143,8 @@ export class Story {
   private visitors: readonly P[] = BOTH;
   /** Une suite facultative à avancer quand l'histoire attend le lit (`null`: rien). */
   spare: (() => void) | null = null;
+  /** Étapes que le duo remet à plus tard dans la journée (`spare` les en retire). */
+  readonly later = new Set<string>();
   /** Gagne au moins ces centimes de plus par de vrais gestes. */
   fillPurse: ((cents: number) => void) | null = null;
   /** Temps sans rien à faire avant l'heure du lit, en minutes de jeu. */
@@ -1574,6 +1576,18 @@ export class Story {
         return this.talkWithHours(actor, c.villager, null).failure ?? OK;
       }
       case 'reach': {
+        // Deux points à tenir en même temps (les deux bouts d'une corde): un joueur à chacun.
+        const ends = step.done.flatMap((d) => (d.type === 'reach' && d.who !== 'both' ? [d] : []));
+        const [one, two] = ends;
+        if (ends.length === 2 && one !== undefined && two !== undefined) {
+          const spot = (d: typeof one): Spot & { radius: number } => ({
+            ...r.point(d.point),
+            radius: Math.max(0.6, (d.radius ?? 2.5) - 1),
+          });
+          const held = r.walk({ 0: spot(one), 1: spot(two) });
+          r.wait(1);
+          return held[0] ?? held[1] ?? OK;
+        }
         const at = { ...r.point(c.point), radius: Math.max(0.6, (c.radius ?? 2.5) - 1) };
         const walked = r.walk({ 0: at, 1: at });
         r.wait(1);
@@ -1932,7 +1946,9 @@ export class Story {
         if (r.world.common.story?.tracked[p] !== quest) r.send(p, { type: 'quest_track', quest });
       this.upkeep();
       this.water?.();
-      const steps = activeSteps(found.line, state.passed ?? []);
+      const steps = activeSteps(found.line, state.passed ?? []).filter(
+        (s) => !this.later.has(s.id),
+      );
       if (steps.length === 0) {
         r.wait(2);
         continue;

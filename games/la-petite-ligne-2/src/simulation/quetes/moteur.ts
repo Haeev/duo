@@ -17,7 +17,7 @@ import { exchangeRefusal, type ExchangeRefusal } from '../dialogues/echanges';
 import { givesAfterTalk, isDirty } from '../dialogues/proprete';
 import { countAccepted, removeAccepted } from '../regles/belle-qualite';
 import type { RuleContext } from '../regles/conditions';
-import { recall, remember } from '../regles/memoire';
+import { forget, recall, remember } from '../regles/memoire';
 import { STORY } from './reglages';
 import { evaluateStepAll, playersTogether } from './conditions';
 import { authorsOf, forgetWork, noteReadyDishes } from './auteurs';
@@ -204,6 +204,15 @@ export function stepActor(
   return !holds(0) && holds(1) ? 1 : 0;
 }
 
+/** Range une suite, finie ou passée d'heure (`until`): plus rien ne l'attend, personne ne la suit. */
+function finish(sim: SimContext, quest: string, state: QuestState): void {
+  state.done = true;
+  const story = storyOf(sim.world);
+  for (const p of [0, 1] as const) if (story.tracked[p] === quest) story.tracked[p] = null;
+  sim.touch('progress');
+  sim.touch('common');
+}
+
 /** Franchit une étape ouverte, pour les deux joueurs. */
 export function passStep(
   sim: SimContext,
@@ -238,11 +247,8 @@ export function passStep(
   applyStepEffects(sim, actor, step.onDone, hooks);
   const after = activeSteps(line, state.passed);
   if (after.length === 0) {
-    state.done = true;
+    finish(sim, line.id, state);
     sim.emit({ type: 'quest_done', quest: line.id });
-    const story = storyOf(sim.world);
-    for (const p of [0, 1] as const) if (story.tracked[p] === line.id) story.tracked[p] = null;
-    sim.touch('common');
     return;
   }
   syncHeadline(sim, line);
@@ -311,12 +317,21 @@ export function checkQuests(sim: SimContext, hooks: StoryHooks): void {
   if (place === undefined) return;
   const either: RuleContext = { world: sim.world, content: sim.content, actor: null };
   for (const line of Object.values(place.quests)) {
+    const over = line.until !== undefined && evaluateStepAll(either, line.until);
     if (!(line.id in sim.world.progress.quests)) {
-      if (evaluateStepAll(either, line.requires)) openQuest(sim, line.id, hooks);
+      if (!over && evaluateStepAll(either, line.requires)) openQuest(sim, line.id, hooks);
       continue;
     }
     const state = sim.world.progress.quests[line.id];
     if (state === undefined || state.done) continue;
+    if (over) {
+      // L'habitant ne propose plus rien: ses répliques lisent les faits d'ouverture (« ouvert »).
+      for (const step of activeSteps(line, passedOf(sim.world, line.id)))
+        for (const e of step.onStart)
+          if (e.type === 'remember' && e.of === undefined) forget(sim, e.key);
+      finish(sim, line.id, state);
+      continue;
+    }
     for (const step of activeSteps(line, passedOf(sim.world, line.id))) {
       healOpening(sim, step, hooks);
       const doer = stepDoer(sim, state, step);

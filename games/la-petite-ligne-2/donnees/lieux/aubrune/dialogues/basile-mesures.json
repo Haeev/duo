@@ -1,0 +1,94 @@
+{
+  "schema": 1,
+  "id": "basile-mesures",
+  "villager": "basile",
+  "priority": 62,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.veille.mesures",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.veille.mesures-dites"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "basile",
+      "text": "Alors ? Mur. Pignon. Dans l'ordre.",
+      "emote": "question",
+      "next": "choix"
+    },
+    "choix": {
+      "kind": "choice",
+      "options": [
+        {
+          "id": "juste",
+          "text": "Onze nœuds, puis huit.",
+          "when": [],
+          "effects": [],
+          "next": "don"
+        },
+        {
+          "id": "inverse",
+          "text": "Huit nœuds, puis onze.",
+          "when": [],
+          "effects": [],
+          "next": "non"
+        },
+        {
+          "id": "tard",
+          "text": "Je recompte et je reviens.",
+          "when": [],
+          "effects": [],
+          "next": null
+        }
+      ]
+    },
+    "non": {
+      "kind": "line",
+      "speaker": "basile",
+      "text": "Non. Maison debout. Pas couchée. Regarde encore, puis redis.",
+      "next": null
+    },
+    "don": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "give_item",
+          "item": "planche",
+          "count": 2
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.veille.mesures-dites",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "fin",
+      "already": "deja"
+    },
+    "fin": {
+      "kind": "line",
+      "speaker": "basile",
+      "text": "Onze. Huit. Bien. Toit droit. Deux planches: chutes. Pour vous.",
+      "emote": "joy",
+      "next": null
+    },
+    "deja": {
+      "kind": "line",
+      "speaker": "basile",
+      "text": "Déjà dit. Ta moitié. Je coupe.",
+      "next": null
+    }
+  }
+}

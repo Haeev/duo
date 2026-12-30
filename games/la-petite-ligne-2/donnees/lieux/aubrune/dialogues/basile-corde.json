@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "id": "basile-corde",
+  "villager": "basile",
+  "priority": 62,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.veille.corde",
+      "equals": "ouvert"
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "basile",
+      "text": "Demain, votre toit. Chevrons à couper ce soir.",
+      "next": "n2"
+    },
+    "n2": {
+      "kind": "line",
+      "speaker": "basile",
+      "text": "Pas de mesures, coupe au hasard. Toit de travers. Pluie dans le lit.",
+      "next": "fin"
+    },
+    "fin": {
+      "kind": "line",
+      "speaker": "basile",
+      "text": "Corde. Un nœud par mètre. Un bout chacun. Mur du jardin, puis pignon. Comptez.",
+      "emote": "idea",
+      "next": null
+    }
+  }
+}

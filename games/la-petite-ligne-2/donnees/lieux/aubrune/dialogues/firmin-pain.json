@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "firmin-pain",
+  "villager": "firmin",
+  "priority": 62,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.veille.pain-firmin",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.veille.pain-firmin-livre"
+      }
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.veille.porte-ambroise",
+        "of": "actor"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Le pain. En retard. Je l'inscris au registre, colonne « farine ».",
+      "next": "note"
+    },
+    "note": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.veille.pain-firmin-livre",
+          "value": true,
+          "by": "duo"
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.veille.porte-firmin",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
+        }
+      ],
+      "next": "fin",
+      "already": "deja"
+    },
+    "fin": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Dis à Achille qu'un train n'attend pas. Son pain, si. Un peu. C'est écrit, je ne le redirai pas.",
+      "next": null
+    },
+    "deja": {
+      "kind": "line",
+      "speaker": "firmin",
+      "text": "Hm. Ta moitié m'a servi à l'instant. Un pain suffit, le registre n'a qu'une ligne.",
+      "next": null
+    }
+  }
+}

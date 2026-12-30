@@ -64,6 +64,8 @@ describe('avis d’étape d’Aubrune', () => {
       'faire-connaissance/honorine',
       'faire-connaissance/bruit-ambroise-dementi',
       'faire-connaissance/bruit-honorine-dementi',
+      'la-veille-du-toit/pain-firmin',
+      'la-veille-du-toit/pain-ambroise',
     ]);
   });
 
@@ -74,6 +76,8 @@ describe('avis d’étape d’Aubrune', () => {
       'faire-connaissance/honorine': /valise|tasses|train/i,
       'faire-connaissance/bruit-ambroise-dementi': /avalé|trait|mâché/i,
       'faire-connaissance/bruit-honorine-dementi': /recraché|tête/i,
+      'la-veille-du-toit/pain-firmin': /train|registre/i,
+      'la-veille-du-toit/pain-ambroise': /onze|minutes|croûte/i,
     };
     for (const [id, words] of Object.entries(told)) {
       const [quest = '', step] = id.split('/');

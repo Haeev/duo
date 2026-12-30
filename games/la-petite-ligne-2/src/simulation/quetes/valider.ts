@@ -598,6 +598,7 @@ function checkQuest(env: Env, line: QuestLineDef): void {
   if (line.giver !== null && !hasVillager(place, line.giver))
     problems.push(`${at}: habitant inconnu « ${line.giver} »`);
   checkConditions(env, line.requires, at, null);
+  if (line.until !== undefined) checkConditions(env, line.until, `${at}, until`, null);
   const seen = new Set<string>();
   const earlier = new Set<string>();
   for (const chapter of line.chapters) {

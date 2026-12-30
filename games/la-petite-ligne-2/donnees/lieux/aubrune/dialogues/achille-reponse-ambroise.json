@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "achille-reponse-ambroise",
+  "villager": "achille",
+  "priority": 62,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.veille.reponses",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.veille.reponse-ambroise"
+      }
+    },
+    {
+      "type": "any",
+      "conditions": [
+        {
+          "type": "remembered",
+          "key": "aubrune.veille.porte-ambroise",
+          "of": "actor"
+        },
+        {
+          "type": "not",
+          "condition": {
+            "type": "remembered",
+            "key": "aubrune.veille.porte-ambroise",
+            "of": "other"
+          }
+        }
+      ]
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "achille",
+      "text": "« Qu'il garde ses onze minutes. » Alors il les a comptées. On ne compte que ce qui manque.",
+      "next": "don"
+    },
+    "don": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "give_item",
+          "item": "pain",
+          "count": 1
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.veille.reponse-ambroise",
+          "value": true,
+          "by": "duo"
+        }
+      ],
+      "next": "fin",
+      "already": "deja"
+    },
+    "fin": {
+      "kind": "line",
+      "speaker": "achille",
+      "text": "Tiens, un pain pour ta peine. Demain, je ne m'assois plus. Enfin, je m'assois debout.",
+      "emote": "joy",
+      "next": null
+    },
+    "deja": {
+      "kind": "line",
+      "speaker": "achille",
+      "text": "Mmh. Ta moitié vient de me le dire. Mot pour mot, avec la moustache.",
+      "next": null
+    }
+  }
+}

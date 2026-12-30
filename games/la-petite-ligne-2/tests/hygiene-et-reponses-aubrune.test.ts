@@ -68,7 +68,7 @@ describe('hygiène et échange sans page de plus', () => {
         .filter((h) => h.story === story)
         .map((h) => h.dialogue.id)
         .sort();
-    expect(of(true)).toEqual(['achille-truite-secours', 'odette-graines']);
+    expect(of(true)).toEqual(['achille-truite-secours', 'basile-mesures', 'odette-graines']);
     expect(of(false)).toEqual([
       'achille-boutique',
       'basile-boutique',
@@ -153,6 +153,8 @@ describe('hygiène et échange derrière une simple réplique (CG02)', () => {
     expect(behindLine.map((b) => b.dialogue.id).sort()).toEqual([
       'achille-canne-fine',
       'achille-lecon',
+      'achille-reponse-ambroise',
+      'achille-reponse-firmin',
       'armand-clarinette',
       'armand-secret-redactions',
       'basile-outils-encore',

@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "id": "ambroise-pain",
+  "villager": "ambroise",
+  "priority": 62,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "aubrune.veille.pain-ambroise",
+      "equals": "ouvert"
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.veille.pain-ambroise-livre"
+      }
+    },
+    {
+      "type": "not",
+      "condition": {
+        "type": "remembered",
+        "key": "aubrune.veille.porte-firmin",
+        "of": "actor"
+      }
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "ambroise",
+      "text": "Onze minutes de retard. La croûte, elle, est à l'heure. C'est rare, les deux ensemble.",
+      "next": "note"
+    },
+    "note": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.veille.pain-ambroise-livre",
+          "value": true,
+          "by": "duo"
+        },
+        {
+          "type": "remember",
+          "key": "aubrune.veille.porte-ambroise",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
+        }
+      ],
+      "next": "fin",
+      "already": "deja"
+    },
+    "fin": {
+      "kind": "line",
+      "speaker": "ambroise",
+      "text": "Dis à Achille de garder ses onze minutes. Elles lui vont bien, et je n'ai pas de boîte à cette taille.",
+      "next": null
+    },
+    "deja": {
+      "kind": "line",
+      "speaker": "ambroise",
+      "text": "Hm. Ta moitié est passée. Deux pains à la même heure, ce serait un doublon.",
+      "next": null
+    }
+  }
+}

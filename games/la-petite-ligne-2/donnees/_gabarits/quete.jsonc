@@ -19,6 +19,9 @@
   // Une suite peut aussi s'ouvrir par l'effet { "type": "open_quest", "quest": "..." } d'une autre.
   // Exemple: [{ "type": "quest_step", "quest": "le-train-de-5h12", "step": "premiere-nuit" }]
   "requires": [],
+  // Facultatif, suite d'un moment (« cet après-midi-là »): dès que tout est vrai, elle ne s'ouvre plus,
+  // et ouverte elle se range sans avis ni récompense. Modèle: la-veille-du-toit.json. Exemple:
+  // "until": [{ "type": "quest_step", "quest": "le-train-de-5h12", "step": "nuit-pension" }],
   // Les actes se jouent l'un après l'autre.
   "chapters": [
     {

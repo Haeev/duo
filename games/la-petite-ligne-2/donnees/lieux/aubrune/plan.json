@@ -10263,6 +10263,22 @@
       "qui": null,
       "pourquoi": "le guet de nuit de la suite du « fantôme », dans la cour du moulin",
       "acte": 3
+    },
+    {
+      "id": "maison-coin-so",
+      "x": 167.6,
+      "y": 119.4,
+      "role": "histoire",
+      "qui": "les deux joueurs",
+      "pourquoi": "coin sud-ouest de la maison, à 0,4 m des deux murs, côté jardin: on y tient un bout de la corde de Basile, l'autre au coin sud-est (jd), pour mesurer le mur du jardin"
+    },
+    {
+      "id": "maison-coin-ne",
+      "x": 179.4,
+      "y": 110.6,
+      "role": "histoire",
+      "qui": "les deux joueurs",
+      "pourquoi": "coin nord-est de la maison, à 0,4 m des deux murs, entre la porte et la Grand-Route: l'autre bout de la corde, pour mesurer le pignon; le coin nord-ouest est écarté, les ronces du pignon ouest le bouchent tant qu'on ne les a pas arrachées"
     }
   ],
   "interieurs": [
