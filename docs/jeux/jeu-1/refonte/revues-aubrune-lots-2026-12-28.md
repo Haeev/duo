@@ -14550,3 +14550,18 @@ Contrôles rapides (tête 2b3a509b, avant la tâche 28), 25 sur 25 à 0 : Duo 82
 N'entrent pas, renvoyés à leur équipe pour fusionner la nouvelle tête : le lot C 5ae14d93 (conflits dans l'ADR 0029 et `consignes.ts`), le lot B 1a6767ba (conflit dans `schemas/commerce.ts`), le relief (conflit levé chez lui, série à refaire), les plans 70793ad7 (suite jouée sur un commit voisin).
 
 Défaut trouvé par le lot H dans le lot du réseau entré à la fournée 85, bloquant avant toute publication : dans le SDK, le rappel `weighed` et l'écouteur `onFailure` ne sont pas protégés ; s'ils lèvent, la sauvegarde ne part pas et la sortie ne se fait pas. Corrigé chez le réseau (2e4358aa, à confirmer).
+
+## Suite complète de la fournée 86 (30 décembre, 9 h 01) et deux entrées (9 h 11)
+
+Tête fc063d1f, 518 fichiers, 1 831 s : 5 095 essais verts sur 5 096. Le rouge de la suite 85 (recette de l'îlot) est levé.
+
+Un rouge, dans un essai neuf du lot A : `tests/fetes-perdues.test.ts`, « à leur poste devant un choix, ils gardent tout leur temps », délai de 20 s dépassé. Rejoué seul par la maître, machine libre : 26,2 s et 25,4 s ; rejoué sur le commit d'origine du lot (7d8f8331) : 25,6 s ; sur f724bf68, 3c6ac435 et 4699bff9 : 27,4 s, 26,5 s et 26,8 s. Ce n'est donc ni la charge ni un autre lot : l'essai simule 330 s sur le contenu entier et coûte trop cher pour la suite rapide. Le jeu n'a pas de défaut connu ici. Renvoyé au lot A : le ramener sous 5 s, mêmes assertions, délai de 20 s et `struggleSeconds` inchangés.
+
+Leçon pour la méthode : les contrôles rapides ne jouent pas les essais du jeu. Avant de faire entrer un lot, la maître rejoue désormais seuls les fichiers d'essais neufs ou modifiés de ce lot, et relève leur durée.
+
+Entrés ensuite, machine libre, fusionnés à blanc avant (0 conflit), lignes retirées lues :
+
+- Tâche 29 (e5ae1736) : quatre fiches remises dans la mise en forme du dépôt. Contenu JSON comparé par la maître, identique ; 84 octets de moins. Marge des données : 23 029 octets.
+- Lot H, tranche 28 (46a6d323) : un téléchargement ne reste plus figé quand le disque ne répond plus (le flux n'est plus attendu) ; après un retour à une version plus ancienne d'un jeu abîmé, la recherche continue chaque minute jusqu'au retour de la version récente ; textes 1 à 5. Essais existants : `mise-a-jour-ratee.spec.ts` suit le texte validé (« Duo réessaiera. ») ; `durees-reunies` passe d'une boucle de 20 000 paires à quatre parts de 5 000 qui vérifient chacune la graine d'arrivée (mêmes paires, même ordre). Rejoué par la maître sur la tête 05c6452b : types et lint de Duo à 0, 834 essais sur 834.
+
+Tête poussée : 05c6452b. La relecture par des tiers des fournées 85 et 86 tourne sur cette tête.

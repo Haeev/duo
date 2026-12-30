@@ -75,7 +75,7 @@ export interface UpdaterDeps {
   readonly onPresent?: (id: string, version: string) => Promise<void> | void;
   /** Ce qui a empêché d'avoir le paquet: le système, son contenu, ou la connexion. */
   readonly onFailed?: (id: string, cause: DownloadFailure) => void;
-  /** Un jeu abîmé n'attend plus qu'Internet: la recherche recommence chaque minute, sans bruit. */
+  /** Un jeu abîmé, ou sa version récente, n'attend plus qu'Internet: la recherche recommence chaque minute, sans bruit. */
   readonly awaitsNetwork?: () => boolean;
   readonly awaitingMs?: number;
   readonly downloadStallMs?: number;
@@ -632,9 +632,14 @@ export class GameUpdater {
     // Une connexion muette ne finit pas d'elle-même: le jeu attendrait sans fin.
     const stall = new Stalled('téléchargement figé: plus rien ne vient');
     let sink: WriteStream | null = null;
+    const stuck = Promise.withResolvers<never>();
+    stuck.promise.catch(() => undefined);
     const timer = setTimeout(() => {
-      // Le disque ne prend plus rien: la connexion n'y est pour rien.
-      controller.abort(sink?.writableNeedDrain === true ? noAnswer() : stall);
+      // Des octets reçus attendent encore le disque: la connexion n'y est pour rien. Interrompu, le flux
+      // attendrait lui aussi sa réponse: on n'attend plus le flux.
+      const reason = (sink?.writableLength ?? 0) > 0 ? noAnswer() : stall;
+      controller.abort(reason);
+      if (reason !== stall) stuck.reject(reason);
     }, this.deps.downloadStallMs ?? UPDATE_CONFIG.downloadStallMs);
     try {
       const hash = createHash('sha256');
@@ -684,11 +689,14 @@ export class GameUpdater {
         },
       });
       sink = createWriteStream(partial, { flags: resumed ? 'a' : 'w' });
-      await watch(
-        pipeline(Readable.fromWeb(response.body as WebReadableStream<Uint8Array>), meter, sink, {
-          signal: controller.signal,
-        }),
-      );
+      await Promise.race([
+        stuck.promise,
+        watch(
+          pipeline(Readable.fromWeb(response.body as WebReadableStream<Uint8Array>), meter, sink, {
+            signal: controller.signal,
+          }),
+        ),
+      ]);
       if (received !== entry.taille)
         throw new Error(`${received} octets reçus, ${entry.taille} attendus`);
       // Fichier abîmé ou remplacé: supprimé, la recherche suivante recommence (UX 7.3).
