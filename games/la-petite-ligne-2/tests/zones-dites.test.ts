@@ -174,9 +174,9 @@ it('le mot du long noir se dit par une zone déjà là (DC06)', () => {
   expect(zone?.getAttribute('role')).toBe('status');
   expect(zone?.textContent).toBe('');
   expect(page.body.querySelector('.lpl-voile')?.getAttribute('role')).toBeNull();
-  veil.frame(true, 0.5);
+  veil.frame(true, 0.3);
   expect(zone?.textContent).toBe('');
-  veil.frame(true, 0.7);
+  veil.frame(true, 0.2);
   expect(zone?.hidden).toBe(false);
   expect(zone?.textContent).toContain('décor');
   veil.frame(false, 0.1);

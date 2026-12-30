@@ -23,15 +23,31 @@ export function createWeightWatch(options: WeightWatchOptions): (bytes: number) 
   const { max, warn, tell, budget = SAVE_BUDGET_BYTES } = options;
   let studioTold = false;
   let playersTold = false;
+  /** Un avis raté (bandeau, liaison, journal) ne retient jamais la sauvegarde qu'on est en train d'écrire. */
+  const attempt = (notice: () => void): void => {
+    try {
+      notice();
+    } catch (error) {
+      try {
+        warn('avis de poids en échec', { error: String(error) });
+      } catch {
+        // Le journal lui-même ne répond plus: rien d'autre où le dire.
+      }
+    }
+  };
   return (bytes) => {
     if (!studioTold && bytes >= budget * WARN_SHARE) {
       studioTold = true;
-      warn('sauvegarde proche du budget du studio', { bytes, budget, max });
+      attempt(() => {
+        warn('sauvegarde proche du budget du studio', { bytes, budget, max });
+      });
     }
     if (!playersTold && max !== undefined && bytes >= max * WARN_SHARE) {
       playersTold = true;
-      warn('sauvegarde proche de sa taille maximale', { bytes, max });
-      tell();
+      attempt(() => {
+        warn('sauvegarde proche de sa taille maximale', { bytes, max });
+      });
+      attempt(tell);
     }
   };
 }

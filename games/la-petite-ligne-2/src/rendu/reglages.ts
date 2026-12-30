@@ -48,9 +48,10 @@ export const RENDER_SETTINGS = {
 
   /**
    * Fondu au noir quand les deux joueurs ont dormi (événement `day_started` avec `slept`): durée
-   * totale (s), descente puis remontée de l'exposition, et part tenue au noir au milieu.
+   * totale (s), descente puis remontée de l'exposition, et part tenue au noir au milieu. `readable`:
+   * lumière sous laquelle l'image ne se lit plus; les touches s'arrêtent là, pas avant.
    */
-  sleepFade: { seconds: 1.6, holdPart: 0.25 },
+  sleepFade: { seconds: 1.6, holdPart: 0.25, readable: 0.25 },
 
   /**
    * Passage d'une porte (et tout replacement d'un coup du joueur local): l'image s'éteint en

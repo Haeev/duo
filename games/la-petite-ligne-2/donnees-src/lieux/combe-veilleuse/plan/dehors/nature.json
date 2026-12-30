@@ -4,7 +4,7 @@
   {"zone": "grand-rue", "densite": 1, "essences": ["sapin", "hêtre"], "sous_etage": ["ronce"], "modeles": ["tree-fir", "bush-round"], "recul_chemins": 3, "pourquoi": "la montagne derrière les maisons: sapins serrés, rien d'entretenu"}
  ],
  "arbres": [
-  {"id": "tilleul-de-la-placette", "type": "tilleul", "x": 32.5, "y": 147.5, "pourquoi": "l'arbre de la placette, au coin que le soleil atteint le matin"}
+  {"id": "tilleul-de-la-placette", "type": "tilleul", "x": 32.5, "y": 147.5, "pourquoi": "l'arbre des bals d'été, au coin de la placette que le soleil atteint le matin; mourant, il tient encore dans son carré de terre défoncé (trois mètres, dehors/sols.json: le tronc et ses racines ne touchent aucun pavé), sans grille neuve: plus personne ne l'entretient"}
  ],
  "ressources": [],
  "type_ressource": {},

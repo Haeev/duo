@@ -5,24 +5,29 @@
 {
   "schema": 1,
   // Montée du talus (m par m), partout hors des étages et des liaisons: 0,7 au plus (35 degrés).
-  "talus": { "pente": 0.66, "pourquoi": "l'herbe tient, et la caméra au plus près voit toujours le pied" },
+  "talus": {
+    "pente": 0.66,
+    "pourquoi": "l'herbe tient, et la caméra au plus près voit toujours le pied"
+  },
   "etages": [
     // Altitude plane (m)...
-    { "id": "bas", "nom": "Le bas", "poly": [[0, 24], [40, 24], [40, 40], [0, 40]], "altitude": 0, "pourquoi": "le quai" },
+    { "id": "bas", "nom": "Le bas", "poly": [[0, 28], [60, 28], [60, 40], [0, 40]], "altitude": 0, "pourquoi": "le quai" },
     // ... ou inclinée le long d'un axe: [place sur l'axe, altitude] à chaque bout, tenue au-delà.
-    { "id": "haut", "nom": "Le haut", "poly": [[0, 0], [40, 0], [40, 12], [0, 12]], "altitude": { "axe": "x", "de": [0, 4], "a": [40, 5] }, "pourquoi": "la rue" }
+    { "id": "haut", "nom": "Le haut", "poly": [[0, 0], [60, 0], [60, 14], [0, 14]], "altitude": { "axe": "x", "de": [0, 4], "a": [60, 4.6] }, "pourquoi": "la rue" }
   ],
   "liaisons": [
-    // Rampe: x, y, altitude de chaque point; 12 % au plus.
-    { "id": "rampe", "sorte": "rampe", "largeur": 4, "pts": [[38, 24, 0], [2, 12, 4.05]], "pourquoi": "le chemin des charrettes" },
+    // Rampe: x, y, altitude de chaque point; 12 % au plus. Ses bouts touchent chacun un étage.
+    { "id": "rampe", "sorte": "rampe", "largeur": 4, "pts": [[56, 28, 0], [14, 14, 4.14]], "pourquoi": "le chemin des charrettes" },
     // Escalier: du pied (de) au haut (a). Contremarche de 15 à 18 cm, giron de 27 à 33 cm, et un palier toutes
-    // les 16 marches au plus: "paliers" donne le rang des marches allongées de "palier" mètres.
-    { "id": "escalier", "sorte": "escalier", "largeur": 2, "de": [20, 21.4, 0], "a": [20, 12, 4.5], "marches": 26, "paliers": [13], "palier": 1.2, "garde_corps": true, "pourquoi": "le raccourci" }
+    // les 16 marches au plus: "paliers" donne le rang des marches allongées de "palier" mètres. Son arête de
+    // dehors/chemins.json a la classe "escalier", ses bouts à moins d'un mètre et la même largeur.
+    { "id": "escalier", "sorte": "escalier", "largeur": 2, "de": [6, 28, 0], "a": [6, 14, 4.06], "marches": 24, "paliers": [8, 16], "palier": 3.2, "garde_corps": true, "pourquoi": "le raccourci" }
   ],
   // Hors du jeu, la montagne monte au-delà de l'étage voisin, jusqu'à "sommet" (m).
   "versants": [],
   // Là où le terrain reste plus raide qu'un talus: le tracé, et la distance (m) où il prend les cases.
   "murs": [
-    { "id": "mur", "pts": [[0, 12.5], [40, 12.5]], "portee": 1.6, "parapet": 0, "pourquoi": "il tient la rue au-dessus de la rampe" }
+    { "id": "mur", "pts": [[16, 14.5], [60, 14.5]], "portee": 1.6, "parapet": 0, "pourquoi": "il tient la rue au-dessus de la rampe" },
+    { "id": "muret", "pts": [[40, 25.5], [54, 30]], "portee": 1.6, "parapet": 0.3, "pourquoi": "le bas de la rampe longe le quai de trop près pour un talus" }
   ]
 }

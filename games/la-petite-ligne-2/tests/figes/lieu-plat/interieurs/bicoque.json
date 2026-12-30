@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "bicoque",
+  "name": "La bicoque",
+  "style": "commerce",
+  "width": 5,
+  "height": 3,
+  "at": {
+    "x": 4,
+    "y": 52
+  },
+  "blocked": [],
+  "points": {
+    "bicoque-bas": {
+      "x": 2.5,
+      "y": 1.5
+    }
+  },
+  "objects": [
+    {
+      "id": "bicoque-coffre",
+      "type": "coffre",
+      "x": 0.5,
+      "y": 2.5,
+      "rotation": 1,
+      "pourquoi": "le coffre du poste dans le coin sud-ouest, loin de la porte et de l'escalier"
+    },
+    {
+      "id": "bicoque-horloge",
+      "type": "horloge-murale",
+      "x": 0.5,
+      "y": 0.5,
+      "rotation": 0,
+      "pourquoi": "l'heure exacte des trains, au mur nord"
+    },
+    {
+      "id": "bicoque-patere",
+      "type": "patere",
+      "x": 4.5,
+      "y": 0.5,
+      "rotation": 0,
+      "pourquoi": "la veste de l'aiguilleur, au pied de l'escalier"
+    }
+  ],
+  "doors": {
+    "bicoque-porte": {
+      "x": 2.5,
+      "y": 0.5,
+      "facing": 0,
+      "to": "porte-bicoque"
+    }
+  },
+  "pourquoi": "pièce unique"
+}

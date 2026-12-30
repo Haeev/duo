@@ -61,6 +61,8 @@ export const REASONABLE: RobotSettings = { think: 0.7, swap: true };
 export const ATTENTIVE: RobotSettings = { think: 0.7, swap: true, attentive: true };
 /** Un duo soigneux mais plus lent. */
 export const SLOW: RobotSettings = { ...ATTENTIVE, think: 1.2 };
+/** Un duo ordinaire: deux secondes entre deux gestes, sans rien oublier. */
+export const ORDINARY: RobotSettings = { ...ATTENTIVE, think: 2 };
 /** Deux débutants: lents, et ils oublient des garnitures; `HESITANT` cherche encore ses touches. */
 export const BEGINNER: RobotSettings = { ...REASONABLE, think: 1.2 };
 export const HESITANT: RobotSettings = { ...REASONABLE, think: 2 };

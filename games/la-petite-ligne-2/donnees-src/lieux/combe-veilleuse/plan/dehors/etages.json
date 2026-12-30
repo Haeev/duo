@@ -14,6 +14,9 @@
  ],
  "murs": [
   {"id": "mur-de-la-grand-rue", "pts": [[54, 165.5], [128.5, 165.5], [129.5, 163.5], [160, 163.5]], "portee": 1.6, "parapet": 0, "pourquoi": "il tient la rue au-dessus de la rampe et porte les maisons d'aval; la trouée en fait un belvédère; à fleur de rue, sans parapet plein: vu de l'amont au plus près, il cacherait qui monte la rampe"},
+  {"id": "mur-de-la-placette", "pts": [[27.5, 156], [27.5, 166.5], [37.5, 166.5]], "portee": 0.8, "parapet": 0, "pourquoi": "la remise aux machines est creusée au pied du versant, sol à plat: ce mur tient le coin de la placette au-dessus d'elle"},
+  {"id": "marche-auberge-tabac", "pts": [[92.5, 138.5], [92.5, 149.5]], "portee": 0.5, "parapet": 0, "pourquoi": "entre deux maisons au plancher à plat, la rue en pente laisse une marche d'un mètre dans la venelle"},
+  {"id": "marche-fournil", "pts": [[64.5, 156.5], [64.5, 163.5]], "portee": 0.5, "parapet": 0, "pourquoi": "même marche entre le fournil et la maison effondrée voisine"},
   {"id": "mur-aval-de-la-rampe", "pts": [[72, 173.9], [96, 178.9], [138, 185]], "portee": 1.6, "parapet": 0.3, "pourquoi": "la rampe serre le ruisseau: un muret la tient côté aval"}
  ]
 }
