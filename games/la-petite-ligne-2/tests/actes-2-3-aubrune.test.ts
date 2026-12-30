@@ -24,7 +24,7 @@ const ACT_3 = 'ceux-qui-partent';
 const LONG_DASHES = new RegExp(`[${String.fromCharCode(0x2013, 0x2014)}]`);
 
 let loaded: Content | undefined;
-/** Le contenu se charge une fois par fichier; les meubles traversables sans rôle sont retirés. */
+/** Le contenu se charge une fois par fichier; les meubles traversables sont retirés, hors barrières et postes des plannings. */
 function aubruneContent(): Content {
   loaded ??= obstaclesOnly(
     contentWith((files) => {
