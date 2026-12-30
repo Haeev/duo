@@ -73,7 +73,7 @@ import type { InstallOutcome } from './games/installer';
 import { readReleaseNotes } from './games/release-notes';
 import type { UpdatesSnapshot } from './games/updater';
 import { beat, playedUntil } from './play-clock';
-import { launchGate } from '../shared/updates';
+import { launchGate, type GameUpdateView } from '../shared/updates';
 import { compareVersions } from '@duo/paquet';
 
 type InstallSuccess = Extract<InstallOutcome, { ok: true }>;
@@ -418,6 +418,8 @@ export class Platform {
   private blocked: { next: (() => Promise<unknown>) | null } | null = null;
   /** Historique demandé pendant une lecture: à relire ensuite. */
   private readonly historyStale = new Set<string>();
+  /** Jeux dont les fichiers se remplacent en ce moment, et la version posée. */
+  private readonly installing = new Map<string, string>();
   private readonly historyRetries = new Map<string, number>();
   private lastLayer: PlatformLayer['kind'] | null = null;
   private liaisonStarted = false;
@@ -1162,6 +1164,30 @@ export class Platform {
     return this.running === null && this.stopping === null;
   }
 
+  /** Ni partie, ni décompte vers une partie: les fichiers d'un jeu peuvent changer. */
+  mayReplaceGames(): boolean {
+    const counting = [this.sessions.own.salon, this.sessions.peer?.salon ?? null].some(
+      (salon) => (salon?.countdownEndsAt ?? null) !== null,
+    );
+    return this.canUpdate() && !counting;
+  }
+
+  /** Au repos et sans salon: la bibliothèque peut changer sous les joueurs. */
+  canRereadGames(): boolean {
+    return this.canUpdate() && this.salonView() === null;
+  }
+
+  /** Import, mise à jour ou réparation de ce jeu: aucune partie n'en démarre d'ici la fin. */
+  setInstalling(id: string, version: string, working: boolean): void {
+    if (working) {
+      this.installing.set(id, version);
+      // Déjà dit « C'est parti »: l'arrivée de l'autre lancerait la partie au milieu de l'installation.
+      const salon = this.salonView();
+      if (salon?.game.id === id && salon.selfReady) this.deps.liaison.setReady(false);
+    } else this.installing.delete(id);
+    this.publish();
+  }
+
   /** Avis de nouvelle version de Duo, ou `null` pour le retirer. */
   setAppUpdate(view: AppUpdateView | null): void {
     this.appUpdate = view;
@@ -1174,8 +1200,15 @@ export class Platform {
     this.publish();
   }
 
+  private updateOf(gameId: string): GameUpdateView | null {
+    const version = this.installing.get(gameId);
+    return version === undefined
+      ? (this.updates.games.get(gameId) ?? null)
+      : { kind: 'installing', version };
+  }
+
   private blockedByUpdate(gameId: string): boolean {
-    return launchGate(this.updates.games.get(gameId) ?? null, this.updates.check).kind !== 'open';
+    return launchGate(this.updateOf(gameId), this.updates.check).kind !== 'open';
   }
 
   /** Version que Duo fait tourner pour ce jeu, `null` s'il est absent. */
@@ -1250,6 +1283,9 @@ export class Platform {
         break;
       case 'unsupported':
         this.gameToast('install-unsupported', outcome.name, '');
+        break;
+      case 'busy':
+        this.gameToast('install-busy', '', '');
         break;
       case 'io':
         this.gameToast('install-failed', '', '');
@@ -1865,7 +1901,7 @@ export class Platform {
           ? null
           : { help: manifest.saves.help ?? null, onExit: manifest.saves.moments.includes('exit') },
       lastSave: this.saveSummary(manifest.id),
-      update: this.updates.games.get(manifest.id) ?? null,
+      update: this.updateOf(manifest.id),
     };
   }
 
