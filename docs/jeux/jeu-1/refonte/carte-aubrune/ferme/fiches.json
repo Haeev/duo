@@ -1192,7 +1192,7 @@
     "dirty": false,
     "effort": 0,
     "after": "bare",
-    "respawnDays": 7,
+    "respawnDays": 3,
     "takenText": "Laisse-leur le reste",
     "toGround": false,
     "rolls": 1,
@@ -5472,6 +5472,15 @@
  },
  "points": [
   {
+   "id": "paulin-a-la-barriere",
+   "tranche": 1,
+   "x": 162.5,
+   "y": 165.5,
+   "role": "poste",
+   "qui": "Paulin",
+   "pourquoi": "au gond de la barrière, côté chemin, hors du passage des bêtes"
+  },
+  {
    "id": "leon-au-foin",
    "tranche": 1,
    "x": 168,
@@ -5545,7 +5554,30 @@
      "activity": "sauter-dans-le-foin",
      "gesture": null
     }
-   ]
+   ],
+   "soir": {
+    "remplace": "jouer-sur-la-place",
+    "par": [
+     {
+      "from": 840,
+      "to": 1020,
+      "at": {
+       "point": "pl"
+      },
+      "activity": "jouer-sur-la-place",
+      "gesture": null
+     },
+     {
+      "from": 1020,
+      "to": 1140,
+      "at": {
+       "point": "leon-au-foin"
+      },
+      "activity": "sauter-dans-le-foin",
+      "gesture": null
+     }
+    ]
+   }
   },
   "paulin": {
    "remplace": "travailler-aux-champs",
@@ -5598,7 +5630,7 @@
     },
     {
      "from": 480,
-     "to": 1140,
+     "to": 1050,
      "at": {
       "point": "paulin-au-labour"
      },
@@ -5606,7 +5638,16 @@
      "gesture": null
     },
     {
-     "from": 1140,
+     "from": 1050,
+     "to": 1110,
+     "at": {
+      "point": "paulin-a-la-barriere"
+     },
+     "activity": "travailler-aux-champs",
+     "gesture": null
+    },
+    {
+     "from": 1110,
      "to": 1200,
      "at": {
       "seat": "tabouret-de-traite"
@@ -5628,15 +5669,15 @@
     },
     {
      "item": "lait-cremeux",
-     "price": 230
+     "price": 240
     },
     {
      "item": "caille-aux-mures",
-     "price": 430
+     "price": 450
     },
     {
      "item": "creme-aux-noisettes",
-     "price": 410
+     "price": 430
     }
    ]
   },
@@ -5650,7 +5691,7 @@
     },
     {
      "item": "gouter",
-     "price": 470
+     "price": 490
     }
    ]
   },
