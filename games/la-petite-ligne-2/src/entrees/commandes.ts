@@ -67,6 +67,8 @@ export interface ControlsOptions {
   readonly shownTarget?: ShownTarget;
   /** Les appuis dans l'ordre et à leur heure (`journal-des-touches.ts`); absent: ceux du pas. */
   readonly journal?: PressJournal;
+  /** Un appui gardé pendant le verrou est perdu, parce que la bulle a changé: l'écran le montre. */
+  readonly onLost?: () => void;
   /** Horloge en temps réel, en millisecondes (essais). */
   readonly now?: () => number;
   readonly tuning?: InputTuning;
@@ -337,6 +339,7 @@ export function createControls(options: ControlsOptions): Controls {
         if (free && waiting !== null) {
           // Une image figée ne le joue pas en retard: il ne vaut qu'autour de la fin du verrou.
           act = waiting === bubble && now() - unlockAt < tuning.actReleaseGuardMs;
+          if (waiting !== bubble) options.onLost?.();
           waiting = null;
           actLocked = false;
         } else if (free && !input.isDown('act')) actLocked = false;
