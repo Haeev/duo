@@ -1,0 +1,57 @@
+// Les braseros froids de la Grand-Rue (Combe-Veilleuse), en données seules: un geste les rallume,
+// le feu prend leur place, et l'aube les éteint.
+import { beforeAll, describe, expect, it } from 'vitest';
+import { aimOf } from '../src/simulation/briques/visee';
+import { absentObjects } from '../src/simulation/lieux/index';
+import { createPlaceState } from '../src/simulation/noyau/monde';
+import { newSim } from './aides';
+import { buildCombe, COMBE, type Combe } from './aides-combe';
+import { wait } from './aides-l3';
+import { put, send } from './aides-noyau';
+
+let combe: Combe;
+beforeAll(async () => {
+  combe = await buildCombe();
+});
+
+describe('les braseros froids de Combe-Veilleuse', () => {
+  it.each(['brasero-milieu', 'brasero-haut'])('%s se rallume et retombe à l’aube', (id) => {
+    const { content, place } = combe;
+    const fire = `${id}-feu`;
+    const object = place.map.objects.find((o) => o.id === id);
+    if (object === undefined) throw new Error(`${id} n'est pas posé`);
+    expect(place.map.objects.find((o) => o.id === fire)).toMatchObject({
+      type: 'brasero',
+      x: object.x,
+      y: object.y,
+    });
+    const sim = newSim(content);
+    const { world } = sim;
+    world.places[COMBE] = createPlaceState(content, place);
+    world.common.place = COMBE;
+    world.common.phase = 'day';
+    world.common.travel = null;
+    const facing = (): void => {
+      put(sim, 0, object.x, object.y - 1, Math.PI / 2);
+      put(sim, 1, 73, 209, 0);
+    };
+    facing();
+    wait(sim, 0.1);
+    expect(absentObjects(sim).has(fire)).toBe(true);
+    expect(aimOf(sim, 0)).toMatchObject({ id, verb: 'Rallumer', refusal: null });
+
+    for (let i = 0; i < 3 && !absentObjects(sim).has(id); i++) {
+      send(sim, 0, { type: 'act' });
+      wait(sim, 2);
+    }
+    expect(absentObjects(sim).has(id)).toBe(true);
+    expect(absentObjects(sim).has(fire)).toBe(false);
+    facing();
+    expect(aimOf(sim, 0)).toMatchObject({ id: fire, verb: 'Se réchauffer' });
+
+    world.common.day += 1;
+    wait(sim, 0.1);
+    expect(absentObjects(sim).has(id)).toBe(false);
+    expect(absentObjects(sim).has(fire)).toBe(true);
+  });
+});
