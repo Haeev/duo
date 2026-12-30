@@ -1167,6 +1167,9 @@
   height: 2.5rem;
   animation: none;
 }
+.lpl-ui .needs--inline .need--zero {
+  margin: 0;
+}
 .lpl-ui .needs--inline .need .ic {
   width: 1.125rem;
   height: 1.125rem;

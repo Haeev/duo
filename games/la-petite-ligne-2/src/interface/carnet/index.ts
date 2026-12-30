@@ -59,6 +59,7 @@ export interface CarnetTabs {
   render(tab: TabId, world: ReadonlyWorld, local: PlayerIndex): TabPages;
   signature(tab: TabId, world: ReadonlyWorld, local: PlayerIndex): string;
   key(tab: TabId, code: string, shift: boolean, world: ReadonlyWorld, local: PlayerIndex): boolean;
+  topic(tab: TabId, world: ReadonlyWorld, local: PlayerIndex): string;
   hints(tab: TabId): readonly TabHint[];
   closed(world: ReadonlyWorld, local: PlayerIndex): void;
   /** Une annonce « À lire » attend: l'onglet Quêtes se place dessus (une fois), et l'on rend vrai. */
@@ -134,6 +135,7 @@ export function createCarnetTabs(options: CarnetTabsOptions): CarnetTabs {
     render: (tab, w, l) => tabs[tab].render(w, l),
     signature: (tab, w, l) => tabs[tab].signature(w, l),
     key: (tab, code, shift, w, l) => tabs[tab].key(code, shift, w, l),
+    topic: (tab, w, l) => tabs[tab].topic?.(w, l) ?? '',
     hints: (tab) => tabs[tab].hints(),
     closed(w, l) {
       for (const tab of Object.values(tabs)) tab.closed(w, l);

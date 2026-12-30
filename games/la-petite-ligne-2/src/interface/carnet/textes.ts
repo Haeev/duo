@@ -109,6 +109,8 @@ export const CARNET_TEXTS = {
   },
   map: {
     label: 'Carte de {lieu}',
+    /** Pour un lecteur d'écran, à l'ouverture: les lieux se disent ensuite un par un, au curseur. */
+    places: '{n} lieux. Tu es près de\u00a0: {lieu}',
     none: 'Pas encore de plan pour ce lieu',
     you: 'Toi',
     other: 'L’autre joueur',

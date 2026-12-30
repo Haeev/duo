@@ -479,6 +479,8 @@ export const TEXTS = {
     nothing: 'Choisis une case',
     /** Pour un lecteur d'écran: la pile prise attend sa place. */
     twinSaid: '{nom}, {i} sur {n}',
+    /** Un refus qui arrive quand on vise déjà autre chose: il dit de quoi il parle. */
+    lateRefusal: '{objet}\u00a0: {raison}',
     heldSaid: '{objet}, en main\u00a0: choisis où le poser',
   },
   /** « Déjà raconté »: relecture des conversations et des scènes, onglet Quêtes (`carnet/recits.ts`). */
