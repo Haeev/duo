@@ -155,7 +155,7 @@ def pre_ferme(version, els):
 
 def mufle(e):
     """Le bout du nez: une bête regarde le sud à la rotation 0, comme une façade."""
-    l = 1.32 if MF.modele(e['type'])[0][1] == 3 else 1.0
+    l = 1.4 if MF.modele(e['type'])[0][1] == 3 else 1.0
     dx, dy = ((0, 1), (1, 0), (0, -1), (-1, 0))[e['rotation']]
     return e['x'] + dx * l, e['y'] + dy * l
 
