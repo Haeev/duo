@@ -10,6 +10,7 @@ import type { Content } from '../donnees/charger';
 import type { CalendarEventDef } from '../donnees/schemas/temps';
 import type { ReadonlyWorld } from '../etat/monde';
 import { eventsOn } from '../simulation/monde/agenda';
+import { feastMissed } from '../simulation/quetes/lecture';
 import type { PlayerIndex } from '../donnees/schemas/communs';
 import { tram } from '../simulation/tramway/porte';
 import { el, setText, show } from './dom';
@@ -107,7 +108,7 @@ function lineOf(event: CalendarEventDef, when: AgendaWhen, day: number): AgendaL
 
 /**
  * Ce qu'il faut annoncer maintenant au lieu courant: les événements annoncés d'aujourd'hui qui ne
- * sont pas finis (en cours d'abord), puis ceux de demain (`common.outlook`). Pur, testé.
+ * sont ni finis ni manqués (en cours d'abord), puis ceux de demain (`common.outlook`). Pur, testé.
  */
 export function agendaLines(content: Content, world: ReadonlyWorld): AgendaLine[] {
   const { place, day } = world.common;
@@ -121,6 +122,8 @@ export function agendaLines(content: Content, world: ReadonlyWorld): AgendaLine[
     // Toute la journée (`from === to`): jusqu'à l'aube suivante.
     const end = from === to ? 1440 : sinceDawn(to, dawn);
     if (now >= end && end > start) continue;
+    // L'avis et le carnet la disent manquée: l'agenda n'y invite plus.
+    if (feastMissed(world, content, event, place)) continue;
     today.push(lineOf(event, now >= start ? 'now' : 'today', day));
   }
   today.sort((a, b) => (a.when === b.when ? 0 : a.when === 'now' ? -1 : 1));

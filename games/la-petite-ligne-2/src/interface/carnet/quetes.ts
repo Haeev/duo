@@ -14,6 +14,7 @@ import type { QuestLineRead } from './lectures';
 import { AGENDA_UI, agendaLineNode, type AgendaLine } from '../annonce';
 import { DIRECTION_KEYS, type Tab, type TabDeps } from './onglet';
 import type { StoryReader } from './recits';
+import { factsRevision } from './revision-faits';
 import { CARNET_TEXTS } from './textes';
 
 const T = CARNET_TEXTS.quests;
@@ -674,7 +675,7 @@ export function createQuestsTab(
         follow.get(),
         selected,
         // Les marques « à lire »: ce que chacun a entendu ou relu passe par la mémoire des faits.
-        Object.keys(world.progress.memory).length,
+        factsRevision(world),
       ]);
     },
     key(code, _shift, world, local) {
