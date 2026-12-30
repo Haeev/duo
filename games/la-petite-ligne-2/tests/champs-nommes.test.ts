@@ -37,10 +37,24 @@ function champsDe(cible: unknown): string[] {
   return [...champs].filter((champ) => !champ.endsWith('Schema')).sort();
 }
 
+/**
+ * Champs d'objet de sac que leur schéma ne dit pas encore, et pourquoi. L'exception s'efface d'elle-même:
+ * dès que le schéma le dit, l'essai demande de la retirer d'ici.
+ */
+const A_DIRE: Readonly<Record<string, string>> = {
+  ticket:
+    '`fare.ticket` de `schemas/tramway.ts` (« objet qui vaut un trajet ») y reste en `IdSchema`: le fichier est tenu par la session du tramway (décision de la maître, 30 décembre 2026), qui le passera en `ItemIdSchema`.',
+};
+
 describe('champs qui nomment un objet de sac', () => {
   it('FL02: la règle des réserves suit les schémas, ni plus ni moins', () => {
-    expect([...CLES_D_OBJET].sort()).toEqual(champsDe(ItemIdSchema));
-    expect(champsDe(ItemIdSchema).length, 'schémas lus').toBeGreaterThan(8);
+    const dits = champsDe(ItemIdSchema);
+    expect(dits.length, 'schémas lus').toBeGreaterThan(8);
+    expect(
+      Object.keys(A_DIRE).filter((champ) => dits.includes(champ)),
+      'le schéma le dit maintenant: retire l’exception de A_DIRE',
+    ).toEqual([]);
+    expect([...CLES_D_OBJET].sort()).toEqual([...dits, ...Object.keys(A_DIRE)].sort());
   });
 
   it('FL02: aucun ne nomme aussi un meuble, qui échapperait alors à la règle', () => {
