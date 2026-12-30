@@ -1,0 +1,174 @@
+# Objets d'abandon de Combe-Veilleuse. ÉTUDE: rien n'est livré.
+#
+# Ajouter un objet: une entrée `[[modeles]]`; sa `sorte` est une fonction de `combe.py` (`SORTES`).
+# Une enseigne de plus: copier une entrée `enseigne` et changer `lignes` (ce qu'on lit, ce qui est parti).
+
+# Rien au-dessus de L* 66 ni de 25 % de saturation (10-ressenti-lugubre.md, P3), sauf `[teintes_franches]`.
+[teintes]
+bois_gris = ["#847D73", "#736C62", "#5F5951"]
+bois_clair = ["#968E81"]
+fer = ["#3F4546", "#525859"]
+fonte = ["#3E4A47", "#2F3937"]
+rouille = ["#6F5A50"]
+pierre = ["#8C9487", "#7B8377", "#858D80"]
+mousse = ["#5F6A53"]
+vase = ["#4B4A41"]
+feuille_morte = ["#79685A", "#6A5B50", "#837263"]
+ombre = ["#171E1F"]
+email = ["#999F97"]
+lettre = ["#1F2829"]
+lettre_partie = ["#9C958A"]
+peint_vert = ["#7F8B80", "#788479", "#869287"]
+peint_brun = ["#8E8276", "#867A6F", "#968A7E"]
+peint_bleu = ["#7B878D", "#748086", "#828E94"]
+ardoise = ["#5F6671", "#555C67", "#6A717C"]
+eau = ["#5C6D6C", "#8A9896"]
+poil_chatte = ["#81868A", "#565B60"]
+poil_chevre = ["#918A80", "#6E675E", "#46413C"]
+poil_clair = ["#9FA09B"]
+mufle = ["#8D7873", "#4A4340"]
+sabot = ["#33302C"]
+corne = ["#7F776A"]
+cuir = ["#5C4B42"]
+oeil = ["#151A1B"]
+
+# Les seules couleurs franches, chacune avec sa raison.
+[teintes_franches]
+laiton = { tons = ["#AA8648", "#866839"], raison = "le samovar et le grelot: le quai est l'ancre chaude du village (P7), le grelot est le seul reste des Vernet" }
+the = { tons = ["#8A4B28"], raison = "deux tasses pleines: le thé est encore chaud, quelqu'un vit là" }
+oeil_chatte = { tons = ["#C9B860"], raison = "à 18 m, deux points clairs font une chatte d'une tache grise" }
+
+[[modeles]]
+id = "hand-cart-broken"
+sorte = "charrette"
+graine = 6011
+budget = 640
+pourquoi = "charrette à bras tombée sur son essieu, une roue en moins: le dernier déménagement s'est arrêté dans la cour de la gare. Le duo la remontera"
+
+[[modeles]]
+id = "hand-cart"
+sorte = "charrette"
+graine = 6011
+roues = 2
+budget = 900
+pourquoi = "la même, sa roue remise: l'état d'après la réparation à deux"
+
+[[modeles]]
+id = "cart-wheel"
+sorte = "roue_seule"
+graine = 6021
+budget = 340
+pourquoi = "la roue qui manque, 80 cm, couchée dans la friche un bord sur une pierre: c'est elle que l'on cherche"
+
+[[modeles]]
+id = "shop-sign-fruitiere"
+sorte = "enseigne"
+graine = 6031
+large = 2.3
+haut = 0.42
+bas = 2.33
+avance = 0.12
+fond = "peint_vert"
+lignes = [["FRUITI", "ERE"]]
+mural = true
+budget = 330
+pourquoi = "enseigne de la fruitière, sur le bandeau de sa devanture: on lit encore FRUITI, le reste n'est qu'une ombre de peinture"
+
+[[modeles]]
+id = "shop-sign-tabac"
+sorte = "enseigne"
+graine = 6041
+large = 2.3
+haut = 0.42
+bas = 2.33
+avance = 0.12
+fond = "peint_brun"
+lignes = [["TAB", "AC"]]
+mural = true
+budget = 220
+pourquoi = "enseigne du tabac, clouée sur le bandeau de la devanture close: TAB, puis plus rien"
+
+[[modeles]]
+id = "shop-sign-auberge"
+sorte = "enseigne"
+graine = 6051
+large = 1.6
+haut = 0.56
+bas = 2.85
+penche = 17.0
+fond = "peint_bleu"
+lignes = [["AUBERGE", ""], ["DU REL", "AIS"]]
+mural = true
+budget = 560
+pourquoi = "enseigne de l'auberge: le crochet de droite a lâché, elle pend de travers sur sa patte du bas. Le duo la raccroche"
+
+[[modeles]]
+id = "platform-sign-combe"
+sorte = "panneau_gare"
+graine = 6061
+budget = 640
+pourquoi = "panneau de quai au nom de Combe-Veilleuse, lu des deux côtés: du train et de la halle. Émile l'essuie, il est écaillé mais entier"
+
+[[modeles]]
+id = "samovar-table"
+sorte = "samovar"
+graine = 6071
+budget = 800
+pourquoi = "le samovar d'Émile, sa théière et deux tasses pleines au bout du quai: le seul signe de vie de l'arrivée"
+
+[[modeles]]
+id = "weighbridge"
+sorte = "pont_bascule"
+graine = 6081
+budget = 200
+pourquoi = "tablier du pont-bascule, 3 cm au-dessus du sol: les wagonnets d'ardoise y passaient, on roule et on marche dessus"
+
+[[modeles]]
+id = "weigh-hut"
+sorte = "guerite"
+graine = 6091
+budget = 900
+pourquoi = "guérite de pesée: par la baie du sud on voit le cadran arrêté sur le dernier chargement et le levier à tirer"
+
+[[modeles]]
+id = "sluice-gate"
+sorte = "vanne"
+graine = 6101
+budget = 380
+pourquoi = "vanne du lavoir, pelle baissée: le volant est à hauteur de main, tourné vers celui qui le manœuvre"
+
+[[modeles]]
+id = "wash-basin"
+sorte = "bassin"
+graine = 6111
+budget = 300
+pourquoi = "bassin du lavoir à sec, vase et feuilles mortes, le trait vert de l'ancien niveau d'eau"
+
+[[modeles]]
+id = "wash-basin-full"
+sorte = "bassin"
+graine = 6111
+eau = true
+budget = 300
+pourquoi = "le même, l'eau revenue une fois la vanne levée à deux"
+
+[[modeles]]
+id = "cat-grey"
+sorte = "chatte"
+graine = 6121
+budget = 420
+pourquoi = "la chatte grise du fournil, 25 cm au dos, queue levée: une vie qui n'est pas partie"
+
+[[modeles]]
+id = "cat-grey-asleep"
+sorte = "chatte_en_rond"
+graine = 6131
+budget = 260
+pourquoi = "la même, endormie en rond: le jour dans le four froid, un soir sur trois près du poêle"
+
+[[modeles]]
+id = "goat-grey"
+sorte = "chevre"
+graine = 6141
+budget = 480
+pourquoi = "Cabriole, 70 cm au garrot, le collier à grelot des Vernet au cou: elle explique le grelot qu'on entend de loin"

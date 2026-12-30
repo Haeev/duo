@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "id": "g2",
+  "nom": "auberge du Relais",
+  "detail": "la plus longue façade de la rue, huit baies, une vitre en étoile; au-dessus de la porte, le mur est nu; l'enseigne pendue à un crochet est un décor à part, qu'on raccroche",
+  "emprise": {
+    "largeur": 17,
+    "profondeur": 10
+  },
+  "budget": 6800,
+  "niveaux": 2,
+  "finition": "crepi",
+  "couleurs": {
+    "murs": "enduit_gris",
+    "toit": "ardoise",
+    "volets": "rouge_passe",
+    "porte": "rouge_passe"
+  },
+  "toit": {
+    "forme": "deux-pans",
+    "pente": 32,
+    "faitage": "est-ouest"
+  },
+  "porte": {
+    "facade": "sud",
+    "position": 0.47,
+    "modele": "pleine"
+  },
+  "facades": {
+    "sud": {
+      "rdc": [
+        "fenetre-close",
+        "fenetre-close",
+        "porte",
+        "fenetre-pendue",
+        "fenetre-close"
+      ],
+      "etage": [
+        "fenetre-close",
+        "fenetre-etoile",
+        "fenetre-guingois",
+        "fenetre-close"
+      ]
+    },
+    "est": {
+      "rdc": [
+        "fenetre-close"
+      ]
+    },
+    "nord": {
+      "rdc": [
+        "fenetre-close",
+        "fenetre-close",
+        "fenetre-close"
+      ]
+    },
+    "ouest": {
+      "rdc": [
+        "fenetre-close",
+        "fenetre-close"
+      ],
+      "etage": [
+        "fenetre-close",
+        "fenetre-pendue"
+      ]
+    }
+  },
+  "options": [
+    {
+      "piece": "cheminee",
+      "forme": "souche",
+      "position": 0.14
+    },
+    {
+      "piece": "cheminee",
+      "forme": "souche",
+      "position": 0.86
+    }
+  ],
+  "abandon": {
+    "manque": 0.03,
+    "glisse": 0.08,
+    "creux": 0.18
+  }
+}
