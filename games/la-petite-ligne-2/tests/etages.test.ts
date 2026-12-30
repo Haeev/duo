@@ -9,6 +9,7 @@ import {
   type Assise,
   assisesDe,
   calculerEtages,
+  direEtages,
   type Etages,
   EtagesSchema,
   fautesLiaisons,
@@ -16,6 +17,7 @@ import {
 } from '../outils/lieu/etages';
 import { ErreurPlan, type PlanSource } from '../outils/lieu/schema';
 import { chargerContexte, dossierGabarit, dossierPlan, lirePlan } from '../outils/lieu/source';
+import { erreursHorsJson } from '../outils/coherence';
 import { composer } from '../outils/lieu/composer';
 import { validerPlan } from '../outils/lieu/valider';
 import { planToMap } from '../outils/plan-vers-lieu';
@@ -210,6 +212,15 @@ describe('un plan en pente refusé en clair', () => {
         .join() ?? '';
     expect(dit({ talus: { ...combe.talus, pente: 2 } })).toBe('2: entre 0.2 et 0.7 attendu');
     expect(dit({ murs: [{ ...combe.murs[0], pts: [[0, 0]] }] })).toBe('deux points au moins');
+  });
+
+  it('la cohérence juge le plan avec ses bâtiments, et dit ses erreurs même en JSON', () => {
+    expect(erreursHorsJson([], direEtages(combe, W, H, batiments))).toEqual([]);
+    const sansMurs = direEtages({ ...combe, murs: [] }, W, H, batiments);
+    const haute = { dit: 'pente', valeur: 9, sens: 'max', seuil: 6, tenu: false } as const;
+    const [voie, mur] = erreursHorsJson([haute], sansMurs);
+    expect(voie).toMatch(/^ERREUR {2}voies en hauteur: /);
+    expect(mur).toMatch(/^ERREUR {2}relief en étages: .*sans mur déclaré/);
   });
 
   it('le gabarit commenté passe tel quel', () => {

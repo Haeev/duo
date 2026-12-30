@@ -24,7 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fabriquer } from './lieu/chaine.ts';
 import { controlerLieu, jsonReleve, markdownReleve, texteReleve } from './lieu/releve-coherence.ts';
-import { direEtages } from './lieu/etages.ts';
+import { assisesDe, direEtages } from './lieu/etages.ts';
 import { ErreurPlan } from './lieu/schema.ts';
 import { chargerContexte, chargerVoies, dossierPlan, lirePlan, PAQUET } from './lieu/source.ts';
 import { direMesure, mesurerVoiesHautes, type MesureHaute } from './lieu/voies-hautes.ts';
@@ -274,6 +274,19 @@ function voiesHautes(lieu: string): MesureHaute[] {
   return regles === undefined ? [] : mesurerVoiesHautes(lirePlan(dossierPlan(lieu)), regles);
 }
 
+/** Les erreurs que le relevé en JSON ne porte pas: voies en hauteur et relief en étages. */
+export function erreursHorsJson(
+  hautes: readonly MesureHaute[],
+  relief: readonly string[],
+): string[] {
+  return [
+    ...hautes.filter((m) => !m.tenu).map((m) => `ERREUR  voies en hauteur: ${direMesure(m)}`),
+    ...relief
+      .filter((ligne) => ligne.startsWith('ERREUR'))
+      .map((ligne) => `ERREUR  relief en étages: ${ligne.slice('ERREUR'.length).trim()}`),
+  ];
+}
+
 async function main(args: readonly string[]): Promise<number> {
   const [lieu, cible] = args.filter((arg) => !arg.startsWith('--'));
   const inconnue = args.find((arg) => arg.startsWith('--') && !OPTIONS.includes(arg));
@@ -289,11 +302,16 @@ async function main(args: readonly string[]): Promise<number> {
     dire('\nvoies en hauteur (m):');
     for (const m of hautes) dire(`  ${m.tenu ? 'tenu  ' : 'ERREUR'}  ${direMesure(m)}`);
   }
-  const { etages, lieu: fiche } = lirePlan(dossierPlan(lieu));
+  const { etages, lieu: fiche, batiments } = lirePlan(dossierPlan(lieu));
   const relief =
     cible !== undefined || etages === undefined
       ? []
-      : direEtages(etages, fiche.taille.largeur, fiche.taille.hauteur);
+      : direEtages(
+          etages,
+          fiche.taille.largeur,
+          fiche.taille.hauteur,
+          assisesDe(batiments.batiments),
+        );
   if (relief.length > 0 && !args.includes('--json'))
     dire(['\nrelief en étages:', ...relief.map((ligne) => `  ${ligne}`)].join('\n'));
   const arbres = cible === undefined && !args.includes('--json') ? await arbresDuLieu(lieu) : [];
@@ -317,6 +335,9 @@ async function main(args: readonly string[]): Promise<number> {
     relief.some((ligne) => ligne.startsWith('ERREUR')) ||
     arbres.some((a) => a.gravite === 'erreur') ||
     releve.rapports.some((r) => r.diagnostics.some((d) => d.gravite === 'erreur'));
+  // En JSON, ces mesures ne sont pas dans le relevé: leurs erreurs se disent à côté, sur la sortie d'erreur.
+  if (args.includes('--json'))
+    for (const ligne of erreursHorsJson(hautes, relief)) process.stderr.write(`${ligne}\n`);
   return args.includes('--strict') && erreurs ? 1 : 0;
 }
 
