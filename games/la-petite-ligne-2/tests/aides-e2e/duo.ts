@@ -169,6 +169,14 @@ function watchTheDark(): void {
   let since = 0;
   let shown = false;
   let place: string | null = null;
+  // Jeu servi par une autre origine (le tramway, par Vite): la page de Duo ne se lit pas, on compte
+  // dès l'ouverture du cadre.
+  let parentPage: Document | null = null;
+  try {
+    parentPage = window.parent.document;
+  } catch {
+    parentPage = null;
+  }
   const look = (): void => {
     const probe = (
       window as unknown as { __lplSonde?: { lit(): boolean; placeId(): string | null } }
@@ -179,7 +187,8 @@ function watchTheDark(): void {
     if (!shown) {
       since = now;
       shown =
-        window.parent.document.querySelector<HTMLElement>('.vue')?.dataset.statut === 'running';
+        parentPage === null ||
+        parentPage.querySelector<HTMLElement>('.vue')?.dataset.statut === 'running';
     }
     if (!lit && watch.lit) {
       since = now;
