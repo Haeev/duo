@@ -280,6 +280,8 @@ export function promptModel(
   const otherName = world.players[other].name;
   // Dans le train: la touche d'action passe la scène quand les deux l'ont demandé.
   if (world.common.phase === 'arrival') return null;
+  // Déjà à quai: une descente de trois secondes, rien à passer.
+  if (world.common.phase === 'travel' && travel?.arrival?.berthed === true) return null;
   if (world.common.phase === 'travel') {
     const skip = travel?.skip;
     const waiting = skip?.[local] === true && !skip[other];

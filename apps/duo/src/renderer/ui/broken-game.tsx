@@ -6,7 +6,8 @@ import { t } from '../textes';
 import { Icon } from './components';
 import { UpdateBanner } from './update-banner';
 
-function explain(game: BrokenGameView): string {
+/** Pourquoi, et quoi faire. */
+export function explain(game: BrokenGameView): string {
   const { state, name } = game;
   switch (state) {
     case 'mending':
@@ -24,6 +25,8 @@ function explainFailure({ why, name }: BrokenGameView): string {
   switch (why) {
     case 'held':
       return t.abime.tenu(name);
+    case 'stuck':
+      return t.abime.muet(name);
     case 'taken':
       return t.abime.repris(name);
     case 'refused':

@@ -47,6 +47,16 @@
     "schedule": [
       {
         "from": 1200,
+        "to": 1315,
+        "at": {
+          "point": "poste-ronde",
+          "facing": "east"
+        },
+        "activity": "veiller-la-rue",
+        "gesture": null
+      },
+      {
+        "from": 1315,
         "to": 300,
         "at": {
           "point": "poste-veilleur",

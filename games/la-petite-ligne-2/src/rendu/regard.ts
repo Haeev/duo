@@ -40,6 +40,13 @@ export const SCENE_LOOK = {
    * pas suit l'image, il ne doit pas tourner longtemps avec elle (JE03, JH06).
    */
   leaveHalfLife: 0.06,
+  /** Au plus, ce que la vue tourne alors en une image (degrés): vite, mais pas une coupe. */
+  leaveMaxTurnDeg: 30,
+  /**
+   * Un plan cadré ne se montre qu'à qui en est à moins de tant (m): plus loin, le regard s'arrête en
+   * chemin, et son cadrage montrerait un bout de sol où l'on ne voit ni l'objet ni soi (JL03).
+   */
+  framedDistance: 28,
   /** Au-delà (m), on ne quitte pas le joueur: la vue traverserait le bourg. */
   maxDistance: 45,
   /** Vitesse du joueur (m/s) à partir de laquelle sa vue lui revient. */
@@ -92,7 +99,9 @@ export function focusFor(
   if (refused === suggested.key) return null;
   const dx = suggested.x - target.x;
   const dy = suggested.y - target.y;
-  if (Math.hypot(dx, dy) > SCENE_LOOK.maxDistance) return null;
+  const framed = (suggested.view ?? null) !== null;
+  if (Math.hypot(dx, dy) > (framed ? SCENE_LOOK.framedDistance : SCENE_LOOK.maxDistance))
+    return null;
   for (let t = 1; t > 0; t -= SCENE_LOOK.backStep) {
     const x = target.x + dx * t;
     const y = target.y + dy * t;

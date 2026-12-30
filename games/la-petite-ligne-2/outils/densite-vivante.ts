@@ -20,7 +20,7 @@ import { TILE_SETTINGS } from '../src/rendu/lieu/reglages-tuiles.ts';
 
 const PAQUET = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 /** Les heures de la mesure (cahier 12-densite, 1.4), un mardi. */
-const HEURES = [495, 735, 900, 1080, 1320] as const;
+const HEURES = [420, 495, 735, 900, 1080, 1155, 1245, 1320] as const;
 const MARDI = 9;
 /** Clients: plusieurs parties, et l'on garde celle qui en assied le moins. */
 const GRAINES = [7, 101, 202] as const;

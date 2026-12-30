@@ -134,6 +134,8 @@ terre_billon = ["#B08D62", "#A5835B", "#BA986C"]
 terre_billon_dessus = ["#C29F73"]
 terre_mouillee = ["#77593F", "#6C5039", "#826347"]
 terre_mouillee_dessus = ["#8A694B"]
+terre_bechee = ["#94754F", "#86683F", "#A08059"]
+herbe_folle = ["#7E9A4A", "#92AB55", "#6D8A41"]
 flaque = ["#7C9AA6"]
 tige = ["#6F8F45", "#628240"]
 herbe = ["#9DBB5B", "#8BAA52"]
@@ -143,7 +145,7 @@ coquelicot = ["#C5443D", "#D2523F"]
 coeur = ["#3A302B"]
 ombelle = ["#F3EDE0", "#E9E0C8"]
 bouton_or = ["#D4A33E"]
-mure = ["#2E2233", "#C0304A", "#4A2F4F"]
+mure = ["#6E3A8C", "#D03A55", "#4A2F4F"]
 tige_ronce = ["#94505A", "#A35C5E", "#87485A"]
 epine = ["#C9A27A"]
 
@@ -389,6 +391,14 @@ fut = { hauteur = 2.0, rayon = 0.22, pans = 6, sinuosite = 0.2, penche = 0.3 }
 houppier = { rayon = 1.5, hauteur = 1.4, festons = 3, segments = 8, rangs = 3, dome = 0.6, dents = 0.28, tete = { haut = 0.3, rayon = 0.66 }, etages = [{ masses = 4, haut = [0.04, 0.14], ecart = 0.66, rayon = [0.44, 0.52] }] }
 pourquoi = "l'arbre du verger: bas, tordu, penché par le vent d'ouest, houppier rond et large sur quatre branches ouvertes, pommes à portée de main"
 
+[essences.saule]
+feuillage = "feuille_saule"
+ecorce = "ecorce_frene"
+fut = { hauteur = 2.4, rayon = 0.27, pans = 7, sinuosite = 0.1, penche = 0.25 }
+houppier = { rayon = 1.6, hauteur = 1.7, festons = 1, segments = 6, segments_festons = 5, rangs = 3, dome = 0.6, dents = 0.3, tete = { haut = 0.5, rayon = 0.68 }, etages = [{ masses = 5, haut = [0.12, 0.26], ecart = 0.62, rayon = [0.44, 0.52] }] }
+rideaux = { plis = 10, ouverture = 3.0, bas = 0.8 }
+pourquoi = "l'arbre des berges, taillé en têtard: fût court et gris, tête ronde vert tendre d'où les rameaux retombent en rideaux, presque jusqu'à l'eau"
+
 # ---------------------------------------------------------------- arbres allégés (états `far`, `shade`)
 # Un arbre qui liste ces états reçoit des versions allégées tirées de la même graine: même fût,
 # mêmes branches et mêmes masses aux mêmes places, sans racines, à moins de pans. Le rendu s'en
@@ -460,6 +470,12 @@ variantes = [{ suffixe = "b", graine = 1217, taille = 0.93 }]
 etats = ["stump", "winter", "far", "shade"]
 
 [[modeles]]
+id = "willow-tree"
+famille = "arbre"
+essence = "saule"
+graine = 127
+
+[[modeles]]
 id = "apple-tree"
 famille = "arbre"
 essence = "pommier"
@@ -476,7 +492,7 @@ famille = "buisson"
 forme = "fourre"
 feuillage = "feuille_ronce"
 # Mûres: une grappe de 4 ou 5 sur le haut d'un arc (`nombre` grappes), noires et rouges.
-fruits = { teinte = "mure", nombre = 6, rayon = 0.037 }
+fruits = { teinte = "mure", nombre = 6, rayon = 0.085 }
 tiges = 6
 rayon = 0.6
 hauteur = 0.72
@@ -1051,13 +1067,22 @@ sorte = "epouvantail"
 graine = 1229
 pourquoi = "épouvantail de 1,70 m (un homme) planté dans un carré de légumes: bras ouverts à 1,19 m du sol (envergure de 1 m), tunique de toile rapiécée, tête de sac, chapeau de paille; il fait face au sud, côté d'où l'on vient"
 
+# Planche de jardin: ses cotes sont ici (une planche de 4 x 2 m: copie l'entrée, change `id` et `planche`,
+# puis sa fiche de meuble). Les fiches restent à l'échelle: `size` = `planche`.
 [[modeles]]
 id = "bordered-bed"
 famille = "meuble"
 sorte = "planche-de-jardin"
 graine = 1237
-budget = 280
-pourquoi = "planche de jardin de 3 x 2 m d'une pièce: la terre va jusqu'aux planches et dans les coins"
+budget = 420
+planche = [3.0, 2.0]
+bordure = 0.15
+terre = 0.05
+restes = 3
+herbes = 12
+# L'épouvantail, la bêche et la touffe à cueillir de la planche du cantonnier.
+epargne = [[-0.5, 0.0], [1.0, -0.5], [1.0, 0.5]]
+pourquoi = "planche de jardin de 3 x 2 m d'une pièce, abandonnée: terre sombre jusque dans les coins, restes de rangs et mauvaises herbes"
 
 [[modeles]]
 id = "bed-border"

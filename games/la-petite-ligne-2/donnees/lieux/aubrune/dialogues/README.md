@@ -12,3 +12,8 @@ Un fichier JSON par dialogue, nommé `<habitant>-<sujet>.json`. Gabarit comment�
 6. Aucun code: `pnpm exec vitest run tests/souvenir-de-tenue.test.ts tests/habitants-aubrune.test.ts` valide les ids de pièces et d'étiquettes (validateur `checkCondition`).
 7. La condition lit la tenue au moment de parler: un joueur qui la quitte ne l'entend pas, celui qui la porte l'entend à la prochaine conversation, une seule fois.
 8. Pour la tenue de l'autre joueur, ou un fait de tenue plus durable, ce n'est pas ce gabarit: demande un fait au registre de souvenirs.
+
+## Recette: dire combien il manque
+
+1. Écris `{manque}` dans la réplique de refus (« Il te manque {manque}. »): le jeu y met ce qui manque dans la bourse de qui parle. Le dialogue ne demande qu'un prix (un seul `take_money`), sinon le chargement refuse.
+2. Sépare les causes: sur l'`otherwise` du bloc payant, un `branch` avec `money_at_least` au même prix mène à « Tes poches sont pleines », le reste au manque. Modèle: `rosalie-confiture.json`; test: `tests/manque.test.ts`.
