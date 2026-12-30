@@ -11,16 +11,17 @@ import { PlaceSlowSchema, type PlaceSlow, type PlaceState } from '../src/etat/li
 import { ProgressSchema, WorkKeySchema, type ProgressState } from '../src/etat/progression';
 import { BUDGET_BYTES } from '../src/reseau/canaux';
 import { createPlaceAssembler } from '../src/reseau/etat-lieu';
-import { keyedParts, KeyedPartSchema } from '../src/reseau/par-cles';
+import { keyedParts, KeyedPartSchema, MAX_PARTS } from '../src/reseau/par-cles';
 import { createProgressAssembler, progressParts } from '../src/reseau/progression';
 import { NET_SETTINGS } from '../src/reseau/reglages';
 import { byteLength } from '../src/reseau/tranches';
 import { snapshotOf } from '../src/sauvegarde/sauvegarde';
+import { DIALOGUES } from '../src/simulation/dialogues/reglages';
 import { isDish } from '../src/simulation/quetes/auteurs';
 import { remember, signFact } from '../src/simulation/regles/memoire';
 import { RULES } from '../src/simulation/regles/reglages';
 import { gameDataFiles, newSim } from './aides';
-import { openHautefonte } from './aides-hautefonte';
+import { HAUTEFONTE, openHautefonte } from './aides-hautefonte';
 import { contextOf } from './aides-l3';
 import { weights, worstPlace } from './aides-lieu-au-pire';
 import { playedPlaces, worstHands, worstProgress } from './aides-progression';
@@ -28,6 +29,8 @@ import { playedPlaces, worstHands, worstProgress } from './aides-progression';
 /** Comme dans `tailles.test.ts`. */
 const HANDS_MAX = 2560;
 const SAVE_BUDGET = 512 * 1024;
+/** Le nombre de morceaux que l'hôte signale (`hote.ts`): le pire du contenu reste dessous. */
+const PARTS_WARNED = Math.ceil(MAX_PARTS * NET_SETTINGS.partsWarnShare);
 
 const content = playedPlaces(loadContent(gameDataFiles()));
 const progress = worstProgress(content);
@@ -38,6 +41,62 @@ const places = Object.fromEntries(
   ]),
 );
 const facts = Object.keys(progress.memory);
+/** Le jeu avec Hautefonte, montée une seule fois. */
+let mounted: Promise<Content> | null = null;
+const withHautefonte = (): Promise<Content> => (mounted ??= openHautefonte().then(playedPlaces));
+
+/**
+ * Les fichiers de la simulation qui écrivent un fait, et les débuts de clé qu'on doit leur trouver au
+ * pire cas. Vide: la clé vient d'une donnée (`collectFacts`) ou de l'appelant.
+ */
+const WRITERS: Readonly<Record<string, readonly string[]>> = {
+  'besoins/parfum.ts': ['besoins.parfum'],
+  'besoins/repas.ts': ['besoins.repas'],
+  'briques/reveil.ts': ['sommeil.reveil-choisi', 'sommeil.reveil-tot.j0'],
+  'commandes/index.ts': [
+    'commande',
+    'commande-ligne',
+    'commande-livre',
+    'courrier',
+    'objets.obtenu',
+  ],
+  'commerces/faits.ts': ['commerces', 'ventes'],
+  'courses/index.ts': ['courses'],
+  'cuisine/index.ts': ['cuisine.recette'],
+  'demandes/index.ts': ['demandes'],
+  'dialogues/amitie.ts': ['amitie'],
+  'dialogues/conversation.ts': ['dialogues', 'entendu', 'refus', DIALOGUES.postponedPrefix],
+  'elevage/abri.ts': ['elevage'],
+  'fabrication/index.ts': ['fabrication.plan', 'fabrication.commande'],
+  'habitants/index.ts': ['habitants'],
+  'habitants/presence.ts': ['habitants'],
+  'logement/index.ts': [],
+  'monde/faits-agenda.ts': ['agenda'],
+  'monde/index.ts': ['agenda'],
+  'musique/index.ts': ['musique.joue', 'musique.chapeau'],
+  'noyau/horloge.ts': ['sommeil.reveil-tot'],
+  'peche/index.ts': ['fish'],
+  'quetes/decisions.ts': ['decisions'],
+  'quetes/dons.ts': ['dons'],
+  'quetes/effets.ts': ['zones', 'habitants'],
+  'quetes/index.ts': ['relu'],
+  'quetes/moteur.ts': ['remises'],
+  'quilles/index.ts': ['quilles'],
+  'rapprochements/index.ts': ['archives'],
+  'regles/apparence.ts': ['joueurs.apparence'],
+  'regles/effets.ts': [],
+  'regles/memoire.ts': [],
+  'regles/recompenses.ts': ['garde-robe', 'cuisine.recette', 'fabrication.plan'],
+  'regles/souvenirs.ts': ['souvenirs'],
+  // Panneaux lus; le lien d'un animal nommé (`rue.lien`) attend un meuble qui en déclare un.
+  'rue/briques.ts': ['hautefonte.manchette-lue'],
+  'rue/gains.ts': ['rue.gains'],
+  'rue/index.ts': ['envies'],
+  'scenes/lecteur.ts': ['scenes'],
+  'service/moteur.ts': ['services'],
+  'tramway/index.ts': ['tram.vu', 'tram.cadeau'],
+  'tramway/rendez-vous.ts': ['rendez-vous'],
+};
 
 /** Les faits retenus dans les vraies parties enregistrées, par fichier. */
 function savedFacts(): [string, string[]][] {
@@ -69,6 +128,24 @@ describe('la progression au pire, depuis le contenu (CE03)', () => {
       ).toEqual([]);
   });
 
+  it('compte une famille de faits par fichier qui en écrit: un nouveau se déclare ici (AJ04)', async () => {
+    const root = fileURLToPath(new URL('../src/simulation/', import.meta.url));
+    const writes = /\b(?:remember|bump)\(\s*sim\b|\bmemory\[[^\]]+\] = /;
+    const files = readdirSync(root, { recursive: true, encoding: 'utf8' })
+      .map((name) => name.replaceAll('\\', '/'))
+      .filter(
+        (name) => name.endsWith('.ts') && writes.test(readFileSync(`${root}${name}`, 'utf8')),
+      );
+    expect(files.sort()).toEqual(Object.keys(WRITERS).sort());
+    const memory = Object.keys(worstProgress(await withHautefonte()).memory);
+    for (const [file, families] of Object.entries(WRITERS))
+      for (const family of families)
+        expect(
+          memory.some((key) => key === family || key.startsWith(`${family}.`)),
+          `${file}: ${family}`,
+        ).toBe(true);
+  });
+
   it('part en morceaux sous leur budget, et l’invité la reconstruit telle quelle', () => {
     const state = v.parse(ProgressSchema, progress);
     const parts = progressParts(null, state, 0, -1, 1, NET_SETTINGS.progress.partBytes);
@@ -84,12 +161,13 @@ describe('la progression au pire, depuis le contenu (CE03)', () => {
     );
   });
 
-  it('qui a mis la main: étapes et plats des suites ouvertes ensemble (AA05)', () => {
-    const hands = Object.values(worstHands(content)).filter((work) => Object.keys(work).length > 0);
+  it.each(['lieux livrés', 'avec Hautefonte'])('qui a mis la main, %s (AA05)', async (where) => {
+    const played = where === 'lieux livrés' ? content : await withHautefonte();
+    const hands = Object.values(worstHands(played)).filter((work) => Object.keys(work).length > 0);
     const keys = hands.flatMap((work) => Object.keys(work));
     // Une clé d'une autre forme mesurerait autre chose sans le dire: une étape, ou un vrai plat.
     const steps = new Set(
-      Object.values(content.places)
+      Object.values(played.places)
         .flatMap((place) => Object.values(place.quests))
         .flatMap((line) => line.chapters.flatMap((c) => c.steps.map((step) => step.id))),
     );
@@ -97,7 +175,7 @@ describe('la progression au pire, depuis le contenu (CE03)', () => {
       expect(v.is(WorkKeySchema, key), key).toBe(true);
       const [family = '', dish] = key.split(':');
       if (dish === undefined) expect(steps.has(key), key).toBe(true);
-      else expect(isDish(content, dish), `${family}: ${dish}`).toBe(true);
+      else expect(isDish(played, dish), `${family}: ${dish}`).toBe(true);
     }
     for (const family of ['plat:', 'duo:', 'avant:'])
       expect(
@@ -105,12 +183,30 @@ describe('la progression au pire, depuis le contenu (CE03)', () => {
         family,
       ).toBe(true);
     const share = hands.reduce((sum, work) => sum + byteLength(work) + ',"work":'.length, 0);
-    process.stdout.write(`qui a mis la main, au pire du contenu: ${String(share)} octets\n`);
+    process.stdout.write(`qui a mis la main, ${where}: ${String(share)} octets\n`);
     expect(share).toBeLessThanOrEqual(HANDS_MAX);
   });
 });
 
 describe('la tranche « lieu » au pire, depuis le contenu (IP04)', () => {
+  /** Ce lieu part en morceaux sous leur budget, et l'invité le reconstruit tel quel. */
+  function travels(id: string, worst: PlaceSlow | undefined): void {
+    const place = v.parse(PlaceSlowSchema, worst);
+    const head = { target: id, rev: 0, baseRev: -1, tick: 1 };
+    const { parts } = keyedParts(null, place, head, NET_SETTINGS.place.partBytes);
+    expect(parts.length, id).toBeLessThan(PARTS_WARNED);
+    const guest = createPlaceAssembler();
+    let done = null;
+    for (const part of parts) {
+      expect(byteLength(part)).toBeLessThanOrEqual(BUDGET_BYTES.placePart);
+      done = guest.receive(v.parse(KeyedPartSchema, JSON.parse(JSON.stringify(part))));
+    }
+    expect(done?.state).toEqual(place);
+    process.stdout.write(
+      `lieu ${id} au pire du contenu: ${String(byteLength(place))} octets, ${String(parts.length)} morceaux; ${JSON.stringify(weights(place).slice(0, 6))}\n`,
+    );
+  }
+
   it('remplit chaque champ du lieu: aucun n’est oublié', () => {
     const filled = new Set(Object.values(places).flatMap((place) => Object.keys(place)));
     // Aucun lieu livré n'a encore de service, de tramway ni d'archives: ils viennent avec Hautefonte.
@@ -124,19 +220,16 @@ describe('la tranche « lieu » au pire, depuis le contenu (IP04)', () => {
   });
 
   it.each(Object.keys(places))('%s: ses morceaux tiennent, et l’invité le reconstruit', (id) => {
-    const place = v.parse(PlaceSlowSchema, places[id]);
-    const head = { target: id, rev: 0, baseRev: -1, tick: 1 };
-    const { parts } = keyedParts(null, place, head, NET_SETTINGS.place.partBytes);
-    const guest = createPlaceAssembler();
-    let done = null;
-    for (const part of parts) {
-      expect(byteLength(part)).toBeLessThanOrEqual(BUDGET_BYTES.placePart);
-      done = guest.receive(v.parse(KeyedPartSchema, JSON.parse(JSON.stringify(part))));
-    }
-    expect(done?.state).toEqual(place);
-    process.stdout.write(
-      `lieu ${id} au pire du contenu: ${String(byteLength(place))} octets, ${String(parts.length)} morceaux; ${JSON.stringify(weights(place).slice(0, 6))}\n`,
-    );
+    travels(id, places[id]);
+  });
+
+  it('Hautefonte montée aussi, service, tramway et archives compris (AJ03)', async () => {
+    const played = await withHautefonte();
+    const def = played.places[HAUTEFONTE];
+    if (def === undefined) throw new Error(HAUTEFONTE);
+    const place = worstPlace(played, def);
+    for (const field of ['service', 'tramway', 'archives']) expect(place).toHaveProperty(field);
+    travels(HAUTEFONTE, place);
   });
 });
 
@@ -188,7 +281,7 @@ describe('trente jours de jeu où tout se fait, la règle d’oubli en marche', 
   let further: Run;
 
   beforeAll(async () => {
-    both = playedPlaces(await openHautefonte());
+    both = await withHautefonte();
     worst = worstProgress(both);
     here = thirtyDays(content, progress);
     further = thirtyDays(both, worst);
@@ -228,6 +321,7 @@ describe('trente jours de jeu où tout se fait, la règle d’oubli en marche', 
       const parts = progressParts(null, state, 0, -1, 1, NET_SETTINGS.progress.partBytes);
       for (const part of parts)
         expect(byteLength(part)).toBeLessThanOrEqual(BUDGET_BYTES.progressPart);
+      expect(parts.length, name).toBeLessThan(PARTS_WARNED);
       process.stdout.write(
         `${name} en ${String(DAYS)} jours: ${String(run.total)} faits écrits, ${String(run.lost.length)} oubliés, ${String(byteLength(state))} octets en ${String(parts.length)} morceaux\n`,
       );

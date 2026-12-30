@@ -374,13 +374,14 @@ describe('tailles des messages', () => {
     // Le jour est revenu mais un joueur est encore au noir: l'hôte n'a pas encore rangé la scène.
     common.phase = 'day';
     common.travel = null;
-    sizes.retour = byteLength(send());
+    const back = send();
+    sizes.retour = byteLength(back);
     process.stdout.write(`« commun » au pire d’un trajet (octets): ${JSON.stringify(sizes)}\n`);
     for (const [when, bytes] of Object.entries(sizes))
       expect(bytes, when).toBeLessThanOrEqual(LIMIT);
     expect(trip.common).not.toHaveProperty('outlook');
     expect(landing.common.outlook?.events).toHaveLength(8);
-    for (const { common: wire } of [trip, landing]) {
+    for (const { common: wire } of [trip, landing, back]) {
       expect(wire.story?.scene).toBeNull();
       expect(wire.story).not.toHaveProperty('train');
       // Ce qui n'est pas du lieu quitté part toujours.
@@ -404,15 +405,12 @@ describe('tailles des messages', () => {
     // La file, toujours vide pour l'invité, ne voyage pas; il la retrouve vide.
     expect(known.wire.common.story).not.toHaveProperty('queue');
     expect(known.back).toEqual(known.sent);
-    // Une scène sans fiche, ou d'un autre lieu, garde son nom.
+    // Une scène sans fiche garde son nom; celle d'un autre lieu ne part jamais (AJ07).
     story.scene.id = 'une-scene-sans-fiche';
     expect(trip().wire.common.story?.scene?.id).toBe('une-scene-sans-fiche');
     expect(trip().back).toEqual(trip().sent);
     Object.assign(story.scene, { id: 'le-lumignon-de-la-barriere', place: 'aubrune' });
-    expect(trip().wire.common.story?.scene).toMatchObject({
-      id: 'le-lumignon-de-la-barriere',
-      place: 'aubrune',
-    });
+    expect(trip().wire.common.story?.scene).toBeNull();
     expect(trip().back).toEqual(trip().sent);
     story.scene = null;
     expect(trip().back).toEqual(trip().sent);
