@@ -68,6 +68,9 @@ ETAGES = [
 TALUS = [(24, 26, 60), (70, 72, 24), (100, 106, 0), (132, 138, 0), (163, 183, 0)]
 # Murs de soutènement du prototype: ce que le talus ne peut pas tenir (donnees-src, etages.json).
 MURS = [('mur de la Grand-Rue', [(54, 165.5), (128.5, 165.5), (129.5, 163.5), (160, 163.5)]),
+        ('mur de la placette', [(27.5, 156), (27.5, 166.5), (37.5, 166.5)]),
+        ('marche entre auberge et tabac', [(92.5, 138.5), (92.5, 149.5)]),
+        ('marche entre fournil et D2', [(64.5, 156.5), (64.5, 163.5)]),
         ('muret aval de la rampe', [(72, 173.9), (96, 178.9), (138, 185)])]
 # Hors jeu: rochers et pentes de la combe (flancs ouest et nord-ouest).
 HORS_JEU = [

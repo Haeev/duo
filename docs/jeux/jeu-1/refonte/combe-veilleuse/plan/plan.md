@@ -148,7 +148,10 @@ Règle: un talus fait 35 degrés au plus (sinon la caméra au plus près ne voit
 | Pied du talus du Terminus | y 180 | y 183 (182 devant la remise T6) | 3 m de plus au talus: il descend jusqu'au ruisseau et au pied de l'escalier A, sans bande perdue entre les deux |
 | Bord sud de la Grand-Rue | y 168 | y 166 à la placette, 165 jusqu'à x 129, 163 au-delà | au nu des maisons d'aval et au haut de l'escalier; à l'est, le mur recule là où il est le plus haut pour ne pas cacher qui monte la rampe |
 | Bord ouest de la Grand-Rue | x 24 | x 28 | le bord de la placette: rien n'était posé dans ces 4 m, le flanc de la combe commence là |
-| Mur de la Grand-Rue | aucun | y 165 à 166, 4,7 m au plus haut | la rampe passe trop près sous la rue pour un talus; le mur porte les maisons d'aval, et la trouée devient un belvédère |
+| Mur de la Grand-Rue | aucun | y 165 à 166, 4,2 m au plus haut | la rampe passe trop près sous la rue pour un talus; le mur porte les maisons d'aval, et la trouée devient un belvédère |
+| Sol des bâtiments | suit la pente | à plat, au niveau de la porte | sans cela le sol traversait la remise T6 (9 m de montée dans son emprise) et l'auberge (0,6 m); chaque maison a son replat |
+| Mur de la placette | aucun | au coin sud-ouest, x 27 à 38, y 156 à 167, 7,1 m au plus haut | la remise est creusée au pied du versant: ce mur tient la placette au-dessus d'elle |
+| Marches dans deux venelles | aucune | x 92 (auberge, tabac) et x 64 (fournil, D2), 1 m | deux planchers à plat dans une rue en pente laissent une marche entre eux |
 | Muret aval de la rampe | aucun | de x 72 à 138, 1,9 m au plus haut | la rampe serre le ruisseau |
 | Fontaine de la placette | fontaine | puits | le seul modèle de fontaine est une fontaine de ville, réservée à Hautefonte; la placette garde son nom, la fontaine de village reste à faire |
 | Wagon (T7) | posé | dessiné, pas encore posé en jeu | la règle des voies refuse un bâtiment sur une voie: à poser quand elle saura un wagon garé |
