@@ -84,6 +84,8 @@ export async function makeLibrary(options: {
   readonly retryDelaysMs?: readonly number[];
   readonly downloadStallMs?: number;
   readonly awaitingMs?: number;
+  /** Silence toléré d'une archive ou d'un fichier installé. */
+  readonly stallMs?: number;
   /** Dossier déjà rempli par un lancement précédent. */
   readonly gamesDir?: string;
 }): Promise<Shelf> {
@@ -117,6 +119,7 @@ export async function makeLibrary(options: {
     journal,
     delayMs: 5,
     patienceMs: 0,
+    ...(options.stallMs === undefined ? {} : { stallMs: options.stallMs }),
     host: options.host,
     online: {
       catalogueUrl: 'https://exemple.invalid/catalogue.json',
