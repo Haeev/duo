@@ -20,11 +20,11 @@ Mesuré par `peser_ferme.py` **sur un clone où quatre branches prêtes mais pas
 | Meubles à briques (limite de 400) | 400 | 306 | 338 | 390 | 392 | tient, de peu; ta décision (ne compter que les meubles à état) n'est pas codée |
 | dont à état | 400 | 173 | 204 | 254 | 254 | tient largement |
 
-**Tout tient, sauf les sons,** à une condition: que le poids par lieu entre avant la tranche 1, et la sauvegarde compacte avant la tranche 2.
+**Tout tient, sauf les sons,** à une condition: que le poids par lieu entre avant la tranche 1 (sans les normales en 16 bits, elle se construit quand même, moins deux objets), et la sauvegarde compacte avant la tranche 2.
 
 **Ce que cela veut dire:** la tranche 1 peut se construire dès l'entrée du poids par lieu. Des sons, seul le lait dans le seau entre: ni meuglement, ni ronron.
 
-**Les décors.** La vache (33 299 octets), le veau (26 231) et les ruches (14 583) sont pesés pour de vrai, normales en 16 bits et en-têtes compris; le reste est à 80 octets par triangle. Les trois tranches demandent 178 913 octets sur 1 560 488. Le tas de fumier et les pigeons reviennent donc à la tranche 1. **Quatre emprunts restent,** parce qu'ils suffisent: le noisetier prend le buisson à baies nu, le trèfle les herbes fleuries, le saule et les poireaux leurs modèles du jeu.
+**Les décors.** La vache (33 299 octets), le veau (26 231) et les ruches (14 583) sont pesés pour de vrai, normales en 16 bits et en-têtes compris; le reste est à 80 octets par triangle. Les trois tranches demandent 178 913 octets sur 1 560 488. Le tas de fumier et les pigeons reviennent donc à la tranche 1. **Si les normales n'entrent pas,** le tas de fumier et le quai attendent, le veau reste: les deux hypothèses sont en tête de `tranche-1.md`. **Quatre emprunts restent,** parce qu'ils suffisent: le noisetier prend le buisson à baies nu, le trèfle les herbes fleuries, le saule et les poireaux leurs modèles du jeu.
 
 **Le reste:** douze vignettes de sac à dessiner, 7 Ko pièce en moyenne aujourd'hui. **Selon les saisons,** le trèfle, le noisetier et le saule gardent une seule allure. La place existe désormais pour une seconde version de chacun; ce n'est pas compté.
 

@@ -2,6 +2,8 @@
 
 66 fiches, 59 éléments à poser, 13 modèles, 18 020 octets de code, dont 3 200 au démarrage. Onze étapes; chacune se regarde avant la suivante. Les fiches sont prêtes dans `fiches.json`, les places dans `ferme.json`; rien n'est à inventer.
 
+**Cette tranche ne se montre pas seule comme « la ferme finie ».** À la mesure sévère, 86,3 % de ses écrans n'ont aucun geste varié, et 50,2 % n'ont rien à voir ni à faire: tout l'est reste comme aujourd'hui. **Les trois tranches sont dues.**
+
 ## Avant de commencer
 
 - **Ce qui doit être entré:** le poids par lieu (`claude/hautefonte-poids-par-lieu-1`: données à 3,5 Mo, décors en 16 bits) et les bêtes (`claude/aubrune-lot-k-1`: `coat`, `neverFades`, `robes.ts`, `betes.ts`, le pas). La tranche prend 74 360 octets de données, il en reste 258 927; 154 730 octets de décors sur 1 560 488.
@@ -10,6 +12,22 @@
 - **On pose avec l'atelier** (`pnpm atelier poser`), à la place et à la rotation des tableaux, puis `pnpm lieu aubrune` et `pnpm coherence aubrune`. Une bête regarde le sud à la rotation 0, l'est à 1, le nord à 2, l'ouest à 3.
 - **Les conditions** à écrire dans le plan du lieu, au fur et à mesure: `barriere-fermee`, `barriere-ouverte`, `betes-dehors`, `grelot-grand`, `laitieres-au-pre`, `laitieres-rentrees`, `veau-ne`. Leur contenu est dans `ferme.json`, `conditions`. Tout ne s'ouvre qu'une fois le gué refait.
 - **Vérifié sur le clone:** les onze étapes, posées l'une après l'autre avec les fiches `essai`, se fabriquent sans erreur, et 111 essais du jeu passent à chacune (données, accès, commerces, cuisine, friche, dialogues). Les fiches `contenu` ne se chargent pas encore: leurs champs attendent le lot C.
+
+## Les modèles, dans deux hypothèses
+
+| | Normales en 16 bits entrées | Pas entrées |
+|---|---|---|
+| Place dans les décors d'Aubrune | 1 560 488 | 150 116 |
+| Ce que la tranche demande | 154 730, reste 1 405 758 | 161 906, **il manque 11 790** |
+| Ce qui attend | rien | **le tas de fumier (8 000) et le quai aux bidons (10 400),** livrés à la tranche 2 |
+| Après cela | | 143 506, reste 6 610 |
+| **Le veau** | gardé | **gardé** |
+| Vrai vide, au printemps | 86,3 % | 88,0 % |
+
+- **Pourquoi ces deux-là.** Aucune recette ni aucun dialogue n'en dépend: on perd un bol de lait par jour (0,60 €) et trois grains. Les pigeons restent, ils n'ont pas de modèle neuf; leur grain s'achète déjà chez Margot. L'étable, la meule, la barrière, l'auge et la clôture portent la boucle.
+- **Jusqu'où cela tient.** Les modèles pas encore pesés sont comptés à 80 octets par triangle; la seconde hypothèse tient jusqu'à 86,9. Au-delà, l'ornière attend aussi (3 200 octets, un soin et un panier sur trois).
+- **Un seul modèle pour toutes les vaches,** la robe étant un champ de la fiche (`coat`): c'est déjà compté ainsi. Une bête ne s'efface jamais devant un joueur (`neverFades`).
+- **Le poids de la vache** est celui de la planche d'étude. Avec la tête à 1,40, les triangles ne changent pas (414); à confirmer par l'artiste à la livraison.
 
 ## Quatre lots qui n'écrivent pas dans les mêmes fichiers
 
