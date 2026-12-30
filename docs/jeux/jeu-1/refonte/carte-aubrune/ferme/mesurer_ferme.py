@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
-"""Mesure les vides de la ferme d'Aubrune, avant et après le plan `ferme.json`, saison par saison, à midi et à 21 h.
+"""Mesure les vides de la ferme d'Aubrune, tranche par tranche, saison par saison, à midi et à 21 h.
 
 Usage: python3 -I mesurer_ferme.py [--json]     (une trentaine de secondes; écrit mesures.json avec --json)
 
-Deux mesures, à chaque case où l'on marche dans la zone de la ferme (tous verrous levés, ferme habitée):
-1. « Rien à faire »: la méthode de l'essai QC01 (`tests/friche-du-tunnel.test.ts`). Un cadre de 14 m sur
-   10,28 m, tourné de 45 degrés, centré sur le joueur; il est vide s'il ne contient aucun meuble qui a une
-   brique, une récolte sans butin dans la saison ne comptant pas. La ferme est coupée en quatre quarts.
-   Une touffe qui met deux jours ou plus à revenir est tenue pour cueillie: elle ne compte pas. Ce qui ne paraît
-   qu'une fois (le veau) non plus. Donnée aussi sans petits gestes (piquets, choses à lire), sans sièges (bancs,
-   meule de Léon), et sans fourrage (trèfle, liseron, meules à foin) ni sièges: puis
-   sans les gestes répétés non plus (noisetiers, tas de pierres, tout type posé plus de trois fois):
-   c'est cette dernière que l'on vise. La plus dure retire aussi ce qui ne fait que se lire ou se regarder.
-   La version pleine se mesure à sa première livraison: ce qui attend l'étape 2 ou 3 ne compte pas.
+Trois états, cumulés: la tranche 1 seule, 1 et 2, 1 à 3. À chaque case où l'on marche dans la zone de la ferme (tous
+verrous levés, ferme habitée):
+1. « Rien à faire »: la méthode de l'essai QC01 (`tests/friche-du-tunnel.test.ts`). Un cadre de 14 m sur 10,28 m,
+   tourné de 45 degrés, centré sur le joueur; il est vide s'il ne contient aucun meuble qui a une brique.
+   LE VRAI CHIFFRE (`vrai`) retire:
+   - ce qui met deux jours ou plus à revenir (`respawnDays` lu dans fiches.json, ou dans la fiche du jeu);
+   - une récolte sans butin dans la saison, sauf un soin, qui se voit;
+   - le fourrage (trèfle, liseron, pissenlits, meules à foin, et le saule hors de l'hiver), les sièges, ce qui se lit;
+   - tout type posé trois fois ou plus dans le plan;
+   - ce qui ne paraît qu'une fois (le veau) ou un jour sur trois (un ruban).
+   `avec_repetes` garde les types posés trois fois ou plus: ce qui reste vide n'a rien du tout, même répété.
+   `tout_compte` ne retire que la repousse et le veau.
 2. « Rien à voir ni à faire »: la méthode de `../ajouts-2026-12-28/mesurer_vides.py`. Le cadre par défaut du
    jeu (18 m sur 13,2 m) ne contient ni objet, ni bâtiment, ni repère, ni eau; plus grande surface d'un
    seul tenant. Les arbres semés ne comptent pas.
-Les insectes se comptent à part: la mesure visée, puis la même avec les zones d'insectes du jeu, puis avec celles du plan.
-Seul le cœur d'une zone compte (la moitié au centre), si une espèce peut s'y poser à cette heure et en cette saison.
+Puis, pour chaque tranche: les cinq plus grands vides du compte `avec_repetes` (surface, boîte, chemin le plus proche, décision écrite dans
+`ferme.json`), et la part du vrai vide le long de chaque chemin (à 1,5 m de son axe).
+Les insectes se comptent à part. Seul le cœur d'une zone compte (la moitié au centre), si une espèce peut s'y poser à cette
+heure et en cette saison.
 """
 import importlib.util
 import json
@@ -42,10 +46,12 @@ FERME, FICHES, RESSOURCES, INSECTES = MV.lire(ICI, 'ferme.json'), dossier('meubl
 SAISONS = ('spring', 'summer', 'autumn', 'winter')
 NOMS = {'spring': 'printemps', 'summer': 'été', 'autumn': 'automne', 'winter': 'hiver'}
 MIDI, SOIR = 720, 1260
+TRANCHES = {1: 'tranche 1', 2: 'tranches 1 et 2', 3: 'tranches 1 à 3'}
+NEUVES = {k: f['contenu'] for k, f in MV.lire(ICI, 'fiches.json')['fichiers'].items()}
 PETITS = [k for k, f in FERME['fiches_neuves'].items() if f.get('famille') == 'petit']
 FOURRAGE = [k for k, f in FERME['fiches_neuves'].items() if f.get('famille') == 'fourrage']
 X0, X1, Y0, Y1 = 130, 334, 138, 204
-COUPE_X, COUPE_Y = 214, 172
+EST = 214  # à l'ouest de cette ligne, les lieux de la tranche 1
 
 
 def modele(type_):
@@ -58,7 +64,7 @@ def modele(type_):
         if b['brick'] != 'harvest':
             saisons |= set(SAISONS)
         else:
-            for l in RESSOURCES[b['resource']]['loot']:
+            for l in ressource(b['resource'])['loot']:
                 saisons |= set(l['seasons'] or SAISONS)
     return [f['size']['w'], f['size']['h']], f['solid'], [s for s in SAISONS if s in saisons]
 
@@ -73,13 +79,20 @@ def present(e, saison, minute):
     return saison in q.get('saisons', SAISONS)
 
 
-def repetes():
-    """Les gestes qui se répètent: noisetiers, tas de pierres, et tout type posé plus de trois fois."""
+def ressource(nom):
+    return NEUVES.get('donnees/commun/ressources/%s.json' % nom) or RESSOURCES[nom]
+
+
+def briques(type_):
+    return (NEUVES.get('donnees/commun/meubles/%s.json' % type_) or FICHES[type_])['bricks']
+
+
+def repetes(tranche):
+    """Les gestes qui se répètent: tout type posé trois fois ou plus dans le plan."""
     n = {}
-    for e in FERME['elements']:
-        if 'pleine' in e['versions']:
-            n[e['type']] = n.get(e['type'], 0) + 1
-    return ['noisetier', 'tas-de-pierres'] + [t for t, k in n.items() if k > 3 and t not in ('banc-de-ferme',)]
+    for e in elements(tranche):
+        n[e['type']] = n.get(e['type'], 0) + 1
+    return [t for t, k in n.items() if k >= 3]
 
 
 def rare(e):
@@ -87,8 +100,8 @@ def rare(e):
     return bool(FERME['conditions'].get(e.get('quand') or '', {}).get('rare'))
 
 
-def elements(version, etape=1):
-    return [e for e in FERME['elements'] if version in e['versions'] and e.get('etape', 1) <= etape]
+def elements(tranche):
+    return [e for e in FERME['elements'] if e['tranche'] <= tranche]
 
 
 def emprise(e):
@@ -117,15 +130,13 @@ def pleins():
 PLEIN, ZONE = pleins(), zone_ferme()
 
 
-def libre(version, saison='winter', minute=MIDI):
-    boites = [boite(e) for e in elements(version) if present(e, saison, minute) and emprise(e)[2]]
+def libre(tranche, saison='winter', minute=MIDI):
+    boites = [boite(e) for e in elements(tranche) if present(e, saison, minute) and emprise(e)[2]]
     return MV.atteintes(PLEIN | MV.rectangles(boites)) & ZONE
 
 
-def anciens(version):
-    otes = set(FERME['echanges'].get(version, []))
-    return [o for o in MV.CARTE['objects'] if o['id'] not in otes and o['type'] != 'obstacle-de-verrou'
-            and not (o.get('when') and o['id'].startswith('fete'))]
+def anciens():
+    return [o for o in MV.CARTE['objects'] if o['type'] != 'obstacle-de-verrou' and not (o.get('when') and o['id'].startswith('fete'))]
 
 
 def siege(type_):
@@ -136,15 +147,31 @@ def siege(type_):
     return bool(b) and all(k['brick'] == 'sit' for k in b)
 
 
-def cueillie(type_):
-    """Cueillie, elle met deux jours ou plus à revenir: elle ne compte pas."""
-    return FERME['fiches_neuves'].get(type_, {}).get('repousse', 1) > 1
+def lent(type_):
+    """Tout ce qu'on y fait met deux jours ou plus à revenir (ou ne revient pas): cueilli, il ne compte plus."""
+    b = briques(type_)
+    return bool(b) and all(k['brick'] == 'read' or (k['brick'] == 'harvest' and (ressource(k['resource'])['respawnDays'] or 99) > 1) for k in b) and any(k['brick'] == 'harvest' for k in b)
 
 
-def buts(version, saison, minute=MIDI, sans=(), sieges=True):
-    pts = [(o['x'], o['y']) for o in anciens(version) if saison in modele(o['type'])[2] and (sieges or not siege(o['type']))]
-    pts += [(e['x'], e['y']) for e in elements(version)
-            if e['type'] not in sans and not cueillie(e['type']) and not rare(e) and present(e, saison, minute) and saison in modele(e['type'])[2] and (sieges or not siege(e['type']))]
+def fourrage(type_, saison):
+    return type_ in FOURRAGE or saison in FERME['fiches_neuves'].get(type_, {}).get('fourrage_en', [])
+
+
+def muet(type_):
+    """On ne fait qu'y lire ou y regarder."""
+    b = briques(type_)
+    return bool(b) and all(k['brick'] == 'read' for k in b)
+
+
+def buts(tranche, saison, minute=MIDI, vrai=True):
+    """Ce que l'on peut faire: tout, ou seulement ce que retient le vrai chiffre."""
+    rep = () if vrai == 'repetes' else repetes(tranche)
+    def compte(t):
+        if saison not in modele(t)[2] or lent(t):
+            return False
+        return not vrai or not (siege(t) or fourrage(t, saison) or muet(t) or t in rep or saison in FERME['fiches_neuves'].get(t, {}).get('lecture', []))
+    pts = [(o['x'], o['y']) for o in anciens() if compte(o['type'])]
+    pts += [(e['x'], e['y']) for e in elements(tranche) if not rare(e) and present(e, saison, minute) and compte(e['type'])]
     return np.array(pts, float)
 
 
@@ -165,10 +192,78 @@ def cadre(cases, pts, large, profond):
     return vide
 
 
-def quarts(cases):
-    ys, xs = np.mgrid[0:MV.H, 0:MV.L]
-    return {'nord-ouest': cases & (xs < COUPE_X) & (ys < COUPE_Y), 'nord-est': cases & (xs >= COUPE_X) & (ys < COUPE_Y),
-            'sud-ouest': cases & (xs < COUPE_X) & (ys >= COUPE_Y), 'sud-est': cases & (xs >= COUPE_X) & (ys >= COUPE_Y)}
+def par_chemin(vide, cases):
+    """La part de vide à 1,5 m de chaque chemin de la ferme."""
+    out, n = {}, dict(MV.PLAN['noeuds'])
+    ys, xs = np.mgrid[0:MV.H, 0:MV.L] + 0.5
+    for a in MV.PLAN['aretes']:
+        p, q = n[a['a']], n[a['b']]
+        dx, dy = q['x'] - p['x'], q['y'] - p['y']
+        t = np.clip(((xs - p['x']) * dx + (ys - p['y']) * dy) / (dx * dx + dy * dy), 0, 1)
+        bande = cases & (np.hypot(xs - p['x'] - t * dx, ys - p['y'] - t * dy) <= 1.5)
+        if bande.sum() >= 20 and min(p['x'], q['x']) >= X0:
+            nom = '%s, de (%g ; %g) à (%g ; %g)' % (a['nom'] or 'sentier', p['x'], p['y'], q['x'], q['y'])
+            out[nom] = part(vide, bande)
+    return out
+
+
+def aux_chemins(ys, xs):
+    """Mètres du bord du vide au chemin le plus proche, et son nom."""
+    mieux = (999, '')
+    for a in MV.PLAN['aretes']:
+        p, q = MV.PLAN['noeuds'][a['a']], MV.PLAN['noeuds'][a['b']]
+        dx, dy = q['x'] - p['x'], q['y'] - p['y']
+        t = np.clip(((xs + 0.5 - p['x']) * dx + (ys + 0.5 - p['y']) * dy) / (dx * dx + dy * dy), 0, 1)
+        mieux = min(mieux, (round(float(np.hypot(xs + 0.5 - p['x'] - t * dx, ys + 0.5 - p['y'] - t * dy).min()), 1), a['nom'] or 'sentier'))
+    return mieux
+
+
+def voisins(m, n):
+    """Combien de cases vraies dans le carré de 2n + 1 autour de chaque case."""
+    c = np.cumsum(np.cumsum(np.pad(m.astype(int), ((n + 1, n), (n + 1, n))), 0), 1)
+    d = 2 * n + 1
+    return c[d:, d:] - c[:-d, d:] - c[d:, :-d] + c[:-d, :-d]
+
+
+def taches(vide, cases):
+    """Les vides, séparés là où ils ne tiennent que par un col de moins de 7 m: sans cela, tout se touche."""
+    coeur = vide & (voisins(cases & ~vide, 3) == 0)
+    label, n = np.zeros(vide.shape, int), 0
+    for m2, x, y in MV.morceaux(coeur):
+        if m2 < 10:
+            break
+        n += 1
+        label[morceau(coeur, x, y)] = n
+    for _ in range(40):  # chaque cœur reprend, pas à pas, les cases vides autour de lui
+        for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            v = np.roll(label, d, (0, 1))
+            label = np.where((label == 0) & vide, v, label)
+    return sorted((label == i for i in range(1, n + 1)), key=lambda t: -t.sum())
+
+
+def grands_vides(vide, cases, tranche, combien=5):
+    out = []
+    for t in taches(vide, cases)[:combien]:
+        ys, xs = np.nonzero(t)
+        m = np.argmin((xs - xs.mean()) ** 2 + (ys - ys.mean()) ** 2)
+        loin, nom = aux_chemins(ys, xs)
+        d = next((d for d in FERME['vides'] if tranche in d['tranches'] and t[int(d['y']), int(d['x'])]), None)
+        out.append({'m2': int(t.sum()), 'centre': [int(xs[m]), int(ys[m])], 'boite': [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1],
+                    'chemin': nom, 'au_chemin': loin, 'decision': d and d['decision'], 'nom': d and d['nom']})
+    return out
+
+
+def morceau(m, x, y):
+    """La tache d'un seul tenant qui contient (x ; y)."""
+    out = np.zeros_like(m)
+    out[y, x], pile = True, [(y, x)]
+    while pile:
+        j, i = pile.pop()
+        for b, a in ((j - 1, i), (j + 1, i), (j, i - 1), (j, i + 1)):
+            if 0 <= b < MV.H and 0 <= a < MV.L and m[b, a] and not out[b, a]:
+                out[b, a] = True
+                pile.append((b, a))
+    return out
 
 
 def fixes():
@@ -181,9 +276,9 @@ def fixes():
 FIXES = fixes()
 
 
-def a_voir(version, saison, minute):
-    pts = [(o['x'], o['y']) for o in anciens(version) if not o.get('when') and o['type'] != 'terre-cultivable'] + FIXES
-    for e in elements(version):
+def a_voir(tranche, saison, minute):
+    pts = [(o['x'], o['y']) for o in anciens() if not o.get('when') and o['type'] != 'terre-cultivable'] + FIXES
+    for e in elements(tranche):
         if present(e, saison, minute) and not rare(e):
             w, h, _ = emprise(e)
             pts += [(e['x'] - w / 2 + 0.5 + i, e['y'] - h / 2 + 0.5 + j) for i in range(max(1, int(w))) for j in range(max(1, int(h)))]
@@ -210,41 +305,42 @@ def part(vide, cases):
     return round(100 * float((vide & cases).sum()) / float(cases.sum()), 1)
 
 
-def mesurer(version, minute=MIDI):
+def mesurer(tranche, minute=MIDI):
     out, cartes = {}, {}
+    ouest = np.mgrid[0:MV.H, 0:MV.L][1] < EST
     for s in SAISONS:
-        cases = libre(version, s, minute)
-        vide = cadre(cases, buts(version, s, minute), 14, 10.28)
-        seche = cadre(cases, buts(version, s, minute, PETITS), 14, 10.28)
-        debout = cadre(cases, buts(version, s, minute, (), False), 14, 10.28)
-        nu = cadre(cases, buts(version, s, minute, FOURRAGE, False), 14, 10.28)
-        muet = [k for k, f in FERME['fiches_neuves'].items() if s in f.get('lecture', [])]
-        prise = cadre(cases, buts(version, s, minute, FOURRAGE + PETITS + muet + repetes(), False), 14, 10.28)
-        varie = cadre(cases, buts(version, s, minute, FOURRAGE + repetes(), False), 14, 10.28)
-        points = buts(version, s, minute, FOURRAGE + repetes(), False)
-        volent = [cadre(cases, np.vstack([points, zones_insectes(s, minute, neuves)]), 14, 10.28) for neuves in (False, version == 'pleine')]
-        voir = cadre(cases, a_voir(version, s, minute), MV.LARGE, MV.PROFOND)
-        cartes[s] = varie
-        faire, vu = MV.morceaux(vide) or [(0, 0, 0)], MV.morceaux(voir) or [(0, 0, 0)]
+        cases = libre(tranche, s, minute)
+        points = buts(tranche, s, minute)
+        vrai = cadre(cases, points, 14, 10.28)
+        tout = cadre(cases, buts(tranche, s, minute, False), 14, 10.28)
+        presque = cadre(cases, buts(tranche, s, minute, 'repetes'), 14, 10.28)
+        volent = [cadre(cases, np.vstack([points, zones_insectes(s, minute, neuves)]), 14, 10.28) for neuves in (False, tranche > 1)]
+        voir = cadre(cases, a_voir(tranche, s, minute), MV.LARGE, MV.PROFOND)
+        cartes[s] = vrai
+        vu = MV.morceaux(voir) or [(0, 0, 0)]
         out[s] = {'praticable': int(cases.sum()),
-                  'rien_a_faire': dict({q: part(vide, m) for q, m in quarts(cases).items()}, toute=part(vide, cases),
-                                       sans_petits_gestes=part(seche, cases), sans_sieges=part(debout, cases),
-                                       sans_fourrage_ni_sieges=part(nu, cases), sans_gestes_repetes=part(varie, cases),
-                                       avec_insectes_du_jeu=part(volent[0], cases), avec_insectes_du_plan=part(volent[1], cases), sans_lecture_non_plus=part(prise, cases), plus_grand_vide=list(faire[0]),
-                                       plus_grand_vide_sans_fourrage_ni_sieges=list((MV.morceaux(nu) or [(0, 0, 0)])[0]),
-                                       plus_grand_vide_sans_gestes_repetes=list((MV.morceaux(varie) or [(0, 0, 0)])[0]),
-                                       plus_grand_vide_sans_lecture=list((MV.morceaux(prise) or [(0, 0, 0)])[0])),
+                  'rien_a_faire': {'vrai': part(vrai, cases), 'vrai_a_l_ouest': part(vrai, cases & ouest), 'avec_repetes': part(presque, cases), 'tout_compte': part(tout, cases),
+                                   'avec_insectes_du_jeu': part(volent[0], cases), 'avec_insectes_du_plan': part(volent[1], cases),
+                                   'grands_vides': grands_vides(presque, cases, tranche), 'par_chemin': par_chemin(vrai, cases)},
                   'rien_a_voir_ni_a_faire': {'plus_grand_vide': list(vu[0]), 'total': int(voir.sum()), 'part': part(voir, cases)}}
     return out, cartes
 
 
 if __name__ == '__main__':
     res = {}
-    for v in ('avant', 'petite', 'pleine'):
-        res[v] = {'midi': mesurer(v)[0], '21 h': mesurer(v, SOIR)[0]}
-        for quand, r in res[v].items():
+    for t in (0, 1, 2, 3):
+        nom = TRANCHES.get(t, "aujourd'hui")
+        res[nom] = {'midi': mesurer(t)[0], '21 h': mesurer(t, SOIR)[0]}
+        for quand, r in res[nom].items():
             for s in SAISONS:
-                print('%-6s %-5s %-9s' % (v, quand, NOMS[s]), 'faire', list(r[s]['rien_a_faire'].values()), '| voir', list(r[s]['rien_a_voir_ni_a_faire'].values()))
+                f = r[s]['rien_a_faire']
+                print('%-16s %-5s %-9s vrai %5.1f %% (ouest %5.1f %%), avec répétés %5.1f %%, tout compté %5.1f %%, insectes %5.1f %%' % (nom, quand, NOMS[s], f['vrai'], f['vrai_a_l_ouest'], f['avec_repetes'], f['tout_compte'], f['avec_insectes_du_plan']),
+                      '| rien à voir', r[s]['rien_a_voir_ni_a_faire']['plus_grand_vide'][0], 'm²')
+        if t:
+            f = res[nom]['midi']['spring']['rien_a_faire']
+            for g in f['grands_vides']:
+                print('   %5d m² autour de %s, %s, à %.1f m du chemin (%s): %s' % (g['m2'], g['centre'], g['boite'], g['au_chemin'], g['chemin'], g['decision'] or 'SANS DÉCISION'))
+            print('   le long des chemins:', '; '.join('%s %g %%' % x for x in f['par_chemin'].items()))
     if '--json' in sys.argv:
         with open(os.path.join(ICI, 'mesures.json'), 'w', encoding='utf-8', newline='\n') as f:
             json.dump(res, f, ensure_ascii=False, indent=1)

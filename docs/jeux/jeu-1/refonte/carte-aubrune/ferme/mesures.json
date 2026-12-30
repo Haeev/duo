@@ -1,41 +1,50 @@
 {
- "avant": {
+ "aujourd'hui": {
   "midi": {
    "spring": {
     "praticable": 12354,
     "rien_a_faire": {
-     "nord-ouest": 95.8,
-     "nord-est": 93.0,
-     "sud-ouest": 84.5,
-     "sud-est": 100.0,
-     "toute": 93.8,
-     "sans_petits_gestes": 93.8,
-     "sans_sieges": 95.5,
-     "sans_fourrage_ni_sieges": 95.5,
-     "sans_gestes_repetes": 95.5,
-     "avec_insectes_du_jeu": 89.3,
-     "avec_insectes_du_plan": 89.3,
-     "sans_lecture_non_plus": 95.5,
-     "plus_grand_vide": [
-      11591,
-      233,
-      173
+     "vrai": 97.7,
+     "vrai_a_l_ouest": 97.3,
+     "avec_repetes": 97.7,
+     "tout_compte": 96.1,
+     "avec_insectes_du_jeu": 91.6,
+     "avec_insectes_du_plan": 91.6,
+     "grands_vides": [
+      {
+       "m2": 12075,
+       "centre": [
+        231,
+        173
+       ],
+       "boite": [
+        130,
+        138,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11795,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      11795,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_lecture": [
-      11795,
-      232,
-      173
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 100.0,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 100.0,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 100.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 100.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 66.7,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 69.8,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 100.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 100.0,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 100.0,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 100.0,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
@@ -50,38 +59,47 @@
    "summer": {
     "praticable": 12354,
     "rien_a_faire": {
-     "nord-ouest": 95.8,
-     "nord-est": 93.0,
-     "sud-ouest": 84.5,
-     "sud-est": 100.0,
-     "toute": 93.8,
-     "sans_petits_gestes": 93.8,
-     "sans_sieges": 95.5,
-     "sans_fourrage_ni_sieges": 95.5,
-     "sans_gestes_repetes": 95.5,
-     "avec_insectes_du_jeu": 89.3,
-     "avec_insectes_du_plan": 89.3,
-     "sans_lecture_non_plus": 95.5,
-     "plus_grand_vide": [
-      11591,
-      233,
-      173
+     "vrai": 97.7,
+     "vrai_a_l_ouest": 97.3,
+     "avec_repetes": 97.7,
+     "tout_compte": 96.1,
+     "avec_insectes_du_jeu": 91.6,
+     "avec_insectes_du_plan": 91.6,
+     "grands_vides": [
+      {
+       "m2": 12075,
+       "centre": [
+        231,
+        173
+       ],
+       "boite": [
+        130,
+        138,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11795,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      11795,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_lecture": [
-      11795,
-      232,
-      173
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 100.0,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 100.0,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 100.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 100.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 66.7,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 69.8,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 100.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 100.0,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 100.0,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 100.0,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
@@ -96,38 +114,47 @@
    "autumn": {
     "praticable": 12354,
     "rien_a_faire": {
-     "nord-ouest": 95.8,
-     "nord-est": 96.2,
-     "sud-ouest": 84.5,
-     "sud-est": 100.0,
-     "toute": 94.8,
-     "sans_petits_gestes": 94.8,
-     "sans_sieges": 96.6,
-     "sans_fourrage_ni_sieges": 96.6,
-     "sans_gestes_repetes": 96.6,
-     "avec_insectes_du_jeu": 90.4,
-     "avec_insectes_du_plan": 90.4,
-     "sans_lecture_non_plus": 96.6,
-     "plus_grand_vide": [
-      11704,
-      233,
-      173
+     "vrai": 98.9,
+     "vrai_a_l_ouest": 97.3,
+     "avec_repetes": 98.9,
+     "tout_compte": 97.0,
+     "avec_insectes_du_jeu": 92.7,
+     "avec_insectes_du_plan": 92.7,
+     "grands_vides": [
+      {
+       "m2": 12218,
+       "centre": [
+        231,
+        173
+       ],
+       "boite": [
+        130,
+        138,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11938,
-      232,
-      172
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      11938,
-      232,
-      172
-     ],
-     "plus_grand_vide_sans_lecture": [
-      11938,
-      232,
-      172
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 100.0,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 100.0,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 100.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 100.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 66.7,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 69.8,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 100.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 100.0,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 100.0,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 100.0,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
@@ -142,38 +169,47 @@
    "winter": {
     "praticable": 12354,
     "rien_a_faire": {
-     "nord-ouest": 95.8,
-     "nord-est": 96.2,
-     "sud-ouest": 84.5,
-     "sud-est": 100.0,
-     "toute": 94.8,
-     "sans_petits_gestes": 94.8,
-     "sans_sieges": 96.6,
-     "sans_fourrage_ni_sieges": 96.6,
-     "sans_gestes_repetes": 96.6,
-     "avec_insectes_du_jeu": 90.4,
-     "avec_insectes_du_plan": 90.4,
-     "sans_lecture_non_plus": 96.6,
-     "plus_grand_vide": [
-      11704,
-      233,
-      173
+     "vrai": 98.9,
+     "vrai_a_l_ouest": 97.3,
+     "avec_repetes": 98.9,
+     "tout_compte": 97.0,
+     "avec_insectes_du_jeu": 92.7,
+     "avec_insectes_du_plan": 92.7,
+     "grands_vides": [
+      {
+       "m2": 12218,
+       "centre": [
+        231,
+        173
+       ],
+       "boite": [
+        130,
+        138,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11938,
-      232,
-      172
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      11938,
-      232,
-      172
-     ],
-     "plus_grand_vide_sans_lecture": [
-      11938,
-      232,
-      172
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 100.0,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 100.0,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 100.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 100.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 66.7,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 69.8,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 100.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 100.0,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 100.0,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 100.0,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
@@ -190,38 +226,47 @@
    "spring": {
     "praticable": 12354,
     "rien_a_faire": {
-     "nord-ouest": 95.8,
-     "nord-est": 93.0,
-     "sud-ouest": 84.5,
-     "sud-est": 100.0,
-     "toute": 93.8,
-     "sans_petits_gestes": 93.8,
-     "sans_sieges": 95.5,
-     "sans_fourrage_ni_sieges": 95.5,
-     "sans_gestes_repetes": 95.5,
-     "avec_insectes_du_jeu": 95.5,
-     "avec_insectes_du_plan": 95.5,
-     "sans_lecture_non_plus": 95.5,
-     "plus_grand_vide": [
-      11591,
-      233,
-      173
+     "vrai": 97.7,
+     "vrai_a_l_ouest": 97.3,
+     "avec_repetes": 97.7,
+     "tout_compte": 96.1,
+     "avec_insectes_du_jeu": 97.7,
+     "avec_insectes_du_plan": 97.7,
+     "grands_vides": [
+      {
+       "m2": 12075,
+       "centre": [
+        231,
+        173
+       ],
+       "boite": [
+        130,
+        138,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11795,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      11795,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_lecture": [
-      11795,
-      232,
-      173
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 100.0,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 100.0,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 100.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 100.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 66.7,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 69.8,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 100.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 100.0,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 100.0,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 100.0,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
@@ -236,38 +281,47 @@
    "summer": {
     "praticable": 12354,
     "rien_a_faire": {
-     "nord-ouest": 95.8,
-     "nord-est": 93.0,
-     "sud-ouest": 84.5,
-     "sud-est": 100.0,
-     "toute": 93.8,
-     "sans_petits_gestes": 93.8,
-     "sans_sieges": 95.5,
-     "sans_fourrage_ni_sieges": 95.5,
-     "sans_gestes_repetes": 95.5,
-     "avec_insectes_du_jeu": 89.3,
-     "avec_insectes_du_plan": 89.3,
-     "sans_lecture_non_plus": 95.5,
-     "plus_grand_vide": [
-      11591,
-      233,
-      173
+     "vrai": 97.7,
+     "vrai_a_l_ouest": 97.3,
+     "avec_repetes": 97.7,
+     "tout_compte": 96.1,
+     "avec_insectes_du_jeu": 91.6,
+     "avec_insectes_du_plan": 91.6,
+     "grands_vides": [
+      {
+       "m2": 12075,
+       "centre": [
+        231,
+        173
+       ],
+       "boite": [
+        130,
+        138,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11795,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      11795,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_lecture": [
-      11795,
-      232,
-      173
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 100.0,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 100.0,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 100.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 100.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 66.7,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 69.8,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 100.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 100.0,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 100.0,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 100.0,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
@@ -282,38 +336,47 @@
    "autumn": {
     "praticable": 12354,
     "rien_a_faire": {
-     "nord-ouest": 95.8,
-     "nord-est": 96.2,
-     "sud-ouest": 84.5,
-     "sud-est": 100.0,
-     "toute": 94.8,
-     "sans_petits_gestes": 94.8,
-     "sans_sieges": 96.6,
-     "sans_fourrage_ni_sieges": 96.6,
-     "sans_gestes_repetes": 96.6,
-     "avec_insectes_du_jeu": 96.6,
-     "avec_insectes_du_plan": 96.6,
-     "sans_lecture_non_plus": 96.6,
-     "plus_grand_vide": [
-      11704,
-      233,
-      173
+     "vrai": 98.9,
+     "vrai_a_l_ouest": 97.3,
+     "avec_repetes": 98.9,
+     "tout_compte": 97.0,
+     "avec_insectes_du_jeu": 98.9,
+     "avec_insectes_du_plan": 98.9,
+     "grands_vides": [
+      {
+       "m2": 12218,
+       "centre": [
+        231,
+        173
+       ],
+       "boite": [
+        130,
+        138,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11938,
-      232,
-      172
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      11938,
-      232,
-      172
-     ],
-     "plus_grand_vide_sans_lecture": [
-      11938,
-      232,
-      172
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 100.0,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 100.0,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 100.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 100.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 66.7,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 69.8,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 100.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 100.0,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 100.0,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 100.0,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
@@ -328,38 +391,47 @@
    "winter": {
     "praticable": 12354,
     "rien_a_faire": {
-     "nord-ouest": 95.8,
-     "nord-est": 96.2,
-     "sud-ouest": 84.5,
-     "sud-est": 100.0,
-     "toute": 94.8,
-     "sans_petits_gestes": 94.8,
-     "sans_sieges": 96.6,
-     "sans_fourrage_ni_sieges": 96.6,
-     "sans_gestes_repetes": 96.6,
-     "avec_insectes_du_jeu": 96.6,
-     "avec_insectes_du_plan": 96.6,
-     "sans_lecture_non_plus": 96.6,
-     "plus_grand_vide": [
-      11704,
-      233,
-      173
+     "vrai": 98.9,
+     "vrai_a_l_ouest": 97.3,
+     "avec_repetes": 98.9,
+     "tout_compte": 97.0,
+     "avec_insectes_du_jeu": 98.9,
+     "avec_insectes_du_plan": 98.9,
+     "grands_vides": [
+      {
+       "m2": 12218,
+       "centre": [
+        231,
+        173
+       ],
+       "boite": [
+        130,
+        138,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11938,
-      232,
-      172
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      11938,
-      232,
-      172
-     ],
-     "plus_grand_vide_sans_lecture": [
-      11938,
-      232,
-      172
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 100.0,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 100.0,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 100.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 100.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 66.7,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 69.8,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 100.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 100.0,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 100.0,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 100.0,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
@@ -373,603 +445,1485 @@
    }
   }
  },
- "petite": {
+ "tranche 1": {
   "midi": {
    "spring": {
-    "praticable": 12319,
+    "praticable": 12232,
     "rien_a_faire": {
-     "nord-ouest": 78.5,
-     "nord-est": 71.6,
-     "sud-ouest": 84.5,
-     "sud-est": 92.5,
-     "toute": 82.2,
-     "sans_petits_gestes": 82.2,
-     "sans_sieges": 89.9,
-     "sans_fourrage_ni_sieges": 89.9,
-     "sans_gestes_repetes": 89.9,
-     "avec_insectes_du_jeu": 85.6,
-     "avec_insectes_du_plan": 85.6,
-     "sans_lecture_non_plus": 89.9,
-     "plus_grand_vide": [
-      10124,
-      231,
-      175
+     "vrai": 83.1,
+     "vrai_a_l_ouest": 62.8,
+     "avec_repetes": 83.1,
+     "tout_compte": 76.6,
+     "avec_insectes_du_jeu": 78.0,
+     "avec_insectes_du_plan": 78.0,
+     "grands_vides": [
+      {
+       "m2": 8634,
+       "centre": [
+        258,
+        174
+       ],
+       "boite": [
+        154,
+        138,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui",
+       "nom": "tout l'est"
+      },
+      {
+       "m2": 535,
+       "centre": [
+        142,
+        193
+       ],
+       "boite": [
+        130,
+        172,
+        161,
+        204
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 12.1,
+       "decision": "gardé: Comtesse et son foin sont au bord; un pré vide derrière une vache couchée, c'est un pré",
+       "nom": "le sud du pré"
+      },
+      {
+       "m2": 369,
+       "centre": [
+        160,
+        166
+       ],
+       "boite": [
+        145,
+        154,
+        176,
+        179
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.0,
+       "decision": "gardé: les vaches y passent matin et soir, rien ne doit s'y dresser",
+       "nom": "devant la barrière"
+      },
+      {
+       "m2": 238,
+       "centre": [
+        189,
+        172
+       ],
+       "boite": [
+        176,
+        162,
+        204,
+        183
+       ],
+       "chemin": "vieille route",
+       "au_chemin": 0.0,
+       "decision": "gardé: l'étable vide le jour, et le passage des vaches; le soir, on y trait",
+       "nom": "entre la grange et le chemin"
+      },
+      {
+       "m2": 221,
+       "centre": [
+        135,
+        156
+       ],
+       "boite": [
+        130,
+        145,
+        146,
+        171
+       ],
+       "chemin": "sentier de l'Île",
+       "au_chemin": 11.4,
+       "decision": "gardé: au bout du pré, sans chemin, contre les arbres",
+       "nom": "l'ouest du pré"
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11067,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      11067,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_lecture": [
-      11067,
-      232,
-      173
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 31.8,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 68.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 45.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 98.9,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6733,
-      235,
-      182
+      6013,
+      271,
+      181
      ],
-     "total": 6743,
-     "part": 54.7
+     "total": 6264,
+     "part": 51.2
     }
    },
    "summer": {
-    "praticable": 12319,
+    "praticable": 12232,
     "rien_a_faire": {
-     "nord-ouest": 78.5,
-     "nord-est": 71.6,
-     "sud-ouest": 84.5,
-     "sud-est": 92.5,
-     "toute": 82.2,
-     "sans_petits_gestes": 82.2,
-     "sans_sieges": 89.9,
-     "sans_fourrage_ni_sieges": 89.9,
-     "sans_gestes_repetes": 89.9,
-     "avec_insectes_du_jeu": 85.6,
-     "avec_insectes_du_plan": 85.6,
-     "sans_lecture_non_plus": 89.9,
-     "plus_grand_vide": [
-      10124,
-      231,
-      175
+     "vrai": 83.1,
+     "vrai_a_l_ouest": 62.8,
+     "avec_repetes": 83.1,
+     "tout_compte": 76.6,
+     "avec_insectes_du_jeu": 78.0,
+     "avec_insectes_du_plan": 78.0,
+     "grands_vides": [
+      {
+       "m2": 8634,
+       "centre": [
+        258,
+        174
+       ],
+       "boite": [
+        154,
+        138,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui",
+       "nom": "tout l'est"
+      },
+      {
+       "m2": 535,
+       "centre": [
+        142,
+        193
+       ],
+       "boite": [
+        130,
+        172,
+        161,
+        204
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 12.1,
+       "decision": "gardé: Comtesse et son foin sont au bord; un pré vide derrière une vache couchée, c'est un pré",
+       "nom": "le sud du pré"
+      },
+      {
+       "m2": 369,
+       "centre": [
+        160,
+        166
+       ],
+       "boite": [
+        145,
+        154,
+        176,
+        179
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.0,
+       "decision": "gardé: les vaches y passent matin et soir, rien ne doit s'y dresser",
+       "nom": "devant la barrière"
+      },
+      {
+       "m2": 238,
+       "centre": [
+        189,
+        172
+       ],
+       "boite": [
+        176,
+        162,
+        204,
+        183
+       ],
+       "chemin": "vieille route",
+       "au_chemin": 0.0,
+       "decision": "gardé: l'étable vide le jour, et le passage des vaches; le soir, on y trait",
+       "nom": "entre la grange et le chemin"
+      },
+      {
+       "m2": 221,
+       "centre": [
+        135,
+        156
+       ],
+       "boite": [
+        130,
+        145,
+        146,
+        171
+       ],
+       "chemin": "sentier de l'Île",
+       "au_chemin": 11.4,
+       "decision": "gardé: au bout du pré, sans chemin, contre les arbres",
+       "nom": "l'ouest du pré"
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11067,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      11067,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_lecture": [
-      11067,
-      232,
-      173
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 31.8,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 68.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 45.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 98.9,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6733,
-      235,
-      182
+      6013,
+      271,
+      181
      ],
-     "total": 6743,
-     "part": 54.7
+     "total": 6264,
+     "part": 51.2
     }
    },
    "autumn": {
-    "praticable": 12319,
+    "praticable": 12232,
     "rien_a_faire": {
-     "nord-ouest": 78.5,
-     "nord-est": 74.8,
-     "sud-ouest": 84.5,
-     "sud-est": 92.5,
-     "toute": 83.1,
-     "sans_petits_gestes": 83.1,
-     "sans_sieges": 91.0,
-     "sans_fourrage_ni_sieges": 91.0,
-     "sans_gestes_repetes": 91.0,
-     "avec_insectes_du_jeu": 86.8,
-     "avec_insectes_du_plan": 86.8,
-     "sans_lecture_non_plus": 91.0,
-     "plus_grand_vide": [
-      10238,
-      231,
-      175
+     "vrai": 82.8,
+     "vrai_a_l_ouest": 59.1,
+     "avec_repetes": 82.8,
+     "tout_compte": 76.5,
+     "avec_insectes_du_jeu": 77.7,
+     "avec_insectes_du_plan": 77.7,
+     "grands_vides": [
+      {
+       "m2": 8362,
+       "centre": [
+        261,
+        175
+       ],
+       "boite": [
+        154,
+        139,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui",
+       "nom": "tout l'est"
+      },
+      {
+       "m2": 535,
+       "centre": [
+        142,
+        193
+       ],
+       "boite": [
+        130,
+        172,
+        161,
+        204
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 12.1,
+       "decision": "gardé: Comtesse et son foin sont au bord; un pré vide derrière une vache couchée, c'est un pré",
+       "nom": "le sud du pré"
+      },
+      {
+       "m2": 369,
+       "centre": [
+        160,
+        166
+       ],
+       "boite": [
+        145,
+        154,
+        176,
+        179
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.0,
+       "decision": "gardé: les vaches y passent matin et soir, rien ne doit s'y dresser",
+       "nom": "devant la barrière"
+      },
+      {
+       "m2": 238,
+       "centre": [
+        189,
+        172
+       ],
+       "boite": [
+        176,
+        162,
+        204,
+        183
+       ],
+       "chemin": "vieille route",
+       "au_chemin": 0.0,
+       "decision": "gardé: l'étable vide le jour, et le passage des vaches; le soir, on y trait",
+       "nom": "entre la grange et le chemin"
+      },
+      {
+       "m2": 230,
+       "centre": [
+        197,
+        143
+       ],
+       "boite": [
+        177,
+        138,
+        215,
+        151
+       ],
+       "chemin": "le gué",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11210,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      11210,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_lecture": [
-      11210,
-      232,
-      173
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 31.8,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 66.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 35.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 2.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 44.4,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 98.9,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6733,
-      235,
-      182
+      6013,
+      271,
+      181
      ],
-     "total": 6743,
-     "part": 54.7
+     "total": 6264,
+     "part": 51.2
     }
    },
    "winter": {
-    "praticable": 12319,
+    "praticable": 12232,
     "rien_a_faire": {
-     "nord-ouest": 78.5,
-     "nord-est": 74.8,
-     "sud-ouest": 84.5,
-     "sud-est": 92.5,
-     "toute": 83.1,
-     "sans_petits_gestes": 83.1,
-     "sans_sieges": 91.0,
-     "sans_fourrage_ni_sieges": 91.0,
-     "sans_gestes_repetes": 91.0,
-     "avec_insectes_du_jeu": 86.8,
-     "avec_insectes_du_plan": 86.8,
-     "sans_lecture_non_plus": 91.0,
-     "plus_grand_vide": [
-      10238,
-      231,
-      175
+     "vrai": 84.3,
+     "vrai_a_l_ouest": 62.8,
+     "avec_repetes": 84.3,
+     "tout_compte": 77.5,
+     "avec_insectes_du_jeu": 79.2,
+     "avec_insectes_du_plan": 79.2,
+     "grands_vides": [
+      {
+       "m2": 8777,
+       "centre": [
+        257,
+        174
+       ],
+       "boite": [
+        154,
+        138,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui",
+       "nom": "tout l'est"
+      },
+      {
+       "m2": 535,
+       "centre": [
+        142,
+        193
+       ],
+       "boite": [
+        130,
+        172,
+        161,
+        204
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 12.1,
+       "decision": "gardé: Comtesse et son foin sont au bord; un pré vide derrière une vache couchée, c'est un pré",
+       "nom": "le sud du pré"
+      },
+      {
+       "m2": 369,
+       "centre": [
+        160,
+        166
+       ],
+       "boite": [
+        145,
+        154,
+        176,
+        179
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.0,
+       "decision": "gardé: les vaches y passent matin et soir, rien ne doit s'y dresser",
+       "nom": "devant la barrière"
+      },
+      {
+       "m2": 238,
+       "centre": [
+        189,
+        172
+       ],
+       "boite": [
+        176,
+        162,
+        204,
+        183
+       ],
+       "chemin": "vieille route",
+       "au_chemin": 0.0,
+       "decision": "gardé: l'étable vide le jour, et le passage des vaches; le soir, on y trait",
+       "nom": "entre la grange et le chemin"
+      },
+      {
+       "m2": 221,
+       "centre": [
+        135,
+        156
+       ],
+       "boite": [
+        130,
+        145,
+        146,
+        171
+       ],
+       "chemin": "sentier de l'Île",
+       "au_chemin": 11.4,
+       "decision": "gardé: au bout du pré, sans chemin, contre les arbres",
+       "nom": "l'ouest du pré"
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11210,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      11210,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_lecture": [
-      11210,
-      232,
-      173
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 31.8,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 68.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 45.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 98.9,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6733,
-      235,
-      182
+      6013,
+      271,
+      181
      ],
-     "total": 6743,
-     "part": 54.7
+     "total": 6264,
+     "part": 51.2
     }
    }
   },
   "21 h": {
    "spring": {
-    "praticable": 12319,
+    "praticable": 12231,
     "rien_a_faire": {
-     "nord-ouest": 78.5,
-     "nord-est": 71.6,
-     "sud-ouest": 84.5,
-     "sud-est": 92.5,
-     "toute": 82.2,
-     "sans_petits_gestes": 82.2,
-     "sans_sieges": 89.9,
-     "sans_fourrage_ni_sieges": 89.9,
-     "sans_gestes_repetes": 89.9,
-     "avec_insectes_du_jeu": 89.9,
-     "avec_insectes_du_plan": 89.9,
-     "sans_lecture_non_plus": 89.9,
-     "plus_grand_vide": [
-      10124,
-      231,
-      175
+     "vrai": 84.8,
+     "vrai_a_l_ouest": 67.1,
+     "avec_repetes": 84.8,
+     "tout_compte": 78.8,
+     "avec_insectes_du_jeu": 84.8,
+     "avec_insectes_du_plan": 84.8,
+     "grands_vides": [
+      {
+       "m2": 8629,
+       "centre": [
+        258,
+        174
+       ],
+       "boite": [
+        158,
+        138,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui",
+       "nom": "tout l'est"
+      },
+      {
+       "m2": 1567,
+       "centre": [
+        147,
+        176
+       ],
+       "boite": [
+        130,
+        145,
+        184,
+        204
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.0,
+       "decision": "gardé: Comtesse et son foin sont au bord; un pré vide derrière une vache couchée, c'est un pré",
+       "nom": "le sud du pré"
+      },
+      {
+       "m2": 165,
+       "centre": [
+        165,
+        146
+       ],
+       "boite": [
+        155,
+        141,
+        176,
+        156
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 2.3,
+       "decision": null,
+       "nom": null
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11067,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      11067,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_lecture": [
-      11067,
-      232,
-      173
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 15.0,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 68.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 45.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 36.1,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 98.9,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6733,
-      235,
-      182
+      6013,
+      271,
+      181
      ],
-     "total": 6743,
-     "part": 54.7
+     "total": 6537,
+     "part": 53.4
     }
    },
    "summer": {
-    "praticable": 12319,
+    "praticable": 12231,
     "rien_a_faire": {
-     "nord-ouest": 78.5,
-     "nord-est": 71.6,
-     "sud-ouest": 84.5,
-     "sud-est": 92.5,
-     "toute": 82.2,
-     "sans_petits_gestes": 82.2,
-     "sans_sieges": 89.9,
-     "sans_fourrage_ni_sieges": 89.9,
-     "sans_gestes_repetes": 89.9,
-     "avec_insectes_du_jeu": 85.6,
-     "avec_insectes_du_plan": 85.6,
-     "sans_lecture_non_plus": 89.9,
-     "plus_grand_vide": [
-      10124,
-      231,
-      175
+     "vrai": 84.8,
+     "vrai_a_l_ouest": 67.1,
+     "avec_repetes": 84.8,
+     "tout_compte": 78.8,
+     "avec_insectes_du_jeu": 79.7,
+     "avec_insectes_du_plan": 79.7,
+     "grands_vides": [
+      {
+       "m2": 8629,
+       "centre": [
+        258,
+        174
+       ],
+       "boite": [
+        158,
+        138,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui",
+       "nom": "tout l'est"
+      },
+      {
+       "m2": 1567,
+       "centre": [
+        147,
+        176
+       ],
+       "boite": [
+        130,
+        145,
+        184,
+        204
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.0,
+       "decision": "gardé: Comtesse et son foin sont au bord; un pré vide derrière une vache couchée, c'est un pré",
+       "nom": "le sud du pré"
+      },
+      {
+       "m2": 165,
+       "centre": [
+        165,
+        146
+       ],
+       "boite": [
+        155,
+        141,
+        176,
+        156
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 2.3,
+       "decision": null,
+       "nom": null
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11067,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      11067,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_lecture": [
-      11067,
-      232,
-      173
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 15.0,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 68.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 45.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 36.1,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 98.9,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6733,
-      235,
-      182
+      6013,
+      271,
+      181
      ],
-     "total": 6743,
-     "part": 54.7
+     "total": 6537,
+     "part": 53.4
     }
    },
    "autumn": {
-    "praticable": 12319,
+    "praticable": 12231,
     "rien_a_faire": {
-     "nord-ouest": 78.5,
-     "nord-est": 74.8,
-     "sud-ouest": 84.5,
-     "sud-est": 92.5,
-     "toute": 83.1,
-     "sans_petits_gestes": 83.1,
-     "sans_sieges": 91.0,
-     "sans_fourrage_ni_sieges": 91.0,
-     "sans_gestes_repetes": 91.0,
-     "avec_insectes_du_jeu": 91.0,
-     "avec_insectes_du_plan": 91.0,
-     "sans_lecture_non_plus": 91.0,
-     "plus_grand_vide": [
-      10238,
-      231,
-      175
+     "vrai": 84.5,
+     "vrai_a_l_ouest": 63.4,
+     "avec_repetes": 84.5,
+     "tout_compte": 78.7,
+     "avec_insectes_du_jeu": 84.5,
+     "avec_insectes_du_plan": 84.5,
+     "grands_vides": [
+      {
+       "m2": 8357,
+       "centre": [
+        261,
+        175
+       ],
+       "boite": [
+        158,
+        139,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui",
+       "nom": "tout l'est"
+      },
+      {
+       "m2": 1567,
+       "centre": [
+        147,
+        176
+       ],
+       "boite": [
+        130,
+        145,
+        184,
+        204
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.0,
+       "decision": "gardé: Comtesse et son foin sont au bord; un pré vide derrière une vache couchée, c'est un pré",
+       "nom": "le sud du pré"
+      },
+      {
+       "m2": 230,
+       "centre": [
+        197,
+        143
+       ],
+       "boite": [
+        177,
+        138,
+        215,
+        151
+       ],
+       "chemin": "le gué",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      },
+      {
+       "m2": 165,
+       "centre": [
+        165,
+        146
+       ],
+       "boite": [
+        155,
+        141,
+        176,
+        156
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 2.3,
+       "decision": null,
+       "nom": null
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11210,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      11210,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_lecture": [
-      11210,
-      232,
-      173
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 15.0,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 66.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 35.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 36.1,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 2.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 44.4,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 98.9,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6733,
-      235,
-      182
+      6013,
+      271,
+      181
      ],
-     "total": 6743,
-     "part": 54.7
+     "total": 6537,
+     "part": 53.4
     }
    },
    "winter": {
-    "praticable": 12319,
+    "praticable": 12231,
     "rien_a_faire": {
-     "nord-ouest": 78.5,
-     "nord-est": 74.8,
-     "sud-ouest": 84.5,
-     "sud-est": 92.5,
-     "toute": 83.1,
-     "sans_petits_gestes": 83.1,
-     "sans_sieges": 91.0,
-     "sans_fourrage_ni_sieges": 91.0,
-     "sans_gestes_repetes": 91.0,
-     "avec_insectes_du_jeu": 91.0,
-     "avec_insectes_du_plan": 91.0,
-     "sans_lecture_non_plus": 91.0,
-     "plus_grand_vide": [
-      10238,
-      231,
-      175
+     "vrai": 86.0,
+     "vrai_a_l_ouest": 67.1,
+     "avec_repetes": 86.0,
+     "tout_compte": 79.7,
+     "avec_insectes_du_jeu": 86.0,
+     "avec_insectes_du_plan": 86.0,
+     "grands_vides": [
+      {
+       "m2": 8772,
+       "centre": [
+        258,
+        174
+       ],
+       "boite": [
+        158,
+        138,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui",
+       "nom": "tout l'est"
+      },
+      {
+       "m2": 1567,
+       "centre": [
+        147,
+        176
+       ],
+       "boite": [
+        130,
+        145,
+        184,
+        204
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.0,
+       "decision": "gardé: Comtesse et son foin sont au bord; un pré vide derrière une vache couchée, c'est un pré",
+       "nom": "le sud du pré"
+      },
+      {
+       "m2": 165,
+       "centre": [
+        165,
+        146
+       ],
+       "boite": [
+        155,
+        141,
+        176,
+        156
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 2.3,
+       "decision": null,
+       "nom": null
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11210,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      11210,
-      232,
-      173
-     ],
-     "plus_grand_vide_sans_lecture": [
-      11210,
-      232,
-      173
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 15.0,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 68.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 45.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 36.1,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 98.9,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6733,
-      235,
-      182
+      6013,
+      271,
+      181
      ],
-     "total": 6743,
-     "part": 54.7
+     "total": 6537,
+     "part": 53.4
     }
    }
   }
  },
- "pleine": {
+ "tranches 1 et 2": {
   "midi": {
    "spring": {
-    "praticable": 12151,
+    "praticable": 12161,
     "rien_a_faire": {
-     "nord-ouest": 35.4,
-     "nord-est": 24.3,
-     "sud-ouest": 36.1,
-     "sud-est": 34.8,
-     "toute": 32.2,
-     "sans_petits_gestes": 33.6,
-     "sans_sieges": 37.8,
-     "sans_fourrage_ni_sieges": 40.6,
-     "sans_gestes_repetes": 42.5,
-     "avec_insectes_du_jeu": 39.9,
-     "avec_insectes_du_plan": 37.4,
-     "sans_lecture_non_plus": 43.9,
-     "plus_grand_vide": [
-      842,
-      314,
-      188
+     "vrai": 68.3,
+     "vrai_a_l_ouest": 61.1,
+     "avec_repetes": 51.1,
+     "tout_compte": 40.1,
+     "avec_insectes_du_jeu": 65.0,
+     "avec_insectes_du_plan": 57.7,
+     "grands_vides": [
+      {
+       "m2": 1157,
+       "centre": [
+        292,
+        195
+       ],
+       "boite": [
+        267,
+        166,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 9.9,
+       "decision": "gardé: au fond du pré bas, à 10 m du chemin; quatre bêtes, l'auge et le banc du nord y suffisent, le reste est de l'herbe à vaches",
+       "nom": "le sud-est"
+      },
+      {
+       "m2": 917,
+       "centre": [
+        245,
+        191
+       ],
+       "boite": [
+        215,
+        171,
+        269,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 12.1,
+       "decision": "gardé: la tournière, où la charrue fait demi-tour; un banc y regarde les rangs",
+       "nom": "le sud du labour"
+      },
+      {
+       "m2": 585,
+       "centre": [
+        203,
+        153
+       ],
+       "boite": [
+        177,
+        138,
+        229,
+        175
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé en partie: Margot, son étal et les deux portes l'occupent, mais les habitants ne se comptent pas; le cageot y est venu",
+       "nom": "la cour et le gué"
+      },
+      {
+       "m2": 532,
+       "centre": [
+        260,
+        147
+       ],
+       "boite": [
+        228,
+        139,
+        291,
+        167
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.4,
+       "decision": "gardé: l'eau, un banc, les saules et leurs insectes; l'hiver, l'osier s'y coupe",
+       "nom": "la rive du milieu"
+      },
+      {
+       "m2": 454,
+       "centre": [
+        324,
+        164
+       ],
+       "boite": [
+        304,
+        149,
+        334,
+        187
+       ],
+       "chemin": "passerelle des Jardins",
+       "au_chemin": 1.5,
+       "decision": "gardé: à l'est de la passerelle, aucun chemin n'y va; une mare au creux, pour qui flâne",
+       "nom": "le bout de l'est"
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      1469,
-      301,
-      179
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      1811,
-      175,
-      174
-     ],
-     "plus_grand_vide_sans_lecture": [
-      2552,
-      183,
-      167
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 65.8,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 33.6,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 42.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 65.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 75.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 59.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 68.2,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 74.6,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 35.4
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      159,
-      325,
-      198
+      327,
+      255,
+      193
      ],
-     "total": 781,
-     "part": 6.4
+     "total": 1137,
+     "part": 9.3
     }
    },
    "summer": {
-    "praticable": 12151,
+    "praticable": 12161,
     "rien_a_faire": {
-     "nord-ouest": 35.4,
-     "nord-est": 24.3,
-     "sud-ouest": 36.1,
-     "sud-est": 34.8,
-     "toute": 32.2,
-     "sans_petits_gestes": 33.6,
-     "sans_sieges": 37.8,
-     "sans_fourrage_ni_sieges": 40.6,
-     "sans_gestes_repetes": 42.5,
-     "avec_insectes_du_jeu": 39.9,
-     "avec_insectes_du_plan": 37.4,
-     "sans_lecture_non_plus": 43.9,
-     "plus_grand_vide": [
-      842,
-      314,
-      188
+     "vrai": 68.3,
+     "vrai_a_l_ouest": 61.1,
+     "avec_repetes": 51.1,
+     "tout_compte": 40.1,
+     "avec_insectes_du_jeu": 65.0,
+     "avec_insectes_du_plan": 57.7,
+     "grands_vides": [
+      {
+       "m2": 1157,
+       "centre": [
+        292,
+        195
+       ],
+       "boite": [
+        267,
+        166,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 9.9,
+       "decision": "gardé: au fond du pré bas, à 10 m du chemin; quatre bêtes, l'auge et le banc du nord y suffisent, le reste est de l'herbe à vaches",
+       "nom": "le sud-est"
+      },
+      {
+       "m2": 917,
+       "centre": [
+        245,
+        191
+       ],
+       "boite": [
+        215,
+        171,
+        269,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 12.1,
+       "decision": "gardé: la tournière, où la charrue fait demi-tour; un banc y regarde les rangs",
+       "nom": "le sud du labour"
+      },
+      {
+       "m2": 585,
+       "centre": [
+        203,
+        153
+       ],
+       "boite": [
+        177,
+        138,
+        229,
+        175
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé en partie: Margot, son étal et les deux portes l'occupent, mais les habitants ne se comptent pas; le cageot y est venu",
+       "nom": "la cour et le gué"
+      },
+      {
+       "m2": 532,
+       "centre": [
+        260,
+        147
+       ],
+       "boite": [
+        228,
+        139,
+        291,
+        167
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.4,
+       "decision": "gardé: l'eau, un banc, les saules et leurs insectes; l'hiver, l'osier s'y coupe",
+       "nom": "la rive du milieu"
+      },
+      {
+       "m2": 454,
+       "centre": [
+        324,
+        164
+       ],
+       "boite": [
+        304,
+        149,
+        334,
+        187
+       ],
+       "chemin": "passerelle des Jardins",
+       "au_chemin": 1.5,
+       "decision": "gardé: à l'est de la passerelle, aucun chemin n'y va; une mare au creux, pour qui flâne",
+       "nom": "le bout de l'est"
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      1469,
-      301,
-      179
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      1811,
-      175,
-      174
-     ],
-     "plus_grand_vide_sans_lecture": [
-      2552,
-      183,
-      167
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 65.8,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 33.6,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 42.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 65.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 75.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 59.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 68.2,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 74.6,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 35.4
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      159,
-      325,
-      198
+      327,
+      255,
+      193
      ],
-     "total": 781,
-     "part": 6.4
+     "total": 1137,
+     "part": 9.3
     }
    },
    "autumn": {
-    "praticable": 12151,
+    "praticable": 12161,
     "rien_a_faire": {
-     "nord-ouest": 35.4,
-     "nord-est": 25.6,
-     "sud-ouest": 36.1,
-     "sud-est": 34.8,
-     "toute": 32.6,
-     "sans_petits_gestes": 34.0,
-     "sans_sieges": 38.3,
-     "sans_fourrage_ni_sieges": 41.1,
-     "sans_gestes_repetes": 43.0,
-     "avec_insectes_du_jeu": 40.4,
-     "avec_insectes_du_plan": 37.9,
-     "sans_lecture_non_plus": 44.4,
-     "plus_grand_vide": [
-      842,
-      314,
-      188
+     "vrai": 69.4,
+     "vrai_a_l_ouest": 58.6,
+     "avec_repetes": 50.9,
+     "tout_compte": 40.6,
+     "avec_insectes_du_jeu": 66.0,
+     "avec_insectes_du_plan": 58.8,
+     "grands_vides": [
+      {
+       "m2": 1154,
+       "centre": [
+        292,
+        195
+       ],
+       "boite": [
+        267,
+        166,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 9.9,
+       "decision": "gardé: au fond du pré bas, à 10 m du chemin; quatre bêtes, l'auge et le banc du nord y suffisent, le reste est de l'herbe à vaches",
+       "nom": "le sud-est"
+      },
+      {
+       "m2": 686,
+       "centre": [
+        251,
+        191
+       ],
+       "boite": [
+        232,
+        170,
+        269,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 11.1,
+       "decision": "gardé: la tournière, où la charrue fait demi-tour; un banc y regarde les rangs",
+       "nom": "le sud du labour"
+      },
+      {
+       "m2": 634,
+       "centre": [
+        264,
+        149
+       ],
+       "boite": [
+        228,
+        139,
+        291,
+        168
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé: l'eau, un banc, les saules et leurs insectes; l'hiver, l'osier s'y coupe",
+       "nom": "la rive du milieu"
+      },
+      {
+       "m2": 509,
+       "centre": [
+        205,
+        153
+       ],
+       "boite": [
+        177,
+        138,
+        229,
+        175
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé en partie: Margot, son étal et les deux portes l'occupent, mais les habitants ne se comptent pas; le cageot y est venu",
+       "nom": "la cour et le gué"
+      },
+      {
+       "m2": 454,
+       "centre": [
+        324,
+        164
+       ],
+       "boite": [
+        304,
+        149,
+        334,
+        187
+       ],
+       "chemin": "passerelle des Jardins",
+       "au_chemin": 1.5,
+       "decision": "gardé: à l'est de la passerelle, aucun chemin n'y va; une mare au creux, pour qui flâne",
+       "nom": "le bout de l'est"
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      1469,
-      301,
-      179
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      1811,
-      175,
-      174
-     ],
-     "plus_grand_vide_sans_lecture": [
-      2552,
-      183,
-      167
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 65.8,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 33.6,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 40.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 65.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 75.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 2.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 44.4,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 59.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 68.2,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 35.4
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      159,
-      325,
-      198
+      327,
+      255,
+      193
      ],
-     "total": 781,
-     "part": 6.4
+     "total": 1137,
+     "part": 9.3
     }
    },
    "winter": {
-    "praticable": 12151,
+    "praticable": 12161,
     "rien_a_faire": {
-     "nord-ouest": 35.4,
-     "nord-est": 25.6,
-     "sud-ouest": 36.1,
-     "sud-est": 35.7,
-     "toute": 32.9,
-     "sans_petits_gestes": 34.3,
-     "sans_sieges": 38.5,
-     "sans_fourrage_ni_sieges": 41.4,
-     "sans_gestes_repetes": 43.5,
-     "avec_insectes_du_jeu": 40.8,
-     "avec_insectes_du_plan": 38.7,
-     "sans_lecture_non_plus": 44.9,
-     "plus_grand_vide": [
-      842,
-      314,
-      188
+     "vrai": 71.3,
+     "vrai_a_l_ouest": 61.1,
+     "avec_repetes": 51.7,
+     "tout_compte": 42.5,
+     "avec_insectes_du_jeu": 68.0,
+     "avec_insectes_du_plan": 63.6,
+     "grands_vides": [
+      {
+       "m2": 1205,
+       "centre": [
+        296,
+        183
+       ],
+       "boite": [
+        267,
+        158,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 1.6,
+       "decision": "gardé: au fond du pré bas, à 10 m du chemin; quatre bêtes, l'auge et le banc du nord y suffisent, le reste est de l'herbe à vaches",
+       "nom": "le sud-est"
+      },
+      {
+       "m2": 1132,
+       "centre": [
+        242,
+        190
+       ],
+       "boite": [
+        209,
+        160,
+        269,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.7,
+       "decision": "gardé: la tournière, où la charrue fait demi-tour; un banc y regarde les rangs",
+       "nom": "le sud du labour"
+      },
+      {
+       "m2": 783,
+       "centre": [
+        255,
+        157
+       ],
+       "boite": [
+        229,
+        139,
+        284,
+        174
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      },
+      {
+       "m2": 497,
+       "centre": [
+        200,
+        146
+       ],
+       "boite": [
+        177,
+        138,
+        230,
+        164
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé en partie: Margot, son étal et les deux portes l'occupent, mais les habitants ne se comptent pas; le cageot y est venu",
+       "nom": "la cour et le gué"
+      },
+      {
+       "m2": 454,
+       "centre": [
+        324,
+        164
+       ],
+       "boite": [
+        304,
+        149,
+        334,
+        187
+       ],
+       "chemin": "passerelle des Jardins",
+       "au_chemin": 1.5,
+       "decision": "gardé: à l'est de la passerelle, aucun chemin n'y va; une mare au creux, pour qui flâne",
+       "nom": "le bout de l'est"
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      1469,
-      301,
-      179
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      1879,
-      176,
-      175
-     ],
-     "plus_grand_vide_sans_lecture": [
-      2620,
-      183,
-      168
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 65.8,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 33.6,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 42.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 65.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 75.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 59.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 68.2,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 35.4
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      159,
-      325,
-      198
+      364,
+      255,
+      191
      ],
-     "total": 781,
-     "part": 6.4
+     "total": 1172,
+     "part": 9.6
     }
    }
   },
   "21 h": {
    "spring": {
-    "praticable": 12150,
+    "praticable": 12160,
     "rien_a_faire": {
-     "nord-ouest": 42.7,
-     "nord-est": 24.3,
-     "sud-ouest": 40.3,
-     "sud-est": 34.8,
-     "toute": 34.5,
-     "sans_petits_gestes": 35.9,
-     "sans_sieges": 39.5,
-     "sans_fourrage_ni_sieges": 42.1,
-     "sans_gestes_repetes": 44.1,
-     "avec_insectes_du_jeu": 44.1,
-     "avec_insectes_du_plan": 42.9,
-     "sans_lecture_non_plus": 45.4,
-     "plus_grand_vide": [
-      842,
-      314,
-      188
+     "vrai": 70.2,
+     "vrai_a_l_ouest": 65.8,
+     "avec_repetes": 52.8,
+     "tout_compte": 42.4,
+     "avec_insectes_du_jeu": 70.2,
+     "avec_insectes_du_plan": 68.2,
+     "grands_vides": [
+      {
+       "m2": 1157,
+       "centre": [
+        292,
+        195
+       ],
+       "boite": [
+        267,
+        166,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 9.9,
+       "decision": "gardé: au fond du pré bas, à 10 m du chemin; quatre bêtes, l'auge et le banc du nord y suffisent, le reste est de l'herbe à vaches",
+       "nom": "le sud-est"
+      },
+      {
+       "m2": 1132,
+       "centre": [
+        147,
+        168
+       ],
+       "boite": [
+        130,
+        145,
+        184,
+        196
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      },
+      {
+       "m2": 917,
+       "centre": [
+        245,
+        191
+       ],
+       "boite": [
+        215,
+        171,
+        269,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 12.1,
+       "decision": "gardé: la tournière, où la charrue fait demi-tour; un banc y regarde les rangs",
+       "nom": "le sud du labour"
+      },
+      {
+       "m2": 649,
+       "centre": [
+        203,
+        153
+       ],
+       "boite": [
+        177,
+        138,
+        229,
+        175
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé en partie: Margot, son étal et les deux portes l'occupent, mais les habitants ne se comptent pas; le cageot y est venu",
+       "nom": "la cour et le gué"
+      },
+      {
+       "m2": 532,
+       "centre": [
+        260,
+        147
+       ],
+       "boite": [
+        228,
+        139,
+        291,
+        167
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.4,
+       "decision": "gardé: l'eau, un banc, les saules et leurs insectes; l'hiver, l'osier s'y coupe",
+       "nom": "la rive du milieu"
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      1918,
-      153,
-      174
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      1918,
-      153,
-      174
-     ],
-     "plus_grand_vide_sans_lecture": [
-      1918,
-      153,
-      174
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 65.8,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 16.8,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 42.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 65.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 75.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 36.1,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 59.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 68.2,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 74.6,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 35.4
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
@@ -977,45 +1931,122 @@
       138,
       167
      ],
-     "total": 1054,
-     "part": 8.7
+     "total": 1410,
+     "part": 11.6
     }
    },
    "summer": {
-    "praticable": 12150,
+    "praticable": 12160,
     "rien_a_faire": {
-     "nord-ouest": 42.7,
-     "nord-est": 24.3,
-     "sud-ouest": 40.3,
-     "sud-est": 34.8,
-     "toute": 34.5,
-     "sans_petits_gestes": 35.9,
-     "sans_sieges": 39.5,
-     "sans_fourrage_ni_sieges": 42.1,
-     "sans_gestes_repetes": 44.1,
-     "avec_insectes_du_jeu": 41.3,
-     "avec_insectes_du_plan": 39.2,
-     "sans_lecture_non_plus": 45.4,
-     "plus_grand_vide": [
-      842,
-      314,
-      188
+     "vrai": 70.2,
+     "vrai_a_l_ouest": 65.8,
+     "avec_repetes": 52.8,
+     "tout_compte": 42.4,
+     "avec_insectes_du_jeu": 66.8,
+     "avec_insectes_du_plan": 62.4,
+     "grands_vides": [
+      {
+       "m2": 1157,
+       "centre": [
+        292,
+        195
+       ],
+       "boite": [
+        267,
+        166,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 9.9,
+       "decision": "gardé: au fond du pré bas, à 10 m du chemin; quatre bêtes, l'auge et le banc du nord y suffisent, le reste est de l'herbe à vaches",
+       "nom": "le sud-est"
+      },
+      {
+       "m2": 1132,
+       "centre": [
+        147,
+        168
+       ],
+       "boite": [
+        130,
+        145,
+        184,
+        196
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      },
+      {
+       "m2": 917,
+       "centre": [
+        245,
+        191
+       ],
+       "boite": [
+        215,
+        171,
+        269,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 12.1,
+       "decision": "gardé: la tournière, où la charrue fait demi-tour; un banc y regarde les rangs",
+       "nom": "le sud du labour"
+      },
+      {
+       "m2": 649,
+       "centre": [
+        203,
+        153
+       ],
+       "boite": [
+        177,
+        138,
+        229,
+        175
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé en partie: Margot, son étal et les deux portes l'occupent, mais les habitants ne se comptent pas; le cageot y est venu",
+       "nom": "la cour et le gué"
+      },
+      {
+       "m2": 532,
+       "centre": [
+        260,
+        147
+       ],
+       "boite": [
+        228,
+        139,
+        291,
+        167
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.4,
+       "decision": "gardé: l'eau, un banc, les saules et leurs insectes; l'hiver, l'osier s'y coupe",
+       "nom": "la rive du milieu"
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      1918,
-      153,
-      174
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      1918,
-      153,
-      174
-     ],
-     "plus_grand_vide_sans_lecture": [
-      1918,
-      153,
-      174
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 65.8,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 16.8,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 42.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 65.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 75.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 36.1,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 59.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 68.2,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 74.6,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 35.4
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
@@ -1023,45 +2054,122 @@
       138,
       167
      ],
-     "total": 1054,
-     "part": 8.7
+     "total": 1410,
+     "part": 11.6
     }
    },
    "autumn": {
-    "praticable": 12150,
+    "praticable": 12160,
     "rien_a_faire": {
-     "nord-ouest": 42.7,
-     "nord-est": 25.6,
-     "sud-ouest": 40.3,
-     "sud-est": 34.8,
-     "toute": 34.9,
-     "sans_petits_gestes": 36.2,
-     "sans_sieges": 39.9,
-     "sans_fourrage_ni_sieges": 42.6,
-     "sans_gestes_repetes": 44.6,
-     "avec_insectes_du_jeu": 44.6,
-     "avec_insectes_du_plan": 44.6,
-     "sans_lecture_non_plus": 45.9,
-     "plus_grand_vide": [
-      842,
-      314,
-      188
+     "vrai": 71.3,
+     "vrai_a_l_ouest": 63.3,
+     "avec_repetes": 52.7,
+     "tout_compte": 42.8,
+     "avec_insectes_du_jeu": 71.3,
+     "avec_insectes_du_plan": 71.3,
+     "grands_vides": [
+      {
+       "m2": 1154,
+       "centre": [
+        292,
+        195
+       ],
+       "boite": [
+        267,
+        166,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 9.9,
+       "decision": "gardé: au fond du pré bas, à 10 m du chemin; quatre bêtes, l'auge et le banc du nord y suffisent, le reste est de l'herbe à vaches",
+       "nom": "le sud-est"
+      },
+      {
+       "m2": 1132,
+       "centre": [
+        147,
+        168
+       ],
+       "boite": [
+        130,
+        145,
+        184,
+        196
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      },
+      {
+       "m2": 686,
+       "centre": [
+        251,
+        191
+       ],
+       "boite": [
+        232,
+        170,
+        269,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 11.1,
+       "decision": "gardé: la tournière, où la charrue fait demi-tour; un banc y regarde les rangs",
+       "nom": "le sud du labour"
+      },
+      {
+       "m2": 634,
+       "centre": [
+        264,
+        149
+       ],
+       "boite": [
+        228,
+        139,
+        291,
+        168
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé: l'eau, un banc, les saules et leurs insectes; l'hiver, l'osier s'y coupe",
+       "nom": "la rive du milieu"
+      },
+      {
+       "m2": 593,
+       "centre": [
+        204,
+        153
+       ],
+       "boite": [
+        177,
+        138,
+        229,
+        175
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé en partie: Margot, son étal et les deux portes l'occupent, mais les habitants ne se comptent pas; le cageot y est venu",
+       "nom": "la cour et le gué"
+      }
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      1918,
-      153,
-      174
-     ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      1918,
-      153,
-      174
-     ],
-     "plus_grand_vide_sans_lecture": [
-      2129,
-      287,
-      179
-     ]
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 65.8,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 16.8,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 40.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 65.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 75.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 36.1,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 2.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 44.4,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 59.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 68.2,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 35.4
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
@@ -1069,45 +2177,743 @@
       138,
       167
      ],
-     "total": 1054,
-     "part": 8.7
+     "total": 1410,
+     "part": 11.6
     }
    },
    "winter": {
-    "praticable": 12150,
+    "praticable": 12160,
     "rien_a_faire": {
-     "nord-ouest": 42.7,
-     "nord-est": 25.6,
-     "sud-ouest": 40.3,
-     "sud-est": 35.7,
-     "toute": 35.2,
-     "sans_petits_gestes": 36.5,
-     "sans_sieges": 40.2,
-     "sans_fourrage_ni_sieges": 42.9,
-     "sans_gestes_repetes": 45.0,
-     "avec_insectes_du_jeu": 45.0,
-     "avec_insectes_du_plan": 45.0,
-     "sans_lecture_non_plus": 46.4,
+     "vrai": 73.2,
+     "vrai_a_l_ouest": 65.8,
+     "avec_repetes": 53.4,
+     "tout_compte": 44.8,
+     "avec_insectes_du_jeu": 73.2,
+     "avec_insectes_du_plan": 73.2,
+     "grands_vides": [
+      {
+       "m2": 1205,
+       "centre": [
+        296,
+        183
+       ],
+       "boite": [
+        267,
+        158,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 1.6,
+       "decision": "gardé: au fond du pré bas, à 10 m du chemin; quatre bêtes, l'auge et le banc du nord y suffisent, le reste est de l'herbe à vaches",
+       "nom": "le sud-est"
+      },
+      {
+       "m2": 1132,
+       "centre": [
+        147,
+        168
+       ],
+       "boite": [
+        130,
+        145,
+        184,
+        196
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      },
+      {
+       "m2": 1132,
+       "centre": [
+        242,
+        190
+       ],
+       "boite": [
+        209,
+        160,
+        269,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.7,
+       "decision": "gardé: la tournière, où la charrue fait demi-tour; un banc y regarde les rangs",
+       "nom": "le sud du labour"
+      },
+      {
+       "m2": 783,
+       "centre": [
+        255,
+        157
+       ],
+       "boite": [
+        229,
+        139,
+        284,
+        174
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      },
+      {
+       "m2": 561,
+       "centre": [
+        199,
+        150
+       ],
+       "boite": [
+        177,
+        138,
+        230,
+        173
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé en partie: Margot, son étal et les deux portes l'occupent, mais les habitants ne se comptent pas; le cageot y est venu",
+       "nom": "la cour et le gué"
+      }
+     ],
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 65.8,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 16.8,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 42.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 65.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 75.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 36.1,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 59.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 68.2,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 35.4
+     }
+    },
+    "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      842,
-      314,
-      188
+      364,
+      255,
+      191
      ],
-     "plus_grand_vide_sans_fourrage_ni_sieges": [
-      1918,
-      153,
-      174
+     "total": 1445,
+     "part": 11.9
+    }
+   }
+  }
+ },
+ "tranches 1 à 3": {
+  "midi": {
+   "spring": {
+    "praticable": 12159,
+    "rien_a_faire": {
+     "vrai": 67.7,
+     "vrai_a_l_ouest": 59.6,
+     "avec_repetes": 50.5,
+     "tout_compte": 39.4,
+     "avec_insectes_du_jeu": 64.4,
+     "avec_insectes_du_plan": 57.1,
+     "grands_vides": [
+      {
+       "m2": 1157,
+       "centre": [
+        292,
+        195
+       ],
+       "boite": [
+        267,
+        166,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 9.9,
+       "decision": "gardé: au fond du pré bas, à 10 m du chemin; quatre bêtes, l'auge et le banc du nord y suffisent, le reste est de l'herbe à vaches",
+       "nom": "le sud-est"
+      },
+      {
+       "m2": 917,
+       "centre": [
+        245,
+        191
+       ],
+       "boite": [
+        215,
+        171,
+        269,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 12.1,
+       "decision": "gardé: la tournière, où la charrue fait demi-tour; un banc y regarde les rangs",
+       "nom": "le sud du labour"
+      },
+      {
+       "m2": 563,
+       "centre": [
+        204,
+        153
+       ],
+       "boite": [
+        177,
+        138,
+        229,
+        175
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé en partie: Margot, son étal et les deux portes l'occupent, mais les habitants ne se comptent pas; le cageot y est venu",
+       "nom": "la cour et le gué"
+      },
+      {
+       "m2": 532,
+       "centre": [
+        260,
+        147
+       ],
+       "boite": [
+        228,
+        139,
+        291,
+        167
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.4,
+       "decision": "gardé: l'eau, un banc, les saules et leurs insectes; l'hiver, l'osier s'y coupe",
+       "nom": "la rive du milieu"
+      },
+      {
+       "m2": 454,
+       "centre": [
+        324,
+        164
+       ],
+       "boite": [
+        304,
+        149,
+        334,
+        187
+       ],
+       "chemin": "passerelle des Jardins",
+       "au_chemin": 1.5,
+       "decision": "gardé: à l'est de la passerelle, aucun chemin n'y va; une mare au creux, pour qui flâne",
+       "nom": "le bout de l'est"
+      }
      ],
-     "plus_grand_vide_sans_gestes_repetes": [
-      1918,
-      153,
-      174
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 65.8,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 33.6,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 42.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 43.3,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 11.1,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 41.7,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 59.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 65.9,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 74.6,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 35.4
+     }
+    },
+    "rien_a_voir_ni_a_faire": {
+     "plus_grand_vide": [
+      327,
+      255,
+      193
      ],
-     "plus_grand_vide_sans_lecture": [
-      2129,
-      287,
-      179
-     ]
+     "total": 1137,
+     "part": 9.4
+    }
+   },
+   "summer": {
+    "praticable": 12159,
+    "rien_a_faire": {
+     "vrai": 67.7,
+     "vrai_a_l_ouest": 59.6,
+     "avec_repetes": 50.5,
+     "tout_compte": 39.4,
+     "avec_insectes_du_jeu": 64.4,
+     "avec_insectes_du_plan": 57.1,
+     "grands_vides": [
+      {
+       "m2": 1157,
+       "centre": [
+        292,
+        195
+       ],
+       "boite": [
+        267,
+        166,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 9.9,
+       "decision": "gardé: au fond du pré bas, à 10 m du chemin; quatre bêtes, l'auge et le banc du nord y suffisent, le reste est de l'herbe à vaches",
+       "nom": "le sud-est"
+      },
+      {
+       "m2": 917,
+       "centre": [
+        245,
+        191
+       ],
+       "boite": [
+        215,
+        171,
+        269,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 12.1,
+       "decision": "gardé: la tournière, où la charrue fait demi-tour; un banc y regarde les rangs",
+       "nom": "le sud du labour"
+      },
+      {
+       "m2": 563,
+       "centre": [
+        204,
+        153
+       ],
+       "boite": [
+        177,
+        138,
+        229,
+        175
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé en partie: Margot, son étal et les deux portes l'occupent, mais les habitants ne se comptent pas; le cageot y est venu",
+       "nom": "la cour et le gué"
+      },
+      {
+       "m2": 532,
+       "centre": [
+        260,
+        147
+       ],
+       "boite": [
+        228,
+        139,
+        291,
+        167
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.4,
+       "decision": "gardé: l'eau, un banc, les saules et leurs insectes; l'hiver, l'osier s'y coupe",
+       "nom": "la rive du milieu"
+      },
+      {
+       "m2": 454,
+       "centre": [
+        324,
+        164
+       ],
+       "boite": [
+        304,
+        149,
+        334,
+        187
+       ],
+       "chemin": "passerelle des Jardins",
+       "au_chemin": 1.5,
+       "decision": "gardé: à l'est de la passerelle, aucun chemin n'y va; une mare au creux, pour qui flâne",
+       "nom": "le bout de l'est"
+      }
+     ],
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 65.8,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 33.6,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 42.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 43.3,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 11.1,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 41.7,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 59.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 65.9,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 74.6,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 35.4
+     }
+    },
+    "rien_a_voir_ni_a_faire": {
+     "plus_grand_vide": [
+      327,
+      255,
+      193
+     ],
+     "total": 1137,
+     "part": 9.4
+    }
+   },
+   "autumn": {
+    "praticable": 12159,
+    "rien_a_faire": {
+     "vrai": 68.7,
+     "vrai_a_l_ouest": 57.0,
+     "avec_repetes": 50.3,
+     "tout_compte": 39.9,
+     "avec_insectes_du_jeu": 65.4,
+     "avec_insectes_du_plan": 58.1,
+     "grands_vides": [
+      {
+       "m2": 1154,
+       "centre": [
+        292,
+        195
+       ],
+       "boite": [
+        267,
+        166,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 9.9,
+       "decision": "gardé: au fond du pré bas, à 10 m du chemin; quatre bêtes, l'auge et le banc du nord y suffisent, le reste est de l'herbe à vaches",
+       "nom": "le sud-est"
+      },
+      {
+       "m2": 686,
+       "centre": [
+        251,
+        191
+       ],
+       "boite": [
+        232,
+        170,
+        269,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 11.1,
+       "decision": "gardé: la tournière, où la charrue fait demi-tour; un banc y regarde les rangs",
+       "nom": "le sud du labour"
+      },
+      {
+       "m2": 634,
+       "centre": [
+        264,
+        149
+       ],
+       "boite": [
+        228,
+        139,
+        291,
+        168
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé: l'eau, un banc, les saules et leurs insectes; l'hiver, l'osier s'y coupe",
+       "nom": "la rive du milieu"
+      },
+      {
+       "m2": 507,
+       "centre": [
+        205,
+        153
+       ],
+       "boite": [
+        177,
+        138,
+        229,
+        175
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé en partie: Margot, son étal et les deux portes l'occupent, mais les habitants ne se comptent pas; le cageot y est venu",
+       "nom": "la cour et le gué"
+      },
+      {
+       "m2": 454,
+       "centre": [
+        324,
+        164
+       ],
+       "boite": [
+        304,
+        149,
+        334,
+        187
+       ],
+       "chemin": "passerelle des Jardins",
+       "au_chemin": 1.5,
+       "decision": "gardé: à l'est de la passerelle, aucun chemin n'y va; une mare au creux, pour qui flâne",
+       "nom": "le bout de l'est"
+      }
+     ],
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 65.8,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 33.6,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 40.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 43.3,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 11.1,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 41.7,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 2.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 44.4,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 59.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 65.9,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 35.4
+     }
+    },
+    "rien_a_voir_ni_a_faire": {
+     "plus_grand_vide": [
+      327,
+      255,
+      193
+     ],
+     "total": 1137,
+     "part": 9.4
+    }
+   },
+   "winter": {
+    "praticable": 12159,
+    "rien_a_faire": {
+     "vrai": 70.7,
+     "vrai_a_l_ouest": 59.6,
+     "avec_repetes": 51.1,
+     "tout_compte": 41.9,
+     "avec_insectes_du_jeu": 67.4,
+     "avec_insectes_du_plan": 63.0,
+     "grands_vides": [
+      {
+       "m2": 1205,
+       "centre": [
+        296,
+        183
+       ],
+       "boite": [
+        267,
+        158,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 1.6,
+       "decision": "gardé: au fond du pré bas, à 10 m du chemin; quatre bêtes, l'auge et le banc du nord y suffisent, le reste est de l'herbe à vaches",
+       "nom": "le sud-est"
+      },
+      {
+       "m2": 1132,
+       "centre": [
+        242,
+        190
+       ],
+       "boite": [
+        209,
+        160,
+        269,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.7,
+       "decision": "gardé: la tournière, où la charrue fait demi-tour; un banc y regarde les rangs",
+       "nom": "le sud du labour"
+      },
+      {
+       "m2": 783,
+       "centre": [
+        255,
+        157
+       ],
+       "boite": [
+        229,
+        139,
+        284,
+        174
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      },
+      {
+       "m2": 475,
+       "centre": [
+        203,
+        146
+       ],
+       "boite": [
+        177,
+        138,
+        230,
+        164
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé en partie: Margot, son étal et les deux portes l'occupent, mais les habitants ne se comptent pas; le cageot y est venu",
+       "nom": "la cour et le gué"
+      },
+      {
+       "m2": 454,
+       "centre": [
+        324,
+        164
+       ],
+       "boite": [
+        304,
+        149,
+        334,
+        187
+       ],
+       "chemin": "passerelle des Jardins",
+       "au_chemin": 1.5,
+       "decision": "gardé: à l'est de la passerelle, aucun chemin n'y va; une mare au creux, pour qui flâne",
+       "nom": "le bout de l'est"
+      }
+     ],
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 65.8,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 33.6,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 42.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 43.3,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 11.1,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 41.7,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 59.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 65.9,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 35.4
+     }
+    },
+    "rien_a_voir_ni_a_faire": {
+     "plus_grand_vide": [
+      364,
+      255,
+      191
+     ],
+     "total": 1172,
+     "part": 9.6
+    }
+   }
+  },
+  "21 h": {
+   "spring": {
+    "praticable": 12158,
+    "rien_a_faire": {
+     "vrai": 69.6,
+     "vrai_a_l_ouest": 64.4,
+     "avec_repetes": 52.2,
+     "tout_compte": 41.7,
+     "avec_insectes_du_jeu": 69.6,
+     "avec_insectes_du_plan": 67.7,
+     "grands_vides": [
+      {
+       "m2": 1157,
+       "centre": [
+        292,
+        195
+       ],
+       "boite": [
+        267,
+        166,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 9.9,
+       "decision": "gardé: au fond du pré bas, à 10 m du chemin; quatre bêtes, l'auge et le banc du nord y suffisent, le reste est de l'herbe à vaches",
+       "nom": "le sud-est"
+      },
+      {
+       "m2": 1131,
+       "centre": [
+        147,
+        168
+       ],
+       "boite": [
+        130,
+        145,
+        184,
+        196
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      },
+      {
+       "m2": 917,
+       "centre": [
+        245,
+        191
+       ],
+       "boite": [
+        215,
+        171,
+        269,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 12.1,
+       "decision": "gardé: la tournière, où la charrue fait demi-tour; un banc y regarde les rangs",
+       "nom": "le sud du labour"
+      },
+      {
+       "m2": 563,
+       "centre": [
+        204,
+        153
+       ],
+       "boite": [
+        177,
+        138,
+        229,
+        175
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé en partie: Margot, son étal et les deux portes l'occupent, mais les habitants ne se comptent pas; le cageot y est venu",
+       "nom": "la cour et le gué"
+      },
+      {
+       "m2": 532,
+       "centre": [
+        260,
+        147
+       ],
+       "boite": [
+        228,
+        139,
+        291,
+        167
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.4,
+       "decision": "gardé: l'eau, un banc, les saules et leurs insectes; l'hiver, l'osier s'y coupe",
+       "nom": "la rive du milieu"
+      }
+     ],
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 65.8,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 16.8,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 42.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 43.3,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 11.1,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 19.4,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 59.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 65.9,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 74.6,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 35.4
+     }
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
@@ -1115,8 +2921,377 @@
       138,
       167
      ],
-     "total": 1054,
-     "part": 8.7
+     "total": 1410,
+     "part": 11.6
+    }
+   },
+   "summer": {
+    "praticable": 12158,
+    "rien_a_faire": {
+     "vrai": 69.6,
+     "vrai_a_l_ouest": 64.4,
+     "avec_repetes": 52.2,
+     "tout_compte": 41.7,
+     "avec_insectes_du_jeu": 66.2,
+     "avec_insectes_du_plan": 61.8,
+     "grands_vides": [
+      {
+       "m2": 1157,
+       "centre": [
+        292,
+        195
+       ],
+       "boite": [
+        267,
+        166,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 9.9,
+       "decision": "gardé: au fond du pré bas, à 10 m du chemin; quatre bêtes, l'auge et le banc du nord y suffisent, le reste est de l'herbe à vaches",
+       "nom": "le sud-est"
+      },
+      {
+       "m2": 1131,
+       "centre": [
+        147,
+        168
+       ],
+       "boite": [
+        130,
+        145,
+        184,
+        196
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      },
+      {
+       "m2": 917,
+       "centre": [
+        245,
+        191
+       ],
+       "boite": [
+        215,
+        171,
+        269,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 12.1,
+       "decision": "gardé: la tournière, où la charrue fait demi-tour; un banc y regarde les rangs",
+       "nom": "le sud du labour"
+      },
+      {
+       "m2": 563,
+       "centre": [
+        204,
+        153
+       ],
+       "boite": [
+        177,
+        138,
+        229,
+        175
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé en partie: Margot, son étal et les deux portes l'occupent, mais les habitants ne se comptent pas; le cageot y est venu",
+       "nom": "la cour et le gué"
+      },
+      {
+       "m2": 532,
+       "centre": [
+        260,
+        147
+       ],
+       "boite": [
+        228,
+        139,
+        291,
+        167
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.4,
+       "decision": "gardé: l'eau, un banc, les saules et leurs insectes; l'hiver, l'osier s'y coupe",
+       "nom": "la rive du milieu"
+      }
+     ],
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 65.8,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 16.8,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 42.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 43.3,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 11.1,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 19.4,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 59.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 65.9,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 74.6,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 35.4
+     }
+    },
+    "rien_a_voir_ni_a_faire": {
+     "plus_grand_vide": [
+      331,
+      138,
+      167
+     ],
+     "total": 1410,
+     "part": 11.6
+    }
+   },
+   "autumn": {
+    "praticable": 12158,
+    "rien_a_faire": {
+     "vrai": 70.7,
+     "vrai_a_l_ouest": 61.9,
+     "avec_repetes": 52.1,
+     "tout_compte": 42.2,
+     "avec_insectes_du_jeu": 70.7,
+     "avec_insectes_du_plan": 70.7,
+     "grands_vides": [
+      {
+       "m2": 1154,
+       "centre": [
+        292,
+        195
+       ],
+       "boite": [
+        267,
+        166,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 9.9,
+       "decision": "gardé: au fond du pré bas, à 10 m du chemin; quatre bêtes, l'auge et le banc du nord y suffisent, le reste est de l'herbe à vaches",
+       "nom": "le sud-est"
+      },
+      {
+       "m2": 1131,
+       "centre": [
+        147,
+        168
+       ],
+       "boite": [
+        130,
+        145,
+        184,
+        196
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      },
+      {
+       "m2": 686,
+       "centre": [
+        251,
+        191
+       ],
+       "boite": [
+        232,
+        170,
+        269,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 11.1,
+       "decision": "gardé: la tournière, où la charrue fait demi-tour; un banc y regarde les rangs",
+       "nom": "le sud du labour"
+      },
+      {
+       "m2": 634,
+       "centre": [
+        264,
+        149
+       ],
+       "boite": [
+        228,
+        139,
+        291,
+        168
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé: l'eau, un banc, les saules et leurs insectes; l'hiver, l'osier s'y coupe",
+       "nom": "la rive du milieu"
+      },
+      {
+       "m2": 507,
+       "centre": [
+        205,
+        153
+       ],
+       "boite": [
+        177,
+        138,
+        229,
+        175
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé en partie: Margot, son étal et les deux portes l'occupent, mais les habitants ne se comptent pas; le cageot y est venu",
+       "nom": "la cour et le gué"
+      }
+     ],
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 65.8,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 16.8,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 40.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 43.3,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 11.1,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 19.4,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 2.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 44.4,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 59.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 65.9,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 35.4
+     }
+    },
+    "rien_a_voir_ni_a_faire": {
+     "plus_grand_vide": [
+      331,
+      138,
+      167
+     ],
+     "total": 1410,
+     "part": 11.6
+    }
+   },
+   "winter": {
+    "praticable": 12158,
+    "rien_a_faire": {
+     "vrai": 72.7,
+     "vrai_a_l_ouest": 64.4,
+     "avec_repetes": 52.8,
+     "tout_compte": 44.1,
+     "avec_insectes_du_jeu": 72.7,
+     "avec_insectes_du_plan": 72.7,
+     "grands_vides": [
+      {
+       "m2": 1205,
+       "centre": [
+        296,
+        183
+       ],
+       "boite": [
+        267,
+        158,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 1.6,
+       "decision": "gardé: au fond du pré bas, à 10 m du chemin; quatre bêtes, l'auge et le banc du nord y suffisent, le reste est de l'herbe à vaches",
+       "nom": "le sud-est"
+      },
+      {
+       "m2": 1132,
+       "centre": [
+        242,
+        190
+       ],
+       "boite": [
+        209,
+        160,
+        269,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.7,
+       "decision": "gardé: la tournière, où la charrue fait demi-tour; un banc y regarde les rangs",
+       "nom": "le sud du labour"
+      },
+      {
+       "m2": 1131,
+       "centre": [
+        147,
+        168
+       ],
+       "boite": [
+        130,
+        145,
+        184,
+        196
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      },
+      {
+       "m2": 783,
+       "centre": [
+        255,
+        157
+       ],
+       "boite": [
+        229,
+        139,
+        284,
+        174
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": null,
+       "nom": null
+      },
+      {
+       "m2": 475,
+       "centre": [
+        203,
+        146
+       ],
+       "boite": [
+        177,
+        138,
+        230,
+        164
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "gardé en partie: Margot, son étal et les deux portes l'occupent, mais les habitants ne se comptent pas; le cageot y est venu",
+       "nom": "la cour et le gué"
+      }
+     ],
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 65.8,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 16.8,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 42.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 43.3,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 11.1,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 19.4,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 1.9,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 59.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 65.9,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 35.4
+     }
+    },
+    "rien_a_voir_ni_a_faire": {
+     "plus_grand_vide": [
+      364,
+      255,
+      191
+     ],
+     "total": 1445,
+     "part": 11.9
     }
    }
   }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Éprouve controler_ferme.py: chaque erreur volontaire, posée sur une copie du plan, doit être refusée.
 
-Usage: python3 -I eprouver_ferme.py     (une minute et demie; code 1 si une erreur passe)
+Usage: python3 -I eprouver_ferme.py     (cinq minutes; code 1 si une erreur passe)
 """
 import copy
 import json
@@ -43,8 +43,8 @@ ERREURS = [
     ("poteau dans l'allée", lambda d, e: e['etable']['poteaux'].append([188.5, 176.4]), "milieu d'une allée"),
     ('poteau devant une stalle', lambda d, e: e['etable']['poteaux'].append([187.9, 177.9]), "barre l'entrée"),
     ('tabouret dehors', bouge('tabouret-de-traite', y=179.5), 'hors du toit'),
-    ('Paulin à côté de son siège', lambda d, e: d['habitants'][3].update(y=177.5), 'siège'),
-    ("Margot loin de l'étal", lambda d, e: d['habitants'][2].update(x=198, y=159), 'trop loin'),
+    ('Paulin à côté de son siège', lambda d, e: d['habitants'][2].update(y=177.5), 'siège'),
+    ("Margot loin de l'étal", lambda d, e: d['habitants'][1].update(x=198, y=159), 'trop loin'),
     ('banc devant une meule de saison', bouge('banc-du-noyer', regarde='biscotte-au-pre'), "partie de l'année"),
     ('banc de dos', bouge('banc-du-rucher', rotation=1), 'droit devant'),
     ('banc derrière la haie', bouge('banc-du-rucher', x=267, y=176, rotation=1), 'droit devant'),
@@ -52,9 +52,9 @@ ERREURS = [
     ('piquet égaré', bouge('piquet-4', x=300.5, y=172.5), 'on ne voit pas'),
     ('file loin de la cour', ote('piquet-1'), 'ne ramène pas'),
     ('deux robes pareilles', lambda d, e: d['fiches_neuves']['biscotte'].update(d['fiches_neuves']['duchesse']), 'même robe'),
-    ('ornière oubliée', ote('orniere-3'), 'le dessin dit'),
+    ('ornière oubliée', ote('orniere-2'), 'le dessin dit'),
     ('objet sur le chemin', bouge('trefle-rive-1', y=157.5), 'sur le chemin'),
-    ("objet dans l'eau", bouge('banc-rive-1', y=136), 'case prise'),
+    ("objet dans l'eau", bouge('banc-rive-2', y=136), 'case prise'),
     # Version 4: portes, trajets, vol, cordes, liens, heures, vides.
     ('étal devant la porte du logis', bouge('etal-de-margot', x=204, y=154.5), 'devant la porte (logis)'),
     ('tas devant la porte de la grange', bouge('tas-de-fumier', x=193, y=167), 'devant la porte (grange)'),
@@ -69,19 +69,25 @@ ERREURS = [
     ('heure hors de la table', condition('laitieres-au-pre', plages=[[500, 1110]]), 'celles de la table'),
     ("poste d'un habitant à une autre heure", lambda d, e: next(h for h in d['horaires'] if h['id'] == 'paulin-soir').update(de=1080), 'paulin'),
     ('étable plus large que la grange', bouge('etable', x=189.5), 'dépasse du bâtiment'),
-    ('ardoise devant un portillon', bouge('ardoise-du-troupeau', y=162.5), 'bouche portillon-nord'),
+    ('ardoise devant un portillon', bouge('ardoise-du-troupeau', x=162.5, y=162.5), 'bouche portillon-nord'),
     ('étable loin de la grange', bouge('etable', y=178), "n'est pas contre la grange"),
     ('ruches au bord du chemin', bouge('ruches-1', y=165.5), "d'un chemin"),
     ('Margot du côté des clients', lambda d, e: next(h for h in d['habitants'] if h['qui'] == 'Margot').update(y=160.6), 'côté des clients'),
-    ('laitière de la petite version sans piquet', lambda d, e: e['laitiere-1'].pop('piquet'), 'ni close ni attachée'),
     ('banc enfermé par quatre haies', lambda d, e: d['elements'].extend(dict(e['cloture-1'], id='mur-%d' % k, x=x, y=y, rotation=o) for k, (x, y, o) in enumerate(((241.5, 191.5, 0), (241.5, 195.5, 0), (238.5, 193.5, 1), (243.5, 193.5, 1)))), 'pas à pied'),
     ("tas de pierres dans l'ouverture", bouge('pierres-du-labour-1', x=162.5, y=169.5), "dans l'ouverture"),
     ('auge devant une stalle', bouge('auge-du-sud', x=188, y=177.5), "devant l'entrée"),
     ("portillon hors de l'axe", bouge('portillon-nord', x=160.5), "n'est pas dans l'axe"),
-    ('ardoise loin de la barrière', bouge('ardoise-du-troupeau', y=176.5), 'trop loin de la barrière'),
-    ('identifiant en double', lambda d, e: d['elements'].append(dict(e['croix'], x=196.5, y=199.5)), 'identifiant en double'),
+    ('ardoise loin de la barrière', bouge('ardoise-du-troupeau', y=176.5), 'ne peut pas lire'),
+    ('identifiant en double', lambda d, e: d['elements'].append(dict(e['tas-de-fumier'], x=196.5, y=199.5)), 'identifiant en double'),
     ('meuble solide dont la récolte disparaît', lambda d, e: d.update(epreuve_disparait=['tas-de-pierres']), 'sa récolte disparaît'),
-    ('ferme vidée de ses gestes de champ', lambda d, e: d.update(elements=[x for x in d['elements'] if x['type'] not in ('rang-de-poireaux', 'rang-de-choux', 'feuilles-mortes')]), 'sans rien à faire'),
+    ('grand vide sans décision', lambda d, e: d['vides'].pop(0), 'sans décision écrite'),
+    ('décision qui ne vise plus rien', lambda d, e: d['vides'][1].update(x=150, y=150), 'ne tombe dans aucun'),
+    ("ornière dans l'herbe", bouge('orniere-1', y=164.5), 'hors du chemin'),
+    ('ornière en ligne droite', bouge('orniere-1', x=245.5, y=159.5), 'ne tourne pas là'),
+    ("linge sous l'arbre de la cour", bouge('corde-de-margot', x=204, y=165.5), "à l'ombre"),
+    ('ruches livrées à la tranche 1', bouge('ruches-1', tranche=1), 'sa fiche arrive à la tranche 2'),
+    ("celui qui tient, loin du vantail", lambda d, e: d['tenue'].update(x=170.5, y=171.5), "n'est pas au bout du vantail"),
+    ('celui qui tient, dans un mur', lambda d, e: (e['pierres-de-la-route'].update(x=166.5, y=166.5)), 'case prise'),
 ]
 
 

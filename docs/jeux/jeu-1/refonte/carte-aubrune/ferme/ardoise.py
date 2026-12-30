@@ -10,7 +10,7 @@ La phrase se choisit parmi des modèles; un modèle n'est gardé que si, ce soir
 - lu seul, sans voir le pré, il en laisse au moins six: celui qui tient la barrière a besoin de l'autre;
 - vu du pré, sans la phrase, rien ne dit l'ordre: celui qui voit les vaches a besoin de lui.
 Les indices se remplacent mot pour mot: l'épreuve d'une paire (384 soirs) vaut pour les six.
-Puis « ce que voit celui qui tient »: depuis l'ardoise, à tout zoom et sous tout angle, aucune laitière du pré ne doit
+Puis « ce que voit celui qui tient »: depuis sa vraie place, au bout du vantail OUVERT (`tenue` dans ferme.json), à tout zoom et sous tout angle, aucune laitière du pré ne doit
 entrer dans l'écran, le corps compris.
 Le jeu portera la même règle; ce fichier en est l'épreuve, pas le code.
 """
@@ -90,10 +90,11 @@ def phrase(p, paire):
 def celui_qui_tient(plan):
     """Les laitières du pré qui entreraient dans l'écran de celui qui tient la barrière, au zoom le plus large."""
     els = {e['id']: e for e in plan['elements']}
-    a = els['ardoise-du-troupeau']
+    a = plan['tenue']
     portee = math.hypot(LARGE, PROFOND) / 2 + 1.25  # le coin de l'écran, plus une demi-vache
     betes = [e for e in plan['elements'] if e.get('quand') == 'laitieres-au-pre']
-    return {e['id']: round(math.hypot(e['x'] - a['x'], e['y'] - a['y']), 1) for e in betes}, portee
+    ardoise = math.hypot(els['ardoise-du-troupeau']['x'] - a['x'], els['ardoise-du-troupeau']['y'] - a['y'])
+    return ardoise, {e['id']: round(math.hypot(e['x'] - a['x'], e['y'] - a['y']), 1) for e in betes}, portee
 
 
 if __name__ == '__main__':
@@ -106,7 +107,7 @@ if __name__ == '__main__':
         p = min(t[(o, r, c)], key=lambda q: (len(phrase(q, paire)), str(q)))
         print('%s: %s; %s: %s. « %s » Ordre: %s' % (paire[0], r, paire[1], c, phrase(p, paire), ', '.join(o)))
     with open(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ferme.json'), encoding='utf-8') as f:
-        loin, portee = celui_qui_tient(json.load(f))
+        ardoise, loin, portee = celui_qui_tient(json.load(f))
     vues = [i for i, d in loin.items() if d <= portee]
-    print("Celui qui tient voit jusqu'à %.1f m, au plus large; les laitières sont à" % portee, ', '.join('%s m' % d for d in loin.values()), '-> il en voit %d' % len(vues))
-    sys.exit(1 if sans or vues else 0)
+    print("Celui qui tient le vantail ouvert a l'ardoise à %.1f m et voit jusqu'à %.1f m, au plus large; les laitières sont à" % (ardoise, portee), ', '.join('%s m' % d for d in loin.values()), '-> il en voit %d' % len(vues))
+    sys.exit(1 if sans or vues or ardoise > 2 else 0)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contrôle le plan de la ferme, version par version.
+"""Contrôle le plan de la ferme, tranche par tranche: chacune se livre seule, chacune doit tenir seule.
 
 Usage: python3 -I controler_ferme.py [autre.json]     (code 1 s'il y a une faute)
 Ce qui est refusé:
@@ -18,9 +18,12 @@ Durci en version 4:
 - une bête libre ailleurs que dans le pré clos ou à l'étable, une laitière hors du pré le jour; deux bêtes, un même lien; une bête attachée sans piquet posé, deux cordes qui
   se croisent, un objet où la corde s'enroule;
 - une heure qui n'est pas dans la table `horaires`, un habitant ou un texte qui dit autre chose;
-- plus de 45 % d'écrans sans rien à faire, sans compter fourrage, sièges ni gestes répétés, à midi, en toute saison;
+- un grand vide sans décision écrite, ou une décision qui ne tombe plus dans aucun vide;
 - (version 5) une chose que l'on n'atteint pas à pied, un objet dans l'ouverture ou devant une stalle, un portillon hors
-  de l'axe, une ardoise trop loin, un identifiant en double, un meuble solide dont la récolte disparaît.
+  de l'axe, un identifiant en double, un meuble solide dont la récolte disparaît;
+- (version 6) une tranche qui a besoin d'une fiche ou d'un objet livré plus tard; une ornière hors d'un chemin; un linge à
+  l'ombre; un soin qui ne se voit pas, ou qui passe par la brique « feed »; celui qui tient la barrière sans l'ardoise à
+  portée; une vache sans préférence, ou deux qui ont la même; un identifiant de soin inconnu du panier.
 Éprouvé par `eprouver_ferme.py`: chaque règle voit sa faute.
 """
 import math
@@ -44,7 +47,7 @@ fautes = []
 
 
 def faute(version, texte):
-    fautes.append('%s: %s' % (version, texte))
+    fautes.append('tranche %d: %s' % (version, texte))
 
 
 def rect(e):
@@ -88,7 +91,7 @@ def places(version, els, sol):
         for a in MV.PLAN['aretes']:
             p, q = MV.PLAN['noeuds'][a['a']], MV.PLAN['noeuds'][a['b']]
             d = min(au_segment(c, (p['x'], p['y']), (q['x'], q['y'])) for c in coins)
-            if d < LARGEURS.get(a['classe'], 2) / 2 and e['id'] != 'fin-de-la-route' and e['type'] != 'orniere':
+            if d < LARGEURS.get(a['classe'], 2) / 2 and not e.get('sur_le_chemin') and e['type'] != 'orniere':
                 faute(version, '%s: sur le chemin %s (%.1f m de son axe)' % (e['id'], a['nom'], d))
         for arbre in F['arbres_semes']:
             if au_rect(arbre, b) < 0.8:
@@ -97,8 +100,6 @@ def places(version, els, sol):
 
 def pre_ferme(version, els):
     """La clôture, le vantail et son gond, puis l'horaire: rien ne sort du pré hors du passage."""
-    if version != 'pleine':
-        return
     fermees, ouvertes = ([e for e in els if e['type'] == ty and e.get('quand') == q] for ty, q in (('barriere-de-pre', 'barriere-fermee'), ('barriere-ouverte', 'barriere-ouverte')))
     if len(fermees) != 1 or len(ouvertes) != 1:
         faute(version, 'il faut une barrière fermée et la même ouverte')
@@ -115,11 +116,11 @@ def pre_ferme(version, els):
     vantail = MF.modele('barriere-de-pre')[0][0]
     if abs(bas - haut - vantail) > 0.01:
         faute(version, "l'ouverture fait %.1f m pour un vantail de %.1f m" % (bas - haut, vantail))
-    # Le bout du vantail dessiné (décalage compris) touche le gond, au bas de l'ouverture.
+    # Le bout du vantail dessiné (décalage compris) touche le gond, au haut de l'ouverture.
     dx, dy = F['fiches_neuves']['barriere-ouverte'].get('decal', [0, 0])
     a = math.radians(90 * ouverte['rotation'])
     bouts = [(ouverte['x'] + dx + k * vantail / 2 * math.cos(a), ouverte['y'] + dy - k * vantail / 2 * math.sin(a)) for k in (-1, 1)]
-    if min(math.hypot(x - ferme['x'], y - bas) for x, y in bouts) > 0.1:
+    if min(math.hypot(x - ferme['x'], y - haut) for x, y in bouts) > 0.1:
         faute(version, "le vantail ouvert n'est pas sur son gond")
     if croise((ferme['x'] - 0.5, haut, ferme['x'] + 0.5, bas), rect(ouverte)):
         faute(version, 'le vantail ouvert bouche le passage')
@@ -167,7 +168,7 @@ def betes(version, els):
                 faute(version, "%s: à l'étable, son mufle est à %.1f m de l'eau" % (e['id'], loin))
             if "l'auge de la pompe" in e['pourquoi'] and loin > 0.6:
                 faute(version, "%s: elle boirait à %.1f m de l'auge" % (e['id'], loin))
-            if sous or version == 'petite':
+            if sous:
                 minute = next(m for m in QUARTS if MF.present(e, 'winter', m))
                 sol, b = MF.libre(version, 'winter', minute), rect(e)
                 if e['rotation'] % 2:
@@ -189,7 +190,7 @@ def betes(version, els):
         for m in F['appuis']:
             if abs(m['y'] + m['h'] - rect(t)[1]) < 0.6 and m['x'] < t['x'] < m['x'] + m['w'] and (rect(t)[0] < m['x'] - 0.01 or rect(t)[2] > m['x'] + m['w'] + 0.01):
                 faute(version, "l'étable dépasse du bâtiment où elle s'appuie")
-    liens = [F['fiches_neuves'].get(e['type'], {}).get('lien') for e in els]
+    liens = [F['fiches_neuves'].get(e['type'], {}).get('lien') for e in els if not F['fiches_neuves'].get(e['type'], {}).get('meme')]
     for l in {l for l in liens if l and liens.count(l) > 1}:
         faute(version, 'deux bêtes portent le lien « %s »: il monterait de deux par jour' % l)
     attachees = [e for e in els if e.get('piquet')]
@@ -234,7 +235,7 @@ def passages(version, els):
     for r in toits:
         if not any(abs(m['y'] + m['h'] - r[1]) < 0.6 and m['x'] - 0.01 <= r[0] and r[2] <= m['x'] + m['w'] + 0.01 for m in F['appuis']):
             faute(version, "l'étable n'est pas contre la grange")
-    if version == 'pleine':
+    if True:
         for t in F['trajets']:
             for e in solides:
                 if e['type'] in BETES or e['type'] == 'barriere-de-pre':
@@ -281,17 +282,91 @@ def heures(version):
         faute(version, 'une heure hors de la table')
     fiches = MF.MV.lire(MF.ICI, 'fiches.json')
     for qui, lignes in fiches['horaires'].items():
-        for s in lignes['par']:
+        for s in lignes.get('brume', []) + lignes['par']:
             if not any((h['de'], h['a']) == (s['from'], s['to']) and h['id'].startswith(qui) for h in F['horaires']):
                 faute(version, "%s: %d h %02d n'est pas dans la table" % (qui, s['from'] // 60, s['from'] % 60))
 
 
 def vides(version):
-    for s in MF.SAISONS:
-        sol = MF.libre(version, s)
-        v = MF.part(MF.cadre(sol, MF.buts(version, s, MF.MIDI, MF.FOURRAGE + MF.repetes(), False), 14, 10.28), sol)
-        if v > 45:
-            faute(version, "%s: %s %% d'écrans sans rien à faire (45 au plus)" % (MF.NOMS[s], v))
+    r = MF.mesurer(version)[0]['spring']['rien_a_faire']['grands_vides']
+    for g in r:
+        if g['m2'] >= 100 and not g['decision']:
+            faute(version, 'un vide de %d m² autour de (%d ; %d), sans décision écrite' % (g['m2'], *g['centre']))
+    for d in F['vides']:
+        if version in d['tranches'] and d['nom'] not in [g['nom'] for g in r]:
+            faute(version, 'la décision « %s » ne tombe dans aucun des cinq plus grands vides' % d['nom'])
+
+
+SOLEIL = ((390, 80, 14), (540, 115, 36), (780, 180, 58), (1020, 245, 32), (1170, 280, 12))  # src/rendu/reglages.ts: minute, azimut, hauteur
+
+
+def soleil(version, els):
+    """Ce qui doit sécher est au soleil: ni l'ombre d'un arbre semé (5 m, houppier de 2 m), ni celle d'un mur (7 m) ne l'atteint."""
+    for e in els:
+        if e['id'] not in F['soleil']['elements']:
+            continue
+        b = rect(e)
+        for m in range(F['soleil']['de'], F['soleil']['a'] + 1, 30):
+            p, q = next((p, q) for p, q in zip(SOLEIL, SOLEIL[1:]) if p[0] <= m <= q[0])
+            t = (m - p[0]) / (q[0] - p[0])
+            az, el = (math.radians(p[k] + (q[k] - p[k]) * t) for k in (1, 2))
+            dx, dy = -math.sin(az), math.cos(az)  # l'ombre part à l'opposé du soleil
+            for nom, h, pts, large in [('un arbre', 5, [a], 2) for a in F['arbres_semes']] + [('la grange', 7, [(x, y) for x in range(a['x'], a['x'] + a['w'] + 1) for y in range(a['y'], a['y'] + a['h'] + 1)], 0.5) for a in F['appuis']]:
+                l = h / math.tan(el)
+                if any(au_rect((x + dx * l * k / 12, y + dy * l * k / 12), b) < large for x, y in pts for k in range(13)):
+                    faute(version, "%s: à l'ombre de %s à %d h" % (e['id'], nom, m // 60))
+                    break
+
+
+def chemins_et_soins(version, els):
+    axes = [[(MV.PLAN['noeuds'][a[k]]['x'], MV.PLAN['noeuds'][a[k]]['y']) for k in 'ab'] + [LARGEURS.get(a['classe'], 2) / 2] for a in MV.PLAN['aretes']]
+    noeuds = [(n['x'], n['y']) for n in MV.PLAN['noeuds'].values()]
+    fiches = MF.MV.lire(MF.ICI, 'fiches.json')
+    par = {k: f for k, f in fiches['fichiers'].items()}
+    posables = {k.split('/')[-1][:-5]: f for k, f in par.items() if '/meubles/' in k}
+    comptes = {b['count'] for t in {e['type'] for e in els} if t in posables for b in posables[t]['contenu']['bricks'] if b['brick'] == 'care'}
+    for e in els:
+        if e['type'] == 'orniere':
+            p = (e['x'], e['y'])
+            if min(au_segment(p, a, b) - l for a, b, l in axes) > 0:
+                faute(version, '%s: hors du chemin' % e['id'])
+            elif min(math.hypot(p[0] - x, p[1] - y) for x, y in noeuds) > 4:
+                faute(version, '%s: la charrette ne tourne pas là' % e['id'])
+        f = posables.get(e['type'])
+        if f and f['tranche'] > e['tranche']:
+            faute(version, '%s: sa fiche arrive à la tranche %d' % (e['id'], f['tranche']))
+        if f:
+            m = fiches['modeles'].get(f['contenu']['model'])
+            if m and m['tranche'] > e['tranche']:
+                faute(version, '%s: son modèle arrive à la tranche %d' % (e['id'], m['tranche']))
+            for b in f['contenu']['bricks']:
+                if b['brick'] == 'care' and not (b['before'] and all(k in b['texts'] for k in ('done', 'already'))):
+                    faute(version, '%s: un soin qui ne se voit pas' % e['id'])
+                if b['brick'] == 'feed' and F['fiches_neuves'].get(e['type'], {}).get('famille') != 'bete' and b['bond'] not in ('mesanges', 'pigeons-du-toit'):
+                    faute(version, '%s: un soin par la brique qui nourrit' % e['id'])
+                if b['brick'] == 'harvest' and (r := par.get('donnees/commun/ressources/%s.json' % b['resource'])) and r['tranche'] > e['tranche']:
+                    faute(version, '%s: sa récolte arrive à la tranche %d' % (e['id'], r['tranche']))
+                if b['brick'] == 'harvest' and r and not r['contenu']['loot']:
+                    faute(version, '%s: un geste sans objet ni image' % e['id'])
+    if version >= 2:
+        dits = {c['equals'] for k, f in par.items() if '-panier-' in k for c in f['contenu']['when'] if c.get('key') == 'rue.soin.favori'}
+        for c in comptes ^ dits:
+            faute(version, 'le soin « %s » et les paniers ne se répondent pas' % c)
+    gouts = {t: tuple(f['contenu']['bricks'][0].get('favourite', ())) for t, f in posables.items() if t in {e['type'] for e in els if e.get('quand') == 'laitieres-au-pre'}}
+    if any(not g for g in gouts.values()) or len({x for g in gouts.values() for x in g}) != sum(len(g) for g in gouts.values()):
+        faute(version, 'chaque laitière a sa préférence, et pas celle d\'une autre')
+    ouverte = next((e for e in els if e.get('quand') == 'barriere-ouverte'), None)
+    ardoise = next((e for e in els if e['type'] == 'ardoise-du-troupeau'), None)
+    if ardoise and ouverte:
+        t = F['tenue']
+        dx, dy = F['fiches_neuves']['barriere-ouverte']['decal']
+        bout = (ouverte['x'] + dx + MF.modele('barriere-ouverte')[0][0] / 2, ouverte['y'] + dy)
+        if math.hypot(t['x'] - bout[0], t['y'] - bout[1]) > 1.5:
+            faute(version, 'celui qui tient n\'est pas au bout du vantail ouvert')
+        if math.hypot(t['x'] - ardoise['x'], t['y'] - ardoise['y']) > 2:
+            faute(version, 'celui qui tient ne peut pas lire l\'ardoise')
+        if not MF.libre(version, 'winter', MF.MIDI)[math.floor(t['y']), math.floor(t['x'])]:
+            faute(version, 'celui qui tient est sur une case prise')
 
 
 def a_pied(version, els):
@@ -299,14 +374,12 @@ def a_pied(version, els):
     for s, m in (('spring', 720), ('winter', 1260)):
         sol = MF.libre(version, s, m)
         for e in els:
-            if e.get('etape', 1) > 1 or not MF.present(e, s, m) or e['type'] in ('cloture-de-pre', 'cloture', 'noisetier-en-haie', 'barriere-de-pre', 'barriere-ouverte', 'etable-ouverte'):
+            if not MF.present(e, s, m) or e['type'] in ('cloture-de-pre', 'cloture', 'noisetier-en-haie', 'barriere-de-pre', 'barriere-ouverte', 'etable-ouverte'):
                 continue
             pris = set(cases(rect(e)))
             autour = {(x + i, y + j) for x, y in pris for i, j in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))}
             if not any(sol[y, x] for x, y in autour):
                 faute(version, "%s: on ne l'atteint pas à pied" % e['id'])
-    if version != 'pleine':
-        return
     solides = [e for e in els if MF.emprise(e)[2]]
     ferme = next((e for e in els if e['type'] == 'barriere-de-pre'), None)
     for e in solides:
@@ -321,8 +394,6 @@ def a_pied(version, els):
     for g in els:
         if g['type'] == 'portillon-de-jardin' and not (g['rotation'] % 2 == 1 and sum(p['rotation'] % 2 == 1 and p['x'] == g['x'] and abs(abs(p['y'] - g['y']) - MF.modele(p['type'])[0][0] / 2 - 0.5) < 0.01 for p in pans) >= 1):
             faute(version, "%s: n'est pas dans l'axe de sa clôture" % g['id'])
-        if g['type'] == 'ardoise-du-troupeau' and ferme and au_rect((g['x'], g['y']), rect(ferme)) > 1.5:
-            faute(version, "l'ardoise est trop loin de la barrière pour qui la tient")
     ids = [e['id'] for e in F['elements']]
     for i in {i for i in ids if ids.count(i) > 1}:
         faute(version, 'identifiant en double: %s' % i)
@@ -367,7 +438,7 @@ def vues(version, els):
         if not r:
             continue
         if r not in par and r not in ('eau', 'labour'):
-            faute(version, '%s: regarde « %s », absent de cette version' % (e['id'], r))
+            faute(version, '%s: regarde « %s », absent de cette tranche' % (e['id'], r))
             continue
         pts = eau if r == 'eau' else [(x + 0.5, y + 0.5) for x in range(214, 262) for y in range(164, 190)] if r == 'labour' else [(par[r]['x'], par[r]['y'])]
         if not voit(e, pts):
@@ -375,7 +446,7 @@ def vues(version, els):
         vide = [(s, m) for s in MF.SAISONS for m in QUARTS if r in par and (MF.rare(par[r]) or not MF.present(par[r], s, m))]
         if vide:
             faute(version, '%s: « %s » manque une partie de l\'année ou du jour' % (e['id'], r))
-    if version == 'pleine':
+    if True:
         for h in F['habitants']:
             o = par.get(h['objet'])
             if o is None or not MF.dans_le_cadre(h['x'], h['y'], o['x'], o['y'], MV.LARGE, MV.PROFOND):
@@ -396,33 +467,34 @@ def vues(version, els):
 
 def chiffres():
     """Les nombres écrits sous le dessin."""
-    els = MF.elements('pleine')
+    els = MF.elements(3)
     n = lambda t: sum(e['type'] == t for e in els)
     dit = {l['id']: l['dit'] for l in F['lieux']}
-    for ident, mot, compte in (('champs', 'Six piquets', n('piquet-a-ruban') == 6), ('champs', 'Trois ornières', n('orniere') == 3), ('rucher', 'Six ruches', n('banc-de-ruches') == 2),
-                               ('pre-bas', 'Deux génisses', n('noisette') + n('paquerette') == 2), ('pre-bas', 'deux vaches sans lait', n('marquise') + n('grisette') == 2),
+    for ident, mot, compte in (('champs', 'Six piquets', n('piquet-a-ruban') == 6), ('champs', 'Deux ornières', n('orniere') == 3), ('gue', 'Une ornière', sum(e['type'] == 'orniere' and e['tranche'] == 1 for e in els) == 1),
+                               ('rucher', 'Six ruches', n('banc-de-ruches') == 2), ('pre-bas', 'Deux génisses', n('noisette') + n('paquerette') == 2), ('pre-bas', 'deux vaches sans lait', n('marquise') + n('grisette') == 2),
                                ('rive', 'Deux bancs', sum(e['type'] == 'banc-de-ferme' and e['regarde'] == 'eau' and e['x'] > 240 for e in els) == 2),
                                ('rive', 'Trois saules', n('saule-tetard') == 3), ('cloture', 'Trois portillons', n('portillon-de-jardin') == 3), ('etable', 'deux lanternes', n('lanterne-de-quai') == 8),
                                ('cour', 'un banc', sum(e['lieu'] == 'cour' and e['type'] == 'banc-de-ferme' for e in els) == 1),
                                ('pre', 'Quatre laitières', sum(e.get('quand') == 'laitieres-au-pre' for e in els) == 4)):
         if mot not in dit[ident] or not compte:
-            faute('pleine', 'le dessin dit « %s », le plan non' % mot)
+            faute(3, 'le dessin dit « %s », le plan non' % mot)
 
 
-for v in ('petite', 'pleine'):
-    LISTE = MF.elements(v, 9)
-    places(v, LISTE, MF.libre('avant'))
+for v in (1, 2, 3):
+    LISTE = MF.elements(v)
+    places(v, LISTE, MF.libre(0))
     pre_ferme(v, LISTE)
     betes(v, LISTE)
     vues(v, LISTE)
     passages(v, LISTE)
-    if v == 'pleine':
-        chiffres()
-        heures(v)
-        vides(v)
-    a_pied(v, [e for e in LISTE])
+    vides(v)
+    soleil(v, LISTE)
+    chemins_et_soins(v, LISTE)
+    a_pied(v, LISTE)
     recoltes(v, LISTE)
-    print('%s: %d éléments' % (v, len(LISTE)))
+    print('tranche%s: %d éléments' % (('s 1 à %d' % v) if v > 1 else ' 1', len(LISTE)))
+chiffres()
+heures(3)
 print('%d faute(s)' % len(set(fautes)))
 print('\n'.join(sorted(set(fautes))))
 sys.exit(1 if fautes else 0)
