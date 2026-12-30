@@ -26,6 +26,7 @@ import {
 } from './modeles';
 import { createCarnetTabs, type CarnetTabsOptions, type TabId } from './carnet/index';
 import { CLOSE_KEYS, swallowedAtOpening } from './carnet/onglet';
+import { factsRevision } from './carnet/revision-faits';
 import { hasBoard } from './carnet/enquete';
 import { MUSIC_TEXTS } from './musique/textes';
 import { itemThumb } from './pictos';
@@ -848,7 +849,7 @@ export function createNotebook(
         tabSignature,
         // Ce qui reste à lire suit les faits, les étapes et le jour: la marque de l'onglet Quêtes.
         world.common.day,
-        Object.keys(world.progress.memory).length,
+        factsRevision(world),
         Object.values(world.progress.quests).reduce((n, q) => n + (q.passed?.length ?? 0), 0),
       ]);
       if (signature === drawn) return;
