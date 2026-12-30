@@ -26,6 +26,7 @@ import { beforeDecision, decisionTaken, previousDecision } from './decisions';
 import { deliveredBy, deliveryKey, sceneSeenOn } from './faits';
 import { storyReadKey } from './index';
 import { findQuest } from './moteur';
+import { awaits, opens, tellsOf } from './recits-liens';
 
 /** Un récit de la suite: une conversation ou une scène, dans l'ordre des étapes franchies. */
 export interface ToldStory {
@@ -54,26 +55,6 @@ export type ToldLine =
       readonly kind: 'choice';
       readonly options: readonly { readonly text: string; readonly lines: readonly ToldLine[] }[];
     };
-
-/** Faits qu'une étape écrit en s'ouvrant: ce que lisent ses dialogues et ses scènes. */
-function opens(
-  step: QuestStepDef,
-  when: readonly { readonly type: string; readonly key?: unknown; readonly equals?: unknown }[],
-): boolean {
-  return step.onStart.some(
-    (e) =>
-      e.type === 'remember' &&
-      when.some((c) => c.type === 'remembered' && c.key === e.key && c.equals === e.value),
-  );
-}
-
-function offers(dialogue: DialogueDef, decision: string): boolean {
-  return Object.values(dialogue.nodes).some(
-    (n) =>
-      n.kind === 'choice' &&
-      n.options.some((o) => o.effects.some((e) => e.type === 'choose' && e.decision === decision)),
-  );
-}
 
 /** Qui a entendu ce dialogue, d'après les faits du moteur de conversation. */
 function heardBy(
@@ -138,13 +119,10 @@ function stepTalks(
   place: PlaceContent,
   step: QuestStepDef,
 ): readonly DialogueDef[] {
-  const awaited = new Set(step.done.flatMap((c) => (c.type === 'talked' ? [c.dialogue] : [])));
-  const decision = step.decision?.id;
   return place.dialogues.filter((d) => {
     // L'étape l'attendait: il a été joué, même si aucun fait ne dit par qui.
-    if (awaited.has(d.id)) return true;
-    if (!opens(step, d.when) && (decision === undefined || !offers(d, decision))) return false;
-    return heardBy(world, place.def.id, d).includes(true);
+    if (awaits(step, d)) return true;
+    return tellsOf(step, d) && heardBy(world, place.def.id, d).includes(true);
   });
 }
 

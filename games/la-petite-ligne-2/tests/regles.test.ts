@@ -91,7 +91,7 @@ describe('conditions et effets', () => {
     expect(recall(sim.world, 'essai-gare.vu')).toEqual({ v: true, by: 'duo', day: 1 });
   });
 
-  it('la mémoire compte, refuse les clés mal formées et ne grossit pas au-delà de sa garde', () => {
+  it('la mémoire compte, refuse les clés mal formées et ne perd aucun fait au-delà de son seuil', () => {
     const sim = newSim(content);
     const ctx = contextOf(sim);
     expect(bump(ctx, 'essai-gare.oeufs-vendus', 1, 12)).toBe(12);
@@ -100,8 +100,8 @@ describe('conditions et effets', () => {
     const memory = sim.world.progress.memory;
     for (let i = Object.keys(memory).length; i < RULES.memory.maxFacts; i++)
       memory[`remplissage.f${String(i)}`] = { v: true, by: 0, day: 1 };
-    expect(remember(ctx, 'essai-gare.nouveau', true, 0)).toBe(false);
+    expect(remember(ctx, 'essai-gare.nouveau', true, 0)).toBe(true);
     expect(remember(ctx, 'essai-gare.oeufs-vendus', 14, 1)).toBe(true);
-    expect(Object.keys(memory)).toHaveLength(RULES.memory.maxFacts);
+    expect(Object.keys(memory)).toHaveLength(RULES.memory.maxFacts + 1);
   });
 });

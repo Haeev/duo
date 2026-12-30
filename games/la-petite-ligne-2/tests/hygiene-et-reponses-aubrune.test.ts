@@ -15,10 +15,10 @@ import { DIALOGUES } from '../src/simulation/dialogues/reglages';
 import { idleInput } from '../src/simulation/noyau/entrees';
 import { step as advance, type Sim } from '../src/simulation/noyau/pas';
 import { decisionOffer } from '../src/simulation/quetes/lecture';
-import { toldLines, type ToldStory } from '../src/simulation/quetes/recits';
+import { missedBy, toldLines, toldStories, type ToldStory } from '../src/simulation/quetes/recits';
 import { forget, recall, remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
-import { act, contextOf } from './aides-l3';
+import { act, contextOf, wait } from './aides-l3';
 import { aubruneAt, aubruneContent, open, talk } from './aides-suites-aubrune';
 
 const content = aubruneContent();
@@ -446,6 +446,93 @@ describe('un échange refusé n’est pas une conversation entendue (AA02, AB04)
     act(sim, 0, { type: 'talk_next' });
     expect(sim.world.players[0].talk?.node).toBe(DIALOGUES.tooDirty.node);
     expect(recall(sim.world, key)).toMatchObject({ v: 1, day });
+  });
+});
+
+describe('ce qu’un joueur sale peut encore faire (AD03, AD04)', () => {
+  it('Honorine, « recolle »: répondre n’est pas un échange, l’étape se franchit', () => {
+    const quest = 'faire-connaissance';
+    const steps =
+      content.places.aubrune?.quests[quest]?.chapters.flatMap((c) => c.steps.map((s) => s.id)) ??
+      [];
+    const sim = aubruneAt(content, { [quest]: steps.slice(0, steps.indexOf('recolle')) });
+    remember(contextOf(sim), 'aubrune.voisins.recolle', 'ouvert', 'duo');
+    sim.world.players[0].needs.hygiene = 5;
+    act(sim, 0);
+    const dialogue = dialogues.find((d) => d.id === 'honorine-recolle');
+    if (dialogue === undefined) throw new Error('honorine-recolle');
+    expect(startTalk(contextOf(sim), 0, 'honorine', dialogue)).toBe(true);
+    for (let i = 0; i < 8 && talkView(content, sim.world, 0)?.options.length === 0; i++)
+      act(sim, 0, { type: 'talk_next' });
+    expect(talkView(content, sim.world, 0)?.options.map((o) => o.fails)).toEqual([null, null]);
+    act(sim, 0, { type: 'talk_choose', option: 'toi' });
+    expect(sim.world.progress.memory['aubrune.voisins.recolle-dit']).toBeDefined();
+  });
+
+  it.each([
+    ['lucie-veille', 'ceux-qui-partent', 'lucie'],
+    ['berthe-farine', 'ceux-qui-partent', 'farine'],
+    ['achille-lecon', 'la-minute-d-ecart', 'lecon'],
+    ['rosalie-lettre', 'la-minute-d-ecart', 'rosalie'],
+    ['berthe-brioche', 'le-fantome-du-moulin', 'brioche'],
+  ] as const)(
+    '%s, coupé: le refus annonce la suite; au carnet, le récit est à l’autre seul (AD04, AA02)',
+    (id, quest, step) => {
+      const steps =
+        content.places.aubrune?.quests[quest]?.chapters.flatMap((c) => c.steps.map((s) => s.id)) ??
+        [];
+      const sim = aubruneAt(content, { [quest]: steps.slice(0, steps.indexOf(step)) });
+      const ctx = contextOf(sim);
+      const dialogue = dialogues.find((d) => d.id === id);
+      if (dialogue === undefined) throw new Error(id);
+      const listen = (p: PlayerIndex): string[] => {
+        expect(startTalk(ctx, p, dialogue.villager, dialogue)).toBe(true);
+        const said: string[] = [];
+        for (let i = 0; i < 12 && sim.world.players[p].talk !== null; i++) {
+          const view = talkView(content, sim.world, p);
+          said.push(view?.text ?? '');
+          // Le temps de lire: une étape `talked` se franchit réplique affichée.
+          wait(sim, 0.3);
+          const option = view?.options[0]?.id;
+          act(
+            sim,
+            p,
+            option === undefined ? { type: 'talk_next' } : { type: 'talk_choose', option },
+          );
+        }
+        return said;
+      };
+      sim.world.players[0].needs.hygiene = 5;
+      act(sim, 0);
+      expect(listen(0).at(-1)).toMatch(/pompe.*Une fois propre, tu auras la suite\.$/i);
+      expect(sim.world.progress.quests[quest]?.passed).not.toContain(step);
+      const whole = listen(1);
+      wait(sim, 0.5);
+      expect(sim.world.progress.quests[quest]?.passed).toContain(step);
+      const story = toldStories(sim.world, content, quest).find((s) => s.id === id);
+      expect(story?.heard).toEqual([false, true]);
+      if (story === undefined) throw new Error(id);
+      const read = JSON.stringify(toldLines(sim.world, content, 0, story));
+      expect(read).toContain(JSON.stringify(whole[0]).slice(1, -1));
+      expect(missedBy(story, 0)).toBe(true);
+    },
+  );
+
+  it('chaque refus tient dans le bandeau: 150 signes au plus, suite comprise', () => {
+    const { cleanFirst, maxChars } = content.settings.dialogue;
+    const speakers = new Set(
+      dialogues
+        .filter((d) =>
+          Object.values(d.nodes).some((n) => n.kind === 'effects' && givesOrTakes(n.effects)),
+        )
+        .map((d) => d.villager),
+    );
+    for (const who of speakers) {
+      const own = dialogues.find((d) => d.id === `${who}-hygiene`);
+      const first = own?.nodes[own.start];
+      if (first?.kind !== 'line') throw new Error(who);
+      expect(`${first.text} ${cleanFirst}`.length, who).toBeLessThanOrEqual(maxChars);
+    }
   });
 });
 
