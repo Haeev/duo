@@ -226,6 +226,19 @@ function Home({ state, profile }: { state: AppState; profile: Profile }): JSX.El
   );
 }
 
+function newerText(game: GameSummary, playable: boolean, mending: boolean): string {
+  const failed = game.update?.kind === 'failed';
+  if (game.newerHeld === true) {
+    const held = t.abime.recenteTenue(game.name);
+    if (playable) return `${held} ${t.abime.enAttendant(game.version)}`;
+    return failed ? `${held} ${t.abime.malgreTout(game.version)}` : held;
+  }
+  if (playable) return t.abime.recente(game.name, game.version, mending);
+  return failed
+    ? t.abime.recenteManquee(game.name, game.version)
+    : t.abime.recenteEnRoute(game.name);
+}
+
 /** La récente est abîmée: ce que Duo fait, pourquoi il n'y arrive pas, et le geste qui reste. */
 function NewerBroken({
   game,
@@ -240,13 +253,11 @@ function NewerBroken({
   return (
     <>
       <p id={id} class="petit" role="status" data-testid={id}>
-        {playable
-          ? t.abime.recente(game.name, game.version, mending)
-          : game.update?.kind === 'failed'
-            ? t.abime.recenteManquee(game.name, game.version)
-            : t.abime.recenteEnRoute(game.name)}{' '}
-        {t.abime.sauvegardes}
-        {game.newerView !== undefined && playable && ` ${explain(game.newerView)}`}
+        {newerText(game, playable, mending)} {t.abime.sauvegardes}
+        {game.newerView !== undefined &&
+          game.newerHeld !== true &&
+          playable &&
+          ` ${explain(game.newerView)}`}
       </p>
       {!mending && game.update === null && (
         <div class="bandeau-maj-actions">
@@ -615,7 +626,16 @@ function BlockedInvitationBanner({
   );
 }
 
-function blockedReason({ broken, reason, why, gameName, from }: BlockedInvitationView): string {
+function blockedReason({
+  broken,
+  held,
+  reason,
+  why,
+  gameName,
+  from,
+}: BlockedInvitationView): string {
+  if (broken && held === true && gameName !== null)
+    return `${t.abime.invitationTenu(gameName, from.pseudo)} ${t.abime.sauvegardes}`;
   if (broken && gameName !== null) {
     const text = reason === 'mending' ? t.abime.invitationRepare : t.abime.invitation;
     return `${text(gameName, from.pseudo)} ${t.abime.sauvegardes}`;

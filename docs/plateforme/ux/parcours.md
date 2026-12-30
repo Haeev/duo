@@ -756,6 +756,18 @@ La carte garde sa place, porte « Abîmé sur cet ordinateur », la raison, puis
 | pas encore lu | Duo relit tes jeux. Attends un instant. |
 | illisible | Duo n'arrive pas à lire le dossier de tes jeux. Tes sauvegardes ne sont pas touchées. Redémarre l'ordinateur, puis relance Duo. Si cela recommence, regarde si ton antivirus bloque Duo. |
 
+**Retenu n'est pas abîmé.** Quand un autre programme retient les fichiers, sans que rien les dise faux, « abîmé » ne s'écrit nulle part:
+
+| Où | Texte |
+|---|---|
+| fenêtre, salon fermé | Un autre programme retient les fichiers de Jeu témoin, souvent l'antivirus : le salon s'est fermé. Duo réessaie tout seul. Tes sauvegardes ne sont pas touchées. |
+| l'autre joueur | Un autre programme retient le jeu sur l'ordinateur de Sacha : Sacha a quitté le salon, le temps que cela se débloque. (ou « le salon s'est fermé », si c'était l'hôte) |
+| carte (« Retenu par un autre programme ») | Duo réessaie d'ouvrir Jeu témoin… |
+| avis | Un autre programme retient les fichiers de Jeu témoin, souvent l'antivirus. Duo réessaie tout seul. Tes sauvegardes ne sont pas touchées. |
+| version récente retenue, l'ancienne se joue | Un autre programme retient la version plus récente de Jeu témoin sur cet ordinateur, souvent l'antivirus. Duo réessaie tout seul. En attendant, tu joues à la version 1.0.0. |
+| invitation | Un autre programme retient les fichiers de Jeu témoin, souvent l'antivirus. Duo réessaie tout seul : tu pourras rejoindre Sacha dès que ce sera débloqué. |
+| au retour | C'est débloqué : Jeu témoin est de nouveau prêt. Tu peux rejoindre le salon. (la seconde phrase, seulement si le salon est ouvert en face) |
+
 Jeu trouvé abîmé alors qu'un salon est ouvert: le salon se ferme, et une fenêtre dit « Jeu témoin est abîmé sur cet ordinateur, et le salon s'est fermé. La bibliothèque dit quoi faire. Tes sauvegardes ne sont pas touchées. » L'autre joueur lit « Le jeu est abîmé sur l'ordinateur de Sacha : Sacha a quitté le salon, le temps de le réparer. », ou « le salon s'est fermé, le temps de le réparer. » si c'était l'hôte.
 
 | Invitation (E06) | Texte |
