@@ -2,7 +2,7 @@
  * L'adaptateur entre l'Atelier et le contrôle de cohérence du plan (`outils/lieu/coherence.ts`,
  * outil C1): `comparer` et `enregistrer` jugent chaque intérieur touché, et les zones du dehors
  * où un meuble a bougé, avec les mêmes règles que `pnpm coherence`. Celles des arbres du dehors
- * (`controlerArbres`) et des portes de bâtiment (`controlerPortes`) lisent la carte: `controleArbres` la fabrique en mémoire et rend ce qui cite
+ * (`controlerArbres`) et des portes de bâtiment et des abords (`controlerDegagements`) lisent la carte: `controleArbres` la fabrique en mémoire et rend ce qui cite
  * un arbre ou un meuble touché.
  *
  * Les logements comptent: les pièces où le joueur pose ses meubles et le mobilier posé d'office
@@ -14,7 +14,7 @@ import path from 'node:path';
 import {
   accepter,
   controlerArbres,
-  largeursDesPortes,
+  controlerDegagements,
   lireEssences,
   lireExceptions,
   lireTailles,
@@ -23,7 +23,6 @@ import {
   type FicheArbre,
 } from '../coherence.ts';
 import { fabriquer } from '../lieu/chaine.ts';
-import { controlerPortes } from '../lieu/coherence-portes.ts';
 import { controlerDehors, controlerInterieur, type Diagnostic } from '../lieu/coherence.ts';
 import { calculerEtages } from '../lieu/etages.ts';
 import { dans as dansPolygone } from '../lieu/geometrie.ts';
@@ -144,7 +143,7 @@ async function arbresDuPlan(
   );
   // Un paquet d'essai peut n'avoir aucune règle de pose: il n'a pas non plus celle des portes.
   const portes = existsSync(path.join(dossierPose(paquet), 'regles.json'))
-    ? controlerPortes(carte, chargerDonneesPose(paquet), largeursDesPortes(lieu, paquet))
+    ? controlerDegagements(carte, fiches, lieu, paquet)
     : [];
   return accepter([...trouves, ...portes], lireExceptions(lieu, paquet)).diagnostics;
 }
