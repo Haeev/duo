@@ -51,7 +51,7 @@ L'hôte relit, remet d'aplomb (`settleForResume`: gestes, dialogues et cible oub
 
 Budget d'essai: 524 288 octets. Mur: 1 048 576 (`saves.maxBytes`); au-delà, Duo refuse d'écrire et la suite se perd en quittant. L'hôte journalise à 90 % du budget, puis à 90 % du mur, où les deux joueurs le lisent aussi (`SAVE_TEXTS.heavy`). Le SDK donne les octets de chaque écriture (`weighed`), celles des 300 secondes et de la sortie comprises: rien n'est sérialisé deux fois.
 
-Ce qui pèse au pire, avec Hautefonte: la mémoire des faits (287 711 octets), le contenu des rangements (68 814), les objets au sol (29 283). Les joueurs ne peuvent alléger que les deux derniers, soit un cinquième.
+Ce qui pèse au pire, avec Hautefonte: la mémoire des faits (287 711 octets, 58 % du total), le contenu des rangements (68 814), les objets au sol (29 283). Les joueurs ne peuvent alléger que les deux derniers, soit un cinquième. La mémoire est une dette de conception, portée au suivi: la règle d'oubli existe (`src/simulation/regles/oubli.ts`), son seuil ne bouge pas sans le manager.
 
 | Partie (`tests/tailles-reelles.test.ts`)                           | Octets  | Sans l'omission |
 | ------------------------------------------------------------------ | ------- | --------------- |
