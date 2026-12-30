@@ -338,7 +338,7 @@ duo.loop.start({
       // Après le rendu: la projection lit la caméra de l'image qui vient d'être dessinée.
       // En pause, les pas sont arrêtés: l'interface arrête ses horloges avec eux (un combat de
       // pêche ou une cuisson joués ici continueraient seuls, et l'hôte refuserait le résultat).
-      veil.frame(renderer.veiled(), frame.dt);
+      veil.frame(renderer.veiled(), frame.dt, session.view);
       ui?.frame(session.paused() ? 0 : frame.dt);
       return;
     }

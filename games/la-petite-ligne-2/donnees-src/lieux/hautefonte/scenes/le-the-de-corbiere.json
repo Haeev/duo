@@ -30,6 +30,17 @@
       "sound": null,
       "to": "both",
       "seconds": null
+    },
+    {
+      "do": "effects",
+      "effects": [
+        {
+          "type": "give_item",
+          "item": "tasse-de-the",
+          "count": 1,
+          "to": "duo"
+        }
+      ]
     }
   ]
 }
