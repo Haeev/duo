@@ -39,6 +39,7 @@ import {
   type VerifyResult,
 } from '@duo/paquet';
 import {
+  HELD_PATIENCE_MS,
   forgetPending,
   isAbsent,
   patiently,
@@ -53,8 +54,8 @@ import { bridgeCovers, checkManifest } from './manifest';
 
 export const CURRENT_FILE = 'current.json';
 const POINTER_PATIENCE_MS = 1000;
-/** L'antivirus de Windows examine justement ce qui vient d'être écrit. */
-const MOVE_PATIENCE_MS = 5000;
+/** Archive qui ne rend plus rien: la file des installations ne l'attend pas davantage. */
+const STALL_MS = 30_000;
 /** Ménage des anciennes versions: ce qui résiste attend l'installation suivante. */
 const SWEEP_PATIENCE_MS = 500;
 
@@ -178,6 +179,10 @@ export interface InstallerDeps {
   readonly onWork?: (id: string, version: string, working: boolean) => void;
   /** Vrai: l'ancienne version reste jusqu'à `sweep`, une fois la neuve relue saine. */
   readonly keepsOld?: boolean;
+  /** Silence toléré d'une archive (essais). */
+  readonly stallMs?: number;
+  /** Jeu installé, sans copie de secours: il ne se réparera qu'en ligne. */
+  readonly onNoArchive?: (name: string) => void;
 }
 
 function io(error: unknown): Extract<InstallOutcome, { reason: 'io' }> {
@@ -199,7 +204,7 @@ async function firstByte(file: string): Promise<void> {
 
 /** Copié ou déplacé, `file` est sur le disque avant que le pointeur ne le désigne. */
 async function flush(file: string): Promise<void> {
-  const handle = await withRetries(() => open(file, 'r+'), MOVE_PATIENCE_MS);
+  const handle = await withRetries(() => open(file, 'r+'), HELD_PATIENCE_MS);
   try {
     await handle.sync();
   } finally {
@@ -208,7 +213,7 @@ async function flush(file: string): Promise<void> {
 }
 
 const move = (from: string, to: string): Promise<void> =>
-  withRetries(() => rename(from, to), MOVE_PATIENCE_MS);
+  withRetries(() => rename(from, to), HELD_PATIENCE_MS);
 
 /** Place libre pour un dossier de passage: un reste que l'antivirus tient encore n'arrête rien. */
 async function passingPlace(gameDir: string, name: string): Promise<string> {
@@ -260,17 +265,19 @@ export class GameInstaller {
   /** Contrôle, et extraction dans `extractTo`. Un fichier tenu un instant ne condamne pas le paquet. */
   private verify(archive: string, extractTo?: string): Promise<VerifyResult> {
     const once = async (): Promise<VerifyResult> => {
-      if (extractTo !== undefined) await rm(extractTo, { recursive: true, force: true });
       const result = await verifyPackage(archive, {
         trustedKeys: this.deps.trustedKeys,
         checkManifest: fullManifestCheck,
+        // Par fichier: compté du début, un gros jeu l'épuiserait avant le premier fichier tenu.
+        patienceMs: HELD_PATIENCE_MS,
+        stallMs: this.deps.stallMs ?? STALL_MS,
         ...(extractTo === undefined ? {} : { extractTo }),
       });
       if (!result.ok && result.problem === 'io')
         throw Object.assign(new Error(result.detail), { code: result.code });
       return result;
     };
-    return watch(withRetries(once, MOVE_PATIENCE_MS));
+    return watch(once());
   }
 
   /** Une installation à la fois. */
@@ -349,7 +356,7 @@ export class GameInstaller {
   /** Extrait, pose et désigne la version; `null` si tout y est. */
   private async place(
     request: InstallRequest,
-    { id, version }: Extract<VerifyResult, { ok: true }>,
+    { id, version, manifest: { name } }: Extract<VerifyResult, { ok: true }>,
   ): Promise<InstallOutcome | null> {
     const gameDir = path.join(this.deps.gamesDir, id);
     const finalDir = path.join(gameDir, version);
@@ -397,6 +404,7 @@ export class GameInstaller {
             version,
             message: message(error),
           });
+          this.deps.onNoArchive?.(name);
         });
       const sha256 =
         request.sha256 !== undefined && v.is(Sha256Schema, request.sha256) ? request.sha256 : null;
@@ -406,7 +414,7 @@ export class GameInstaller {
           writeFileSafe(path.join(gameDir, CURRENT_FILE), `${JSON.stringify(pointer, null, 2)}\n`, {
             backup: false,
           }),
-        MOVE_PATIENCE_MS,
+        HELD_PATIENCE_MS,
       ).catch(async (error: unknown) => {
         // Rendu à qui l'a téléchargé, pour l'essai suivant.
         const given = await stat(request.archive).then(() => false, isAbsent);
@@ -427,7 +435,7 @@ export class GameInstaller {
     if (request.move) await move(request.archive, kept);
     else {
       const copy = `${kept}${PASSING}`;
-      await watch(withRetries(() => copyFile(request.archive, copy), MOVE_PATIENCE_MS));
+      await watch(withRetries(() => copyFile(request.archive, copy), HELD_PATIENCE_MS));
       // La copie garde les droits du fichier importé, parfois en lecture seule.
       await chmod(copy, 0o644);
       await move(copy, kept);
@@ -438,7 +446,7 @@ export class GameInstaller {
   /** La bibliothèque a relu `version` saine: l'ancienne peut partir. */
   sweep(id: string, version: string): Promise<void> {
     const run = this.queue.then(async () => {
-      if (!this.closed) await this.removeOthers(path.join(this.deps.gamesDir, id), version);
+      if (this.mayStart()) await this.removeOthers(path.join(this.deps.gamesDir, id), version);
     });
     this.queue = run.catch(() => undefined);
     return run;
@@ -474,7 +482,7 @@ export class GameInstaller {
       const refused = await patiently(
         `archive ${archive}`,
         () => firstByte(archive),
-        MOVE_PATIENCE_MS,
+        HELD_PATIENCE_MS,
       ).then(() => null, io);
       if (refused !== null) {
         last ??= refused;

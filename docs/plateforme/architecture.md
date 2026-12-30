@@ -434,7 +434,7 @@ sequenceDiagram
 
 ### 8.7 Scores
 
-Fonction pure de l'historique, recalculée à l'affichage: victoires et égalités par jeu et au total pour les jeux en affrontement; nombre de parties et dernière progression pour les jeux en coopération. Les parties interrompues d'un jeu avec fin de partie ne comptent pour rien dans le score; une séance compte dès 5 minutes, quelle que soit sa fin; l'historique les affiche.
+Fonction pure de l'historique, recalculée à l'affichage: victoires et égalités par jeu et au total pour les jeux en affrontement; nombre de parties pour les jeux en coopération. La progression se dit au salon, à côté de la partie proposée, hors du score: proposé par le studio, question 77 au suivi, en attente de la réponse du client. Les parties interrompues d'un jeu avec fin de partie ne comptent pour rien dans le score; une séance compte dès 5 minutes, quelle que soit sa fin; l'historique les affiche.
 
 ## 9. Distribution des jeux
 
@@ -560,7 +560,7 @@ PC Windows 11, hypothèse prudente: Intel Core i3 de 8e génération (2 cœurs, 
 | F05 Cycle de vie | vue jeu dédiée, pont versionné, battement de cœur, Échap intercepté, destruction de la vue | sûre (vérifiée par l'essai) | superposition et focus à vérifier sous macOS et Windows |
 | F06 Déconnexion | pause des deux côtés, reconnexion, l'hôte garde l'état; marqueur de partie en cours et reprise à la dernière sauvegarde si Duo s'arrête chez l'hôte | sûre | ce qui suit la dernière sauvegarde est perdu si l'hôte s'arrête: la sauvegarde automatique du jeu le borne |
 | F07 Sauvegardes | révisions immuables et tête, écriture sûre, réplication, chaîne de révisions, copies de secours | sûre | place disque des grosses sauvegardes (jusqu'à 80 Mo pour 20 Mo et trois versions précédentes) |
-| F08 Historique | une entrée immuable par partie, écrite par l'hôte, union des deux copies; parties interrompues inscrites | sûre | 2 000 fichiers à lire sous Windows avec antivirus: mesure en CI, cache si besoin |
+| F08 Historique | une entrée par partie, inscrite par chaque ordinateur, réunies par identifiant (ADR 0030, point 7); parties interrompues inscrites | sûre | 2 000 fichiers à lire sous Windows avec antivirus: mesure en CI, cache si besoin |
 | F09 Score cumulé | fonction pure de l'historique, parties interrompues exclues, séances comptées dès 5 minutes | sûre | aucun notable |
 | F10 Réglages | `settings.json` local; volumes reliés aux bus du SDK; taille de l'interface en `rem`; liaisons de touches tirées du manifeste | sûre | le HUD d'un jeu ne suit la taille de l'interface que s'il lit la valeur du SDK |
 | F11 Installation | electron-builder, ad hoc pour arm64, NSIS par utilisateur pour x64 (ADR 0011) | faisable | Gatekeeper à chaque version sous macOS, SmartScreen, Smart App Control bloquant |

@@ -100,6 +100,8 @@ export type SessionInput =
       /** Geste de l'hôte, et non d'un Duo qui suit une partie arrivée ou finie. */
       readonly picked?: boolean;
     }
+  /** Le jeu de l'hôte a changé de version, salon ouvert. */
+  | { readonly type: 'select-version'; readonly version: string }
   | { readonly type: 'join' }
   | { readonly type: 'leave' }
   | {
@@ -219,6 +221,17 @@ function apply(
             save: input.save,
             picked: (salon.game.picked ?? 0) + (input.picked === true ? 1 : 0),
           },
+          ready: BOTH_FALSE,
+          countdownEndsAt: null,
+        },
+      };
+    case 'select-version':
+      if (salon === null || match !== null || salon.game.version === input.version) return state;
+      return {
+        ...state,
+        salon: {
+          ...salon,
+          game: { ...salon.game, version: input.version },
           ready: BOTH_FALSE,
           countdownEndsAt: null,
         },

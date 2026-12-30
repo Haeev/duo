@@ -1,7 +1,7 @@
 // Mémoire de la liaison (reseau.json), suite: constats SH01 à SH03 de la relecture du 29 décembre
 // 2026, 22 h 55.
 import type * as Fs from 'node:fs/promises';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -11,20 +11,23 @@ import { createFileStore, type LinkMemory } from '../src/store.ts';
 
 /** Fichiers tenus par un antivirus: ni lus, ni copiés, ni déplacés. */
 const held = new Set<string>();
+/** Ni lus, ni copiés, mais encore déplaçables. */
+const unreadable = new Set<string>();
 vi.mock('node:fs/promises', async (original) => {
   const real = await original<typeof Fs>();
-  const guard = (file: unknown): void => {
-    if (held.has(path.basename(String(file))))
+  const guard = (file: unknown, reading = false): void => {
+    const name = path.basename(String(file));
+    if (held.has(name) || (reading && unreadable.has(name)))
       throw Object.assign(new Error('EBUSY: tenu'), { code: 'EBUSY' });
   };
   return {
     ...real,
     readFile: async (...args: Parameters<typeof real.readFile>) => {
-      guard(args[0]);
+      guard(args[0], true);
       return real.readFile(...args);
     },
     copyFile: async (from: string, to: string) => {
-      guard(from);
+      guard(from, true);
       await real.copyFile(from, to);
     },
     rename: async (from: string, to: string) => {
@@ -36,6 +39,7 @@ vi.mock('node:fs/promises', async (original) => {
 });
 afterEach(() => {
   held.clear();
+  unreadable.clear();
 });
 
 const pairing = (rank: string): LinkMemory['pairings'][number] => ({
@@ -92,15 +96,17 @@ describe('IU07: mis de côté, puis écriture ratée', () => {
   it('l’avis ne se retire pas: il dit « refait » une fois le neuf écrit', async () => {
     const file = await folder();
     await writeFile(file, '{ abîmé');
-    held.add('reseau.json');
+    // Illisible, mais déplaçable: il part de côté, puis le neuf ne peut pas s'écrire.
+    unreadable.add('reseau.json');
     await createFileStore(file, { heldMs: 20 }).load();
     const store = createFileStore(file, { heldMs: 20 });
     await store.load();
-    held.clear();
-    // Mis de côté, puis plus rien ne s'écrit.
     held.add('reseau.json.tmp');
     await expect(store.save(memoryOf('2'))).rejects.toThrow();
-    await rm(file, { force: true });
+    expect(
+      (await readdir(path.dirname(file))).filter((name) => !name.endsWith('.tmp')).sort(),
+    ).toEqual(['reseau.json.abime', 'reseau.json.illisible']);
+    unreadable.clear();
     await store.recover?.();
     expect([store.held?.(), store.spoilt?.()]).toEqual([false, true]);
     held.clear();
