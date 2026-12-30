@@ -23,15 +23,15 @@ Chaque siège a un **cornet acoustique** relié au pupitre. Le conseiller parle 
 | Doit dire à l'autre | ce que le cornet demande | ce que la note cherche |
 | Fait | choisit une phrase | choisit une chose et la porte au siège |
 
-Question jouée une fois. Elle part quand **les deux** ont confirmé; avant, chacun change d'avis librement et voit seulement que l'autre est prêt. Si c'est faux, le conseiller dit **quelle moitié** manque (« Le papier, oui. L'heure, non. »). Après la 5, on échange les postes.
+Question jouée une fois. Elle part quand **les deux** ont confirmé; avant, chacun change d'avis librement et voit seulement que l'autre est prêt. Si c'est faux, le conseiller dit **quelle moitié** manque et ce qu'il attendait (partie 2). Après la 5, on échange les postes.
 
 | | Tout haut | Au cornet (pupitre) | À apporter: **juste** / faux / faux | Note (salle) | À dire: **juste** / faux / faux |
 |---|---|---|---|---|---|
-| 1 | Quesnel: « "Non votée." C'est l'auteur qui l'écrit. Cela ne me suffit pas. » | « Un imprimé. Rien d'écrit à la main: j'en ai vu de trop belles. » | **l'Indicateur de 1987** / procès-verbaux de 1987 / registre de la halte d'Aubrune | « l'ordre: arrivé quand ? » | **« L'ordre est arrivé à 23 h 40. »** / « La séance a été levée à 22 h 15. » / « La séance a ouvert à 20 h 30. » |
-| 2 | Mélinand: « Votre photo, c'est peut-être la Marée. » | « Un papier percé par un contrôleur. Un trou, cela ne se recopie pas. » | **vos deux cartes de ligne** / Indicateur de 1987 / registre de la halte d'Aubrune | des wagons dessinés, sans couleur: « quelle teinte ? » | **« Il est crème. »** / « On compte neuf fenêtres. » / « Il passe à 5 h 12. » |
-| 3 | Mélinand: « Cette halte, je ne l'ai jamais vue. » | « Pas un témoin. Quelqu'un qui signe. » | **Casimir** / Lucie / Rosalie | « en quel état ? » | **« Nous avons refait le toit et le quai. »** / « Le Service des haltes l'a rouverte. » / « Le train du samedi s'y arrête. » |
+| 1 | Quesnel: « "Non votée." C'est l'auteur qui l'écrit. Cela ne me suffit pas. » | « Un imprimé. Rien d'écrit à la main: j'en ai vu de trop belles. » | **l'Indicateur de 1987** / procès-verbaux de 1987 / registre de la halte d'Aubrune | « la séance: finie à quelle heure ? » | **« La séance a été levée à 22 h 15. »** / « L'ordre est arrivé à 23 h 40. » / « La séance a ouvert à 20 h 30. » |
+| 2 | Mélinand: « Votre photo, c'est peut-être la Marée. » | « Un papier percé par un contrôleur. Un trou, cela ne se recopie pas. » | **vos deux cartes de ligne** / agrandissement en couleurs de Lucie / Indicateur de 1987 | des wagons dessinés, sans couleur: « quelle teinte ? » | **« Il est crème. »** / « On compte neuf fenêtres. » / « Il passe à 5 h 12. » |
+| 3 | Mélinand: « Cette halte, je ne l'ai jamais vue. » | « Pas un témoin. Quelqu'un qui signe. » | **Casimir** / Lucie / Rosalie | « toit, quai: en quel état ? » | **« Nous avons refait le toit et le quai. »** / « Le Service des haltes l'a rouverte. » / « Le train du samedi s'y arrête. » |
 | 4 | Fernande: « Lundi, je fais comment ? » | « Fais-moi venir celui qui a écrit "néant". » | **Vaucelle** / Prudence / Valcourt | son torchon: « g. 4 », barré quarante fois, puis « plus jamais le 4 » | **« Au guichet des badges, à huit heures. »** / « Guichet 4, à huit heures. » / « Guichet 4, à midi. » |
-| 5 | Fernande: « Et les quarante d'avant ? » | « Écris-le-moi sur ce qu'on m'apporte le matin. Ma feuille, elle est pour compter. » | **le journal** / sa feuille aux traits / ardoise de Léonce | en marge de sa feuille: « pas d'un coup: la dernière fois, Simone a tout prêté à son neveu » | **« Un de plus chaque lundi. »** / « Tous ensemble, lundi. » / « Tous ensemble, le mois prochain. » |
+| 5 | Fernande: « Et les quarante d'avant ? La caisse peut les payer d'un coup, j'ai compté. » | « Écris-le-moi sur ce qu'on m'apporte le matin. Ma feuille, elle est pour compter. » | **le journal** / sa feuille aux traits / ardoise du jour, chez Léonce | en marge de sa feuille: « pas d'un coup: la dernière fois, Simone a tout prêté à son neveu » | **« Un de plus chaque lundi. »** / « Tous ensemble, lundi. » / « Tous ensemble, le mois prochain. » |
 | 6 | Vaucelle: « Vendons, et versons cette caisse en plus. Qu'est-ce qui m'en empêche ? » | « Les articles, je les connais. Apportez-moi des noms. » | **le rôle des pensions** / convention de 1951 / bilan de la Compagnie | chez Mélinand: « et si elle reste ouverte ? » | **« Ouverte, la ligne a le droit de payer. »** / « Fermée, la ligne doit tout rendre. » / « Sa fermeture n'a jamais été votée. » |
 | 8 | Hortense: « Moi, je vote pour les logements. Mes vendeuses en ont tellement besoin. » | « Quelque chose qui vienne de chez moi. Le reste, c'est de la réclame. » | **la fiche de paie de Ninon** / grille des loyers / étiquette de la chambre témoin | carnet de bal: « elles paieraient quand ? » | **« Le premier loyer se paie d'avance. »** / « Le loyer est de quinze euros. » / « Il y en aura quarante. » |
 
@@ -44,10 +44,11 @@ La 7 n'a pas de bonne réponse: la salle va s'asseoir à côté de Corbière, le
 | Indicateur de 1987 | horaire imprimé: « Ligne N, 5 h 12. Hautefonte. S'il est à l'heure. » | étape 40 |
 | Procès-verbaux de 1987 | à la plume, de la main du secrétaire | étape 38 |
 | Registre de la halte d'Aubrune | à la main: « 5 h 12, passé », chaque nuit | étape 14 |
+| Agrandissement de Lucie | la même photo, en grand et en couleurs, signée au dos | étape 38, au courrier |
 | Vos cartes de ligne | vos deux noms, un trou chacune | étape 31 |
 | Casimir, Lucie, Rosalie | il a signé la réouverture; elle a pris la photo; elle conduit le train du samedi | étapes 25, 35, 38 |
 | Vaucelle, Prudence, Valcourt | il a signé le bilan, « Retraites: néant »; elle tient un guichet; il préside | étapes 38, 19, 34 |
-| Feuille aux traits, ardoise, journal | un trait par lundi; le menu du jour; celui que Clovis lui laisse à sa porte | étapes 7, 7, 36 |
+| Feuille aux traits, ardoise du jour, journal | un trait par lundi; le menu, à la craie, que Léonce tend au début du service; celui que Clovis lui laisse à sa porte | étapes 7, 7, 36 |
 | Rôle des pensions, convention, bilan | 312 noms; articles 1 à 6; une page de chiffres | étape 38 |
 | Fiche de paie de Ninon | à l'en-tête de Galtier, pliée en marque-page | étape 11 |
 | Grille des loyers, étiquette | « 15 € la semaine »; « n° 31, sous réserve d'avance » | étape 37 |
@@ -56,7 +57,19 @@ La 7 n'a pas de bonne réponse: la salle va s'asseoir à côté de Corbière, le
 
 Les trois phrases sont **vraies, polies, de même longueur**; une seule répond à la note. Les trois choses ont été tenues ou rencontrées et **pourraient servir**; une seule répond au cornet. Aucune ne fait rire, aucune ne se condamne seule. Ordre tiré au hasard.
 **Essai à l'aveugle**: un joueur seul au pupitre, sans la note, puis un seul en salle, sans le cornet. Chaque moitié doit être ratée **plus d'une fois sur deux** (au hasard: deux fois sur trois). Sinon, on récrit la question. Et **réunies, les deux moitiés doivent donner la bonne paire sans hésiter**: c'est l'autre moitié de l'essai.
-*Premier essai (la maître, 12 lecteurs, des modèles et non des humains): 9 moitiés sur 14 se devinaient seul. Petit contrôle de l'auteur sur les questions refaites (4 lecteurs, des modèles aussi): 6 réponses justes sur 28 en jouant seul; un cinquième lecteur, avec les deux moitiés, a trouvé 13 réponses sur 14 (il a pris les procès-verbaux à la 1). **Changé après ce contrôle, donc pas essayé**: le cornet de la 1, la note et la bonne phrase de la 4, le tout-haut de la 3, les mots qui décrivent les cartes et le journal.*
+*Second essai (la maître, 12 lecteurs seuls et 4 avec les deux moitiés; des modèles, pas des humains; détail: `13-essai-a-l-aveugle-fiche-conseil.md`): 10 moitiés sur 14 passaient, 2 étaient à la limite, 2 tombaient; avec les deux moitiés, 28 bonnes paires sur 28. **Retouché depuis, pas encore essayé**: la note et la bonne phrase de la 1, les apports de la 2, la note de la 3, le tout-haut de la 5.*
+
+**Ce que dit le conseiller quand on se trompe.** Seul, on se trompe avec assurance: l'erreur doit se lire comme un indice, jamais comme un piège. Il reconnaît ce qui est juste, puis nomme **ce qu'il attendait**, sans donner la réponse. Si les deux moitiés manquent, il dit les deux répliques, l'apport d'abord. Elles restent au carnet pour la minute libre.
+
+| | L'apport manque | La phrase manque |
+|---|---|---|
+| 1 Quesnel | « C'est intéressant. C'est écrit à la main. Je vous avais demandé un imprimé. » | « C'est exact, et je le note. Moi, je cherche à quelle heure ils sont allés se coucher. » |
+| 2 Mélinand | « Je veux bien le croire. Mais aucun contrôleur ne l'a percé. » | « C'est juste. Mais mes wagons sont toujours sans couleur. » |
+| 3 Mélinand | « Merci d'être venue. Vous l'avez vue, vous ne la signez pas. » | « Je le savais. Je demandais si le toit tient. » |
+| 4 Fernande | « Toi, je n'ai rien contre toi. C'est pas toi qui as écrit le mot. » | « Le quatre ? J'y suis allée quarante fois. » |
+| 5 Fernande | « Pas là-dessus. Ce qu'on m'apporte le matin, ça, je le garde. » | « Et Simone ? Vous lui donnez tout le même jour ? » |
+| 6 Vaucelle, puis Mélinand | « Je l'ai lu. Il n'y a personne, là-dedans. » | « Ça, c'est si elle ferme. Et si elle ne ferme pas ? Je gèle au moment du vote; vous avez jusque-là. » |
+| 8 Hortense | « C'est du papier de M. Belair. Je voulais du mien. » | « Oui, mes chéris. Mais elles sortent l'argent quel jour ? » |
 
 ## 3. Quand l'un est bien plus lent
 
