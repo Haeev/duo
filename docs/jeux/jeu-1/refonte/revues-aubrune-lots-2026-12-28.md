@@ -15283,3 +15283,21 @@ Deux lots, « SHA CONFIRMÉ » par leur équipe, fusion à blanc sans conflit, a
 **Essais rejoués par la maître**: 6 fichiers, 51 essais sur 51, code 0, le plus long à 5,2 s.
 
 Non vérifié par la maître: les parcours au navigateur des deux lots (avis de scène 9 sur 9, draisine dix passages verts selon les équipes) et tout ce qui se joue sur deux machines.
+
+## Entrée de la fournée 97 (30 décembre, essais rejoués à 14 h 00)
+
+Avant elle, les 25 contrôles rapides ont fini à 0 sur la tête de la fournée 96 (13 h 56; démarrage 2 624 691 octets, reste 75 309).
+
+Cinq lots, « SHA CONFIRMÉ » par leur équipe, fusion à blanc sans conflit, aucun lien symbolique, aucun plafond touché.
+
+| Lot | Sha | Ce qui entre | Contrôle de la maître |
+|---|---|---|---|
+| Tramway | e3a727345 | GV01 à GV07 et JP05: une scène laissée en plein compte se range et se rend; chacun lit l'indice de sa propre erreur; une réponse juste rend les touches; l'écran du tram dit la porte fermée et ne prévient qu'une fois; « trop tard » à 8 h 30 | chaque ligne d'essai retirée lue en contexte: les `toBeDefined` deviennent des égalités sur le jour, l'affirmation « rien n'est annoncé à l'autre » est gardée dans une aide, l'essai des passants garde ses trois affirmations sur une minute de pointe sur six et sa version entière passe aux essais longs (42 s, à la demande) |
+| Petites tâches | f1dab7c75 | l'ardoise du fournil à l'angle ouest de la façade; le lumignon; KI01 | planche à cinq vues regardée: porte et vitres dégagées, à 1,7 m du point de passage, un passant passe à côté. Aubrune: 0 alerte de portes et abords, 1 exception |
+| Midi pile | 228b8ba40 | une ligne au README du service (essais longs: 31 sur 31) | une ligne de documentation |
+| I, sons | f7294d78 | huit gestes muets reçoivent un son déjà présent (manger, offrir, outil amélioré, matériaux, réveil remonté, coupé, qui sonne, sac) | aucun fichier son neuf; les huit libellés relus; aucune ligne d'essai retirée |
+| H, Duo | 3dc685e79c51 | LC01 à LC12, GF05, GF06 | aucune ligne d'essai retirée; un délai neuf d'une seconde (`SAVE_PATIENCE_MS`), aucun délai existant touché; relecture par des tiers lancée |
+
+**Essais rejoués par la maître**: 10 fichiers, 124 essais sur 124, code 0, le plus long à 6,5 s. Hautefonte: 114 alertes de portes et abords, inchangé.
+
+Non vérifié par la maître à cette heure: les essais de Duo (ils passent avec les contrôles rapides, lancés ensuite), les parcours au navigateur, rien à l'oreille.

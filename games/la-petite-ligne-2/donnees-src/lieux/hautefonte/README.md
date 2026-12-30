@@ -13,6 +13,7 @@ Le lieu n'est pas livré: ses fichiers de jeu attendent ici, un sous-dossier par
 Une scène, deux fichiers, une seule jouée par partie: `scenes/onze-portes.json` avant la visite à Corbière, `scenes/onze-portes-apres.json` après (« Vous repassez devant les portes »). Elle part la première fois que les deux joueurs sont ensemble sur le palier du cinquième (5 m). L'un compte les portes en allant au bout du couloir, l'autre lit le plan mural; chacun choisit sa réponse, et la conclusion attend les deux justes. Aucune étape ne l'attend: seul, on voit Corbière et la suite avance (CA-31). Elle peut donc ne jamais être vue, c'est voulu; elle ne doit jamais être fausse.
 
 - Rien n'y dit onze ni 511 avant les réponses, le titre compris. Les deux se trouvent dans le décor: les numéros par les portes ouvertes, le plan par « Lire le plan ».
+- Laissée en plein compte (`optional`), elle se range dès que personne n'est plus au cinquième, et reprend, réponses gardées, quand les deux reviennent sur le palier; partir d'Hautefonte ne la perd pas.
 - Les rôles se tirent (`draw`): l'hôte n'est pas toujours aux portes.
 - Le fait `hautefonte.acte1.onze-portes`, écrit au premier temps, empêche la seconde de s'ajouter à une première laissée en plein compte.
 - Fin, à écrire avec l'acte 3: l'étape `fenetre-en-trop` conclut que le 512 existe derrière le 511; compter les portes n'a plus de sens. Ajouter alors aux deux déclencheurs `{ "type": "not", "condition": { "type": "remembered", "key": "hautefonte.acte3.fenetre-en-trop", "equals": "fait" } }`. Le contrôle des données refuse un fait que rien n'écrit encore: `tests/onze-portes.test.ts` rougit le jour où l'étape arrive sans cette borne.
@@ -20,7 +21,7 @@ Une scène, deux fichiers, une seule jouée par partie: `scenes/onze-portes.json
 
 ## « En attendant la demie »: l'attente du guichet
 
-`scenes/en-attendant-la-demie.json`: assis tous les deux au café de la Lampisterie, en semaine, de 7 h à 8 h 15, tant que le guichet n'est pas fait. Deux mots se cherchent en même temps: chacun a sa grille et la définition du mot de l'autre, qui restent à l'écran. Les trois mots proposés entrent dans les cases, seule la définition de l'autre tranche. Aucune étape ne l'attend. L'invitation est l'objectif du guichet (`objectives`), qui redevient le sien à 8 h 30.
+`scenes/en-attendant-la-demie.json`: assis tous les deux au café de la Lampisterie, en semaine, de 7 h à 8 h 30, tant que le guichet n'est pas fait. Deux mots se cherchent en même temps: chacun a sa grille et la définition du mot de l'autre, qui restent à l'écran. Les trois mots proposés entrent dans les cases, seule la définition de l'autre tranche. Aucune étape ne l'attend. L'invitation est l'objectif du guichet (`objectives`), qui redevient le sien à 8 h 30.
 
 ## La caisse 512/D: une suite à part, pour l'instant
 
