@@ -16,7 +16,8 @@ beforeAll(async () => {
 it.each([
   { name: 'débutants', duo: BEGINNER, stars: 1, average: 0.85, worst: SERVICE.success },
   { name: 'hésitants', duo: HESITANT, stars: 1, average: 0.8, worst: SERVICE.success },
-  { name: 'lent', duo: SLOW, stars: 2, average: 0.85, worst: 0.65 },
+  // Mesuré à 98 % et 92 % le 2026-12-30, avec 12 clients (85 % et 65 % demandés à 14).
+  { name: 'lent', duo: SLOW, stars: 2, average: 0.92, worst: 0.83 },
   { name: 'lent', duo: SLOW, stars: 3, average: 0.75, worst: 0.6 },
   { name: 'attentif', duo: ATTENTIVE, stars: 5, average: 0.75, worst: 0.65 },
 ] as const)('$stars étoiles, duo $name', ({ duo, stars, average, worst }) => {
