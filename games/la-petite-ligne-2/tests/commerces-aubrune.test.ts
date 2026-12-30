@@ -264,6 +264,13 @@ describe('commerces d’Aubrune', () => {
 });
 
 describe('besoin du jour', () => {
+  const base = newSim(content).world;
+  const worldAt = (seed: number, day: number): ReadonlyWorld => ({
+    ...base,
+    seed,
+    common: { ...base.common, day },
+  });
+
   it('un commerce qui en a plusieurs n’écrit jamais le même deux jours de suite, et les écrit tous', () => {
     const several = Object.values(aubrune().shops).filter((s) => (s.dailyNeeds?.length ?? 0) > 1);
     expect(several.map((s) => s.id)).toContain('menuiserie-cornu');
@@ -279,6 +286,51 @@ describe('besoin du jour', () => {
         expect(new Set(needs), shop.id).toEqual(new Set(shop.dailyNeeds));
       }
     }
+  });
+
+  it('à trois besoins ou plus, chacun paraît une fois par cycle, sur 300 graines (EK04)', () => {
+    const shops = Object.values(aubrune().shops).filter((s) => (s.dailyNeeds?.length ?? 0) > 2);
+    expect(shops.map((s) => s.id)).toContain('menuiserie-cornu');
+    for (const shop of shops) {
+      const all = [...(shop.dailyNeeds ?? [])].sort();
+      const orders = new Set<string>();
+      for (let seed = 1; seed <= 300; seed++) {
+        const at = `${shop.id}, graine ${String(seed)}`;
+        const need = (day: number): string | null =>
+          dailyNeed({ content, world: worldAt(seed, day) }, shop);
+        const days = Array.from({ length: all.length * 10 }, (_, i) => need(all.length + i));
+        for (let i = 0; i < days.length; i += all.length) {
+          const cycle = days.slice(i, i + all.length);
+          expect([...cycle].sort(), at).toEqual(all);
+          orders.add(cycle.join());
+        }
+        expect(
+          days.filter((n, i) => i > 0 && n === days[i - 1]),
+          at,
+        ).toEqual([]);
+        // Jamais plus de 2 (n - 1) jours sans un besoin: quatre sans la bûche, chez Basile.
+        for (const item of all) {
+          const gaps = days
+            .join()
+            .split(item)
+            .map((gap) => gap.split(',').filter(Boolean).length);
+          expect(Math.max(...gaps), `${at}, ${item}`).toBeLessThanOrEqual(2 * (all.length - 1));
+        }
+      }
+      // L'ordre est vraiment mélangé: à trois besoins, les six ordres se voient.
+      expect(orders.size, shop.id).toBeGreaterThanOrEqual(6);
+    }
+  });
+
+  it('un besoin écrit deux fois est refusé au chargement (EK05)', () => {
+    const load = (needs: readonly string[]): Content =>
+      contentWith((files) => {
+        const shop = files['lieux/aubrune/commerces/menuiserie-cornu.json'];
+        if (shop === undefined) throw new Error('menuiserie-cornu');
+        shop.dailyNeeds = needs;
+      });
+    expect(() => load(['buche', 'buche', 'pierre'])).toThrow(/besoin du jour en double: buche/);
+    expect(() => load(['buche', 'pierre'])).not.toThrow();
   });
 
   it('la même ardoise chez l’hôte et l’invité, et après une reprise en pleine journée', () => {
@@ -335,6 +387,11 @@ describe('besoin du jour', () => {
       aubrune().dialogues.find((d) => d.id === 'basile-boutique')?.nodes ?? {},
     );
     expect(JSON.stringify(said)).toContain('Un euro quarante');
+    // Les deux prix, et tout ce qu'il rachète: ses répliques de comptoir ne parlent plus du seul bois.
+    expect(JSON.stringify(said)).toContain('Deux euros dix, si l');
+    for (const word of ['bûches', 'Pierre', 'bois flotté'])
+      expect(JSON.stringify(said)).toContain(word);
+    expect(`${basile.refusal ?? ''} ${basile.lines?.sold ?? ''}`).not.toMatch(/bois/iu);
   });
 });
 
