@@ -3176,7 +3176,7 @@ POSES_DENSITE += [
      "colonne d'affiches au bord du trottoir ouest, au coin de la rue de l'Horloge: elle annonce le cabaret à qui débouche sur le boulevard"),
     # Le terre-plein central (x 197 à 201, 4 m, à bordure: BD_AXE): le marché au nord, le repos au milieu, le chantier au sud,
     # une rangée de tilleuls d'un bout à l'autre (ARBRES_TERRE_PLEIN). Les traversées et la rue du Terminus le coupent.
-    ('marche-candelabre-n', 'candelabre', 200.5, 381.5, 0, "candélabre du terre-plein, entre la place du maraîcher et celle du poissonnier: il porte le marché du terre-plein et l'éclaire l'hiver"),
+    ('marche-candelabre-n', 'candelabre', 200.5, 382.5, 0, "candélabre du terre-plein, entre la place du maraîcher et celle du poissonnier: il porte le marché du terre-plein et l'éclaire l'hiver"),
     ('marche-cagette-1', 'caisse-de-legumes', 199.5, 373.5, 0, "marché du terre-plein du boulevard, première place: les choux du maraîcher de la plaine"),
     ('marche-etal-1', 'etal-du-marche', 199.5, 375, 3,
      "marché du terre-plein, étal du maraîcher sur le terre-plein, tourné vers le trottoir des tilleuls (ouest): il s'y tient de 7 h à 13 h, on choisit en allant au tram"),
@@ -3214,7 +3214,7 @@ POSES_DENSITE += [
     ('voiture-buffet-3', 'fiacre', 184, 402, 0, _VOITURE % ('est de la contre-allée', "la livraison du café du Buffet, devant ses tables", '4 m')),
     # Devant le dépôt: ce qui sert aux voitures, entre deux portes, jamais devant une voie.
     ('depot-service', 'panneau-d-affichage', 211.5, 382.5, 3, "tableau de service du dépôt, entre la porte de l'atelier et la première halle: les conducteurs y lisent leur voiture"),
-    ('depot-etabli', 'etabli-de-depot', 211.5, 376.5, 3,
+    ('depot-etabli', 'etabli-de-depot', 211.5, 374.5, 3,
      "établi de l'atelier sorti contre sa façade, au jour, à côté de la porte: on y redresse une perche ou un frein sans faire rentrer la voiture"),
     ('depot-bidon', 'bidon-d-huile', 211.5, 381.5, 0, "bidon d'huile des essieux et des aiguilles, entre la porte de l'atelier et le tableau de service: on y remplit la burette avant la tournée"),
     ('depot-cales', 'cales-de-roue', 211.5, 390.5, 3, "cales de roue à côté de la porte de la première halle: on les glisse sous la voiture qui attend devant"),
@@ -3311,7 +3311,7 @@ POSES_DENSITE += [
     ('aiguilleurs-livraison-2', 'caisse', 42.5, 400.5, 0, "caisse de la même livraison"),
     # Devant le dépôt (cadre 208; 388): les pièces d'une voiture en réparation.
     ('depot-caisse-2', 'caisse', 211.5, 389.7, 0, "caisse de balais de cuivre, à côté des cales: ce qu'on change sur une voiture qui rentre"),
-    ('depot-caisse-1', 'caisse', 211.5, 379.8, 0, "caisse de sabots de frein neufs, entre l'atelier et le bidon d'huile: elle attend d'être rentrée"),
+    ('depot-caisse-1', 'caisse', 211.5, 380.5, 0, "caisse de sabots de frein neufs, entre l'atelier et le bidon d'huile: elle attend d'être rentrée"),
     ('depot-candelabre', 'candelabre', 209.5, 391.5, 0, "candélabre du trottoir du dépôt, entre les deux premières portes, au bord de la voie: les manœuvres se font avant l'aube et après 22 h"),
 ]
 POSES_DENSITE += [('nuit-etal-marchande', 'etal-bache', 104, 373.5, 0, "l'étal de la marchande des quatre-saisons, plié et bâché de 19 h au lendemain matin, brancards relevés: la rue garde sa place marquée", 'quatre-saisons-pliee')]
@@ -3376,7 +3376,7 @@ POSES_DENSITE += [('feu-' + i, 'brasero', x, y, 0, pq, quand) for i, x, y, quand
 POSES_DENSITE += [
     ('bd-candelabre-terminus', 'candelabre', 188.5, 424.5, 0, "candélabre au coin de la rue du Terminus: il éclaire l'angle, le trottoir et la colonne d'affiches"),
     ('bd-colonne-terminus', 'colonne-d-affiches', 190.5, 424.5, 0, "colonne d'affiches au bord de la bordure, un mètre devant la rangée des tilleuls, à deux pas du candélabre: le programme du cabaret se lit à l'heure où l'on y va, le trottoir reste libre"),
-    ('lamp-candelabre-cite', 'candelabre', 125.5, 428.5, 0, "candélabre au bord de la Lampisterie, au sud du passage: l'angle de la Cité, le feu des livreurs et la table à pain s'éclairent"),
+    ('lamp-candelabre-cite', 'candelabre', 125.5, 429.5, 0, "candélabre au bord de la Lampisterie, au sud du passage: l'angle de la Cité, le feu des livreurs et la table à pain s'éclairent"),
     ('bd-horloge-terminus', 'horloge-sur-pied', 190.5, 426.5, 0, "horloge à quatre cadrans au coin de la rue du Terminus et du boulevard, au bord de la bordure, sous la lumière du candélabre: on voit si l'on a le temps d'attraper son tram"),
     ('lamp-horloge-cite', 'horloge-sur-pied', 127.5, 433, 0, "horloge à quatre cadrans contre la façade de la Cité, entre la table à pain et la boîte aux lettres, sous la lumière du candélabre: les cheminots de la Cité y règlent leur montre en partant au service"),
     ('lamp-tourtes-soir', 'etal-de-tourtes', 127.5, 409.5, 0, "l'étal de Paulette, le soir: à 19 h elle suit les gens rue de la Lampisterie, près du réverbère du tabac; elle se tient au nord de sa table, et remballe à 23 h", 'soir-des-tourtes'),
@@ -3400,7 +3400,7 @@ CARREFOURS_ECLAIRES = [
     ('horloge-buffet', 178.5, 353.5, "au coin de la rue de l'Horloge et de la contre-allée du Buffet: les fiacres y tournent pour prendre la file"),
     ('horloge-bd', 198.5, 351.5, "sur le terre-plein, au débouché de la rue de l'Horloge: le boulevard, la rampe du tram et les cochers se croisent là"),
     ('lampisterie-voyageurs', 125.3, 396.5, "à trois pas du coin de la Lampisterie et de la rue des Voyageurs, au ras de la bordure: le flot qui va au tram tourne à cet angle; la foule passe encore au travers du mât, faute de le lire (lot Foule)"),
-    ('lampisterie-no', 114.6, 412.4, "à l'angle nord-ouest du carrefour de la Lampisterie, contre l'immeuble et hors du flot: il éclaire la table à journaux, le tonneau du bazar et le passage ouest, que la lampe du refuge laissait dans le noir"),
+    ('lampisterie-no', 114.6, 411.5, "à l'angle nord-ouest du carrefour de la Lampisterie, contre l'immeuble et hors du flot: il éclaire la table à journaux, le tonneau du bazar et le passage ouest, que la lampe du refuge laissait dans le noir"),
     ('station-fiacres', 103.5, 367.5, "au bout du banc de la station: la nuit, les chevaux et ceux qui attendent une voiture étaient dans le noir"),
     ('voyageurs-buffet', 185.5, 386.5, "au coin de la rue des Voyageurs et de la contre-allée: le dernier carrefour avant l'arrêt, on y court la nuit"),
     ('terminus-aiguilleurs', 51.5, 415.5, "au coin des rues du Terminus et des Aiguilleurs, en face du poteau des directions: il se lit d'un trottoir à l'autre"),
