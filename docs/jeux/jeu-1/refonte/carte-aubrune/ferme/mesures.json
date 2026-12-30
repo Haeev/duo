@@ -12,6 +12,7 @@
      "sans_petits_gestes": 93.8,
      "sans_sieges": 95.5,
      "sans_fourrage_ni_sieges": 95.5,
+     "sans_gestes_repetes": 95.5,
      "sans_lecture_non_plus": 95.5,
      "plus_grand_vide": [
       11591,
@@ -19,6 +20,16 @@
       173
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
+      11795,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      11795,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_lecture": [
       11795,
       232,
       173
@@ -45,6 +56,7 @@
      "sans_petits_gestes": 93.8,
      "sans_sieges": 95.5,
      "sans_fourrage_ni_sieges": 95.5,
+     "sans_gestes_repetes": 95.5,
      "sans_lecture_non_plus": 95.5,
      "plus_grand_vide": [
       11591,
@@ -52,6 +64,16 @@
       173
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
+      11795,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      11795,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_lecture": [
       11795,
       232,
       173
@@ -78,6 +100,7 @@
      "sans_petits_gestes": 94.8,
      "sans_sieges": 96.6,
      "sans_fourrage_ni_sieges": 96.6,
+     "sans_gestes_repetes": 96.6,
      "sans_lecture_non_plus": 96.6,
      "plus_grand_vide": [
       11704,
@@ -85,6 +108,16 @@
       173
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
+      11938,
+      232,
+      172
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      11938,
+      232,
+      172
+     ],
+     "plus_grand_vide_sans_lecture": [
       11938,
       232,
       172
@@ -111,6 +144,7 @@
      "sans_petits_gestes": 94.8,
      "sans_sieges": 96.6,
      "sans_fourrage_ni_sieges": 96.6,
+     "sans_gestes_repetes": 96.6,
      "sans_lecture_non_plus": 96.6,
      "plus_grand_vide": [
       11704,
@@ -118,6 +152,16 @@
       173
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
+      11938,
+      232,
+      172
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      11938,
+      232,
+      172
+     ],
+     "plus_grand_vide_sans_lecture": [
       11938,
       232,
       172
@@ -146,6 +190,7 @@
      "sans_petits_gestes": 93.8,
      "sans_sieges": 95.5,
      "sans_fourrage_ni_sieges": 95.5,
+     "sans_gestes_repetes": 95.5,
      "sans_lecture_non_plus": 95.5,
      "plus_grand_vide": [
       11591,
@@ -153,6 +198,16 @@
       173
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
+      11795,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      11795,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_lecture": [
       11795,
       232,
       173
@@ -179,6 +234,7 @@
      "sans_petits_gestes": 93.8,
      "sans_sieges": 95.5,
      "sans_fourrage_ni_sieges": 95.5,
+     "sans_gestes_repetes": 95.5,
      "sans_lecture_non_plus": 95.5,
      "plus_grand_vide": [
       11591,
@@ -186,6 +242,16 @@
       173
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
+      11795,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      11795,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_lecture": [
       11795,
       232,
       173
@@ -212,6 +278,7 @@
      "sans_petits_gestes": 94.8,
      "sans_sieges": 96.6,
      "sans_fourrage_ni_sieges": 96.6,
+     "sans_gestes_repetes": 96.6,
      "sans_lecture_non_plus": 96.6,
      "plus_grand_vide": [
       11704,
@@ -219,6 +286,16 @@
       173
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
+      11938,
+      232,
+      172
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      11938,
+      232,
+      172
+     ],
+     "plus_grand_vide_sans_lecture": [
       11938,
       232,
       172
@@ -245,6 +322,7 @@
      "sans_petits_gestes": 94.8,
      "sans_sieges": 96.6,
      "sans_fourrage_ni_sieges": 96.6,
+     "sans_gestes_repetes": 96.6,
      "sans_lecture_non_plus": 96.6,
      "plus_grand_vide": [
       11704,
@@ -252,6 +330,16 @@
       173
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
+      11938,
+      232,
+      172
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      11938,
+      232,
+      172
+     ],
+     "plus_grand_vide_sans_lecture": [
       11938,
       232,
       172
@@ -274,7 +362,7 @@
    "spring": {
     "praticable": 12319,
     "rien_a_faire": {
-     "nord-ouest": 78.3,
+     "nord-ouest": 78.5,
      "nord-est": 71.6,
      "sud-ouest": 84.5,
      "sud-est": 92.5,
@@ -282,32 +370,43 @@
      "sans_petits_gestes": 82.2,
      "sans_sieges": 89.9,
      "sans_fourrage_ni_sieges": 89.9,
+     "sans_gestes_repetes": 89.9,
      "sans_lecture_non_plus": 89.9,
      "plus_grand_vide": [
-      10121,
+      10124,
       231,
       175
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11066,
+      11067,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      11067,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_lecture": [
+      11067,
       232,
       173
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6728,
+      6733,
       235,
       182
      ],
-     "total": 6737,
+     "total": 6743,
      "part": 54.7
     }
    },
    "summer": {
     "praticable": 12319,
     "rien_a_faire": {
-     "nord-ouest": 78.3,
+     "nord-ouest": 78.5,
      "nord-est": 71.6,
      "sud-ouest": 84.5,
      "sud-est": 92.5,
@@ -315,32 +414,43 @@
      "sans_petits_gestes": 82.2,
      "sans_sieges": 89.9,
      "sans_fourrage_ni_sieges": 89.9,
+     "sans_gestes_repetes": 89.9,
      "sans_lecture_non_plus": 89.9,
      "plus_grand_vide": [
-      10121,
+      10124,
       231,
       175
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11066,
+      11067,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      11067,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_lecture": [
+      11067,
       232,
       173
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6728,
+      6733,
       235,
       182
      ],
-     "total": 6737,
+     "total": 6743,
      "part": 54.7
     }
    },
    "autumn": {
     "praticable": 12319,
     "rien_a_faire": {
-     "nord-ouest": 78.3,
+     "nord-ouest": 78.5,
      "nord-est": 74.8,
      "sud-ouest": 84.5,
      "sud-est": 92.5,
@@ -348,32 +458,43 @@
      "sans_petits_gestes": 83.1,
      "sans_sieges": 91.0,
      "sans_fourrage_ni_sieges": 91.0,
+     "sans_gestes_repetes": 91.0,
      "sans_lecture_non_plus": 91.0,
      "plus_grand_vide": [
-      10235,
+      10238,
       231,
       175
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11209,
+      11210,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      11210,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_lecture": [
+      11210,
       232,
       173
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6728,
+      6733,
       235,
       182
      ],
-     "total": 6737,
+     "total": 6743,
      "part": 54.7
     }
    },
    "winter": {
     "praticable": 12319,
     "rien_a_faire": {
-     "nord-ouest": 78.3,
+     "nord-ouest": 78.5,
      "nord-est": 74.8,
      "sud-ouest": 84.5,
      "sud-est": 92.5,
@@ -381,25 +502,36 @@
      "sans_petits_gestes": 83.1,
      "sans_sieges": 91.0,
      "sans_fourrage_ni_sieges": 91.0,
+     "sans_gestes_repetes": 91.0,
      "sans_lecture_non_plus": 91.0,
      "plus_grand_vide": [
-      10235,
+      10238,
       231,
       175
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11209,
+      11210,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      11210,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_lecture": [
+      11210,
       232,
       173
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6728,
+      6733,
       235,
       182
      ],
-     "total": 6737,
+     "total": 6743,
      "part": 54.7
     }
    }
@@ -408,7 +540,7 @@
    "spring": {
     "praticable": 12319,
     "rien_a_faire": {
-     "nord-ouest": 78.3,
+     "nord-ouest": 78.5,
      "nord-est": 71.6,
      "sud-ouest": 84.5,
      "sud-est": 92.5,
@@ -416,32 +548,43 @@
      "sans_petits_gestes": 82.2,
      "sans_sieges": 89.9,
      "sans_fourrage_ni_sieges": 89.9,
+     "sans_gestes_repetes": 89.9,
      "sans_lecture_non_plus": 89.9,
      "plus_grand_vide": [
-      10121,
+      10124,
       231,
       175
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11066,
+      11067,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      11067,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_lecture": [
+      11067,
       232,
       173
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6728,
+      6733,
       235,
       182
      ],
-     "total": 6737,
+     "total": 6743,
      "part": 54.7
     }
    },
    "summer": {
     "praticable": 12319,
     "rien_a_faire": {
-     "nord-ouest": 78.3,
+     "nord-ouest": 78.5,
      "nord-est": 71.6,
      "sud-ouest": 84.5,
      "sud-est": 92.5,
@@ -449,32 +592,43 @@
      "sans_petits_gestes": 82.2,
      "sans_sieges": 89.9,
      "sans_fourrage_ni_sieges": 89.9,
+     "sans_gestes_repetes": 89.9,
      "sans_lecture_non_plus": 89.9,
      "plus_grand_vide": [
-      10121,
+      10124,
       231,
       175
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11066,
+      11067,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      11067,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_lecture": [
+      11067,
       232,
       173
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6728,
+      6733,
       235,
       182
      ],
-     "total": 6737,
+     "total": 6743,
      "part": 54.7
     }
    },
    "autumn": {
     "praticable": 12319,
     "rien_a_faire": {
-     "nord-ouest": 78.3,
+     "nord-ouest": 78.5,
      "nord-est": 74.8,
      "sud-ouest": 84.5,
      "sud-est": 92.5,
@@ -482,32 +636,43 @@
      "sans_petits_gestes": 83.1,
      "sans_sieges": 91.0,
      "sans_fourrage_ni_sieges": 91.0,
+     "sans_gestes_repetes": 91.0,
      "sans_lecture_non_plus": 91.0,
      "plus_grand_vide": [
-      10235,
+      10238,
       231,
       175
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11209,
+      11210,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      11210,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_lecture": [
+      11210,
       232,
       173
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6728,
+      6733,
       235,
       182
      ],
-     "total": 6737,
+     "total": 6743,
      "part": 54.7
     }
    },
    "winter": {
     "praticable": 12319,
     "rien_a_faire": {
-     "nord-ouest": 78.3,
+     "nord-ouest": 78.5,
      "nord-est": 74.8,
      "sud-ouest": 84.5,
      "sud-est": 92.5,
@@ -515,25 +680,36 @@
      "sans_petits_gestes": 83.1,
      "sans_sieges": 91.0,
      "sans_fourrage_ni_sieges": 91.0,
+     "sans_gestes_repetes": 91.0,
      "sans_lecture_non_plus": 91.0,
      "plus_grand_vide": [
-      10235,
+      10238,
       231,
       175
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
-      11209,
+      11210,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      11210,
+      232,
+      173
+     ],
+     "plus_grand_vide_sans_lecture": [
+      11210,
       232,
       173
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6728,
+      6733,
       235,
       182
      ],
-     "total": 6737,
+     "total": 6743,
      "part": 54.7
     }
    }
@@ -542,269 +718,357 @@
  "pleine": {
   "midi": {
    "spring": {
-    "praticable": 12133,
+    "praticable": 12151,
     "rien_a_faire": {
-     "nord-ouest": 34.2,
-     "nord-est": 28.2,
-     "sud-ouest": 37.0,
-     "sud-est": 31.6,
-     "toute": 32.3,
-     "sans_petits_gestes": 41.9,
-     "sans_sieges": 38.1,
-     "sans_fourrage_ni_sieges": 40.0,
-     "sans_lecture_non_plus": 62.0,
+     "nord-ouest": 35.4,
+     "nord-est": 24.2,
+     "sud-ouest": 36.1,
+     "sud-est": 34.8,
+     "toute": 32.2,
+     "sans_petits_gestes": 33.6,
+     "sans_sieges": 37.6,
+     "sans_fourrage_ni_sieges": 40.4,
+     "sans_gestes_repetes": 42.4,
+     "sans_lecture_non_plus": 43.7,
      "plus_grand_vide": [
-      651,
-      278,
-      157
+      842,
+      314,
+      188
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
-      1492,
-      274,
-      162
+      1469,
+      301,
+      179
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      1811,
+      175,
+      174
+     ],
+     "plus_grand_vide_sans_lecture": [
+      2420,
+      181,
+      168
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      137,
-      200,
+      159,
+      325,
       198
      ],
-     "total": 422,
-     "part": 3.5
+     "total": 781,
+     "part": 6.4
     }
    },
    "summer": {
-    "praticable": 12133,
+    "praticable": 12151,
     "rien_a_faire": {
-     "nord-ouest": 34.2,
-     "nord-est": 28.2,
-     "sud-ouest": 33.5,
-     "sud-est": 28.7,
-     "toute": 30.6,
-     "sans_petits_gestes": 39.8,
-     "sans_sieges": 36.5,
-     "sans_fourrage_ni_sieges": 38.3,
-     "sans_lecture_non_plus": 59.7,
+     "nord-ouest": 35.4,
+     "nord-est": 24.2,
+     "sud-ouest": 36.1,
+     "sud-est": 34.8,
+     "toute": 32.2,
+     "sans_petits_gestes": 33.6,
+     "sans_sieges": 37.6,
+     "sans_fourrage_ni_sieges": 40.4,
+     "sans_gestes_repetes": 42.4,
+     "sans_lecture_non_plus": 43.7,
      "plus_grand_vide": [
-      651,
-      278,
-      157
+      842,
+      314,
+      188
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
-      1492,
-      274,
-      162
+      1469,
+      301,
+      179
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      1811,
+      175,
+      174
+     ],
+     "plus_grand_vide_sans_lecture": [
+      2420,
+      181,
+      168
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      137,
-      200,
+      159,
+      325,
       198
      ],
-     "total": 422,
-     "part": 3.5
+     "total": 781,
+     "part": 6.4
     }
    },
    "autumn": {
-    "praticable": 12133,
+    "praticable": 12151,
     "rien_a_faire": {
-     "nord-ouest": 34.2,
-     "nord-est": 28.4,
-     "sud-ouest": 33.5,
-     "sud-est": 28.7,
-     "toute": 30.7,
-     "sans_petits_gestes": 40.7,
-     "sans_sieges": 36.5,
-     "sans_fourrage_ni_sieges": 38.4,
-     "sans_lecture_non_plus": 51.2,
+     "nord-ouest": 35.4,
+     "nord-est": 25.5,
+     "sud-ouest": 36.1,
+     "sud-est": 34.8,
+     "toute": 32.6,
+     "sans_petits_gestes": 34.0,
+     "sans_sieges": 38.1,
+     "sans_fourrage_ni_sieges": 40.9,
+     "sans_gestes_repetes": 42.8,
+     "sans_lecture_non_plus": 44.2,
      "plus_grand_vide": [
-      651,
-      278,
-      157
+      842,
+      314,
+      188
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
-      1500,
-      274,
-      162
+      1469,
+      301,
+      179
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      1811,
+      175,
+      174
+     ],
+     "plus_grand_vide_sans_lecture": [
+      2420,
+      181,
+      168
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      137,
-      200,
+      159,
+      325,
       198
      ],
-     "total": 422,
-     "part": 3.5
+     "total": 781,
+     "part": 6.4
     }
    },
    "winter": {
-    "praticable": 12133,
+    "praticable": 12151,
     "rien_a_faire": {
-     "nord-ouest": 34.2,
-     "nord-est": 28.4,
-     "sud-ouest": 37.0,
-     "sud-est": 31.6,
-     "toute": 32.4,
-     "sans_petits_gestes": 42.8,
-     "sans_sieges": 38.2,
-     "sans_fourrage_ni_sieges": 40.0,
-     "sans_lecture_non_plus": 63.2,
+     "nord-ouest": 35.4,
+     "nord-est": 25.5,
+     "sud-ouest": 36.1,
+     "sud-est": 35.7,
+     "toute": 32.9,
+     "sans_petits_gestes": 34.3,
+     "sans_sieges": 38.4,
+     "sans_fourrage_ni_sieges": 41.2,
+     "sans_gestes_repetes": 43.3,
+     "sans_lecture_non_plus": 44.7,
      "plus_grand_vide": [
-      651,
-      278,
-      157
+      842,
+      314,
+      188
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
-      1500,
-      274,
-      162
+      1469,
+      301,
+      179
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      1879,
+      176,
+      175
+     ],
+     "plus_grand_vide_sans_lecture": [
+      2488,
+      182,
+      169
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      137,
-      200,
+      159,
+      325,
       198
      ],
-     "total": 471,
-     "part": 3.9
+     "total": 781,
+     "part": 6.4
     }
    }
   },
   "21 h": {
    "spring": {
-    "praticable": 12132,
+    "praticable": 12150,
     "rien_a_faire": {
-     "nord-ouest": 43.2,
-     "nord-est": 28.2,
-     "sud-ouest": 42.1,
-     "sud-est": 31.6,
-     "toute": 35.1,
-     "sans_petits_gestes": 44.7,
-     "sans_sieges": 40.4,
-     "sans_fourrage_ni_sieges": 42.1,
-     "sans_lecture_non_plus": 64.3,
+     "nord-ouest": 42.7,
+     "nord-est": 24.2,
+     "sud-ouest": 40.3,
+     "sud-est": 34.8,
+     "toute": 34.5,
+     "sans_petits_gestes": 35.8,
+     "sans_sieges": 39.3,
+     "sans_fourrage_ni_sieges": 42.0,
+     "sans_gestes_repetes": 43.9,
+     "sans_lecture_non_plus": 45.3,
      "plus_grand_vide": [
-      805,
-      144,
-      166
+      842,
+      314,
+      188
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
-      1964,
-      157,
-      177
+      1918,
+      153,
+      174
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      1918,
+      153,
+      174
+     ],
+     "plus_grand_vide_sans_lecture": [
+      1918,
+      153,
+      174
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      137,
-      200,
-      198
+      331,
+      138,
+      167
      ],
-     "total": 544,
-     "part": 4.5
+     "total": 1054,
+     "part": 8.7
     }
    },
    "summer": {
-    "praticable": 12132,
+    "praticable": 12150,
     "rien_a_faire": {
-     "nord-ouest": 43.2,
-     "nord-est": 28.2,
-     "sud-ouest": 38.5,
-     "sud-est": 28.7,
-     "toute": 33.4,
-     "sans_petits_gestes": 42.6,
-     "sans_sieges": 38.7,
-     "sans_fourrage_ni_sieges": 40.4,
-     "sans_lecture_non_plus": 62.0,
+     "nord-ouest": 42.7,
+     "nord-est": 24.2,
+     "sud-ouest": 40.3,
+     "sud-est": 34.8,
+     "toute": 34.5,
+     "sans_petits_gestes": 35.8,
+     "sans_sieges": 39.3,
+     "sans_fourrage_ni_sieges": 42.0,
+     "sans_gestes_repetes": 43.9,
+     "sans_lecture_non_plus": 45.3,
      "plus_grand_vide": [
-      805,
-      144,
-      166
+      842,
+      314,
+      188
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
-      1777,
-      158,
-      175
+      1918,
+      153,
+      174
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      1918,
+      153,
+      174
+     ],
+     "plus_grand_vide_sans_lecture": [
+      1918,
+      153,
+      174
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      137,
-      200,
-      198
+      331,
+      138,
+      167
      ],
-     "total": 544,
-     "part": 4.5
+     "total": 1054,
+     "part": 8.7
     }
    },
    "autumn": {
-    "praticable": 12132,
+    "praticable": 12150,
     "rien_a_faire": {
-     "nord-ouest": 43.2,
-     "nord-est": 28.4,
-     "sud-ouest": 38.5,
-     "sud-est": 28.7,
-     "toute": 33.5,
-     "sans_petits_gestes": 43.5,
-     "sans_sieges": 38.8,
-     "sans_fourrage_ni_sieges": 40.5,
-     "sans_lecture_non_plus": 53.3,
+     "nord-ouest": 42.7,
+     "nord-est": 25.5,
+     "sud-ouest": 40.3,
+     "sud-est": 34.8,
+     "toute": 34.8,
+     "sans_petits_gestes": 36.2,
+     "sans_sieges": 39.8,
+     "sans_fourrage_ni_sieges": 42.4,
+     "sans_gestes_repetes": 44.4,
+     "sans_lecture_non_plus": 45.7,
      "plus_grand_vide": [
-      805,
-      144,
-      166
+      842,
+      314,
+      188
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
-      1777,
-      158,
-      175
+      1918,
+      153,
+      174
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      1918,
+      153,
+      174
+     ],
+     "plus_grand_vide_sans_lecture": [
+      2129,
+      287,
+      179
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      137,
-      200,
-      198
+      331,
+      138,
+      167
      ],
-     "total": 544,
-     "part": 4.5
+     "total": 1054,
+     "part": 8.7
     }
    },
    "winter": {
-    "praticable": 12132,
+    "praticable": 12150,
     "rien_a_faire": {
-     "nord-ouest": 43.2,
-     "nord-est": 28.4,
-     "sud-ouest": 42.1,
-     "sud-est": 31.6,
-     "toute": 35.2,
-     "sans_petits_gestes": 45.6,
-     "sans_sieges": 40.5,
-     "sans_fourrage_ni_sieges": 42.2,
-     "sans_lecture_non_plus": 65.4,
+     "nord-ouest": 42.7,
+     "nord-est": 25.5,
+     "sud-ouest": 40.3,
+     "sud-est": 35.7,
+     "toute": 35.1,
+     "sans_petits_gestes": 36.5,
+     "sans_sieges": 40.0,
+     "sans_fourrage_ni_sieges": 42.7,
+     "sans_gestes_repetes": 44.8,
+     "sans_lecture_non_plus": 46.2,
      "plus_grand_vide": [
-      805,
-      144,
-      166
+      842,
+      314,
+      188
      ],
      "plus_grand_vide_sans_fourrage_ni_sieges": [
-      1964,
-      157,
-      177
+      1918,
+      153,
+      174
+     ],
+     "plus_grand_vide_sans_gestes_repetes": [
+      1918,
+      153,
+      174
+     ],
+     "plus_grand_vide_sans_lecture": [
+      2129,
+      287,
+      179
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      137,
-      200,
-      198
+      331,
+      138,
+      167
      ],
-     "total": 593,
-     "part": 4.9
+     "total": 1054,
+     "part": 8.7
     }
    }
   }

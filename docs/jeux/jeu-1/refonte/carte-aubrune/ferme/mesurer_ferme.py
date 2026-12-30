@@ -9,8 +9,9 @@ Deux mesures, à chaque case où l'on marche dans la zone de la ferme (tous verr
    brique, une récolte sans butin dans la saison ne comptant pas. La ferme est coupée en quatre quarts.
    Une touffe qui met deux jours ou plus à revenir est tenue pour cueillie: elle ne compte pas. Ce qui ne paraît
    qu'une fois (le veau) non plus. Donnée aussi sans petits gestes (piquets, choses à lire), sans sièges (bancs,
-   meule de Léon), et sans fourrage (trèfle, liseron, meules à foin) ni sièges: c'est
-   cette dernière que l'on vise. La plus dure retire aussi tout ce qui ne fait que se lire ou se regarder.
+   meule de Léon), et sans fourrage (trèfle, liseron, meules à foin) ni sièges: puis
+   sans les gestes répétés non plus (noisetiers, tas de pierres, tout type posé plus de trois fois):
+   c'est cette dernière que l'on vise. La plus dure retire aussi ce qui ne fait que se lire ou se regarder.
    La version pleine se mesure à sa première livraison: ce qui attend l'étape 2 ou 3 ne compte pas.
 2. « Rien à voir ni à faire »: la méthode de `../ajouts-2026-12-28/mesurer_vides.py`. Le cadre par défaut du
    jeu (18 m sur 13,2 m) ne contient ni objet, ni bâtiment, ni repère, ni eau; plus grande surface d'un
@@ -62,10 +63,21 @@ def modele(type_):
 
 def present(e, saison, minute):
     q = FERME['conditions'].get(e.get('quand') or '', {})
+    if q.get('defait'):
+        return False  # un piquet sur trois jours: jamais compté
     plages = q.get('plages', [[0, 1440]])
     if not any(a <= minute < b if a <= b else minute >= a or minute < b for a, b in plages):
         return False
     return saison in q.get('saisons', SAISONS)
+
+
+def repetes():
+    """Les gestes qui se répètent: noisetiers, tas de pierres, et tout type posé plus de trois fois."""
+    n = {}
+    for e in FERME['elements']:
+        if 'pleine' in e['versions']:
+            n[e['type']] = n.get(e['type'], 0) + 1
+    return ['noisetier', 'tas-de-pierres'] + [t for t, k in n.items() if k > 3 and t not in ('banc-de-ferme',)]
 
 
 def rare(e):
@@ -189,15 +201,18 @@ def mesurer(version, minute=MIDI):
         debout = cadre(cases, buts(version, s, minute, (), False), 14, 10.28)
         nu = cadre(cases, buts(version, s, minute, FOURRAGE, False), 14, 10.28)
         muet = [k for k, f in FERME['fiches_neuves'].items() if s in f.get('lecture', [])]
-        prise = cadre(cases, buts(version, s, minute, FOURRAGE + PETITS + muet, False), 14, 10.28)
+        prise = cadre(cases, buts(version, s, minute, FOURRAGE + PETITS + muet + repetes(), False), 14, 10.28)
+        varie = cadre(cases, buts(version, s, minute, FOURRAGE + repetes(), False), 14, 10.28)
         voir = cadre(cases, a_voir(version, s, minute), MV.LARGE, MV.PROFOND)
-        cartes[s] = nu
+        cartes[s] = varie
         faire, vu = MV.morceaux(vide) or [(0, 0, 0)], MV.morceaux(voir) or [(0, 0, 0)]
         out[s] = {'praticable': int(cases.sum()),
                   'rien_a_faire': dict({q: part(vide, m) for q, m in quarts(cases).items()}, toute=part(vide, cases),
                                        sans_petits_gestes=part(seche, cases), sans_sieges=part(debout, cases),
-                                       sans_fourrage_ni_sieges=part(nu, cases), sans_lecture_non_plus=part(prise, cases), plus_grand_vide=list(faire[0]),
-                                       plus_grand_vide_sans_fourrage_ni_sieges=list((MV.morceaux(nu) or [(0, 0, 0)])[0])),
+                                       sans_fourrage_ni_sieges=part(nu, cases), sans_gestes_repetes=part(varie, cases), sans_lecture_non_plus=part(prise, cases), plus_grand_vide=list(faire[0]),
+                                       plus_grand_vide_sans_fourrage_ni_sieges=list((MV.morceaux(nu) or [(0, 0, 0)])[0]),
+                                       plus_grand_vide_sans_gestes_repetes=list((MV.morceaux(varie) or [(0, 0, 0)])[0]),
+                                       plus_grand_vide_sans_lecture=list((MV.morceaux(prise) or [(0, 0, 0)])[0])),
                   'rien_a_voir_ni_a_faire': {'plus_grand_vide': list(vu[0]), 'total': int(voir.sum()), 'part': part(voir, cases)}}
     return out, cartes
 

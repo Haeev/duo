@@ -8,6 +8,7 @@ Aubrune, puis on compte les JSON comme le fait `tests/poids-paquet.test.ts`.
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -163,6 +164,32 @@ def appliquer(jeu, version, echanges=True, etape=1):
     return [l for l in (r.stdout + r.stderr).split('\n') if 'fichiers fabriqués' in l or 'erreur' in l.lower() or 'refus' in l.lower() or 'inconnu' in l]
 
 
+def compte(version, etape):
+    """Les meubles à briques que la ferme ajoute, par type."""
+    par = {}
+    fiches = {k.removeprefix('pleine:'): f['contenu'] for k, f in FICHES['fichiers'].items() if version in f['versions'] or (etape > 1 and 'suite' in f['versions'])}
+    for e in FERME['elements']:
+        if version in e['versions'] and e.get('etape', 1) <= etape:
+            c = 'donnees/commun/meubles/%s.json' % e['type']
+            if (fiches.get(c) or lire(RACINE, JEU, c))['bricks']:
+                par[e['type']] = par.get(e['type'], 0) + 1
+    return {'total': sum(par.values()), 'par_type': dict(sorted(par.items(), key=lambda x: -x[1]))}
+
+
+def meubles_a_briques(jeu):
+    """Compté par le chargeur du jeu lui-même: on baisse sa limite, et il dit le nombre qu'il refuse."""
+    p = os.path.join(jeu, 'src', 'donnees', 'schemas', 'lieu.ts')
+    with open(p, encoding='utf-8') as f:
+        t = f.read()
+    limite = int(re.search(r'PLACE_BRICK_OBJECTS_MAX = (\d+)', t).group(1))
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(t.replace('PLACE_BRICK_OBJECTS_MAX = %d' % limite, 'PLACE_BRICK_OBJECTS_MAX = 0'))
+    r = subprocess.run(['node_modules/.bin/vitest', 'run', 'tests/donnees.test.ts'], cwd=jeu, capture_output=True, text=True)
+    with open(p, 'w', encoding='utf-8') as f:
+        f.write(t)
+    return {'aubrune': int(re.search(r'aubrune: (\d+) meubles à briques', r.stdout + r.stderr).group(1)), 'limite': limite}
+
+
 def famille(p):
     if p.endswith('aubrune/plan.json'):
         return 'plan.json (objets)'
@@ -189,6 +216,7 @@ if __name__ == '__main__':
         nom = version + ('' if ech else ', sans échange') + (', toutes les étapes' if etape > 1 else '')
         out[nom] = {'elements': sum(version in e['versions'] and e.get('etape', 1) <= etape for e in FERME['elements']),
                     'total': sum(ecarts.values()), 'detail': ecarts,
+                    'meubles_a_briques': dict(meubles_a_briques(jeu), ferme=compte(version, etape)),
                     'reste_sous_le_plafond': int(PLAFOND - sum(apres.values())), 'fabrication': dit}
         print(nom, json.dumps(out[nom], ensure_ascii=False, indent=1))
         if '--garder' in sys.argv:

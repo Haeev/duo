@@ -33,7 +33,7 @@ ENCRE = '#2E2A26'
 COUL = {k: v['couleur'] for k, v in FERME['fiches_neuves'].items()}
 COUL.update({'pompe': '#3F6F8F', 'abreuvoir-de-pierre': '#8FB4C8', 'banc-de-ferme': '#8A5A33', 'tabouret-de-ferme': '#8A5A33', 'cabane-a-outils': '#8E6E53',
              'seau': '#9FB4C0', 'portillon-de-jardin': '#B07A3C', 'lanterne-de-quai': '#F2C230', 'table-a-manger': '#B07A3C', 'caisse-de-legumes': '#5E8F3E',
-             'corde-a-linge': '#FFFFFF', 'ronces': '#6B4A6E', 'laisse-de-crue': '#8E7B6B', 'cloture': '#5A4632'})
+             'corde-a-linge': '#FFFFFF', 'ronces': '#6B4A6E', 'laisse-de-crue': '#8E7B6B', 'cloture': '#5A4632', 'branches': '#7A5A3C', 'plumes-de-heron': '#D8DEE2'})
 FICHES = FERME['fiches_neuves']
 BETES = {k for k, v in FICHES.items() if v.get('famille') == 'bete'}
 NUIT, OUVERTE = 'laitieres-rentrees', 'barriere-ouverte'
@@ -92,7 +92,23 @@ def element(e):
         return tourne(e, '<circle r="0.95" fill="%s" %s/><path d="M-0.55,0.1 l0.55,-0.55 l0.55,0.55 M-0.35,0.5 l0.35,-0.35 l0.35,0.35" fill="none" stroke="#8A6A1E" stroke-width="0.12"/>' % (c, trait))
     if ty == 'trefle':
         return tourne(e, ''.join('<circle cx="%g" cy="%g" r="0.24" fill="#4F8A3C"/>' % q for q in ((-0.28, 0.1), (0.28, 0.12), (0, -0.25))) + '<circle r="0.2" fill="%s"/><circle cx="0.32" cy="-0.22" r="0.14" fill="%s"/>' % (c, c))
-    if ty in ('noisetier', 'noisetier-en-haie', 'ronces'):
+    if ty in ('rang-de-poireaux', 'rang-de-choux'):
+        return tourne(e, ''.join('<circle cx="%g" r="0.19" fill="%s" stroke="%s" stroke-width="0.07"/>' % (x, c, ENCRE) for x in (-0.42, 0, 0.42)))
+    if ty in ('feuilles-mortes', 'pissenlits', 'plumes-de-heron', 'pigeons-du-toit'):
+        return tourne(e, ''.join('<circle cx="%g" cy="%g" r="0.15" fill="%s" stroke="%s" stroke-width="0.06"/>' % (*q, c, ENCRE) for q in ((-0.36, 0.1), (0.02, -0.28), (0.36, 0.05), (0, 0.28))))
+    if ty == 'branches':
+        return tourne(e, '<path d="M-0.55,0.2 L0.55,-0.15 M-0.4,-0.25 L0.45,0.3" stroke="%s" stroke-width="0.22"/>' % c)
+    if ty == 'orniere':
+        return tourne(e, '<path d="M-0.6,-0.15 h1.2 M-0.6,0.2 h1.2" stroke="%s" stroke-width="0.17"/>' % c)
+    if ty == 'mare':
+        return tourne(e, '<ellipse rx="1" ry="0.85" fill="%s" stroke="#3F5F6F" stroke-width="0.12"/>' % c)
+    if ty == 'cloture-a-relier':
+        return tourne(e, '<circle r="0.3" fill="%s"/><path d="M-0.45,0 h0.9" stroke="#E9C46A" stroke-width="0.16"/>' % c)
+    if ty == 'bois-de-la-grange':
+        return tourne(e, ''.join('<circle cx="%g" cy="%g" r="0.2" fill="%s" stroke="%s" stroke-width="0.07"/>' % (*q, c, ENCRE) for q in ((-0.3, 0.15), (0.1, 0.15), (-0.1, -0.18))))
+    if ty == 'linge-de-margot':
+        return tourne(e, '<path d="M-1.5,0 h3" stroke="%s" stroke-width="0.15"/>' % ENCRE + ''.join(pave % (x, -0.12, 0.8, 0.24, c, trait) for x in (-1.35, -0.4, 0.55)))
+    if ty in ('noisetier', 'noisetier-en-haie', 'ronces-de-la-ferme'):
         s = ''.join('<circle cx="%g" cy="%g" r="0.5" fill="%s" stroke="#2F4A2A" stroke-width="0.1"/>' % (*q, c) for q in ((-0.35, 0.2), (0.35, 0.25), (0, -0.3)))
         return tourne(e, s + ('' if ty == 'noisetier-en-haie' else '<circle cx="-0.3" cy="0.15" r="0.14" fill="%s"/><circle cx="0.25" cy="-0.2" r="0.14" fill="%s"/>' % (('#D9A441',) * 2 if ty == 'noisetier' else ('#2B1B33',) * 2)))
     if ty == 'saule-tetard':
@@ -115,6 +131,8 @@ def element(e):
         return tourne(e, '<circle r="0.22" fill="%s" %s/>' % (c, trait))
     if ty == 'rang-a-biner':
         return tourne(e, '<path d="M-0.4,0.2 q0.1,-0.6 0.4,-0.2 q0.2,-0.6 0.4,0.2 q0,0.3 -0.4,0.3 q-0.4,0 -0.4,-0.3 z" fill="%s" stroke="%s" stroke-width="0.1"/>' % (c, ENCRE))
+    if ty == 'ruban-defait':
+        return ''
     if ty == 'piquet-a-ruban':
         return tourne(e, '<circle r="0.3" fill="#8A5A33" %s/><path d="M0.2,-0.1 l0.9,-0.4 M0.2,0 l0.95,0.15" stroke="%s" stroke-width="0.25"/>' % (trait, c))
     if ty in ('cloture-de-pre', 'cloture', 'barriere-de-pre', 'barriere-ouverte', 'portillon-de-jardin'):
@@ -135,7 +153,7 @@ def element(e):
     l, p = {'banc-de-ferme': (1.9, 0.5), 'tabouret-de-ferme': (0.4, 0.4), 'abreuvoir-de-pierre': (0.96, 0.8),
             'panneau-du-rucher': (0.7, 0.2), 'ardoise-du-troupeau': (0.7, 0.2), 'table-a-manger': (1.4, 0.8), 'caisse-de-legumes': (0.63, 0.43)}.get(ty, (w, h))
     s = pave % (-l / 2, -p / 2, l, p, c, trait)
-    if ty in ('banc-de-ferme', 'cabane-a-outils', 'panneau-du-rucher', 'ardoise-du-troupeau'):
+    if ty in ('banc-de-ferme', 'cabane-du-rucher', 'panneau-du-rucher', 'ardoise-du-troupeau'):
         s += '<path d="M0,%g v0.75 m-0.28,-0.3 l0.28,0.3 l0.28,-0.3" fill="none" stroke="%s" stroke-width="0.13"/>' % (p / 2, ENCRE)
     return tourne(e, s)
 
@@ -176,6 +194,10 @@ def principal(vide):
     o = ['<rect x="%d" y="%d" width="%d" height="%d" fill="#B9CC86"/>' % (VX, VY, VW, VH)] + [x for x in o if 'fill="#A7B38F"' not in x and 'fill="#B7CC8E"' not in x and 'polygon points' not in x[:15]]
     o += ['<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="%s" stroke-width="0.04" opacity="0.3"/>' % (x, VY, x, VY + VH, ENCRE) for x in range(130, 337, 10)]
     o += ['<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="%s" stroke-width="0.04" opacity="0.3"/>' % (VX, y, VX + VW, y, ENCRE) for y in range(140, 207, 10)]
+    # Les bords de la ferme sont une orée d'arbres dans le jeu, pas une haie: on la dessine telle qu'on la voit.
+    o = [x for x in o if not any(k in x for k in ('x1="334" y1="153"', 'x1="334" y1="204"', 'x1="130" y1="204"'))]
+    bord = [(x, 205.5) for x in range(128, 338, 4)] + [(128.6, y) for y in range(150, 205, 4)] + [(335.6, y) for y in range(156, 205, 4)]
+    o += ['<circle cx="%g" cy="%g" r="%g" fill="#5C8A4E" fill-opacity="0.8" stroke="#3F6437" stroke-width="0.15"/>' % (x + (k * 7 % 5 - 2) * 0.35, y + (k * 5 % 4 - 1.5) * 0.4, 1.7 + (k * 3 % 4) * 0.25) for k, (x, y) in enumerate(bord)]
     o += existants()
     o += ['<polyline points="%s" fill="none" stroke="#7A4A2B" stroke-width="0.35" stroke-dasharray="1.1 0.8"/>' % DP.pts(j['points']) for j in FERME['trajets']]
     o += [cadre(c['x'], c['y'], 18, 13.2, '#1F3A8A', 0.26, '1.1 0.6') for c in FERME['cadres']]
@@ -197,7 +219,7 @@ def principal(vide):
     o += [t(e['x'], e['y'], e['texte'], e['taille'], '#FFFFFF' if 'Aubrune' in e['texte'] else ENCRE, e['taille'] > 1.4, halo='Aubrune' not in e['texte']) for e in FERME['etiquettes']]
     for i, l in enumerate(FERME['lieux']):
         o.append('<circle cx="%g" cy="%g" r="1.35" fill="#FFFDF5" stroke="#9B2F1E" stroke-width="0.28"/>' % (l['x'], l['y']) + t(l['x'], l['y'] + 0.6, i + 1, 1.65, '#9B2F1E', True, halo=False))
-    o.append(t(vide[1], vide[2] - 0.6, 'le plus grand vide', 1.15, '#9B2F1E', True) + t(vide[1], vide[2] + 0.9, '« rien à faire »: %s m²' % milliers(vide[0]), 1.15, '#9B2F1E', True))
+    o.append(t(vide[1] - 9, vide[2] - 0.6, 'le plus grand vide', 1.15, '#9B2F1E', True) + t(vide[1] - 9, vide[2] + 0.9, '(gestes variés, printemps): %s m²' % milliers(vide[0]), 1.15, '#9B2F1E', True))
     o += [t(x, VY + 1.4, 'x %d' % x, 0.95) for x in range(140, 337, 20)] + [t(VX + 0.4, y + 0.3, 'y %d' % y, 0.95, ancre='start') for y in range(140, 207, 10)]
     return o
 
@@ -209,8 +231,8 @@ def milliers(n):
 def legende(x, y):
     o, exemples = [], [('duchesse', 'Duchesse'), ('reglisse', 'Réglisse'), ('biscotte', 'Biscotte'), ('lune', 'Lune, couchée'), ('comtesse', 'Comtesse, couchée'),
                        ('noisette', 'génisse, 1,9 m'), ('banc-de-ruches', 'banc de trois ruches'), ('meule-a-foin', 'meule: prendre du foin'), ('trefle', 'trèfle à cueillir'), ('noisetier', 'noisetier'),
-                       ('ronces', 'ronces à mûres'), ('saule-tetard', 'saule têtard'), ('tas-de-pierres', 'tas de pierres'), ('taupinieres', 'taupinières'), ('nichoir-des-champs', 'nichoir'),
-                       ('tas-de-fumier', 'tas de fumier'), ('herse', 'herse'), ('quai-aux-bidons', 'quai aux bidons'), ('piquet-a-ruban', 'piquet au ruban'), ('banc-de-ferme', "banc et ce qu'il regarde")]
+                       ('ronces-de-la-ferme', 'ronces'), ('saule-tetard', 'saule têtard'), ('rang-de-choux', 'choux, poireaux'), ('feuilles-mortes', 'feuilles à fouiller'), ('nichoir-des-champs', 'nichoir à garnir'),
+                       ('tas-de-fumier', 'tas de fumier'), ('orniere', 'ornière à combler'), ('quai-aux-bidons', 'quai aux bidons'), ('piquet-a-ruban', 'piquet au ruban'), ('banc-de-ferme', "banc et ce qu'il regarde")]
     for i, (ty, nom) in enumerate(exemples):
         cx, cy = x + (i % 5) * 232, y + (i // 5) * 36
         o.append('<g transform="translate(%g %g) scale(%g)">%s</g>' % (cx, cy, 11, element(dict(type=ty, x=0, y=0, rotation=0))))
@@ -225,10 +247,10 @@ VIGNETTES = [('avant', MF.MIDI, "Aujourd'hui, midi, printemps"), ('petite', MF.M
 def planche():
     mes = [MF.mesurer(v, m) for v, m, _ in VIGNETTES]
     hp = VH * E
-    o = ['<rect width="100%" height="100%" fill="#FFFDF5"/>', t(20, 36, "La ferme d'Aubrune remplie, version 4: un midi d'été (version pleine)", 27, gras=True, ancre='start', halo=False),
+    o = ['<rect width="100%" height="100%" fill="#FFFDF5"/>', t(20, 36, "La ferme d'Aubrune remplie, version 5: un midi d'été (version pleine)", 27, gras=True, ancre='start', halo=False),
          '<path d="M2270,42 L2270,12 M2270,6 l-7,13 h14 Z" stroke="%s" stroke-width="2.5" fill="%s"/>' % (ENCRE, ENCRE), t(2284, 36, 'N', 16, gras=True, ancre='start', halo=False),
          '<rect x="1980" y="28" width="%g" height="8" fill="%s"/>' % (20 * E, ENCRE) + t(1970, 38, '20 m', 15, ancre='end', halo=False),
-         '<svg x="20" y="52" width="%g" height="%g" viewBox="%d %d %d %d">' % (W - 40, hp, VX, VY, VW, VH)] + principal(mes[2][0]['summer']['rien_a_faire']['plus_grand_vide']) + ['</svg>']
+         '<svg x="20" y="52" width="%g" height="%g" viewBox="%d %d %d %d">' % (W - 40, hp, VX, VY, VW, VH)] + principal(mes[2][0][SAISON]['rien_a_faire']['plus_grand_vide_sans_gestes_repetes']) + ['</svg>']
     y = 52 + hp + 38
     o += legende(40, y)
     o += [cadre(1235, y + 3, 40, 29, '#1F3A8A', 2.5, '8 5'), t(1270, y + 5, "un écran du jeu (18 m sur 13 m)", 14.5, ancre='start', halo=False),
@@ -256,16 +278,16 @@ def planche():
         o.append(t(x + 2, bas + 22, nom, 18, gras=True, ancre='start', halo=False))
         o.append('<svg x="%g" y="%g" width="%g" height="%g" viewBox="%d %d %d %d">' % (x, bas + 32, vw, vh, VX, VY, VW, VH))
         o += leger + [tache(cartes[SAISON])]
-        o += ['<circle cx="%g" cy="%g" r="1" fill="#1F3A8A"/>' % tuple(p) for p in MF.buts(v, SAISON, minute, MF.FOURRAGE, False) if VX < p[0] < VX + VW and p[1] > 139]
+        o += ['<circle cx="%g" cy="%g" r="1" fill="#1F3A8A"/>' % tuple(p) for p in MF.buts(v, SAISON, minute, MF.FOURRAGE + MF.repetes(), False) if VX < p[0] < VX + VW and p[1] > 139]
         o.append('</svg>')
         yy = bas + 32 + vh + 24
-        o.append(t(x + 2, yy, 'Rien à faire (en rouge): %s %% des écrans' % str(faire['sans_fourrage_ni_sieges']).replace('.', ','), 16, '#9B2F1E', True, 'start', False))
-        o.append(t(x + 2, yy + 20, "d'un seul tenant, au plus %s m²" % milliers(faire['plus_grand_vide_sans_fourrage_ni_sieges'][0]), 14.5, '#9B2F1E', False, 'start', False))
+        o.append(t(x + 2, yy, 'Rien à faire (en rouge): %s %% des écrans' % str(faire['sans_gestes_repetes']).replace('.', ','), 16, '#9B2F1E', True, 'start', False))
+        o.append(t(x + 2, yy + 20, "d'un seul tenant, au plus %s m²" % milliers(faire['plus_grand_vide_sans_gestes_repetes'][0]), 14.5, '#9B2F1E', False, 'start', False))
         o.append('<line x1="%g" y1="%g" x2="%g" y2="%g" stroke="#C9BFA9" stroke-width="1.5"/>' % (x + 2, yy + 31, x + vw - 60, yy + 31))
         o.append(t(x + 2, yy + 52, 'Rien à voir ni à faire (hors dessin): %s %%' % str(voir['part']).replace('.', ','), 16, ENCRE, True, 'start', False))
         o.append(t(x + 2, yy + 72, "d'un seul tenant, au plus %s m²" % milliers(voir['plus_grand_vide'][0]), 14.5, ENCRE, False, 'start', False))
     haut = bas + 32 + vh + 24 + 72 + 46
-    o.append(t(20, haut - 14, "Vignettes mesurées au printemps; les autres saisons sont dans plan.md. Ni le fourrage (trèfle, liseron, foin) ni les sièges ne comptent. « Rien à faire »: écran de 14 m sur 10 m, comme l'essai QC01. « Rien à voir ni à faire »: écran du jeu, 18 m sur 13 m. Points bleus: ce qui se fait. Ni habitants, ni pêche, ni insectes.", 15, ancre='start', halo=False))
+    o.append(t(20, haut - 14, "Vignettes mesurées au printemps; les autres saisons sont dans plan.md. Ni fourrage, ni sièges, ni gestes répétés (noisetiers, pierres). « Rien à faire »: écran de 14 m sur 10 m, comme l'essai QC01. « Rien à voir ni à faire »: écran du jeu, 18 m sur 13 m. Points bleus: ce qui se fait. Ni habitants, ni pêche, ni insectes.", 15, ancre='start', halo=False))
     return ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % (W, haut, W, haut)] + o + ['</svg>']
 
 

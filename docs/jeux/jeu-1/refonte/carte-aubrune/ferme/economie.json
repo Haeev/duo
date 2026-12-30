@@ -1,0 +1,91 @@
+{
+ "jours": {
+  "tel quel": {
+   "Troisième pièce": {
+    "tranquille": 24,
+    "médian": 19,
+    "appliqué": 19
+   },
+   "Étage": {
+    "tranquille": 41,
+    "médian": 32,
+    "appliqué": 30
+   }
+  },
+  "ferme, chacun pour soi": {
+   "Troisième pièce": {
+    "tranquille": 24,
+    "médian": 19,
+    "appliqué": 19
+   },
+   "Étage": {
+    "tranquille": 41,
+    "médian": 32,
+    "appliqué": 30
+   }
+  },
+  "ferme, tout à deux": {
+   "Troisième pièce": {
+    "tranquille": 24,
+    "médian": 19,
+    "appliqué": 19
+   },
+   "Étage": {
+    "tranquille": 41,
+    "médian": 32,
+    "appliqué": 30
+   }
+  },
+  "ferme, tout cuisiné": {
+   "Troisième pièce": {
+    "tranquille": 24,
+    "médian": 19,
+    "appliqué": 19
+   },
+   "Étage": {
+    "tranquille": 41,
+    "médian": 32,
+    "appliqué": 30
+   }
+  },
+  "étape 2, tout cuisiné": {
+   "Troisième pièce": {
+    "tranquille": 24,
+    "médian": 19,
+    "appliqué": 19
+   },
+   "Étage": {
+    "tranquille": 41,
+    "médian": 32,
+    "appliqué": 30
+   }
+  }
+ },
+ "cremeux_nu": 90,
+ "cremeux_cuisine": {
+  "gouter": 160,
+  "caille-aux-mures": 113,
+  "creme-aux-noisettes": 107
+ },
+ "cremeux_par_jour": 6.0,
+ "part_cuisinee": {
+  "1 fournée par soir": {
+   "printemps": 36,
+   "été": 36,
+   "automne": 50,
+   "hiver": 50
+  },
+  "2 fournées par soir": {
+   "printemps": 86,
+   "été": 86,
+   "automne": 100,
+   "hiver": 100
+  },
+  "3 fournées par soir": {
+   "printemps": 86,
+   "été": 86,
+   "automne": 100,
+   "hiver": 100
+  }
+ }
+}

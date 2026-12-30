@@ -37,7 +37,7 @@ ERREURS = [
     ('barrière fermée au passage', lambda d, e: (d['conditions']['barriere-ouverte'].update(plages=[[600, 615]]), d['conditions']['barriere-fermee'].update(plages=[[615, 600]])), 'les bêtes passent'),
     ('pré sans eau', ote('pompe-du-pre'), "pas de point d'eau"),
     ('étable sans eau', ote('auge-de-l-etable-2'), "à l'étable, son mufle"),
-    ('bête qui boit de loin', bouge('reglisse-au-pre', x=151.5), 'elle boirait'),
+    ('bête qui boit de loin', bouge('reglisse-au-pre', x=150.5), 'elle boirait'),
     ('corde trop courte', bouge('pompe-pre-bas', y=172.5), 'la corde fait'),
     ('vaches côte à côte', lambda d, e: [e[n + '-a-l-etable'].update(x=185.5 + k) for k, n in enumerate(('duchesse', 'reglisse', 'biscotte', 'lune'))], 'aucun flanc'),
     ("poteau dans l'allée", lambda d, e: e['etable']['poteaux'].append([188.5, 176.4]), "milieu d'une allée"),
@@ -52,7 +52,7 @@ ERREURS = [
     ('piquet égaré', bouge('piquet-4', x=300.5, y=172.5), 'on ne voit pas'),
     ('file loin de la cour', ote('piquet-1'), 'ne ramène pas'),
     ('deux robes pareilles', lambda d, e: d['fiches_neuves']['biscotte'].update(d['fiches_neuves']['duchesse']), 'même robe'),
-    ('touffe oubliée', ote('rang-3'), 'le dessin dit'),
+    ('ornière oubliée', ote('orniere-3'), 'le dessin dit'),
     ('objet sur le chemin', bouge('trefle-rive-1', y=157.5), 'sur le chemin'),
     ("objet dans l'eau", bouge('banc-rive-1', y=136), 'case prise'),
     # Version 4: portes, trajets, vol, cordes, liens, heures, vides.
@@ -74,7 +74,14 @@ ERREURS = [
     ('ruches au bord du chemin', bouge('ruches-1', y=165.5), "d'un chemin"),
     ('Margot du côté des clients', lambda d, e: next(h for h in d['habitants'] if h['qui'] == 'Margot').update(y=160.6), 'côté des clients'),
     ('laitière de la petite version sans piquet', lambda d, e: e['laitiere-1'].pop('piquet'), 'ni close ni attachée'),
-    ('ferme vidée de ses noisetiers et de ses pierres', lambda d, e: d.update(elements=[x for x in d['elements'] if x['type'] not in ('noisetier', 'tas-de-pierres', 'taupinieres')]), 'sans rien à faire'),
+    ('banc enfermé par quatre haies', lambda d, e: d['elements'].extend(dict(e['cloture-1'], id='mur-%d' % k, x=x, y=y, rotation=o) for k, (x, y, o) in enumerate(((241.5, 191.5, 0), (241.5, 195.5, 0), (238.5, 193.5, 1), (243.5, 193.5, 1)))), 'pas à pied'),
+    ("tas de pierres dans l'ouverture", bouge('pierres-du-labour-1', x=162.5, y=169.5), "dans l'ouverture"),
+    ('auge devant une stalle', bouge('auge-du-sud', x=188, y=177.5), "devant l'entrée"),
+    ("portillon hors de l'axe", bouge('portillon-nord', x=160.5), "n'est pas dans l'axe"),
+    ('ardoise loin de la barrière', bouge('ardoise-du-troupeau', y=176.5), 'trop loin de la barrière'),
+    ('identifiant en double', lambda d, e: d['elements'].append(dict(e['croix'], x=196.5, y=199.5)), 'identifiant en double'),
+    ('meuble solide dont la récolte disparaît', lambda d, e: d.update(epreuve_disparait=['tas-de-pierres']), 'sa récolte disparaît'),
+    ('ferme vidée de ses gestes de champ', lambda d, e: d.update(elements=[x for x in d['elements'] if x['type'] not in ('rang-de-poireaux', 'rang-de-choux', 'feuilles-mortes')]), 'sans rien à faire'),
 ]
 
 
