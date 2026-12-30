@@ -7,7 +7,7 @@ import { startDuo } from '../aides-e2e/duo';
 import { prepareNoticeSaves } from '../aides-e2e/preparer';
 import { crossings, hiddenBy, pin, scaleTo, type Part } from '../aides-e2e/haut-de-lecran';
 
-const DATE = 'rendez-vous l’an prochain, le\u00a013 de l’automne (jour\u00a0111), à\u00a010\u00a0h';
+const DATE = 'rendez-vous l’an prochain, le\u00a013 de l’automne, à\u00a010\u00a0h';
 test.beforeAll(prepareNoticeSaves);
 
 /** Les titres et consignes les plus longs des scènes à heure, et un prénom de douze lettres. */

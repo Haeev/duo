@@ -264,21 +264,21 @@ describe('le carnet suit la fête du matin à la clôture (QE04, QE05, QE06)', (
 });
 
 describe('la date se lit sans se tromper d’année (QE01)', () => {
-  it('manquée le jour même: l’an prochain, et le numéro du jour que montre l’horloge', () => {
+  it('manquée le jour même: l’an prochain, et la date que montre l’horloge', () => {
     const same = plain(missedText(content, AUBRUNE, 'la-lanterne-et-la-cloche', 'late', 55));
     expect(same).toContain(
-      'Rendez-vous l’an prochain, le 13 de l’hiver (jour 111), à 10 h, pour tout recommencer.',
+      'Rendez-vous l’an prochain, le 13 de l’hiver, à 10 h, pour tout recommencer.',
     );
     const eve = plain(missedText(content, AUBRUNE, 'la-lanterne-et-la-cloche', 'late', 54));
-    expect(eve).toContain('Rendez-vous le 13 de l’hiver (jour 55), à 10 h');
+    expect(eve).toContain('Rendez-vous le 13 de l’hiver, à 10 h');
     expect(eve).not.toContain('prochain');
   });
 
   it('le dernier jour de l’année, puis le premier', () => {
     const at = (day: number): string =>
       plain(missedText(content, AUBRUNE, 'le-banc-du-samedi', 'late', day));
-    expect(at(56)).toContain('l’an prochain, le 6 du printemps (jour 62), à 18 h 30');
-    expect(at(57)).toContain('Rendez-vous le 6 du printemps (jour 62), à 18 h 30');
+    expect(at(56)).toContain('l’an prochain, le 6 du printemps, à 18 h 30');
+    expect(at(57)).toContain('Rendez-vous le 6 du printemps, à 18 h 30');
   });
 });
 
@@ -430,7 +430,7 @@ describe('une ouverture jamais lancée se dit manquée (QE02)', () => {
     expect(over(sim), 'l’agenda peut cesser d’inviter').toBe(true);
     expect(read(1000), 'le temps que l’hôte dise si elle est rangée').toBe('');
     expect(read(1000 + HISTOIRE_SETTINGS.feastWaitMs)).toBe(
-      'Veillée du premier train : l’heure est passée. Ni vote, ni clôture, ni récompense cette fois : rendez-vous l’an prochain, le 13 de l’hiver (jour 111), à 10 h.',
+      'Veillée du premier train : l’heure est passée. Ni vote, ni clôture, ni récompense cette fois : rendez-vous l’an prochain, le 13 de l’hiver, à 10 h.',
     );
     read(60_000);
     expect(read(61_000)).toBe('');
