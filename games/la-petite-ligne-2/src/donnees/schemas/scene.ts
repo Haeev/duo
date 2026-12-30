@@ -195,6 +195,11 @@ export const SceneSchema = v.strictObject({
    */
   roles: v.nullable(v.strictObject({ a: LabelSchema, b: LabelSchema })),
   /**
+   * Rien ne départage les joueurs au déclencheur (ils arrivent ensemble): les rôles se tirent, au lieu
+   * de donner toujours `a` à l'hôte. Les places de l'attente se valent alors pour l'un et l'autre.
+   */
+  draw: v.exactOptional(v.literal(true)),
+  /**
    * Déclencheur de monde, `null`: seulement par l'effet `play_scene`. `at`: heure (minutes depuis
    * minuit) à partir de laquelle elle part, avec le retard permis des réglages; `repeat`: une
    * seule fois ou chaque jour.

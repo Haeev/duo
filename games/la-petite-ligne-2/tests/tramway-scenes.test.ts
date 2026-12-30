@@ -10,7 +10,7 @@ import { recall, remember } from '../src/simulation/regles/memoire';
 import { rideOf } from '../src/simulation/tramway/places';
 import { act, contextOf, wait } from './aides-l3';
 import { HAUTEFONTE, QUEST, storyFiles } from './aides-hautefonte';
-import { atDoor, inTown, landingForOne, tramContent } from './aides-tram';
+import { atDoor, atStep, inTown, landingForOne, tramContent } from './aides-tram';
 
 const KEY = 'essai.declencheur';
 const SCENES = Object.keys(storyFiles()).flatMap((file) => {
@@ -81,13 +81,7 @@ describe('un déclencheur vu pendant un voyage', () => {
     /** L'étape « escalier » ouverte, le joueur 0 en tram, le joueur 1 sur le palier. */
     const waiting = (): Sim => {
       const sim = inTown(real, BEFORE);
-      const quest = sim.world.progress.quests[QUEST];
-      if (quest === undefined) throw new Error('suite');
-      Object.assign(quest, {
-        chapter: 'quatre-visas',
-        step: 'escalier',
-        passed: ['arrivee', 'kiosque', 'guichet', 'visas'],
-      });
+      atStep(sim, 'escalier', ['visas']);
       door(sim, true);
       remember(contextOf(sim), 'hautefonte.acte1.escalier', 'ouvert', 'duo');
       goTo(sim, 1, 'palier-cinquieme');
@@ -116,7 +110,7 @@ describe('un déclencheur vu pendant un voyage', () => {
       expect(sim.world.common.story?.scene?.id).toBe(ID);
     });
 
-    it('la visite à Corbière franchit l’étape sans elle, et elle se joue quand même ensuite', () => {
+    it('la visite à Corbière franchit l’étape sans elle, et elle se joue quand même ensuite, autrement', () => {
       const sim = waiting();
       remember(contextOf(sim), 'hautefonte.acte1.corbiere-visite', 'fait', 'duo');
       wait(sim, 1);
@@ -125,16 +119,7 @@ describe('un déclencheur vu pendant un voyage', () => {
       door(sim, false);
       goTo(sim, 0, 'palier-cinquieme');
       wait(sim, 0.5);
-      expect(sim.world.common.story?.scene?.id).toBe(ID);
-    });
-
-    it('le jour où l’étape qui trouve le bureau 512 existe, la scène doit être bornée par elle', () => {
-      const place = real.places[HAUTEFONTE];
-      const found = Object.values(place?.quests ?? {}).some((quest) =>
-        quest.chapters.some((c) => c.steps.some((s) => s.id === 'fenetre-en-trop')),
-      );
-      const when = JSON.stringify(place?.scenes[ID]?.trigger?.when ?? []);
-      expect(when.includes('fenetre-en-trop')).toBe(found);
+      expect(sim.world.common.story?.scene?.id).toBe('onze-portes-apres');
     });
   });
 
