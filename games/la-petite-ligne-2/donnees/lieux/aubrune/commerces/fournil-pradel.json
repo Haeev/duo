@@ -84,14 +84,14 @@
   "needRules": {
     "oeuf": {
       "after": "aubrune.acte1.vendu-achille",
-      "says": "Aujourd'hui, je cherche des œufs, et je les paie mieux. La pâte en a rêvé."
+      "says": "Aujourd'hui, je cherche des œufs, je les paie mieux. La pâte en a rêvé."
     },
     "mures": {
       "seasons": ["summer", "autumn"],
-      "says": "Aujourd'hui, je cherche des mûres, et je les paie mieux. J'ai une tarte qui ne dort plus."
+      "says": "Aujourd'hui, je cherche des mûres, je les paie mieux. J'ai une tarte qui ne dort plus."
     },
     "buche": {
-      "says": "Aujourd'hui, je cherche des bûches, et je les paie mieux. Le four se lève encore plus tôt que moi."
+      "says": "Aujourd'hui, je cherche des bûches, je les paie mieux. Le four se lève avant moi."
     }
   },
   "friendship": [

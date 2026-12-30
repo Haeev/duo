@@ -104,10 +104,10 @@
   "dailyNeeds": ["pierre", "buche"],
   "needRules": {
     "pierre": {
-      "says": "Ha ! Aujourd'hui, je cherche de la pierre, et je la paie mieux. Le foyer se refait pas tout seul."
+      "says": "Aujourd'hui, je cherche de la pierre, je la paie mieux. Ha ! Le foyer se refait pas tout seul."
     },
     "buche": {
-      "says": "Ha ! Aujourd'hui, je cherche des bûches, et je les paie mieux. Le feu a une faim de loup."
+      "says": "Aujourd'hui, je cherche des bûches, je les paie mieux. Ha ! Le feu a une faim de loup."
     }
   },
   "friendship": [

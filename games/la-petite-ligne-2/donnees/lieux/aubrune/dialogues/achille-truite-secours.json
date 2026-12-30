@@ -82,30 +82,10 @@
         },
         {
           "id": "plus-tard",
-          "text": "Je guette encore le ciel gris.",
-          "when": [
-            {
-              "type": "not",
-              "condition": {
-                "type": "season_is",
-                "seasons": ["winter"]
-              }
-            }
-          ],
+          "text": "Garde-la-moi, j'essaie encore.",
+          "when": [],
           "effects": [],
           "next": "plus-tard-1"
-        },
-        {
-          "id": "plus-tard-hiver",
-          "text": "Garde-la-moi encore un peu.",
-          "when": [
-            {
-              "type": "season_is",
-              "seasons": ["winter"]
-            }
-          ],
-          "effects": [],
-          "next": "plus-tard-2"
         }
       ]
     },
@@ -118,7 +98,7 @@
     "plus-tard-1": {
       "kind": "line",
       "speaker": "achille",
-      "text": "Bonne idée, le ciel. Je la garde au frais. Elle, au moins, ne s'impatiente pas.",
+      "text": "Mmh. Je la garde au frais. Elle, au moins, ne s'impatiente pas.",
       "next": null
     },
     "don": {
@@ -141,21 +121,9 @@
     "n1-hiver": {
       "kind": "line",
       "speaker": "achille",
-      "text": "Mmh. Colette cherche une truite, et l'hiver elles dorment au fond. J'en ai une dans la glace, prise avant les grands froids.",
+      "text": "Mmh. Colette veut une truite, et l'hiver elles dorment au fond. J'en ai une dans la glace, prise avant les grands froids. Une seule.",
       "emote": "idea",
-      "next": "n2-hiver"
-    },
-    "n2-hiver": {
-      "kind": "line",
-      "speaker": "achille",
-      "text": "Une truite, ça se mérite. Mais l'hiver, personne n'en prend, même en dormant. Prends celle-ci, une seule.",
       "next": "choix"
-    },
-    "plus-tard-2": {
-      "kind": "line",
-      "speaker": "achille",
-      "text": "Elle est au frais, elle a tout l'hiver. Moi aussi, si on me laisse dormir.",
-      "next": null
     }
   }
 }

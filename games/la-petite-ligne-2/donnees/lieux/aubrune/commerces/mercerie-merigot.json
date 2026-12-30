@@ -164,13 +164,13 @@
   "needRules": {
     "coquelicot": {
       "seasons": ["spring", "summer"],
-      "says": "Aujourd'hui, je cherche des coquelicots, et je les paie mieux. Il me faut du rouge pour la scène."
+      "says": "Aujourd'hui, je cherche des coquelicots, je les paie mieux. Il me faut du rouge en scène."
     },
     "coquille-de-riviere": {
-      "says": "Aujourd'hui, je cherche des coquilles de rivière, et je les paie mieux. La nacre, sous les lampions: un triomphe."
+      "says": "Aujourd'hui, je cherche des coquilles de rivière, je les paie mieux. La nacre: un triomphe."
     },
     "plume-de-heron": {
-      "says": "Aujourd'hui, je cherche des plumes de héron, et je les paie mieux. J'ai un chapeau qui attend son entrée."
+      "says": "Aujourd'hui, je cherche des plumes de héron, je les paie mieux. Un chapeau attend son entrée."
     }
   },
   "friendship": [

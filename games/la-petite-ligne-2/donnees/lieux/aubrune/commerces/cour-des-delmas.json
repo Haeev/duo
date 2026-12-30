@@ -145,19 +145,19 @@
   "needRules": {
     "mures": {
       "seasons": ["summer", "autumn"],
-      "says": "Aujourd'hui, je cherche des mûres, et je les paie mieux. La bassine à confiture est déjà sortie."
+      "says": "Aujourd'hui, je cherche des mûres, je les paie mieux. La bassine à confiture est sortie."
     },
     "coquelicot": {
       "seasons": ["spring", "summer"],
-      "says": "Aujourd'hui, je cherche des coquelicots, et je les paie mieux. Mes bouquets manquent de rouge."
+      "says": "Aujourd'hui, je cherche des coquelicots, je les paie mieux. Mes bouquets manquent de rouge."
     },
     "pierre": {
       "seasons": ["spring", "winter"],
-      "says": "Aujourd'hui, je cherche de la pierre, et je la paie mieux. Paulin remonte le muret que la pluie a couché."
+      "says": "Aujourd'hui, je cherche de la pierre, je la paie mieux. Paulin remonte le muret de la cour."
     },
     "buche": {
       "seasons": ["autumn", "winter"],
-      "says": "Aujourd'hui, je cherche des bûches, et je les paie mieux. Le poêle de la cour mange plus que Paulin."
+      "says": "Aujourd'hui, je cherche des bûches, je les paie mieux. Le poêle mange plus que Paulin."
     }
   },
   "friendship": [

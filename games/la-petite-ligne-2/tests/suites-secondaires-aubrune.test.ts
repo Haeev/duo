@@ -484,15 +484,15 @@ describe('écriture des suites secondaires d’Aubrune', () => {
     sim.world.common.day = 45;
     remember(contextOf(sim), 'aubrune.soupe.truite', 'ouvert', 'duo');
     expect(talk(sim, 1, 'colette')[0]).toBe('colette-truite-patience#n1-hiver');
-    const later = talk(sim, 0, 'achille', 'plus-tard-hiver');
+    const later = talk(sim, 0, 'achille', 'plus-tard');
     expect(later[0]).toBe('achille-truite-secours#n1-hiver');
-    expect(later).toContain('achille-truite-secours#plus-tard-2');
+    expect(later).toContain('achille-truite-secours#plus-tard-1');
     expect(talk(sim, 0, 'achille', 'prendre')).toContain('achille-truite-secours#merci');
     expect(held(sim, 0, 'truite')).toBe(true);
     // Ni soleil, ni pluie, ni ciel gris dans ce qu'on y lit l'hiver.
     for (const [id, nodes] of [
       ['colette-truite-patience', ['n1-hiver', 'n2']],
-      ['achille-truite-secours', ['n1-hiver', 'n2-hiver', 'plus-tard-2', 'merci']],
+      ['achille-truite-secours', ['n1-hiver', 'choix', 'plus-tard-1', 'merci']],
     ] as const) {
       const dialogue = sim.content.places.aubrune?.dialogues.find((d) => d.id === id);
       for (const node of nodes)

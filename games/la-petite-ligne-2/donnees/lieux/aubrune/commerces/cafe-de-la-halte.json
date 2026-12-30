@@ -222,28 +222,28 @@
   "dailyNeeds": ["goujon", "ablette", "perche", "truite", "radis", "tomate", "oeuf"],
   "needRules": {
     "goujon": {
-      "says": "Aujourd'hui, je cherche du goujon, et je le paie mieux. La friture n'attend pas."
+      "says": "Aujourd'hui, je cherche du goujon, je le paie mieux. La friture n'attend pas."
     },
     "ablette": {
-      "says": "Aujourd'hui, je cherche de l'ablette, et je la paie mieux. Bien frite, elle ne touche pas l'assiette."
+      "says": "Aujourd'hui, je cherche de l'ablette, je la paie mieux. Bien frite, elle disparaît."
     },
     "perche": {
-      "says": "Aujourd'hui, je cherche de la perche, et je la paie mieux. J'ai la poêle, il me manque le poisson."
+      "says": "Aujourd'hui, je cherche de la perche, je la paie mieux. La poêle est déjà chaude."
     },
     "truite": {
       "seasons": ["spring", "summer", "autumn"],
-      "says": "Aujourd'hui, je cherche une truite, et je la paie mieux. Au beurre, sans rien."
+      "says": "Aujourd'hui, je cherche une truite, je la paie mieux. Au beurre, sans rien."
     },
     "radis": {
       "seasons": ["spring", "autumn"],
-      "says": "Aujourd'hui, je cherche des radis, et je les paie mieux. Du sel, du pain, et on se tait."
+      "says": "Aujourd'hui, je cherche des radis, je les paie mieux. Du sel, du pain, et on se tait."
     },
     "tomate": {
       "seasons": ["spring", "summer"],
-      "says": "Aujourd'hui, je cherche des tomates, et je les paie mieux. Bien rouges, je ne discute pas."
+      "says": "Aujourd'hui, je cherche des tomates, je les paie mieux. Bien rouges."
     },
     "oeuf": {
-      "says": "Aujourd'hui, je cherche des œufs, et je les paie mieux. Mes omelettes ne se font pas avec des promesses."
+      "says": "Aujourd'hui, je cherche des œufs, je les paie mieux. L'omelette part toute seule."
     }
   },
   "friendship": [
