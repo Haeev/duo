@@ -1,6 +1,6 @@
 # Combe-Veilleuse: l'ambiance, et ses lumières qui suivront l'Éveil
 
-2026-12-30, directeur artistique et technical artist. La partie 1 est livrée en données. Les parties 2 à 5 sont une étude: **aucun code écrit**.
+2026-12-30, directeur artistique et technical artist. La partie 1 est livrée en données. Le reste est une étude: **aucun code écrit**.
 
 - Fiches: `combe-printemps`, `combe-ete`, `combe-automne`, `combe-hiver` dans `games/la-petite-ligne-2/src/rendu/encre/ambiances.json`.
 - Climat: `games/la-petite-ligne-2/donnees-src/lieux/combe-veilleuse/climat.json`, à copier avec `lieu-du-jeu.json` quand on monte le lieu.
@@ -11,7 +11,7 @@
 1. **Herbe `#7E8866`**, à 90 % et assombrie: une friche que personne ne fauche. Foin gris l'été, brune l'automne, sous une neige grise l'hiver.
 2. **Lumière de midi gris bleu (0,60 / 0,67 / 0,75)**: elle annule le jaune du pavé et des murs. La pierre devient grise sans refaire un modèle.
 3. **Ombre bleutée (0,35 / 0,42 / 0,58)**: le froid se lit dans l'ombre, pas dans un filtre bleu posé partout.
-4. **Soleil fixe et bas (azimut 205, hauteur 30 degrés)**: la crête d'en face le retient (10, P3). Les ombres sont longues à midi, et la Grand-Rue est presque toute à l'ombre.
+4. **Soleil fixe et bas (azimut 205, hauteur 30 degrés)**: la crête d'en face le retient (10, P3). Les ombres sont longues à midi, et ne tournent pas: à Combe, l'heure s'est arrêtée (section 6).
 5. **Saturation de 0,60 à 0,75 le jour, contraste de 0,92 à midi**: le voile. Plus bas, les joueurs perdraient leurs couleurs avec le décor.
 6. **Brume `#AFC0BC`**, dense à l'aube (celle du nuancier du lieu); 45 % des tirages au printemps et en automne, contre 25 et 30 % à Aubrune.
 7. **Crépuscule gris prune, lampes ambre retenues**: l'heure la plus triste. L'ancien orange disait « belle soirée ».
@@ -37,17 +37,17 @@ Cible du cahier: 35 à 45 de jour, 20 au moins la nuit. Écart: la placette en �
 | Nuit, hors des lampes | 25 | 49 et 97 (avant: 35 et 32) | lue grâce à sa lampe | **faibles**: 5 à 26, comme avant |
 | Nuit et brume | 22 | 48 et 95 | lue grâce à sa lampe | **faibles**: 4 à 23 |
 
-Les branches sont un modèle brun sombre: éclaircir la nuit pour elles effacerait la direction. Une fois visées, le jeu les souligne (non photographié ici). Voir la décision D3.
+Les branches sont un modèle brun sombre: éclaircir la nuit pour elles effacerait la direction. Une fois visées, le jeu les souligne (non photographié ici). Décision D3: on les pose près d'une flamme.
 
 ### Ce que les planches montrent et qui ne va pas
 
 - **Toits rouge brun et fontaine à toit de tuiles**: la fiche les éteint, elle ne peut pas en faire de l'ardoise. Il faut les modèles de Combe (`decors-abandon.md`).
-- **Portes**: le poteau de `veilleuse-8` (81,5; 149,5) est contre le seuil de l'auberge (porte en 83; 149) et mord dessus à l'écran. À décaler par l'équipe du contenu.
+- **Portes**: le poteau de `veilleuse-8` (81,5; 149,5) est contre le seuil de l'auberge (porte en 83; 149) et mord dessus à l'écran. Le défaut est général: section 9.
 - **Placette vide**: entre la fontaine et le brasero, le cadre entier n'est que du pavé (règle « grandes mais jamais vides »).
 - **Le brasero n'est pas sur la placette**: `brasero-bas` (49,5; 160,5) est au bas de la rue, à 14 m de la fontaine.
 - **Lampes de porte allumées sur des maisons vides**: volumes provisoires, section 2.
 - **Rai de lumière en pointe dans la Grand-Rue**: le soleil passe entre deux maisons. Fixe, il ne bouge pas de la journée, et la lune le garde la nuit.
-- **Aucune nappe de brume dans la Grand-Rue ni sur la placette**: le nuanceur compte sa hauteur depuis l'altitude zéro (`matiere.ts:869`) et la rue est à +8 m. Voir D2.
+- **Aucune nappe de brume dans la Grand-Rue ni sur la placette**: le nuanceur compte sa hauteur depuis l'altitude zéro (`matiere.ts:869`) et la rue est à +8 m. Voir la section 7.
 
 ## 2. Où le rendu décide aujourd'hui
 
@@ -107,13 +107,150 @@ Détails qui comptent:
 - **Démarrage**: 3 947 octets pour les quatre fiches (2 611 294 avant, 2 615 241 après, plafond 2 700 000). Les fiches « réveillé » en coûteront d'autres.
 - À confirmer au F9 sur le PC: rien ici ne remplace cette mesure.
 
-## 5. À décider par la maître
+## 5. Décisions de la maître (2026-12-30)
 
-| # | Question | Recommandation |
+| # | Question | Décision |
 |---|---|---|
-| D1 | Teinte de midi: livrée, plus froide ou plus terreuse (`variantes-midi.webp`) | **La fiche livrée**: la froide ressemble à un clair de lune, la terreuse revient vers Aubrune |
-| D2 | Brume absente au-dessus du Terminus | La compter depuis le sol de l'étage, avec l'équipe du relief. L'altitude doit arriver sans lecture de texture de plus: à étudier avant de promettre |
-| D3 | Objets à ramasser faibles la nuit hors des lampes | Garder la nuit noire et poser les objets utiles près d'une flamme; sinon, éclaircir le modèle des branches |
-| D4 | Soleil fixe: l'ombre ne dit plus l'heure | Garder: un village où le temps s'est arrêté. La fiche « réveillé » pourrait rendre sa course au soleil |
-| D5 | Ambiance réveillée par quartier (étape 4, du code) ou pour tout le village à la fin (données seules, après un sélecteur minimal) | Par quartier: c'est l'arc du chapitre |
-| D6 | Fenêtres vert d'eau des esprits | Plus tard: la couleur des vitres est unique pour toute l'image (`matiere.ts:496`) |
+| D1 | Teinte de midi (`variantes-midi.webp`) | la fiche livrée |
+| D2 | Brume absente au-dessus du Terminus | oui sur le principe, après l'équipe du relief: section 7 |
+| D3 | Objets à ramasser faibles la nuit | les poser près d'une flamme (transmis au contenu) |
+| D4 | Soleil fixe et bas | **gardé, et c'est une intention d'histoire**: section 6 |
+| D5 | Ambiance réveillée par quartier | oui sur le principe, après l'équipe du relief: section 8 |
+| D6 | Fenêtres vert d'eau des esprits | plus tard: la couleur des vitres est unique pour l'image (`matiere.ts:496`) |
+
+## 6. À Combe, l'heure s'est arrêtée: les ombres ne tournent pas
+
+**L'intention.** Le soleil reste bas, au même endroit, du matin au soir. Émile a arrêté la pendule de la halle à 5 h 11 le jour de son arrivée: tant qu'elle dit 5 h 11, le 5 h 12 n'est pas en retard (05, A4.3). Tout le village est resté suspendu avec elle. La lumière change (aube, midi, nuit), l'horloge des joueurs avance, mais aucune ombre ne bouge. Personne ne l'explique avant l'acte 5; un habitant peut s'en étonner.
+
+**Le réveil: d'un coup, au matin qui suit le premier départ.** À l'acte 5, les joueurs retirent le cran de la pendule (A5.4), le train s'arrête et repart (A5.5, fait `combe.acte5.depart`). À l'aube suivante, les ombres s'allongent, tournent, raccourcissent à midi: l'heure est repartie.
+
+| | Quartier par quartier | D'un coup (**recommandé**) |
+|---|---|---|
+| Sens | la pendule est unique: pourquoi une rue aurait-elle son heure ? | un seul geste, un seul effet, pour tout le village |
+| Image | un seul soleil par image: à chaque frontière, toutes les ombres pivoteraient | le changement tombe la nuit, sans saut visible |
+| Récompense | se confond avec la chaleur, déjà donnée par quartier | la chaleur vient par quartier, **le temps** vient à la fin |
+
+Règle pour les fiches: celles d'un quartier réveillé gardent le soleil fixe. Seul le fait de l'acte 5 le libère.
+
+## 7. Fiche de tranche D2: la brume comptée depuis l'étage
+
+Sans code. Lignes relevées sur 256a2aa8, chemins depuis `games/la-petite-ligne-2/`. **À lancer quand l'équipe du relief aura rendu `src/rendu/encre`.**
+
+- **But**: des nappes de brume dans la Grand-Rue et sur la placette, comme au quai.
+- **Moyen**: l'altitude de base du point visé est déjà calculée et transmise à chaque image (`frame.rise`, `moteur.ts:2013`, déclarée dans `encre/index.ts`): 0 dans un lieu sans étage. La hauteur de la brume devient la hauteur du point moins cette altitude.
+
+| Fichier | Lignes | Changement |
+|---|---|---|
+| `src/rendu/encre/matiere.ts` | 253, 332, 642 | `uMist` passe de deux à trois nombres (force, épaisseur, base) |
+| `src/rendu/encre/matiere.ts` | 499 | la base s'écrit avec les deux autres |
+| `src/rendu/encre/matiere.ts` | 869 | `wp.y - uMist.z` au lieu de `wp.y` |
+| `src/rendu/encre/index.ts` | 706 (`applyAmbiance`) | il passe `frame.rise ?? 0` |
+
+- **Essai rouge prévu** (`tests/rendu/encre.test.ts`): avec une base de 8 m, l'uniforme porte 8 et le nuanceur retire la base; avec une base de 0, il porte 0. Rouge aujourd'hui: l'uniforme n'a pas de base.
+- **Preuves**: planches de brume avant et après sur les trois cadres; Aubrune à 0 pixel d'écart, brume allumée, animations figées.
+- **Coût au démarrage**: une centaine d'octets (estimé).
+- **Coût par pixel sur le PC de référence**: une soustraction. Aucune lecture de plus: les deux lectures de la brume se font déjà à toute hauteur dès qu'elle est allumée, même là où elle ne se voit pas.
+- **Limites à regarder**: la base suit le point visé, donc la nappe monte et descend dans l'escalier; en contrebas, la brume est pleine (un creux de vallée, voulu), en amont elle s'éclaircit. La rue monte d'environ 1,2 m d'un bord à l'autre du cadre.
+
+## 8. Fiche de tranche D5: l'ambiance réveillée par quartier
+
+Sans code. Mêmes conditions que la section 7.
+
+- **But**: dans un quartier réveillé, l'image prend la fiche `combe-eveil-<saison>`; elle revient à la fiche éteinte quand on en sort.
+- **Déclaration**, dans `climat.json`, facultative: une liste `eveils`, chacun avec sa `zone` de la carte, ses conditions `when` et une `ambience` par saison; plus une clé `soleil` (conditions `when`) qui libère le soleil de tout le lieu (section 6). Un lieu qui ne dit rien garde le comportement d'aujourd'hui. Les noms des champs restent à fixer par l'architecte.
+
+| Fichier | Lignes | Changement |
+|---|---|---|
+| `src/donnees/schemas/temps.ts` | 49 à 59 | les deux champs facultatifs |
+| `src/donnees/valider.ts` | contrôles d'un lieu | la zone existe, les conditions se lisent |
+| `src/simulation/monde/meteo.ts` | 138 et 139 | le choix de la fiche: une fonction pure (climat, saison, zone, faits) |
+| `src/rendu/moteur.ts` | 2006 | il appelle cette fonction avec la zone du joueur local (`zoneAt`, `simulation/lieux/zones.ts:244`) |
+| `src/rendu/encre/index.ts` | 641, 642, 716 à 724 | fondu de 6 s entre deux fiches, au lieu du changement d'un coup |
+| `src/rendu/encre/ambiances.ts` | `ambianceAt`, `weatherLook` | fiche d'avant et part du chemin, comme `weatherFrom` et `weatherShare`; les teintes d'herbe et de feuillage se fondent aussi |
+
+- **Essais rouges prévus**:
+  1. données: un lieu factice avec un éveil; fait absent, fiche éteinte; fait posé, fiche réveillée dans la zone et éteinte dehors;
+  2. rendu: à mi-fondu, la lumière est entre les deux fiches, et aucune image ne saute;
+  3. soleil: fait posé, `sun` imposé ignoré dehors; dedans, rien ne change;
+  4. Aubrune: mêmes ambiances calculées qu'avant, à toute heure.
+- **Coût au démarrage** (estimé, à mesurer): 1 à 1,5 Ko de code, et environ 2 Ko pour quatre fiches réveillées si elles étendent les éteintes.
+- **Coût par pixel sur le PC de référence**: aucun. Un seul mélange de nombres par image, sur le processeur; pendant le fondu, les teintes de surface se réécrivent, comme lors d'un changement de temps.
+- **Réseau et sauvegarde**: rien. Le fait existe des deux côtés; chaque écran suit son joueur.
+- **Attention**: ne pas changer de fiche à chaque pas sur une frontière. Une marge de 2 à 3 m, ou l'attente d'une seconde, évite l'aller et retour.
+
+## 9. Les veilleuses éteintes
+
+### Fiche pour l'artiste: `street-lantern-dead`
+
+- **Ce que c'est**: le réverbère actuel (`street-lantern`), froid depuis trente ans. Même silhouette, même taille (0,60 x 0,44 x 3,28 m), même pied: les deux se remplacent à la même place.
+- **Ce qui change**: verre terni gris vert (`#727B6E`, pierre moussue du nuancier), mèche noire, un peu de suie sous le chapeau. Pas de vitre cassée: ces lampes attendent, elles ne sont pas détruites.
+- **Piège**: le verre actuel est dans le matériau `flamme`, qui luit la nuit même sans lampe déclarée. Le verre éteint doit passer dans un matériau ordinaire, comme la cendre du brasero éteint est en `pierre`. Et **pas de champ `lumiere`**.
+- **Où**: `assets-src/decors/recoltables-aubrune/`. Une sorte `reverbere-eteint` à côté de `reverbere` (`amenagements.py:1329`), sur le modèle de `brasero-eteint` (`fetes.py:208`); une entrée dans `recoltables.toml` (l'allumé est à la ligne 1138), puis `construire.sh`.
+- **Budget**: 300 triangles, comme l'allumé (150 aujourd'hui).
+- **Poids**: il rejoint `aubrune-luminaires.glb`, chargé au lancement. Quelques Ko attendus, à mesurer.
+
+Ce que les données déclarent déjà: la condition de présence d'un meuble (`quand`), les conditions nommées (`conditions.json`, vide à Combe), le brasero éteint. Il manque la fiche `donnees/commun/meubles/reverbere-eteint.json`, copie de `reverbere.json` avec l'autre modèle.
+
+### Qui est éteint au début
+
+| Lumière | Au début | Raison d'histoire |
+|---|---|---|
+| 12 lanternes du quai | **allumées** la nuit | Émile les entretient depuis trente ans. Selon 03 (2.1), elles ne s'allument d'elles-mêmes qu'après le premier soir: exception d'une soirée, à écrire par la quête |
+| 12 veilleuses sur poteau (`veilleuse-2` à `veilleuse-24`, paires) | **éteintes** | A1.7: Barthélemy montre « la Grand-Rue sans lumière »; il ne peut plus tenir une flamme |
+| 12 veilleuses en niche ou à une fenêtre (impaires) | éteintes, **pas encore posées** | la rue en compte 24 (02, mécanique 2); le plan en données n'a que les poteaux |
+| `brasero-bas` | **allumé** | l'allumoir y prend sa flamme dès l'acte 1. Proposition: c'est Émile qui le nourrit, à écrire par le game-designer |
+| `brasero-milieu`, `brasero-haut` | **éteints** (`brasero-eteint` existe) | personne ne monte jusque-là. Ils se rallument pour A2.6, où chaque tronçon a besoin du sien |
+| Lampes de porte | **éteintes** | maisons vides; elles suivront l'état `endormi` une fois les modèles livrés (section 3) |
+
+Donc, **toutes sauf celles du quai**, plus un brasero. La Grand-Rue devient presque noire: le brasero du bas est le seul point chaud qu'on voit en arrivant.
+
+Ensuite: à l'A1.7, huit s'allument pour la nuit et s'éteignent à l'aube (système du jeu des veilleuses). À l'Éveil de la Grand-Rue (A2.6), elles s'allument seules chaque soir. La condition `grand-rue-endormie` ne sert qu'à cet état durable.
+
+### Les poteaux devant les portes
+
+Le défaut vu à l'auberge est général: six poteaux sur douze sont à 50 cm ou moins de l'axe d'une porte, et deux autres à 1,5 m, ce qui suffit à mordre sur le seuil de l'auberge.
+
+| Poteau | x | Porte | x | Écart (m) |
+|---|---|---|---|---|
+| `veilleuse-2` | 57,5 | maison de souvenirs (Zénaïde) (G8a) | 57 | 0,5 |
+| `veilleuse-4` | 65,5 | maison vide (à démonter) (G8b) | 65,5 | 0,0 |
+| `veilleuse-8` | 81,5 | auberge du Relais (G2) | 83 | 1,5 |
+| `veilleuse-12` | 96,5 | tabac-café de la Combe (G5) | 97 | 0,5 |
+| `veilleuse-14` | 104,5 | maison effondrée (décor) (D1) | 104,5 | 0,0 |
+| `veilleuse-16` | 112,5 | la poste (G3) | 112 | 0,5 |
+| `veilleuse-20` | 128,5 | le dispensaire (G4) | 129 | 0,5 |
+| `veilleuse-24` | 143,5 | fruitière (cave dans la pente) (G6) | 142 | 1,5 |
+
+Écarter chaque poteau d'au moins 2 m de l'axe de la porte, en gardant l'allure d'une lampe tous les 8 m environ. À faire par l'équipe du contenu, en même temps que le doublage éteint et allumé.
+
+## 10. Monter le lieu, et les deux outils qui montrent l'ancienne ambiance
+
+### Comment `climat.json` arrive dans `donnees/`
+
+- **`pnpm lieu` ne l'écrit pas.** Il ne livre que ce qu'il fabrique depuis le plan: `plan.json`, `carte.json`, les pièces et la foule (`outils/lieu/chaine.ts`, `fabriquer` et `livrer`).
+- **Aucune commande ne le fait.** Les fiches d'un lieu fermé se copient **à la main** (README de Hautefonte, étape 4): `lieu-du-jeu.json` devient `lieu.json`, les autres gardent leur nom. `climat.json` suit la même règle.
+- **Qui**: celui qui monte le lieu. Pour l'ouvrir pour de bon, c'est le manager, à l'intégration.
+- **Un oubli ne se voit pas à l'écran**: sans la fiche, le lieu prend le climat commun, vert et gai. Le relevé des lieux incomplets (`missingSheets`, `outils/lots-lieux.ts`) saurait le dire, mais il ne tourne que pour les lieux qui ont un `lot.json`; Combe n'en a pas.
+- **Recommandation**: une option `pnpm lieu <lieu> --monter`, écrite par l'équipe de l'outillage, qui copie les fiches selon la règle de `missingSheets`; et un `lot.json` pour Combe avant son ouverture, sinon toutes ses fiches pèsent sur le démarrage.
+
+### Lignes à changer (non faites)
+
+Essayées sur des copies jetées ensuite: le climat est bien lu et la planche sort éteinte.
+
+`outils/planche-relief.ts`, avant la ligne 86 (`existsSync` y est déjà importé):
+
+```ts
+const climat = path.join(plan, '..', 'climat.json');
+if (existsSync(climat))
+  files[`lieux/${LIEU}/climat.json`] = JSON.parse(readFileSync(climat, 'utf8')) as unknown;
+```
+
+`tests/aides-combe.ts`, après la ligne 28 et avant `Object.assign(files, extra)`, pour qu'un essai puisse encore le remplacer:
+
+```ts
+files[`lieux/${COMBE}/climat.json`] = JSON.parse(
+  readFileSync(path.join(dossierPlan(COMBE), '..', 'climat.json'), 'utf8'),
+) as unknown;
+```
+
+Trois essais passent par cette aide: `tests/combe-relief.test.ts`, `tests/rendu/batiment-livre-etages.test.ts`, `tests/rendu/etages-branches.test.ts`. À relancer après le changement.
