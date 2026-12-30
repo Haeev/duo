@@ -210,6 +210,8 @@ export interface AppVersionCheckerDeps {
 export class AppVersionChecker {
   private notice: AppUpdateNotice | null = null;
   private dismissed: string | null = null;
+  /** Dernière lecture: rien de plus récent n'est publié. */
+  private latest = false;
   private timer: ReturnType<typeof setInterval> | null = null;
   private running: Promise<void> | null = null;
 
@@ -236,7 +238,7 @@ export class AppVersionChecker {
 
   /** Une lecture; jamais d'exception. Deux appels rapprochés partagent la même lecture. */
   check(): Promise<void> {
-    this.running ??= this.read().finally(() => {
+    this.running ??= this.readAnew().finally(() => {
       this.running = null;
     });
     return this.running;
@@ -268,7 +270,15 @@ export class AppVersionChecker {
     return this.notice;
   }
 
-  private async read(): Promise<void> {
+  /** Ce qu'une lecture d'avant disait ne vaut plus si celle-ci n'aboutit pas. */
+  private async readAnew(): Promise<void> {
+    if ((await this.read()) || !this.latest) return;
+    this.latest = false;
+    this.deps.onChange(this.visible()?.view ?? null, false);
+  }
+
+  /** Vrai si le fichier a pu se lire, et valait quelque chose. */
+  private async read(): Promise<boolean> {
     let text: string;
     try {
       const response = await this.deps.fetch(this.deps.url, {
@@ -279,7 +289,7 @@ export class AppVersionChecker {
         this.deps.journal.write('info', 'versions', 'file-unavailable', {
           status: response.status,
         });
-        return;
+        return false;
       }
       text = await response.text();
     } catch (error) {
@@ -287,23 +297,23 @@ export class AppVersionChecker {
       this.deps.journal.write('info', 'versions', 'unreachable', {
         message: error instanceof Error ? error.message : String(error),
       });
-      return;
+      return false;
     }
     if (text.length > this.config.maxBytes) {
       this.deps.journal.write('warn', 'versions', 'file-too-large', { bytes: text.length });
-      return;
+      return false;
     }
     let raw: unknown;
     try {
       raw = JSON.parse(text);
     } catch {
       this.deps.journal.write('warn', 'versions', 'file-invalid', { reason: 'JSON illisible' });
-      return;
+      return false;
     }
     const parsed = parseVersionFile(raw);
     if (!parsed.ok) {
       this.deps.journal.write('warn', 'versions', 'file-invalid', { reason: parsed.reason });
-      return;
+      return false;
     }
     const evaluation = evaluateVersionFile(parsed.file, this.deps.machine);
     this.deps.journal.write('info', 'versions', 'checked', {
@@ -312,6 +322,8 @@ export class AppVersionChecker {
       result: evaluation.kind === 'notice' ? evaluation.notice.view.kind : evaluation.reason,
     });
     this.notice = evaluation.kind === 'notice' ? evaluation.notice : null;
-    this.deps.onChange(this.visible()?.view ?? null, evaluation.kind === 'none');
+    this.latest = evaluation.kind === 'none';
+    this.deps.onChange(this.visible()?.view ?? null, this.latest);
+    return true;
   }
 }

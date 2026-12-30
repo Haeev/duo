@@ -325,6 +325,9 @@ export const t = {
     /** Revenue deux fois d'elle-même, et deux fois abîmée. */
     recenteEnAttente: (game: string, version: string): string =>
       fr`La version ${version} ${de(game)} s'est abîmée plusieurs fois sur cet ordinateur : Duo ne la remet plus tout seul. Vérifie ton antivirus, puis choisis « Réessayer ».`,
+    /** Redemandée, et Internet manque. */
+    recenteRedemandee: (game: string, version: string): string =>
+      fr`Duo remettra la version ${version} ${de(game)} dès qu'il aura Internet. Tu peux aussi l'installer depuis un fichier.`,
     repare: (game: string): string => fr`Duo répare ${game}…`,
     /** Dite à chaque état: c'est la première inquiétude. */
     sauvegardes: fr`Tes sauvegardes ne sont pas touchées.`,
@@ -915,6 +918,9 @@ export const t = {
         fr`${name} a aussi la version ${version} : si tu la remets, vous pourrez jouer ensemble en attendant.`,
       autreVersion: (name: string, theirs: string, version: string): string =>
         fr`Attention, ${name} a la version ${theirs} : avec la version ${version}, vous ne pourrez pas jouer ensemble. Cherche plutôt un fichier de la version ${theirs}.`,
+      /** L'autre joueur a justement la version qui se joue ici: ce fichier n'apporterait rien. */
+      dejaEnsemble: (name: string, theirs: string, version: string): string =>
+        fr`Attention, ${name} a la version ${theirs}, comme toi en ce moment : avec la version ${version}, vous ne pourriez plus jouer ensemble.`,
       versionInconnue: (version: string): string =>
         fr`Vous ne pourrez jouer ensemble que si l'autre ordinateur a aussi la version ${version}.`,
       suite: fr`Une partie commencée avec la version plus récente devra attendre qu'elle revienne.`,
