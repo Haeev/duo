@@ -46,6 +46,8 @@ export interface SceneOverlayOptions {
   readonly keyLabel: (code: string) => string;
   readonly keyTarget: Pick<Window, 'addEventListener' | 'removeEventListener'>;
   readonly projectToScreen?: ProjectToScreen;
+  /** Lacet de la caméra (rad), pour dire de quel côté est un point. */
+  readonly cameraYaw?: () => number;
   /** Un écran qui prend le clavier est ouvert (dialogue, carnet): la touche ne compte plus pour la scène. */
   readonly busy: () => boolean;
 }
@@ -147,6 +149,8 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   };
   const doneBy = new Set<PlayerIndex>();
   let visible = false;
+  /** Un raté vient d'arriver: la zone reste vide une image, sinon le même texte ne s'entendrait pas. */
+  let hush = false;
   /** Le chemin dit au début de ce temps. */
   let way = { key: '', text: '' };
 
@@ -375,7 +379,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     message.hidden = !showMessage;
     if (!showMessage && message.textContent !== '') message.textContent = '';
     // Sous le carnet ou une conversation, rien de neuf ne se dit: au retour.
-    if (busy()) return;
+    if (busy() || hush) return;
     cardSaid.say(
       ensemble
         ? T.togetherNow
@@ -423,7 +427,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
    * mètres qui défilent ne se redisent pas.
    */
   function wayText(m: SceneCardModel): string {
-    const target = m.rows.find((r) => r.who === 'me')?.gesture?.target ?? null;
+    const target = m.rows.find((r) => r.who === 'me')?.way ?? null;
     if (target === null || latest === null) return '';
     const key = `${m.scene}:${String(m.beat)}`;
     if (target.distance <= target.radius) {
@@ -432,14 +436,13 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     }
     if (way.key !== key || way.text === '') {
       const { body } = latest.world.players[latest.me];
-      const [from, to] = [
-        projectToScreen?.(body.x, body.y, 0) ?? null,
-        projectToScreen?.(target.x, target.y, 0) ?? null,
-      ];
-      const angle =
-        from !== null && to !== null
-          ? Math.atan2(to.x - from.x, from.y - to.y)
-          : Math.atan2(target.x - body.x, body.y - target.y);
+      // Le calcul du coup d'œil (`otherDirection`): la caméra tourne, le côté tourne avec elle.
+      const yaw = options.cameraYaw?.() ?? 0;
+      const [dx, dy] = [target.x - body.x, target.y - body.y];
+      const angle = Math.atan2(
+        dx * Math.cos(yaw) + dy * Math.sin(yaw),
+        dx * Math.sin(yaw) - dy * Math.cos(yaw),
+      );
       way = {
         key,
         text: fill(T.way, { cote: sideWord(angle), n: Math.max(1, Math.round(target.distance)) }),
@@ -511,6 +514,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
           visible = false;
           layer.hidden = true;
           cardSaid.say('');
+          hush = false;
           frozen = null;
           signature = '';
           beatKey = '';
@@ -552,6 +556,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       visible = true;
       layer.hidden = false;
       update(shown, now, model === null);
+      hush = false;
       placePin(shown, model === null);
     },
     onEvent(event, me, now, masked = false) {
@@ -620,6 +625,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
         note.dataset.flash = note.dataset.flash === 'a' ? 'b' : 'a';
         const mine = event.player === me;
         cardSaid.say('');
+        hush = true;
         message.textContent = fill(mine ? T.events.wrongMe : T.events.wrongOther, { nom: name });
         message.hidden = false;
         messageUntil = now + HISTOIRE_SETTINGS.gestureMessageMs;
@@ -627,6 +633,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
         doneBy.delete(event.player);
         successUntil = 0;
         cardSaid.say('');
+        hush = true;
         const text =
           event.state === 'lost'
             ? T.events.lost

@@ -20,6 +20,8 @@ export const PARTS = {
   'avis de scène': '.scene-missed',
   consignes: '.scene-layer > .scene-card',
   barre: '.toolbar',
+  consigne: '.lpl-quilles .lpl-quilles-consigne',
+  jauge: '.lpl-quilles .lpl-quilles-jauge',
 } as const;
 export type Part = keyof typeof PARTS | 'personnage';
 

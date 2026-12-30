@@ -163,6 +163,8 @@ function tasteNode(taste: TasteRead): HTMLElement {
   const node = el('span', {
     class: `gout${taste.item === null ? ' gout--inconnu' : ''}`,
     title: taste.name ?? T.tasteUnknown,
+    role: 'img',
+    'aria-label': taste.name ?? T.tasteUnknown,
   });
   if (taste.item === null) node.textContent = '?';
   else node.insertAdjacentHTML('beforeend', itemThumb(taste.item, taste.name ?? taste.item));

@@ -2,10 +2,12 @@
 
 Les voitures d'Hautefonte et la vraie foule du jeu, sans rendu, sans réseau. **Aucun code du jeu ne s'en sert**: il dit, avant qu'on l'écrive, si les règles tiennent.
 
+**Dette (2026-12-30): la cible du boulevard n'a pas encore son essai.** Un véhicule doit rouler dans le cadre deux tiers du temps à 8 h; on en est à 43 % (67 voulus), trams compris. L'essai viendra avec le boulevard à deux sens. L'autre moitié de la cible tient déjà: jamais plus de 30 s de vide (17 s au pire de jour).
+
 ```text
 pnpm circulation                                 une journée de 24 h, sans joueur
 pnpm circulation --jours 2 --graines 7,11,23     deux journées enchaînées, nuit comprise, trois foules
-pnpm circulation --joueurs plantes               aucun, plantes, relais, marchent, parlent (`joueurs.ts`)
+pnpm circulation --joueurs plantes               aucun, plantes, relais, marchent, parlent, occupes (`joueurs.ts`)
 pnpm circulation --cas fige                      normal, fige (une scène à 18 h), file (l'heure douze fois plus vite)
 pnpm circulation --de 8 --duree 60               une heure de jeu, comme après un chargement à 8 h
 pnpm circulation --delais                        refait `delais.json`, si la foule ou un tour change
@@ -16,7 +18,7 @@ pnpm circulation --delais                        refait `delais.json`, si la fou
 - `voitures.ts`: ce que l'hôte ferait. Il ne lit aucun passant.
 - `passants.ts`: ce que l'écran montrerait, les passants retenus au bord puis rattrapant leur heure.
 - `delais.json`: combien de temps avant une voiture la foule est prévenue, par passage. Fabriqué, sur trois foules.
-- `joueurs.ts`: deux personnes qui gênent, de quatre façons.
+- `joueurs.ts`: deux personnes qui gênent, de cinq façons.
 - `cadres.ts`: ce qui roule dans l'image, à la caméra du jeu, vraies rames du tram comprises.
 - `gabarit.ts`: ce que le lieu pose à moins de 0,3 m du flanc d'une voiture, le long de chaque file. L'essai le refuse; les véhicules immobiles que le plan lèvera (`aLever`) ne comptent pas.
 - `reglages.ts`: toutes les valeurs de l'amendement.

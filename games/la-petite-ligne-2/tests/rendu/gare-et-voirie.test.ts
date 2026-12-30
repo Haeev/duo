@@ -227,7 +227,7 @@ describe('mobilier de ville', () => {
   // Le manifeste brut: le budget de triangles n'est pas lu par le jeu (le schéma le laisse).
   const raw = JSON.parse(
     readFileSync(path.join(PAQUET, 'assets', 'commun', 'decors', 'decors.json'), 'utf8'),
-  ) as { models: Record<string, { budget?: number }> };
+  ) as { models: Record<string, { budget?: number; triangles?: number }> };
   const BUDGETS = Object.fromEntries(
     Object.entries(raw.models).map(([id, m]) => [id, m.budget ?? 0]),
   ) as Record<string, number>;
@@ -239,7 +239,9 @@ describe('mobilier de ville', () => {
       expect(model, fiche.id).toBeDefined();
       if (model === undefined) continue;
       expect(['ville-mobilier.glb', 'ville-places.glb']).toContain(model.file);
-      expect(model.triangles).toBeLessThanOrEqual(BUDGETS[fiche.model] ?? 0);
+      expect(raw.models[fiche.model]?.triangles ?? Infinity).toBeLessThanOrEqual(
+        BUDGETS[fiche.model] ?? 0,
+      );
       expect(model.size.w).toBeLessThanOrEqual(fiche.size.w + 0.1);
       expect(model.size.d).toBeLessThanOrEqual(fiche.size.h + 0.1);
     }

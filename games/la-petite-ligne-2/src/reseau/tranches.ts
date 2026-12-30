@@ -5,7 +5,6 @@ import type { CommonState } from '../etat/commun';
 import { slowOf } from '../etat/joueur';
 import { slowOfPlace } from '../etat/lieu';
 import type { Slice, WorldState } from '../etat/monde';
-import { isCalling } from '../simulation/scenes/attente';
 import type { CommonWire, FastMessage, SliceMessage } from './canaux';
 
 const encoder = new TextEncoder();
@@ -33,31 +32,50 @@ function sceneForGuest(run: SceneRun): SceneRun {
   return { ...shown, gestures: [seen(gestures[0]), seen(gestures[1])] };
 }
 
+/** Une scène rangée: ce que lisent son dernier appel et le carnet, le reste remis à neuf. */
+function shelvedForGuest({ id, place, beat, roleA, parts }: SceneRun): SceneRun {
+  return {
+    ...{ id, place, beat, since: 0, roleA, read: [false, false], parts },
+    camera: null,
+    fade: 'clear',
+  };
+}
+
 /**
  * Ce que l'invité lit de l'histoire: la scène qui se joue, la rame et ses heures, les suites
  * suivies, la fin de chapitre, et où mène un départ demandé (chaque machine en charge les lots
- * d'avance, `foreseenPlaces`), et la scène rangée dont le dernier appel court. Restent chez l'hôte (il les sauvegarde): la file, les autres scènes rangées,
- * la fin et l'heure du départ, qui a appelé la rame et ce qui la retient. Huit scènes rangées
- * feraient à elles seules deux fois le budget de la tranche, renvoyé à chaque changement.
+ * d'avance, `foreseenPlaces`), et les scènes rangées de ce lieu: son carnet dit alors la même chose
+ * que celui de l'hôte (QF01). Restent chez l'hôte (il les sauvegarde): la file, les scènes rangées
+ * d'un autre lieu, la fin et l'heure du départ, qui a appelé la rame et ce qui la retient.
+ *
+ * Du lieu quitté, rien ne part (QF02): ses annonces de demain et sa scène n'ont pas de rang au lieu
+ * d'arrivée et partiraient en toutes lettres. L'hôte recalcule les annonces au pas même de la
+ * descente, et range ou finit la scène au retour du jour: la tranche repart alors, juste.
  */
 function commonForGuest(state: CommonState): CommonState {
   const common = { ...state };
   delete common.dark;
+  if (common.phase === 'travel') delete common.outlook;
   if (common.story === undefined) return common;
-  const { tracked, scene, train, ending, departure } = common.story;
+  const { tracked, train, ending, departure } = common.story;
+  const onTheWay = common.phase === 'travel' || common.phase === 'arrival';
+  const left = onTheWay && common.story.scene?.place !== common.place;
+  const scene = left ? null : common.story.scene;
   const story: StoryState = {
     tracked,
     scene: scene === null ? null : sceneForGuest(scene),
     queue: [],
   };
-  // En voyage, personne ne peut y répondre: elle part à l'arrivée, si l'appel court encore.
-  const called = common.travel === null ? common.story.paused?.find(isCalling) : undefined;
-  if (called !== undefined) story.paused = [sceneForGuest(called)];
+  // En voyage, personne ne peut y répondre: elles partent à l'arrivée.
+  const shelved = common.travel === null ? (common.story.paused ?? []) : [];
+  const here = shelved.filter((run) => run.place === common.place);
+  if (here.length > 0) story.paused = here.map(shelvedForGuest);
   if (ending !== undefined) story.ending = ending;
   // Un voyage déjà commencé dit lui-même où l'on va.
   if (departure !== undefined && common.travel === null)
     story.departure = { to: departure.to, since: departure.since, ending: null };
-  if (train !== undefined)
+  // Une rame ne se voit que dans son lieu.
+  if (train?.place === common.place)
     story.train = { event: train.event, place: train.place, from: train.from, to: train.to };
   return { ...common, story };
 }
@@ -100,42 +118,67 @@ function sceneAt(content: Content, place: string, rank: number): string | undefi
 
 type SceneWire = NonNullable<NonNullable<Wired['story']>['scene']>;
 
+type Pair = SceneRun['parts'];
+type PairWire = SceneWire['parts'];
+
+function packPair([a, b]: Pair): PairWire {
+  return a ? (b ? 3 : 1) : b ? 2 : 0;
+}
+
+function unpackPair(bits: number): Pair {
+  return [(bits & 1) !== 0, (bits & 2) !== 0];
+}
+
 /** La scène en cours: son rang au lieu courant; ailleurs, ou sans fiche, son nom. */
 function packScene(run: SceneRun, here: string, content: Content): SceneWire {
   const rank = run.place === here ? sceneRank(content, here, run.id) : null;
-  return { ...withoutHere(run, here), id: rank ?? run.id };
+  return {
+    ...withoutHere(run, here),
+    id: rank ?? run.id,
+    read: packPair(run.read),
+    parts: packPair(run.parts),
+  };
 }
 
 /** `null`: un rang que ces fiches n'ont pas (deux versions du jeu, déjà refusées à l'entrée). */
 function unpackScene(wire: SceneWire, here: string, content: Content): SceneRun | null {
   const id = typeof wire.id === 'number' ? sceneAt(content, here, wire.id) : wire.id;
-  return id === undefined ? null : { place: here, ...wire, id };
-}
-
-type CalledWire = NonNullable<NonNullable<Wired['story']>['paused']>;
-
-/** La scène rangée au plus court: quatre nombres, le reste ne sert pas à son dernier appel. */
-function packCalled(run: SceneRun | undefined, here: string, content: Content): CalledWire | null {
-  if (run?.place !== here) return null;
-  const rank = sceneRank(content, here, run.id);
-  if (rank === null) return null;
-  const [a, b] = run.parts;
-  return [rank, run.beat, run.roleA, a ? (b ? 3 : 1) : b ? 2 : 0];
-}
-
-function unpackCalled(
-  [rank, beat, roleA, parts]: CalledWire,
-  here: string,
-  content: Content,
-): SceneRun | null {
-  const id = sceneAt(content, here, rank);
   if (id === undefined) return null;
   return {
-    ...{ id, place: here, beat, since: 0, roleA, read: [false, false] },
-    parts: [(parts & 1) !== 0, (parts & 2) !== 0],
-    camera: null,
-    fade: 'clear',
+    place: here,
+    ...wire,
+    id,
+    read: unpackPair(wire.read),
+    parts: unpackPair(wire.parts),
   };
+}
+
+/** Temps d'une scène au plus (`SceneSchema.beats`), et valeurs de son rôle `a` et de ses parties. */
+const [BEATS, ROLES, PAIRS] = [200, 2, 4];
+
+/**
+ * Une scène rangée en un seul nombre: son rang dans les fiches du lieu, son temps, son rôle `a`, ses
+ * parties faites. Écrits l'un après l'autre, huit scènes rangées passaient la réserve de la tranche.
+ */
+function shelvedCode(run: SceneRun, here: string, content: Content): number[] {
+  const rank = sceneRank(content, here, run.id);
+  if (rank === null) return [];
+  return [((rank * BEATS + run.beat) * ROLES + run.roleA) * PAIRS + packPair(run.parts)];
+}
+
+function shelvedOf(code: number, here: string, content: Content): SceneRun[] {
+  const scene = Math.floor(code / (ROLES * PAIRS));
+  const id = sceneAt(content, here, Math.floor(scene / BEATS));
+  if (id === undefined) return [];
+  const roleA = Math.floor(code / PAIRS) % ROLES === 1 ? 1 : 0;
+  return [
+    shelvedForGuest({
+      ...{ id, place: here, beat: scene % BEATS, since: 0, roleA, read: [false, false] },
+      parts: unpackPair(code % PAIRS),
+      camera: null,
+      fade: 'clear',
+    }),
+  ];
 }
 
 /** « commun » prêt à partir, sans redite (`CommonWireSchema`). */
@@ -155,11 +198,13 @@ export function packCommon(message: SliceMessage<'common'>, content: Content): C
     common.story = {
       tracked,
       ...(ending === undefined ? {} : { ending }),
-      ...(departure === undefined ? {} : { departure }),
+      ...(departure === undefined
+        ? {}
+        : { departure: { to: departure.to, since: departure.since } }),
       scene: scene === null ? null : packScene(scene, rest.place, content),
     };
-    const called = packCalled(paused?.[0], rest.place, content);
-    if (called !== null) common.story.paused = called;
+    const shelved = (paused ?? []).flatMap((run) => shelvedCode(run, rest.place, content));
+    if (shelved.length > 0) common.story.paused = shelved;
     if (train !== undefined) common.story.train = withoutHere(train, rest.place);
   }
   return { ...message, common };
@@ -178,14 +223,15 @@ export function unpackCommon(wire: Wired, content: Content): CommonState {
     common.outlook = { ...outlook, events };
   }
   if (story !== undefined) {
-    const { scene, train, paused, ...kept } = story;
+    const { scene, train, paused, departure, ...kept } = story;
     common.story = {
       ...kept,
       queue: [],
       scene: scene === null ? null : unpackScene(scene, rest.place, content),
     };
-    const called = paused === undefined ? null : unpackCalled(paused, rest.place, content);
-    if (called !== null) common.story.paused = [called];
+    const shelved = (paused ?? []).flatMap((code) => shelvedOf(code, rest.place, content));
+    if (shelved.length > 0) common.story.paused = shelved;
+    if (departure !== undefined) common.story.departure = { ...departure, ending: null };
     if (train !== undefined) common.story.train = { place: rest.place, ...train };
   }
   return common;

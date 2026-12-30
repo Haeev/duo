@@ -3,6 +3,7 @@
 // qui suit la fête du matin à la clôture (QE04, QE05, QE06); qui bloque l'apprend (AO02, AP04); la
 // bonne année (QE01); le temps de revenir (AQ05); une ouverture jamais lancée (QE02).
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { agendaLines, createAgendaHud } from '../src/interface/annonce';
 import * as screens from '../src/interface/histoire/ecrans';
 import { missedText, pausedText } from '../src/interface/histoire/manquee';
 import { HISTOIRE_SETTINGS } from '../src/interface/histoire/reglages';
@@ -431,6 +432,41 @@ describe('une ouverture jamais lancée se dit manquée (QE02)', () => {
     read(60_000);
     expect(read(61_000)).toBe('');
     overlay.dispose();
+  });
+
+  it('l’agenda, le coup d’œil et le bandeau n’y invitent plus, chez les deux (VM01)', () => {
+    const ID = 'veillee-du-premier-train';
+    const sim = eve();
+    sim.world.common.outlook = { weather: 'clear', events: [] };
+    const now = (): string[] =>
+      agendaLines(content, sim.world)
+        .filter((l) => l.id === ID)
+        .map((l) => l.when);
+    expect(now(), 'avant 19 h, il est encore temps').toEqual(['now']);
+    const huds = ([0, 1] as const).map((me) => {
+      const root = document.createElement('div');
+      page.body.append(root as unknown as (typeof page.body.children)[number]);
+      return { me, root, hud: createAgendaHud(root, content) };
+    });
+    let clock = 0;
+    const run = (ms: number): void => {
+      for (const end = clock + ms; clock < end; clock += 100)
+        for (const { hud, me } of huds) hud.frame(clock, sim.world, false, true, me);
+    };
+    const invites = (): boolean[] =>
+      huds.map(({ root }) =>
+        ['.annonce', '.annonce-dite', '.annonce-coup-d-oeil'].some((name) => {
+          const node = root.querySelector<HTMLElement>(name);
+          return node?.hidden === false && plain(node.textContent).includes('Veillée');
+        }),
+      );
+    run(1000);
+    expect(invites()).toEqual([true, true]);
+    sim.world.minutes = 1141;
+    expect(now()).toEqual([]);
+    run(1000);
+    expect(invites()).toEqual([false, false]);
+    for (const { hud } of huds) hud.dispose();
   });
 
   it('l’hôte l’annonce aussi (elle attendait dans la file): pas deux fois la même chose', () => {
