@@ -2,17 +2,17 @@
 
 Auteur: game-designer, 2026-12-30. Écriture seule (aucun code, aucune donnée). **Ce fichier contient tous les secrets du chapitre: le client, qui est l'un des deux joueurs, ne le lit pas sans l'avoir demandé.**
 
-Historique. Passe 2: première version (commit 310e33ab15de). Passe 2 bis: refonte après les 56 constats de `14-passe-2-contradiction.md`. Le cœur a changé: plus d'enfants qui frappent et comptent dans les murs, plus de partie de cache-cache à finir, plus de « Vingt ». À la place, un câble, une cloche muette et un appel que tout le village a entendu. La réponse à chaque constat est en annexe. Complément du même jour: la note du sound-designer (la peur vient de ce qui se retire) est appliquée; il n'y a plus aucun sursaut. Passe 2 ter: réparations après les 30 constats de `14-passe-2-bis-contradiction.md` (la corde, ce que le câble laisse entendre, la dernière nuit en deux temps, le carnet, Émile, la version de repli chiffrée); réponse à chaque M en annexe. Passe 2 quater, la dernière sur papier: 20 constats de `14-passe-2-ter-contradiction.md` (N01 à N20, annexe 1). Le prototype gris de S1 a sa fiche: `14-fiche-prototype-s1.md`; c'est lui qui juge la suite.
+Historique. Passe 2: première version (commit 310e33ab15de). Passe 2 bis: refonte après les 56 constats de `14-passe-2-contradiction.md`. Le cœur a changé: plus d'enfants qui frappent et comptent dans les murs, plus de partie de cache-cache à finir, plus de « Vingt ». À la place, un câble, une cloche muette et un appel que tout le village a entendu. La réponse à chaque constat est en annexe. Complément du même jour: la note du sound-designer (la peur vient de ce qui se retire) est appliquée; il n'y a plus aucun sursaut. Passe 2 ter: réparations après les 30 constats de `14-passe-2-bis-contradiction.md` (la corde, ce que le câble laisse entendre, la dernière nuit en deux temps, le carnet, Émile, la version de repli chiffrée); réponse à chaque M en annexe. Passe 2 quater, la dernière sur papier: 20 constats de `14-passe-2-ter-contradiction.md` (N01 à N20, annexe 1). Le prototype gris de S1 a sa fiche: `14-fiche-prototype-s1.md`; c'est lui qui juge la suite. Même jour, après `14-controle-originalite-2026-12-30.md`: la nuit du drame change de date (**mardi 27 novembre 1990**), S2, S8, S10 et S12 sont corrigées, le tableau de la section 11 est complété (annexe 5).
 
 **Portée.** Ce fichier propose; il ne modifie aucun autre dossier. La section 9 dit quoi reporter où, cahier des charges compris.
 
-**Notation.** `V` = le joueur qui tient la Veilleuse **à cet instant**; `C` = celui qui tient le Cornet **à cet instant**. Ce ne sont jamais deux personnes fixes: ils échangent quand ils veulent. Une réplique sans marque est dite à voix haute et lue par les deux (canal `parole`); `C` seul lit ce qui est chuchoté; `V` seul lit ou voit les gestes. `N` = narration lue par les deux. « 05 A1.4 » désigne l'ancienne étape; « A1.4 » la nouvelle. L'histoire se passe à l'hiver 2017.
+**Notation.** `V` = le joueur qui tient la Veilleuse **à cet instant**; `C` = celui qui tient le Cornet **à cet instant**. Ce ne sont jamais deux personnes fixes: ils échangent quand ils veulent. Une réplique sans marque est dite à voix haute et lue par les deux (canal `parole`); `C` seul lit ce qui est chuchoté; `V` seul lit ou voit les gestes. `N` = narration lue par les deux. « 05 A1.4 » désigne l'ancienne étape; « A1.4 » la nouvelle. L'histoire se passe à la fin de décembre 2017 (le dernier départ de l'acte 5: le 26).
 
 ---
 
 ## 1. La colonne vertébrale
 
-**Le chapitre en une phrase.** Une nuit de brouillard de janvier 1991, trois personnes perdues ont tiré la corde de la cloche, comme on l'apprend à tous les enfants de la combe; tout le village a entendu, chacun a cru qu'un autre irait, et depuis, chaque nuit à vingt-deux heures, la corde tire encore dix-neuf fois.
+**Le chapitre en une phrase.** Une nuit de brouillard de novembre 1990, trois personnes perdues ont tiré la corde de la cloche, comme on l'apprend à tous les enfants de la combe; tout le village a entendu, chacun a cru qu'un autre irait, et depuis, chaque nuit à vingt-deux heures, la corde tire encore dix-neuf fois.
 
 ### L'objet du chapitre: le câble
 
@@ -20,13 +20,13 @@ Un câble d'acier descend de la **cloche des brumes**, au col, jusqu'au château
 
 > **PERDU DANS LA BRUME ? MONTE À LA CLOCHE. TIRE LA CORDE. ON VIENDRA.**
 
-En 1990, on a ôté le battant. La cloche ne sonne plus. Le câble, lui, bouge toujours. C'est lui qu'on entend dans les murs: un frottement, un poids, une console qui cogne. **On peut le prendre dans la main. Et quelqu'un tire à l'autre bout.** Toute la peur, toute l'enquête et la fin passent par ce geste.
+À l'automne 1990, on a ôté le battant. La cloche ne sonne plus. Le câble, lui, bouge toujours, à la vue de tous, le long des façades: il se tend, il retombe, une poignée se balance, une console cogne. **On peut le prendre dans la main. Et quelqu'un tire à l'autre bout.** Toute la peur, toute l'enquête et la fin passent par ce geste.
 
 Et il porte la voix, **mais seulement pendant l'effort d'un coup**: l'un garde la poignée, l'autre pose le Cornet, et l'on entend celui qui tire. Entre deux coups, et dès qu'on cesse de tirer, le câble est mou et ne dit plus rien. Il faut être deux. C'est la règle des deux, rendue physique.
 
 ### Les deux questions
 
-1. **Que s'est-il passé le 8 janvier 1991, et pourquoi se taisent-ils tous ?** Posée au premier soir, tenue jusqu'aux **deux tiers** de l'histoire (349 minutes sur 520: Irène parle), confirmée par le village juste après (A5.1).
+1. **Que s'est-il passé le 27 novembre 1990, et pourquoi se taisent-ils tous ?** Posée au premier soir, tenue jusqu'aux **deux tiers** de l'histoire (349 minutes sur 520: Irène parle), confirmée par le village juste après (A5.1).
 2. **Quelqu'un a répondu, cette nuit-là. Qui ?** Elle naît d'un détail (pourquoi *dix-neuf*, et pourquoi ce silence ensuite, « comme quelqu'un qui écoute » ?) et tient jusqu'à **80 %** (418 minutes sur 520).
 
 Mesure comparable, sur l'histoire seule: aujourd'hui, la dernière grande réponse tombe à 54 % (236 minutes sur 440). Le « 28 % » de la critique comptait aussi les suites; les deux chiffres ne se comparent pas.
@@ -56,26 +56,26 @@ Mesure comparable, sur l'histoire seule: aujourd'hui, la dernière grande répon
 
 **L'idée du chapitre, dite une fois, par Émile:** « Seul, on entend ce qu'on attend. À deux, il y en a un qui va voir. »
 
-### La nuit du 8 janvier 1991, heure par heure (pour l'équipe)
+### La nuit du mardi 27 novembre 1990, heure par heure (pour l'équipe)
 
 | Heure | Les trois | Les autres |
 |---|---|---|
-| Novembre 1990 | | Une nuit de brume, on sonnait toutes les cinq minutes: personne ne dort plus. Quatorze signatures. Barthélemy ôte le battant. **Personne ne le dit aux enfants.** |
-| 15 h 45 | Roland, 12 ans, vient dire adieu: le camion part ce soir. Titouan (9 ans) et Mélie (7 ans) lui promettent: « On sonnera jusqu'à ce que tu aies passé la borne. » | Clothilde entend. Elle sait que la cloche est muette. Elle n'ose pas le leur dire. Elle les laisse sortir une demi-heure plus tôt |
+| Octobre 1990 | | Une nuit de brume, on sonnait toutes les cinq minutes: personne ne dort plus. Quatorze signatures. Barthélemy ôte le battant. **Personne ne le dit aux enfants.** |
+| 15 h 45 | Roland, 11 ans, vient dire adieu: le camion part ce soir. Titouan (9 ans) et Mélie (7 ans) lui promettent: « On sonnera jusqu'à ce que tu aies passé la borne. » | Clothilde entend. Elle sait que la cloche est muette. Elle n'ose pas le leur dire. Elle les laisse sortir une demi-heure plus tôt |
 | 17 h 00 | Ils tirent la corde. Rien ne sonne. Ils croient qu'ils tirent mal | Roland, à la borne, vitre baissée: rien. Il est vexé. Il dit à son père: « Ils sont montés, je les ai vus. » Barthélemy, au volant: « Ils ont une maîtresse. » |
 | 17 h 20 | Nuit et brouillard. Ils font ce que dit la plaque: ils restent à la cloche | Clothilde écrit au tableau « Partie chercher T. et M. à la cloche » et monte. Elle les trouve. On ne voit plus ses pieds: ils attendent |
-| 19 h 30 | | **Irène Sauvan, leur mère**, seule avec eux, travaille à la fromagerie de Pied-de-Combe. Route coupée. Elle téléphone à la poste. Aurèle voit de la lumière à l'école: « Ils sont avec la maîtresse. » C'est vrai. Elle dort sur place. Elle dort bien |
+| 19 h 30 | | **Irène Sauvan, leur mère**, seule avec eux, travaille à la fromagerie de Pied-de-Combe. Route coupée. Elle téléphone à la poste. Aurèle voit de la lumière à l'école: « Ils sont avec la maîtresse. » C'est vrai. Elle dort sur place. **Elle n'a rien entendu cette nuit-là, ni coup, ni voix**; elle n'a donc rien pu mal comprendre |
 | 20 h 30 | | Barthélemy, bloqué en bas lui aussi, n'allume pas la Veilleuse du col. La seule fois de sa vie |
-| 22 h 00 | Titouan et Clothilde tirent, encore et encore. Après le dix-neuvième coup, elle cesse de tirer pour appeler, de toutes ses forces: « Il y a quelqu'un ? » | Dans toutes les maisons, la console cogne. Plus de vingt foyers entendent. Chacun se dit que Barthélemy va monter, ou que c'est le vent. **Théophile** sort, sifflet en main, se perd au lac, a honte de siffler sans train, rentre à deux heures. Il en meurt en février |
+| 22 h 00 | Titouan et Clothilde tirent, encore et encore. Après le dix-neuvième coup, elle cesse de tirer pour appeler, de toutes ses forces: « Il y a quelqu'un ? » | Dans toutes les maisons, la console cogne. Plus de vingt foyers entendent. Chacun se dit que Barthélemy va monter, ou que c'est le vent. **Théophile** sort, sifflet en main, se perd au lac, a honte de siffler sans train, rentre à deux heures. Il ne s'en remet pas; il meurt en février 1991 |
 | 22 h 02 | Une voix d'homme, en bas, heureuse: « Oui ! Je suis là ! Ne bougez pas, je mets l'eau à chauffer ! » Elle ne reprend pas la corde. **C'est pour cela que c'est dix-neuf: on n'a pas tiré le vingtième, parce qu'on avait répondu.** | **Émile.** La halte est fermée, il l'occupe sans droit, on le ferait descendre: il se cache des vivants. Seul Théophile le sait, et ils ne se parlent plus. Il a senti tirer; il a cru au vent, comme tout le monde. La nuit porte, il a la fenêtre ouverte, et le col est droit au-dessus de lui: il entend sa propre phrase, celle qu'il dit chaque soir aux voyageurs qu'il ne perçoit pas. **Il croit qu'ils sont là, devant lui, sur le quai.** Il leur dit de ne pas bouger; il sort une grande tasse, et deux petites parce qu'il a entendu des petits. Il sert. Il ne pense pas une seconde à la cloche |
 | La nuit | Son manteau sur eux. Ils ne bougent plus. Une dictée, pour qu'ils ne s'endorment pas | |
-| 9 janvier, 8 h | | Le brouillard se lève. Barthélemy remonte à pied, Aurèle lit le tableau. Des lampes montent. Émile les voit monter. Il comprend. Il ne se montre pas |
+| 28 novembre, 8 h | | Le brouillard se lève. Barthélemy remonte à pied, Aurèle lit le tableau. Des lampes montent. Émile les voit monter. Il comprend. Il ne se montre pas |
 
 ### Après
 
 - **Chaque nuit, à vingt-deux heures, le câble tire dix-neuf fois**, puis s'arrête. Tout le monde sait ce que c'est. Personne n'en parle. On s'en va, une famille après l'autre. Gilberte écrit « bruit de nuit » dans son rapport parce qu'elle ne peut pas écrire ce que c'est.
-- **Irène, elle, est montée.** Chaque nuit, treize ans, assise sous la cloche, à regarder bouger la corde. Elle la graissait, elle refaisait les nœuds. Elle n'a jamais dit: « Je suis là. » Si elle le disait, ils s'arrêteraient, et il ne lui resterait plus rien d'eux. Une nuit de 2004, elle a ouvert la bouche. Elle allait le dire. Elle a eu peur d'elle-même. Le lendemain, elle est partie, la dernière. Au registre: « Merci pour votre accueil. Désolés pour le bruit. » La corde est restée entière; elle l'est encore.
-- **Émile** a recommencé à écrire. Avant 1991, il cherchait deux gardes pour le train. L'année 1991, il n'a envoyé aucune lettre. Depuis 1992, il cherche deux personnes: une pour tenir le câble, une pour écouter, et lui dire s'ils l'avaient entendu. Et quand elles viennent, il a peur de la réponse: il leur interdit le câble, le décroche, ferme le col. Il le dira lui-même (S8).
+- **Irène, elle, est montée.** Chaque nuit, treize ans, assise sous la cloche, à regarder bouger la corde. Elle la graissait, elle refaisait les nœuds. Chaque 27 novembre, de 1991 à 2003, une encoche dans la pierre: treize. Elle n'a jamais dit: « Je suis là. » Si elle le disait, ils s'arrêteraient, et il ne lui resterait plus rien d'eux. Une nuit du début de 2004, elle a ouvert la bouche. Elle allait le dire. Elle a eu peur d'elle-même. Le lendemain, elle est partie, la dernière. Au registre: « Merci pour votre accueil. Désolés pour le bruit. » La corde est restée entière; elle l'est encore.
+- **Émile** a recommencé à écrire. Jusqu'à cette nuit-là, il cherchait deux gardes pour le train. L'année 1991, il n'a envoyé aucune lettre. Depuis 1992, il cherche deux personnes: une pour tenir le câble, une pour écouter, et lui dire s'ils l'avaient entendu. Et quand elles viennent, il a peur de la réponse: il leur interdit le câble, le décroche, ferme le col. Il le dira lui-même (S8).
 - **Le goûter.** Émile sait qui dépose le torchon. Treize ans qu'il le voit geler sur la borne. Il n'a pas menti sur les tartines, il n'a pas dit à qui elles étaient. Il l'avoue en A5.2
 - **Les morts mentent aussi.** Ils disent: tout s'est arrêté le 14 octobre 1987. C'est plus facile à dire.
 
@@ -94,10 +94,11 @@ Mesure comparable, sur l'histoire seule: aujourd'hui, la dernière grande répon
    - **Ceux qui posent le Cornet au château d'eau** à vingt-deux heures: « Rien. Émile a éteint sa lampe à dix heures moins deux. Il le fait tous les soirs. »
    - **Ceux qui restent au col**: avant A4.2, la barrière est fermée jour et nuit, on n'y monte pas. Ensuite, elle s'ouvre le jour. Émile ne ferme pas la barrière tant qu'ils ne sont pas redescendus; il attend devant, la clé sur les genoux. À 21 h 30 le brouillard monte, on ne voit plus ses pieds, et la scène les ramène à la barrière. ÉMILE: « J'ai compté. Il en manquait deux. » Il ferme.
    - **La haie**: Irène y passe une dernière fois la nuit de A4.3. Dès le lendemain, qui cherche trouve le trou, et devant, la chaise d'Émile, avec un mot: « Par là non plus. É. L. » On ne la pousse pas. Émile s'en explique en A5.2, le jour où il ouvre.
+   - **Ce qu'on perçoit d'abord**, c'est toujours le câble qui bouge, à la vue, puis la traction dans la main. Le son vient après, et il a sa cause sous les yeux. Personne, dans le chapitre, ne parle de bruits dans les murs.
    - Si l'on tire d'en bas (S1), quelqu'un s'accroche un instant à la corde, là-haut: c'est un effort, on l'entend un instant.
 7. **Un esprit ne pèse rien.** Il ne déplace aucun objet; au plus il souffle une flamme. **Une seule exception**: les trois perdus tirent la corde. Tout objet qu'un esprit montre, laisse ou tient est soit une image que V seul voit, soit l'objet réel que les joueurs ont eux-mêmes apporté et posé.
 8. **Les vivants** n'entendent ni ne voient aucun esprit, même fâché, même nombreux. Ils entendent le câble. (Le constat de l'acte 2 est donc impossible.) Avant douze ans, un enfant vivant les voit (08 §2.2); cette passe ne s'en sert dans aucune scène.
-9. **Où sont les trois.** De 20 h 30 à 22 h, là où ils aimaient être: la placette, l'école. À 22 h, en pleine phrase s'il le faut, ils n'y sont plus: ils sont à la cloche, ils tirent, et la nuit du 8 janvier recommence, réponse comprise. Ils y restent jusqu'au jour. Titouan: « À dix heures, faut qu'on y retourne. » C'est pourquoi ils ne sont jamais au quai à 5 h 12.
+9. **Où sont les trois.** De 20 h 30 à 22 h, là où ils aimaient être: la placette, l'école. À 22 h, en pleine phrase s'il le faut, ils n'y sont plus: ils sont à la cloche, ils tirent, et la nuit du 27 novembre recommence, réponse comprise. Ils y restent jusqu'au jour. Titouan: « À dix heures, faut qu'on y retourne. » C'est pourquoi ils ne sont jamais au quai à 5 h 12.
 10. **Pourquoi ils sont perdus.** La plaque dit: reste à la cloche, on viendra. Ils obéissent. Il faut que quelqu'un *vienne*, de nuit, dans le brouillard. Irène est venue et n'a rien dit. Vous, vous n'avez pas le droit de monter: Émile ferme la barrière du col à 21 h 30 et garde la clé. (Irène passe par un trou de la haie.) **Deux attentes, à ne pas confondre.** Au col, ils sont perdus: ce qui les délivre, c'est une personne qui vient et qui le montre; aucun mot, aucun nombre. À partir de là, ils ne sont plus perdus et le train peut s'arrêter (article 9). Au quai, deux enfants ne veulent pas partir sans avoir revu leur mère: ce n'est plus une règle, c'est un chagrin.
 11. **Clothilde n'a plus de voix.** Elle l'a usée à appeler. Elle écrit au tableau, à la craie d'esprit que V seul peut lire; C n'entend que le crissement. On ne l'entendra parler qu'à A5.5; une fois redescendue, il lui en revient un filet.
 12. **Anatole et l'autorail** sont visibles et audibles de tous; à pleine vitesse, le vacarme mange ses mots.
@@ -122,7 +123,7 @@ Mesure comparable, sur l'histoire seule: aujourd'hui, la dernière grande répon
 | A1.5 à A2.1 le matin, le comité, la rue, l'attente | creux voulu (48): on s'installe, on rit | | |
 | A2.2 la poignée du dispensaire (S1 bis) | moyenne (3) | tenir une poignée pour qu'elle ne cogne plus; celle d'à côté commence | |
 | A2.3 à A2.6 l'enquête, la rue | creux (45) | | |
-| A2.7 le brouillard (S2) | **forte (7)** | suivre le câble à tâtons; une main s'y trouve déjà | |
+| A2.7 le brouillard (S2) | **forte (7)** | suivre le câble à tâtons, se retrouver; quelqu'un d'autre le tient | |
 | A2.8, A2.9 | | | malaise: on nous ment gentiment |
 | A3.2 Émile entend | répit | | **fort et doux** |
 | A3.4 le petit train | répit (12), on rit | se tenir par la manche, ne pas lâcher | |
@@ -134,7 +135,7 @@ Mesure comparable, sur l'histoire seule: aujourd'hui, la dernière grande répon
 | A4.12, A5.1 le train passe, l'aveu (S6) | (malaise) | trois gestes parfaits, pour rien | fort (colère) |
 | A5.2 **le jour d'avant** | **répit (12), arrêt conseillé** | faire une soupe | |
 | A5.3 Barthélemy et Roland (S7) | | tirer une manche | fort |
-| A5.5 le 8 janvier (S8) | malaise | éclairer, écouter | **le plus fort** |
+| A5.5 la nuit de la cloche (S8) | malaise | éclairer, écouter | **le plus fort** |
 | A5.6 la descente (S9) | **forte (10)** | ne pas les perdre | on les ramène |
 | A5.7 **la soupe** | **répit (10), arrêt possible** | servir, s'asseoir | on rit |
 | A5.9 les adieux, l'arrivée (S10, S12) | | baisser la lampe, à deux | **très fort, puis paix** |
@@ -165,7 +166,7 @@ Sept scènes de peur jouées (S1, S1 bis, S2, S3, S4, S4 bis, S9), une au moins 
 | S1, le câble se retend | le mou se rattrape à vue, 1 s | aucun choc, un frottement qui monte en 800 ms | 6 dB sous l'ambiance |
 | S3, la porte | on la voit revenir pendant deux secondes: c'est une porte à ressort | 400 ms, un loquet étouffé, jamais un claquement | 6 dB sous l'ambiance |
 | S2, le pas de trop | aucune, c'est le propos; mais jamais dans les 3 s qui suivent un autre son | 120 ms, feutré | 6 dB sous l'ambiance |
-| S2, la main | la traction contraire, 3 s avant, chez les deux; puis la main sort de la brume en 1,2 s | aucun son | |
+| S2, la manche | la traction contraire, 3 s avant, chez les deux; puis la manche sort de la brume en 1,2 s | aucun son | |
 | S3, les enfants derrière | « Présent, maîtresse », lu 2 s avant qu'on puisse se retourner; ils sont déjà là, en fondu de 1,2 s, immobiles | aucun son | |
 | S4, la cloche | fenêtres, voix, câble: une vingtaine de secondes | 600 ms | plafond provisoire: 9 dB au-dessus de l'ambiance; seule exception aux 6 dB (section 9) |
 | S4 bis, la main sur le muret | la chanson s'arrête, 2 s; la main glisse sur la pierre en 1,5 s, du bord vers le milieu | un frottement, 400 ms | 6 dB sous l'ambiance |
@@ -194,7 +195,7 @@ Anatole n'annonce plus les esprits. « Là-haut ? Je n'y descends pas. Je passe.
 |---|---|---|---|---|
 | A1.1 `quai-du-matin`, **gardée** (6) | arrivée du train | boire le thé | | |
 | A1.2 `wagon`, **modifiée** (8) | seul | choisir les objets; lire le mot n° 1 réécrit (S1). Un câble traverse le wagon, au-dessus des couchettes, avec une poignée | | |
-| A1.3 `terminus-de-jour`, **modifiée** (20) | seul | explorer chacun de son côté; à la halle, un calendrier au **8 janvier 1991** | | la plaque « On viendra » se lit pour la première fois |
+| A1.3 `terminus-de-jour`, **modifiée** (20) | seul | explorer chacun de son côté; à la halle, un calendrier au **27 novembre 1990** | | la plaque « On viendra » se lit pour la première fois |
 | A1.4 `premiere-nuit`, **neuve** (8), S1 | ⚑ | l'un garde la poignée et sent la force, l'autre pose le Cornet et entend le souffle | lâcher; répondre par un coup | si on a répondu: une ligne en A5.5 |
 | A1.5 `le-matin`, **neuve** (10) | seul | sur la borne 5, un torchon noué, deux tartines. Le mot du matin dit: « La Compagnie nourrit ses gardes. » On a faim. Quand on a mangé, le torchon se plie, en quatre: un seul geste, plus vite à deux | n'y pas toucher | deux tartines chaque matin; au tableau des habitants, deux plaques neuves à vos noms (Émile croit bien faire; expliqué en A3.3) |
 | A1.6 `theophile-et-le-comite`, **modifiée** (15) | ⚑ | échange des objets; signer le Livre: C entend où (« troisième ligne, sous le thé froid »), V voit la page et tient la plume. V voit une page coupée au couteau; C reçoit d'Oscar: « Pas la page. Parlez-lui d'autre chose. » | demander pour le câble: Théophile annonce un train | |
@@ -209,8 +210,8 @@ Anatole n'annonce plus les esprits. « Là-haut ? Je n'y descends pas. Je passe.
 |---|---|---|---|---|
 | A2.1 `pourquoi`, **modifiée** (3) | seul | une question au lieu d'une liste: « Pourquoi sont-ils partis ? » | | |
 | A2.2 `rapport`, **modifiée** (18), S1 bis | ⚑ | frise d'apprentissage avec Gilberte. V voit le mot raturé sous « bruit »: « c... ». C l'entend compter tout bas quand elle signe. À la fin, dix heures: la poignée du mur | demander le mot raturé: elle prend votre pouls | **sa raison: un bruit qu'elle refuse de décrire** |
-| A2.3 `registre`, **modifiée** (10) | seul, mieux à deux | croiser noms et dates: trois départs en trois ans, puis six entre janvier et septembre 1991 | un mauvais compte reste au carnet | **sa raison: une cassure.** Dernière ligne, 2004: « Sauvan, Mme Irène. Merci pour votre accueil. Désolés pour le bruit. » |
-| A2.4 `livre-d-or`, **modifiée** (8) | seul | lire les entrées de 1989 à 1991 | | **sa raison: on dormait bien**, jusqu'en janvier. « Dix-neuf petits coups dans la cloison, à dix heures. Charmant. » Le lendemain: « Nous partons. » |
+| A2.3 `registre`, **modifiée** (10) | seul, mieux à deux | croiser noms et dates: trois départs en trois ans, puis six entre décembre 1990 et septembre 1991 | un mauvais compte reste au carnet | **sa raison: une cassure.** Dernière ligne, 2004: « Sauvan, Mme Irène. Merci pour votre accueil. Désolés pour le bruit. » |
+| A2.4 `livre-d-or`, **modifiée** (8) | seul | lire les entrées de 1989 à 1991 | | **sa raison: on dormait bien**, jusqu'à la fin de novembre 1990. « La poignée du mur s'agite toute seule à dix heures. Dix-neuf fois. Charmant. » Le lendemain: « Nous partons. » |
 | A2.5 `cahier-du-tabac`, **modifiée** (12) | ⚑ | une manche contre Oscar: V voit ses gestes, C entend son bluff | gagner: il referme le cahier, on n'a que la moitié de la ligne | **sa raison: la cloche.** 1990: « Encore cinq contre la cloche. » |
 | A2.6 `toute-la-rue`, **gardée** (15) | seul | seize veilleuses | | la Grand-Rue à l'ambre |
 | A2.7 `le-brouillard`, **neuve** (10), S2 | ⚑ | se retrouver en suivant le câble à la main | lâcher; se perdre; attendre | le torchon du lendemain est noué autrement |
@@ -219,7 +220,7 @@ Anatole n'annonce plus les esprits. « Là-haut ? Je n'y descends pas. Je passe.
 
 **L'affiche de la poste, réécrite** pour ne plus livrer la réponse le premier jour: « Commune de Combe-Veilleuse. RÉUNION PUBLIQUE. Vendredi 6 septembre 1991, 20 h 30, salle des Tilleuls. La docteure Maury parlera. **La réunion finira avant dix heures.** » Le mot de la placette devient: « Réunion, vendredi. L'affiche est à la poste. »
 
-**Les calendriers.** Quatre seulement sont au 8 janvier 1991: la halle (Émile), l'école, la maison du chef de gare, la maison Sauvan. Tous les autres s'arrêtent au départ de leur famille. La question devient: qu'ont ces quatre-là en commun ?
+**Les calendriers.** Quatre seulement sont au 27 novembre 1990: la halle (Émile), l'école, la maison du chef de gare, la maison Sauvan. Tous les autres s'arrêtent au départ de leur famille. La question devient: qu'ont ces quatre-là en commun ?
 
 ### Acte 3: « Le chef de ligne » (64)
 
@@ -240,7 +241,7 @@ Anatole n'annonce plus les esprits. « Là-haut ? Je n'y descends pas. Je passe.
 |---|---|---|---|---|
 | A4.1 `tour-des-gares`, **modifiée** (25 au lieu de 45) | seul, trains à part | se partager Aubrune (Firmin et la flamme; Marthe et sa méthode; Lucie si la carte est lue) et Hautefonte (Corbière: contre-ordre et flamme) | | Marthe: « Un coup, trois respirations, un coup. Un coup seul, c'est le vent. Et on n'ôte pas le battant d'une cloche. On ôte la cloche, ou on ôte les gens. » |
 | 05 A4.2 `plaque-tournante`, **gardée** | ⚑ (suite 8) | | | |
-| A4.2 `le-battant`, **neuve** (12) | seul, plus vite à deux postes | à la remise, un paquet: « À remettre quand on dormira mieux. Novembre 1990 », et la pétition. De jour, barrière ouverte: l'un sous la cloche voit l'anneau, l'autre au treuil ne le voit pas. « Monte. Encore. Stop. » La corde est vieille, **graissée il y a longtemps, avec soin, et les nœuds refaits, treize sortes de ficelle**. Sous la cloche, une pierre usée comme un siège, et **treize petites encoches**. Un manteau de femme plié en quatre. Un cahier gonflé d'eau, pages collées; on n'en lit que la dernière ligne: « Demain, le tr » | prendre ou laisser le manteau | quelqu'un est venu s'asseoir ici, treize hivers |
+| A4.2 `le-battant`, **neuve** (12) | seul, plus vite à deux postes | à la remise, un paquet: « À remettre quand on dormira mieux. Octobre 1990 », et la pétition. De jour, barrière ouverte: l'un sous la cloche voit l'anneau, l'autre au treuil ne le voit pas. « Monte. Encore. Stop. » La corde est vieille, **graissée il y a longtemps, avec soin, et les nœuds refaits, treize sortes de ficelle**. Sous la cloche, une pierre usée comme un siège, et **treize petites encoches**. Un manteau de femme plié en quatre. Un cahier gonflé d'eau, pages collées; on n'en lit que la dernière ligne: « Demain, le tr » | prendre ou laisser le manteau | quelqu'un est venu s'asseoir ici, treize hivers |
 | A4.3 `dix-neuf-coups`, **neuve** (8), S4 | ⚑ | retenir le câble | | plus un esprit jusqu'au lendemain soir |
 | A4.4 `le-paquet-sur-la-borne`, **neuve** (5) | seul | au matin, sur la borne 5, pas de tartines. Un torchon à carreaux, noué. Dedans: **le battant**. La barrière du col, elle, est restée fermée à clé | | quelqu'un est monté là-haut, seul, dans la nuit, et pas par le chemin |
 | A4.5 `la-promesse`, **neuve** (10) | ⚑ | Roland remonte: il a entendu, d'en bas. Il apprend que la cloche était muette, que ses amis ont tenu parole. Titouan lui rend sa bille et ne peut pas la lui donner: V le voit la montrer, au pied du tilleul, et la ramasse; C, qui l'entend parler, place Roland en face de lui. Tout a l'air réparé. C, de Titouan: « Les premiers coups, c'était pour lui. **Après, c'était pour qu'on vienne.** » | | la lanterne des enfants passe à l'ambre |
@@ -264,10 +265,10 @@ Les suites (section 7) s'ouvrent dès les actes 2 et 3. Quatre voyageurs sont ex
 | A5.2 `le-jour-d-avant`, **neuve** (12) | seul | un soleil pâle. Faire une soupe avec Émile, recoudre le bouton du manteau, trier les graines. Émile rend la bande déchirée. Puis, en épluchant: « Le torchon, sur la borne. Je savais à qui il était. Treize ans que je le voyais geler. J'ai voulu que quelqu'un le mange. J'aurais dû vous le dire. » Et: « Elle passe par la haie. Je l'ai toujours su. Je laissais le trou. La chaise, c'était pour vous. » Point d'arrêt conseillé | | |
 | A5.3 `la-manche`, **neuve** (8), S7 | ⚑, premier temps | C place Roland, V tire la manche | | Roland allume la rue |
 | A5.4 `la-montee`, **modifiée** (10) | ⚑ | Émile ouvre la barrière. V éclaire ses pieds, C tient son bras. On rallume avec Barthélemy la Veilleuse de pierre, éteinte depuis 1993 | aller trop vite: il s'assoit | la première lumière au col depuis vingt-quatre ans |
-| A5.5 `huit-janvier`, **neuve** (18), S8 | ⚑ | **décision n° 3** | | section 6 |
+| A5.5 `la-nuit-de-la-cloche`, **neuve** (18), S8 | ⚑ | **décision n° 3** | | section 6 |
 | A5.6 `la-descente`, **neuve** (12), S9 | ⚑ | le petit train, pour de vrai | perdre quelqu'un, attendre | |
 | A5.7 `la-soupe`, **neuve** (10) | seul | une heure et demie du matin. Tout le monde est sur le quai. Jacqueline réchauffe la soupe de la veille et la sert aux vivants; Zénaïde, qui ne peut pas tenir la louche, la commente bol par bol; Oscar parie sur l'heure du train; Clothilde, qui a retrouvé un filet de voix, corrige l'ardoise des horaires. On rit. Seuls Titouan et Mélie ne s'assoient pas: ils se sont mis debout sous la plaque d'émail. (Seul, on a les vivants: Jacqueline, Émile, Roland, la soupe; à deux, on a les autres en plus.) **On peut arrêter là et reprendre à cinq heures** | | |
-| A5.8 `5h11`, **gardée** (4) | ⚑, second temps | l'un lit, l'autre retire le cran | Émile remet le cran | le calendrier de la halle passe au 9 |
+| A5.8 `5h11`, **gardée** (4) | ⚑, second temps | l'un lit, l'autre retire le cran | Émile remet le cran | le calendrier de la halle passe au 28 |
 | A5.9 `l-arrivee`, **modifiée** (18), S10 et S12 | ⚑ | la file; sonner, d'en bas; celle qui vient; baisser, à deux, une seule fois | | |
 | A5.10 `le-lendemain`, **modifiée** (8) | seul | dormir. Le soir, à vingt-deux heures, écouter | | dernière image du chapitre (S12) |
 
@@ -375,35 +376,33 @@ N: Sur le mur, à hauteur de main: une console. Un câble.
 
 *(Les deux partent. Il y a deux sens. S'ils ne se mettent pas d'accord à voix haute, ils s'éloignent.)*
 *(Dix heures. Le câble tire sous leurs deux mains en même temps. Une fois. Encore. Les consoles cognent dans toute la rue, l'une après l'autre, comme si quelque chose descendait vers eux.)*
-*(Au premier arrêt commun, quand ni l'un ni l'autre n'avance: un pas. Un de trop. Il sort d'une seule machine, et chacun croit que c'est l'autre qui a bougé.)*
-*(Qui lâche perd le mur. Qui tient avance entre deux secousses.)*
-[au premier qui atteint la ruine] Sous ta paume, une autre traction. Pas celle d'en haut. Tout près, dans l'autre sens.
-[à l'autre, en même temps] Le câble part dans deux sens. Quelqu'un le tient, entre ta moitié et toi, ou derrière.
-*(Trois secondes. Ils ont le temps de se demander si c'est l'autre.)*
-[au premier] Ta main rencontre une main.
-[au même] Froide. Mouillée. Vivante.
-[au même] Elle serre.
+*(Qui lâche perd le mur. Qui tient avance entre deux secousses. Devant la ruine, ils se retrouvent.)*
+N: Vous voilà. Tous les deux, à trois pas, la main sur le même câble.
+*(Ils se voient, en entier. On souffle. C'est fini, croit-on. Le câble tire toujours, là-haut, lent, régulier.)*
+*(Ils sont arrêtés, et chacun voit l'autre arrêté. Un pas. Un de trop.)*
+[à l'un] Sous ta paume, une autre traction. Pas celle d'en haut. Tout près, de l'autre côté de toi.
+[à l'autre] Ta moitié est devant toi. Ce n'est pas elle qui tire.
+*(Trois secondes. Le câble tremble entre eux et la brume. Il y a quelqu'un, on le sait, on ne le voit pas encore.)*
 
-*(Dans la même seconde, le câble se serre dans la main de l'autre joueur, une fois, comme un pouls.)*
-
-> Serrer.
+> Tenir bon.
 > Lâcher.
 
-=> [serrer] Une femme. Pas ta moitié. Un tablier sous le manteau, les cheveux pleins d'eau. Elle te regarde comme si elle avait couru vingt ans, puis elle voit que tu es grand.
-=> [lâcher] La main reste ouverte sur le câble. Elle cherche.
+=> [tenir] Une manche. Trempée. Elle glisse le long du câble, jusqu'à la tienne, et s'arrête.
+=> [lâcher] Le câble continue de bouger sans toi. Une manche trempée passe dans ta lumière.
 *(Dans les deux cas, une voix de femme, enrouée, tout près:)*
 UNE FEMME: Pardon. Je vous ai pris pour d'autres.
-*(Des pas, de vrais pas, qui descendent. Dix-neuf. Le câble mollit. Le brouillard s'ouvre d'un mètre et l'autre joueur est là, à trois pas.)*
+[à celui de la manche] Un tablier sous le manteau, les cheveux pleins d'eau. Elle te regarde comme si elle avait couru vingt ans, puis elle voit que tu es grand.
+*(Des pas, de vrais pas, qui descendent. Dix-neuf. Le câble mollit. Le brouillard s'ouvre sur la rue: il n'y a plus qu'eux deux.)*
 
 **Si les perdus sont deux adultes**: « puis elle voit que tu es grand » devient « puis elle voit que ce n'est pas lui ». C'est la sœur d'un des deux. « Pardon. Je vous ai pris pour d'autres. » ne change pas.
 
-*Seul l'un des deux l'a touchée. L'autre a entendu parler, dans la brume, une voix qui n'était pas celle de sa moitié. Les esprits n'ont ni pas ni poids: qui y pense comprend qu'elle était vivante.*
+*Il n'y a jamais de doute entre les deux joueurs: ils se voient avant, et ils savent que c'est une troisième personne. Un seul a vu son visage; l'autre a entendu la voix. Les esprits n'ont ni pas ni poids: qui y pense comprend qu'elle était vivante.*
 
 ### S3. La classe de nuit (A3.6, école, 21 h 30)
 
 *Échange proposé sur le seuil.*
 
-N: La porte est ouverte. Il fait plus froid dedans que dehors. Au premier rang, deux pupitres côte à côte, restés tirés depuis vingt-six ans. Trop petits.
+N: La porte est ouverte. Il fait plus froid dedans que dehors. Au premier rang, deux pupitres côte à côte, restés tirés depuis vingt-sept ans. Trop petits.
 V: Une dame très droite, en robe de lainage, attend au tableau. Elle regarde les pupitres.
 
 *(On est entré. C'est une porte à ressort: on la voit revenir, sans hâte. Une seconde. Deux. Le loquet, à peine.)*
@@ -430,11 +429,11 @@ V: Elle pose la craie. Elle ouvre la bouche. Rien.
 C: Rien.
 V: Elle essaie encore. On voit qu'elle crie.
 C: Tu n'entends que son souffle.
-*(Six secondes. La cloche de l'école ne sonne pas dix heures: c'est la console, dans le mur du fond, qui cogne une première fois.)*
+*(Six secondes. La cloche de l'école ne sonne pas dix heures: au mur du fond, le câble se tend, à la vue, et la console cogne une première fois.)*
 V: Il n'y a plus personne au tableau.
 C: Le Cornet s'est tu. Il n'y a plus personne derrière vous.
 *(On peut se lever.)*
-N: Il reste la date, à la vraie craie, sous la poussière: « Mardi 8 janvier 1991 ». Et dessous, à demi effacé: « Partie chercher T. et M. à la ».
+N: Il reste la date, à la vraie craie, sous la poussière: « Mardi 27 novembre 1990 ». Et dessous, à demi effacé: « Partie chercher T. et M. à la ».
 
 ### S4. Dix-neuf coups (A4.3, quai, 21 h 58)
 
@@ -501,7 +500,7 @@ N: Quelqu'un se met à chantonner.
 *Échange proposé. Le battant, retrouvé dans son torchon, est au wagon.*
 
 N: Cinquante-huit ans, un tablier blanc sous le manteau.
-[à qui l'a touchée dans le brouillard] C'est elle.
+[à qui a vu la manche dans le brouillard] C'est elle.
 IRÈNE: Vous êtes les gardes. On voit vos lampes, d'en bas.
 IRÈNE: Ne vous dérangez pas. Je dépose et je redescends.
 N: Sur la borne, un torchon à carreaux, noué aux quatre coins. Elle le remet droit.
@@ -510,7 +509,7 @@ N: Sur la borne, un torchon à carreaux, noué aux quatre coins. Elle le remet d
 
 IRÈNE: Pour les miens. J'en ai deux.
 N: Elle dit « deux » avec la main, à deux hauteurs.
-IRÈNE: Vingt-six ans que je les prépare. Treize que je les monte. Les merles l'ouvraient, ou il gelait. Je le reprenais le lendemain. Je ne suis pas folle, vous savez. Je le faisais pour le faire.
+IRÈNE: Vingt-sept ans que je les prépare. Treize que je les monte. Les merles l'ouvraient, ou il gelait. Je le reprenais le lendemain. Je ne suis pas folle, vous savez. Je le faisais pour le faire.
 IRÈNE: Et puis, l'autre matin, il n'y avait plus une miette. Et le torchon était plié.
 IRÈNE: En quatre. C'est Mélie, ça. C'est moi qui lui ai appris.
 *(Six secondes. Le torchon, le premier matin, s'est plié en quatre.)*
@@ -529,7 +528,7 @@ IRÈNE: Bon. Alors ce n'est pas perdu.
 
 N: Vingt heures trente. En haut, les fenêtres passent au vert.
 V: Mélie est devant sa mère. Elle est venue en courant. Elle lève les deux bras. Elle attend.
-[à qui l'a touchée dans le brouillard] IRÈNE: Les soirs de brume, je reste. Je tiens le câble jusqu'au bout. Pardon pour votre main.
+[à qui a vu la manche dans le brouillard] IRÈNE: Les soirs de brume, je reste. Je tiens le câble jusqu'au bout. Pardon pour l'autre soir. Vous avez eu peur.
 IRÈNE: C'est moi, pour la cloche. Je ne pouvais pas les entendre une nuit de plus, et que personne ne monte.
 IRÈNE: Ils sont morts. Je ne le dis jamais.
 IRÈNE: Je montais, avant. Je m'asseyais dessous. Il n'y avait qu'une chose à dire, et je ne l'ai pas dite.
@@ -604,7 +603,7 @@ ROLAND: Il est là ? Mon père ?
 V: Barthélemy est à un mètre de lui. Il a ôté son bonnet.
 ROLAND: L'autre soir, tout le monde m'a remercié d'être revenu. Je n'ai pas tout dit.
 ROLAND: Je les ai vus monter. Il y avait le brouillard qui arrivait, et je les ai vus monter, et j'étais vexé, et je ne l'ai dit à personne.
-ROLAND: J'avais douze ans. Je ne l'ai dit à personne.
+ROLAND: J'avais onze ans. Je ne l'ai dit à personne.
 V: Barthélemy tend la main vers la manche de son fils. Il tire. Ses doigts passent au travers. Il recommence.
 C: « Si. »
 *(Il n'y a pas de phrase à choisir. Roland regarde du mauvais côté: C, qui l'entend, peut lui prendre le bras et le tourner vers son père. V, qui le voit, peut alors tirer la manche à sa place: maintenir. Si personne ne bouge, Barthélemy recommence, indéfiniment.)*
@@ -617,15 +616,17 @@ ROLAND: Je le lui ai dit. *(un temps)* Je te l'ai dit. Et tu as dit...
 C: « Ils ont une maîtresse. »
 ROLAND: « Ils ont une maîtresse. »
 *(Ils l'ont dit en même temps. Un seul des deux joueurs le sait.)*
-ROLAND: Vingt-six ans, papa.
+ROLAND: Vingt-sept ans, papa.
 *(Six secondes.)*
 N: Il prend l'allumoir dans ta main. Il allume Rosette du premier coup, sans douceur.
 ROLAND: Ce n'est pas pour lui. C'est parce qu'il fait noir.
 V: Barthélemy recule d'un pas, pour lui laisser la rue.
 
-### S8. Le 8 janvier (A5.5, clocheton, après 22 h)
+### S8. La nuit du 27 novembre (A5.5, clocheton, après 22 h)
 
 *La Veilleuse de pierre brûle. En entrant sous le clocheton, le vent est tombé, puis le ruisseau du lac, puis tout. Émile s'est arrêté à dix pas. Échange proposé. **V éclaire, C écoute; si l'un arrête, tout s'arrête, sans faute et sans reproche.** Ici, le Cornet n'a pas besoin du câble.*
+
+***Pour l'image.** Les trois ont des corps d'esprits lisibles sous le cône de la Veilleuse, comme partout dans le chapitre: des gens, avec un visage, un manteau, des mains. Jamais des silhouettes de lumière ni de particules. Aucune lueur, aucune traînée ne guide vers la scène: on y va parce qu'Émile connaît le chemin. La Veilleuse de pierre a été rallumée avant (A5.4), pour Barthélemy et pour les pas d'Émile; ce n'est pas un signal pour les trois, et aucun d'eux ne la regarde.*
 
 > [V] Éclairer. *(maintenir)*   > [C] Écouter. *(maintenir)*
 
@@ -720,13 +721,13 @@ N: Cette fois, tout le monde est sorti.
 
 ### S10. La file (A5.9)
 
-*Un seul départ, pour tout le monde. Personne n'a sa cérémonie: ils montent comme on monte dans un train, en file, avec des paquets, en se plaignant du courant d'air. V les éclaire, C les entend. On ne baisse sa lampe et son Cornet **qu'une fois, à deux, à la fin** (S12), et ils partent tous ensemble. Pour garder quelqu'un encore un peu, on se met à deux devant lui: il attendra l'autre départ, celui de la Grande Veillée.*
+*Un seul départ, pour tout le monde. Personne n'a sa cérémonie: ils montent comme on monte dans un train, en file, avec des paquets, en se plaignant du courant d'air. V les éclaire, C les entend. On ne baisse sa lampe et son Cornet **qu'une fois, à deux, à la fin** (S12), et ils partent tous ensemble. **Règles du départ, pour S10, S11 et S12**: personne ne court le long du train; les vivants restent immobiles; aucun enfant ne parle ni ne fait signe depuis la portière, une fenêtre ou l'arrière du wagon; Clothilde ne monte jamais avec les deux enfants; les trois ne sont jamais montrés assis ensemble dans le train, ni par une vitre. Pour garder quelqu'un encore un peu, on se met à deux devant lui: il attendra l'autre départ, celui de la Grande Veillée.*
 
 ANATOLE: Première classe. Madame Montrevel.
 V: Voilette, gants, ticket. Elle est superbe. Elle fait attendre toute la file.
 AGLAÉ: Trente ans, deux mois, douze jours. J'avais préparé quelque chose de cinglant.
 AGLAÉ: Je ne le retrouve pas.
-V: Elle ouvre son Livre à la page coupée. La feuille y est revenue. « Huit janvier 1991, vingt-deux heures. Non classée. » *(image d'esprit, que V seul voit)*
+V: Elle ouvre son Livre à la page coupée. La feuille y est revenue. « Vingt-sept novembre 1990, vingt-deux heures. Non classée. » *(image d'esprit, que V seul voit)*
 [si on a répondu à Émile] V: Une ligne de plus, dessous: « Il y avait quelqu'un. Il a mis de l'eau à chauffer. »
 C: « J'ai crié. Toute la nuit. J'ai essayé de renverser la table. Vous savez ce que c'est, une table, pour moi ? »
 V: Elle a ôté un gant. Elle tend la main à Émile, à baiser. Il regarde à côté.
@@ -745,7 +746,7 @@ C: Lui: « Pardon. » Elle: « Trente ans pour l'avoir. »
 V: Barthélemy tient la portière, qui n'a pas besoin de lui. Il ne monte pas.
 N: Il en reste trois.
 
-**Montent cette nuit**: Aglaé, Gilberte, Joseph et Léontine, Amédée, et les trois. **Montent ensemble à la Grande Veillée**: Zénaïde, Gaétan, Oscar, Célestin, Aurèle, et Théophile, le dernier: « Un chef de gare monte quand le quai est vide. » Là non plus, pas de cérémonie: une file, une ligne chacun (Zénaïde: « Il manquait quelque chose. Ne me dites pas quoi. »; Gaétan, le pouce sur la bordure du quai: « Bien fendu, ça. C'est de qui ? »). **Aucun ne laisse d'objet.** Seule la main levée de Lucie (S11) arrête le regard.
+**Montent cette nuit**: Aglaé, Gilberte, Joseph et Léontine, Amédée; puis Titouan et Mélie, avec leur mère à la portière; puis Clothilde, seule, par l'autre porte. **Montent ensemble à la Grande Veillée**: Zénaïde, Gaétan, Oscar, Célestin, Aurèle, et Théophile, le dernier: « Un chef de gare monte quand le quai est vide. » Là non plus, pas de cérémonie: une file, une ligne chacun (Zénaïde: « Il manquait quelque chose. Ne me dites pas quoi. »; Gaétan, le pouce sur la bordure du quai: « Bien fendu, ça. C'est de qui ? »). **Aucun ne laisse d'objet.** Seule la main levée de Lucie (S11) arrête le regard.
 
 ### S11. La suite au moule cassé: Lucie et Aurèle (Grande Veillée, poste)
 
@@ -792,7 +793,7 @@ N: Elle a mis la pierre dans la sienne. À Aubrune, ce printemps, sa sacoche pen
 
 ### S12. Celle qui vient (A5.9, quai, 5 h 12)
 
-**Où est Irène, cette nuit-là.** 20 h 20: elle est montée poser le torchon, comme tous les soirs, avant l'heure des esprits. (Si on lui a dit oui: elle est restée à la borne jusqu'à dix heures. Cette nuit, le câble a tiré dix-neuf fois, puis plus rien, comme toujours.) 22 h 30: elle dort. 4 h 30: elle prend son poste à la fromagerie, à Pied-de-Combe, le même poste qu'en janvier 1991. 5 h 14: elle entend la cloche. Elle lâche tout. Cinq kilomètres de côte: dix minutes.
+**Où est Irène, cette nuit-là.** 20 h 20: elle est montée poser le torchon, comme tous les soirs, avant l'heure des esprits. (Si on lui a dit oui: elle est restée à la borne jusqu'à dix heures. Cette nuit, le câble a tiré dix-neuf fois, puis plus rien, comme toujours.) 22 h 30: elle dort. 4 h 30: elle prend son poste à la fromagerie, à Pied-de-Combe, le même poste qu'en novembre 1990. 5 h 14: elle entend la cloche. Elle lâche tout. Cinq kilomètres de côte: dix minutes.
 
 *Le train s'est arrêté dans un soupir de freins. La file est montée. Au bout du quai, sous la plaque d'émail, trois personnes n'ont pas bougé.*
 
@@ -843,15 +844,16 @@ IRÈNE: Hop.
 V: Mélie s'envole.
 IRÈNE: Et hop.
 V: Titouan se laisse faire. À neuf ans, d'habitude, on ne veut plus.
-*(La portière est restée ouverte. On ne l'entendra pas se refermer.)*
+*(C'est la dernière fois qu'on les voit. Pas de visage à la vitre, pas de main, pas un mot depuis le train. La portière est restée ouverte. On ne l'entendra pas se refermer. Irène recule de deux pas et ne bouge plus.)*
 
 *(Clothilde est restée sur le quai. Irène a le manteau, si on le lui a donné ou si on l'a laissé là-haut: Émile l'a descendu. Elle le tient ouvert devant elle, à hauteur d'épaules, comme on aide quelqu'un à l'enfiler. Elle ne sait pas où est la dame. V le voit.)*
 V: Elle glisse un bras. Puis l'autre.
-*(Personne ne dit rien.)*
+*(Personne ne dit rien. Clothilde remonte le quai, seule, et monte par l'autre porte, où Anatole l'attend.)*
 
 THÉOPHILE: Cinq heures vingt-six. Douze minutes de retard.
 ANATOLE: Le compte est juste.
 *(La lampe est levée. Le Cornet est tendu. Le train ne part pas. Il partira quand les deux auront baissé.)*
+*(Irène reste où elle est, debout, les mains vides. Personne ne suit le train.)*
 N: Un coup de sifflet. Un seul.
 N: Il s'en va sans bruit, comme on ferme la porte d'une chambre où l'on dort.
 *(Un piano, pour la première fois depuis le début de la nuit.)*
@@ -888,7 +890,7 @@ N: Dehors, sur le câble, la chouette d'Émile s'est posée. Elle ne s'envole pa
 |---|---|---|---|---|---|
 | 1 | **Signer le constat** (A2.9): « Nous faisions du bruit » | une chaise vide où l'on a posé un registre d'appel; Barthélemy qui supplie des yeux | Zénaïde: « Signez. On l'a presque cru, ces années-là. Laissez-nous-le. » | **signer**: cette nuit-là, personne ne soupire et la rue reste allumée jusqu'à l'aube; vos noms au mur. En A5.1, Zénaïde demande qu'on le décroche, et ce sont les joueurs qui le font: « C'était gentil. » Il reste le clou | **refuser**: Zénaïde pleure, le comité ne vous parle pas de la nuit; Aglaé vous glisse: « Quatre calendriers. Cherchez les quatre. » Au mur, un cadre vide |
 | 2 | **Répondre à Irène** (A4.10) | Mélie, les bras levés | Titouan: « On l'entendait respirer. Lui dites pas. » | **« Ils le savaient »**: une fenêtre s'allume le jour même à la maison Sauvan; Irène monte chaque soir s'asseoir à la borne jusqu'à dix heures. Après la fin, elle habite les Écailles | **« Ils n'ont jamais su »**: elle dort, enfin; on le voit à ce qu'elle laisse désormais avec les tartines (un pot, une fleur, un mot pour vous: « Pour les gardes, cette fois »). Après la fin, elle reste à Pied-de-Combe et monte le dimanche. Elle ne reproche rien: « Vous m'avez laissée dormir. Merci. » |
-| 3 | **Répondre à Émile** (A5.5) | Clothilde qui rit en montrant la vallée | sa voix, sa phrase | **lui répondre**: les tasses sortent de l'armoire; la grande reste au quai pour toujours; ses mots ne disent plus « Merci d'avance » mais « Merci »; il le dit lui-même à Firmin; chaque 8 janvier, il monte sonner | **ne pas lui répondre**: les tasses restent dans l'armoire; un matin, le mot dit seulement: « Il y a du thé. Il est chaud. », et il n'écrit plus jamais « Merci d'avance » à personne. Rien, dans le jeu, ne revient dire qu'on s'est tu |
+| 3 | **Répondre à Émile** (A5.5) | Clothilde qui rit en montrant la vallée | sa voix, sa phrase | **lui répondre**: les tasses sortent de l'armoire; la grande reste au quai pour toujours; ses mots ne disent plus « Merci d'avance » mais « Merci »; il le dit lui-même à Firmin; chaque 27 novembre, il monte sonner | **ne pas lui répondre**: les tasses restent dans l'armoire; un matin, le mot dit seulement: « Il y a du thé. Il est chaud. », et il n'écrit plus jamais « Merci d'avance » à personne. Rien, dans le jeu, ne revient dire qu'on s'est tu |
 | 4 | **Où va Émile** (Grande Veillée) | sa valise, faite depuis longtemps, sous le lit | il le dit à toi seul, en débarrassant: « Je ne sais pas dormir ailleurs. » | **Aubrune**: comme en 05 §8 | **Combe**: comme en 05 §8 |
 
 Aucune branche ne prive d'un lieu ni d'un personnage; ce qu'Émile cherchait et sa peur de le savoir sont dits avant la question, dans tous les cas. Ne pas lui répondre prive d'une chose, et c'est le prix: on ne le verra pas s'asseoir contre le mur. Dans la décision n° 2, Irène vient au quai **dans les deux cas**, parce que la cloche appelle enfin.
@@ -901,7 +903,7 @@ Aucune branche ne prive d'un lieu ni d'un personnage; ce qu'Émile cherchait et 
 
 ## 7. Les suites
 
-Chacune porte désormais **une pièce du 8 janvier** et trois s'ouvrent avant l'acte 4: le facteur (dès A2.3), l'ordonnance (dès A2.2), le coup de sifflet (dès A3.2). Exigées pour le train: les suites 8, 1, 6 et 3 (169 minutes, dont la moitié jouable avant la cloche).
+Chacune porte désormais **une pièce de la nuit du 27 novembre** et trois s'ouvrent avant l'acte 4: le facteur (dès A2.3), l'ordonnance (dès A2.2), le coup de sifflet (dès A3.2). Exigées pour le train: les suites 8, 1, 6 et 3 (169 minutes, dont la moitié jouable avant la cloche).
 
 | Suite | Moule | Ce qui change | Sa pièce | Durée |
 |---|---|---|---|---|
@@ -909,7 +911,7 @@ Chacune porte désormais **une pièce du 8 janvier** et trois s'ouvrent avant l'
 | **6. L'ordonnance** (exigée) | **cassé: la bonne réponse blesse** | `les-herbes` coupée. Julien console trop vite: « Personne ne t'en veut. » V voit la main de Gilberte se poser sur le chambranle, à trois hauteurs. C trace au crayon où V lui dit. JULIEN: « ... La toise. C'est moi qui les mesurais, l'été. Tu m'avais dit qu'ils avaient déménagé. » Puis: « Tu as dormi, depuis ? » Non. Le bain vient après | trois traits, trois personnes | 35 |
 | **2. La recette** (au choix) | **cassé: l'esprit renonce**, en riant | plus d'étiquette qui souffle le croûton. On trouve l'ingrédient; Zénaïde se bouche les oreilles: « Si je sais, je m'arrête. » On le garde pour nous. La recette de Perrine est différente, et meilleure | le poste de radio, volume à fond, dans la cuisine | 35 |
 | **7. La dernière fente** (Bêta) | gardé, forme neuve | la reine se monte **de jour**, et la Veillée se tient **à l'atelier E7**, plus au clocheton (06 l'y plaçait la nuit). La voix et le geste se contredisent. C entend « Mieux. » V voit un pouce levé. On transmet l'un ou l'autre; Hugo n'a pas la même réaction, et les deux sont justes. La reine se fend à quatre mains: Gaétan n'a jamais demandé | il avait rangé ses outils à vingt-deux heures pile; il sait pourquoi | 49 |
-| **1. Le dernier bal** (exigée) | gardé: le grand répit | trois partitions au lieu de huit; Joseph et Léontine parlent en même temps, C doit choisir qui il a entendu | la baguette, brisée puis recollée, datée de janvier | 63 |
+| **1. Le dernier bal** (exigée) | gardé: le grand répit | trois partitions au lieu de huit; Joseph et Léontine parlent en même temps, C doit choisir qui il a entendu | la baguette, brisée puis recollée, datée de novembre 1990 | 63 |
 | **4. La dernière donne** (au choix) | gardé: comédie | un témoin au lieu de trois; Honorine demande de mal traduire exprès | il attendait déjà le train, et il riait fort; il s'est tu d'un coup, et il a perdu la donne | 32 |
 | **8. Le coup de sifflet** (exigée) | gardé, puis rouvert | le contre-ordre est lu, sa fille est là, et il ne siffle pas. V: il regarde le col, pas la voie. Il refuse le sifflet qu'on lui tend: « Ce n'est pas ce départ-là. » Jacqueline le garde | le sifflet était tombé dans la fosse, avec de la vase du lac | 44 |
 | **5. La craie** (ce qui reste du cache-cache) | gardé, court | Margaux et Clothilde: V lit la craie, Margaux recopie. Le **cache-cache** devient un jeu libre avec Paul, puis Jeanne et Léon; il ne porte plus rien de l'histoire | le vrai message du tableau, « Partie chercher T. et M. à la », que Margaux n'ose pas effacer; et la ligne du cahier, « Demain, le tr », qu'elle n'ose pas finir | 8 |
@@ -942,7 +944,7 @@ ZITA: Voilà. C'est commencé.
 | Moteur | **l'un voit, l'autre place**: guider une main, un bras, un trait, une plume, un treuil, à la voix du vrai joueur (A1.6, A4.2, A4.5, S7, S8, S10, suite 6) | 4 à 6 jours |
 | Moteur | **choix à suites**: sans bonne réponse; un choix par joueur; « s'écarter et revenir »; sortie de désaccord avec question reportée | 4 à 6 jours |
 | Moteur | **baisser à deux**: un départ qui attend, une fois par départ (S12, Grande Veillée) | 1 à 2 jours |
-| Moteur | **mémoire par joueur**: qui a touché la main, qui a entendu; ligne adressée à celui-là (S2, S5) | 2 jours |
+| Moteur | **mémoire par joueur**: qui a vu la manche, qui a entendu; ligne adressée à celui-là (S2, S5) | 2 jours |
 | Moteur | **heure conduite par la scène**: 22 h arrive quand elle y est prête; à écrire au cahier 4.3 (A2.2, A3.4, S2, S3, S4 bis, A5.3 à A5.6) | 2 à 3 jours |
 | Moteur | **rester en place**: l'appel qui recommence si l'on se lève (S3), la lampe étouffée (S4 bis) | 2 à 3 jours |
 | Moteur | **rapprocher deux moitiés dans le monde**: une excuse, une signature, un objet tenu; poser devant quelqu'un (A5.1) | 2 à 3 jours |
@@ -988,13 +990,15 @@ ZITA: Voilà. C'est commencé.
 | 4.3 et D55 | l'heure figée pendant une scène à deux | ajouter: « certaines scènes de Combe conduisent leur propre heure jusqu'à 22 h » |
 | CA-C04, réglages | | les réglages contre le sursaut, images comprises (section 3) |
 
+**La date, dans les autres dossiers** (que je ne modifie pas): 04 §0, fiches de Titouan, Mélie, Clothilde (« janvier 1991 », « la dictée du 8 janvier 1991 »: 27 novembre 1990) et de Théophile (hiver 1991: février, inchangé); 04 §3.3 et 07 (Roland: onze ans, 38 ans aujourd'hui; « depuis vingt-six ans »: vingt-sept); 06 (le dernier cache-cache); 02 (« la grande cachette de 1991 »). Oscar est arrivé en 1990, avant novembre: inchangé. Le rapport et la réunion de septembre 1991: inchangés.
+
 **Dossiers à reprendre après accord**: 01 (§3, §7), 02 (section 0; la page commune des chuchotements de la mécanique 1, à retirer; mécaniques 3 et 4; le câble comme mécanique), 03 (câble, consoles, barrière du col fermée à 21 h 30, trou de la haie, pierre usée), 04 (fiches 2.1, 2.3, 2.4, 2.6 à 2.13, 3.3, 3.10, fiche neuve d'Irène), 05, 06 (dont la dernière fente: `la-porter` de jour, `bien-fendu` à l'atelier E7), 07 (dont D-40: la Veilleuse s'est éteinte en 1993, inchangé; D-45, D-69, D-70 remplacées), 09 (question 6), 10 (ligne 114, les interdits de peur, le coup de sifflet de l'arrivée §3), 11 (« jamais effrayant », §5.1), 13 (affiche n° 03, plaques n° 02), `textes-a-lire.md` (blocs C et D1), `plan/`. Aubrune et Hautefonte: rien à changer dans les textes livrés.
 
 ---
 
 ## 10. Si le client refuse le sujet central
 
-**Les premiers gardes.** Titouan et Mélie ne meurent pas: ils sont, vivants, les enfants que Roland a connus, partis avec leur mère. À leur place, là-haut, **deux adultes: les premiers gardes**. En janvier 1991, un couple a répondu à la lettre d'Émile. Il ne vous l'a pas dit. Ils sont arrivés à pied, par le col, dans le brouillard, un jour trop tôt. Ils ont lu la plaque, tiré la corde. Dix-neuf fois. Émile a répondu.
+**Les premiers gardes.** Titouan et Mélie ne meurent pas: ils sont, vivants, les enfants que Roland a connus, partis avec leur mère. À leur place, là-haut, **deux adultes: les premiers gardes**. En novembre 1990, un couple a répondu à la lettre d'Émile. Il ne vous l'a pas dit. Ils sont arrivés à pied, par le col, dans le brouillard, un jour trop tôt. Ils ont lu la plaque, tiré la corde. Dix-neuf fois. Émile a répondu.
 
 **Ce que ça touche, scène par scène:**
 
@@ -1027,20 +1031,24 @@ ZITA: Voilà. C'est commencé.
 
 | # | Œuvre | Ce qui se ressemblait | Ce qui a été cassé | Reste |
 |---|---|---|---|---|
-| R14 | **L'Orphelinat** (Bayona, 2007) | des enfants morts frappent et comptent; un appel mal compris; une mère reprend le jeu et ils sortent | plus de coups comptés par une voix, plus de jeu à finir, plus de mère qui dit le dernier mot. L'appel vient d'un **outil du village** (câble, cloche, plaque), tout le monde l'a entendu, et ce qui les délivre est qu'on vienne les chercher. Aucun nombre promis ni complété: dix-neuf est l'endroit où l'on s'est arrêté. La mère, c'est vrai, prononce la dernière phrase (« Je suis là »): elle ne termine pas un jeu, elle dit ce qu'elle a tu treize ans | des enfants disparus et une mère: motif, **faible à moyen**. De mémoire, ce film finit aussi sur un phare rallumé pour les enfants: ici, la lumière du col est celle de Barthélemy, on la rallume pour lui et pour les pas d'Émile, et ce n'est pas elle qui les fait venir. À faire relire par quelqu'un qui n'a pas écrit la scène |
+| R14 | **L'Orphelinat** (Bayona, 2007) | des enfants morts frappent et comptent; un appel mal compris; une mère reprend le jeu et ils sortent. **Et le nœud même**: la nuit de la disparition, un adulte entend des coups dans la maison, les prend pour autre chose, et découvre trop tard que c'était l'enfant | plus de coups comptés par une voix, plus de jeu à finir, plus de mère qui dit le dernier mot. L'appel vient d'un **outil du village** (câble, cloche, plaque), tout le monde l'a entendu, et ce qui les délivre est qu'on vienne les chercher. Aucun nombre promis ni complété: dix-neuf est l'endroit où l'on s'est arrêté. La mère, c'est vrai, prononce la dernière phrase (« Je suis là »): elle ne termine pas un jeu, elle dit ce qu'elle a tu treize ans | des enfants disparus et une mère: motif, **moyen pour le nœud de l'appel mal compris**, faible à moyen pour le reste. Ce qui le sépare: Irène n'a rien entendu cette nuit-là, elle dormait à Pied-de-Combe; celui qui se trompe est Émile, un inconnu, et il se trompe en répondant, avec joie; et tout un village, lui, a compris et n'est pas monté. De mémoire, ce film finit aussi sur un phare rallumé pour les enfants: ici, la lumière du col est celle de Barthélemy, on la rallume pour lui et pour les pas d'Émile, elle l'est avant S8, et aucun des trois ne la regarde |
 | R15 | **Les Autres** (2001), **Sixième Sens** (1999) | des morts qui ne le savent pas | ici tous le savent; ils le cachent aux autres | faible |
 | R16 | **Orphée** (mythe) | ramener des morts sans pouvoir les regarder | se retourner n'est jamais puni, il le faut même (S9) | faible, domaine public |
 | R17 | **Ico** (2001) et les jeux où l'on conduit un enfant | tenir quelqu'un, l'accompagner | la conduite est partagée entre deux joueurs dont un seul voit et un seul entend | faible |
-| R19 | **Maison hantée** (Shirley Jackson, 1959; film de 1963) | dans le noir, on tient une main que l'on croit être celle de l'autre | S2: ici on sent d'abord quelqu'un tirer sur le même câble, l'autre joueur le sent aussi, au même instant; la main est vivante, elle s'excuse, et on saura qui c'est | **moyen pour cette image**, faible pour le reste |
-| R20 | **Train de nuit dans la Voie lactée** (Miyazawa) | un frère, une sœur et leur accompagnateur, dans le train des défunts | S8 et S12: chez nous ils n'ont pas pris le train, c'est tout le chapitre; la mère est vivante, sur le quai, et les y fait monter; le train est au sol et part vers le col | **faible à moyen**: ne jamais les montrer assis tous les trois dans le compartiment |
+| R19 | **Maison hantée** (Shirley Jackson, 1959; film de Robert Wise, 1963) | dans le noir, on serre une main que l'on croit être celle de l'autre | S2 refaite: les deux joueurs se voient avant; il n'y a plus de main serrée ni de doute; on sent une troisième personne tirer sur le câble, puis une manche mouillée, puis la voix | faible |
+| R20 | **Train de nuit dans la Voie lactée** (Miyazawa) | un frère, une sœur et leur précepteur, noyés, dans le train des défunts (de mémoire, la fille y est la grande) | S8 et S12: chez nous ils n'ont pas pris le train, c'est tout le chapitre; la mère est vivante, sur le quai, et les y fait monter; le train est au sol et part vers le col | faible: règles du départ, en tête de S10 |
+| R24 | **Final Fantasy VI** (Square, 1994), le train fantôme | un train des morts à quai; un parent vivant court le long du quai; l'enfant lui parle | Irène ne voit ni n'entend ses enfants; elle les fait monter elle-même; le train l'attend; elle reste immobile, et rien ne vient de la portière (règles du départ, S10) | faible à moyen |
+| R25 | **L'Enfant du diable** (Medak, 1980) | des coups réguliers, à heure fixe, dans une maison: un enfant mort | un câble visible qu'on prend dans la main, un appel au secours et non un meurtre, tout un bourg qui en connaît la cause; on ne parle jamais de bruits dans les murs | moyen pour l'histoire, aucun pour le prototype |
+| R26 | **Everybody's Gone to the Rapture** (2015), **The Vanishing of Ethan Carter** (2014) | des scènes passées rejouées dans un village vide | des corps lisibles, ni particules ni lueur qui guide; l'image et le son sont partagés entre deux joueurs; les trois réagissent au présent | faible, à surveiller au rendu |
+| R27 | **Fait réel** (aucune œuvre): une jeune institutrice et sa sœur, mortes dans une tourmente de montagne, un mois de janvier | le métier, le mois, une petite sœur, une cloche pour les égarés | le mois et l'année ont changé; brouillard et non tempête; aucun lieu réel, aucun nom; elle n'allait pas à son poste, elle est montée chercher deux élèves | question de respect, pas de ressemblance: le métier reste |
 | R21 | **Shining** (1977, film de 1980), **The Lighthouse** (2019) | des gardiens venus avant vous, un registre | ne concerne que la version de repli: les prédécesseurs n'y sont ni fous ni menaçants, ils attendent qu'on les relève | faible à moyen |
 | R22 | **Silent Hill** (1999) | brume, village vide, école la nuit, parent qui cherche son enfant | aucune créature, aucun autre monde; la brume est une météo, l'école fait l'appel | faible |
 | R23 | **Fog** (Carpenter, 1980) | un bourg cache une faute collective; la brume revient à heure fixe, avec ses morts; on cogne aux portes | personne ne se venge, personne n'entre; les coupables ont dormi, ils n'ont pas tué; ce qui cogne est un appel au secours, pas une menace | faible à moyen |
 | R18 | Le téléphone fait de deux boîtes et d'une ficelle | le câble qui porte la voix | jeu d'enfant universel, assumé | aucun |
 
-Recherche web du 2026-12-30, deux requêtes: l'une confirme le cadre de R14 sans détailler le jeu des coups (je m'appuie sur ma mémoire et sur le relecteur); l'autre, « enfants perdus, brouillard, cloche sans battant, corde tirée, village coupable », ne rend aucune œuvre proche. **Limite: une absence de résultat ne prouve rien**; le contrôle complet reste à faire avant le prototype. Écarts tenus avec les R1 à R13 du dossier 12: pas de billet, pas de plat offert, pas de recouleur, le train au sol, aucune « lumière blanche », et **des départs collectifs, sans cérémonie par esprit** (R1, correction c): deux départs dans tout le chapitre, deux files.
+Recherche web du 2026-12-30, deux requêtes: l'une confirme le cadre de R14 sans détailler le jeu des coups (je m'appuie sur ma mémoire et sur le relecteur); l'autre, « enfants perdus, brouillard, cloche sans battant, corde tirée, village coupable », ne rend aucune œuvre proche. **Limite: une absence de résultat ne prouve rien**; le contrôle complet a suivi, par des tiers. Écarts tenus avec les R1 à R13 du dossier 12: pas de billet, pas de plat offert, pas de recouleur, le train au sol, aucune « lumière blanche », et **des départs collectifs, sans cérémonie par esprit** (R1, correction c): deux départs dans tout le chapitre, deux files.
 
-Les jugements R14 et R19 à R23 sont faits de mémoire, sur le signalement de relecteurs; personne ici n'a accès aux œuvres. Le contrôle complet reste dû avant tout prototype, et il se fera de mémoire tant que c'est le cas. **À vérifier aussi, par respect**: les vraies cloches qu'on sonnait dans la tourmente en montagne, et les accidents réels qui leur sont liés; ne reprendre ni lieu, ni date, ni nom.
+Le contrôle complet a été fait le 30 décembre 2026 par trois lecteurs et trois contradicteurs (`14-controle-originalite-2026-12-30.md`): jugement de mémoire, avec quelques recherches courtes. Ses motifs de genre sans correction n'ont pas été recopiés ici. **Par respect**: ne reprendre aucun lieu, aucune date, aucun nom des accidents réels ni des vraies cloches qu'on sonnait dans la tourmente.
 
 **Clichés retirés**: le doigt dans la buée, l'œil au trou, la moufle rouge, la femme qui erre sans manteau.
 
@@ -1052,7 +1060,7 @@ Les jugements R14 et R19 à R23 sont faits de mémoire, sur le signalement de re
 |---|---|
 | Le lugubre n'est pas dans l'histoire; première rencontre comique (**forte**) | S1 sans explication; Théophile au deuxième soir; sept scènes de peur jouées, une au moins par acte |
 | Mystère dissous trop tôt (**forte**) | deux questions, tenues à 67 % et 80 % de l'histoire (54 % aujourd'hui, même mesure) |
-| Janvier 1991 contourné (**forte**) | il est le centre: S3, S4, S5, S6, S8, S9, S12 |
+| Janvier 1991 contourné (**forte**; la date est devenue le 27 novembre 1990) | il est le centre: S3, S4, S5, S6, S8, S9, S12 |
 | Six suites au même moule, tout le monde pardonne (**forte**) | trois moules cassés plus un rouvert; Irène, Roland et Lucie ne pardonnent pas |
 | Le jeu raconte la conversation du couple (**forte**, à Aubrune) | jamais de « vous vous racontez » ni de « C'est dit »; scènes impossibles sans parler (S2, S8, S9, la main d'Aglaé) |
 | Quatre pièces identiques, affiche qui livre tout | quatre raisons qui s'excluent, un faux constat démontable; affiche réécrite |
@@ -1092,7 +1100,7 @@ Les jugements R14 et R19 à R23 sont faits de mémoire, sur le signalement de re
 | N15 | corrigé | la chanson de S9 est du texte pour C, trois états |
 | N16 | corrigé | trois lignes pour C, une pour V, une suite en S5; cotée « moyenne » |
 | N17 | corrigé | règle étendue aux images; quatre lignes de réglage; cloche à 9 dB, provisoire |
-| N18 | corrigé | traction sentie par les deux avant la main; « Pardon » dans les deux branches |
+| N18 | corrigé | « Pardon » dans les deux branches; la main a ensuite disparu (annexe 5) |
 | N19 | corrigé | S5 raccourcie; en S8, Émile s'assoit d'abord, deux phrases ensuite |
 | N20 | corrigé | R23, et le phare en R14; de mémoire, dit tel quel |
 
@@ -1104,7 +1112,7 @@ Aussi corrigé: la main de Célestin (S6), les pupitres (S3), le compte de 18 é
 
 | # | État | Où, ou pourquoi |
 |---|---|---|
-| M01 | corrigé | on ne sonne plus au col mais du quai, à 5 h 14; emploi du temps d'Irène en tête de S12; elle est à son poste, comme en 1991 |
+| M01 | corrigé | on ne sonne plus au col mais du quai, à 5 h 14; emploi du temps d'Irène en tête de S12; elle est à son poste, comme en 1990 |
 | M02 | corrigé | « Vingt » et les vingt coups retirés; R14 rectifiée |
 | M03 | corrigé | R19, R20, R22; en S2, la traction vient avant la main; cloches réelles à vérifier |
 | M04 | corrigé | section 10 scène par scène, 9 à 11 jours; variantes sous S1 et S2; R21 |
@@ -1153,7 +1161,7 @@ Aussi corrigé: la main de Célestin (S6), les pupitres (S3), le compte de 18 é
 | C10 | corrigé | règles 8 et 12; livre d'or: « dix-neuf petits coups »; Anatole laisse un « 3 » écrit; réplique de Paul coupée |
 | C11 | sans objet | plus de « vingt » à prononcer; ce qui délivre est fixé en règle 10. « Vingt » a disparu (M18) |
 | C12 | corrigé | S2 refaite: une main sur le câble; la femme est vue à portée de bras |
-| C13 | corrigé | « Vingt-six ans que je les prépare. Treize que je les monte. »; Aglaé « vingt-six ans » |
+| C13 | corrigé | « Vingt-sept ans que je les prépare. Treize que je les monte. » |
 | C14 | corrigé | plus d'aiguille des jours; Irène vient après son travail, à 20 h 25 |
 | C15 | corrigé | combinaison cassée (section 1), contrôle en section 11, reste signalé |
 | C16 | corrigé | Émile pose une question en trois phrases, l'aveu vient après la réponse et seulement si l'on vient s'asseoir (S8) |
@@ -1173,7 +1181,7 @@ Aussi corrigé: la main de Célestin (S6), les pupitres (S3), le compte de 18 é
 | C30 | corrigé | page retirée, rien ne la remplace |
 | C31 | corrigé pour l'essentiel | colonne « V fait / C fait »; gestes croisés à A4.7, A5.1; voir M23 |
 | C32 | corrigé | trois choix, un par scène (section 7, M28) |
-| C33 | corrigé | trois suites ouvertes avant l'acte 4; une pièce du 8 janvier dans chacune |
+| C33 | corrigé | trois suites ouvertes avant l'acte 4; une pièce de la nuit du drame dans chacune |
 | C34 | corrigé | A5.2 `le-jour-d-avant`, arrêt conseillé |
 | C35 | corrigé | quinze mètres; les deux ont le même geste, le même choix |
 | C36 | corrigé | « faire trois pas avec ta moitié » (S8) |
@@ -1193,7 +1201,7 @@ Aussi corrigé: la main de Célestin (S6), les pupitres (S3), le compte de 18 é
 | C50 | corrigé | comme C07; 10 ligne 114 dans les reports |
 | C51 | corrigé | durées reprises; mobylette; « tiède » retiré |
 | C52 | à décider | facteur exigé et en version 1: section 9 point 4. La réponse à la critique ne repose plus sur lui; la valse est dite « Bêta » |
-| C53 | corrigé | il la rallume dès le 9 janvier, jusqu'en 1993; D-40 inchangé |
+| C53 | corrigé | il la rallume dès le 28 novembre, jusqu'en 1993; D-40 inchangé |
 | C54 | corrigé | Irène l'a remonté et le pliait en quatre (A4.2, S5); Roland n'en parle plus; Émile le descend |
 | C55 | corrigé | D2 en préalable; S1 est un geste, sans option par défaut: ne rien faire est lâcher |
 | C56 | corrigé | la phrase est dite en S6 par Zénaïde, Amédée enchaîne; Mélie présente dans toutes les branches |
@@ -1219,3 +1227,58 @@ Aussi corrigé: la main de Célestin (S6), les pupitres (S3), le compte de 18 é
 8. A4.10 (12), A4.12 et A5.1 (18): chagrin très fort et décision n° 2; puis trois gestes à deux, parfaits, pour rien, et la colère.
 9. A4.11 (3), A5.2 (12): le répit, voulu, avec l'arrêt conseillé. Un seul malaise: Émile sait à qui était le torchon.
 10. A5.3 (8), A5.4 (10), A5.5 (18): trois gestes à deux de suite (la manche, le bras d'Émile, éclairer et écouter), jusqu'au chagrin le plus fort. Le risque n'est pas l'ennui, c'est la fatigue: d'où l'arrêt en A5.2.
+
+---
+
+## Annexe 5. Après le contrôle d'originalité du 30 décembre
+
+| Point | État | Où |
+|---|---|---|
+| 1. La main dans le brouillard | corrigé | S2: ils se retrouvent et se voient d'abord; puis la traction, la manche, la voix. Plus de main serrée, plus de doute. Suites de cela en S5, section 3, section 8 |
+| 2. Le départ du train | corrigé | règles du départ en tête de S10; S12: Irène immobile, plus rien depuis la portière, Clothilde monte seule par l'autre porte. « Jamais assis ensemble » vaut pour le train; sous la cloche (S8), ils le sont, c'est la scène |
+| 3. Les coups mal compris | corrigé | R14; tableau de la nuit (Irène n'a rien entendu); S8 (la Veilleuse de pierre n'est pas un signal) |
+| 4. La date | corrigé | mardi 27 novembre 1990; liste ci-dessous. **Le métier de Clothilde reste**: sans classe, S3, S8 et la descente tombent. Ce qui demeure du fait réel: une institutrice, une petite sœur, la montagne; ni date, ni lieu, ni nom, ni tempête, ni le même trajet |
+| 5. S8, des corps lisibles | corrigé | note « Pour l'image » en tête de S8 |
+| 6. Le câble d'abord | corrigé | section 1, règle 6, fin de S3, livre d'or (A2.4) |
+| 7. Le tableau | corrigé | R14, R19, R20 repris; R24 à R27 ajoutés |
+
+**Ce que la nouvelle date entraîne, vérifié.** Le 27 novembre 1990 est un mardi. À 17 h 20, dans une combe et dans le brouillard, il fait nuit (coucher du soleil vers 17 h, de mémoire). Brouillard et froid d'une fin d'automne en montagne: aucune neige n'était écrite, rien à retirer. Vingt-sept ans jusqu'au 26 décembre 2017. Les autres dossiers qui portent encore l'ancienne date sont listés en section 9. La plaque d'émail et le nombre de voyageurs ne changent pas.
+
+**Lignes changées par la date** (numéros de ce fichier):
+
+| Ligne | Ce qui change |
+|---|---|
+| 15 | phrase du chapitre: janvier 1991 devient novembre 1990 |
+| 23 | le battant: « à l'automne 1990 » |
+| 29 | question 1 |
+| 59 | titre du tableau de la nuit (un mardi, jour d'école) |
+| 63 | le battant est ôté en octobre, avant le drame |
+| 64 | Roland a onze ans, pour en avoir toujours 38 en décembre 2017 |
+| 69 | Théophile: même mois, trois mois après au lieu d'un |
+| 72 | le matin d'après |
+| 77 | treize encoches, une par anniversaire; elle part au début de 2004 |
+| 78 | « jusqu'à cette nuit-là »; 1991 reste l'année sans lettre |
+| 101 | règle 9 |
+| 138 | courbe |
+| 198 | calendrier de la halle |
+| 213 | registre: toujours neuf plaintes avant le rapport |
+| 214 | livre d'or |
+| 223 | les quatre calendriers |
+| 244 | le paquet du battant |
+| 268 | l'étape change aussi d'identifiant |
+| 271 | A5.8 |
+| 405 | S3 |
+| 436 | S3, le tableau de l'école |
+| 512 | S5; « treize que je les monte » ne change pas (2004 à 2017) |
+| 606 | S7 |
+| 619 | S7 |
+| 625 | titre |
+| 730 | S10, le Livre d'Aglaé |
+| 796 | S12 |
+| 893 | décision n° 3 |
+| 906 | suites |
+| 914 | suite 1, la baguette |
+| 1001 | version de repli |
+| 9 | le présent est précisé: 14 octobre 1987 plus « trente ans, deux mois, douze jours » (Aglaé) donne le 26 décembre 2017 |
+
+Annexes et section 12: C13, C33, C53, M (emploi du temps d'Irène) et « Janvier 1991 contourné » mises à jour.
