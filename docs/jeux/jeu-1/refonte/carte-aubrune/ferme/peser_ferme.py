@@ -81,7 +81,7 @@ def ecrire(chemin, data, jeu):
 
 
 def horaires(jeu):
-    """Les postes changés (Léon, Martial, Paulin) et leurs points nommés."""
+    """Les postes changés (Léon, Margot, Martial, Paulin) et leurs points nommés."""
     points = os.path.join(jeu, PLAN, 'reperes.json')
     with open(points, encoding='utf-8') as f:
         t = f.read()
@@ -102,10 +102,11 @@ def horaires(jeu):
         subprocess.run(['node_modules/.bin/prettier', '--write', '--log-level', 'silent', chemin], cwd=jeu, check=True)
 
 
-def appliquer(jeu, version, echanges=True):
+def appliquer(jeu, version, echanges=True, etape=1):
+    quoi = {version} | ({'suite'} if etape > 1 else set())
     neufs = []
     for chemin, f in FICHES['fichiers'].items():
-        if version in f['versions']:
+        if quoi & set(f['versions']):
             neufs.append(chemin.removeprefix('pleine:'))
             ecrire(neufs[-1], f['contenu'], jeu)
     if neufs:
@@ -115,11 +116,11 @@ def appliquer(jeu, version, echanges=True):
         t = f.read()
     ligne = '"scarecrow": {'
     assert t.count(ligne) == 1
-    plus = ''.join('"%s": %s,\n' % (k, json.dumps(m['fiche'], ensure_ascii=False)) for k, m in FICHES['modeles'].items() if version in m['versions'])
+    plus = ''.join('"%s": %s,\n' % (k, json.dumps(m['fiche'], ensure_ascii=False)) for k, m in FICHES['modeles'].items() if quoi & set(m['versions']))
     with open(decors, 'w', encoding='utf-8', newline='\n') as f:
         f.write(t.replace(ligne, plus + ligne))
     otes = FERME['echanges'][version] if echanges else []
-    els = [e for e in FERME['elements'] if version in e['versions']]
+    els = [e for e in FERME['elements'] if version in e['versions'] and e.get('etape', 1) <= etape]
     lignes = []
     for e in els:
         o = dict(id=e['id'], type=e['type'], x=e['x'], y=e['y'], rotation=e['rotation'], pourquoi=e['pourquoi'], acte=3)
@@ -139,8 +140,8 @@ def appliquer(jeu, version, echanges=True):
     for nom in sorted({e['quand'] for e in els if e.get('quand')}):
         q = FERME['conditions'][nom]
         quand = list(q.get('histoire', []))
-        if 'heures' in q:
-            quand.append({'type': 'time_is', 'from': q['heures'][0], 'to': q['heures'][1]})
+        plages = [{'type': 'time_is', 'from': a, 'to': b} for a, b in q.get('plages', [])]
+        quand += plages if len(plages) < 2 else [{'type': 'any', 'conditions': plages}]
         if 'saisons' in q:
             quand.append({'type': 'season_is', 'seasons': q['saisons']})
         bloc = json.dumps({'pourquoi': q['pourquoi'], 'when': quand}, ensure_ascii=False)
@@ -149,6 +150,11 @@ def appliquer(jeu, version, echanges=True):
         f.write(t)
     if version == 'pleine':
         horaires(jeu)
+    r = FICHES['rachats']
+    d = lire(jeu, r['fichier'])
+    d['buys'] += r['lignes'] + r.get(version, [])
+    ecrire(r['fichier'], d, jeu)
+    subprocess.run(['node_modules/.bin/prettier', '--write', '--log-level', 'silent', r['fichier']], cwd=jeu, check=True)
     r = subprocess.run(['node', 'outils/lieu.ts', 'aubrune'], cwd=jeu, capture_output=True, text=True)
     return [l for l in (r.stdout + r.stderr).split('\n') if 'fichiers fabriqués' in l or 'erreur' in l.lower() or 'refus' in l.lower() or 'inconnu' in l]
 
@@ -159,7 +165,7 @@ def famille(p):
     if p.endswith('aubrune/carte.json'):
         return 'carte.json (objets)'
     if '/habitants/' in p:
-        return 'horaires (Léon, Martial, Paulin)'
+        return 'horaires (Léon, Margot, Martial, Paulin)'
     if p.endswith('decors.json'):
         return 'manifeste des modèles'
     return p
@@ -167,17 +173,17 @@ def famille(p):
 
 if __name__ == '__main__':
     out = {}
-    for version, ech in (('petite', True), ('petite', False), ('pleine', True)):
+    for version, ech, etape in (('petite', True, 1), ('petite', False, 1), ('pleine', True, 1), ('pleine', True, 3)):
         base, jeu = copie()
         avant = poids(jeu)
-        dit = appliquer(jeu, version, ech)
+        dit = appliquer(jeu, version, ech, etape)
         apres = poids(jeu)
         ecarts = {}
         for p in sorted(set(avant) | set(apres)):
             if apres.get(p, 0) != avant.get(p, 0):
                 ecarts[famille(p)] = ecarts.get(famille(p), 0) + apres.get(p, 0) - avant.get(p, 0)
-        nom = version if ech else version + ', sans échange'
-        out[nom] = {'elements': sum(version in e['versions'] for e in FERME['elements']),
+        nom = version + ('' if ech else ', sans échange') + (', toutes les étapes' if etape > 1 else '')
+        out[nom] = {'elements': sum(version in e['versions'] and e.get('etape', 1) <= etape for e in FERME['elements']),
                     'total': sum(ecarts.values()), 'detail': ecarts,
                     'reste_sous_le_plafond': int(PLAFOND - sum(apres.values())), 'fabrication': dit}
         print(nom, json.dumps(out[nom], ensure_ascii=False, indent=1))

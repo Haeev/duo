@@ -10,6 +10,7 @@
      "sud-est": 100.0,
      "toute": 93.8,
      "sans_petits_gestes": 93.8,
+     "sans_sieges": 95.5,
      "plus_grand_vide": [
       11591,
       233,
@@ -35,6 +36,7 @@
      "sud-est": 100.0,
      "toute": 93.8,
      "sans_petits_gestes": 93.8,
+     "sans_sieges": 95.5,
      "plus_grand_vide": [
       11591,
       233,
@@ -60,6 +62,7 @@
      "sud-est": 100.0,
      "toute": 94.8,
      "sans_petits_gestes": 94.8,
+     "sans_sieges": 96.6,
      "plus_grand_vide": [
       11704,
       233,
@@ -85,6 +88,7 @@
      "sud-est": 100.0,
      "toute": 94.8,
      "sans_petits_gestes": 94.8,
+     "sans_sieges": 96.6,
      "plus_grand_vide": [
       11704,
       233,
@@ -112,6 +116,7 @@
      "sud-est": 100.0,
      "toute": 93.8,
      "sans_petits_gestes": 93.8,
+     "sans_sieges": 95.5,
      "plus_grand_vide": [
       11591,
       233,
@@ -137,6 +142,7 @@
      "sud-est": 100.0,
      "toute": 93.8,
      "sans_petits_gestes": 93.8,
+     "sans_sieges": 95.5,
      "plus_grand_vide": [
       11591,
       233,
@@ -162,6 +168,7 @@
      "sud-est": 100.0,
      "toute": 94.8,
      "sans_petits_gestes": 94.8,
+     "sans_sieges": 96.6,
      "plus_grand_vide": [
       11704,
       233,
@@ -187,6 +194,7 @@
      "sud-est": 100.0,
      "toute": 94.8,
      "sans_petits_gestes": 94.8,
+     "sans_sieges": 96.6,
      "plus_grand_vide": [
       11704,
       233,
@@ -211,24 +219,25 @@
     "praticable": 12319,
     "rien_a_faire": {
      "nord-ouest": 79.1,
-     "nord-est": 71.2,
+     "nord-est": 71.6,
      "sud-ouest": 84.5,
-     "sud-est": 93.1,
+     "sud-est": 92.6,
      "toute": 82.4,
      "sans_petits_gestes": 82.4,
+     "sans_sieges": 90.0,
      "plus_grand_vide": [
-      10150,
+      10145,
       231,
       175
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6772,
+      6770,
       235,
       182
      ],
-     "total": 6778,
+     "total": 6776,
      "part": 55.0
     }
    },
@@ -236,24 +245,25 @@
     "praticable": 12319,
     "rien_a_faire": {
      "nord-ouest": 79.1,
-     "nord-est": 71.2,
+     "nord-est": 71.6,
      "sud-ouest": 84.5,
-     "sud-est": 93.1,
+     "sud-est": 92.6,
      "toute": 82.4,
      "sans_petits_gestes": 82.4,
+     "sans_sieges": 90.0,
      "plus_grand_vide": [
-      10150,
+      10145,
       231,
       175
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6772,
+      6770,
       235,
       182
      ],
-     "total": 6778,
+     "total": 6776,
      "part": 55.0
     }
    },
@@ -261,24 +271,25 @@
     "praticable": 12319,
     "rien_a_faire": {
      "nord-ouest": 79.1,
-     "nord-est": 74.5,
+     "nord-est": 74.9,
      "sud-ouest": 84.5,
-     "sud-est": 93.1,
+     "sud-est": 92.6,
      "toute": 83.3,
      "sans_petits_gestes": 83.3,
+     "sans_sieges": 91.1,
      "plus_grand_vide": [
-      10264,
+      10259,
       231,
       175
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6772,
+      6770,
       235,
       182
      ],
-     "total": 6778,
+     "total": 6776,
      "part": 55.0
     }
    },
@@ -286,24 +297,25 @@
     "praticable": 12319,
     "rien_a_faire": {
      "nord-ouest": 79.1,
-     "nord-est": 74.5,
+     "nord-est": 74.9,
      "sud-ouest": 84.5,
-     "sud-est": 93.1,
+     "sud-est": 92.6,
      "toute": 83.3,
      "sans_petits_gestes": 83.3,
+     "sans_sieges": 91.1,
      "plus_grand_vide": [
-      10264,
+      10259,
       231,
       175
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6772,
+      6770,
       235,
       182
      ],
-     "total": 6778,
+     "total": 6776,
      "part": 55.0
     }
    }
@@ -313,24 +325,25 @@
     "praticable": 12319,
     "rien_a_faire": {
      "nord-ouest": 79.1,
-     "nord-est": 71.2,
+     "nord-est": 71.6,
      "sud-ouest": 84.5,
-     "sud-est": 93.1,
+     "sud-est": 92.6,
      "toute": 82.4,
      "sans_petits_gestes": 82.4,
+     "sans_sieges": 90.0,
      "plus_grand_vide": [
-      10150,
+      10145,
       231,
       175
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6772,
+      6770,
       235,
       182
      ],
-     "total": 6778,
+     "total": 6776,
      "part": 55.0
     }
    },
@@ -338,24 +351,25 @@
     "praticable": 12319,
     "rien_a_faire": {
      "nord-ouest": 79.1,
-     "nord-est": 71.2,
+     "nord-est": 71.6,
      "sud-ouest": 84.5,
-     "sud-est": 93.1,
+     "sud-est": 92.6,
      "toute": 82.4,
      "sans_petits_gestes": 82.4,
+     "sans_sieges": 90.0,
      "plus_grand_vide": [
-      10150,
+      10145,
       231,
       175
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6772,
+      6770,
       235,
       182
      ],
-     "total": 6778,
+     "total": 6776,
      "part": 55.0
     }
    },
@@ -363,24 +377,25 @@
     "praticable": 12319,
     "rien_a_faire": {
      "nord-ouest": 79.1,
-     "nord-est": 74.5,
+     "nord-est": 74.9,
      "sud-ouest": 84.5,
-     "sud-est": 93.1,
+     "sud-est": 92.6,
      "toute": 83.3,
      "sans_petits_gestes": 83.3,
+     "sans_sieges": 91.1,
      "plus_grand_vide": [
-      10264,
+      10259,
       231,
       175
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6772,
+      6770,
       235,
       182
      ],
-     "total": 6778,
+     "total": 6776,
      "part": 55.0
     }
    },
@@ -388,24 +403,25 @@
     "praticable": 12319,
     "rien_a_faire": {
      "nord-ouest": 79.1,
-     "nord-est": 74.5,
+     "nord-est": 74.9,
      "sud-ouest": 84.5,
-     "sud-est": 93.1,
+     "sud-est": 92.6,
      "toute": 83.3,
      "sans_petits_gestes": 83.3,
+     "sans_sieges": 91.1,
      "plus_grand_vide": [
-      10264,
+      10259,
       231,
       175
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      6772,
+      6770,
       235,
       182
      ],
-     "total": 6778,
+     "total": 6776,
      "part": 55.0
     }
    }
@@ -414,205 +430,213 @@
  "pleine": {
   "midi": {
    "spring": {
-    "praticable": 12138,
+    "praticable": 12144,
     "rien_a_faire": {
-     "nord-ouest": 49.7,
-     "nord-est": 44.4,
-     "sud-ouest": 41.5,
-     "sud-est": 46.7,
-     "toute": 45.5,
-     "sans_petits_gestes": 56.5,
+     "nord-ouest": 47.4,
+     "nord-est": 28.1,
+     "sud-ouest": 33.5,
+     "sud-est": 23.7,
+     "toute": 31.6,
+     "sans_petits_gestes": 42.4,
+     "sans_sieges": 42.6,
      "plus_grand_vide": [
-      1862,
-      298,
-      158
+      575,
+      180,
+      153
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      540,
-      270,
-      196
+      162,
+      263,
+      201
      ],
-     "total": 1657,
-     "part": 13.7
+     "total": 650,
+     "part": 5.4
     }
    },
    "summer": {
-    "praticable": 12100,
+    "praticable": 12118,
     "rien_a_faire": {
-     "nord-ouest": 44.3,
-     "nord-est": 33.5,
-     "sud-ouest": 39.3,
-     "sud-est": 34.4,
-     "toute": 37.1,
-     "sans_petits_gestes": 47.9,
+     "nord-ouest": 44.7,
+     "nord-est": 22.5,
+     "sud-ouest": 33.5,
+     "sud-est": 19.7,
+     "toute": 28.2,
+     "sans_petits_gestes": 39.0,
+     "sans_sieges": 39.1,
      "plus_grand_vide": [
-      631,
-      218,
-      187
+      575,
+      180,
+      153
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      150,
-      275,
+      68,
+      271,
       200
      ],
-     "total": 786,
-     "part": 6.5
+     "total": 402,
+     "part": 3.3
     }
    },
    "autumn": {
-    "praticable": 12100,
+    "praticable": 12118,
     "rien_a_faire": {
-     "nord-ouest": 44.3,
-     "nord-est": 33.7,
-     "sud-ouest": 39.3,
-     "sud-est": 34.4,
-     "toute": 37.1,
-     "sans_petits_gestes": 48.8,
+     "nord-ouest": 44.7,
+     "nord-est": 22.6,
+     "sud-ouest": 33.5,
+     "sud-est": 19.7,
+     "toute": 28.2,
+     "sans_petits_gestes": 40.0,
+     "sans_sieges": 39.1,
      "plus_grand_vide": [
-      631,
-      218,
-      187
+      575,
+      180,
+      153
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      150,
-      275,
+      68,
+      271,
       200
      ],
-     "total": 786,
-     "part": 6.5
+     "total": 402,
+     "part": 3.3
     }
    },
    "winter": {
-    "praticable": 12100,
+    "praticable": 12118,
     "rien_a_faire": {
-     "nord-ouest": 44.6,
-     "nord-est": 37.6,
-     "sud-ouest": 39.5,
-     "sud-est": 49.4,
-     "toute": 43.0,
-     "sans_petits_gestes": 48.8,
+     "nord-ouest": 45.0,
+     "nord-est": 26.5,
+     "sud-ouest": 33.7,
+     "sud-est": 34.5,
+     "toute": 34.1,
+     "sans_petits_gestes": 40.0,
+     "sans_sieges": 45.0,
      "plus_grand_vide": [
-      1023,
-      220,
-      184
+      792,
+      263,
+      177
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      370,
-      227,
-      189
+      224,
+      222,
+      182
      ],
-     "total": 1217,
-     "part": 10.1
+     "total": 796,
+     "part": 6.6
     }
    }
   },
   "21 h": {
    "spring": {
-    "praticable": 12138,
+    "praticable": 12143,
     "rien_a_faire": {
-     "nord-ouest": 59.0,
-     "nord-est": 44.4,
-     "sud-ouest": 47.3,
-     "sud-est": 46.7,
-     "toute": 48.5,
-     "sans_petits_gestes": 59.6,
+     "nord-ouest": 54.1,
+     "nord-est": 28.1,
+     "sud-ouest": 36.8,
+     "sud-est": 23.7,
+     "toute": 33.5,
+     "sans_petits_gestes": 44.4,
+     "sans_sieges": 43.9,
      "plus_grand_vide": [
-      1862,
-      298,
-      158
+      863,
+      150,
+      166
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      544,
-      140,
+      187,
+      135,
       168
      ],
-     "total": 2063,
-     "part": 17.0
+     "total": 771,
+     "part": 6.3
     }
    },
    "summer": {
-    "praticable": 12100,
+    "praticable": 12117,
     "rien_a_faire": {
-     "nord-ouest": 53.0,
-     "nord-est": 33.5,
-     "sud-ouest": 44.9,
-     "sud-est": 34.4,
-     "toute": 39.9,
-     "sans_petits_gestes": 50.9,
+     "nord-ouest": 51.4,
+     "nord-est": 22.5,
+     "sud-ouest": 36.8,
+     "sud-est": 19.7,
+     "toute": 30.2,
+     "sans_petits_gestes": 41.0,
+     "sans_sieges": 40.4,
      "plus_grand_vide": [
-      758,
-      144,
-      165
+      799,
+      151,
+      167
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      258,
-      142,
-      170
+      127,
+      134,
+      171
      ],
-     "total": 1024,
-     "part": 8.5
+     "total": 504,
+     "part": 4.2
     }
    },
    "autumn": {
-    "praticable": 12100,
+    "praticable": 12117,
     "rien_a_faire": {
-     "nord-ouest": 53.0,
-     "nord-est": 33.7,
-     "sud-ouest": 44.9,
-     "sud-est": 34.4,
-     "toute": 40.0,
-     "sans_petits_gestes": 51.7,
+     "nord-ouest": 51.4,
+     "nord-est": 22.6,
+     "sud-ouest": 36.8,
+     "sud-est": 19.7,
+     "toute": 30.2,
+     "sans_petits_gestes": 41.9,
+     "sans_sieges": 40.5,
      "plus_grand_vide": [
-      758,
-      144,
-      165
+      799,
+      151,
+      167
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      258,
-      142,
-      170
+      127,
+      134,
+      171
      ],
-     "total": 1024,
-     "part": 8.5
+     "total": 504,
+     "part": 4.2
     }
    },
    "winter": {
-    "praticable": 12100,
+    "praticable": 12117,
     "rien_a_faire": {
-     "nord-ouest": 53.3,
-     "nord-est": 37.6,
-     "sud-ouest": 45.0,
-     "sud-est": 49.4,
-     "toute": 45.9,
-     "sans_petits_gestes": 51.7,
+     "nord-ouest": 51.7,
+     "nord-est": 26.5,
+     "sud-ouest": 37.0,
+     "sud-est": 34.5,
+     "toute": 36.0,
+     "sans_petits_gestes": 41.9,
+     "sans_sieges": 46.4,
      "plus_grand_vide": [
-      973,
-      222,
-      184
+      799,
+      151,
+      167
      ]
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      370,
-      227,
-      189
+      224,
+      222,
+      182
      ],
-     "total": 1455,
-     "part": 12.0
+     "total": 898,
+     "part": 7.4
     }
    }
   }

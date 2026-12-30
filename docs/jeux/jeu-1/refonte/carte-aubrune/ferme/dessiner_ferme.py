@@ -32,9 +32,11 @@ FONTE = 'font-family="DejaVu Sans"'
 ENCRE = '#2E2A26'
 COUL = {k: v['couleur'] for k, v in FERME['fiches_neuves'].items()}
 COUL.update({'pompe': '#3F6F8F', 'abreuvoir-de-pierre': '#8FB4C8', 'banc-de-ferme': '#8A5A33', 'tabouret-de-ferme': '#8A5A33', 'cabane-a-outils': '#8E6E53',
-             'tonneau': '#8E6E53', 'portillon-de-jardin': '#B07A3C', 'lanterne-de-quai': '#F2C230', 'table-a-manger': '#B07A3C', 'caisse-de-legumes': '#5E8F3E',
+             'seau': '#9FB4C0', 'portillon-de-jardin': '#B07A3C', 'lanterne-de-quai': '#F2C230', 'table-a-manger': '#B07A3C', 'caisse-de-legumes': '#5E8F3E',
              'corde-a-linge': '#FFFFFF'})
-BETES = ('vache', 'vache-au-pre', 'vache-couchee', 'genisse')
+FICHES = FERME['fiches_neuves']
+BETES = {k for k, v in FICHES.items() if v.get('famille') == 'bete'}
+NUIT, OUVERTE = 'laitieres-rentrees', 'barriere-ouverte'
 
 
 def esc(s):
@@ -50,7 +52,7 @@ def tourne(e, corps):
     return '<g transform="translate(%g %g) rotate(%d)">%s</g>' % (e['x'], e['y'], -90 * e['rotation'], corps)
 
 
-def bete(l, robe, tache, couchee):
+def bete(l, robe, tache, couchee, motif=None):
     """Vue du dessus, la tête à l'ouest (rotation 0), à l'échelle: l mètres du mufle à la queue."""
     k = l / 2.5
     s = '<g transform="scale(%g)" stroke="%s" stroke-width="0.09">' % (k, ENCRE)
@@ -59,7 +61,10 @@ def bete(l, robe, tache, couchee):
     else:
         s += '<ellipse cx="0.2" cy="0" rx="0.95" ry="0.38" fill="%s"/>' % robe
     s += '<ellipse cx="-0.98" cy="0" rx="0.3" ry="0.17" fill="%s"/><path d="M-0.86,-0.17 l-0.05,-0.18 M-0.86,0.17 l-0.05,0.18 M1.12,0 l0.2,0.12" fill="none"/>' % robe
-    return s + '<g stroke="none" fill="%s"><ellipse cx="0.05" cy="-0.12" rx="0.3" ry="0.2"/><ellipse cx="0.7" cy="0.1" rx="0.24" ry="0.2"/></g></g>' % tache
+    marques = '<ellipse cx="0.05" cy="-0.12" rx="0.3" ry="0.2"/><ellipse cx="0.7" cy="0.1" rx="0.24" ry="0.2"/>'
+    if motif == 'raie':
+        marques = '<rect x="-0.6" y="-0.09" width="1.6" height="0.18" rx="0.09"/>'
+    return s + '<g stroke="none" fill="%s">%s</g></g>' % (tache, marques)
 
 
 def element(e):
@@ -74,7 +79,7 @@ def element(e):
             a = math.radians(90 * e['rotation'])
             nez = (e['x'] - math.cos(a) * w * 0.42, e['y'] + math.sin(a) * w * 0.42)
             s = '<path d="M%g,%g L%g,%g" stroke="#8A5A33" stroke-width="0.12"/><circle cx="%g" cy="%g" r="0.2" fill="#8A5A33"/>' % (*nez, *e['piquet'], *e['piquet'])
-        return s + tourne(e, bete(2.5 if w == 3 else 1.9, c, '#FFFFFF' if ty == 'genisse' else '#7A4A2B', ty == 'vache-couchee'))
+        return s + tourne(e, bete(2.5 if w == 3 else 1.9, c, FICHES[ty]['tache'], FICHES[ty].get('couchee'), FICHES[ty].get('motif')))
     if ty == 'banc-de-ruches':
         s = pave % (-1.3, -0.3, 2.6, 0.6, '#8A5A33', trait)
         for x in (-0.9, 0, 0.9):
@@ -82,26 +87,32 @@ def element(e):
         return tourne(e, s)
     if ty == 'meule-de-foin':
         return tourne(e, '<circle r="0.95" fill="%s" %s/><path d="M-0.5,0.8 a0.6,0.5 0 0 1 1,0" fill="#B98F2F" %s/>' % (c, trait, trait))
+    if ty == 'meule-a-foin':
+        return tourne(e, '<circle r="0.95" fill="%s" %s/><path d="M-0.55,0.1 l0.55,-0.55 l0.55,0.55 M-0.35,0.5 l0.35,-0.35 l0.35,0.35" fill="none" stroke="#8A6A1E" stroke-width="0.12"/>' % (c, trait))
+    if ty == 'trefle':
+        return tourne(e, ''.join('<circle cx="%g" cy="%g" r="0.24" fill="#4F8A3C"/>' % q for q in ((-0.28, 0.1), (0.28, 0.12), (0, -0.25))) + '<circle r="0.2" fill="%s"/><circle cx="0.32" cy="-0.22" r="0.14" fill="%s"/>' % (c, c))
+    if ty == 'seau':
+        return tourne(e, '<circle r="0.22" fill="%s" %s/>' % (c, trait))
     if ty == 'rang-a-biner':
         return tourne(e, '<path d="M-0.4,0.2 q0.1,-0.6 0.4,-0.2 q0.2,-0.6 0.4,0.2 q0,0.3 -0.4,0.3 q-0.4,0 -0.4,-0.3 z" fill="%s" stroke="%s" stroke-width="0.1"/>' % (c, ENCRE))
     if ty == 'piquet-a-ruban':
         return tourne(e, '<circle r="0.3" fill="#8A5A33" %s/><path d="M0.2,-0.1 l0.9,-0.4 M0.2,0 l0.95,0.15" stroke="%s" stroke-width="0.25"/>' % (trait, c))
     if ty in ('cloture-de-pre', 'barriere-de-pre', 'portillon-de-jardin'):
         large = {'cloture-de-pre': 0.3, 'barriere-de-pre': 0.42, 'portillon-de-jardin': 0.5}[ty]
-        tirets = ' stroke-dasharray="0.5 0.3"' if e.get('quand') == 'laitieres-rentrees' else ''
+        tirets = ' stroke-dasharray="0.5 0.3"' if e.get('quand') == OUVERTE else ''
         return tourne(e, '<path d="M%g,0 h%g" stroke="%s" stroke-width="%g"%s/><circle cx="%g" r="0.24" fill="%s"/><circle cx="%g" r="0.24" fill="%s"/>' % (-w / 2, w, c, large, tirets, -w / 2, ENCRE, w / 2, ENCRE))
     if ty == 'haie-vive':
         return tourne(e, ''.join('<circle cx="%g" r="0.55" fill="%s" stroke="#2F4A2A" stroke-width="0.1"/>' % (x, c) for x in (-2, -1, 0, 1, 2)))
     if ty == 'etable-ouverte':
         s = '<rect x="%g" y="%g" width="%g" height="%g" fill="%s" fill-opacity="0.4" stroke="%s" stroke-width="0.2" stroke-dasharray="0.6 0.35"/>' % (-w / 2, -h / 2, w, h, c, ENCRE)
-        s += ''.join('<rect x="%g" y="%g" width="0.4" height="%g" fill="#8A5A33" fill-opacity="0.8"/>' % (x, -h / 2 + 0.4, h - 1) for x in (-w / 2, w / 2 - 0.4))
-        return tourne(e, s + ''.join('<circle cx="%g" cy="%g" r="0.16" fill="%s"/>' % (x, h / 2 - 0.2, ENCRE) for x in (-w / 2 + 0.2, 0, w / 2 - 0.2)))
+        s += ''.join('<rect x="%g" y="%g" width="0.4" height="%g" fill="#8A5A33" fill-opacity="0.8"/>' % (x, -h / 2 + 0.4, h - 1) for x in (-w / 2,))
+        return tourne(e, s) + ''.join('<circle cx="%g" cy="%g" r="0.16" fill="%s"/>' % (*q, ENCRE) for q in e['poteaux'])
     if ty == 'pompe':
         return tourne(e, pave % (-0.4, -0.15, 0.8, 0.6, '#8FB4C8', trait) + '<circle cy="-0.2" r="0.3" fill="%s" %s/>' % (c, trait))
     if ty == 'lanterne-de-quai':
         return tourne(e, '<circle r="1.1" fill="%s" fill-opacity="0.35"/><circle r="0.35" fill="%s" %s/>' % (c, c, trait))
-    if ty in ('epouvantail-des-delmas', 'croix-de-chemin', 'tonneau'):
-        return tourne(e, '<circle r="0.45" fill="%s" %s/>' % (c, trait) + ('' if ty == 'tonneau' else '<path d="M-0.5,0 h1 M0,-0.3 v0.6" stroke="%s" stroke-width="0.14"/>' % ENCRE))
+    if ty in ('epouvantail-des-delmas', 'croix-de-chemin'):
+        return tourne(e, '<circle r="0.45" fill="%s" %s/>' % (c, trait) + '<path d="M-0.5,0 h1 M0,-0.3 v0.6" stroke="%s" stroke-width="0.14"/>' % ENCRE)
     if ty == 'balancoire':
         return tourne(e, '<path d="M-0.95,-0.35 h1.9" stroke="#6E5235" stroke-width="0.25"/><rect x="-0.6" y="-0.15" width="1.2" height="0.35" fill="%s" %s/>' % (c, trait))
     if ty == 'corde-a-linge':
@@ -154,7 +165,12 @@ def principal(vide):
     o += ['<polyline points="%s" fill="none" stroke="#7A4A2B" stroke-width="0.35" stroke-dasharray="1.1 0.8"/>' % DP.pts(j['points']) for j in FERME['trajets']]
     o += [cadre(c['x'], c['y'], 18, 13.2, '#1F3A8A', 0.26, '1.1 0.6') for c in FERME['cadres']]
     fonds = ('etable-ouverte', 'cloture-de-pre', 'haie-vive', 'lanterne-de-quai')
-    o += [element(e) for e in sorted(MF.elements('pleine'), key=lambda e: e['type'] not in fonds)]
+    tous = [e for e in FERME['elements'] if 'pleine' in e['versions']]
+    for e in sorted(tous, key=lambda e: e['type'] not in fonds):
+        pale = e.get('quand') == NUIT or e.get('etape', 1) > 1
+        o.append('<g opacity="0.5">%s</g>' % element(e) if pale else element(e))
+        if e.get('etape', 1) > 1:
+            o.append('<circle cx="%g" cy="%g" r="1.2" fill="none" stroke="#C2571A" stroke-width="0.16" stroke-dasharray="0.4 0.3"/>' % (e['x'], e['y']) + t(e['x'], e['y'] - 1.4, 'étape %d' % e['etape'], 0.9, '#C2571A', True))
     for h in FERME['habitants']:
         o.append('<circle cx="%g" cy="%g" r="0.45" fill="#8E3B8E" stroke="#FFFDF5" stroke-width="0.14"/>' % (h['x'], h['y']) + t(h['x'], h['y'] - 0.75, h['qui'], 0.95, '#6A2A6A', True))
     o += [t(c['ex'], c['ey'], c['nom'], 1.25, '#1F3A8A', True) for c in FERME['cadres']]
@@ -171,8 +187,9 @@ def milliers(n):
 
 
 def legende(x, y):
-    o, exemples = [], [('vache-au-pre', 'vache debout, 2,5 m'), ('vache-couchee', 'vache couchée'), ('genisse', 'génisse, 1,9 m'), ('banc-de-ruches', 'banc de trois ruches'), ('meule-de-foin', "meule (s'asseoir)"),
-                       ('piquet-a-ruban', 'piquet au ruban'), ('rang-a-biner', 'herbes à biner'), ('banc-de-ferme', 'banc et ce qu\'il regarde'), ('pompe', 'pompe et son auge'), ('lanterne-de-quai', 'lanterne')]
+    o, exemples = [], [('duchesse', 'Duchesse'), ('reglisse', 'Réglisse'), ('biscotte', 'Biscotte'), ('lune-couchee', 'Lune, couchée'), ('comtesse', 'Comtesse, couchée'),
+                       ('vache-sans-lait', 'vache sans lait'), ('genisse', 'génisse, 1,9 m'), ('banc-de-ruches', 'banc de trois ruches'), ('meule-a-foin', 'meule: prendre du foin'), ('trefle', 'trèfle à cueillir'),
+                       ('meule-de-foin', "meule de Léon: s'asseoir"), ('rang-a-biner', 'liseron à biner'), ('piquet-a-ruban', 'piquet au ruban'), ('banc-de-ferme', "banc et ce qu'il regarde"), ('pompe', 'pompe et son auge')]
     for i, (ty, nom) in enumerate(exemples):
         cx, cy = x + (i % 5) * 232, y + (i // 5) * 36
         o.append('<g transform="translate(%g %g) scale(%g)">%s</g>' % (cx, cy, 11, element(dict(type=ty, x=0, y=0, rotation=0))))
@@ -181,16 +198,16 @@ def legende(x, y):
 
 
 SAISON = 'spring'
-VIGNETTES = [('avant', MF.MIDI, "Aujourd'hui, midi"), ('petite', MF.MIDI, 'Petite version, midi'), ('pleine', MF.MIDI, 'Version pleine, midi'), ('pleine', MF.SOIR, 'Version pleine, 21 h')]
+VIGNETTES = [('avant', MF.MIDI, "Aujourd'hui, midi, printemps"), ('petite', MF.MIDI, 'Petite version, midi, printemps'), ('pleine', MF.MIDI, 'Pleine, étape 1, midi, printemps'), ('pleine', MF.SOIR, 'Pleine, étape 1, 21 h, printemps')]
 
 
 def planche():
     mes = [MF.mesurer(v, m) for v, m, _ in VIGNETTES]
     hp = VH * E
-    o = ['<rect width="100%" height="100%" fill="#FFFDF5"/>', t(20, 36, "La ferme d'Aubrune remplie, version 2: des vaches au pré, du miel au rucher (version pleine)", 27, gras=True, ancre='start', halo=False),
+    o = ['<rect width="100%" height="100%" fill="#FFFDF5"/>', t(20, 36, "La ferme d'Aubrune remplie, version 3: un midi d'été (version pleine)", 27, gras=True, ancre='start', halo=False),
          '<path d="M2270,42 L2270,12 M2270,6 l-7,13 h14 Z" stroke="%s" stroke-width="2.5" fill="%s"/>' % (ENCRE, ENCRE), t(2284, 36, 'N', 16, gras=True, ancre='start', halo=False),
          '<rect x="1980" y="28" width="%g" height="8" fill="%s"/>' % (20 * E, ENCRE) + t(1970, 38, '20 m', 15, ancre='end', halo=False),
-         '<svg x="20" y="52" width="%g" height="%g" viewBox="%d %d %d %d">' % (W - 40, hp, VX, VY, VW, VH)] + principal(mes[2][0][SAISON]['rien_a_faire']['plus_grand_vide']) + ['</svg>']
+         '<svg x="20" y="52" width="%g" height="%g" viewBox="%d %d %d %d">' % (W - 40, hp, VX, VY, VW, VH)] + principal(mes[2][0]['summer']['rien_a_faire']['plus_grand_vide']) + ['</svg>']
     y = 52 + hp + 38
     o += legende(40, y)
     o += [cadre(1235, y + 3, 40, 29, '#1F3A8A', 2.5, '8 5'), t(1270, y + 5, "un écran du jeu (18 m sur 13 m)", 14.5, ancre='start', halo=False),
@@ -198,8 +215,9 @@ def planche():
           '<rect x="1590" y="%g" width="16" height="16" fill="#6B625A" fill-opacity="0.5"/>' % (y - 8), t(1616, y + 5, 'déjà en place', 14.5, ancre='start', halo=False),
           '<circle cx="1598" cy="%g" r="10" fill="#6E9A5B" fill-opacity="0.6" stroke="#4F7244"/>' % (y + 37), t(1616, y + 42, 'arbre semé par le jeu (relevé sur le rendu)', 14.5, ancre='start', halo=False),
           '<circle cx="1998" cy="%g" r="7" fill="#8E3B8E"/>' % y, t(2014, y + 5, "un habitant, à l'un de ses postes", 14.5, ancre='start', halo=False),
-          '<path d="M1980,%g h38" stroke="#8A5A33" stroke-width="6" stroke-dasharray="7 4"/>' % (y + 37), t(2030, y + 42, 'la barrière ouverte, rangée la nuit', 14.5, ancre='start', halo=False)]
-    y += 86
+          '<path d="M1980,%g h38" stroke="#8A5A33" stroke-width="6" stroke-dasharray="7 4"/>' % (y + 37), t(2030, y + 42, 'la barrière ouverte, au passage des bêtes', 14.5, ancre='start', halo=False)]
+    o += ['<circle cx="1254" cy="%g" r="11" fill="none" stroke="#C2571A" stroke-width="2.4" stroke-dasharray="6 4"/>' % (y + 74), t(1270, y + 79, "en pâle: la nuit (étable), ou livré à une étape suivante", 14.5, ancre='start', halo=False)]
+    y += 122
     bas = y
     for i, l in enumerate(FERME['lieux']):
         cx, cy = 40 + (i % 4) * 588, y + (i // 4) * 98
@@ -226,7 +244,7 @@ def planche():
         o.append(t(x + 2, yy + 52, 'Rien à voir ni à faire (hors dessin): %s %%' % str(voir['part']).replace('.', ','), 16, ENCRE, True, 'start', False))
         o.append(t(x + 2, yy + 72, "d'un seul tenant, au plus %s m²" % milliers(voir['plus_grand_vide'][0]), 14.5, ENCRE, False, 'start', False))
     haut = bas + 32 + vh + 24 + 72 + 46
-    o.append(t(20, haut - 14, "Mesuré au printemps, la saison la plus creuse de la version pleine. « Rien à faire »: écran de 14 m sur 10 m, comme l'essai QC01. « Rien à voir ni à faire »: écran du jeu, 18 m sur 13 m. Points bleus: ce qui se fait. Ni habitants, ni pêche, ni insectes.", 15, ancre='start', halo=False))
+    o.append(t(20, haut - 14, "Vignettes mesurées au printemps; les autres saisons sont dans plan.md. Le grand dessin est en été: les meules y sont. « Rien à faire »: écran de 14 m sur 10 m, comme l'essai QC01. « Rien à voir ni à faire »: écran du jeu, 18 m sur 13 m. Points bleus: ce qui se fait. Ni habitants, ni pêche, ni insectes.", 15, ancre='start', halo=False))
     return ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % (W, haut, W, haut)] + o + ['</svg>']
 
 

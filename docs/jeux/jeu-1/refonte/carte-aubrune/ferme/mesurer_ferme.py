@@ -7,7 +7,8 @@ Deux mesures, à chaque case où l'on marche dans la zone de la ferme (tous verr
 1. « Rien à faire »: la méthode de l'essai QC01 (`tests/friche-du-tunnel.test.ts`). Un cadre de 14 m sur
    10,28 m, tourné de 45 degrés, centré sur le joueur; il est vide s'il ne contient aucun meuble qui a une
    brique, une récolte sans butin dans la saison ne comptant pas. La ferme est coupée en quatre quarts.
-   Donnée aussi « sans petits gestes »: sans piquets, ni touffes à biner, ni panneaux à lire.
+   Donnée aussi sans petits gestes (piquets, liseron, choses à lire) et sans sièges (bancs, meule, charrettes).
+   La version pleine se mesure à sa première livraison: ce qui attend l'étape 2 ou 3 ne compte pas.
 2. « Rien à voir ni à faire »: la méthode de `../ajouts-2026-12-28/mesurer_vides.py`. Le cadre par défaut du
    jeu (18 m sur 13,2 m) ne contient ni objet, ni bâtiment, ni repère, ni eau; plus grande surface d'un
    seul tenant. Les arbres semés ne comptent pas.
@@ -35,7 +36,7 @@ FERME, FICHES, RESSOURCES = MV.lire(ICI, 'ferme.json'), dossier('meubles'), doss
 SAISONS = ('spring', 'summer', 'autumn', 'winter')
 NOMS = {'spring': 'printemps', 'summer': 'été', 'autumn': 'automne', 'winter': 'hiver'}
 MIDI, SOIR = 720, 1260
-PETITS = ('piquet-a-ruban', 'rang-a-biner', 'panneau-du-rucher', 'ardoise-du-troupeau')
+PETITS = [k for k, f in FERME['fiches_neuves'].items() if f.get('famille') == 'petit']
 X0, X1, Y0, Y1 = 130, 334, 138, 204
 COUPE_X, COUPE_Y = 214, 172
 
@@ -57,14 +58,14 @@ def modele(type_):
 
 def present(e, saison, minute):
     q = FERME['conditions'].get(e.get('quand') or '', {})
-    h = q.get('heures')
-    if h and not (h[0] <= minute < h[1] if h[0] <= h[1] else minute >= h[0] or minute < h[1]):
+    plages = q.get('plages', [[0, 1440]])
+    if not any(a <= minute < b if a <= b else minute >= a or minute < b for a, b in plages):
         return False
     return saison in q.get('saisons', SAISONS)
 
 
-def elements(version):
-    return [e for e in FERME['elements'] if version in e['versions']]
+def elements(version, etape=1):
+    return [e for e in FERME['elements'] if version in e['versions'] and e.get('etape', 1) <= etape]
 
 
 def emprise(e):
@@ -104,10 +105,18 @@ def anciens(version):
             and not (o.get('when') and o['id'].startswith('fete'))]
 
 
-def buts(version, saison, minute=MIDI, sans=()):
-    pts = [(o['x'], o['y']) for o in anciens(version) if saison in modele(o['type'])[2]]
+def siege(type_):
+    """Un meuble où l'on ne fait que s'asseoir."""
+    if type_ in FERME['fiches_neuves']:
+        return FERME['fiches_neuves'][type_].get('famille') == 'siege'
+    b = FICHES[type_]['bricks']
+    return bool(b) and all(k['brick'] == 'sit' for k in b)
+
+
+def buts(version, saison, minute=MIDI, sans=(), sieges=True):
+    pts = [(o['x'], o['y']) for o in anciens(version) if saison in modele(o['type'])[2] and (sieges or not siege(o['type']))]
     pts += [(e['x'], e['y']) for e in elements(version)
-            if e['type'] not in sans and present(e, saison, minute) and saison in modele(e['type'])[2]]
+            if e['type'] not in sans and present(e, saison, minute) and saison in modele(e['type'])[2] and (sieges or not siege(e['type']))]
     return np.array(pts, float)
 
 
@@ -163,12 +172,13 @@ def mesurer(version, minute=MIDI):
         cases = libre(version, s, minute)
         vide = cadre(cases, buts(version, s, minute), 14, 10.28)
         seche = cadre(cases, buts(version, s, minute, PETITS), 14, 10.28)
+        debout = cadre(cases, buts(version, s, minute, (), False), 14, 10.28)
         voir = cadre(cases, a_voir(version, s, minute), MV.LARGE, MV.PROFOND)
         cartes[s] = vide
         faire, vu = MV.morceaux(vide) or [(0, 0, 0)], MV.morceaux(voir) or [(0, 0, 0)]
         out[s] = {'praticable': int(cases.sum()),
                   'rien_a_faire': dict({q: part(vide, m) for q, m in quarts(cases).items()}, toute=part(vide, cases),
-                                       sans_petits_gestes=part(seche, cases), plus_grand_vide=list(faire[0])),
+                                       sans_petits_gestes=part(seche, cases), sans_sieges=part(debout, cases), plus_grand_vide=list(faire[0])),
                   'rien_a_voir_ni_a_faire': {'plus_grand_vide': list(vu[0]), 'total': int(voir.sum()), 'part': part(voir, cases)}}
     return out, cartes
 
