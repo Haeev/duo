@@ -300,3 +300,75 @@ describe('le poids d’une sauvegarde (`weighed`)', () => {
     expect(told).toHaveLength(2);
   });
 });
+
+describe('la sortie va au bout, même si le jeu lève une erreur', () => {
+  const snapshot = { label: 'Jour 3', dataSchema: 1, data: { jour: 3 } };
+  const boom = (): never => {
+    throw new Error('cassé');
+  };
+
+  /** Une partie prête, puis arrêtée; Duo répond `status` à la sauvegarde de sortie. */
+  async function leave(setup: (host: HostContext) => void, status: 'ok' | 'write-error' = 'ok') {
+    const { duo, send, last, received } = await open(init('host'));
+    const failed = vi.fn();
+    setup(asHost(duo));
+    asHost(duo).saves.onFailure(failed);
+    const stopped = vi.fn();
+    duo.on('stop', stopped);
+    void duo.ready();
+    send({ type: 'stop', reason: 'quit', save: true });
+    await settle();
+    const exit = last('saveWrite');
+    if (exit !== undefined) {
+      send({ type: 'saveResult', requestId: exit.requestId, status });
+      await settle();
+    }
+    const logged = received.flatMap((m) =>
+      m.type === 'log' && m.level === 'error' ? [m.message] : [],
+    );
+    return { failed, stopped, logged, ended: last('sessionEnd'), told: last('saveFailed') };
+  }
+
+  it.each([
+    ['trop lourde', { ...snapshot, data: 'x'.repeat(100) }, 'ok', 'too-large'],
+    ['refusée par le disque', snapshot, 'write-error', 'write-error'],
+  ] as const)('écouteur d’échec qui lève, sauvegarde %s', async (_, data, answer, status) => {
+    const out = await leave(({ saves }) => {
+      saves.onFailure(boom);
+      saves.provide(() => data);
+    }, answer);
+    expect(out.ended).toBeDefined();
+    expect(out.stopped).toHaveBeenCalledTimes(1);
+    expect(out.failed).toHaveBeenCalledWith({ moment: 'exit', status });
+    expect(out.logged.join()).toContain('écouteur d’échec');
+  });
+
+  it('écouteur d’échec et fournisseur qui lèvent tous les deux', async () => {
+    const out = await leave(({ saves }) => {
+      saves.onFailure(boom);
+      saves.provide(boom);
+    });
+    expect(out.ended).toBeDefined();
+    expect(out.stopped).toHaveBeenCalledTimes(1);
+    expect(out.failed).toHaveBeenCalledWith({ moment: 'exit', status: 'write-error' });
+  });
+
+  it('instantané sans libellé: l’échec se dit, la sortie se fait', async () => {
+    const out = await leave(({ saves }) => {
+      saves.provide(() => ({ ...snapshot, label: undefined }) as never);
+    });
+    expect(out.ended).toBeDefined();
+    expect(out.stopped).toHaveBeenCalledTimes(1);
+    expect(out.failed).toHaveBeenCalledWith({ moment: 'exit', status: 'write-error' });
+    expect(out.told).toMatchObject({ moment: 'exit', status: 'write-error' });
+  });
+
+  it('un écouteur de `stop` qui lève n’empêche pas les suivants', async () => {
+    const out = await leave((host) => {
+      host.saves.provide(() => snapshot);
+      host.on('stop', boom);
+    });
+    expect(out.stopped).toHaveBeenCalledTimes(1);
+    expect(out.logged.join()).toContain('stop');
+  });
+});
