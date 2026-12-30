@@ -440,7 +440,9 @@ export class TiledPlace {
       for (const [tile, list] of buildings)
         buildings.set(
           tile,
-          list.filter((shape) => shape.doorSide !== null && shape.landmark !== 'quai'),
+          list
+            .filter((shape) => shape.doorSide !== null && shape.landmark !== 'quai')
+            .map((shape) => this.relief?.base?.raise(shape) ?? shape),
         );
     // Tout ce qui se dresse sur ses tuiles: les volumes provisoires, puis les modèles livrés, plus
     // hauts parfois que le volume qu'ils remplacent (un clocher); un quai est du relief.
@@ -919,26 +921,18 @@ export class TiledPlace {
           yaw: 0,
           color: s.landmark.towerColor,
         });
-        builder.gable({
-          cx: mark.x,
-          cz: mark.y,
-          w: side + 0.5,
-          d: side + 0.5,
-          base: foot + shaft,
-          ridge: mark.height - shaft,
-          alongX: true,
-          color: s.landmark.towerRoofColor,
-        });
-        builder.gable({
-          cx: mark.x,
-          cz: mark.y,
-          w: side + 0.5,
-          d: side + 0.5,
-          base: foot + shaft,
-          ridge: mark.height - shaft,
-          alongX: false,
-          color: s.landmark.towerRoofColor,
-        });
+        // Deux pans croisés: un toit en pointe.
+        for (const alongX of [true, false])
+          builder.gable({
+            cx: mark.x,
+            cz: mark.y,
+            w: side + 0.5,
+            d: side + 0.5,
+            base: foot + shaft,
+            ridge: mark.height - shaft,
+            alongX,
+            color: s.landmark.towerRoofColor,
+          });
       }
     }
     const geometry = builder.build();
@@ -1262,7 +1256,8 @@ export class TiledPlace {
     const cy = Math.floor(y);
     if (cx < 0 || cy < 0 || cx >= field.width || cy >= field.height) return null;
     if (field.looks[field.cells[cy * field.width + cx] ?? 0]?.water !== true) return null;
-    return this.relief?.settings.water.level ?? this.settings.ground.waterLevel;
+    const level = this.relief?.settings.water.level ?? this.settings.ground.waterLevel;
+    return level + (this.relief?.base?.standAt(x, y) ?? 0);
   }
 
   /**

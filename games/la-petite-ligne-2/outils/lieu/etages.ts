@@ -9,7 +9,11 @@
  * niveau de l'étage qu'il rejoint; dans un versant (la montagne hors du jeu), il continue de monter.
  */
 import * as v from 'valibot';
-import { encodeAltitudes, stairHeight, stairMeasures } from '../../src/donnees/schemas/altitude.ts';
+import {
+  encodeAltitudes,
+  stairHeight,
+  stairMeasures,
+} from '../../src/donnees/schemas/altitude-champ.ts';
 import type { AltitudeDef, StairDef } from '../../src/donnees/schemas/etages.ts';
 import { dans, type Point } from './geometrie.ts';
 import { REGLES_ETAGES } from './reglages-etages.ts';
