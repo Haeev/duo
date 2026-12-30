@@ -89,6 +89,7 @@ describe('volume effacé devant le joueur (défaut 6)', () => {
     expect(slenderModel('fingerpost')).toBe(true);
     expect(slenderModel('platform-sign')).toBe(true);
     expect(slenderModel('crossing-sign')).toBe(true);
+    expect(slenderModel('scarecrow'), 'VP02').toBe(true);
     expect(slenderModel('wardrobe')).toBe(false);
   });
 });

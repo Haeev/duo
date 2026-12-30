@@ -12,6 +12,7 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import type { Fact } from '../../etat/progression';
 import type { Content } from '../../donnees/charger';
 import type { SimContext } from '../noyau/systemes';
+import { formatEuros } from '../sac/argent';
 import { evaluateAll, type RuleContext } from '../regles/conditions';
 import { noteSpoken } from '../quetes/auteurs';
 import { applyEffects } from '../regles/effets';
@@ -46,6 +47,40 @@ function placeContent(content: Content, world: ReadonlyWorld): PlaceContent | nu
 
 function ruleContext(sim: SimContext, player: PlayerIndex): RuleContext {
   return { world: sim.world, content: sim.content, actor: player };
+}
+
+/** Balise d'une réplique, remplie par `sayMissing`. */
+export const MISSING = '{manque}';
+
+/** Prix de l'échange d'un dialogue, en centimes; `null` s'il n'en demande aucun, ou plusieurs. */
+export function priceOf(dialogue: DialogueDef): number | null {
+  const prices = Object.values(dialogue.nodes)
+    .flatMap((n): readonly Effect[] =>
+      n.kind === 'choice'
+        ? n.options.flatMap((o) => o.effects)
+        : n.kind === 'effects'
+          ? n.effects
+          : [],
+    )
+    .flatMap((e) => (e.type === 'take_money' ? [e.amount] : []));
+  return prices.length === 1 ? (prices[0] ?? null) : null;
+}
+
+/**
+ * `{manque}` d'une réplique: ce qu'il manque dans la bourse de qui parle pour payer cet échange.
+ * L'argent arrivé entre-temps retire la phrase entière: on n'annonce jamais « 0,00 € ».
+ */
+function sayMissing(
+  world: ReadonlyWorld,
+  player: PlayerIndex,
+  dialogue: DialogueDef | undefined,
+  text: string,
+): string {
+  if (dialogue === undefined || !text.includes(MISSING)) return text;
+  const missing = (priceOf(dialogue) ?? 0) - world.players[player].money;
+  return missing > 0
+    ? text.replace(MISSING, formatEuros(missing))
+    : text.replace(/[^.]*\{manque\}[^.]*\.\s*/, '');
 }
 
 /**
@@ -976,7 +1011,7 @@ export function talkView(
       villager: talk.villager,
       node: talk.node,
       speaker: node.speaker,
-      text: agreeFor(world, player, node.text),
+      text: sayMissing(world, player, dialogue, agreeFor(world, player, node.text)),
       emote: node.emote,
       options: [],
       opens: node.opens ?? null,

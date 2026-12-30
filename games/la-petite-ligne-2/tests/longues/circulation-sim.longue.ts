@@ -13,4 +13,21 @@ describe('simulateur de circulation, deux joueurs sur les files', () => {
     },
     300_000,
   );
+
+  it.each([7, 23, 101])(
+    'marchent, 24 heures, foule %i: aucune attente de plus de 45 s',
+    async (graine) => {
+      const r = await simuler({ jours: 1, heures: [8], joueurs: 'marchent', graine });
+      expect(r.attentes).toEqual([]);
+      expect([r.contacts, r.contactsJoueur, r.boucles, r.traverses]).toEqual([0, 0, 0, 0]);
+      expect(r.depasse.duree).toBeLessThan(60);
+    },
+    300_000,
+  );
+
+  it('occupés et restés sur la file, 24 heures: jamais touchés', async () => {
+    const r = await simuler({ jours: 1, heures: [8], joueurs: 'occupes' });
+    expect(r.attentes).toEqual([]);
+    expect([r.contacts, r.contactsJoueur, r.pousse, r.traverses]).toEqual([0, 0, 0, 0]);
+  }, 300_000);
 });
