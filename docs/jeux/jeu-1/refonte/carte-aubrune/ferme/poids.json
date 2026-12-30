@@ -12,15 +12,15 @@
     "par_type": {}
    }
   },
-  "reste_sous_le_plafond": 335329,
+  "reste_sous_le_plafond": 333287,
   "lots": {
-   "demarrage": 2677093,
-   "fichiers": 1515384
+   "demarrage": 2681798,
+   "fichiers": 1517318
   },
   "tailles": {
-   "sauvegarde": 430350,
-   "sauvegarde_avec_hautefonte": 500653,
-   "sauvegarde_ville_pleine": 511593,
+   "sauvegarde": 304452,
+   "sauvegarde_avec_hautefonte": 364579,
+   "sauvegarde_ville_pleine": 375519,
    "etat_du_lieu": 148759,
    "morceaux_du_lieu": 15,
    "commun": 818,
@@ -29,11 +29,11 @@
   "fabrication": []
  },
  "1": {
-  "elements": 57,
-  "total": 68873,
+  "elements": 59,
+  "total": 73660,
   "detail": {
-   "briques à coder: écart des fiches": 344,
-   "manifeste des modèles": 2188,
+   "briques à coder: écart des fiches": 2580,
+   "manifeste des modèles": 2368,
    "donnees/commun/meubles/auge-a-remplir.json": 326,
    "donnees/commun/meubles/baratte-de-paulin.json": 364,
    "donnees/commun/meubles/barriere-de-pre.json": 262,
@@ -54,10 +54,12 @@
    "donnees/commun/meubles/meule-de-foin.json": 334,
    "donnees/commun/meubles/noisetier.json": 565,
    "donnees/commun/meubles/orniere.json": 321,
+   "donnees/commun/meubles/pigeons-du-toit.json": 448,
    "donnees/commun/meubles/quai-aux-bidons.json": 789,
    "donnees/commun/meubles/reglisse-a-traire.json": 317,
    "donnees/commun/meubles/reglisse.json": 471,
    "donnees/commun/meubles/ronces-de-la-ferme.json": 328,
+   "donnees/commun/meubles/tas-de-fumier.json": 330,
    "donnees/commun/meubles/tas-de-pierres.json": 328,
    "donnees/commun/meubles/trefle.json": 309,
    "donnees/commun/meubles/veau.json": 462,
@@ -78,11 +80,12 @@
    "donnees/commun/ressources/orniere.json": 403,
    "donnees/commun/ressources/quai-aux-bidons.json": 601,
    "donnees/commun/ressources/ronces-de-la-ferme.json": 797,
+   "donnees/commun/ressources/tas-de-fumier.json": 587,
    "donnees/commun/ressources/tas-de-pierres.json": 599,
    "donnees/commun/ressources/traite-cremeuse.json": 658,
    "donnees/commun/ressources/traite.json": 643,
    "donnees/commun/ressources/trefle.json": 682,
-   "carte.json (objets)": 13964,
+   "carte.json (objets)": 14397,
    "donnees/lieux/aubrune/commerces/cafe-de-la-halte.json": 1046,
    "donnees/lieux/aubrune/commerces/cour-des-delmas.json": 653,
    "donnees/lieux/aubrune/dialogues/leon-grelot.json": 790,
@@ -100,14 +103,14 @@
    "donnees/lieux/aubrune/dialogues/paulin-panier-auge-a-remplir.json": 1277,
    "donnees/lieux/aubrune/dialogues/paulin-tabouret.json": 769,
    "horaires (Léon, Margot, Paulin)": 771,
-   "plan.json (objets)": 18445
+   "plan.json (objets)": 19018
   },
   "meubles_a_briques": {
-   "a_briques": 336,
-   "a_etat": 202,
+   "a_briques": 338,
+   "a_etat": 204,
    "limite": 400,
    "ferme": {
-    "total": 30,
+    "total": 32,
     "par_type": {
      "meule-a-foin": 2,
      "banc-de-ferme": 2,
@@ -126,6 +129,7 @@
      "biscotte-a-traire": 1,
      "lune-a-traire": 1,
      "tabouret-de-ferme": 1,
+     "tas-de-fumier": 1,
      "meule-de-foin": 1,
      "bois-de-la-grange": 1,
      "tas-de-pierres": 1,
@@ -135,36 +139,37 @@
      "orniere": 1,
      "noisetier": 1,
      "linge-de-margot": 1,
+     "pigeons-du-toit": 1,
      "branches": 1,
      "laisse-de-crue": 1
     }
    }
   },
-  "reste_sous_le_plafond": 266456,
+  "reste_sous_le_plafond": 259627,
   "lots": {
-   "demarrage": 2678370,
-   "fichiers": 1543492
+   "demarrage": 2683179,
+   "fichiers": 1546524
   },
   "tailles": {
-   "sauvegarde": 432065,
-   "sauvegarde_avec_hautefonte": 505799,
-   "sauvegarde_ville_pleine": 516739,
-   "etat_du_lieu": 151147,
+   "sauvegarde": 305973,
+   "sauvegarde_avec_hautefonte": 368211,
+   "sauvegarde_ville_pleine": 379151,
+   "etat_du_lieu": 151287,
    "morceaux_du_lieu": 16,
    "commun": 818,
    "essais": "Tests  24 passed (24)"
   },
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1508 ms (valider 65, composer 50, carte brute 188, assembler 209, mettre en forme 857)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 137 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1798 ms (valider 63, composer 67, carte brute 190, assembler 223, mettre en forme 1074)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 138 ms (détail: pnpm coherence aubrune)"
   ]
  },
  "2": {
   "elements": 134,
-  "total": 138588,
+  "total": 142313,
   "detail": {
-   "briques à coder: écart des fiches": 13,
-   "manifeste des modèles": 3097,
+   "briques à coder: écart des fiches": 3739,
+   "manifeste des modèles": 3096,
    "donnees/commun/cultures/betterave.json": 475,
    "donnees/commun/meubles/auge-a-remplir.json": 326,
    "donnees/commun/meubles/banc-de-ruches.json": 604,
@@ -344,31 +349,31 @@
     }
    }
   },
-  "reste_sous_le_plafond": 196741,
+  "reste_sous_le_plafond": 190974,
   "lots": {
-   "demarrage": 2678904,
-   "fichiers": 1569595
+   "demarrage": 2683608,
+   "fichiers": 1571529
   },
   "tailles": {
-   "sauvegarde": 443370,
-   "sauvegarde_avec_hautefonte": 519115,
-   "sauvegarde_ville_pleine": 530055,
+   "sauvegarde": 316953,
+   "sauvegarde_avec_hautefonte": 380320,
+   "sauvegarde_ville_pleine": 391260,
    "etat_du_lieu": 162990,
    "morceaux_du_lieu": 17,
    "commun": 818,
-   "essais": "Tests  1 failed | 23 passed (24) ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯"
+   "essais": "Tests  24 passed (24)"
   },
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1953 ms (valider 75, composer 58, carte brute 242, assembler 215, mettre en forme 1206)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 139 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1751 ms (valider 84, composer 73, carte brute 200, assembler 222, mettre en forme 982)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 132 ms (détail: pnpm coherence aubrune)"
   ]
  },
  "3": {
   "elements": 136,
-  "total": 149707,
+  "total": 152446,
   "detail": {
-   "briques à coder: écart des fiches": -131,
-   "manifeste des modèles": 3097,
+   "briques à coder: écart des fiches": 3595,
+   "manifeste des modèles": 3096,
    "donnees/commun/cultures/betterave.json": 475,
    "donnees/commun/meubles/ardoise-du-troupeau.json": 490,
    "donnees/commun/meubles/auge-a-remplir.json": 326,
@@ -472,7 +477,7 @@
    "donnees/lieux/aubrune/dialogues/margot-brume-claire.json": 581,
    "donnees/lieux/aubrune/dialogues/margot-brume-fin.json": 466,
    "donnees/lieux/aubrune/dialogues/margot-brume-levee.json": 594,
-   "donnees/lieux/aubrune/dialogues/margot-brume.json": 732,
+   "donnees/lieux/aubrune/dialogues/margot-brume.json": 961,
    "donnees/lieux/aubrune/dialogues/margot-fond-du-bidon.json": 853,
    "donnees/lieux/aubrune/dialogues/margot-panier-cageot.json": 1260,
    "donnees/lieux/aubrune/dialogues/margot-panier-d-osier.json": 714,
@@ -496,7 +501,7 @@
    "horaires (Léon, Margot, Paulin)": 1505,
    "donnees/lieux/aubrune/nature.json": 684,
    "plan.json (objets)": 42385,
-   "donnees/lieux/aubrune/quetes/la-brume.json": 3584
+   "donnees/lieux/aubrune/quetes/la-brume.json": 2369
   },
   "meubles_a_briques": {
    "a_briques": 392,
@@ -560,23 +565,23 @@
     }
    }
   },
-  "reste_sous_le_plafond": 185622,
+  "reste_sous_le_plafond": 180841,
   "lots": {
-   "demarrage": 2678904,
-   "fichiers": 1576055
+   "demarrage": 2683608,
+   "fichiers": 1577499
   },
   "tailles": {
-   "sauvegarde": 443280,
-   "sauvegarde_avec_hautefonte": 520376,
-   "sauvegarde_ville_pleine": 531316,
+   "sauvegarde": 316799,
+   "sauvegarde_avec_hautefonte": 381013,
+   "sauvegarde_ville_pleine": 391953,
    "etat_du_lieu": 163038,
    "morceaux_du_lieu": 17,
    "commun": 818,
-   "essais": "Tests  2 failed | 22 passed (24) ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯"
+   "essais": "Tests  24 passed (24)"
   },
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 2666 ms (valider 98, composer 93, carte brute 258, assembler 235, mettre en forme 1757)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 151 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1753 ms (valider 68, composer 69, carte brute 184, assembler 198, mettre en forme 1077)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 156 ms (détail: pnpm coherence aubrune)"
   ]
  },
  "vues": [
@@ -764,11 +769,11 @@
   }
  ],
  "decors": {
-  "libre": 150116,
+  "libre": 1560488,
   "reste": {
-   "1": 3386,
-   "2": -28797,
-   "3": -28797
+   "1": 1405758,
+   "2": 1381575,
+   "3": 1381575
   }
  }
 }
