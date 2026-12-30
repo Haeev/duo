@@ -1,173 +1,108 @@
-// GABARIT: une manche d'audience (PROTOTYPE, 2026-12-30): deux joueurs répondent à deux sièges.
-// L'un est à la barre: il entend les questions, tend les papiers. L'autre est au dossier, derrière
-// une cloison: il a les six papiers et lit la feuille des sièges par-dessus leur épaule.
-// Pas encore de `pnpm nouveau audience`: ni lieu ni quête ne s'en sert. Essai: `pnpm dev`, puis
-// /src/interface/audience/demo/a-deux.html (robots: #robot).
-// Schéma et contrôles: src/simulation/audience/fiche.ts. Réglages: reglages.ts, même dossier.
-// TOUS LES TEXTES SONT DES TEXTES DE TRAVAIL: ni l'histoire ni l'écriture ne les ont validés.
+// GABARIT: une manche de conseil à deux postes (PROTOTYPE, 2026-12-30). Un joueur au pupitre entend
+// les cornets et choisit une phrase; l'autre, dans la salle, lit les feuilles et apporte une chose.
+// Source: docs/jeux/jeu-1/refonte/hautefonte/13-fiche-prototype-conseil.md (elle fait foi).
+// Pas encore de `pnpm nouveau audience`: ni lieu ni quête ne s'en sert. Schéma et contrôles:
+// src/simulation/audience/fiche.ts. Essai: voir le README de ce même dossier.
+// TEXTES DE TRAVAIL. Viennent de la fiche: questions, cornets, notes, phrases, choses. Ajoutés pour
+// l'essai, à écrire par l'histoire: les secondes formulations, les répliques et les sièges au repos.
 {
   "schema": 1,
   // À quoi sert la manche dans l'histoire.
-  "pourquoi": "Manche 1: établir que la ligne n'a jamais été fermée. Deux sièges: l'écrit, la mémoire.",
-  "title": "Est-elle fermée ?",
-  // Deux sièges, un à chaque bout de la salle. Chaque texte: 60 caractères au plus, lu debout.
+  "pourquoi": "Manche 1 du prototype: quatre questions, un échange de postes, une minute libre, un vote.",
+  // Les sept sièges, de gauche à droite. `idleHorn` et `idleNote`: ce qu'on y entend et ce qu'on y
+  // lit quand il n'attend rien; de quoi patienter, jamais une réponse. `wants`: les questions qui
+  // font sa voix (toutes); [] : il vote pour; null : il vote contre quoi qu'il arrive.
   "seats": [
-    {
-      "id": "quesnel",
-      "name": "Me Quesnel",
-      // Il écoute; il se lasse; il a fermé son carnet. Aucune jauge: ces trois poses la remplacent.
-      "poses": ["Le stylo levé.", "Il remonte sa montre.", "Son carnet est fermé."],
-      // Sur un papier qui ne répond pas à sa question.
-      "wrong": [
-        "C'est exact. Ce n'est pas ma question.",
-        "Très beau papier. Un autre ?",
-        "Je l'ai déjà lu. Je l'avais signé.",
-      ],
-      // Quand on le fait patienter, papier en moins.
-      "talk": ["Je note que vous cherchez.", "Je note que vous cherchez encore.", "Je n'ai plus de place."],
-      "lost": "Sans réponse. Je l'écris comme tel.",
-    },
-    {
-      "id": "eleonore",
-      "name": "Mme de Saint-Vallier",
-      "poses": ["Elle vous regarde bien.", "Ses yeux se ferment.", "Elle dort."],
-      "wrong": [
-        "C'est charmant. Et pour ma question ?",
-        "On dirait la voix de mon notaire.",
-        "Relisez-le moins fort, il est ennuyeux.",
-      ],
-      "talk": ["Je ne dormais pas.", "Je réfléchissais, les yeux fermés.", "Hm ? Oui. Le vestiaire est à gauche."],
-      "lost": "...",
-    },
+    { "id": "quesnel", "name": "Me Quesnel", "idleHorn": "(il compte des pages)", "idleNote": "Des traits bien droits, rien d'autre.", "wants": ["un"] },
+    { "id": "melinand", "name": "Mme Mélinand", "idleHorn": "(elle fredonne un indicatif)", "idleNote": "Un plan de rails, très propre.", "wants": ["deux"] },
+    { "id": "fernande", "name": "Mme Lormeau", "idleHorn": "(une eau qui coule, au loin)", "idleNote": "Elle a plié sa feuille en quatre.", "wants": ["quatre"] },
+    { "id": "valcourt", "name": "M. Valcourt", "idleHorn": "(un soupir, puis un autre)", "idleNote": "Il a écrit « lundi », et l'a rayé.", "wants": ["six", "quatre"] },
+    { "id": "vaucelle", "name": "M. Vaucelle", "idleHorn": "(une machine à calculer)", "idleNote": "Une addition. Elle est juste.", "wants": null },
+    { "id": "hortense", "name": "Mme Galtier", "idleHorn": "(un éventail)", "idleNote": "Une robe, vue de dos.", "wants": [] },
+    { "id": "eleonore", "name": "Mme de Saint-Vallier", "idleHorn": "(une respiration lente)", "idleNote": "La page est blanche.", "wants": [] },
   ],
-  // Six papiers, quatre lignes au plus chacun. On n'en montre qu'une ligne à la fois.
-  "papers": [
-    {
-      "id": "ordre",
-      "name": "L'ordre 87/512",
-      "lines": [
-        { "id": "objet", "text": "Objet : suppression du train de nuit." },
-        { "id": "recu", "text": "Reçu à 23 h 40." },
-        { "id": "vote", "text": "Vote du conseil : (case vide)." },
-        { "id": "bureau", "text": "Établi au bureau 512." },
-      ],
-    },
-    {
-      "id": "seance",
-      "name": "Le procès-verbal",
-      "lines": [
-        { "id": "ouverte", "text": "Séance ouverte à 20 h." },
-        { "id": "points", "text": "Votés : chauffage, moquette, papiers gras." },
-        { "id": "levee", "text": "Séance levée à 22 h 15." },
-        { "id": "train", "text": "Train de nuit : néant." },
-      ],
-    },
-    {
-      "id": "presence",
-      "name": "La feuille de présence",
-      "lines": [
-        { "id": "compte", "text": "Six conseillers sur sept." },
-        { "id": "retard", "text": "M. Valcourt : arrivé à 21 h." },
-        { "id": "eleonore", "text": "Mme de Saint-Vallier : présente, assoupie." },
-        { "id": "depart", "text": "Dernier manteau rendu à 22 h 20." },
-      ],
-    },
-    {
-      "id": "registre",
-      "name": "Le registre d'Aubrune",
-      "lines": [
-        { "id": "nuit", "text": "Cette nuit-là : passé, trois voyageurs." },
-        { "id": "vote", "text": "« Suppression ordonnée. Non votée. »" },
-        { "id": "lendemain", "text": "Lendemain : barrière graissée, personne." },
-      ],
-    },
-    {
-      "id": "indicateur",
-      "name": "L'Indicateur",
-      "lines": [
-        { "id": "tram", "text": "Rame de 21 h 12 : supprimée." },
-        { "id": "nuit", "text": "Train de nuit : circule, sauf avis voté." },
-        { "id": "valable", "text": "Valable jusqu'au prochain Indicateur." },
-      ],
-    },
-    {
-      "id": "reglement",
-      "name": "Le règlement 31",
-      "lines": [
-        { "id": "vote", "text": "Une halte se ferme par un vote." },
-        { "id": "ordre", "text": "Un ordre seul suspend. Il ne ferme pas." },
-        { "id": "porte", "text": "Ce livre ne sert pas à caler les portes." },
-      ],
-    },
-  ],
-  // La question (barre) et la note (dossier) laissent chacune plusieurs lignes possibles; ensemble,
-  // une seule: `fitsAsk` et `fitsNote` le disent, le contrôle le vérifie. C'est ce qui fait parler.
+  // L'ouverture apprend les postes: trois tours de cornet, le dernier chez ce siège.
+  "opening": { "last": "eleonore", "heard": "Allô ?" },
+  // La question qui se rattrape à part pendant la minute libre (deux autres au plus).
+  "always": "six",
+  // Variante « paire »: ce que dit un siège quand la réponse ne va pas, sans dire quelle moitié.
+  "mismatch": "Ces deux-là ne vont pas ensemble.",
+  // Quatre questions, dans l'ordre. L'échange des postes vient après la deuxième.
   "questions": [
     {
-      "id": "fin-de-seance",
+      "id": "un",
       "seat": "quesnel",
-      "ask": "Donnez-moi une heure. La bonne.",
-      "note": "« Le conseil, encore assis ? »",
-      "fitsAsk": ["seance.levee", "seance.ouverte", "ordre.recu", "presence.depart", "presence.retard"],
-      "fitsNote": ["seance.levee", "presence.compte"],
-      "answer": "seance.levee",
-      "thanks": "22 h 15. Après, il n'y a plus de conseil.",
-      "pourquoi": "Passé cette heure, plus personne ne pouvait voter.",
+      // Tout haut: les deux l'entendent. Ne doit suffire à aucune des deux moitiés.
+      "loud": "« Non votée. » C'est l'auteur qui l'écrit. Cela ne me suffit pas.",
+      // Au cornet, pour le pupitre: quoi APPORTER. Puis redit autrement après 40 s sans geste.
+      "horn": ["Un papier qui ne soit pas de sa main.", "Quelqu'un d'autre a dû l'écrire aussi."],
+      // Sur sa feuille, pour la salle: quoi RÉPONDRE. Puis redit autrement.
+      "note": ["« l'ordre : arrivé quand ? »", "Il a dessiné une pendule sur l'ordre."],
+      // Le juste d'abord; le jeu les mélange. Trois phrases vraies, polies, de même longueur.
+      "lines": ["L'ordre est arrivé à 23 h 40.", "La séance a été levée à 22 h 15.", "La séance a ouvert à 20 h 30."],
+      // Trois choses de la même famille.
+      "things": ["les procès-verbaux", "le carnet gris", "l'ordre 87/512"],
+      // "table": des papiers; "bench": des gens, sur le banc de la galerie.
+      "from": "table",
+      // Il dit quelle moitié manque.
+      "replies": {
+        "both": "Une heure et vingt-cinq minutes trop tard. Bien.",
+        "thing": "Le papier, oui. L'heure, non.",
+        "line": "L'heure, oui. Le papier, non.",
+        "none": "Ni le papier, ni l'heure.",
+      },
     },
     {
-      "id": "arrivee-de-l-ordre",
-      "seat": "quesnel",
-      "ask": "À quelle heure, exactement ?",
-      "note": "« 87/512 »",
-      "fitsAsk": ["ordre.recu", "seance.levee", "seance.ouverte", "presence.depart"],
-      "fitsNote": ["ordre.objet", "ordre.recu", "ordre.vote", "ordre.bureau"],
-      "answer": "ordre.recu",
-      "thanks": "23 h 40. Tout le monde était couché.",
-      "pourquoi": "L'ordre est arrivé après la séance.",
+      "id": "deux",
+      "seat": "melinand",
+      "loud": "Votre photo, c'est peut-être la Marée.",
+      "horn": ["La liste officielle des trains, avec leurs voitures.", "Je veux voir de quoi chaque train est fait."],
+      "note": ["Des wagons dessinés, un point d'interrogation à chaque vitre.", "« des vitres : combien ? »"],
+      "lines": ["On compte neuf fenêtres.", "Il passe à 5 h 12.", "Il est crème."],
+      "things": ["la nomenclature", "l'Indicateur", "le bordereau"],
+      "from": "table",
+      "replies": {
+        "both": "La Marée n'a pas de fenêtre. Je retire.",
+        "thing": "La liste, oui. Le détail, non.",
+        "line": "Le détail, oui. La liste, non.",
+        "none": "Ni la liste, ni le détail.",
+      },
     },
     {
-      "id": "un-ordre-suffit",
-      "seat": "quesnel",
-      "ask": "Cela suffit-il à fermer une halte ?",
-      "note": "« Un ordre seul ? »",
-      "fitsAsk": ["reglement.vote", "reglement.ordre"],
-      "fitsNote": ["reglement.ordre", "ordre.vote", "registre.vote"],
-      "answer": "reglement.ordre",
-      "thanks": "Suspendue, donc. Depuis longtemps.",
-      "pourquoi": "Un ordre suspend: la halte existe toujours.",
+      "id": "quatre",
+      "seat": "fernande",
+      "loud": "Lundi, je fais comment ?",
+      "horn": ["Et c'est qui, qui me les donne ?", "Il y aura bien une main pour me les tendre."],
+      "note": ["Un torchon : « g. 4, 8 h », barré quarante fois.", "« 4 » et « 8 », et encore « 4 » et « 8 »."],
+      "lines": ["Guichet 4, à huit heures.", "Guichet 4, à midi.", "Au guichet des badges, à huit heures."],
+      "things": ["Prudence", "Valcourt", "Corbière"],
+      "from": "bench",
+      "replies": {
+        "both": "Bon. À lundi, alors.",
+        "thing": "Elle, je la connais. L'heure, non.",
+        "line": "L'heure, oui. Mais qui ?",
+        "none": "Ni qui, ni quand.",
+      },
     },
     {
-      "id": "y-etais-je",
-      "seat": "eleonore",
-      "ask": "Et moi, j'étais là ?",
-      "note": "Elle a dessiné un oreiller.",
-      "fitsAsk": ["presence.eleonore", "presence.compte"],
-      "fitsNote": ["presence.eleonore", "seance.points"],
-      "answer": "presence.eleonore",
-      "thanks": "Assoupie. Le mot est aimable.",
-      "pourquoi": "Elle siégeait déjà: elle peut dire qu'on n'a rien voté.",
-    },
-    {
-      "id": "vote-quoi",
-      "seat": "eleonore",
-      "ask": "Mais alors, qu'avons-nous voté ?",
-      "note": "« ... quelque chose de moelleux »",
-      "fitsAsk": ["seance.points", "seance.train", "ordre.vote", "registre.vote"],
-      "fitsNote": ["seance.points", "presence.eleonore"],
-      "answer": "seance.points",
-      "thanks": "La moquette ! Elle est encore là.",
-      "pourquoi": "Le conseil a voté trois choses, pas la fermeture.",
-    },
-    {
-      "id": "passe-t-il-encore",
-      "seat": "eleonore",
-      "ask": "Et il passe encore, ce train ?",
-      "note": "« sauf si »",
-      "fitsAsk": ["indicateur.nuit", "indicateur.valable", "registre.nuit", "seance.train"],
-      "fitsNote": ["indicateur.nuit", "reglement.vote"],
-      "answer": "indicateur.nuit",
-      "thanks": "Alors qu'est-ce qu'on attend ?",
-      "pourquoi": "Personne n'a jamais retiré le train de l'Indicateur.",
+      "id": "six",
+      "seat": "vaucelle",
+      "loud": "Vendons, et versons ce reste en plus. Qu'est-ce qui m'en empêche ?",
+      "horn": ["Un texte que la Ville a signé.", "Il faudrait la signature de la Ville, en bas."],
+      "note": ["Mélinand lui a passé : « fermée, art. 4 : à nous. Et ouverte ? »", "« et si elle est ouverte ? », souligné."],
+      "lines": [
+        "Ouverte, l'article 3 couvre ceux qui l'ont servie.",
+        "La suppression n'a jamais été votée.",
+        "La Ville a versé trente fois.",
+      ],
+      "things": ["la convention de 1951", "les procès-verbaux", "le rôle des pensions"],
+      "from": "table",
+      "replies": {
+        "both": "L'article 3. Je ne l'avais pas compté.",
+        "thing": "Le texte, oui. L'article, non.",
+        "line": "L'article, oui. Le texte, non.",
+        "none": "Ni le texte, ni l'article.",
+      },
     },
   ],
 }

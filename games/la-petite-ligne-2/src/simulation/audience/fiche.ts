@@ -1,94 +1,86 @@
-/** La fiche d'une manche d'audience et ses contrôles. Modèle: `donnees/_gabarits/audience.jsonc`. */
+/** La fiche d'un conseil à deux postes et ses contrôles. Modèle: `donnees/_gabarits/audience.jsonc`. */
 import * as v from 'valibot';
 import { FileVersionSchema, IdSchema, LabelSchema } from '../../donnees/schemas/communs';
 import { ROOM } from './reglages';
 
-/** Lu debout, pendant qu'un siège attend: une ligne, jamais deux phrases. */
-const Line = v.pipe(v.string(), v.minLength(2), v.maxLength(60));
-const Lines = v.pipe(v.array(Line), v.minLength(1), v.maxLength(8));
-/** `papier.ligne` */
-const RefSchema = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]*\.[a-z][a-z0-9-]*$/));
+const Line = v.pipe(v.string(), v.minLength(2), v.maxLength(120));
+/** Trois choix, le juste d'abord; le moteur les mélange. */
+const Three = v.tuple([Line, Line, Line]);
 
-export const HearingSheetSchema = v.strictObject({
+export const CouncilSheetSchema = v.strictObject({
   schema: FileVersionSchema,
   pourquoi: v.string(),
-  title: Line,
-  /** Un à chaque bout de la salle, de gauche à droite. */
   seats: v.pipe(
     v.array(
       v.strictObject({
         id: IdSchema,
         name: LabelSchema,
-        /** Ses trois poses: il écoute, il se lasse, il a fermé son carnet. */
-        poses: v.tuple([Line, Line, Line]),
-        /** Ce qu'il dit d'un papier qui ne répond pas à sa question. */
-        wrong: Lines,
-        /** Ce qu'il répond quand on le fait patienter. */
-        talk: Lines,
-        /** Ce qu'il dit en fermant son carnet. */
-        lost: Line,
+        /** Entendu dans son cornet, vu de près sur sa feuille, quand il n'a rien demandé. */
+        idleHorn: Line,
+        idleNote: Line,
+        /** Questions qui font sa voix; `null`: il vote contre quoi qu'il arrive. */
+        wants: v.nullable(v.array(IdSchema)),
       }),
     ),
-    v.length(2),
+    v.length(ROOM.seats.length),
   ),
-  papers: v.pipe(
-    v.array(
-      v.strictObject({
-        id: IdSchema,
-        name: LabelSchema,
-        lines: v.pipe(
-          v.array(v.strictObject({ id: IdSchema, text: Line })),
-          v.minLength(2),
-          v.maxLength(4),
-        ),
-      }),
-    ),
-    v.length(ROOM.papers.length),
-  ),
+  /** Le siège du dernier tour de cornet de l'ouverture, et ce qu'on y entend. */
+  opening: v.strictObject({ last: IdSchema, heard: Line }),
   questions: v.pipe(
     v.array(
       v.strictObject({
         id: IdSchema,
         seat: IdSchema,
-        /** Entendue à la barre seulement. */
-        ask: Line,
-        /** Griffonnée par le siège: lue de dos, côté dossier seulement. */
-        note: Line,
-        /** Les lignes qui iraient à qui n'a que la question, puis à qui n'a que la note. */
-        fitsAsk: v.array(RefSchema),
-        fitsNote: v.array(RefSchema),
-        answer: RefSchema,
-        thanks: Line,
-        pourquoi: v.string(),
+        /** Dit tout haut, aux deux. */
+        loud: Line,
+        /** Au cornet, pour le pupitre seul: quoi apporter. Puis la même chose, autrement. */
+        horn: v.tuple([Line, Line]),
+        /** Sur sa feuille, pour la salle seule: quoi répondre. Puis la même chose, autrement. */
+        note: v.tuple([Line, Line]),
+        lines: Three,
+        things: Three,
+        /** Des papiers sur la table, ou des gens sur le banc. */
+        from: v.picklist(['table', 'bench']),
+        replies: v.strictObject({ both: Line, thing: Line, line: Line, none: Line }),
       }),
     ),
-    v.minLength(1),
+    v.length(4),
   ),
+  /** La question qui se rattrape à part, sans compter dans les autres. */
+  always: IdSchema,
+  /** Variante `paire`: la seule réplique d'une réponse qui ne va pas, quelle que soit la moitié. */
+  mismatch: Line,
 });
-export type HearingSheet = v.InferOutput<typeof HearingSheetSchema>;
-export type Question = HearingSheet['questions'][number];
+export type CouncilSheet = v.InferOutput<typeof CouncilSheetSchema>;
+export type Question = CouncilSheet['questions'][number];
 
-/** Ce qui rend une fiche injouable, ou jouable sans se parler. */
-export function validateHearing(sheet: HearingSheet): string[] {
+/** Un choix bien plus long ou plus court que les autres se remarque: il se condamne seul. */
+const SPREAD = 2.2;
+
+export function validateCouncil(sheet: CouncilSheet): string[] {
   const errors: string[] = [];
-  const refs = new Set(sheet.papers.flatMap((p) => p.lines.map((l) => `${p.id}.${l.id}`)));
   const seats = new Set(sheet.seats.map((s) => s.id));
+  const questions = new Set(sheet.questions.map((q) => q.id));
+  if (!seats.has(sheet.opening.last)) errors.push(`ouverture: siège inconnu`);
+  if (!questions.has(sheet.always)) errors.push(`always: question inconnue`);
+  for (const seat of sheet.seats)
+    for (const id of seat.wants ?? [])
+      if (!questions.has(id)) errors.push(`${seat.id}: question inconnue « ${id} »`);
   for (const q of sheet.questions) {
     if (!seats.has(q.seat)) errors.push(`${q.id}: siège inconnu « ${q.seat} »`);
-    for (const ref of [q.answer, ...q.fitsAsk, ...q.fitsNote])
-      if (!refs.has(ref)) errors.push(`${q.id}: ligne inconnue « ${ref} »`);
-    if (new Set(q.fitsAsk).size < 2) errors.push(`${q.id}: la question suffit, sans la note`);
-    if (new Set(q.fitsNote).size < 2) errors.push(`${q.id}: la note suffit, sans la question`);
-    const both = q.fitsAsk.filter((ref) => q.fitsNote.includes(ref));
-    if (both.length !== 1 || both[0] !== q.answer)
-      errors.push(`${q.id}: la question et la note ensemble doivent désigner la seule réponse`);
+    for (const three of [q.lines, q.things]) {
+      if (new Set(three).size < 3) errors.push(`${q.id}: deux choix identiques`);
+      const sizes = three.map((t) => t.length);
+      if (three === q.lines && Math.max(...sizes) > SPREAD * Math.min(...sizes))
+        errors.push(`${q.id}: une phrase se voit à sa longueur`);
+    }
   }
   return errors;
 }
 
-export function parseHearing(value: unknown): HearingSheet {
-  const sheet = v.parse(HearingSheetSchema, value);
-  const errors = validateHearing(sheet);
+export function parseCouncil(value: unknown): CouncilSheet {
+  const sheet = v.parse(CouncilSheetSchema, value);
+  const errors = validateCouncil(sheet);
   if (errors.length > 0) throw new Error(`audience: ${errors.join('; ')}`);
   return sheet;
 }

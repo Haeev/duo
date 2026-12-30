@@ -1,233 +1,429 @@
 /**
- * Une manche d'audience, à deux postes séparés par une cloison percée d'un guichet. À la barre, on
- * entend les questions; au dossier, on a les papiers et l'on voit la feuille des sièges de dos.
- * PROTOTYPE: l'état ne vit pas encore dans le monde; rien ici n'est sauvegardé ni transmis.
+ * Le conseil à deux postes, manche 1. Au pupitre, on entend les cornets et l'on choisit une phrase;
+ * dans la salle, on lit les feuilles et l'on apporte une chose. La question part quand les deux
+ * moitiés sont prêtes. PROTOTYPE: l'état ne vit pas dans le monde, rien n'est sauvegardé.
  */
+import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { GameSystem } from '../noyau/systemes';
-import type { HearingSheet, Question } from './fiche';
-import { ATTENTION, ROOM, type HearingRules } from './reglages';
+import type { CouncilSheet, Question } from './fiche';
+import { draw } from './hasard';
+import { BLOWS, FREE_MAX, HELP, ROOM, SPEECH, type Variant } from './reglages';
 
-export { parseHearing, validateHearing } from './fiche';
+export { parseCouncil, validateCouncil } from './fiche';
 
-/** Branché plus tard sur les pas du jeu; le prototype appelle `stepHearing` lui-même. */
+/** Branché plus tard sur les pas du jeu; le prototype appelle `stepCouncil` lui-même. */
 export const system: GameSystem | undefined = undefined;
 
-export const POSTS = ['barre', 'dossier'] as const;
-export type Post = (typeof POSTS)[number];
-
-export interface HeldPaper {
-  readonly paper: number;
-  /** La ligne que l'on montre du doigt. */
-  line: number;
+export type Half = 'line' | 'thing';
+export interface OpenHalf {
+  readonly player: PlayerIndex;
+  /** L'ordre d'affichage des trois choix: rangs dans la fiche, où 0 est le juste. */
+  readonly order: readonly number[];
+  /** Le choix en cours, puis confirmé (rang dans la fiche). */
+  choice: number | null;
+  ready: boolean;
+  /** Dernier geste de ce joueur sur cette moitié. */
+  touched: number;
+  /** Le faux que le conseiller a écarté. */
+  struck: number | null;
 }
 export interface OpenQuestion {
   readonly question: Question;
   readonly seat: number;
-  readonly since: number;
-  /** Secondes d'attention restantes; `null`: il attend sans se lasser. */
-  attention: number | null;
-  talks: number;
+  readonly halves: Record<Half, OpenHalf>;
 }
-export interface Speech {
-  readonly text: string;
-  /** La ligne qu'il relit à voix haute avant de répondre. */
-  readonly quote: string | null;
-  until: number;
+export interface Answered {
+  line: boolean;
+  thing: boolean;
+  /** Rejouée pendant la minute libre. */
+  retried: boolean;
 }
-export interface Body {
+export type Phase = 'ouverture' | 'questions' | 'echange' | 'libre' | 'vote' | 'fin';
+export interface Point {
   x: number;
-  facing: -1 | 1;
+  y: number;
 }
-export interface Hearing {
-  readonly sheet: HearingSheet;
-  readonly rules: HearingRules;
+/** Ce qu'une salle tient: une chose d'une question. */
+export interface Held {
+  readonly question: string;
+  readonly thing: number;
+}
+export interface Entry {
+  readonly at: number;
+  readonly player: PlayerIndex | null;
+  readonly what: string;
+}
+export interface Council {
+  readonly sheet: CouncilSheet;
+  readonly variant: Variant;
   time: number;
-  readonly waiting: Question[];
-  nextAt: number;
+  phase: Phase;
+  /** Qui est au pupitre; l'autre est dans la salle. */
+  desk: PlayerIndex;
+  readonly bodies: readonly [Point, Point];
+  readonly held: [Held | null, Held | null];
+  /** Le cornet que chacun écoute. */
+  readonly dial: [number, number];
+  /** Appel en cours de chaque joueur, jusqu'à cette heure. */
+  readonly calls: [number, number];
+  /** Groupes de questions restant à ouvrir; `null`: l'échange des postes. */
+  readonly agenda: (readonly Question[] | null)[];
   readonly open: OpenQuestion[];
-  readonly closed: { readonly id: string; readonly seat: number; readonly won: boolean }[];
-  readonly speech: (Speech | null)[];
-  readonly bodies: Record<Post, Body>;
-  readonly held: Record<Post, HeldPaper | null>;
-  wicket: HeldPaper | null;
-  /** Papiers tendus en vain. */
-  wrongs: number;
-  done: boolean;
+  readonly answers: Record<string, Answered>;
+  speech: { readonly seat: number; readonly text: string; readonly until: number } | null;
+  readonly opening: { done: number; blowing: number | null };
+  readonly swapped: [boolean, boolean];
+  readonly vote: {
+    seat: number;
+    readonly thumbs: [boolean | null, boolean | null];
+    readonly results: { readonly yes: boolean; readonly guesses: readonly [boolean, boolean] }[];
+  };
+  /** Prêt pendant que l'autre cherche: attente en cours, et la plus longue de chacun. */
+  readonly blocked: [number, number];
+  readonly blockedMax: [number, number];
+  readonly log: Entry[];
+  dice: number;
 }
 
-export interface PostInput {
-  readonly move: -1 | 0 | 1;
-  /** Appui sur la touche d'action, une fois. */
+export interface CouncilInput {
+  readonly mx: number;
+  readonly my: number;
+  /** Dans la salle: prendre, poser, souffler. */
   readonly act: boolean;
-  /** Monter ou descendre d'une ligne, une fois (au dossier, un papier en main). */
-  readonly line: -1 | 0 | 1;
+  /** Tourner la molette, changer de phrase, confirmer. */
+  readonly turn: -1 | 0 | 1;
+  readonly pick: -1 | 0 | 1;
+  readonly confirm: boolean;
+  readonly call: boolean;
 }
-export const IDLE: PostInput = { move: 0, act: false, line: 0 };
+export const STILL: CouncilInput = {
+  mx: 0,
+  my: 0,
+  act: false,
+  turn: 0,
+  pick: 0,
+  confirm: false,
+  call: false,
+};
 
-/** Un tirage sans remise, reproductible: la même graine donne la même manche chez les deux. */
-function draw<T>(items: readonly T[], count: number, seed: number): T[] {
-  const left = [...items];
-  const out: T[] = [];
-  let state = seed >>> 0;
-  while (out.length < count && left.length > 0) {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    out.push(...left.splice(Math.floor((state / 2 ** 32) * left.length), 1));
-  }
+const other = (player: PlayerIndex): PlayerIndex => (player === 0 ? 1 : 0);
+const PLAYERS = [0, 1] as const;
+const near = (a: Point, b: { readonly x: number; readonly y: number }): boolean =>
+  Math.hypot(a.x - b.x, a.y - b.y) <= ROOM.reach;
+
+function roll(council: Council): number {
+  const drawn = draw(council.dice);
+  council.dice = drawn.state;
+  return drawn.value;
+}
+function shuffled(council: Council): number[] {
+  const left = [0, 1, 2];
+  const out: number[] = [];
+  while (left.length > 0) out.push(...left.splice(Math.floor(roll(council) * left.length), 1));
   return out;
 }
 
-export function createHearing(sheet: HearingSheet, rules: HearingRules, seed: number): Hearing {
+export function createCouncil(sheet: CouncilSheet, variant: Variant, seed: number): Council {
+  const [a, b, c, d] = sheet.questions;
+  if (a === undefined || b === undefined || c === undefined || d === undefined)
+    throw new Error('audience: quatre questions');
   return {
     sheet,
-    rules,
+    variant,
     time: 0,
-    waiting: draw(sheet.questions, rules.count, seed),
-    nextAt: 2,
+    phase: 'ouverture',
+    desk: 0,
+    bodies: [{ ...ROOM.desk }, { x: 3, y: 5.5 }],
+    held: [null, null],
+    dial: [0, 0],
+    calls: [0, 0],
+    agenda: [
+      ...(variant === 'deux' ? [[a, b]] : [[a], [b]]),
+      null,
+      ...(variant === 'apartes' ? [[c, d]] : [[c], [d]]),
+    ],
     open: [],
-    closed: [],
-    speech: [null, null],
-    bodies: {
-      barre: { x: ROOM.wicket, facing: 1 },
-      dossier: { x: ROOM.wicket, facing: 1 },
-    },
-    held: { barre: null, dossier: null },
-    wicket: null,
-    wrongs: 0,
-    done: false,
+    answers: {},
+    speech: null,
+    opening: { done: 0, blowing: null },
+    swapped: [false, false],
+    vote: { seat: 0, thumbs: [null, null], results: [] },
+    blocked: [0, 0],
+    blockedMax: [0, 0],
+    log: [],
+    dice: seed,
   };
 }
 
-const near = (x: number, spot: number): boolean => Math.abs(x - spot) <= ROOM.reach;
+function note(council: Council, player: PlayerIndex | null, what: string): void {
+  council.log.push({ at: council.time, player, what });
+}
+function say(council: Council, seat: number, text: string): void {
+  council.speech = { seat, text, until: council.time + SPEECH };
+}
+const seatOf = (council: Council, id: string): number =>
+  council.sheet.seats.findIndex((s) => s.id === id);
 
-export type Spot =
-  | { readonly kind: 'wicket' }
-  | { readonly kind: 'seat'; readonly seat: number }
-  | { readonly kind: 'paper'; readonly paper: number };
-
-/** Devant quoi se tient un poste: le même endroit de la salle n'est pas le même des deux côtés. */
-export function spotOf(hearing: Hearing, post: Post): Spot | null {
-  const { x } = hearing.bodies[post];
-  if (near(x, ROOM.wicket)) return { kind: 'wicket' };
-  const seat = ROOM.seats.findIndex((s) => near(x, s));
-  if (seat >= 0) return { kind: 'seat', seat };
-  const paper = post === 'dossier' ? ROOM.papers.findIndex((s) => near(x, s)) : -1;
-  return paper >= 0 ? { kind: 'paper', paper } : null;
+/** @param crossed en aparté: chacun tient le pupitre d'une question et la salle de l'autre. */
+function openQuestion(council: Council, question: Question, crossed: boolean): void {
+  const desk = crossed ? other(council.desk) : council.desk;
+  const half = (player: PlayerIndex): OpenHalf => ({
+    player,
+    order: shuffled(council),
+    choice: null,
+    ready: false,
+    touched: council.time,
+    struck: null,
+  });
+  const halves = { line: half(desk), thing: half(other(desk)) };
+  // La minute libre ne redemande que la moitié manquée; les deux, si l'on ne sait pas laquelle.
+  const before = council.answers[question.id];
+  if (before !== undefined && council.variant !== 'paire')
+    for (const part of ['line', 'thing'] as const)
+      if (before[part]) {
+        halves[part].choice = 0;
+        halves[part].ready = true;
+      }
+  council.open.push({ question, seat: seatOf(council, question.seat), halves });
+  note(council, null, `ouvre ${question.id}`);
 }
 
-/** Le papier est-il encore sur la table ? */
-export function onTable(hearing: Hearing, paper: number): boolean {
-  return ![hearing.wicket, hearing.held.barre, hearing.held.dossier].some(
-    (held) => held?.paper === paper,
+/** Les conseillers à qui il manque quelque chose et à qui l'on peut encore parler. */
+export function retriable(council: Council): Question[] {
+  const missed = council.sheet.questions.filter((q) => {
+    const a = council.answers[q.id];
+    return a !== undefined && !(a.line && a.thing) && !a.retried;
+  });
+  const apart = missed.filter((q) => q.id === council.sheet.always);
+  return [...apart, ...missed.filter((q) => !apart.includes(q)).slice(0, FREE_MAX)];
+}
+
+function advance(council: Council): void {
+  if (council.open.length > 0 || (council.speech?.until ?? 0) > council.time) return;
+  if (council.phase === 'libre') {
+    council.phase = 'vote';
+    return;
+  }
+  const next = council.agenda.shift();
+  if (next === null) {
+    council.phase = 'echange';
+    return;
+  }
+  if (next !== undefined) {
+    for (const [i, q] of next.entries())
+      openQuestion(council, q, council.variant === 'apartes' && next.length > 1 && i === 1);
+    return;
+  }
+  council.phase = 'libre';
+  for (const q of retriable(council)) openQuestion(council, q, false);
+}
+
+function resolve(council: Council, open: OpenQuestion): void {
+  const { question, halves } = open;
+  if (!halves.line.ready || !halves.thing.ready) return;
+  const line = halves.line.choice === 0;
+  const thing = halves.thing.choice === 0;
+  const { replies } = question;
+  const which = line && thing ? 'both' : thing ? 'thing' : line ? 'line' : 'none';
+  const blunt = council.variant === 'paire' && which !== 'both';
+  say(council, open.seat, blunt ? council.sheet.mismatch : replies[which]);
+  council.answers[question.id] = {
+    line,
+    thing,
+    retried: council.answers[question.id] !== undefined,
+  };
+  council.open.splice(council.open.indexOf(open), 1);
+  note(council, null, `${question.id}: ${which}`);
+}
+
+/** Le choix suivant dans l'ordre affiché, sans repasser par le faux écarté. */
+function pickNext(half: OpenHalf, by: -1 | 1): void {
+  const shown = half.order.filter((rank) => rank !== half.struck);
+  const at = half.choice === null ? (by > 0 ? -1 : 0) : shown.indexOf(half.choice);
+  half.choice = shown[(at + by + shown.length) % shown.length] ?? null;
+}
+
+function atDesk(council: Council, player: PlayerIndex, input: CouncilInput): void {
+  if (input.turn !== 0)
+    council.dial[player] =
+      (council.dial[player] + input.turn + ROOM.seats.length) % ROOM.seats.length;
+  // Une seule phrase à dire: les touches y vont, quel que soit le cornet écouté.
+  const mine = council.open.filter((o) => o.halves.line.player === player);
+  const open = mine.length === 1 ? mine[0] : mine.find((o) => o.seat === council.dial[player]);
+  if (open === undefined) return;
+  const half = open.halves.line;
+  if (input.turn !== 0 || input.pick !== 0 || input.confirm) half.touched = council.time;
+  if (input.pick !== 0) {
+    half.ready = false;
+    pickNext(half, input.pick);
+  }
+  if (input.confirm && half.choice !== null) {
+    half.ready = !half.ready;
+    note(council, player, `${open.question.id}: phrase ${half.ready ? 'prête' : 'reprise'}`);
+    resolve(council, open);
+  }
+}
+
+/** La chose devant laquelle on se tient, à la table ou sur le banc: une case par chose. */
+export function thingAt(council: Council, player: PlayerIndex): Held | null {
+  const body = council.bodies[player];
+  for (const from of ['table', 'bench'] as const) {
+    if (!near(body, ROOM[from])) continue;
+    const all = council.open
+      .filter((o) => o.question.from === from && o.halves.thing.player === player)
+      .flatMap((o) =>
+        o.halves.thing.order
+          .filter((rank) => rank !== o.halves.thing.struck)
+          .map((thing): Held => ({ question: o.question.id, thing })),
+      );
+    if (all.length === 0) return null;
+    const share = (body.x - ROOM[from].x + ROOM.reach) / (2 * ROOM.reach);
+    return all[Math.min(all.length - 1, Math.max(0, Math.floor(share * all.length)))] ?? null;
+  }
+  return null;
+}
+
+function inHall(council: Council, player: PlayerIndex, input: CouncilInput): void {
+  if (!input.act) return;
+  const body = council.bodies[player];
+  const seat = ROOM.seats.findIndex((s) => near(body, s));
+  const thing = thingAt(council, player);
+  if (thing !== null) {
+    const same =
+      council.held[player]?.thing === thing.thing &&
+      council.held[player].question === thing.question;
+    council.held[player] = same ? null : thing;
+    const half = council.open.find((o) => o.question.id === thing.question)?.halves.thing;
+    if (half !== undefined) half.touched = council.time;
+    return;
+  }
+  const open = council.open.find((o) => o.seat === seat);
+  const half = open?.halves.thing;
+  if (open === undefined || half?.player !== player) return;
+  const held = council.held[player];
+  if (held === null) {
+    if (!half.ready || half.choice === null) return;
+    council.held[player] = { question: open.question.id, thing: half.choice };
+    half.choice = null;
+    half.ready = false;
+  } else if (held.question === open.question.id) {
+    half.choice = held.thing;
+    half.ready = true;
+    council.held[player] = null;
+    note(council, player, `${open.question.id}: chose posée`);
+  }
+  half.touched = council.time;
+  resolve(council, open);
+}
+
+function opening(council: Council, inputs: readonly [CouncilInput, CouncilInput]): void {
+  const { desk } = council;
+  const hall = other(desk);
+  const last = seatOf(council, council.sheet.opening.last);
+  const isLast = council.opening.done === BLOWS - 1;
+  if (inputs[hall].act) {
+    const seat = ROOM.seats.findIndex((s) => near(council.bodies[hall], s));
+    if (seat >= 0 && (!isLast || seat === last)) council.opening.blowing = seat;
+  }
+  if (inputs[desk].turn !== 0)
+    council.dial[desk] =
+      (council.dial[desk] + inputs[desk].turn + ROOM.seats.length) % ROOM.seats.length;
+  if (!inputs[desk].confirm || council.opening.blowing !== council.dial[desk]) return;
+  council.opening.done += 1;
+  council.opening.blowing = null;
+  if (council.opening.done < BLOWS) return;
+  say(council, last, council.sheet.opening.heard);
+  council.phase = 'questions';
+}
+
+function exchange(council: Council, inputs: readonly [CouncilInput, CouncilInput]): void {
+  const desk = other(council.desk);
+  const hall = council.desk;
+  if (inputs[desk].act && near(council.bodies[desk], ROOM.desk)) council.swapped[desk] = true;
+  if (inputs[hall].act && near(council.bodies[hall], ROOM.table)) council.swapped[hall] = true;
+  if (!council.swapped[0] || !council.swapped[1]) return;
+  council.desk = desk;
+  Object.assign(council.bodies[desk], ROOM.desk);
+  council.phase = 'questions';
+}
+
+/** La voix d'un siège: tout ce qu'il demandait, ou contre. */
+export function votes(council: Council, seat: number): boolean {
+  const wants = council.sheet.seats[seat]?.wants ?? null;
+  return (
+    wants?.every((id) => council.answers[id]?.line === true && council.answers[id].thing) ?? false
   );
 }
 
-function say(hearing: Hearing, seat: number, text: string, quote: string | null = null): void {
-  hearing.speech[seat] = { text, quote, until: hearing.time + ATTENTION.speaking };
-}
-
-function close(hearing: Hearing, open: OpenQuestion, won: boolean): void {
-  hearing.open.splice(hearing.open.indexOf(open), 1);
-  hearing.closed.push({ id: open.question.id, seat: open.seat, won });
-  if (hearing.open.length === 0)
-    hearing.nextAt = Math.min(hearing.nextAt, hearing.time + hearing.rules.breath);
-}
-
-const pick = (lines: readonly string[], n: number): string => lines[n % lines.length] ?? '';
-
-/** À la barre, devant un siège: tendre le papier que l'on tient, ou meubler. */
-function atSeat(hearing: Hearing, seat: number): void {
-  const open = hearing.open.find((q) => q.seat === seat);
-  const who = hearing.sheet.seats[seat];
-  if (open === undefined || who === undefined || hearing.speech[seat] !== null) return;
-  const held = hearing.held.barre;
-  if (held === null) {
-    const gain = ATTENTION.talk[Math.min(open.talks, ATTENTION.talk.length - 1)] ?? 0;
-    say(hearing, seat, pick(who.talk, open.talks));
-    open.talks += 1;
-    if (open.attention !== null && hearing.rules.patience !== null)
-      open.attention = Math.min(hearing.rules.patience, open.attention + gain);
-    return;
-  }
-  const paper = hearing.sheet.papers[held.paper];
-  const line = paper?.lines[held.line];
-  if (paper === undefined || line === undefined) return;
-  if (`${paper.id}.${line.id}` === open.question.answer) {
-    say(hearing, seat, open.question.thanks, line.text);
-    hearing.held.barre = null;
-    close(hearing, open, true);
-    return;
-  }
-  say(hearing, seat, pick(who.wrong, hearing.wrongs), line.text);
-  hearing.wrongs += 1;
-  if (open.attention !== null) open.attention -= ATTENTION.wrong;
-}
-
-function act(hearing: Hearing, post: Post): void {
-  const spot = spotOf(hearing, post);
-  const held = hearing.held[post];
-  if (spot?.kind === 'wicket') {
-    // Un seul papier passe à la fois: celui de la main contre celui du guichet.
-    hearing.held[post] = hearing.wicket;
-    hearing.wicket = held;
-  } else if (spot?.kind === 'seat' && post === 'barre') atSeat(hearing, spot.seat);
-  else if (spot?.kind === 'paper') {
-    if (held?.paper === spot.paper) hearing.held[post] = null;
-    else if (onTable(hearing, spot.paper)) hearing.held[post] = { paper: spot.paper, line: 0 };
-  }
-}
-
-function openNext(hearing: Hearing): void {
-  if (hearing.time < hearing.nextAt || hearing.open.length >= hearing.rules.openAtOnce) return;
-  const free = (q: Question): boolean => {
-    const seat = hearing.sheet.seats.findIndex((s) => s.id === q.seat);
-    return hearing.speech[seat] === null && !hearing.open.some((o) => o.seat === seat);
+function vote(council: Council, inputs: readonly [CouncilInput, CouncilInput]): void {
+  const { thumbs } = council.vote;
+  if ((council.speech?.until ?? 0) > council.time) return;
+  for (const player of PLAYERS)
+    if (inputs[player].pick !== 0) thumbs[player] = inputs[player].pick < 0;
+  if (thumbs[0] === null || thumbs[1] === null) return;
+  const yes = votes(council, council.vote.seat);
+  council.vote.results.push({ yes, guesses: [thumbs[0], thumbs[1]] });
+  council.speech = {
+    seat: council.vote.seat,
+    text: yes ? 'Pour.' : 'Contre.',
+    until: council.time + 2,
   };
-  const index = hearing.waiting.findIndex(free);
-  const [question] = index < 0 ? [] : hearing.waiting.splice(index, 1);
-  if (question === undefined) return;
-  const seat = hearing.sheet.seats.findIndex((s) => s.id === question.seat);
-  hearing.open.push({
-    question,
-    seat,
-    since: hearing.time,
-    attention: hearing.rules.patience,
-    talks: 0,
-  });
-  say(hearing, seat, question.ask);
-  hearing.nextAt = hearing.time + hearing.rules.every;
+  thumbs[0] = null;
+  thumbs[1] = null;
+  council.vote.seat += 1;
+  if (council.vote.seat === council.sheet.seats.length) council.phase = 'fin';
 }
 
-export function stepHearing(
-  hearing: Hearing,
-  inputs: Readonly<Record<Post, PostInput>>,
+/** Se déplace-t-il ? Le pupitre ne bouge pas, sauf pour changer de poste ou en aparté. */
+export function walks(council: Council, player: PlayerIndex): boolean {
+  return (
+    council.desk !== player ||
+    council.phase === 'echange' ||
+    council.open.some((o) => o.halves.thing.player === player)
+  );
+}
+
+export function stepCouncil(
+  council: Council,
+  inputs: readonly [CouncilInput, CouncilInput],
   dt: number,
 ): void {
-  if (hearing.done) return;
-  hearing.time += dt;
-  for (const [seat, speech] of hearing.speech.entries())
-    if (speech !== null && speech.until <= hearing.time) hearing.speech[seat] = null;
-  for (const post of POSTS) {
-    const input = inputs[post];
-    const body = hearing.bodies[post];
-    if (input.move !== 0) body.facing = input.move;
-    body.x = Math.min(ROOM.width, Math.max(0, body.x + input.move * ROOM.speed * dt));
-    const held = hearing.held[post];
-    if (post === 'dossier' && held !== null && input.line !== 0) {
-      const count = hearing.sheet.papers[held.paper]?.lines.length ?? 1;
-      held.line = (held.line + input.line + count) % count;
+  if (council.phase === 'fin') return;
+  council.time += dt;
+  for (const player of PLAYERS) {
+    const { mx, my, call } = inputs[player];
+    const size = Math.hypot(mx, my);
+    if (size > 0 && walks(council, player)) {
+      const body = council.bodies[player];
+      const move = (ROOM.speed * dt) / Math.max(1, size);
+      body.x = Math.min(ROOM.width, Math.max(0, body.x + mx * move));
+      body.y = Math.min(ROOM.height, Math.max(0, body.y + my * move));
     }
-    if (input.act) act(hearing, post);
+    if (call) council.calls[player] = council.time + 2;
   }
-  for (const open of [...hearing.open]) {
-    if (open.attention === null) continue;
-    if (hearing.speech[open.seat] === null) open.attention -= dt;
-    if (open.attention > 0) continue;
-    say(hearing, open.seat, hearing.sheet.seats[open.seat]?.lost ?? '');
-    close(hearing, open, false);
+  if (council.phase === 'ouverture') opening(council, inputs);
+  else if (council.phase === 'echange') exchange(council, inputs);
+  else if (council.phase === 'vote') vote(council, inputs);
+  else {
+    for (const player of PLAYERS) {
+      atDesk(council, player, inputs[player]);
+      if (walks(council, player)) inHall(council, player, inputs[player]);
+    }
+    for (const open of council.open)
+      for (const half of Object.values(open.halves))
+        if (!half.ready && half.struck === null && council.time - half.touched >= HELP.strike) {
+          const wrong = half.order.filter((rank) => rank !== 0);
+          half.struck = wrong[Math.floor(roll(council) * wrong.length)] ?? null;
+          if (half.choice === half.struck) half.choice = null;
+        }
+    advance(council);
   }
-  openNext(hearing);
-  hearing.done =
-    hearing.waiting.length === 0 &&
-    hearing.open.length === 0 &&
-    hearing.speech.every((s) => s === null);
+  for (const player of PLAYERS) {
+    const mine = council.open.flatMap((o) =>
+      Object.values(o.halves).filter((h) => h.player === player),
+    );
+    const waits = council.open.length > 0 && mine.every((h) => h.ready);
+    council.blocked[player] = waits ? council.blocked[player] + dt : 0;
+    council.blockedMax[player] = Math.max(council.blockedMax[player], council.blocked[player]);
+  }
 }

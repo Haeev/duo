@@ -1,66 +1,74 @@
 /**
- * Deux robots pour l'audience. Chacun ne lit que la vue de son poste, marche, et met à lire et à
- * parler le temps d'un humain (vitesses par caractère): c'est ce que l'essai mesure. Ce qu'ils se
- * disent à voix haute passe par `Talk`. Ils ne disent pas si c'est drôle: seulement qui attend.
+ * Deux robots pour le conseil. Chacun ne lit que sa vue; ce qui se dit à voix haute passe par
+ * `Talk`. Lire et parler prennent le temps d'un humain (vitesses supposées, par caractère). Un robot
+ * qui a l'indice choisit juste, sauf maladresse; sans l'indice, il tire au sort: ils mesurent qui
+ * attend et qui parle, jamais si les textes se devinent.
  */
-import type { BarreView, DossierView } from '../../../simulation/audience/lecture';
-import type { HearingSheet } from '../../../simulation/audience/fiche';
-import { IDLE, type PostInput } from '../../../simulation/audience/moteur';
+import type { PlayerIndex } from '../../../donnees/schemas/communs';
+import type { CouncilView } from '../../../simulation/audience/lecture';
+import { STILL, type CouncilInput } from '../../../simulation/audience/moteur';
 import { ROOM } from '../../../simulation/audience/reglages';
 
 export interface Player {
   /** Caractères lus et dits par seconde. */
   readonly read: number;
   readonly speak: number;
-  /** Se décider, à chaque choix (s). */
+  /** Se décider (s). */
   readonly think: number;
-  /** Part des choix où il se contente d'un seul des deux indices. */
+  /** Part des choix ratés malgré l'indice. */
   readonly slip: number;
 }
-export const LIVELY: Player = { read: 18, speak: 16, think: 0.6, slip: 0.05 };
-export const ORDINARY: Player = { read: 14, speak: 14, think: 1.2, slip: 0.15 };
-export const SLOW: Player = { read: 9, speak: 11, think: 2, slip: 0.25 };
+export const LIVELY: Player = { read: 18, speak: 16, think: 1, slip: 0.05 };
+export const ORDINARY: Player = { read: 14, speak: 14, think: 2, slip: 0.12 };
+export const SLOW: Player = { read: 6, speak: 8, think: 8, slip: 0.2 };
 
-export type Doing = 'marche' | 'lit' | 'parle' | 'réfléchit' | 'attend';
-/** Ce qui se dit dans la pièce: les questions entendues, et pour qui est le papier du guichet. */
-export interface Talk {
-  /** Question de chaque siège, une fois dite au dossier. */
-  readonly asks: (string | null)[];
-  /** Pour quel siège est le papier qui passe. */
-  passed: number | null;
-  /** Dernière phrase dite, pour l'écran. */
-  readonly said: { barre: string; dossier: string };
+/** `entraide`: chacun dit son indice, chacun décide sa moitié; `dicte`: le joueur 0 décide tout. */
+export type Style = 'entraide' | 'dicte' | 'muet';
+export type Doing = 'marche' | 'lit' | 'parle' | 'réfléchit' | 'patiente' | 'attend';
+
+export interface Said {
+  readonly player: PlayerIndex;
+  readonly question: string;
+  readonly kind: 'cornet' | 'feuille' | 'choix lus' | 'ordre';
+  readonly seconds: number;
 }
-/** Un duo muet: un papier passe, sans dire pour qui. */
-const NOBODY = -1;
-
+/** Ce qui a été entendu: par question, l'indice de chaque moitié, et ce que l'autre ordonne. */
+export interface Talk {
+  readonly clue: Set<string>;
+  readonly order: Map<string, number>;
+  readonly said: Said[];
+  readonly last: [string, string];
+  /** Par moitié (`un.phrase`): quand on a fini de lire ses choix, quand l'indice de l'autre arrive. */
+  readonly marks: Map<string, { seen?: number; clue?: number }>;
+}
 export const quiet = (): Talk => ({
-  asks: [null, null],
-  passed: null,
-  said: { barre: '', dossier: '' },
+  clue: new Set(),
+  order: new Map(),
+  said: [],
+  last: ['', ''],
+  marks: new Map(),
 });
 
-export interface Robot<V> {
-  decide(view: V, dt: number): PostInput;
+export interface Robot {
+  decide(view: CouncilView, dt: number): CouncilInput;
   doing: Doing;
 }
 
-/** Un robot occupé (lire, parler, réfléchir) ne fait rien d'autre jusqu'à la fin. */
-function busy(): {
-  start(doing: Doing, seconds: number, then: () => void): void;
-  tick(dt: number): Doing | null;
-} {
-  const queue: { doing: Doing; left: number; then: () => void }[] = [];
+interface Task {
+  readonly doing: Doing;
+  left: number;
+  readonly then: () => void;
+}
+function queue(): { push(task: Task): void; tick(dt: number): Doing | null } {
+  const tasks: Task[] = [];
   return {
-    start(doing, seconds, then) {
-      queue.push({ doing, left: seconds, then });
-    },
+    push: (task) => tasks.push(task),
     tick(dt) {
-      const now = queue[0];
+      const [now] = tasks;
       if (now === undefined) return null;
       now.left -= dt;
       if (now.left <= 0) {
-        queue.shift();
+        tasks.shift();
         now.then();
       }
       return now.doing;
@@ -68,212 +76,278 @@ function busy(): {
   };
 }
 
-function walk(x: number, to: number): -1 | 0 | 1 {
-  return Math.abs(x - to) < 0.12 ? 0 : x < to ? 1 : -1;
-}
-
-/** @param speaks il dit les questions au dossier; sinon l'essai mesure un duo muet. */
-export function barreRobot(who: Player, talk: Talk, speaks = true): Robot<BarreView> {
-  const hands = busy();
-  const heard: (string | null)[] = [null, null];
-  let target: number | null = null;
-  /** La ligne qu'un siège vient de refuser. */
-  let refused: string | null = null;
-  const robot: Robot<BarreView> = {
-    doing: 'attend',
-    decide(view, dt) {
-      for (const [i, seat] of view.seats.entries()) {
-        if (seat.ask === heard[i]) continue;
-        heard[i] = seat.ask;
-        talk.asks[i] = null;
-        const { ask } = seat;
-        if (ask === null) continue;
-        hands.start('lit', ask.length / who.read, () => undefined);
-        if (!speaks) continue;
-        hands.start('parle', (ask.length + seat.name.length) / who.speak, () => {
-          talk.asks[i] = ask;
-          talk.said.barre = `${seat.name} : ${ask}`;
-        });
-      }
-      const doing = hands.tick(dt);
-      if (doing !== null) {
-        robot.doing = doing;
-        return IDLE;
-      }
-      const go = (x: number): PostInput => {
-        const move = walk(view.body.x, x);
-        robot.doing = 'marche';
-        return { ...IDLE, move, act: move === 0 };
-      };
-      const waiting = view.seats.flatMap((s, i) => (s.ask === null ? [] : [i]));
-      if (view.held !== null && refused === null) {
-        if (target === null || !waiting.includes(target)) target = waiting[0] ?? null;
-        const seat = target === null ? undefined : view.seats[target];
-        if (target === null || seat === undefined) {
-          robot.doing = 'attend';
-          return { ...IDLE, move: walk(view.body.x, ROOM.wicket) };
-        }
-        const x = ROOM.seats[target] ?? 0;
-        if (walk(view.body.x, x) !== 0) return go(x);
-        // Il vient de répondre à ce papier, et ce n'était pas le bon: on le rend au dossier.
-        if (seat.speech?.quote === view.held.line) {
-          const { ask } = seat;
-          const i = target;
-          hands.start('lit', seat.speech.text.length / who.read, () => undefined);
-          refused = view.held.line;
-          talk.said.barre = 'Non, pas celui-là.';
-          if (speaks && ask !== null)
-            hands.start('parle', (18 + ask.length) / who.speak, () => {
-              talk.asks[i] = ask;
-              talk.said.barre = `Pas celui-là. ${seat.name} : ${ask}`;
-            });
-          return IDLE;
-        }
-        if (seat.speech === null) return go(x);
-        robot.doing = 'attend';
-        return IDLE;
-      }
-      // Au guichet: il rend ce qui a été refusé, il prend ce qu'on lui passe.
-      if (refused !== null || (view.wicket !== null && talk.passed !== null)) {
-        const input = go(ROOM.wicket);
-        if (input.act) {
-          refused = null;
-          target = talk.passed;
-          talk.passed = null;
-        }
-        return input;
-      }
-      // Rien à porter: il va tenir compagnie au siège qui se lasse.
-      const weary = view.seats.findIndex((s) => s.pose === 'lasse' && s.speech === null);
-      if (weary >= 0) return go(ROOM.seats[weary] ?? 0);
-      robot.doing = 'attend';
-      return { ...IDLE, move: walk(view.body.x, ROOM.wicket) };
-    },
-  };
-  return robot;
-}
-
-export function dossierRobot(
+export function createRobot(
   who: Player,
+  style: Style,
   talk: Talk,
-  sheet: HearingSheet,
   random: () => number,
-  silent = false,
-): Robot<DossierView> {
-  const hands = busy();
-  const known = new Set<number>();
-  const tried = new Set<string>();
-  /** La question en cours: d'abord la feuille, puis la ligne choisie. */
-  let job: { seat: number; ask: string | null; note: string | null; want: string | null } | null =
-    null;
-  const paperOf = (ref: string): number =>
-    sheet.papers.findIndex((p) => p.id === ref.slice(0, ref.indexOf('.')));
-  const choose = (seat: number, ask: string | null, note: string): string | null => {
-    const id = sheet.seats[seat]?.id;
-    const q = sheet.questions.find(
-      (one) => one.seat === id && one.note === note && (ask === null || one.ask === ask),
-    );
-    if (q === undefined) return null;
-    const left = q.fitsNote.filter((ref) => !tried.has(q.id + ref));
-    const slips = ask === null || random() < who.slip;
-    const want = slips ? (left[Math.floor(random() * left.length)] ?? q.answer) : q.answer;
-    tried.add(q.id + want);
-    return want;
+  /** Part des moitiés qu'un lecteur seul devine; un tiers, au sort, si l'on ne sait pas. */
+  guess: ReadonlyMap<string, number> = new Map(),
+): Robot {
+  /** Les yeux et la tête d'un côté, la voix de l'autre: on parle en marchant, pas en lisant. */
+  const head = queue();
+  const voice = queue();
+  const did = new Set<string>();
+  const wanted = new Map<string, number>();
+  let round = '';
+  const once = (key: string, run: () => void): boolean => {
+    if (did.has(key)) return false;
+    did.add(key);
+    run();
+    return true;
   };
-  const robot: Robot<DossierView> = {
+  const read = (key: string, text: string): boolean =>
+    once(`lu ${key}`, () => {
+      const doing = key.startsWith('ailleurs') ? 'patiente' : 'lit';
+      head.push({ doing, left: text.length / who.read, then: () => undefined });
+    });
+  const speak = (
+    me: PlayerIndex,
+    question: string,
+    kind: Said['kind'],
+    text: string,
+    then: () => void,
+  ): void => {
+    const seconds = text.length / who.speak;
+    voice.push({
+      doing: 'parle',
+      left: seconds,
+      then: () => {
+        talk.said.push({ player: me, question, kind, seconds });
+        talk.last[me] = text;
+        then();
+      },
+    });
+  };
+  const mark = (key: string, time: number): void => {
+    const marks = talk.marks.get(key) ?? {};
+    talk.marks.set(key, marks);
+    marks.seen ??= time;
+    if (talk.clue.has(key)) marks.clue ??= time;
+  };
+  /** Choisir parmi ce qu'on voit: avec l'indice, juste sauf maladresse; sans, à vue de nez. */
+  const choose = (key: string, ranks: readonly number[], informed: boolean): void => {
+    once(`choix ${key}`, () => {
+      head.push({
+        doing: 'réfléchit',
+        left: who.think,
+        then: () => {
+          const wrong = ranks.filter((r) => r !== 0);
+          const blind = 1 - (guess.get(key) ?? 1 / 3);
+          const miss = informed ? Math.min(who.slip, blind) : blind;
+          const from = random() < miss ? wrong : [0];
+          wanted.set(key, from[Math.floor(random() * from.length)] ?? ranks[0] ?? 0);
+        },
+      });
+    });
+  };
+
+  const robot: Robot = {
     doing: 'attend',
     decide(view, dt) {
-      const doing = hands.tick(dt);
-      if (doing !== null) {
-        robot.doing = doing;
-        return IDLE;
-      }
-      const go = (x: number, more: Partial<PostInput> = {}): PostInput => {
-        const move = walk(view.body.x, x);
+      const { me } = view;
+      const body = view.bodies[me];
+      const thinking = head.tick(dt);
+      const talking = thinking === null ? voice.tick(dt) : null;
+      robot.doing = thinking ?? talking ?? 'attend';
+      if (thinking !== null) return STILL;
+      /** Marcher jusque-là; `null` une fois arrivé. */
+      const reach = (to: { x: number; y: number }, close = 0.3): CouncilInput | null => {
+        const [dx, dy] = [to.x - body.x, to.y - body.y];
+        const far = Math.hypot(dx, dy);
+        if (far <= close) return null;
         robot.doing = 'marche';
-        return { ...IDLE, move, ...(move === 0 ? { act: true, ...more } : {}) };
+        return { ...STILL, mx: dx / far, my: dy / far };
       };
-      if (job === null) {
-        // Muet, il va voir lui-même si l'un des deux a écrit quelque chose.
-        const seat = talk.asks.findIndex((a) => a !== null);
-        if (seat < 0 && !silent) {
-          robot.doing = 'attend';
-          return IDLE;
+      const tune = (seat: number): CouncilInput | null => {
+        if (view.dial === seat) return null;
+        if (robot.doing === 'attend') robot.doing = 'marche';
+        return clock(view.time) ? { ...STILL, turn: view.dial < seat ? 1 : -1 } : STILL;
+      };
+      const seatAt = (i: number): { x: number; y: number } => ROOM.seats[i] ?? ROOM.desk;
+
+      if (view.speech !== null)
+        read(`réplique ${view.speech.text}${String(view.vote.seat)}`, view.speech.text);
+      if (view.phase === 'ouverture') {
+        const { done, mustBlow } = view.opening;
+        if (!view.atDesk) {
+          const seat = mustBlow ?? [4, 1][done] ?? 0;
+          const move = reach(seatAt(seat), 0.5);
+          if (move !== null) return move;
+          return did.has(`souffle ${String(done)}`)
+            ? STILL
+            : (once(`souffle ${String(done)}`, () => undefined), { ...STILL, act: true });
         }
-        job = {
-          seat: seat < 0 ? look : seat,
-          ask: talk.asks[seat] ?? null,
-          note: null,
-          want: null,
-        };
-        look = 1 - look;
+        if (view.horn?.startsWith('F') === true) {
+          if (talking !== null || !clock(view.time)) return STILL;
+          return { ...STILL, confirm: true };
+        }
+        robot.doing = 'marche';
+        return clock(view.time) ? { ...STILL, turn: 1 } : STILL;
       }
-      const now = job;
-      if (now.want === null) {
-        const x = ROOM.seats[now.seat] ?? 0;
-        if (walk(view.body.x, x) !== 0) return { ...go(x), act: false };
-        const text = view.note?.text ?? '';
-        if (text === '') {
-          job = null;
-          return IDLE;
-        }
-        hands.start('lit', text.length / who.read, () => undefined);
-        hands.start('réfléchit', who.think, () => {
-          now.want = choose(now.seat, now.ask, text);
-          if (now.want === null) job = null;
+      if (view.phase === 'echange') {
+        if (view.swapped) return STILL;
+        return reach(view.atDesk ? ROOM.table : ROOM.desk, 0.5) ?? { ...STILL, act: true };
+      }
+      if (view.phase === 'vote') {
+        if (view.vote.mine !== null || view.speech !== null) return STILL;
+        const key = `pouce ${String(view.vote.seat)}`;
+        once(key, () => {
+          head.push({ doing: 'réfléchit', left: who.think, then: () => undefined });
         });
-        return IDLE;
+        return { ...STILL, pick: random() < 0.6 ? -1 : 1 };
       }
-      const paper = paperOf(now.want);
-      if (view.held === null) {
-        // Il ne sait pas encore ce que disent les papiers: il en ouvre d'autres en chemin.
-        const next = known.has(paper) ? paper : firstUnread(view, paper);
-        if (view.papers[next]?.here === false) {
-          // Le bon papier est de l'autre côté, ou au guichet: il le reprend quand il revient.
-          if (view.wicket === sheet.papers[next]?.name) return go(ROOM.wicket);
-          robot.doing = 'attend';
-          return IDLE;
+
+      // La minute libre repose les mêmes questions: ce qu'on en savait reste su, on rechoisit.
+      const boss = style === 'dicte' && me === 0;
+      const servant = style === 'dicte' && me === 1;
+      if (view.phase !== round) {
+        round = view.phase;
+        for (const key of [...did]) if (/^(choix|ordre|dit)/.test(key)) did.delete(key);
+        wanted.clear();
+        talk.order.clear();
+      }
+      for (const q of view.loud) if (read(`${q.id} haut`, q.text)) return STILL;
+
+      for (const half of view.lines) {
+        if (half.ready) continue;
+        const key = `${half.id}.phrase`;
+        if (!did.has(`lu ${half.id} cornet`)) {
+          const turn = tune(half.seat);
+          if (turn !== null) return turn;
+          read(`${half.id} cornet`, view.horn ?? '');
+          return STILL;
         }
-        return go(ROOM.papers[next] ?? 0);
+        if (style !== 'muet')
+          once(`dit ${half.id} cornet`, () => {
+            const heard = `Il veut : ${view.horn ?? ''}`;
+            speak(me, half.id, 'cornet', heard, () => talk.clue.add(`${half.id}.chose`));
+          });
+        const texts = half.choices.map((c) => c.text).join(' ');
+        if (read(`${half.id} phrases`, texts)) return STILL;
+        if (servant)
+          once(`dit ${half.id} phrases`, () => {
+            speak(me, half.id, 'choix lus', texts, () => talk.clue.add(`${half.id}.lu`));
+          });
+        mark(key, view.time);
+        const ranks = half.choices.map((c) => c.rank);
+        const order = talk.order.get(key);
+        if (servant) {
+          if (order === undefined) continue;
+          wanted.set(key, order);
+        } else if (style === 'muet') choose(key, ranks, false);
+        else if (talk.clue.has(key)) choose(key, ranks, true);
+        const want = wanted.get(key);
+        if (want === undefined) continue;
+        const turn = tune(half.seat);
+        if (turn !== null) return turn;
+        if (!clock(view.time)) return STILL;
+        return half.choice === want ? { ...STILL, confirm: true } : { ...STILL, pick: 1 };
       }
-      const { held } = view;
-      if (!known.has(held.paper)) {
-        known.add(held.paper);
-        hands.start('lit', held.lines.join('').length / who.read, () => undefined);
-        return IDLE;
+
+      for (const half of view.things) {
+        const key = `${half.id}.chose`;
+        // Celui qui dicte choisit aussi la phrase de l'autre, dès qu'on la lui a lue.
+        if (
+          boss &&
+          !did.has(`ordre ${half.id}`) &&
+          talk.clue.has(`${half.id}.lu`) &&
+          (did.has(`lu ${half.id} feuille`) || view.phase === 'libre')
+        ) {
+          choose(`${half.id}.phrase`, [0, 1, 2], true);
+          const line = wanted.get(`${half.id}.phrase`);
+          if (line === undefined) return STILL;
+          once(`ordre ${half.id}`, () => {
+            speak(me, half.id, 'ordre', 'Dis la deuxième.', () =>
+              talk.order.set(`${half.id}.phrase`, line),
+            );
+          });
+        }
+        if (half.ready) continue;
+        if (!did.has(`lu ${half.id} feuille`)) {
+          const move = reach(seatAt(half.seat), 0.6);
+          if (move !== null) return move;
+          read(`${half.id} feuille`, view.note?.text ?? '');
+          return STILL;
+        }
+        if (style !== 'muet')
+          once(`dit ${half.id} feuille`, () => {
+            // Le texte exact est parti avec la lecture; à voix haute, on le redit en entier.
+            speak(me, half.id, 'feuille', `Sur sa feuille : ${view.note?.text ?? ''}`, () =>
+              talk.clue.add(`${half.id}.phrase`),
+            );
+          });
+        if (view.held?.question === half.id) {
+          const move = reach(seatAt(half.seat), 0.5);
+          return move ?? { ...STILL, act: true };
+        }
+        const move = reach(ROOM[half.from], 0.7);
+        if (move !== null && !did.has(`lu ${half.id} choses`)) return move;
+        const all = view.offered.filter((o) => o.id === half.id);
+        const names = all.map((o) => o.text).join(', ');
+        if (all.length > 0 && read(`${half.id} choses`, names)) return STILL;
+        if (servant)
+          once(`dit ${half.id} choses`, () => {
+            speak(me, half.id, 'choix lus', names, () => talk.clue.add(`${half.id}.lu`));
+          });
+        if (did.has(`lu ${half.id} choses`)) mark(key, view.time);
+        if (servant) {
+          const order = talk.order.get(key);
+          if (order === undefined) continue;
+          wanted.set(key, order);
+        } else if (style === 'muet')
+          choose(key, all.length > 0 ? all.map((o) => o.rank) : [0, 1, 2], false);
+        else if (talk.clue.has(key))
+          choose(key, all.length > 0 ? all.map((o) => o.rank) : [0, 1, 2], true);
+        const want = wanted.get(key);
+        if (want === undefined) continue;
+        if (move !== null) return move;
+        if (view.offered.some((o) => o.id === half.id && o.rank === want && o.here))
+          return { ...STILL, act: true };
+        // Devant la table: on glisse d'une chose à la voisine.
+        const at = view.offered.findIndex((o) => o.id === half.id && o.rank === want);
+        const x =
+          ROOM[half.from].x - ROOM.reach + ((at + 0.5) * 2 * ROOM.reach) / view.offered.length;
+        return reach({ x, y: ROOM[half.from].y }, 0.04) ?? STILL;
       }
-      if (held.paper !== paper) return go(ROOM.papers[held.paper] ?? 0);
-      const line =
-        sheet.papers[paper]?.lines.findIndex(
-          (l) => `${sheet.papers[paper]?.id ?? ''}.${l.id}` === now.want,
-        ) ?? 0;
-      if (held.line !== line) {
-        hands.start('réfléchit', 0.25, () => undefined);
-        return { ...IDLE, line: 1 };
+      // Celui qui dicte au pupitre ordonne aussi la chose à prendre.
+      if (boss)
+        for (const half of view.lines)
+          if (talk.clue.has(`${half.id}.lu`) && !did.has(`ordre ${half.id}`)) {
+            choose(`${half.id}.chose`, [0, 1, 2], true);
+            const thing = wanted.get(`${half.id}.chose`);
+            if (thing === undefined) return STILL;
+            once(`ordre ${half.id}`, () => {
+              speak(me, half.id, 'ordre', 'Prends le deuxième.', () =>
+                talk.order.set(`${half.id}.chose`, thing),
+              );
+            });
+          }
+
+      // Rien à faire: écouter un autre cornet, ou aller lire une autre feuille.
+      if (robot.doing !== 'attend' || view.loud.length === 0) return STILL;
+      const elsewhere = ROOM.seats.findIndex(
+        (_, i) => !view.loud.some((q) => q.seat === i) && !did.has(`lu ailleurs ${String(i)}`),
+      );
+      if (elsewhere < 0) return STILL;
+      robot.doing = 'patiente';
+      if (view.lines.length > 0) {
+        if (view.dial !== elsewhere) return clock(view.time) ? { ...STILL, turn: 1 } : STILL;
+        read(`ailleurs ${String(elsewhere)}`, view.horn ?? '');
+        return STILL;
       }
-      if (view.wicket !== null && talk.passed !== null) {
-        // Le guichet est pris par un bon papier: il attend qu'on le débarrasse.
-        robot.doing = 'attend';
-        return { ...IDLE, move: walk(view.body.x, ROOM.wicket) };
-      }
-      const input = go(ROOM.wicket);
-      if (input.act) {
-        const { seat } = now;
-        const words = silent ? '' : `Pour ${sheet.seats[seat]?.name ?? ''} : ${held.name}.`;
-        job = null;
-        talk.asks[seat] = null;
-        hands.start('parle', words.length / who.speak, () => {
-          talk.passed = silent ? NOBODY : seat;
-          talk.said.dossier = words;
-        });
-      }
-      return input;
+      const move = reach(seatAt(elsewhere), 0.6);
+      if (move === null) read(`ailleurs ${String(elsewhere)}`, view.note?.text ?? '');
+      robot.doing = 'patiente';
+      return move ?? STILL;
     },
   };
-  let look = 0;
-  function firstUnread(view: DossierView, paper: number): number {
-    const plausible = view.papers.findIndex((p, i) => p.here && !known.has(i) && i !== paper);
-    return plausible >= 0 && random() < 0.5 ? plausible : paper;
+  /** Quatre appuis par seconde au plus. */
+  let pressed = -1;
+  function clock(time: number): boolean {
+    if (time - pressed < 0.25) return false;
+    pressed = time;
+    return true;
   }
   return robot;
 }

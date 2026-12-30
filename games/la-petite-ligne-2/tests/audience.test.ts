@@ -1,108 +1,255 @@
-// Prototype de l'audience (manche 1): la fiche oblige à se parler, une manche se joue à deux robots,
-// et le système reste hors du jeu tant qu'aucun lieu ne le déclare.
+// Prototype du conseil à deux postes (manche 1): la fiche tient, une manche se joue à deux robots
+// dans les trois variantes, chacun ne reçoit que sa vue, et le système reste hors du jeu.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import gabarit from '../donnees/_gabarits/audience.jsonc?raw';
 import { stripComments } from '../outils/nouveau';
 import {
-  barreRobot,
-  dossierRobot,
+  createRobot,
   LIVELY,
   ORDINARY,
   quiet,
   SLOW,
-  type Doing,
   type Player,
+  type Style,
+  type Talk,
 } from '../src/interface/audience/demo/robots';
-import { barreView, dossierView } from '../src/simulation/audience/lecture';
+import { dice } from '../src/simulation/audience/hasard';
+import { viewOf } from '../src/simulation/audience/lecture';
 import {
-  createHearing,
-  parseHearing,
-  stepHearing,
-  validateHearing,
-  type Hearing,
+  createCouncil,
+  parseCouncil,
+  STILL,
+  stepCouncil,
+  validateCouncil,
+  type Council,
+  type CouncilInput,
 } from '../src/simulation/audience/moteur';
-import { CALM, PRESSED, type HearingRules } from '../src/simulation/audience/reglages';
+import { HELP, VARIANTS, type Variant } from '../src/simulation/audience/reglages';
 import { SIM_DT } from '../src/simulation/noyau/constantes';
 import { PLACE_SYSTEMS } from '../src/simulation/noyau/systemes-de-lieu';
 
-const sheet = parseHearing(JSON.parse(stripComments(gabarit)));
-
-/** Le même hasard à chaque essai. */
-function dice(seed: number): () => number {
-  let state = seed;
-  return () => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    return state / 2 ** 32;
-  };
-}
+const sheet = parseCouncil(JSON.parse(stripComments(gabarit)));
 
 interface Played {
-  readonly hearing: Hearing;
-  readonly spent: Record<'barre' | 'dossier', Partial<Record<Doing, number>>>;
+  readonly council: Council;
+  readonly talk: Talk;
+  /** Plus longue suite sans rien à faire, une question ouverte: stricte, puis sans compter l'écoute ailleurs. */
+  readonly strict: [number, number];
+  readonly loose: [number, number];
+  /** Secondes passées à chaque chose, question ouverte, par poste tenu (`pupitre lit`, `salle marche`). */
+  readonly spent: Record<string, number>;
 }
 
-function play(seed: number, who: Player, rules: HearingRules, silent = false): Played {
-  const hearing = createHearing(sheet, rules, seed);
+/**
+ * Essai à l'aveugle du 2026-12-30, fait par la session principale: douze lecteurs neufs (des modèles,
+ * pas des humains), chacun avec sa seule moitié. Réussites sur six.
+ */
+const READERS = new Map(
+  Object.entries({
+    'un.phrase': 1 / 6,
+    'deux.phrase': 6 / 6,
+    'quatre.phrase': 1 / 6,
+    'six.phrase': 6 / 6,
+    'un.chose': 3 / 6,
+    'deux.chose': 0 / 6,
+    'quatre.chose': 6 / 6,
+    'six.chose': 6 / 6,
+  }),
+);
+
+function play(
+  seed: number,
+  who: readonly [Player, Player],
+  variant: Variant,
+  style: Style,
+): Played {
+  const council = createCouncil(sheet, variant, seed);
   const talk = quiet();
-  const barre = barreRobot(who, talk, !silent);
-  const dossier = dossierRobot(who, talk, sheet, dice(seed + 7), silent);
-  const spent: Played['spent'] = { barre: {}, dossier: {} };
-  while (!hearing.done && hearing.time < 900) {
-    const inputs = {
-      barre: barre.decide(barreView(hearing), SIM_DT),
-      dossier: dossier.decide(dossierView(hearing), SIM_DT),
-    };
-    spent.barre[barre.doing] = (spent.barre[barre.doing] ?? 0) + SIM_DT;
-    spent.dossier[dossier.doing] = (spent.dossier[dossier.doing] ?? 0) + SIM_DT;
-    stepHearing(hearing, inputs, SIM_DT);
+  const random = dice(seed + 7000);
+  const robots = [
+    createRobot(who[0], style, talk, random, READERS),
+    createRobot(who[1], style, talk, random, READERS),
+  ] as const;
+  const spent: Record<string, number> = {};
+  const now = { strict: [0, 0], loose: [0, 0] };
+  const strict: [number, number] = [0, 0];
+  const loose: [number, number] = [0, 0];
+  while (council.phase !== 'fin' && council.time < 1200) {
+    const inputs: [CouncilInput, CouncilInput] = [
+      robots[0].decide(viewOf(council, 0), SIM_DT),
+      robots[1].decide(viewOf(council, 1), SIM_DT),
+    ];
+    for (const p of [0, 1] as const) {
+      const { doing } = robots[p];
+      const asked = council.open.length > 0;
+      const post = `${council.desk === p ? 'pupitre' : 'salle'} ${doing}`;
+      if (asked) spent[post] = (spent[post] ?? 0) + SIM_DT;
+      now.strict[p] =
+        asked && (doing === 'attend' || doing === 'patiente') ? (now.strict[p] ?? 0) + SIM_DT : 0;
+      now.loose[p] = asked && doing === 'attend' ? (now.loose[p] ?? 0) + SIM_DT : 0;
+      strict[p] = Math.max(strict[p], now.strict[p]);
+      loose[p] = Math.max(loose[p], now.loose[p]);
+    }
+    stepCouncil(council, inputs, SIM_DT);
   }
-  return { hearing, spent };
+  return { council, talk, strict, loose, spent };
 }
 
-const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
+const SEEDS = Array.from({ length: 24 }, (_, i) => i + 1);
 const mean = (values: readonly number[]): number =>
-  values.reduce((a, b) => a + b, 0) / values.length;
+  Math.round((10 * values.reduce((a, b) => a + b, 0)) / values.length) / 10;
 
-function table(who: Player, rules: HearingRules, silent = false): Record<string, number> {
-  const runs = SEEDS.map((seed) => play(seed, who, rules, silent));
-  const share = (post: 'barre' | 'dossier', doing: Doing): number =>
-    Math.round(100 * mean(runs.map((r) => (r.spent[post][doing] ?? 0) / r.hearing.time)));
+function row(
+  who: readonly [Player, Player],
+  variant: Variant,
+  style: Style,
+): Record<string, number> {
+  const runs = SEEDS.map((seed) => play(seed, who, variant, style));
+  const spoken = (p: 0 | 1): number =>
+    mean(
+      runs.map((r) => r.talk.said.filter((s) => s.player === p).reduce((a, s) => a + s.seconds, 0)),
+    );
+  const missed = (r: Played): number =>
+    r.council.log.filter((e) => e.what.includes(': ') && /: (thing|line|none)$/.test(e.what))
+      .length;
   return {
-    'servies sur 4': mean(runs.map((r) => r.hearing.closed.filter((c) => c.won).length)),
-    secondes: Math.round(mean(runs.map((r) => r.hearing.time))),
-    refus: mean(runs.map((r) => r.hearing.wrongs)),
-    'barre attend %': share('barre', 'attend'),
-    'barre marche %': share('barre', 'marche'),
-    'dossier attend %': share('dossier', 'attend'),
-    'dossier lit %': share('dossier', 'lit'),
-    'dossier marche %': share('dossier', 'marche'),
+    finies: runs.filter((r) => r.council.phase === 'fin').length,
+    secondes: mean(runs.map((r) => r.council.time)),
+    'ratées (reprises comprises)': mean(runs.map(missed)),
+    'attente max J0': Math.round(Math.max(...runs.map((r) => r.strict[0]))),
+    'attente max J1': Math.round(Math.max(...runs.map((r) => r.strict[1]))),
+    'moyenne J0': mean(runs.map((r) => r.strict[0])),
+    'moyenne J1': mean(runs.map((r) => r.strict[1])),
+    'sans l’écoute J0': mean(runs.map((r) => r.loose[0])),
+    'sans l’écoute J1': mean(runs.map((r) => r.loose[1])),
+    'parle J0': spoken(0),
+    'parle J1': spoken(1),
   };
 }
 
 describe('audience (prototype)', () => {
-  it('la fiche oblige à se parler: ni la question ni la note ne suffisent', () => {
-    expect(validateHearing(sheet)).toEqual([]);
+  it('la fiche tient, et une phrase qui se voit à sa longueur est refusée', () => {
+    expect(validateCouncil(sheet)).toEqual([]);
     const [first, ...rest] = sheet.questions;
     if (first === undefined) throw new Error('aucune question');
-    const alone = { ...sheet, questions: [{ ...first, fitsNote: [first.answer] }, ...rest] };
-    expect(validateHearing(alone)).toEqual([`${first.id}: la note suffit, sans la question`]);
+    const long = `${first.lines[0]} ${first.lines[1]} ${first.lines[2]}`;
+    const odd = { ...first, lines: [long, first.lines[1], first.lines[2]] as typeof first.lines };
+    expect(validateCouncil({ ...sheet, questions: [odd, ...rest] })).toHaveLength(1);
   });
 
-  it('une manche à deux robots finit, et un duo qui se parle fait mieux qu’un duo muet', () => {
-    const rows = {
-      vif: table(LIVELY, PRESSED),
-      ordinaire: table(ORDINARY, PRESSED),
-      lent: table(SLOW, PRESSED),
-      'ordinaire muet': table(ORDINARY, PRESSED, true),
-      'ordinaire, calme': table(ORDINARY, CALM),
-      'muet, calme': table(ORDINARY, CALM, true),
+  it('les trois variantes se jouent jusqu’au vote, et chacun a dit son indice à chaque question', () => {
+    for (const variant of VARIANTS)
+      for (const seed of [1, 2, 3]) {
+        const { council, talk } = play(seed, [ORDINARY, ORDINARY], variant, 'entraide');
+        expect(council.phase).toBe('fin');
+        expect(council.vote.results).toHaveLength(7);
+        for (const q of sheet.questions) {
+          const said = talk.said.filter((s) => s.question === q.id);
+          expect(said.filter((s) => s.kind === 'cornet').map((s) => s.player)).not.toEqual([]);
+          expect(said.filter((s) => s.kind === 'feuille').map((s) => s.player)).not.toEqual([]);
+        }
+      }
+    if (process.env.AUDIENCE_TABLE !== undefined) {
+      const rows: Record<string, unknown> = {};
+      for (const variant of VARIANTS) {
+        rows[`${variant}, ordinaires`] = row([ORDINARY, ORDINARY], variant, 'entraide');
+        rows[`${variant}, J1 lent`] = row([LIVELY, SLOW], variant, 'entraide');
+        rows[`${variant}, J0 dicte`] = row([ORDINARY, ORDINARY], variant, 'dicte');
+        rows[`${variant}, seuls`] = row([ORDINARY, ORDINARY], variant, 'muet');
+      }
+      console.table(rows);
+      const shares: Record<string, Record<string, string>> = {};
+      for (const variant of VARIANTS) {
+        const runs = SEEDS.map((seed) => play(seed, [ORDINARY, ORDINARY], variant, 'entraide'));
+        for (const post of ['pupitre', 'salle']) {
+          const total = (doing: string): number =>
+            runs.reduce((a, r) => a + (r.spent[`${post} ${doing}`] ?? 0), 0);
+          const doings = ['lit', 'parle', 'réfléchit', 'marche', 'patiente', 'attend'];
+          const all = doings.reduce((a, d) => a + total(d), 0);
+          shares[`${variant}, ${post}`] = Object.fromEntries(
+            doings.map((d) => [d, `${String(Math.round((100 * total(d)) / all))} %`]),
+          );
+        }
+      }
+      console.table(shares);
+      const each: Record<string, unknown> = {};
+      const LONG = Array.from({ length: 200 }, (_, i) => i + 1);
+      for (const variant of VARIANTS) {
+        const alone = LONG.map((seed) => play(seed, [ORDINARY, ORDINARY], variant, 'muet'));
+        const pair = LONG.map((seed) => play(seed, [ORDINARY, ORDINARY], variant, 'entraide'));
+        for (const { id } of sheet.questions) {
+          const right = (runs: readonly Played[]): string => {
+            const good = runs.filter(
+              (r) =>
+                r.council.log.find((e) => e.what.startsWith(`${id}: `) && e.player === null)
+                  ?.what === `${id}: both`,
+            );
+            return `${String(Math.round((100 * good.length) / runs.length))} %`;
+          };
+          const waits = (half: string): number[] =>
+            pair.map((r) => {
+              const { seen = 0, clue = 0 } = r.talk.marks.get(`${id}.${half}`) ?? {};
+              return clue - seen;
+            });
+          each[`${variant}, ${id}`] = {
+            'juste du premier coup, seuls': right(alone),
+            'à deux': right(pair),
+            'pupitre attend l’indice (s)': mean(waits('phrase')),
+            'salle attend l’indice (s)': mean(waits('chose')),
+          };
+        }
+      }
+      console.table(each);
+      const { talk: one } = play(3, [ORDINARY, ORDINARY], 'une', 'entraide');
+      console.table(one.said.map((s) => ({ ...s, seconds: mean([s.seconds]) })));
+    }
+  });
+
+  it('la vue du pupitre n’a ni feuille ni choses, celle de la salle n’a ni cornet ni phrases', () => {
+    const council = createCouncil(sheet, 'une', 1);
+    council.phase = 'questions';
+    stepCouncil(council, [STILL, STILL], SIM_DT);
+    Object.assign(council.bodies[1], { x: 0, y: 0 });
+    const desk = viewOf(council, 0);
+    const hall = viewOf(council, 1);
+    expect([desk.lines.length, desk.things.length, desk.note, desk.offered.length]).toEqual([
+      1,
+      0,
+      null,
+      0,
+    ]);
+    expect([hall.lines.length, hall.things.length, hall.horn]).toEqual([0, 1, null]);
+    for (const text of [...(sheet.questions[0]?.horn ?? []), ...(sheet.questions[0]?.lines ?? [])])
+      expect(JSON.stringify(hall)).not.toContain(text);
+    for (const text of [...(sheet.questions[0]?.note ?? []), ...(sheet.questions[0]?.things ?? [])])
+      expect(JSON.stringify(desk)).not.toContain(text);
+  });
+
+  it('une seule question ouverte: la phrase se choisit même en écoutant un autre cornet', () => {
+    const council = createCouncil(sheet, 'une', 1);
+    council.phase = 'questions';
+    stepCouncil(council, [STILL, STILL], SIM_DT);
+    council.dial[0] = 5;
+    stepCouncil(council, [{ ...STILL, pick: 1 }, STILL], SIM_DT);
+    stepCouncil(council, [{ ...STILL, confirm: true }, STILL], SIM_DT);
+    expect(viewOf(council, 0).lines[0]).toMatchObject({ ready: true });
+  });
+
+  it('sans geste, le conseiller redit, puis écarte un faux, jamais le juste', () => {
+    const council = createCouncil(sheet, 'une', 1);
+    council.phase = 'questions';
+    const idle = (seconds: number): void => {
+      for (let t = 0; t < seconds; t += SIM_DT) stepCouncil(council, [STILL, STILL], SIM_DT);
     };
-    if (process.env.AUDIENCE_TABLE !== undefined) console.table(rows);
-    expect(rows.ordinaire['servies sur 4']).toBeGreaterThan(
-      rows['ordinaire muet']['servies sur 4'] ?? 0,
-    );
-    expect(rows.ordinaire.secondes).toBeLessThan(300);
+    idle(1);
+    expect(viewOf(council, 0).horn).toBe(sheet.questions[0]?.horn[0]);
+    idle(HELP.again);
+    expect(viewOf(council, 0).horn).toBe(sheet.questions[0]?.horn[1]);
+    idle(HELP.strike - HELP.again);
+    const ranks = viewOf(council, 0).lines[0]?.choices.map((c) => c.rank) ?? [];
+    expect(ranks).toHaveLength(2);
+    expect(ranks).toContain(0);
   });
 
   it('reste hors du jeu: aucun registre ne le connaît', () => {

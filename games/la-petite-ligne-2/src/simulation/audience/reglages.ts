@@ -1,47 +1,39 @@
-/** Réglages de l'audience: distances en mètres, durées en secondes. */
+/** Réglages du conseil à deux postes: distances en mètres, durées en secondes. */
 
-export interface HearingRules {
-  /** Questions posées dans la manche. */
-  readonly count: number;
-  /** Questions ouvertes à la fois, au plus (une par siège dans tous les cas). */
-  readonly openAtOnce: number;
-  /** Une nouvelle question vient au plus tard après ce délai, s'il reste un siège libre. */
-  readonly every: number;
-  /** Souffle entre une question close et la suivante quand plus rien n'est ouvert. */
-  readonly breath: number;
-  /** Attention d'un siège à l'ouverture de sa question; `null`: il attend sans se lasser. */
-  readonly patience: number | null;
-}
+/** Ce que l'essai compare (fiche du prototype, section 5). */
+export const VARIANTS = ['une', 'deux', 'apartes', 'paire'] as const;
+/**
+ * `une`: une question à la fois; `deux`: la 1 et la 2 ensemble; `apartes`: la 4 et la 6 croisées;
+ * `paire`: une à la fois, mais le siège juge la paire sans dire quelle moitié cloche.
+ */
+export type Variant = (typeof VARIANTS)[number];
 
-/** La manche telle que la proposition l'a dessinée: deux questions se chevauchent, l'attention baisse. */
-export const PRESSED: HearingRules = {
-  count: 4,
-  openAtOnce: 2,
-  every: 22,
-  breath: 3,
-  patience: 55,
-};
-/** L'autre dessin (passe 2 bis): une question à la fois, sans attention qui baisse. */
-export const CALM: HearingRules = { ...PRESSED, openAtOnce: 1, patience: null };
-
-export const ROOM = {
-  width: 9,
-  wicket: 4.5,
-  /** Un siège à chaque bout de la salle; derrière lui, côté dossier, on lit sa feuille. */
-  seats: [0.8, 8.2],
-  /** Six papiers sur la table, trois de chaque côté du guichet. */
-  papers: [1.7, 2.6, 3.5, 5.5, 6.4, 7.3],
-  reach: 0.42,
-  speed: 3.2,
+export const HELP = {
+  /** Sans geste de sa part, le conseiller redit sa moitié autrement. */
+  again: 40,
+  /** Puis il écarte un des deux faux. */
+  strike: 80,
 } as const;
 
-export const ATTENTION = {
-  /** Perdue quand on tend le mauvais papier. */
-  wrong: 8,
-  /** Regagnée en meublant: de moins en moins pour la même question. */
-  talk: [9, 6, 3, 0],
-  /** Un siège parle: rien ne baisse, on a le temps de le lire. */
-  speaking: 3.5,
-  /** En dessous de cette part, il regarde l'heure (ou s'endort). */
-  weary: 0.45,
+/** Une réplique reste affichée ce temps-là, et la question suivante attend qu'elle soit lue. */
+export const SPEECH = 5;
+/** Une réponse au plus se rattrape par question; la 6 à part, deux autres au plus. */
+export const FREE_MAX = 2;
+/** Tours de cornet de l'ouverture; le dernier est imposé par la fiche. */
+export const BLOWS = 3;
+
+const seatAt = (i: number): { readonly x: number; readonly y: number } => {
+  const angle = Math.PI * (1.08 - (1.16 * i) / 6);
+  return { x: 5 + 3.9 * Math.cos(angle), y: 4.3 - 3.4 * Math.sin(angle) };
+};
+export const ROOM = {
+  width: 10,
+  height: 8,
+  /** Sept sièges en fer à cheval, dans l'ordre de la fiche. */
+  seats: Array.from({ length: 7 }, (_, i) => seatAt(i)),
+  desk: { x: 5, y: 6.9 },
+  table: { x: 1.8, y: 7 },
+  bench: { x: 8.2, y: 7 },
+  reach: 0.8,
+  speed: 3.2,
 } as const;
