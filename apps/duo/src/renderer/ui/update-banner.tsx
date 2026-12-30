@@ -6,6 +6,7 @@ import { send } from '../bridge';
 import { de, fr, percent } from '../textes';
 import type { GameSummary } from '../../shared/state';
 import {
+  isOffline,
   launchGate,
   type GameUpdateView,
   type LaunchGate,
@@ -38,6 +39,8 @@ export const majTextes = {
         return fr`${what} : il n'y a plus de place sur le disque. Libère un peu d'espace, puis réessaie.`;
       case 'held':
         return fr`${what} : un autre programme retient ses fichiers, souvent l'antivirus. Attends un instant, puis réessaie.`;
+      case 'stuck':
+        return fr`${what} : le disque ne répond pas. Redémarre l'ordinateur, puis relance Duo.`;
       case 'refused':
         return fr`${what} : le fichier reçu n'est pas bon. Réessaie plus tard.`;
       case 'unsupported':
@@ -106,7 +109,7 @@ function failureText(
     return majTextes.echecIntegrite(game.name, update.version, game.version);
   if (update.cause === 'install')
     return majTextes.echecPourquoi(game.name, update.version, update.why ?? 'other');
-  return check?.kind === 'unreachable'
+  return check !== null && isOffline(check)
     ? majTextes.echec(game.name, update.version)
     : majTextes.echecTelechargement(game.name, update.version);
 }
@@ -128,7 +131,7 @@ export function UpdateNow({
     (update !== null && update.kind !== 'failed' && update.kind !== 'done');
   // Un échec pas encore accepté est déjà dit par le bandeau.
   const failed = update?.kind === 'failed' && update.playAnyway ? update : null;
-  const offline = check.kind === 'unreachable';
+  const offline = isOffline(check);
   const reason = `maj-maintenant-${game.id}-raison`;
   return (
     <div class="bandeau-maj-actions" data-testid="salon-maj">

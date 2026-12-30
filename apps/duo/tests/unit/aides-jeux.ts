@@ -53,6 +53,14 @@ export interface Online {
   up: boolean;
   /** Le catalogue répond, et non le paquet: statut HTTP. */
   status: number;
+  /** Statut HTTP du catalogue. */
+  catalogueStatus: number;
+  /** Pont que demande la version du catalogue. */
+  sdk: string;
+  /** Servi à la place du paquet. */
+  body: (() => ReadableStream<Uint8Array>) | null;
+  /** Contenu du paquet, empreinte du catalogue accordée. */
+  bytes: Buffer | null;
   version: string;
   downloads: number;
   searches: number;
@@ -72,12 +80,17 @@ export async function makeLibrary(options: {
   readonly online?: Partial<Online>;
   readonly onEvent?: (event: string) => void;
   readonly retryDelaysMs?: readonly number[];
+  readonly downloadStallMs?: number;
 }): Promise<Shelf> {
   const { packages } = options;
   const games = path.join(await tempDir('jeux'), 'games');
   const online: Online = {
     up: true,
     status: 200,
+    catalogueStatus: 200,
+    sdk: '1.0',
+    body: null,
+    bytes: null,
     version: '1.1.0',
     downloads: 0,
     searches: 0,
@@ -103,13 +116,17 @@ export async function makeLibrary(options: {
       catalogueUrl: 'https://exemple.invalid/catalogue.json',
       allowUrl: () => true,
       retryDelaysMs: options.retryDelaysMs ?? [],
+      ...(options.downloadStallMs === undefined
+        ? {}
+        : { downloadStallMs: options.downloadStallMs }),
       fetch: async (url) => {
         const catalogue = url.endsWith('.json');
         if (catalogue) online.searches += 1;
         else online.downloads += 1;
         if (!online.up) throw new Error('hors ligne');
-        const bytes = await readFile(packages.archive(online.version));
-        if (!catalogue) return new Response(new Uint8Array(bytes), { status: online.status });
+        const bytes = online.bytes ?? (await readFile(packages.archive(online.version)));
+        if (!catalogue)
+          return new Response(online.body?.() ?? new Uint8Array(bytes), { status: online.status });
         const game = {
           id: REAL_ID,
           version: online.version,
@@ -118,13 +135,15 @@ export async function makeLibrary(options: {
             description: 'Essai.',
             mode: 'coop',
             duree: [1, 10],
-            sdk: '1.0',
+            sdk: online.sdk,
           },
           taille: bytes.byteLength,
           url: `https://exemple.invalid/${REAL_ID}.duogame`,
           sha256: createHash('sha256').update(bytes).digest('hex'),
         };
-        return new Response(JSON.stringify({ schema: 1, jeux: [game] }));
+        return new Response(JSON.stringify({ schema: 1, jeux: [game] }), {
+          status: online.catalogueStatus,
+        });
       },
     },
   });

@@ -185,6 +185,13 @@ export interface InstallerDeps {
   readonly onNoArchive?: (name: string) => void;
 }
 
+const VANISHED: Extract<InstallOutcome, { reason: 'io' }> = {
+  ok: false,
+  reason: 'io',
+  detail: 'paquet retiré par un autre programme',
+  cause: 'locked',
+};
+
 function io(error: unknown): Extract<InstallOutcome, { reason: 'io' }> {
   return { ok: false, reason: 'io', detail: message(error), cause: writeFailureOf(error) };
 }
@@ -297,8 +304,10 @@ export class GameInstaller {
     } catch (error) {
       return io(error);
     }
-    if (!checked.ok)
+    if (!checked.ok) {
+      if (await this.vanished(request)) return VANISHED;
       return { ok: false, reason: 'invalid', problem: checked.problem, detail: checked.detail };
+    }
     const { id, version, manifest } = checked;
     const expected = request.expected;
     if (expected !== undefined && (expected.id !== id || expected.version !== version)) {
@@ -355,6 +364,13 @@ export class GameInstaller {
     return { ok: true, id, name: manifest.name, version, previous };
   }
 
+  /** Paquet reçu et contrôlé, qui n'est plus là: un autre programme l'a retiré, il n'est pas mauvais. */
+  private vanished(request: InstallRequest): Promise<boolean> {
+    return request.move
+      ? watch(stat(request.archive)).then(() => false, isAbsent)
+      : Promise.resolve(false);
+  }
+
   /** Extrait, pose et désigne la version; `null` si tout y est. */
   private async place(
     request: InstallRequest,
@@ -372,6 +388,7 @@ export class GameInstaller {
       const extracted = await this.verify(request.archive, staging);
       if (!extracted.ok) {
         await rm(staging, { recursive: true, force: true }).catch(() => undefined);
+        if (await this.vanished(request)) return VANISHED;
         return {
           ok: false,
           reason: 'invalid',

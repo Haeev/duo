@@ -72,7 +72,7 @@ export interface LibraryDeps {
   /** `null`: aucune recherche en ligne. */
   readonly online: Pick<
     UpdaterDeps,
-    'catalogueUrl' | 'fetch' | 'allowUrl' | 'retryDelaysMs' | 'awaitingMs'
+    'catalogueUrl' | 'fetch' | 'allowUrl' | 'retryDelaysMs' | 'awaitingMs' | 'downloadStallMs'
   > | null;
   /** Relectures et réparations (essais). */
   readonly delayMs?: number;
@@ -98,6 +98,10 @@ export interface GameLibrary {
   /** Un jeu a échoué en cours de route: ses fichiers se relisent dès que Duo est au repos. */
   recheck(): void;
   missing(id: string): MissingGame;
+  /** Le catalogue a mieux, pour un Duo plus récent seulement. */
+  needsNewerDuo(id: string): boolean;
+  /** Le dossier entier des jeux ne se lit pas: pas encore, ou plus du tout. */
+  folder(): 'reading' | 'unreadable' | null;
   brokenGames(): ReturnType<GameShelf['brokenGames']>;
   /** Les mêmes, avec de quoi le dire au joueur. */
   brokenDetails(): readonly BrokenGame[];
@@ -346,6 +350,11 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
           offer !== null && (!offer.usable || (causes.has(id) && causes.get(id) !== 'download')),
       };
     },
+    needsNewerDuo: (id) => {
+      const offer = updater?.offer(id) ?? null;
+      return offer?.usable === false && offer.name !== null;
+    },
+    folder: () => (shelf.isBroken('*') ? 'unreadable' : shelf.isReading('*') ? 'reading' : null),
     brokenGames: () => shelf.brokenGames(),
     brokenDetails: () =>
       shelf.brokenGames().map(({ id, mending }) => {

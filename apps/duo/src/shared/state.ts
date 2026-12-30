@@ -49,6 +49,8 @@ export interface GameSummary {
   readonly update: GameUpdateView | null;
   /** Version fournie avec Duo, jouée parce que la plus récente, installée, est abîmée. */
   readonly newerBroken?: 'mending' | 'waiting';
+  /** Pourquoi elle ne se répare pas, avec `waiting`. */
+  readonly newerView?: BrokenGameView;
 }
 
 /**
@@ -62,11 +64,12 @@ export interface BrokenGameView {
   readonly name: string;
   readonly state: 'mending' | 'disk-full' | 'offline' | 'failed';
   /**
-   * Avec `failed`, ce que Duo sait de la cause. `held`: fichiers tenus par un autre programme. `taken`:
+   * Avec `failed`, ce que Duo sait de la cause. `held`: fichiers tenus par un autre programme. `stuck`:
+   * le disque ne répond pas. `taken`:
    * remis, et repris aussitôt. `refused`: paquet reçu, et mauvais. `unsupported`: il faut un Duo plus
    * récent. `not-found`: rien au catalogue ne le répare.
    */
-  readonly why?: 'held' | 'taken' | 'refused' | 'unsupported' | 'not-found';
+  readonly why?: 'held' | 'stuck' | 'taken' | 'refused' | 'unsupported' | 'not-found';
   readonly update: GameUpdateView | null;
 }
 
@@ -335,6 +338,8 @@ export interface SalonView {
     readonly kind: 'self-older' | 'peer-older';
     readonly peerVersion: string;
     readonly selfVersion: string;
+    /** La version d'en face demande un Duo plus récent que celui-ci. */
+    readonly needsDuo?: true;
   } | null;
 }
 
@@ -456,7 +461,9 @@ export type NoticeView =
     }
   | { readonly kind: 'load-failed'; readonly gameName: string; readonly where: 'self' | 'peer' }
   /** Refusée au départ: les deux ordinateurs n'ont pas la même version du jeu. */
-  | { readonly kind: 'versions-differ'; readonly gameName: string };
+  | { readonly kind: 'versions-differ'; readonly gameName: string }
+  /** Jeu trouvé abîmé ici: le salon s'est fermé. */
+  | { readonly kind: 'game-broken'; readonly gameName: string };
 
 /** Notification: le texte est choisi par l'interface (fichier de textes unique, ADR 0012). */
 export type ToastKind =
@@ -499,6 +506,8 @@ export type GameToastKind =
   | 'install-unsupported'
   | 'install-busy'
   | 'install-failed'
+  | 'install-held'
+  | 'install-error'
   /** Jeu abîmé, réinstallé depuis son archive locale. */
   | 'game-repaired'
   /** Jeu abîmé, que rien sur cet ordinateur ne permet de réparer. */
@@ -575,6 +584,8 @@ export interface AppState {
   readonly invitation: InvitationView | null;
   /** Jeux abîmés; absent: aucun. */
   readonly brokenGames?: readonly BrokenGameView[];
+  /** Le dossier entier des jeux ne se lit pas encore, ou plus. */
+  readonly gamesFolder?: 'reading' | 'unreadable' | null;
   readonly blockedInvitation?: BlockedInvitationView | null;
   readonly match: MatchView | null;
   readonly end: EndView | null;
