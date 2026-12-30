@@ -112,13 +112,19 @@ describe('marche des lieux sans escalier', () => {
     content = await openHautefonte();
   }, 60_000);
 
-  it('à Aubrune et à Hautefonte, les deux joueurs parcourent la ville sous les mêmes commandes', () => {
-    for (const id of ['aubrune', HAUTEFONTE])
+  it.each(['aubrune', HAUTEFONTE])(
+    '%s: les deux joueurs parcourent la ville sous les mêmes commandes',
+    (id) => {
       expect(walked(trail(content, id)), id).toBeGreaterThan(20);
-  }, 60_000);
+    },
+    60_000,
+  );
 
-  it('à Aubrune et à Hautefonte, des habitants marchent d’un poste à l’autre', () => {
-    for (const id of ['aubrune', HAUTEFONTE])
+  it.each(['aubrune', HAUTEFONTE])(
+    '%s: des habitants marchent d’un poste à l’autre',
+    (id) => {
       expect(villagerTrail(content, id).metres, id).toBeGreaterThan(50);
-  }, 60_000);
+    },
+    60_000,
+  );
 });

@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "g8d",
+  "nom": "maison vide (les Vernet)",
+  "detail": "partis en 1998: le pan du côté de la vallée est crevé sur deux mètres, les volets de la cuisine pendent",
+  "emprise": {
+    "largeur": 7,
+    "profondeur": 8
+  },
+  "budget": 4200,
+  "niveaux": 1,
+  "finition": "crepi",
+  "couleurs": {
+    "murs": "enduit_terne",
+    "toit": "tuile_eteinte",
+    "volets": "vert_passe",
+    "porte": "vert_passe"
+  },
+  "toit": {
+    "forme": "deux-pans",
+    "pente": 34,
+    "faitage": "est-ouest"
+  },
+  "porte": {
+    "facade": "ouest",
+    "position": 0.5,
+    "modele": "beante"
+  },
+  "facades": {
+    "ouest": {
+      "rdc": [
+        "porte"
+      ]
+    },
+    "sud": {
+      "rdc": [
+        "fenetre-pendue",
+        "fenetre-etoile"
+      ]
+    },
+    "est": {
+      "rdc": [
+        "fenetre-guingois",
+        "fenetre-close"
+      ]
+    },
+    "nord": {
+      "rdc": [
+        "fenetre-close",
+        "fenetre-pendue"
+      ]
+    }
+  },
+  "options": [
+    {
+      "piece": "cheminee",
+      "forme": "souche",
+      "position": 0.85
+    }
+  ],
+  "abandon": {
+    "trous": [
+      {
+        "pan": "sud",
+        "u": 0.9,
+        "bas": 1.1,
+        "large": 2.3,
+        "haut": 2.2
+      }
+    ],
+    "manque": 0.06,
+    "glisse": 0.12,
+    "creux": 0.14
+  }
+}

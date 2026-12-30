@@ -23,6 +23,7 @@ import { INK_SETTINGS } from '../rendu/encre/reglages';
 import { createRenderer, gameDecorModels, type GameRenderer } from '../rendu/index';
 import { DECOR_MANIFEST } from '../rendu/lieu/decors-manifeste';
 import { loadCityCode } from '../rendu/lieu/atlas-facades';
+import { loadStoreys } from '../rendu/lieu/porte-etages';
 import { gameCameraSettings, type ViewOverride } from '../rendu/moteur';
 import { DEFAULT_GRAPHICS_OPTIONS, type GraphicsPreset } from '../rendu/options';
 import { lyingOn } from '../rendu/personnages/allonge';
@@ -266,7 +267,7 @@ const view: GameView = {
 
 const library = loadCharacterLibrary(content.catalogue, content.morphologies);
 /** Modèles du décor, bâtiments et personnages chargés: rien ne s'affiche en forme provisoire. */
-const assets = Promise.all([gameDecorModels().ready, loadCityCode(), library]).then(
+const assets = Promise.all([gameDecorModels().ready, loadCityCode(), loadStoreys(), library]).then(
   () => undefined,
 );
 
@@ -548,6 +549,7 @@ function drawLayers(scene: Scene, pose: ViewOverride, kind: ViewKind, target: Po
     overlay.width,
     overlay.height,
     groundAt,
+    place.map.altitude === undefined ? 0 : groundAt(pose.x, pose.y),
   );
   const reachBox = ATELIER.diagnostic.reachWithoutGround;
   const frame = groundFrame(proj) ?? {

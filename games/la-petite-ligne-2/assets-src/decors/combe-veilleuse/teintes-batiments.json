@@ -1,0 +1,47 @@
+{
+  "format": "duo-teintes-batiments/1",
+  "lieu": "combe-veilleuse",
+  "note": "Teintes d'écran (sRGB) des bâtiments de Combe-Veilleuse, tirées du nuancier du lieu (10-ressenti-lugubre.md, P3): rien au-dessus de L* 66, rien au-dessus de 25 % de saturation (TSL). Même format que celui d'Aubrune: l'assembleur lit l'un ou l'autre.",
+  "murs": {
+    "crepi": {
+      "enduit_gris": ["#94918A", "#8C8982", "#9C9992"],
+      "enduit_terne": ["#9A9286", "#918A7E", "#A1998D"],
+      "enduit_lichen": ["#858D78", "#7C8470", "#8E9681"]
+    },
+    "pierre": {
+      "pierre_moussue": ["#828A7D", "#788073", "#8C9487"]
+    },
+    "bardage": {
+      "bois_gris": ["#847D73", "#7A736A", "#8E877C"]
+    }
+  },
+  "toit": {
+    "ardoise": ["#5F6671", "#555C67", "#6A717C", "#474D57"],
+    "ardoise_moussue": ["#5C6266", "#52585B", "#666C6B", "#5A6350"],
+    "tuile_eteinte": ["#7D6C63", "#73635B", "#87766C", "#5F534D"]
+  },
+  "peinture": {
+    "bleu_passe": "#68757C",
+    "vert_passe": "#66715F",
+    "brun_passe": "#75695F",
+    "rouge_passe": "#7F6862",
+    "bois_gris": "#7A736A",
+    "creme": "#99917F",
+    "bois_sombre": "#5C554C",
+    "bleu_vert": "#68757C",
+    "encre": "#1C2527"
+  },
+  "fixes": {
+    "pierre_de_taille": ["#939B8D", "#878F82", "#727B6E", "#7E8679"],
+    "bois": ["#6B655C", "#5F5A52", "#777067"],
+    "bois_clair": ["#8A8378", "#7F786E", "#948C81"],
+    "fer": "#3A3F41",
+    "zinc": "#6D7274",
+    "laiton": "#7C7460",
+    "vitre": "#27312F",
+    "fond": "#141C1E",
+    "braise": "#141C1E",
+    "brique": "#7A6259",
+    "eau": "#5A6B6A"
+  }
+}
