@@ -1,14 +1,17 @@
 // « Onze portes », la scène du cinquième: elle ne se joue qu'à deux, chacun a sa moitié du compte, et la
 // conclusion attend les deux réponses (GC04, GC05, GC06). Deux ouvertures: avant et après Corbière.
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import type { StepCondition } from '../src/donnees/schemas/quete';
+import * as screens from '../src/interface/histoire/ecrans';
 import { sceneCardModel } from '../src/interface/histoire/modele';
+import { createSceneOverlay } from '../src/interface/histoire/scene';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { createPlaceState } from '../src/simulation/noyau/monde';
 import { recall, remember } from '../src/simulation/regles/memoire';
 import { choiceTakesKeys } from '../src/simulation/scenes/attente';
+import { installDom } from './aides-dom';
 import { act, contextOf, wait } from './aides-l3';
 import { awaiting, countDoors, HAUTEFONTE, read, resumed } from './aides-hautefonte';
 import { inTown, tramContent } from './aides-tram';
@@ -159,6 +162,31 @@ describe('le compte des portes', () => {
     expect(events.map((e) => e.type)).not.toContain('scene_gesture');
     expect(now(sim).gestures?.[0].tried).toBe(1);
     expect([card(sim, a)?.note, card(sim, b)?.note]).toEqual([null, null]);
+  });
+
+  it('la carte dessinée perd ses options avec la réponse juste, celle de l’autre garde les siennes (GV03)', () => {
+    const page = installDom();
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    const { sim, a, b } = counting();
+    const drawn = ([0, 1] as const).map((me) => {
+      const root = document.createElement('div');
+      page.body.append(root as never);
+      const cards = createSceneOverlay(
+        { root, content, keyLabel: (code) => code, keyTarget: window, busy: () => false },
+        { get: () => screens, load: () => undefined, lost: () => false },
+      );
+      return (now: number): string[] => {
+        cards.frame(sim.world, me, now);
+        return [...root.querySelectorAll('.scene-choice__label')].map((node) => node.textContent);
+      };
+    });
+    expect(drawn[a]?.(0)).toEqual(['Dix portes', 'Onze portes', 'Douze portes']);
+    expect(drawn[b]?.(0)).toEqual(['510', '511', '512']);
+    act(sim, a, { type: 'scene_choose', option: 1 });
+    expect(drawn[a]?.(100)).toEqual([]);
+    expect(drawn[b]?.(100)).toEqual(['510', '511', '512']);
   });
 
   it('laissée en plein compte: rangée dès que personne n’est au cinquième, rendue aux deux sur le palier (GV01)', () => {
