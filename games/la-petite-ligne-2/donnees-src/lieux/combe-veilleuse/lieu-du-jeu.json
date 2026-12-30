@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "combe-veilleuse",
+  "name": "Combe-Veilleuse",
+  "station": { "arrival": "descente", "platform": "quai", "platformRadius": 4, "facing": 0 },
+  "links": [],
+  "activities": [],
+  "music": null,
+  "open": false,
+  "pourquoi": "prototype du relief en étages (ADR 0028): fermé, il ne se charge que dans les essais et la page d'essai"
+}
