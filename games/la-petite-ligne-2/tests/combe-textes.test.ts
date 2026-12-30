@@ -1,4 +1,4 @@
-// Les sept textes à lire de Combe-Veilleuse (textes-a-lire.md), sur la vraie carte: un joueur se
+// Les huit textes à lire de Combe-Veilleuse (textes-a-lire.md), sur la vraie carte: un joueur se
 // place devant le meuble, le jeu ouvre la carte de lecture, au bon titre et au bon texte.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readCard } from '../src/interface/rue/modele';
@@ -110,6 +110,20 @@ const CARDS: readonly (readonly [string, string, string, string, readonly string
     'Lire la borne',
     'Borne',
     ['5', '', 'Aucun nom de village.', 'Ici, tout le monde savait lequel.'],
+  ],
+  [
+    'fete-affiche',
+    'combe-affiche-du-bal',
+    "Lire l'affiche",
+    'Bal de clôture',
+    [
+      'BAL DE CLÔTURE',
+      '',
+      'Kiosque des Tilleuls, 14 octobre 1987.',
+      "La Lyre de Combe jouera jusqu'à la dernière valse.",
+      '',
+      'Apportez vos chaises.',
+    ],
   ],
 ];
 

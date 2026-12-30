@@ -918,6 +918,7 @@ RESERVES = [
     ('chèvre Cabriole', [(126, 199, 2, 2)], 'elle broute la friche, à l\'écart de la route et de la file des lanternes'),
     ('bas de l\'escalier B', [(134, 145, 3, 5)], 'l\'escalier s\'ouvre à l\'acte 3: son pied reste libre'),
     ('entrée du jardin de la poste', [(119, 148, 3, 2)], 'entre les deux clôtures: on y passe'),
+    ('étal renversé', [(43, 150, 2, 1)], 'le dernier marché: ses caisses et son ardoise attendent autour'),
     ('chatte du fournil', [(52, 163, 1, 1)], 'devant le four froid, l\'endroit le plus abrité de la rue'),
 ]
 # Enseignes murales à venir: au-dessus des portes, elles ne prennent aucune place au sol.

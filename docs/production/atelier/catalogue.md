@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 399 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 400 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -235,6 +235,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `avis-du-dortoir` | Avis du dortoir | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `avis-du-tram` | Avis de la voie du tram | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `buste-du-fondateur` | Buste du fondateur | panneau | 0,68 x 0,68 x 1,82 | 1 x 1 | read | 0 | 0 |
+| `combe-affiche-du-bal` | Affiche du dernier bal | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `combe-affiche-reunion` | Affiche de la réunion publique | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `combe-avis-de-la-placette` | Avis de la placette | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |
 | `combe-horaire-du-quai` | Horaire du quai | panneau | 0,76 x 0,69 x 1,47 | 1 x 1 | read | 0 | 0 |

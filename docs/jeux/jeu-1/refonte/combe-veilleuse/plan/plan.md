@@ -275,17 +275,17 @@ Mesure de `13-densite.md` (sections 1.1 à 1.4), de jour, village abandonné, su
 | Type d'endroit | Cadres | Signes posés (plancher) | À voir (plancher) | Interactions (plancher) | À faire (plancher) | Plus grand vide (plafond) | Où | Plus long trajet au-delà de 6 m | Sous le plancher |
 |---|---|---|---|---|---|---|---|---|---|
 | Quai et bout de quai | 90 | 2 / 3 (2) | 4 / 5 (4) | 1 / 3 (1) | 1 / 2 (1) | 5,1 m (7 m) | (69, 192) | 0 m | 0 |
-| Grand-Rue et placette | 146 | 3 / 4 (3) | 4 / 6 (4) | 1 / 4 (1) | 1 / 2 (1) | 7,1 m (8 m) | (56, 153) | 4 m | 0 |
-| Ruelle et seuils | 39 | 2 / 4 (2) | 2 / 5 (2) | 1 / 4 (1) | 1 / 2 (1) | 6,5 m (8 m) | (74, 155) | 2 m | 0 |
-| Escalier A | 18 | 2 / 4 (1) | 2 / 3 (2) | 1 / 2 (1) | 1 / 2 (1) | 4,9 m (7 m) | (42, 167) | 0 m | 0 |
+| Grand-Rue et placette | 146 | 3 / 4 (3) | 4 / 6 (4) | 2 / 4 (1) | 1 / 2 (1) | 6,5 m (8 m) | (57, 153) | 1 m | 0 |
+| Ruelle et seuils | 39 | 2 / 4 (2) | 2 / 5 (2) | 1 / 5 (1) | 1 / 2 (1) | 6,5 m (8 m) | (74, 155) | 2 m | 0 |
+| Escalier A | 18 | 2 / 4 (1) | 2 / 2 (2) | 1 / 2 (1) | 1 / 2 (1) | 4,9 m (7 m) | (42, 167) | 0 m | 0 |
 | Ruine (abords) | 35 | 3 / 5 (3) | 3 / 5 (3) | 3 / 4 (2) | 2 / 3 (2) | 5,5 m (6 m) | (121, 153) | 0 m | 0 |
-| Cour, route, rampe et chemins du Terminus | 370 | 1 / 2 (1) | 1 / 2 (1) | 1 / 2 (1) | 0 / 1 (0) | 8,2 m (10 m) | (55, 167) | 6 m | 0 |
+| Cour, route, rampe et chemins du Terminus | 370 | 1 / 2 (1) | 1 / 2 (1) | 1 / 2 (1) | 0 / 1 (0) | 8,2 m (10 m) | (55, 167) | 5 m | 0 |
 | Vide voulu: route le long de la friche | 40 | 0 / 2 (0) | 1 / 3 (1) | 1 / 2 (0) | 1 / 2 (0) | 5,7 m (10 m) | (136, 199) | 0 m | 0 |
 <!-- genere:densite:fin -->
 
 Lecture: aucun cadre n'est sous le plancher de son type; avant les poses, les 738 l'étaient. Le « plus grand vide » est la distance à l'interaction la plus proche, au même étage. `python3 -I dessiner_plan.py` refuse maintenant (erreur) tout cadre sous le plancher et plus de deux points de fouille dans un cadre. `tests/combe-rayon-de-vide.test.ts` prouve le rayon sur la carte fabriquée, avec ce qui s'atteint à pied, et que chacun des deux joueurs a son geste à deux rayons de marche.
 
-Planches: `captures/2026-12-30-combe-contenu/`, sur le sol en étages: quai, escalier A, placette, Grand-Rue ouest et est, trouée, rampe; auberge, tabac et fruitière (et `enseignes-jour-et-23h`); les lieux à 20 h 30; la rue porte par porte, de jour et à 23 h; le haut de la rue; dix vues à ras du sol pour juger les hauteurs.
+Planches: `captures/2026-12-30-combe-contenu/`, sur le sol en étages: quai, escalier A, placette, Grand-Rue ouest et est, trouée, rampe; auberge, tabac et fruitière (et `enseignes-jour-et-23h`); les lieux à 20 h 30; la rue porte par porte, de jour et à 23 h; le haut de la rue; la placette à midi et à 23 h (`placette-midi-et-23h`, `placette-ensemble`); dix vues à ras du sol pour juger les hauteurs.
 
 **Limites, dites.** Les façades comptent dans la grille comme signes d'abandon; ici elles ne comptent pas, parce qu'en jeu les maisons ont encore l'air intactes (modèles à faire). La règle des trois verbes différents dans deux cadres voisins (13-densite 5.4) n'est pas tenue partout: sept choses se lisent maintenant (horaire, tableau des habitants, affiche, avis, deux boîtes, borne), il en faudrait encore. Certains cadres montrent trois herbes, buissons, pierres ou branches du même modèle, toujours des plantes et des débris, jamais trois meubles, sauf la clôture du chef de gare, qui est une seule clôture.
 
@@ -309,13 +309,14 @@ Planches: `captures/2026-12-30-combe-contenu/`, sur le sol en étages: quai, esc
 | chèvre Cabriole | (126, 199) 2 x 2 m | elle broute la friche, à l'écart de la route et de la file des lanternes |
 | bas de l'escalier B | (134, 145) 3 x 5 m | l'escalier s'ouvre à l'acte 3: son pied reste libre |
 | entrée du jardin de la poste | (119, 148) 3 x 2 m | entre les deux clôtures: on y passe |
+| étal renversé | (43, 150) 2 x 1 m | le dernier marché: ses caisses et son ardoise attendent autour |
 | chatte du fournil | (52, 163) 1 x 1 m | devant le four froid, l'endroit le plus abrité de la rue |
 | enseigne « AUBERGE DU REL » | au mur, au-dessus de la porte (83, 149) | le métier de la maison, à demi effacé |
 | enseigne « TAB » | au mur, au-dessus de la vitrine à venir (98,2, 149); rien devant l'une ni l'autre | le métier de la maison, à demi effacé |
 | enseigne « FRUITI » | au mur, au-dessus de la vitrine à venir (143,3, 149); rien devant l'une ni l'autre | le métier de la maison, à demi effacé |
 <!-- genere:reserves:fin -->
 
-Ce qui a été posé (392 éléments, chacun avec son « pourquoi » dans `mobilier.json` et `nature.json`), par groupe:
+Ce qui a été posé (403 éléments, chacun avec son « pourquoi » dans `mobilier.json` et `nature.json`), par groupe:
 
 | Groupe (début des identifiants) | Ce qu'on y trouve | Qui l'a laissé, pourquoi ici |
 |---|---|---|
@@ -326,7 +327,7 @@ Ce qui a été posé (392 éléments, chacun avec son « pourquoi » dans `mobil
 | Porte basse et cour (`porte-`, `chef-`, `cour-`, `lavoir-`) | borne, tableau des habitants, jardin du chef, banc, bois, poteaux du télégraphe, abreuvoir, baquet | on entrait par là et l'on y chargeait à la main; les poteaux suivent la route, un tous les trente mètres |
 | Coude et friche (`coude-`, `friche-`) | abri du cantonnier, sa pelle, ses pierres, lorry, blocs d'ardoise | il entretenait la route du col là où elle commence à monter |
 | Rampe (`rampe-`) | pierres, branches, laisse de crue, seaux, pelle | tombé du talus ou d'une charrette; rien de solide sur la chaussée ni sur les murs |
-| Placette (`placette-`, `demenagement-`) | deux bancs au puits, table du bal, brasero éteint, un déménagement laissé en plan | la place des bals et des veillées, puis des départs: ce qui ne tenait pas dans la camionnette est resté en haut de la rampe |
+| Placette (`placette-`, `demenagement-`) | cinq scènes (`placette-proposition.md`): le feu tenu, la fontaine et sa lessive, le dernier marché, les cartes et les quilles, l'affiche et la chaise du bal; plus un déménagement laissé en plan | la place des bals et des veillées, puis des départs: ce qui ne tenait pas dans la camionnette est resté en haut de la rampe |
 | Grand-Rue (`zen-`, `ruine-`, `ruelle-`, `auberge-`, `tabac-`, `poste-`, `jardin-poste-`, `dispensaire-`, `fruitiere-`, `rue-abandon-`) | devant chaque porte, le métier de la maison; entre elles, ce qui pousse et ce qui tombe | côté amont surtout: côté aval, le toit des maisons basses cacherait tout |
 | Passages des ruines (`ruine-d-`, `ruine-f-`, `annexe-`, `oscar-`, `aurele-`) | jardinet, panier, lattes, pierres | les familles parties (Vernet, Rouvière); on ne les voit que lorsque le jeu efface la maison devant le joueur |
 | Trouée (`trouee-`) | chaise, banc, brasero froid et ses bûches, caisse, pierres | la maison tombée; quelqu'un y regardait la combe chaque soir, près du feu |

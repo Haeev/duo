@@ -1,4 +1,4 @@
-"""Proposition pour la placette: mesure des vides et plan avant et après. Rien n'est posé en jeu."""
+"""La placette: mesure des vides et plan, avant et après la pose du 2026-12-30 (posée par l'Atelier)."""
 import copy,importlib.util as u,json,math,os,subprocess,sys
 ICI=os.path.dirname(os.path.abspath(__file__))
 JEU=os.path.join(ICI,'..','..','..','..','..','..','games','la-petite-ligne-2')
@@ -35,19 +35,20 @@ def etat(n,l):
   a,b=vide(l,False),vide(l,True)
   g=[m for m in k if T(m['type'])[2]]
   print(n,len(k),'éléments, dont',len(g),'avec un geste; plus grand vide: rayon',a,'; en ne comptant ni herbes ni cailloux:',b)
-BOUGE={'placette-chevalet':(37.5,159),'placette-bois':(50.5,162.5),'placette-panier':(40.5,151.5),'placette-tonneau':(33.5,152.5),'placette-abandon-6':(29.5,157.5),'placette-pave-2':(47.5,152.5),
+BOUGE={'placette-chevalet':(37.5,159),'placette-bois':(48.5,161.5),'placette-panier':(40.5,151.5),'placette-tonneau':(33.5,152.5),'placette-abandon-6':(29.5,151.5),'placette-pave-2':(51.5,149.5),
  'placette-abandon-5':(46.5,157.5),'placette-abandon-7':(45.5,152.5),'placette-tonnelet':(48.5,150.5)}
 AJOUT=[ # id,type,x,y,rot,scène,raison
-('marche-etal','etal-bache',44,150.5,0,'3',"la charrette du primeur, bâchée après le dernier marché: personne n'est venu la reprendre"),
-('marche-cageot','caisse',46.5,150.5,0,'3',"un cageot vide du même étal"),
-('marche-ardoise','ardoise-de-boutique',42.5,151,0,'3',"les prix du dernier dimanche, effacés par la pluie"),
-('quilles-butee','butee-de-quilles',30.5,152,0,'4',"le fond de la piste de quilles, contre le versant qui arrêtait les boules"),
-('fontaine-baquet','baquet',40.5,150.5,0,'2',"la lessive se faisait à la fontaine; le baquet est resté, sec"),
-('feu-tabouret','tabouret-de-ferme',50.5,158.5,0,'1',"un seul siège récent près du feu: quelqu'un vient encore s'y asseoir"),
+('marche-caisse-1','caisse',45.5,150.5,0,'3',"une caisse du dernier marché, vide, à la place de l'étal"),
+('marche-caisse-2','caisse',46.5,149.5,0,'3',"une autre caisse du dernier marché, que personne n'a rechargée"),
+('marche-ardoise','ardoise-de-boutique',42.5,150.5,0,'3',"les prix du dernier marché, effacés par la pluie"),
+('quilles-butee','butee-de-quilles',30.5,158,0,'4',"le fond de la piste de quilles, côté versant: il arrêtait les boules avant la pente"),
+('quilles-planche','planche-de-quilles',33.5,158,0,'4',"la piste de quilles des dimanches, restée en place: il n'y a plus ni quilles ni boules"),
+('fontaine-baquet','baquet-de-lessive',40.5,150.5,0,'2',"la lessive se faisait à la fontaine; la pluie remplit le baquet qu'on a laissé"),
+('feu-tabouret','tabouret-de-ferme',50.5,158.5,0,'1',"un siège près du feu: quelqu'un vient encore s'y asseoir"),
 ('cartes-tabouret-1','tabouret-de-ferme',32.5,152.5,0,'4',"le siège d'un joueur de cartes, au tonneau"),
 ('cartes-tabouret-2','tabouret-de-ferme',33.5,151.5,0,'4',"l'autre siège, repoussé: la partie s'est arrêtée là"),
-('bal-chaise','chaise',43.5,158,1,'5',"une chaise seule au milieu de la place, tournée vers l'arrivée des marches: celle qu'on n'a pas rentrée après le bal"),
-('fete-affiche','panneau-d-affichage',49.5,150.5,0,'5',"l'affiche de la dernière fête, lue en entrant dans la rue: texte à écrire"),
+('bal-chaise','chaise',43.5,158,2,'5',"une chaise seule au milieu de la place, tournée vers le kiosque, plus haut: on demandait d'apporter la sienne au dernier bal"),
+('fete-affiche','combe-affiche-du-bal',49.5,150.5,0,'5',"l'affiche du dernier bal, sur ses pieds, lue en entrant dans la rue"),
 ]
 base=lit('b5d77758f449')
 def apres():
@@ -55,7 +56,7 @@ def apres():
   for m in l:
     if m['id'] in BOUGE: m['x'],m['y']=BOUGE[m['id']]; m['b']=1
   return l+[dict(id=i,type=t,x=x,y=y,rotation=r,a=1,pourquoi=w) for i,t,x,y,r,s,w in AJOUT]
-l=apres(); etat('aujourd hui',base); etat('proposé',l)
+l=apres(); etat('avant la pose',base); etat('posé',l)
 k=[m for m in l if 26<=m['x']<=54 and 142<=m['y']<=168]
 for i,m in enumerate(k):
   w,h,b=T(m['type']); 
@@ -73,8 +74,8 @@ for i,m in enumerate(k):
       if min(d.d_seg((r[0]+r[2]*x,r[1]+r[3]*y),d.N[a],d.N[b_]) for x in(0,.5,1) for y in(0,.5,1))<.75: print('PASSAGE',m['id'],a,b_)
 
 K=30;X0,Y0,W,H=26,142,29,27
-SC={'1':'#C2502E','2':'#2F7FA6','3':'#B07A1E','4':'#5C7F3A','5':'#7A4A92'}
-SCENES={'1':(48,157.7,3.4,5.6,'Le feu tenu'),'2':(33.8,148.8,7.4,6.2,'La fontaine'),'3':(41.6,149.3,5.8,2.6,"Le dernier marché"),'4':(29.6,150.7,4.5,2.8,'Les jeux'),'5':(48.8,149.8,1.5,1.5,"L'affiche")}
+SC={'1':'#C2502E','2':'#2F7FA6','3':'#B07A1E','4':'#5C7F3A','5':'#7A4A92','6':'#5C7F3A'}
+SCENES={'1':(48,157.7,3.4,5.6,'Le feu tenu'),'2':(33.8,148.8,7.4,6.2,'La fontaine'),'3':(41.6,149.3,5.8,2.6,"Le dernier marché"),'4':(29.8,150.7,4.3,2.6,'Les jeux'),'6':(29.8,156.7,6.6,2.6,'Les quilles'),'5':(48.8,149.8,1.5,1.5,"L'affiche")}
 o=['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="1230" font-family="DejaVu Sans" font-size="13"><rect width="100%%" height="100%%" fill="#FFFDF5"/>'%(2*W*K+60)]
 def t(x,y,s,c='#10181A',z=13,g=0): o.append('<text x="%.1f" y="%.1f" fill="%s" font-size="%d"%s>%s</text>'%(x,y,c,z,' font-weight="bold"' if g else '',s))
 def panneau(ox,titre,l,apres):
@@ -103,10 +104,10 @@ def panneau(ox,titre,l,apres):
     a=f(m['x']-w/2+.1,m['y']-h/2+.1);o.append('<rect x="%.0f" y="%.0f" width="%.0f" height="%.0f" fill="%s" stroke="%s" stroke-width="%d"/>'%(*a,(w-.2)*K,(h-.2)*K,c,'#B3123A' if br else '#222',3 if br else 1))
   if apres:
     for k,(x,y,w,h,n) in SCENES.items():
-      a=f(x,y+h);L=len(n)*9+26;o.append('<rect x="%.0f" y="%.0f" width="%d" height="19" fill="%s"/>'%(a[0],a[1]+1,L,SC[k]));t(a[0]+5,a[1]+15,k+' '+n,'#fff',13,1)
+      a=f(x,y+h);L=len(n)*9+26;o.append('<rect x="%.0f" y="%.0f" width="%d" height="19" fill="%s"/>'%(a[0],a[1]+1,L,SC[k]));t(a[0]+5,a[1]+15,('4' if k=='6' else k)+' '+n,'#fff',13,1)
   q,p=vide(l,True);a=f(*p);o.append('<circle cx="%.0f" cy="%.0f" r="%.0f" fill="none" stroke="#B3123A" stroke-width="3" stroke-dasharray="4 6"/>'%(*a,q*K))
   o.append('</g>');t(ox,60+H*K+22,'Plus grand vide (cercle rouge): rayon %s m, sans compter herbes ni cailloux.'%str(q).replace('.',','),z=15)
-panneau(20,"Aujourd'hui (51 éléments, 14 gestes)",base,False);panneau(40+W*K,'Proposé (61 éléments, 19 gestes)',apres(),True)
+panneau(20,"Avant la pose (51 éléments, 14 gestes)",base,False);panneau(40+W*K,'Posé (62 éléments, 19 gestes)',apres(),True)
 y=930
 for c,s in (('#1F7A4D','ajouté'),('#C98A00','déplacé'),('#6B7280','inchangé'),('#9DB37A','herbe, caillou, bordure'),('#D9480F','brasero allumé')): 
   o.append('<rect x="20" y="%d" width="16" height="16" fill="%s"/>'%(y-13,c));t(44,y,s);y+=22

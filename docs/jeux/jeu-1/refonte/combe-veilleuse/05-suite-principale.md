@@ -136,6 +136,16 @@ Objectif de l'acte: comprendre où on est et voir pour la première fois ce que 
 - **Récompense**: allumoir, amitié de Barthélemy (+50), 1,50 €. **Débloque**: A1.8.
 - **Rattrapage**: l'activité se rejoue tous les soirs (horloge qui tourne: on compte à minuit); la scène d'introduction se déclenche une fois.
 
+### Proposition: « Qui tient le feu » (scène à deux, non construite)
+
+Idée validée par le manager le 2026-12-30; à écrire par le game-designer, sans étape ni récompense à ce stade.
+
+- **Ce qui est vrai**: le brasero de la placette ne s'éteint jamais. Émile y met une bûche chaque soir, sans savoir pour qui: il croit entretenir un feu pour personne. Barthélemy, qui ne peut plus tenir une flamme, veille cette braise: il croit qu'elle dure toute seule. Aucun des deux ne sait que l'autre vient.
+- **Où et quand**: placette, au brasero du bas, à la tombée de la nuit; après A1.7, jamais avant.
+- **Chacun**: Émile, vivant, est vu et entendu des deux. Quand il pose sa bûche, qui tient la Veilleuse voit Barthélemy se lever pour lui faire place; qui tient le Cornet l'entend dire merci. Il faut les deux moitiés pour comprendre à qui s'adresse le geste.
+- **Ce que les joueurs peuvent faire**: le dire à l'un, à l'autre, aux deux, ou garder le silence.
+- **Déjà posé**: les bûches fendues contre le feu, un seul tabouret.
+
 ### A1.8 `l-attente` ⚑ scène (nuit, 5 h; 8 min)
 - **Objectif**: « Retourne sur le quai avant 5 h 12: tout le terminus attend le train. »
 - **Ce qu'on fait**: scène: tous les esprits se rangent sur le quai; Théophile annonce. À 5 h 12, les lanternes de la **voie de brume** s'allument une à une au-delà du heurtoir, jusqu'au col; **un autorail crème, vide et tout éclairé, passe en trombe sans s'arrêter**, suit la voie au sol et disparaît au col; le Contrôleur salue du marchepied. Un soupir général: « Il m'a salué. Il est passé. » Aglaé inscrit une réclamation.

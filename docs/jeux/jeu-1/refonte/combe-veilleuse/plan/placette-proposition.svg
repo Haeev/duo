@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1230" font-family="DejaVu Sans" font-size="13"><rect width="100%" height="100%" fill="#FFFDF5"/>
-<text x="20.0" y="40.0" fill="#10181A" font-size="20" font-weight="bold">Aujourd'hui (51 éléments, 14 gestes)</text>
+<text x="20.0" y="40.0" fill="#10181A" font-size="20" font-weight="bold">Avant la pose (51 éléments, 14 gestes)</text>
 <clipPath id="c20"><rect x="20" y="60" width="870" height="810"/></clipPath><g clip-path="url(#c20)">
 <rect x="20" y="60" width="870" height="810" fill="#B9C79A"/>
 <rect x="80" y="120" width="720" height="660" fill="#E0D8C4"/>
@@ -221,7 +221,7 @@
 <circle cx="80" cy="315" r="135" fill="none" stroke="#B3123A" stroke-width="3" stroke-dasharray="4 6"/>
 </g>
 <text x="20.0" y="892.0" fill="#10181A" font-size="15">Plus grand vide (cercle rouge): rayon 4,5 m, sans compter herbes ni cailloux.</text>
-<text x="910.0" y="40.0" fill="#10181A" font-size="20" font-weight="bold">Proposé (61 éléments, 19 gestes)</text>
+<text x="910.0" y="40.0" fill="#10181A" font-size="20" font-weight="bold">Posé (62 éléments, 19 gestes)</text>
 <clipPath id="c910"><rect x="910" y="60" width="870" height="810"/></clipPath><g clip-path="url(#c910)">
 <rect x="910" y="60" width="870" height="810" fill="#B9C79A"/>
 <rect x="970" y="120" width="720" height="660" fill="#E0D8C4"/>
@@ -387,7 +387,8 @@
 <rect x="1570" y="531" width="102" height="168" rx="10" fill="#C2502E" fill-opacity=".13" stroke="#C2502E" stroke-width="2" stroke-dasharray="6 4"/>
 <rect x="1144" y="264" width="222" height="186" rx="10" fill="#2F7FA6" fill-opacity=".13" stroke="#2F7FA6" stroke-width="2" stroke-dasharray="6 4"/>
 <rect x="1378" y="279" width="174" height="78" rx="10" fill="#B07A1E" fill-opacity=".13" stroke="#B07A1E" stroke-width="2" stroke-dasharray="6 4"/>
-<rect x="1018" y="321" width="135" height="84" rx="10" fill="#5C7F3A" fill-opacity=".13" stroke="#5C7F3A" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="1024" y="321" width="129" height="78" rx="10" fill="#5C7F3A" fill-opacity=".13" stroke="#5C7F3A" stroke-width="2" stroke-dasharray="6 4"/>
+<rect x="1024" y="501" width="198" height="78" rx="10" fill="#5C7F3A" fill-opacity=".13" stroke="#5C7F3A" stroke-width="2" stroke-dasharray="6 4"/>
 <rect x="1594" y="294" width="45" height="45" rx="10" fill="#7A4A92" fill-opacity=".13" stroke="#7A4A92" stroke-width="2" stroke-dasharray="6 4"/>
 <rect x="1723" y="273" width="24" height="24" fill="#6B7280" stroke="#222" stroke-width="1"/>
 <rect x="1243" y="333" width="54" height="54" fill="#6B7280" stroke="#222" stroke-width="1"/>
@@ -400,7 +401,7 @@
 <rect x="1048" y="213" width="24" height="24" fill="#9DB37A" stroke="#222" stroke-width="1"/>
 <rect x="1048" y="243" width="24" height="24" fill="#9DB37A" stroke="#222" stroke-width="1"/>
 <rect x="973" y="453" width="24" height="24" fill="#6B7280" stroke="#B3123A" stroke-width="3"/>
-<rect x="1633" y="663" width="24" height="24" fill="#C98A00" stroke="#B3123A" stroke-width="3"/>
+<rect x="1573" y="633" width="24" height="24" fill="#C98A00" stroke="#B3123A" stroke-width="3"/>
 <rect x="1573" y="663" width="24" height="24" fill="#6B7280" stroke="#222" stroke-width="1"/>
 <rect x="1243" y="183" width="24" height="24" fill="#6B7280" stroke="#222" stroke-width="1"/>
 <rect x="1033" y="123" width="24" height="24" fill="#9DB37A" stroke="#222" stroke-width="1"/>
@@ -416,7 +417,7 @@
 <rect x="1603" y="723" width="24" height="24" fill="#9DB37A" stroke="#222" stroke-width="1"/>
 <rect x="1303" y="363" width="24" height="24" fill="#6B7280" stroke="#222" stroke-width="1"/>
 <rect x="1213" y="573" width="24" height="24" fill="#9DB37A" stroke="#B3123A" stroke-width="3"/>
-<rect x="1543" y="363" width="24" height="24" fill="#C98A00" stroke="#B3123A" stroke-width="3"/>
+<rect x="1663" y="273" width="24" height="24" fill="#C98A00" stroke="#B3123A" stroke-width="3"/>
 <rect x="1183" y="243" width="24" height="24" fill="#6B7280" stroke="#B3123A" stroke-width="3"/>
 <rect x="1573" y="513" width="24" height="24" fill="#6B7280" stroke="#B3123A" stroke-width="3"/>
 <rect x="1063" y="663" width="54" height="24" fill="#6B7280" stroke="#B3123A" stroke-width="3"/>
@@ -425,7 +426,7 @@
 <rect x="1693" y="243" width="24" height="24" fill="#6B7280" stroke="#222" stroke-width="1"/>
 <rect x="1183" y="723" width="24" height="24" fill="#6B7280" stroke="#222" stroke-width="1"/>
 <rect x="1603" y="243" width="24" height="24" fill="#6B7280" stroke="#222" stroke-width="1"/>
-<rect x="1003" y="513" width="24" height="24" fill="#C98A00" stroke="#222" stroke-width="1"/>
+<rect x="1003" y="333" width="24" height="24" fill="#C98A00" stroke="#222" stroke-width="1"/>
 <rect x="1483" y="363" width="24" height="24" fill="#C98A00" stroke="#222" stroke-width="1"/>
 <rect x="1303" y="633" width="24" height="24" fill="#6B7280" stroke="#222" stroke-width="1"/>
 <rect x="1123" y="363" width="24" height="24" fill="#C98A00" stroke="#222" stroke-width="1"/>
@@ -445,24 +446,27 @@
 <rect x="1573" y="573" width="24" height="24" fill="#6B7280" stroke="#222" stroke-width="1"/>
 <rect x="1333" y="333" width="24" height="24" fill="#C98A00" stroke="#222" stroke-width="1"/>
 <circle cx="1105" cy="225" r="48" fill="#4F7A3A" fill-opacity=".55"/>
-<rect x="1423" y="303" width="54" height="24" fill="#1F7A4D" stroke="#222" stroke-width="1"/>
-<rect x="1513" y="303" width="24" height="24" fill="#1F7A4D" stroke="#222" stroke-width="1"/>
-<rect x="1393" y="318" width="24" height="24" fill="#1F7A4D" stroke="#222" stroke-width="1"/>
-<rect x="1033" y="333" width="24" height="54" fill="#1F7A4D" stroke="#222" stroke-width="1"/>
-<rect x="1333" y="303" width="24" height="24" fill="#1F7A4D" stroke="#B3123A" stroke-width="3"/>
+<rect x="1483" y="303" width="24" height="24" fill="#1F7A4D" stroke="#222" stroke-width="1"/>
+<rect x="1513" y="273" width="24" height="24" fill="#1F7A4D" stroke="#222" stroke-width="1"/>
+<rect x="1393" y="303" width="24" height="24" fill="#1F7A4D" stroke="#222" stroke-width="1"/>
+<rect x="1033" y="513" width="24" height="54" fill="#1F7A4D" stroke="#222" stroke-width="1"/>
+<rect x="1063" y="513" width="144" height="54" fill="#1F7A4D" stroke="#222" stroke-width="1"/>
+<rect x="1333" y="303" width="24" height="24" fill="#1F7A4D" stroke="#222" stroke-width="1"/>
 <rect x="1633" y="543" width="24" height="24" fill="#1F7A4D" stroke="#B3123A" stroke-width="3"/>
 <rect x="1093" y="363" width="24" height="24" fill="#1F7A4D" stroke="#B3123A" stroke-width="3"/>
 <rect x="1123" y="333" width="24" height="24" fill="#1F7A4D" stroke="#B3123A" stroke-width="3"/>
 <rect x="1423" y="528" width="24" height="24" fill="#1F7A4D" stroke="#B3123A" stroke-width="3"/>
-<rect x="1603" y="303" width="24" height="24" fill="#1F7A4D" stroke="#222" stroke-width="1"/>
+<rect x="1603" y="303" width="24" height="24" fill="#1F7A4D" stroke="#B3123A" stroke-width="3"/>
 <rect x="1570" y="700" width="125" height="19" fill="#C2502E"/>
 <text x="1575.0" y="714.0" fill="#fff" font-size="13" font-weight="bold">1 Le feu tenu</text>
 <rect x="1144" y="451" width="125" height="19" fill="#2F7FA6"/>
 <text x="1149.0" y="465.0" fill="#fff" font-size="13" font-weight="bold">2 La fontaine</text>
 <rect x="1378" y="358" width="179" height="19" fill="#B07A1E"/>
 <text x="1383.0" y="372.0" fill="#fff" font-size="13" font-weight="bold">3 Le dernier marché</text>
-<rect x="1018" y="406" width="98" height="19" fill="#5C7F3A"/>
-<text x="1023.0" y="420.0" fill="#fff" font-size="13" font-weight="bold">4 Les jeux</text>
+<rect x="1024" y="400" width="98" height="19" fill="#5C7F3A"/>
+<text x="1029.0" y="414.0" fill="#fff" font-size="13" font-weight="bold">4 Les jeux</text>
+<rect x="1024" y="580" width="125" height="19" fill="#5C7F3A"/>
+<text x="1029.0" y="594.0" fill="#fff" font-size="13" font-weight="bold">4 Les quilles</text>
 <rect x="1594" y="340" width="107" height="19" fill="#7A4A92"/>
 <text x="1599.0" y="354.0" fill="#fff" font-size="13" font-weight="bold">5 L'affiche</text>
 <circle cx="1360" cy="780" r="123" fill="none" stroke="#B3123A" stroke-width="3" stroke-dasharray="4 6"/>
@@ -482,24 +486,26 @@
 <text x="20.0" y="1062.0" fill="#10181A" font-size="13">Bande blanche: passage de 1,5 m, laissé libre.</text>
 <text x="20.0" y="1084.0" fill="#10181A" font-size="13">Un carreau: 1 m. Nord en haut.</text>
 <text x="20.0" y="1106.0" fill="#10181A" font-size="13">Avant le lot de décembre: 10 éléments, 1 geste, vide de 12,1 m.</text>
-<text x="620.0" y="930.0" fill="#B07A1E" font-size="13" font-weight="bold">3  marche-etal (44; 150,5)</text>
-<text x="960.0" y="930.0" fill="#10181A" font-size="13">la charrette du primeur, bâchée après le dernier marché: personne n'est venu la reprendre</text>
-<text x="620.0" y="952.0" fill="#B07A1E" font-size="13" font-weight="bold">3  marche-cageot (46,5; 150,5)</text>
-<text x="960.0" y="952.0" fill="#10181A" font-size="13">un cageot vide du même étal</text>
-<text x="620.0" y="974.0" fill="#B07A1E" font-size="13" font-weight="bold">3  marche-ardoise (42,5; 151)</text>
-<text x="960.0" y="974.0" fill="#10181A" font-size="13">les prix du dernier dimanche, effacés par la pluie</text>
-<text x="620.0" y="996.0" fill="#5C7F3A" font-size="13" font-weight="bold">4  quilles-butee (30,5; 152)</text>
-<text x="960.0" y="996.0" fill="#10181A" font-size="13">le fond de la piste de quilles, contre le versant qui arrêtait les boules</text>
-<text x="620.0" y="1018.0" fill="#2F7FA6" font-size="13" font-weight="bold">2  fontaine-baquet (40,5; 150,5)</text>
-<text x="960.0" y="1018.0" fill="#10181A" font-size="13">la lessive se faisait à la fontaine; le baquet est resté, sec</text>
-<text x="620.0" y="1040.0" fill="#C2502E" font-size="13" font-weight="bold">1  feu-tabouret (50,5; 158,5)</text>
-<text x="960.0" y="1040.0" fill="#10181A" font-size="13">un seul siège récent près du feu: quelqu'un vient encore s'y asseoir</text>
-<text x="620.0" y="1062.0" fill="#5C7F3A" font-size="13" font-weight="bold">4  cartes-tabouret-1 (32,5; 152,5)</text>
-<text x="960.0" y="1062.0" fill="#10181A" font-size="13">le siège d'un joueur de cartes, au tonneau</text>
-<text x="620.0" y="1084.0" fill="#5C7F3A" font-size="13" font-weight="bold">4  cartes-tabouret-2 (33,5; 151,5)</text>
-<text x="960.0" y="1084.0" fill="#10181A" font-size="13">l'autre siège, repoussé: la partie s'est arrêtée là</text>
-<text x="620.0" y="1106.0" fill="#7A4A92" font-size="13" font-weight="bold">5  bal-chaise (43,5; 158)</text>
-<text x="960.0" y="1106.0" fill="#10181A" font-size="13">une chaise seule au milieu de la place, tournée vers l'arrivée des marches: celle qu'on n'a pas rentrée après le bal</text>
-<text x="620.0" y="1128.0" fill="#7A4A92" font-size="13" font-weight="bold">5  fete-affiche (49,5; 150,5)</text>
-<text x="960.0" y="1128.0" fill="#10181A" font-size="13">l'affiche de la dernière fête, lue en entrant dans la rue: texte à écrire</text>
+<text x="620.0" y="930.0" fill="#B07A1E" font-size="13" font-weight="bold">3  marche-caisse-1 (45,5; 150,5)</text>
+<text x="960.0" y="930.0" fill="#10181A" font-size="13">une caisse du dernier marché, vide, à la place de l'étal</text>
+<text x="620.0" y="952.0" fill="#B07A1E" font-size="13" font-weight="bold">3  marche-caisse-2 (46,5; 149,5)</text>
+<text x="960.0" y="952.0" fill="#10181A" font-size="13">une autre caisse du dernier marché, que personne n'a rechargée</text>
+<text x="620.0" y="974.0" fill="#B07A1E" font-size="13" font-weight="bold">3  marche-ardoise (42,5; 150,5)</text>
+<text x="960.0" y="974.0" fill="#10181A" font-size="13">les prix du dernier marché, effacés par la pluie</text>
+<text x="620.0" y="996.0" fill="#5C7F3A" font-size="13" font-weight="bold">4  quilles-butee (30,5; 158)</text>
+<text x="960.0" y="996.0" fill="#10181A" font-size="13">le fond de la piste de quilles, côté versant: il arrêtait les boules avant la pente</text>
+<text x="620.0" y="1018.0" fill="#5C7F3A" font-size="13" font-weight="bold">4  quilles-planche (33,5; 158)</text>
+<text x="960.0" y="1018.0" fill="#10181A" font-size="13">la piste de quilles des dimanches, restée en place: il n'y a plus ni quilles ni boules</text>
+<text x="620.0" y="1040.0" fill="#2F7FA6" font-size="13" font-weight="bold">2  fontaine-baquet (40,5; 150,5)</text>
+<text x="960.0" y="1040.0" fill="#10181A" font-size="13">la lessive se faisait à la fontaine; la pluie remplit le baquet qu'on a laissé</text>
+<text x="620.0" y="1062.0" fill="#C2502E" font-size="13" font-weight="bold">1  feu-tabouret (50,5; 158,5)</text>
+<text x="960.0" y="1062.0" fill="#10181A" font-size="13">un siège près du feu: quelqu'un vient encore s'y asseoir</text>
+<text x="620.0" y="1084.0" fill="#5C7F3A" font-size="13" font-weight="bold">4  cartes-tabouret-1 (32,5; 152,5)</text>
+<text x="960.0" y="1084.0" fill="#10181A" font-size="13">le siège d'un joueur de cartes, au tonneau</text>
+<text x="620.0" y="1106.0" fill="#5C7F3A" font-size="13" font-weight="bold">4  cartes-tabouret-2 (33,5; 151,5)</text>
+<text x="960.0" y="1106.0" fill="#10181A" font-size="13">l'autre siège, repoussé: la partie s'est arrêtée là</text>
+<text x="620.0" y="1128.0" fill="#7A4A92" font-size="13" font-weight="bold">5  bal-chaise (43,5; 158)</text>
+<text x="960.0" y="1128.0" fill="#10181A" font-size="13">une chaise seule au milieu de la place, tournée vers le kiosque, plus haut: on demandait d'apporter la sienne au dernier bal</text>
+<text x="620.0" y="1150.0" fill="#7A4A92" font-size="13" font-weight="bold">5  fete-affiche (49,5; 150,5)</text>
+<text x="960.0" y="1150.0" fill="#10181A" font-size="13">l'affiche du dernier bal, sur ses pieds, lue en entrant dans la rue</text>
 </svg>
