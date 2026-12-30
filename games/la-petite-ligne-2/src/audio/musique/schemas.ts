@@ -61,6 +61,8 @@ export const WhenSchema = v.strictObject({
   afterSeconds: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0), v.maxValue(60))),
   /** Scènes du lieu, dont une au moins a été vécue jusqu'au bout aujourd'hui. */
   seen: v.exactOptional(v.array(IdSchema)),
+  /** Une de ces scènes du lieu a été vécue, quel que soit le jour (le train arrêté ne repart plus). */
+  past: v.exactOptional(v.array(IdSchema)),
   /** L'histoire emmène le duo ailleurs (`travel_to`), ou l'écran de fin de chapitre est ouvert. */
   ending: v.exactOptional(v.literal(true)),
   /** Événements du calendrier en cours dans le lieu. */

@@ -83,6 +83,13 @@ export class HostCalm {
     const { tickSeconds } = this.table.timing;
     if (this.last === null || time - this.last.time <= 2 * tickSeconds) return;
     const { context } = this.last;
+    if (this.last.time < this.holdUntil) {
+      // Le thème d'arrivée a attendu la fin de la pause (`regie.ts`): la musique garantie aussi.
+      this.holdUntil += time - this.last.time;
+      this.shared.arrive();
+      this.tell(this.shared.upcoming(context, this.holdUntil, CALM_AHEAD));
+      return;
+    }
     const from = Math.max(this.last.time + tickSeconds, this.holdUntil, time - REPLAY_SECONDS);
     for (let t = from; t < time; t += tickSeconds) this.shared.upcoming(context, t, 0);
   }
