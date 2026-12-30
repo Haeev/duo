@@ -711,7 +711,7 @@
         {
           "id": "aveu-firmin",
           "objective": "Dis à Firmin que la minute venait d'un ordre.",
-          "doneText": "Firmin n'en veut plus à Ambroise, mais à la Compagnie.",
+          "doneText": "Firmin pardonne à Ambroise, pas à la Compagnie.",
           "target": {
             "villager": "firmin"
           },
@@ -1019,7 +1019,7 @@
         {
           "id": "veille-du-train",
           "objective": "Le train passe dans la matinée, entre 8 h et 13 h. D'ici là, sois reposé (au lit s'il le faut) et lavé (la pompe suffit).",
-          "doneText": "Avant le train, que chacun ait dormi et fait sa toilette.",
+          "doneText": "Un bon somme et une toilette : le train peut venir.",
           "target": {
             "point": "maison-lit-g"
           },

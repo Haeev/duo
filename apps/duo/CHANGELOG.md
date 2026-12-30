@@ -28,7 +28,7 @@ Les changements de l'application Duo, version par version, écrits pour les deux
 - Tout l'historique se fait défiler au clavier, et Échap répond toujours dans le salon.
 
 - Quitter Duo en pleine partie (croix ou Cmd+Q) inscrit la séance chez les deux joueurs, comme « Retour au salon ». Éteindre l'ordinateur fait de même, et après une coupure de courant elle apparaît au lancement suivant.
-- La mise en veille de l'ordinateur ne compte plus comme du temps de jeu.
+- La mise en veille de l'ordinateur et les coupures du réseau ne comptent plus comme du temps de jeu.
 - « Nouvelle partie » demande confirmation, et l'ancienne partie est mise de côté au lieu d'être recouverte.
 - Si une sauvegarde ne peut pas s'écrire (disque plein, dossier bloqué), Duo le dit pendant la partie aux deux joueurs, et l'écran de fin n'annonce plus un enregistrement qui n'a pas eu lieu. Si la fin de la soirée n'a pas pu s'enregistrer, vous le lisez tous les deux avec l'heure de la dernière sauvegarde, même en relançant Duo.
 - Si une soirée s'est mal enregistrée, ses sauvegardes ne sont plus effacées le lendemain: le salon vous montre les deux et l'hôte choisit avant de partir, que la plus récente soit chez l'un ou chez l'autre.
@@ -36,7 +36,8 @@ Les changements de l'application Duo, version par version, écrits pour les deux
 - Si l'ordinateur de l'hôte s'éteint d'un coup, vous lisez tous les deux de quelle sauvegarde vous repartirez.
 - Si tes réglages d'un jeu ne peuvent pas être lus au lancement, Duo te le dit et les garde pour la prochaine partie.
 - Si un antivirus retient les fichiers de Duo au lancement, Duo patiente et le dit à l'écran; s'il ne peut pas démarrer, il explique pourquoi au lieu de ne rien afficher. Un jeu retenu de la même façon revient de lui-même dans la bibliothèque, sans se retélécharger.
-- Un jeu abîmé sur ton ordinateur se répare tout seul, même sans Internet quand c'est possible.
+- Un jeu abîmé sur ton ordinateur se répare tout seul, même sans Internet quand c'est possible. S'il n'y arrive pas, le jeu reste dans la bibliothèque avec la raison et un bouton « Réessayer ». Tu peux aussi réinstaller la même version depuis un fichier.
+- Une mise à jour de jeu réussie n'est plus annoncée en échec quand l'antivirus tient encore l'ancienne version.
 - Pendant une coupure, l'invité peut arrêter la partie et rentrer à l'accueil, même si l'ordinateur de l'hôte est éteint. L'accueil ne dit plus « est là » d'un ordinateur éteint pendant la coupure.
 - Si vos deux ordinateurs ne sont pas à la même heure, Duo vous dit lequel paraît faux et où le corriger.
 - Un disque qui ne répond plus ne fige plus le chargement: Duo revient au salon et dit pourquoi.

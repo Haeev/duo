@@ -14,6 +14,19 @@ export const FactSchema = v.strictObject({
 });
 export type Fact = v.InferOutput<typeof FactSchema>;
 
+/**
+ * Clé de `work`: une étape, ou un plat attendu en remise, `plat:` (chacun le sien), `duo:` (un même,
+ * à deux) ou `avant:` (déjà fait dans une partie de la version 2), suivi de l'objet. Le deux-points
+ * n'est permis dans aucun identifiant: une autre famille est refusée à l'ouverture.
+ */
+export const WorkKeySchema = v.pipe(
+  v.string(),
+  v.regex(
+    /^(?:(?:plat|duo|avant):)?[a-z][a-z0-9-]{0,39}$/,
+    'étape, ou `plat:`, `duo:`, `avant:` et un objet',
+  ),
+);
+
 /** Avancement d'une suite de quêtes (moteur au jalon 2). */
 export const QuestSchema = v.strictObject({
   chapter: IdSchema,
@@ -24,10 +37,10 @@ export const QuestSchema = v.strictObject({
   /**
    * Étapes ouvertes: ceux qui ont mis la main à ce qu'elles attendent (`quetes/auteurs.ts`), le
    * dernier à avoir fini un ouvrage à la fin. Effacé quand l'étape est franchie. Absent tant que
-   * personne n'y a rien fait: jamais écrit vide.
+   * personne n'y a rien fait: jamais écrit vide. Les plats ont leurs clés (`WorkKeySchema`).
    */
   work: v.exactOptional(
-    v.record(IdSchema, v.pipe(v.array(v.picklist([0, 1])), v.minLength(1), v.maxLength(2))),
+    v.record(WorkKeySchema, v.pipe(v.array(v.picklist([0, 1])), v.minLength(1), v.maxLength(2))),
   ),
 });
 

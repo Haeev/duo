@@ -27,7 +27,8 @@ AVANCEES = [(117, 392, 1, 4, "entre deux places de quai: on y descend de voiture
             (117, 402, 2, 4, "devant la lampisterie, avant la charrette du bazar: on traverse sans sortir d'entre deux voitures")]
 # Meubles sur les avancées et au caniveau: (type existant, x, y, pourquoi).
 MEUBLES = [('reverbere', 117.5, 394, "celui de (116,5; 392,5), avancé: il éclaire la chaussée et non la façade"),
-           ('banc-de-ville', 117.5, 404, "dos aux vitrines, face à la rue: on y regarde passer les fiacres")]
+           ('banc-de-ville', 117.5, 404.7, "dos aux vitrines, face à la rue: on y regarde passer les fiacres"),
+           ('colonne-d-affiches', 118, 402.9, "au bout de l'avancée large de 2 m: vue de la place et de toute la rue, sans couvrir la bordure")]
 # Celles où l'on cherche ce que l'eau a poussé (fiche `caniveau`, une fois par jour), contre leur grille.
 FOUILLES = [(112.5, 416.5), (124.5, 429.5)]
 EGOUTS = [(117.5, 412.5), (124.5, 412.5), (117.5, 428.5), (124.5, 428.5), (129.5, 416.5), (113.5, 416.5)]

@@ -156,7 +156,7 @@ describe('un choix tenté est un essai (JF01)', () => {
     const sim = levers(beat);
     const { minutes } = sim.world;
     const { hunger } = sim.world.players[0].needs;
-    wait(sim, SCENE_WAITING.idleSeconds * 3);
+    wait(sim, SCENE_WAITING.untriedSeconds * 3);
     expect(still(sim)).toEqual([true, true]);
     expect(sim.world.minutes).toBe(minutes);
     expect(sim.world.players[0].needs.hunger).toBe(hunger);
@@ -166,11 +166,11 @@ describe('un choix tenté est un essai (JF01)', () => {
     const sim = levers(beat);
     // Il reste devant la cabine: la scène l'a sous les yeux, mais il n'est plus à son poste.
     moveTo(sim, 1, 'portail');
-    wait(sim, SCENE_WAITING.idleSeconds - 10);
+    wait(sim, SCENE_WAITING.untriedSeconds - 10);
     expect(still(sim)).toEqual([true, true]);
     act(sim, 0, { type: 'scene_choose', option: 2 });
     expect(sceneNow(sim)?.beat).toBe(beat);
-    wait(sim, SCENE_WAITING.idleSeconds - 10);
+    wait(sim, SCENE_WAITING.untriedSeconds - 10);
     expect(still(sim), 'compté depuis le dernier essai').toEqual([true, true]);
     wait(sim, 20);
     expect(still(sim), 'plus personne n’essaie').toEqual([false, false]);

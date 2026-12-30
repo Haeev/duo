@@ -8,6 +8,11 @@ export const PLAY_CLOCK = {
   beatMs: 30_000,
   /** Au-delà, entre deux battements, la machine dormait: ce temps n'est pas du jeu. */
   maxGapMs: 90_000,
+  /**
+   * Écart admis entre la durée dite par l'hôte et celle mesurée ici. Plus longue, elle compte une
+   * veille ou une coupure: la mesure d'ici vaut mieux.
+   */
+  hostMarginMs: 5000,
 } as const;
 
 export interface Timings {

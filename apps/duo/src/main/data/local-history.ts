@@ -41,7 +41,7 @@ export const HistoryEntrySchema = v.object({
   /** Place de cette machine pendant la partie. */
   role: v.picklist(['host', 'guest']),
   endedAt: DateSchema,
-  /** Temps joué hors pauses (horloge de l'hôte). */
+  /** Temps joué hors pauses (horloge de l'ordinateur qui l'a mesuré). */
   durationMs: v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(MAX_DURATION_MS)),
   reason: v.picklist(['stopped', 'disconnect-stop', 'crash', 'end', 'guest-gone']),
   outcome: v.nullable(v.picklist(['success', 'failure', 'draw', 'win-host', 'win-guest'])),
@@ -52,6 +52,8 @@ export const HistoryEntrySchema = v.object({
    * et rien ne dit laquelle sur le moment.
    */
   otherEnd: v.optional(DateSchema),
+  /** Durée mesurée sans les veilles ni les coupures; absent: inscrite par Duo 0.4, qui les comptait. */
+  measured: v.fallback(v.optional(v.literal(true)), undefined),
   /** Machines des deux joueurs; absent: séance inscrite par Duo 0.4. */
   members: v.optional(
     v.pipe(v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(64))), v.maxLength(2)),
@@ -160,8 +162,11 @@ const compareText = (a: string, b: string): number => (a === b ? 0 : a < b ? -1 
  * Deux inscriptions d'une même séance: la fin de la mieux placée, le résumé de la plus complète.
  * Même résultat dans les deux sens, donc les deux machines finissent avec la même. La place, les
  * joueurs et l'identifiant restent ceux de `mine`. `from`: `peer` quand `theirs` vient de l'autre
- * machine; à fin égale, celle de l'hôte l'emporte alors (son horloge, et une durée qu'une veille
- * de l'invité n'a pas faussée).
+ * machine; à fin égale, celle de l'hôte l'emporte alors.
+ *
+ * La durée est celle de la fin retenue, sauf dans deux cas: une durée mesurée l'emporte sur celle d'un
+ * Duo 0.4, qui comptait les veilles; et de deux arrêts brutaux, la plus longue est la plus juste, car
+ * le marqueur de chacun date de son dernier battement.
  */
 export function mergeEntries(
   mine: HistoryEntry,
@@ -175,12 +180,23 @@ export function mergeEntries(
     () => compareText(mine.endedAt, theirs.endedAt),
     () => compareText(mine.gameVersion, theirs.gameVersion),
   );
+  const byMeasure = first(
+    () => Number(mine.measured !== true) - Number(theirs.measured !== true),
+    () =>
+      mine.reason === 'crash' && theirs.reason === 'crash'
+        ? theirs.durationMs - mine.durationMs
+        : 0,
+    () => byEnd,
+  );
   const summary = (entry: HistoryEntry): string =>
     JSON.stringify([entry.outcome, entry.progress, entry.stats]);
   const bySummary = first(
     () => theirs.stats.length - mine.stats.length,
     () => Number(mine.progress === null) - Number(theirs.progress === null),
     () => Number(mine.outcome === null) - Number(theirs.outcome === null),
+    // Aussi complets l'un que l'autre: celui d'un marqueur, ou de la séance la plus courte, est plus vieux.
+    () => Number(mine.reason === 'crash') - Number(theirs.reason === 'crash'),
+    () => theirs.durationMs - mine.durationMs,
     () => compareText(summary(mine), summary(theirs)),
   );
   const end = byEnd <= 0 ? mine : theirs;
@@ -193,12 +209,13 @@ export function mergeEntries(
     ...mine,
     gameVersion: end.gameVersion,
     endedAt: end.endedAt,
-    durationMs: end.durationMs,
+    durationMs: (byMeasure <= 0 ? mine : theirs).durationMs,
     reason: end.reason,
     outcome: told.outcome,
     progress: told.progress,
     stats: told.stats,
     ...(otherEnd === undefined ? {} : { otherEnd }),
+    ...(mine.measured === true || theirs.measured === true ? { measured: true as const } : {}),
     ...((mine.members ?? theirs.members) === undefined
       ? {}
       : { members: mine.members ?? theirs.members }),
@@ -245,6 +262,8 @@ export class LocalHistory {
    * relire à chaque retour du lien coûterait de plus en plus cher, en pleine partie.
    */
   private readonly loaded = new Map<string, Map<string, Known>>();
+  /** Jeux dont un fichier, tenu par un autre programme, manquait à la dernière lecture. */
+  private readonly partial = new Set<string>();
   private queue: Promise<unknown> = Promise.resolve();
 
   constructor(private readonly dir: string) {}
@@ -293,6 +312,7 @@ export class LocalHistory {
     return this.exclusive(async () => {
       const entries = await this.load(gameId);
       let changed = 0;
+      let failure: unknown = null;
       for (const entry of theirs) {
         const mine = entries.get(entry.matchId);
         if (mine === undefined && entries.size >= HISTORY_LIMITS.entries) continue;
@@ -301,9 +321,16 @@ export class LocalHistory {
             ? entry
             : { ...mergeEntries(mine.entry, entry, 'peer'), members: entry.members };
         if (mine !== undefined && sameEntry(mine.entry, merged)) continue;
-        await this.store(v.parse(HistoryEntrySchema, merged), mine ?? null);
-        changed += 1;
+        try {
+          await this.store(v.parse(HistoryEntrySchema, merged), mine ?? null);
+          changed += 1;
+        } catch (error) {
+          // Un fichier tenu n'arrête pas les autres; la connexion suivante redemandera celle-ci.
+          failure ??= error;
+        }
       }
+      if (changed === 0 && failure !== null)
+        throw failure instanceof Error ? failure : new Error('séance non écrite');
       return changed;
     });
   }
@@ -343,6 +370,8 @@ export class LocalHistory {
           const file = path.join(this.gameDir(gameId), name);
           try {
             const read = await readJsonSafe(file, EntryFileSchema);
+            // Listé à l'instant, et déjà plus là: un antivirus le déplace, la prochaine lecture dira.
+            if (read.status === 'missing') whole = false;
             return read.status === 'ok' ? { ...read.value, file } : null;
           } catch {
             // Fichier tenu par un autre programme: la prochaine lecture recommencera.
@@ -358,7 +387,10 @@ export class LocalHistory {
         else same.entry = mergeEntries(same.entry, read.entry);
       }
     }
-    if (whole) this.loaded.set(gameId, found);
+    if (whole) {
+      this.loaded.set(gameId, found);
+      this.partial.delete(gameId);
+    } else this.partial.add(gameId);
     return found;
   }
 
@@ -442,6 +474,11 @@ export class LocalHistory {
           entries.push(read.value.entry);
     }
     return entries;
+  }
+
+  /** Une séance de ce jeu n'a pas pu se lire: `all` ne la rend pas encore. */
+  isPartial(gameId: string): boolean {
+    return this.partial.has(gameId);
   }
 
   /** Toutes les entrées d'un jeu, la plus récente d'abord, une par séance. */

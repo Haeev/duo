@@ -4,8 +4,9 @@
 set -euo pipefail
 ICI="$(cd "$(dirname "$0")" && pwd)"
 PAQUET="$(cd "$ICI/../../.." && pwd)"
+source "$ICI/../../construire-ou-arreter.sh"
 SORTIE="$PAQUET/assets/commun/decors"
 CHAINE="$ICI/../recoltables-aubrune"
-duo-python "$CHAINE/construire.py" --gabarits "$ICI/reperes.toml" --sortie "$SORTIE" --cultures "$PAQUET/donnees/commun/cultures" 2>&1 \
-  | grep -E "^RECOLTABLE|^FICHIER|^CONSTRUCTION|Error|Traceback|^  File" || true
+construire_ou_arreter reperes-communs "^RECOLTABLE|^FICHIER|^CONSTRUCTION" \
+  duo-python "$CHAINE/construire.py" --gabarits "$ICI/reperes.toml" --sortie "$SORTIE" --cultures "$PAQUET/donnees/commun/cultures"
 python3 "$CHAINE/verifier.py" "$SORTIE" "$PAQUET/donnees/commun" --source reperes-communs

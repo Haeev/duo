@@ -11,15 +11,19 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { SceneRun } from '../../donnees/schemas/scene';
 import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import type { GameEvent } from '../../simulation/noyau/evenements';
+import { feastMissed } from '../../simulation/quetes/lecture';
+import { openingOf } from '../../simulation/quetes/retour';
+import { dayItClosed } from '../../simulation/scenes/attente';
 import { watchKeys } from '../clavier-perdu';
 import { el, setAttr, setText, toggle } from '../dom';
 import type { ProjectToScreen } from '../hud';
 import { fill } from '../textes';
-import { createSpokenZone } from '../zone-dite';
+import { closed, createSpokenZone } from '../zone-dite';
+import { sideWord } from '../cote';
 import type { SceneCardModel, RowState, SceneRowModel } from './modele';
 import { createNotices } from './annonces';
 import { answers, shownProgress, shownState } from './echo';
-import { farewellText, lateFarewellText, missedText, pausedText } from './manquee';
+import { farewellText, lateFarewellText, missedText, neverText, pausedText } from './manquee';
 import { HISTOIRE_SETTINGS } from './reglages';
 import { HISTOIRE_TEXTS } from './textes';
 
@@ -113,12 +117,25 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   let messageUntil = 0;
   const notices = createNotices();
   /**
-   * Les scènes rangées dont le dernier appel est déjà lu, avec le jour. Jamais vidé: l'invité ne
-   * reçoit pas la liste entière, seul le jour vaut pareil sur les deux machines.
+   * Les scènes rangées dont le dernier appel a paru à l'écran, avec le jour où leur heure a fini.
+   * Jamais vidé: l'invité ne reçoit pas la liste entière, seul ce jour vaut pareil sur les deux
+   * machines.
    */
   const called = new Set<string>();
+  /** Les scènes que ce joueur a vues commencer, avec le jour. */
+  const begun = new Set<string>();
+  /** Les ouvertures de fête déjà dites manquées, avec le jour: l'hôte annonce celles de sa file. */
+  const told = new Set<string>();
+  /** Au dernier contrôle, le jour et les fêtes dont l'ouverture pouvait encore se lancer. */
+  let hoped: { readonly minute: number; readonly day: number; readonly events: Set<string> } = {
+    minute: -1,
+    day: -1,
+    events: new Set(),
+  };
   const doneBy = new Set<PlayerIndex>();
   let visible = false;
+  /** Le chemin dit au début de ce temps. */
+  let way = { key: '', text: '' };
 
   function showNotice(now: number): void {
     const text = notices.frame(now);
@@ -140,16 +157,70 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
 
   /** Le dernier appel de chaque scène rangée, une fois: il entre dans la file quand il commence. */
   function callShelved(world: ReadonlyWorld, me: PlayerIndex, now: number): void {
-    const { day, story } = world.common;
-    for (const { id } of story?.paused ?? []) {
-      const key = `${id}:${String(day)}`;
+    const look = { world, content: options.content };
+    for (const { id, place } of world.common.story?.paused ?? []) {
+      const def = options.content.places[place]?.scenes[id];
+      if (def === undefined) continue;
+      const key = `${id}:${String(dayItClosed(look, def))}`;
       const text = (): string | null => {
         const at = latest?.world;
         return at === undefined ? null : pausedText(options.content, at, me, id);
       };
-      if (called.has(key) || text() === null) continue;
-      called.add(key);
-      notices.push({ text, ms: HISTOIRE_SETTINGS.missedMs, held: () => busy() || talking() }, now);
+      if (called.has(key) || notices.waits(key) || text() === null) continue;
+      notices.push(
+        {
+          text,
+          ms: HISTOIRE_SETTINGS.missedMs,
+          held: () => busy() || talking(),
+          key,
+          onShown: () => called.add(key),
+        },
+        now,
+      );
+    }
+  }
+
+  const feastKey = (scene: string, day: number): string => `ouverture:${scene}:${String(day)}`;
+
+  /**
+   * L'heure d'une ouverture de fête passe sans que la scène se soit lancée: personne d'autre ne le
+   * dirait. Commencée puis abandonnée, c'est l'hôte qui l'annonce (`scene_ended`): l'invité, qui ne
+   * reçoit une scène rangée qu'à son dernier appel, se souvient de l'avoir vue commencer.
+   */
+  function tellFeasts(world: ReadonlyWorld, now: number): void {
+    const { content } = options;
+    const { place, day, story } = world.common;
+    if (story?.scene) begun.add(feastKey(story.scene.id, day));
+    const minute = Math.floor(world.minutes);
+    if (minute === hoped.minute && day === hoped.day) return;
+    const before = hoped;
+    hoped = { minute, day, events: new Set() };
+    for (const event of content.time.events[place] ?? []) {
+      const opening = openingOf(content, place, event);
+      if (opening === null) continue;
+      if (!feastMissed(world, content, event, place)) hoped.events.add(event.id);
+      else if (before.day === day && before.events.has(event.id)) {
+        const key = feastKey(opening.id, day);
+        if (begun.has(key) || told.has(key) || notices.waits(key)) continue;
+        const text = neverText(content, place, opening.id, event, day);
+        const missed = (): boolean => {
+          const at = latest?.world;
+          return (
+            at !== undefined && (at.common.day !== day || feastMissed(at, content, event, place))
+          );
+        };
+        const ready = now + HISTOIRE_SETTINGS.feastWaitMs;
+        notices.push(
+          {
+            text: () => (missed() && !begun.has(key) ? text : null),
+            ms: HISTOIRE_SETTINGS.missedMs,
+            held: () => busy() || talking() || (latest?.now ?? now) < ready,
+            key,
+            onShown: () => told.add(key),
+          },
+          now,
+        );
+      }
     }
   }
 
@@ -286,13 +357,24 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     if (!showMessage && message.textContent !== '') message.textContent = '';
     // Sous le carnet ou une conversation, rien de neuf ne se dit: au retour.
     if (busy()) return;
-    cardSaid.say(ensemble ? T.togetherNow : showMessage ? message.textContent : cardText(m));
+    cardSaid.say(
+      ensemble
+        ? T.togetherNow
+        : showMessage
+          ? closed(message.textContent)
+          : cardText(m, forcedDone),
+    );
   }
 
   /** La consigne de ce joueur, pour un lecteur d'écran: son rôle, quoi faire, avec quelle touche. */
-  function cardText(m: SceneCardModel): string {
+  function cardText(m: SceneCardModel, forcedDone: boolean): string {
     const row = m.rows.find((r) => r.who === 'me');
     const gesture = row?.gesture ?? null;
+    const mate = m.rows.find((r) => r.who === 'other')?.name ?? '';
+    const together =
+      m.together !== null && m.hasGesture ? closed(fill(T.togetherWait, { nom: mate })) : '';
+    if (gesture !== null && (forcedDone || row?.done === true))
+      return `${closed(T.done)} ${together}`.trim();
     const does =
       gesture === null
         ? ''
@@ -307,12 +389,44 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       m.roleName === null ? '' : fill(T.role, { role: m.roleName }),
       row?.text ?? '',
       does,
+      wayText(m),
       ...(gesture?.options ?? []).map((o, i) => `${keyLabel(`Digit${String(i + 1)}`)}\u00a0: ${o}`),
       m.note ?? '',
+      together,
     ]
       .filter((part) => part !== '')
-      .map((part) => (/[.!?…»]$/u.test(part) ? part : `${part}.`))
+      .map(closed)
       .join(' ');
+  }
+
+  /**
+   * Où aller faire son geste: le côté et la distance au début de ce temps, puis « tu y es ». Les
+   * mètres qui défilent ne se redisent pas.
+   */
+  function wayText(m: SceneCardModel): string {
+    const target = m.rows.find((r) => r.who === 'me')?.gesture?.target ?? null;
+    if (target === null || latest === null) return '';
+    const key = `${m.scene}:${String(m.beat)}`;
+    if (target.distance <= target.radius) {
+      way = { key, text: '' };
+      return T.there;
+    }
+    if (way.key !== key || way.text === '') {
+      const { body } = latest.world.players[latest.me];
+      const [from, to] = [
+        projectToScreen?.(body.x, body.y, 0) ?? null,
+        projectToScreen?.(target.x, target.y, 0) ?? null,
+      ];
+      const angle =
+        from !== null && to !== null
+          ? Math.atan2(to.x - from.x, from.y - to.y)
+          : Math.atan2(target.x - body.x, body.y - target.y);
+      way = {
+        key,
+        text: fill(T.way, { cote: sideWord(angle), n: Math.max(1, Math.round(target.distance)) }),
+      };
+    }
+    return way.text;
   }
 
   function placePin(m: SceneCardModel, forcedDone: boolean): void {
@@ -369,6 +483,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     frame(world, me, now) {
       latest = { world, me, now };
       callShelved(world, me, now);
+      tellFeasts(world, now);
       showNotice(now);
       model = read(world, me);
       const holding = model === null && frozen !== null && now < successUntil;
@@ -455,11 +570,20 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
           event.scene,
           event.missed,
           world.common.day,
+          world,
         );
-        notices.push(
-          { text: () => text, ms: HISTOIRE_SETTINGS.missedMs, held: () => busy() || talking() },
-          now,
-        );
+        const { place, day } = world.common;
+        const key = feastKey(event.scene, day);
+        // Une ouverture qui attendait dans la file de l'hôte: ce joueur l'a peut-être déjà lu d'ici.
+        if (!told.has(key) && !notices.waits(key)) {
+          const feasts = options.content.time.events[place] ?? [];
+          if (feasts.some((e) => openingOf(options.content, place, e)?.id === event.scene))
+            told.add(key);
+          notices.push(
+            { text: () => text, ms: HISTOIRE_SETTINGS.missedMs, held: () => busy() || talking() },
+            now,
+          );
+        }
       }
       if (latest !== null) showNotice(now);
       if (event.type !== 'scene_gesture') return;
@@ -483,6 +607,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       } else if (event.state === 'lost' || event.state === 'expired') {
         doneBy.delete(event.player);
         successUntil = 0;
+        cardSaid.say('');
         const text =
           event.state === 'lost'
             ? T.events.lost

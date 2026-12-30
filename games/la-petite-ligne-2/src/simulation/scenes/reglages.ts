@@ -51,9 +51,16 @@ export const SCENE_STAGING: SceneStaging = {
 export interface SceneWaitingSettings {
   /**
    * Une attente où personne n'est présent depuis ce délai (s) est tenue pour délaissée: elle peut
-   * céder la place à une autre scène, et rend leur liberté aux habitants qu'elle retenait.
+   * céder la place à une autre scène, rend leur liberté aux habitants qu'elle retenait, et
+   * s'abandonne si son heure est passée. Il ne juge que l'absence: présents, voir `untriedSeconds`.
    */
   readonly idleSeconds: number;
+  /**
+   * Sans que personne essaie le geste demandé depuis ce délai (s), l'heure et les besoins repartent,
+   * même si les joueurs sont là (décision du client, question 70, 29 décembre 2026). Une scène très en
+   * retard ne s'abandonne pas avant, devant des joueurs présents: l'heure serait encore arrêtée.
+   */
+  readonly untriedSeconds: number;
   /**
    * L'heure d'une scène passée, un joueur resté dans le secteur de son déclencheur (sans être sur
    * place) la garde encore ce temps, en minutes de jeu: il lisait la consigne, il n'est pas parti.
@@ -62,10 +69,18 @@ export interface SceneWaitingSettings {
   /** Le secteur d'une scène va au moins jusque-là (m): le devant de la maison pour la barrière. */
   readonly nearbyRadius: number;
   /**
-   * De même pour un joueur sur place, sans geste depuis `idleSeconds`: au-delà, il ferait nuit en
-   * plein jour. Tant qu'ils essaient, la scène reste.
+   * De même pour un joueur sur place, sans geste depuis `untriedSeconds`: au-delà, il ferait nuit en
+   * plein jour. Tant qu'ils essaient, la scène reste. Borne aussi une scène rangée qui n'attend que
+   * la fin d'une autre.
    */
   readonly onStageMinutes: number;
+  /**
+   * Une scène rangée qui attendait la fin d'une autre laisse, en plus d'`idleSeconds`, le temps d'y
+   * revenir au pas de course: le trajet à vol d'oiseau du joueur le plus loin, multiplié par cette
+   * marge (les rues tournent), au plus `walkBackMaxSeconds`.
+   */
+  readonly walkBackMargin: number;
+  readonly walkBackMaxSeconds: number;
   /** La carte prévient les joueurs ce temps avant `onStageMinutes` (min de jeu). */
   readonly warningMinutes: number;
   /** Un joueur à moins de cela (m) d'un point où la scène se joue y est présent. */
@@ -82,9 +97,12 @@ export interface SceneWaitingSettings {
 
 export const SCENE_WAITING: SceneWaitingSettings = {
   idleSeconds: 60,
+  untriedSeconds: 90,
   nearbyMinutes: 60,
   nearbyRadius: 25,
   onStageMinutes: 120,
+  walkBackMargin: 1.5,
+  walkBackMaxSeconds: 180,
   warningMinutes: 30,
   stageRadius: 10,
   releaseGraceSeconds: 0.4,

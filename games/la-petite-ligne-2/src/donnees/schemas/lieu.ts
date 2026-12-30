@@ -29,6 +29,7 @@ import {
   RectSchema,
   TextSchema,
 } from './communs';
+import { AltitudeSchema } from './etages';
 import { ConditionSchema } from './regles';
 
 /** Côté maximal d'une carte, en cases de 1 m (ADR 0022; 128 avant les grands lieux). */
@@ -303,6 +304,7 @@ export const EDGE_KINDS = [
   'rue',
   'chemin',
   'sentier',
+  'escalier',
   'voie',
   'interieur',
   'porte',
@@ -511,6 +513,8 @@ export const MapSchema = v.strictObject({
    */
   outdoor: v.optional(RectSchema),
   terrain: v.optional(TerrainSchema),
+  /** Relief en étages (ADR 0028): affichage seul, la simulation reste en plan. Absent: lieu plat. */
+  altitude: v.exactOptional(AltitudeSchema),
   floor: v.optional(FloorSchema),
   zones: v.optional(v.record(IdSchema, ZoneSchema)),
   /** Dans l'ordre: la première qui contient le joueur l'emporte. */

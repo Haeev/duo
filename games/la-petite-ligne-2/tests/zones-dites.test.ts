@@ -118,6 +118,38 @@ it('l’annonce d’une fête ne compte que le temps où elle se voit, et passe 
   hud.dispose();
 });
 
+it('« Demain » mise en attente ne reparaît pas le jour même (DJ05)', () => {
+  const content = aubruneContent();
+  const page = installDom();
+  const root = document.createElement('div') as unknown as FakeElement;
+  page.body.append(root);
+  const { world } = afterStory(content, []);
+  world.common.outlook = { weather: 'clear', events: ['nuit-des-lumignons'] };
+  world.minutes = AGENDA_UI.eveFrom;
+  const hud = createAgendaHud(root as unknown as HTMLElement, content);
+  const seen = (): string => {
+    const card = root.querySelector('.annonce');
+    return card === null || card.hidden ? '' : card.textContent;
+  };
+  let now = 0;
+  const run = (ms: number): void => {
+    for (const end = now + ms; now < end; now += 100) hud.frame(now, world, false, false, 0);
+  };
+  run(1000);
+  expect(seen()).toContain('Demain');
+  root.classList.add('lpl-ui--scene');
+  run(1000);
+  // Une autre fête est annoncée pour le lendemain: la liste n'est pas vide pour autant.
+  world.common.day += 1;
+  world.minutes = 480;
+  run(2000);
+  root.classList.remove('lpl-ui--scene');
+  run(2000);
+  expect(seen()).not.toContain('Demain');
+  expect(root.querySelector('.annonce-dite')?.textContent).not.toContain('Demain');
+  hud.dispose();
+});
+
 it('ce qui cache l’interface épargne les zones d’annonce: image au noir, mode déco (DC01, DC07)', () => {
   const read = (name: string): string =>
     readFileSync(new URL(`../src/interface/${name}`, import.meta.url), 'utf8');
@@ -199,6 +231,74 @@ it('une réplique s’écrit lettre à lettre à l’œil, et se dit une fois, e
   talk.dispose();
 });
 
+it('un autre habitant prend la parole: la voix dit son nom, pas « Toi » (DK05)', () => {
+  const page = installDom();
+  const root = document.createElement('div') as unknown as FakeElement;
+  page.body.append(root);
+  const content = aubruneContent();
+  const babble: string[] = [];
+  const talk = createDialogue(
+    root as unknown as HTMLElement,
+    content,
+    () => undefined,
+    azertyLabel,
+    () => false,
+    ({ villager }) => babble.push(villager),
+    0,
+    () => 'Alix',
+    // Une touche de validation changée par le joueur (DG02).
+    (action) => (action === 'confirm' ? ['KeyF'] : action === 'act' ? ['Space'] : []),
+  );
+  const zone = (name: string): string =>
+    (root.querySelector(`.${name}`)?.textContent ?? '?').replaceAll('\u00a0', ' ');
+  const guest = content.places.aubrune?.dialogues
+    .flatMap((d) => Object.entries(d.nodes).map(([node, n]) => ({ d, node, n })))
+    .find(({ d, n }) => n.kind === 'line' && n.speaker !== 'player' && n.speaker !== d.villager);
+  if (guest?.n.kind !== 'line') throw new Error('aucune réplique d’un autre habitant');
+  const nameOf = (id: string): string =>
+    content.places.aubrune?.villagers.find((v) => v.id === id)?.name ?? '?';
+  const view = (node: string, speaker: string, text: string, options: unknown[] = []): TalkView =>
+    ({
+      villager: guest.d.villager,
+      node,
+      speaker,
+      text,
+      emote: null,
+      options,
+      opens: null,
+    }) as unknown as TalkView;
+  talk.sync(view('n0', guest.d.villager, 'Bonjour.'), 0);
+  expect(zone('replique-dite')).toBe(`${nameOf(guest.d.villager)} : Bonjour.`);
+  talk.sync(view(guest.node, guest.n.speaker, 'Moi aussi.'), 100);
+  expect(zone('replique-dite')).toBe(`${nameOf(guest.n.speaker)} : Moi aussi.`);
+  // L'écran montre la même personne que la voix, et c'est elle qu'on entend babiller.
+  // Le dessin, sans les numéros internes, propres à chaque portrait posé.
+  const draw = (node: FakeElement): string =>
+    `${node.tagName}${[...node.attributes].flat().join(' ')}${node.children.map(draw).join('')}`;
+  const face = (): string => {
+    const [portrait] = root.querySelector('.dlg__bust')?.children ?? [];
+    return portrait === undefined ? '' : draw(portrait).replace(/lpl-p\d+-/g, '');
+  };
+  expect(root.querySelector('.dlg__plate')?.textContent).toBe(nameOf(guest.n.speaker));
+  const visitor = face();
+  talk.frame(500);
+  expect([...new Set(babble)]).toEqual([guest.n.speaker]);
+  // Un choix garde à l'écran la dernière réplique, et qui l'a dite.
+  const reply = { id: 'a', text: 'Oui.', fails: null, blocked: null };
+  talk.sync({ ...view('n1', 'player', '', [reply]), text: null }, 150);
+  expect(face()).toBe(visitor);
+  talk.sync(view('n1b', guest.d.villager, 'Et voilà.'), 160);
+  expect(root.querySelector('.dlg__plate')?.textContent).toBe(nameOf(guest.d.villager));
+  expect(face()).not.toBe(visitor);
+  talk.sync(view('n2', 'player', 'Merci.'), 200);
+  expect(zone('replique-dite')).toBe('Toi : Merci.');
+  const option = { id: 'a', text: 'Oui.', fails: null, blocked: null };
+  talk.sync(view('n3', guest.d.villager, 'Alors ?', [option]), 300, true);
+  talk.frame(2000);
+  expect(zone('choix-dit')).toMatch(/^Décision à deux, F pour décider, 1 choix\./u);
+  talk.dispose();
+});
+
 it('les choix d’un dialogue se disent: combien, lequel, sa raison, et la touche (DC06)', () => {
   const page = installDom();
   const root = document.createElement('div') as unknown as FakeElement;
@@ -256,6 +356,15 @@ it('les choix d’un dialogue se disent: combien, lequel, sa raison, et la touch
   expect(zone()).toBe(`Impossible : ${wash}.`);
   expect(sent).toEqual([{ type: 'talk_choose', option: 'c' }]);
   talk.unlock();
+  // Deux raisons, deux pictos, deux lignes (DJ06).
+  const both = { ...dirty, blocked: 'missing-item' };
+  talk.sync({ ...view, node: 'n4', options: [both] } as unknown as TalkView, 3600);
+  talk.frame(2000);
+  expect(root.querySelectorAll('.choice__why').map((n) => n.textContent)).toEqual([
+    'Il te manque un objet',
+    wash,
+  ]);
+  expect(zone()).toContain(`Impossible : Il te manque un objet. ${wash}.`);
   // Une décision à deux: la touche Entrée d'abord.
   talk.sync({ ...view, node: 'n2' }, 4000, true);
   talk.frame(2000);

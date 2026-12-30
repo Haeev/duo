@@ -10,6 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as v from 'valibot';
 import { galeriesDuPlan } from './lieu/bouches.ts';
+import { calculerEtages, EtagesSchema, poserEtages } from './lieu/etages.ts';
 
 // ---- Le plan (format `plan-de-lieu`, version 1, composé par `outils/lieu/composer.ts`) ----
 
@@ -159,6 +160,8 @@ const PlanSchema = v.looseObject({
       y: Num,
     }),
   ),
+  /** Relief en étages (ADR 0028); absent: le lieu est plat, la carte n'en porte rien. */
+  etages: v.optional(EtagesSchema),
   parcelles: v.array(
     v.looseObject({
       nom: v.string(),
@@ -177,6 +180,7 @@ const PATH_WIDTH: Readonly<Record<string, number>> = {
   rue: 4,
   chemin: 3,
   sentier: 2,
+  escalier: 2,
   voie: 3,
   interieur: 3,
 };
@@ -805,6 +809,9 @@ export function planToMap(
     else g = CODE.herbe;
     ground[i] = g;
   }
+  // Étages: talus et murs arrêtent la marche, les marches ont leur nature.
+  const relief = plan.etages === undefined ? null : calculerEtages(plan.etages, W, height, H);
+  const talus = relief === null ? -1 : poserEtages(relief, ground, SOLID, codeOf);
   // Verrous: un obstacle là où le chemin verrouillé passe d'un acte à l'autre (sinon on le
   // contournerait par l'herbe de la zone fermée); à défaut, à la place du verrou dans le plan.
   const locks: Record<string, unknown> = {};
@@ -884,6 +891,7 @@ export function planToMap(
     }
 
   const solid = new Set(SOLID);
+  if (talus >= 0) solid.add(talus);
   dressLisieres(plan, ground, W, H, codeOf, solid);
 
   const solidAt = (i: number): boolean => solid.has(ground[i] ?? 0);
@@ -1019,6 +1027,7 @@ export function planToMap(
     ),
     objects: [],
     terrain: { legend, runs },
+    ...(relief === null ? {} : { altitude: relief.altitude }),
     // Tracés des voies ferrées (ligne, voies de garage, tunnel): le rendu y pose les rails, même
     // là où aucun chemin du graphe ne les suit.
     rails: plan.rails.map((r) => ({

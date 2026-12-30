@@ -31,6 +31,9 @@ export const HISTOIRE_TEXTS = {
       choosing: 'Choisit',
     },
     away: 'à {n} m',
+    /** Pour un lecteur d'écran: où est le point à rejoindre, puis qu'on y est. */
+    way: 'Le point est {cote}, à {n}\u00a0m',
+    there: 'Tu y es',
     state: { idle: 'Pas encore', active: 'En cours', done: 'Fait' },
     otherIdle: 'Pas encore',
     otherActive: 'En cours',
@@ -71,11 +74,11 @@ export const HISTOIRE_TEXTS = {
       call: 'L’heure est passée : appelle {nom}, la scène l’attend',
       wait: 'L’heure est passée : {nom} doit finir maintenant',
     },
-    /** `{retour}`: « rendez-vous le 13 de l'hiver, à 10 h » (`quetes/retour.ts`). */
+    /** `{retour}`: « rendez-vous l'an prochain, le 13 de l'hiver (jour 111), à 10 h » (`quetes/retour.ts`). */
     again: {
       same: ', sinon {retour}.',
       /** L'ouverture d'une fête emporte tout le reste. */
-      opening: '. Sinon, ni vote, ni clôture, ni récompense : {retour}.',
+      opening: '. Sinon, fête manquée : {retour}.',
       /** Aucune heure n'est dite. */
       none: ', sinon tout s’arrête.',
     },
@@ -87,14 +90,19 @@ export const HISTOIRE_TEXTS = {
       mineHeld: '« {titre} » : l’heure est passée. {consigne} {nom} doit quitter « {autre} »',
       /** Sa part est faite: tout dépend de l'autre, et de sa consigne. */
       other: '« {titre} » : l’heure est passée. Appelle {nom}, la scène l’attend : « {consigne} »',
+      /** De même, et c'est lui qui bloque: il tient la scène en cours à son poste. */
+      otherHeld:
+        '« {titre} » : l’heure est passée. Quitte « {autre} » et appelle {nom}, la scène l’attend : « {consigne} »',
       /** Aucun rendez-vous ne la rouvre: elle reprend quand celle qui se joue est finie. */
-      after: '« {titre} » : l’heure est passée. Finissez « {autre} », elle reprendra aussitôt',
+      after: '« {titre} » : l’heure est passée. Finissez vite « {autre} », elle reprendra ensuite',
+      /** De même pour une scène de fête: la date qui suit prend la place. */
+      afterFeast: '« {titre} » : l’heure est passée. Finissez vite « {autre} »',
       /** Rien ne la rouvre à temps. */
       over: '« {titre} » : l’heure est passée, la scène s’arrête bientôt',
     },
     pausedAgain: {
       same: ' Sinon, {retour}.',
-      opening: ' Sinon, ni vote, ni clôture, ni récompense : {retour}.',
+      opening: ' Sinon, fête manquée : {retour}.',
       none: '',
     },
     gauge: 'Avancement de {nom}',
@@ -113,9 +121,11 @@ export const HISTOIRE_TEXTS = {
   },
   /** Une scène à heure s'est abandonnée: l'heure est passée et plus personne n'y était. */
   missed: {
-    away: '« {titre} » : l’heure est passée et vous n’étiez plus là. {suite}',
+    away: '« {titre} » : l’heure est passée. {suite}',
     /** Quelqu'un y est encore, mais elle n'est pas finie et l'heure est loin. */
     late: '« {titre} » : l’heure est passée avant la fin. {suite}',
+    /** L'ouverture d'une fête n'a pas été jouée: ses heures sont passées sans le duo. */
+    never: '{nom} : l’heure est passée. {suite}',
     /** `{Retour}`: la même formule, en début de phrase. */
     again: '{Retour}, pour tout recommencer.',
     opening: 'Ni vote, ni clôture, ni récompense cette fois : {retour}.',

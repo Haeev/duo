@@ -50,6 +50,13 @@ export interface DialogueTuning {
    * (`commerce.ts`).
    */
   readonly heardPrefix: string;
+  /**
+   * Fait daté « échange refusé »: `<préfixe>.<lieu>.<dialogue>.j<joueur>`, qui retient le nœud. Écrit
+   * au refus (sale, poches pleines), effacé quand l'échange passe.
+   */
+  readonly refusedPrefix: string;
+  /** `remise-a-plus-tard.<lieu>.j<joueur>`: petite demande remise à plus tard pendant une fête. */
+  readonly postponedPrefix: string;
 }
 
 export const DIALOGUES: DialogueTuning = {
@@ -64,4 +71,6 @@ export const DIALOGUES: DialogueTuning = {
   },
   pendingPriority: 10,
   heardPrefix: 'entendu',
+  refusedPrefix: 'refus',
+  postponedPrefix: 'remise-a-plus-tard',
 };

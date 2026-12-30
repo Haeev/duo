@@ -729,6 +729,17 @@ input {
   box-shadow: 0 0 0 1px var(--color-text-muted);
 }
 
+.vignette-abimee {
+  cursor: default;
+}
+
+.vignette-sans-image {
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+  color: var(--color-text-muted);
+}
+
 .vignette-nom {
   font-weight: var(--type-label-weight);
 }
@@ -766,6 +777,16 @@ input {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+}
+
+/* La raison est une phrase entière: les boutons passent dessous. */
+.bandeau-bloque {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.bandeau-bloque .bandeau-texte {
+  flex-basis: 32rem;
 }
 
 .bandeau-actions {

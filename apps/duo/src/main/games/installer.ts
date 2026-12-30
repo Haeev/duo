@@ -3,29 +3,60 @@
 //   1. vérification complète du paquet;
 //   2. règle de version: jamais une version plus ancienne ou égale à celle que
 //      Duo fait déjà tourner (ADR 0006), pont suffisant (M-13);
-//   3. extraction dans `games/<id>/<version>.tmp/`, chaque fichier contrôlé;
+//   3. extraction dans `games/<id>/<version>.tmp/`, chaque fichier contrôlé et forcé sur le
+//      disque, avec la liste des fichiers, que la bibliothèque compare au lancement;
 //   4. renommage en `games/<id>/<version>/`, puis bascule atomique du pointeur
 //      `games/<id>/current.json` (fichier temporaire puis renommage);
 //   5. archive gardée en `games/<id>/<version>.duogame` (copie vers l'autre
-//      machine), anciennes versions supprimées.
+//      machine), anciennes versions supprimées si rien ne les tient.
 // L'appelant garantit qu'aucun salon ni aucune partie n'utilise le jeu.
-import { copyFile, mkdir, open, readFile, readdir, rename, rm } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { createReadStream } from 'node:fs';
+import {
+  chmod,
+  copyFile,
+  mkdir,
+  open,
+  readFile,
+  readdir,
+  rename,
+  rm,
+  stat,
+} from 'node:fs/promises';
 import path from 'node:path';
+import { pipeline } from 'node:stream/promises';
 import * as v from 'valibot';
 import {
+  FILE_LIST_NAME,
   PACKAGE_EXTENSION,
   SemverSchema,
   Sha256Schema,
   compareVersions,
   verifyPackage,
+  type FileList,
   type PackageProblem,
   type TrustedKey,
+  type VerifyResult,
 } from '@duo/paquet';
-import { forgetPending, isAbsent, patiently, writeFileSafe } from '../data/safe-write';
+import {
+  forgetPending,
+  isAbsent,
+  patiently,
+  watch,
+  withRetries,
+  writeFailureOf,
+  writeFileSafe,
+  type WriteFailure,
+} from '../data/safe-write';
+import type { Journal } from '../journal';
 import { bridgeCovers, checkManifest } from './manifest';
 
 export const CURRENT_FILE = 'current.json';
 const POINTER_PATIENCE_MS = 1000;
+/** L'antivirus de Windows examine justement ce qui vient d'être écrit. */
+const MOVE_PATIENCE_MS = 5000;
+/** Ménage des anciennes versions: ce qui résiste attend l'installation suivante. */
+const SWEEP_PATIENCE_MS = 500;
 
 /** Pointeur de la version installée d'un jeu. */
 export const CurrentPointerSchema = v.object({
@@ -108,7 +139,14 @@ export type InstallOutcome =
       readonly name: string;
       readonly sdk: string;
     }
-  | { readonly ok: false; readonly reason: 'io'; readonly detail: string };
+  | {
+      readonly ok: false;
+      readonly reason: 'io';
+      readonly detail: string;
+      readonly cause?: WriteFailure;
+    }
+  /** Une partie se joue ou commence, ou Duo se ferme: rien n'a été touché. */
+  | { readonly ok: false; readonly reason: 'busy' };
 
 export interface InstallRequest {
   readonly archive: string;
@@ -117,10 +155,13 @@ export interface InstallRequest {
   /** Jeu attendu (téléchargement d'après le catalogue): un autre paquet est refusé. */
   readonly expected?: { readonly id: string; readonly version: string };
   readonly sha256?: string;
+  /** Demandé par le joueur: la même version répare un jeu dont les fichiers ne sont plus ceux du paquet. */
+  readonly again?: boolean;
 }
 
 /** Suffixe des dossiers de passage: `removeOthers` les efface s'il en reste. */
 const PASSING = '.tmp';
+const MAX_PASSING = 5;
 
 export interface InstallerDeps {
   /** `<données>/games`. */
@@ -130,6 +171,17 @@ export interface InstallerDeps {
   readonly effectiveVersion: (id: string) => string | null;
   /** Jeu dont les fichiers ne se lisent plus, essai après essai: il peut se remplacer. */
   readonly isBroken?: (id: string) => boolean;
+  readonly journal?: Journal;
+  /** Faux pendant une partie ou son décompte: les fichiers du jeu ne bougent pas sous elle. */
+  readonly mayReplace?: () => boolean;
+  /** Ce jeu s'installe, ou a fini: aucune partie ne démarre entre les deux. */
+  readonly onWork?: (id: string, version: string, working: boolean) => void;
+  /** Vrai: l'ancienne version reste jusqu'à `sweep`, une fois la neuve relue saine. */
+  readonly keepsOld?: boolean;
+}
+
+function io(error: unknown): Extract<InstallOutcome, { reason: 'io' }> {
+  return { ok: false, reason: 'io', detail: message(error), cause: writeFailureOf(error) };
 }
 
 function message(error: unknown): string {
@@ -145,6 +197,44 @@ async function firstByte(file: string): Promise<void> {
   }
 }
 
+/** Copié ou déplacé, `file` est sur le disque avant que le pointeur ne le désigne. */
+async function flush(file: string): Promise<void> {
+  const handle = await withRetries(() => open(file, 'r+'), MOVE_PATIENCE_MS);
+  try {
+    await handle.sync();
+  } finally {
+    await handle.close();
+  }
+}
+
+const move = (from: string, to: string): Promise<void> =>
+  withRetries(() => rename(from, to), MOVE_PATIENCE_MS);
+
+/** Place libre pour un dossier de passage: un reste que l'antivirus tient encore n'arrête rien. */
+async function passingPlace(gameDir: string, name: string): Promise<string> {
+  for (let rank = 1; ; rank += 1) {
+    const place = path.join(gameDir, `${name}${rank === 1 ? '' : `-${String(rank)}`}${PASSING}`);
+    await watch(rm(place, { recursive: true, force: true })).catch(() => undefined);
+    const free = await watch(stat(place)).then(() => false, isAbsent);
+    if (free) return place;
+    if (rank >= MAX_PASSING) throw new Error(`${name}: dossiers de passage tenus`);
+  }
+}
+
+/** Les fichiers installés sont-ils encore, octet pour octet, ceux du paquet ? */
+async function sameContent(dir: string, files: FileList['files']): Promise<boolean> {
+  try {
+    for (const file of files) {
+      const hash = createHash('sha256');
+      await pipeline(createReadStream(path.join(dir, ...file.path.split('/'))), hash);
+      if (hash.digest('hex') !== file.sha256) return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const fullManifestCheck = (
   raw: unknown,
 ): { ok: true } | { ok: false; problems: readonly string[] } => {
@@ -154,8 +244,34 @@ const fullManifestCheck = (
 
 export class GameInstaller {
   private queue: Promise<unknown> = Promise.resolve();
+  private closed = false;
 
   constructor(private readonly deps: InstallerDeps) {}
+
+  /** Duo se ferme: plus rien ne commence. */
+  close(): void {
+    this.closed = true;
+  }
+
+  private mayStart(): boolean {
+    return !this.closed && this.deps.mayReplace?.() !== false;
+  }
+
+  /** Contrôle, et extraction dans `extractTo`. Un fichier tenu un instant ne condamne pas le paquet. */
+  private verify(archive: string, extractTo?: string): Promise<VerifyResult> {
+    const once = async (): Promise<VerifyResult> => {
+      if (extractTo !== undefined) await rm(extractTo, { recursive: true, force: true });
+      const result = await verifyPackage(archive, {
+        trustedKeys: this.deps.trustedKeys,
+        checkManifest: fullManifestCheck,
+        ...(extractTo === undefined ? {} : { extractTo }),
+      });
+      if (!result.ok && result.problem === 'io')
+        throw Object.assign(new Error(result.detail), { code: result.code });
+      return result;
+    };
+    return watch(withRetries(once, MOVE_PATIENCE_MS));
+  }
 
   /** Une installation à la fois. */
   install(request: InstallRequest): Promise<InstallOutcome> {
@@ -165,11 +281,13 @@ export class GameInstaller {
   }
 
   private async run(request: InstallRequest): Promise<InstallOutcome> {
-    const { trustedKeys } = this.deps;
-    const checked = await verifyPackage(request.archive, {
-      trustedKeys,
-      checkManifest: fullManifestCheck,
-    });
+    if (!this.mayStart()) return { ok: false, reason: 'busy' };
+    let checked: VerifyResult;
+    try {
+      checked = await this.verify(request.archive);
+    } catch (error) {
+      return io(error);
+    }
     if (!checked.ok)
       return { ok: false, reason: 'invalid', problem: checked.problem, detail: checked.detail };
     const { id, version, manifest } = checked;
@@ -193,8 +311,7 @@ export class GameInstaller {
     } catch (error) {
       // Tenu, il désigne peut-être une version plus récente: rien ne s'écrit par-dessus. Illisible
       // depuis plusieurs essais, le jeu ne reviendra qu'en se réinstallant.
-      if (!(error instanceof InvalidPointer) && !broken)
-        return { ok: false, reason: 'io', detail: message(error) };
+      if (!(error instanceof InvalidPointer) && !broken) return io(error);
       broken = true;
       installed = await presentVersion(path.join(this.deps.gamesDir, id));
     }
@@ -206,25 +323,46 @@ export class GameInstaller {
           ? installed
           : known;
     const order = previous === null ? 1 : compareVersions(version, previous);
-    if (previous !== null && (order < 0 || (order === 0 && !broken))) {
+    // Réimporté exprès: seul un jeu dont les fichiers ont changé se réinstalle.
+    const damaged = async (): Promise<boolean> =>
+      request.again === true &&
+      installed === version &&
+      !(await watch(sameContent(path.join(this.deps.gamesDir, id, version), checked.files)));
+    if (previous !== null && (order < 0 || (order === 0 && !broken && !(await damaged())))) {
       return { ok: false, reason: 'not-newer', id, name: manifest.name, version: previous };
     }
 
+    // Le contrôle a pris du temps: une partie a pu commencer.
+    if (!this.mayStart()) return { ok: false, reason: 'busy' };
+    this.deps.onWork?.(id, version, true);
+    try {
+      const failed = await this.place(request, checked);
+      if (failed !== null) return failed;
+      const gameDir = path.join(this.deps.gamesDir, id);
+      if (this.deps.keepsOld !== true) await this.removeOthers(gameDir, version);
+    } finally {
+      this.deps.onWork?.(id, version, false);
+    }
+    return { ok: true, id, name: manifest.name, version, previous };
+  }
+
+  /** Extrait, pose et désigne la version; `null` si tout y est. */
+  private async place(
+    request: InstallRequest,
+    { id, version }: Extract<VerifyResult, { ok: true }>,
+  ): Promise<InstallOutcome | null> {
     const gameDir = path.join(this.deps.gamesDir, id);
-    const staging = path.join(gameDir, `${version}${PASSING}`);
-    const aside = path.join(gameDir, `${version}.ancien${PASSING}`);
     const finalDir = path.join(gameDir, version);
+    const kept = path.join(gameDir, `${version}${PACKAGE_EXTENSION}`);
+    let staging: string | null = null;
     try {
       await mkdir(gameDir, { recursive: true });
-      await rm(staging, { recursive: true, force: true });
+      staging = await passingPlace(gameDir, version);
+      const aside = await passingPlace(gameDir, `${version}.ancien`);
       // Seconde lecture: chaque fichier est écrit pendant le contrôle de son empreinte.
-      const extracted = await verifyPackage(request.archive, {
-        trustedKeys,
-        checkManifest: fullManifestCheck,
-        extractTo: staging,
-      });
+      const extracted = await this.verify(request.archive, staging);
       if (!extracted.ok) {
-        await rm(staging, { recursive: true, force: true });
+        await rm(staging, { recursive: true, force: true }).catch(() => undefined);
         return {
           ok: false,
           reason: 'invalid',
@@ -232,10 +370,13 @@ export class GameInstaller {
           detail: extracted.detail,
         };
       }
+      const list: FileList = { schema: 1, id, version, files: extracted.files };
+      await writeFileSafe(path.join(staging, FILE_LIST_NAME), JSON.stringify(list), {
+        backup: false,
+      });
       // Reste d'une installation interrompue, ou dossier abîmé: écarté une fois le neuf complet, et
       // remis si le neuf ne peut pas prendre sa place.
-      await rm(aside, { recursive: true, force: true });
-      const had = await rename(finalDir, aside).then(
+      const had = await move(finalDir, aside).then(
         () => true,
         (error: unknown) => {
           if (isAbsent(error)) return false;
@@ -243,74 +384,132 @@ export class GameInstaller {
         },
       );
       try {
-        await rename(staging, finalDir);
+        await move(staging, finalDir);
       } catch (error) {
-        if (had) await rename(aside, finalDir).catch(() => undefined);
+        if (had) await move(aside, finalDir).catch(() => undefined);
         throw error;
       }
-      const kept = path.join(gameDir, `${version}${PACKAGE_EXTENSION}`);
-      if (path.resolve(request.archive) !== path.resolve(kept)) {
-        if (request.move) await rename(request.archive, kept);
-        else await copyFile(request.archive, kept);
-      }
+      if (path.resolve(request.archive) !== path.resolve(kept))
+        await this.keepArchive(request, kept).catch((error: unknown) => {
+          // Le jeu est posé et contrôlé: sans archive, il ne se réparera qu'en ligne.
+          this.deps.journal?.write('warn', 'games', 'archive-not-kept', {
+            id,
+            version,
+            message: message(error),
+          });
+        });
       const sha256 =
         request.sha256 !== undefined && v.is(Sha256Schema, request.sha256) ? request.sha256 : null;
       const pointer: CurrentPointer = { schema: 1, version, sha256 };
-      await writeFileSafe(
-        path.join(gameDir, CURRENT_FILE),
-        `${JSON.stringify(pointer, null, 2)}\n`,
-        {
-          backup: false,
-        },
-      );
+      await withRetries(
+        () =>
+          writeFileSafe(path.join(gameDir, CURRENT_FILE), `${JSON.stringify(pointer, null, 2)}\n`, {
+            backup: false,
+          }),
+        MOVE_PATIENCE_MS,
+      ).catch(async (error: unknown) => {
+        // Rendu à qui l'a téléchargé, pour l'essai suivant.
+        const given = await stat(request.archive).then(() => false, isAbsent);
+        if (request.move && given) await move(kept, request.archive).catch(() => undefined);
+        throw error;
+      });
       forgetPending(gameDir);
-      await this.removeOthers(gameDir, version);
     } catch (error) {
-      await rm(staging, { recursive: true, force: true }).catch(() => undefined);
-      return { ok: false, reason: 'io', detail: message(error) };
+      if (staging !== null)
+        await rm(staging, { recursive: true, force: true }).catch(() => undefined);
+      return io(error);
     }
-    return { ok: true, id, name: manifest.name, version, previous };
+    return null;
+  }
+
+  /** Garde le paquet à côté du jeu, sans jamais toucher au bon tant que le neuf n'est pas entier. */
+  private async keepArchive(request: InstallRequest, kept: string): Promise<void> {
+    if (request.move) await move(request.archive, kept);
+    else {
+      const copy = `${kept}${PASSING}`;
+      await watch(withRetries(() => copyFile(request.archive, copy), MOVE_PATIENCE_MS));
+      // La copie garde les droits du fichier importé, parfois en lecture seule.
+      await chmod(copy, 0o644);
+      await move(copy, kept);
+    }
+    await watch(flush(kept));
+  }
+
+  /** La bibliothèque a relu `version` saine: l'ancienne peut partir. */
+  sweep(id: string, version: string): Promise<void> {
+    const run = this.queue.then(async () => {
+      if (!this.closed) await this.removeOthers(path.join(this.deps.gamesDir, id), version);
+    });
+    this.queue = run.catch(() => undefined);
+    return run;
   }
 
   /**
    * Jeu abîmé: le réinstalle depuis l'archive gardée à côté de lui, contrôlée comme à l'arrivée, sans
-   * réseau. Faux si elle manque, ou ne vaut pas mieux.
+   * réseau. `null` si elle manque ou ne vaut pas mieux.
    */
   async repair(id: string): Promise<InstallOutcome | null> {
+    const outcome = await this.tryRepair(id);
+    return outcome?.ok === true ? outcome : null;
+  }
+
+  /** Comme `repair`, et dit pourquoi: `io` ou `busy`, une nouvelle tentative peut aboutir. */
+  async tryRepair(id: string): Promise<InstallOutcome | null> {
     const gameDir = path.join(this.deps.gamesDir, id);
-    const names = await patiently(`dossier ${gameDir}`, () => readdir(gameDir), 0).catch(
-      (): string[] => [],
-    );
+    const names = await patiently(
+      `dossier ${gameDir}`,
+      () => readdir(gameDir),
+      POINTER_PATIENCE_MS,
+    ).catch((): string[] => []);
     const versions = names
       .filter((name) => name.endsWith(PACKAGE_EXTENSION))
       .map((name) => name.slice(0, -PACKAGE_EXTENSION.length))
       .filter((version) => v.is(SemverSchema, version))
       .sort(compareVersions)
       .reverse();
+    let last: InstallOutcome | null = null;
     for (const version of versions) {
       const archive = path.join(gameDir, `${version}${PACKAGE_EXTENSION}`);
       // Muette, elle bloquerait la file des installations.
-      const answers = await patiently(`archive ${archive}`, () => firstByte(archive), 0).then(
-        () => true,
-        () => false,
-      );
-      if (!answers) continue;
+      const refused = await patiently(
+        `archive ${archive}`,
+        () => firstByte(archive),
+        MOVE_PATIENCE_MS,
+      ).then(() => null, io);
+      if (refused !== null) {
+        last ??= refused;
+        continue;
+      }
       const outcome = await this.install({
         archive,
         move: false,
         expected: { id, version },
       });
       if (outcome.ok) return outcome;
+      if (outcome.reason === 'io' || outcome.reason === 'busy') last ??= outcome;
     }
-    return null;
+    return last;
   }
 
   /** Anciennes versions: aucune partie ne les utilise, puisqu'on n'installe jamais pendant une partie. */
   private async removeOthers(gameDir: string, keep: string): Promise<void> {
     const keepNames = new Set([keep, `${keep}${PACKAGE_EXTENSION}`, CURRENT_FILE]);
-    for (const entry of await readdir(gameDir)) {
+    const kept: string[] = [];
+    for (const entry of await readdir(gameDir).catch((): string[] => [])) {
       if (keepNames.has(entry) || entry.startsWith(CURRENT_FILE)) continue;
-      await rm(path.join(gameDir, entry), { recursive: true, force: true });
+      const old = path.join(gameDir, entry);
+      await patiently(
+        `ménage ${old}`,
+        () => rm(old, { recursive: true, force: true }),
+        SWEEP_PATIENCE_MS,
+      ).catch(() => {
+        kept.push(entry);
+      });
     }
+    if (kept.length > 0)
+      this.deps.journal?.write('warn', 'games', 'old-files-kept', {
+        id: path.basename(gameDir),
+        files: kept,
+      });
   }
 }

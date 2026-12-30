@@ -54,6 +54,8 @@ import {
   type SessionTools,
 } from './session-machine';
 
+/** Une coupure se voit au bout de deux ou trois secondes: un « Rejoindre » plus vieux a eu sa réponse. */
+const JOIN_FRESH_MS = 10_000;
 /** Une liaison perdue hors séance (salon ouvert sans invité) vaut absence après ce délai. */
 const ABSENT_AFTER_LOST_MS = 6000;
 const QUALITY_EVERY_MS = 1000;
@@ -147,9 +149,13 @@ export class NetworkLiaison implements Liaison {
   private leaveAsked = false;
   /** « Rejoindre » demandé, et l'hôte n'a pas encore montré ce joueur dans son salon. */
   private joinAsked = false;
+  private joinAskedAt = 0;
+  private joinLost: () => void = () => undefined;
   private own: HostSession = EMPTY_SESSION;
   private peerSession: HostSession | null = null;
   private linkDown = false;
+  /** Heure de la liaison à la perte du lien: ce qui suit n'est plus du jeu. */
+  private lostAt = 0;
   private active = false;
   private playing = false;
   private deadlineTimer: (() => void) | null = null;
@@ -287,6 +293,10 @@ export class NetworkLiaison implements Liaison {
     this.remadeListener = listener;
   }
 
+  onJoinLost(listener: () => void): void {
+    this.joinLost = listener;
+  }
+
   onMemoryHeld(listener: (held: boolean) => void): void {
     this.heldListener = listener;
   }
@@ -350,6 +360,7 @@ export class NetworkLiaison implements Liaison {
     this.leftHere = false;
     this.leaveAsked = false;
     this.joinAsked = true;
+    this.joinAskedAt = this.driver.clock.now();
     this.sendIntent({ type: 'join' });
     return true;
   }
@@ -445,7 +456,9 @@ export class NetworkLiaison implements Liaison {
     const { match } = session;
     // Calculés avant d'émettre: la partie finie, l'adieu retenu de l'hôte peut vider ce salon.
     const ended =
-      match === null ? session : this.reduced(session, { type: 'stop', seat: 'guest', reason });
+      match === null
+        ? session
+        : this.reduced(session, { type: 'stop', seat: 'guest', reason }, this.lostAt);
     this.stoppedHere = match === null ? null : { matchId: match.matchId, reason };
     this.leftHere = true;
     this.goneTold = false;
@@ -461,8 +474,8 @@ export class NetworkLiaison implements Liaison {
     return true;
   }
 
-  private reduced(session: HostSession, input: SessionInput): HostSession {
-    return reduceSession(session, input, this.now(), this.tools);
+  private reduced(session: HostSession, input: SessionInput, at = this.now()): HostSession {
+    return reduceSession(session, input, at, this.tools);
   }
 
   /** L'hôte se croit encore en partie ou au salon avec ce joueur, parti pendant la coupure. */
@@ -627,10 +640,12 @@ export class NetworkLiaison implements Liaison {
       // Oubliée: l'hôte la recevra peut-être à son retour, et un départ la suivra aussitôt.
       this.joinAsked = false;
       this.leftHere = true;
+      if (this.driver.clock.now() - this.joinAskedAt < JOIN_FRESH_MS) this.joinLost();
     }
     if (this.inSession()) {
       if (this.linkDown) return;
       this.linkDown = true;
+      this.lostAt = this.now();
       this.options.journal.write('warn', 'reseau', 'liaison-perdue', { inSession: true });
       this.applyOwn({ type: 'link', up: false });
       this.emit({ type: 'link', up: false });

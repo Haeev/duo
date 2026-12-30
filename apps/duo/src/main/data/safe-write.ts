@@ -2,7 +2,7 @@
 // secours `.bak`, renommage atomique. Une file par fichier: jamais deux
 // écritures concurrentes du même fichier. Reprises courtes sur les erreurs
 // passagères de Windows (antivirus, indexeur).
-import { constants } from 'node:fs';
+import fs, { constants } from 'node:fs';
 import { copyFile, mkdir, open, readFile, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import * as v from 'valibot';
@@ -152,7 +152,7 @@ export function within<T>(work: Promise<T>, ms: number): Promise<T> {
   });
 }
 
-/** Travaux que plus personne n'attend, et qui n'ont pas répondu. */
+/** Travaux suivis ou abandonnés, qui n'ont pas encore répondu. */
 const abandoned = new Set<Promise<unknown>>();
 
 export function abandon(work: Promise<unknown>): void {
@@ -163,16 +163,58 @@ export function abandon(work: Promise<unknown>): void {
   work.then(done, done);
 }
 
-/** Compte `work` parmi les travaux abandonnés s'il n'a pas répondu au bout de `ms`. */
-export function watch<T>(work: Promise<T>, ms = RETRY_WINDOW_MS): Promise<T> {
-  const timer = setTimeout(() => {
-    abandon(work);
-  }, ms);
-  const done = (): void => {
-    clearTimeout(timer);
-  };
-  work.then(done, done);
+/** Suit `work` jusqu'à sa réponse: s'il manque encore à la sortie, il retiendrait le processus. */
+export function watch<T>(work: Promise<T>): Promise<T> {
+  abandon(work);
   return work;
+}
+
+/**
+ * Lectures en flux d'un fichier servi à une page. Chaque appel au système est suivi, et non le flux
+ * entier: une musique en pause garde le sien ouvert sans rien retenir.
+ */
+export const watchedReads = {
+  open: (
+    file: string,
+    flags: string | undefined,
+    mode: number | undefined,
+    callback: (error: NodeJS.ErrnoException | null, fd: number) => void,
+  ): void => {
+    const done = started();
+    fs.open(file, flags ?? 'r', mode, (error, fd) => {
+      done();
+      callback(error, fd);
+    });
+  },
+  read: (
+    fd: number,
+    buffer: NodeJS.ArrayBufferView,
+    offset: number,
+    length: number,
+    position: number | null,
+    callback: (error: NodeJS.ErrnoException | null, read: number, into: unknown) => void,
+  ): void => {
+    const done = started();
+    fs.read(fd, buffer, offset, length, position, (error, read, into) => {
+      done();
+      callback(error, read, into);
+    });
+  },
+  close: (fd: number, callback: (error?: NodeJS.ErrnoException | null) => void): void => {
+    fs.close(fd, callback);
+  },
+};
+
+function started(): () => void {
+  let done: () => void = () => undefined;
+  void watch(
+    new Promise<void>((resolve) => {
+      done = resolve;
+    }),
+  );
+  return () => {
+    done();
+  };
 }
 
 /** Le système retient peut-être encore le processus: une sortie ordinaire ne finirait pas. */

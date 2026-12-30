@@ -14,8 +14,13 @@ export { MEAL_PERKS, type MealPerk } from '../../donnees/schemas/objets';
 
 export interface RulesSettings {
   readonly memory: {
-    /** Garde de taille de `progress.memory` (sauvegarde et tranche « progression »). */
+    /**
+     * Seuil d'oubli de `progress.memory`: au-delà, un fait nouveau efface d'abord ceux qui ne servaient
+     * qu'un jour passé (`oubli.ts`). Pas un mur: un fait n'est jamais refusé pour sa place.
+     */
     readonly maxFacts: number;
+    /** Part du seuil à partir de laquelle l'hôte l'écrit au journal, une fois par séance. */
+    readonly warnShare: number;
   };
   readonly needs: {
     /** Nuit au lit: ce que perdent la faim et l'hygiène au réveil (le sommeil vient de la brique). */
@@ -91,7 +96,7 @@ export interface RulesSettings {
   readonly dialogue: {
     /** États d'hygiène où un échange (option à effet) échoue et se retente une fois lavé. */
     readonly failHygiene: readonly NeedState[];
-    /** Effets qui font d'une option un échange. */
+    /** Effets qui font d'une option un échange: quelque chose change de main (répondre n'en est pas un). */
     readonly exchangeEffects: readonly Effect['type'][];
   };
   /**
@@ -119,7 +124,7 @@ export interface RulesSettings {
 }
 
 export const RULES: RulesSettings = {
-  memory: { maxFacts: 4000 },
+  memory: { maxFacts: 4000, warnShare: 0.9 },
   needs: {
     nightHungerLoss: 15,
     nightHygieneLoss: 10,
@@ -158,7 +163,7 @@ export const RULES: RulesSettings = {
   bonds: { firstTalkOfDay: 5, perHeart: 100, hearts: 5, noGainHygiene: ['blocked', 'low'] },
   dialogue: {
     failHygiene: ['blocked', 'low'],
-    exchangeEffects: ['give_item', 'take_item', 'give_money', 'take_money', 'give_bag', 'remember'],
+    exchangeEffects: ['give_item', 'take_item', 'give_money', 'take_money', 'give_bag'],
   },
   memories: {
     firstCatchKey: 'souvenirs.premiere-prise',

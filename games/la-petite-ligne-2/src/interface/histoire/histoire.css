@@ -385,9 +385,11 @@
 .lpl-ui :is(.scene-missed, .scene-lost) {
   position: absolute;
   left: 50%;
-  top: 6rem;
+  /* Sous l'horloge, qu'il touche en largeur sur une petite fenêtre. */
+  top: 6.75rem;
   z-index: 38;
-  width: min(34rem, 80%);
+  /* Trois lignes au plus pour l'avis le plus long; quatre à côté du bandeau d'une fête. */
+  width: min(38rem, 80%);
   margin: 0;
   padding: 0.75rem 1rem;
   transform: translateX(-50%);
@@ -402,6 +404,10 @@
 }
 .lpl-ui .scene-missed[hidden] {
   display: none;
+}
+/* Le titre d'une scène qui commence se pose à cette hauteur: l'avis passe dessous. */
+.lpl-ui:has(.scene-title:not([hidden])) .scene-missed {
+  top: 9rem;
 }
 /* Le bandeau d'une fête (`annonce.css`, en haut à droite) la couvrirait sur une petite fenêtre: elle se
    range à sa gauche, et reste au centre quand il y a la place. */

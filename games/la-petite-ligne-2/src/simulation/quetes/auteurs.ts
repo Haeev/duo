@@ -3,12 +3,12 @@
  * l'attend (`quests.<suite>.work.<étape>`): fait dit, semis, récolte, matériaux, argent ou marteau
  * d'un chantier. Ce qui est fait avant l'ouverture ne compte pas, et l'étape franchie n'en garde
  * rien. Un plat, lui, ne dit pas quelle remise il servira: ses cuisiniers se retiennent à part
- * (`plat-<objet>`, `duo-<objet>` s'il s'est fait à deux) et ne comptent qu'à la remise. Tout tient
+ * (`plat:<objet>`; `duo:<objet>` s'il s'est fait à deux; `avant:<objet>` s'il attendait déjà dans
+ * une partie de la version 2) et ne comptent qu'à la remise. Tout tient
  * dans la sauvegarde.
  */
-import * as v from 'valibot';
 import type { Content } from '../../donnees/charger';
-import { IdSchema, type PlayerIndex } from '../../donnees/schemas/communs';
+import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { QuestStepDef, StepCondition } from '../../donnees/schemas/quete';
 import type { Effect } from '../../donnees/schemas/regles';
 import type { WorldState } from '../../etat/monde';
@@ -18,6 +18,7 @@ import type { SimContext } from '../noyau/systemes';
 import { countStored } from '../regles/conditions';
 import { playerFactKey, recall, signFact } from '../regles/memoire';
 import { countItem } from '../sac/inventaire';
+import { recipeKey } from '../cuisine/recettes';
 import { activeSteps } from './moteur';
 
 type QuestState = ProgressState['quests'][string];
@@ -55,13 +56,11 @@ const awaitsWorkOn =
     (c.type === 'harvested' || c.type === 'sown') && c.objects.includes(id);
 
 /** Sous quelle clé de `work` se retient qui a cuisiné ce plat: chacun le sien, ou un même à deux. */
-const cooksKey = (item: string): string => `plat-${item}`;
-const duoCooksKey = (item: string): string => `duo-${item}`;
-
-/** Le nom de ce plat laisse-t-il la place de son préfixe ? Une clé trop longue casserait la partie. */
-export function cooksKeyFits(item: string): boolean {
-  return v.is(IdSchema, cooksKey(item)) && v.is(IdSchema, duoCooksKey(item));
-}
+const cooksKey = (item: string): string => `plat:${item}`;
+const duoCooksKey = (item: string): string => `duo:${item}`;
+/** Fait dans une partie d'avant, sans auteur connu: aux deux, pour une seule remise. */
+const oldDishKey = (item: string): string => `avant:${item}`;
+const dishKeys = (item: string): string[] => [cooksKey(item), duoCooksKey(item), oldDishKey(item)];
 
 /** Les objets que ces étapes attendent en remise. */
 function delivered(steps: readonly QuestStepDef[]): Set<string> {
@@ -125,26 +124,72 @@ function noteDish(sim: SimContext, player: PlayerIndex, item: string, shared: bo
     const cooks = state.work?.[key] ?? [];
     const next: PlayerIndex[] = shared || cooks.some((p) => p !== player) ? [0, 1] : [player];
     if (next.length === cooks.length) continue;
+    // Refait à deux, il prend la place du crédit d'avant: jamais les deux clés ensemble.
+    if (shared) dropWork(state, (known) => known === oldDishKey(item));
     state.work = { ...state.work, [key]: next };
     sim.touch('progress');
   }
 }
 
 /**
- * Un plat vient d'être remis et d'autres étapes l'attendent encore. Si les deux en avaient cuisiné,
- * le porteur a donné le sien: ce qui reste vient de l'autre. Le plat fait à deux est parti s'il y en
- * avait aussi un fait seul.
+ * Un plat vient d'être remis et d'autres étapes l'attendent encore. Le crédit d'une partie d'avant ne
+ * vaut que cette remise, sauf si le porteur en avait cuisiné un lui-même: il a donné celui-là. Le porteur qui n'en a plus, quand l'autre en a cuisiné aussi, a donné le
+ * sien: ce qui reste vient de l'autre.
  */
 function takeDish(sim: SimContext, item: string, giver: PlayerIndex | null): void {
-  const [own, duo] = [cooksKey(item), duoCooksKey(item)];
-  const states = openSteps(sim).flatMap((o) => (delivered([o.step]).has(item) ? [o.state] : []));
-  for (const state of new Set(states)) {
-    const together = state.work?.[duo];
-    const cooks = state.work?.[own] ?? [];
-    if (together !== undefined && cooks.length > 0) dropWork(state, (key) => key === duo);
-    else if (cooks.length === 2 && giver !== null)
-      state.work = { ...state.work, [own]: cooks.filter((p) => p !== giver) };
-    else continue;
+  for (const state of awaiting(sim, item))
+    if (state.work?.[oldDishKey(item)] !== undefined) {
+      const own = giver !== null && state.work[cooksKey(item)]?.includes(giver) === true;
+      // Il a donné le sien: ce qu'il lui reste est le plat d'avant.
+      if (own) dropCook(sim, state, item, giver);
+      else {
+        dropWork(state, (key) => key === oldDishKey(item));
+        sim.touch('progress');
+      }
+    } else if (giver !== null && state.work?.[cooksKey(item)]?.length === 2)
+      leaveCooks(sim, state, item, giver);
+}
+
+/** Les suites dont une étape ouverte attend ce plat. */
+function awaiting(sim: SimContext, item: string): Set<QuestState> {
+  return new Set(openSteps(sim).flatMap((o) => (delivered([o.step]).has(item) ? [o.state] : [])));
+}
+
+/** Ce joueur n'a plus de ce plat sur lui: il quitte ses cuisiniers. */
+function leaveCooks(sim: SimContext, state: QuestState, item: string, player: PlayerIndex): void {
+  if (state.work?.[cooksKey(item)]?.includes(player) !== true) return;
+  if (countItem(sim.world.players[player], item) === 0) dropCook(sim, state, item, player);
+}
+
+function dropCook(sim: SimContext, state: QuestState, item: string, player: PlayerIndex): void {
+  const rest = (state.work?.[cooksKey(item)] ?? []).filter((p) => p !== player);
+  if (rest.length === 0) dropWork(state, (key) => key === cooksKey(item));
+  else state.work = { ...state.work, [cooksKey(item)]: rest };
+  sim.touch('progress');
+}
+
+/**
+ * L'étape s'ouvre sur un plat déjà fait (l'œuf montré à Honorine, avant Marthe): le fait de sa
+ * recette dit qui l'a cuisiné en dernier, `duo` compris. Un geste d'avant, le seul qui compte, car le
+ * plat est encore là.
+ */
+export function noteReadyDishes(
+  sim: SimContext,
+  state: QuestState,
+  steps: readonly QuestStepDef[],
+): void {
+  for (const item of delivered(steps)) {
+    if (dishKeys(item).some((key) => state.work?.[key]) || !dishLeft(sim.world, item)) continue;
+    const cooked = recipesOf(sim.content, item)
+      .map((recipe) => recall(sim.world, recipeKey(recipe)))
+      .filter((fact) => fact !== null && typeof fact.v === 'number' && fact.v > 0)
+      .sort((a, b) => (b?.day ?? 0) - (a?.day ?? 0))[0];
+    if (cooked === undefined || cooked === null) continue;
+    const { by } = cooked;
+    state.work = {
+      ...state.work,
+      ...(by === 'duo' ? { [duoCooksKey(item)]: [0, 1] } : { [cooksKey(item)]: [by] }),
+    };
     sim.touch('progress');
   }
 }
@@ -163,7 +208,7 @@ export function forgetEatenDishes(sim: SimContext): void {
   for (const { state, step } of openSteps(sim)) {
     if (state.work === undefined) continue;
     for (const item of delivered([step])) {
-      const keys = [cooksKey(item), duoCooksKey(item)].filter((key) => state.work?.[key]);
+      const keys = dishKeys(item).filter((key) => state.work?.[key]);
       if (keys.length === 0 || dishLeft(sim.world, item)) continue;
       dropWork(state, (key) => keys.includes(key));
       sim.touch('progress');
@@ -179,6 +224,9 @@ export function noteWork(sim: SimContext): void {
     if (e.type === 'work_hit' && e.action !== 'water')
       noteHand(sim, e.player, awaitsWorkOn(e.target), e.done);
     if (e.type === 'dish_cooked') noteDish(sim, e.player, e.item, e.shared);
+    // Mangé ou vendu, son dernier plat ne sera pas remis: celui qu'il portera vient de l'autre.
+    if (e.type === 'ate' || e.type === 'shop_sold')
+      for (const state of awaiting(sim, e.item)) leaveCooks(sim, state, e.item, e.player);
   }
 }
 
@@ -201,24 +249,35 @@ export function forgetWork(
 ): void {
   const step = passed.id;
   const awaited = delivered(open);
-  const kept = new Set([...awaited].flatMap((item) => [cooksKey(item), duoCooksKey(item)]));
+  const kept = new Set([...awaited].flatMap(dishKeys));
   const steps = new Set(open.map((s) => s.id));
   dropWork(state, (key) => key === step || (!steps.has(key) && !kept.has(key)));
   for (const item of delivered([passed])) takeDish(sim, item, giver);
 }
 
 /**
- * L'autre a-t-il part au plat que `giver` apporte ? Oui s'ils l'ont fait à deux, s'il l'a cuisiné et
- * que `giver` n'en a pas fait lui-même (chacun porte le sien), ou si chacun en a fait et qu'il en
- * faut plusieurs. Limite: un plat acheté ou reçu passe pour celui que l'autre a cuisiné.
+ * L'autre a-t-il part au plat que `giver` apporte ? Oui s'ils l'ont fait à deux, ou s'il l'a cuisiné
+ * et que `giver` n'en a pas fait lui-même. Si les deux en ont cuisiné, `giver` donne d'abord le sien;
+ * ses derniers comptent celui de l'autre quand l'autre n'en a plus sur lui: il le lui a donné.
  */
-function cookedByOther(state: QuestState, step: QuestStepDef, giver: PlayerIndex): boolean {
+function cookedByOther(
+  sim: SimContext,
+  state: QuestState,
+  step: QuestStepDef,
+  giver: PlayerIndex,
+): boolean {
+  const other: PlayerIndex = giver === 0 ? 1 : 0;
   return flat(step.done).some((c) => {
     if (c.type !== 'deliver') return false;
     const { item } = c;
     if (state.work?.[duoCooksKey(item)] !== undefined) return true;
     const cooks = state.work?.[cooksKey(item)] ?? [];
-    return cooks.length === 2 ? c.count > 1 : cooks.length > 0 && !cooks.includes(giver);
+    // Celui qu'il vient de cuisiner passe avant le plat d'une partie d'avant.
+    if (state.work?.[oldDishKey(item)] !== undefined && !cooks.includes(giver)) return true;
+    if (!cooks.includes(other)) return false;
+    if (!cooks.includes(giver)) return true;
+    const last = countItem(sim.world.players[giver], item) <= c.count;
+    return last && countItem(sim.world.players[other], item) === 0;
   });
 }
 
@@ -241,15 +300,22 @@ export function authorsOf(
       return by === 0 || by === 1 ? [by] : [];
     });
   const players = new Set(giver === null ? hands : [...hands, giver]);
-  const shared = players.size === 2 || (giver !== null && cookedByOther(state, step, giver));
+  const shared = players.size === 2 || (giver !== null && cookedByOther(sim, state, step, giver));
   return { by: giver ?? hands.at(-1) ?? null, shared };
 }
 
-/** Cet objet sort-il d'une recette, quelle que soit sa qualité ? */
-export function isDish(content: Pick<Content, 'recipes'>, item: string): boolean {
-  return Object.values(content.recipes).some((r) =>
-    [r.output, r.quality?.good, r.quality?.perfect].some((made) => made?.item === item),
+/** Les recettes qui donnent cet objet, quelle que soit la qualité du plat. */
+function recipesOf(content: Pick<Content, 'recipes'>, item: string): string[] {
+  return Object.values(content.recipes).flatMap((r) =>
+    [r.output, r.quality?.good, r.quality?.perfect].some((made) => made?.item === item)
+      ? [r.id]
+      : [],
   );
+}
+
+/** Cet objet sort-il d'une recette ? */
+export function isDish(content: Pick<Content, 'recipes'>, item: string): boolean {
+  return recipesOf(content, item).length > 0;
 }
 
 /** Ce que cette condition attend a-t-il commencé dans cette partie ? */
@@ -291,7 +357,7 @@ export function creditOldWork(world: WorldState, content: Content): void {
       const open = activeSteps(line, state.passed ?? []);
       const old = open.filter((s) => flat(s.done).some((c) => begun(world, content, place, c)));
       const dishes = [...delivered(open)].filter((i) => isDish(content, i) && dishLeft(world, i));
-      const keys = [...old.map((s) => s.id), ...dishes.map(duoCooksKey)];
+      const keys = [...old.map((s) => s.id), ...dishes.map(oldDishKey)];
       if (keys.length > 0) state.work = Object.fromEntries(keys.map((key) => [key, [0, 1]]));
     }
 }

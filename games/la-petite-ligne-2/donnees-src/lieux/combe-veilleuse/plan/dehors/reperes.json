@@ -1,0 +1,8 @@
+{
+ "schema": 1,
+ "reperes": [
+  {"id": "chateau-d-eau", "nom": "le château d'eau", "x": 108, "y": 199, "h": 18, "nature": "chateau-d-eau", "raison": "au bout de la voie, là où la locomotive fait son plein; il puise au ruisseau voisin"}
+ ],
+ "points_interet": [],
+ "points_nommes": []
+}

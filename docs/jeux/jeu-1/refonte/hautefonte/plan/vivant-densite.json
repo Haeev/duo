@@ -1,0 +1,2844 @@
+{
+ "vitrines": [
+  {
+   "id": "objets-trouves-s-0",
+   "genre": "tabac",
+   "x": 157.7,
+   "y": 326.7
+  },
+  {
+   "id": "objets-trouves-s-1",
+   "genre": "primeurs",
+   "x": 161,
+   "y": 326.7
+  },
+  {
+   "id": "objets-trouves-s-2",
+   "genre": "pharmacie",
+   "x": 164.3,
+   "y": 326.7
+  },
+  {
+   "id": "objets-trouves-o-1",
+   "genre": "mercerie",
+   "x": 155.3,
+   "y": 321
+  },
+  {
+   "id": "objets-trouves-o-2",
+   "genre": "bazar",
+   "x": 155.3,
+   "y": 324.3
+  },
+  {
+   "id": "brasserie-s-0",
+   "genre": "cafe",
+   "x": 147.9,
+   "y": 384.7
+  },
+  {
+   "id": "brasserie-s-1",
+   "genre": "cafe",
+   "x": 151.6,
+   "y": 384.7
+  },
+  {
+   "id": "brasserie-s-2",
+   "genre": "cafe",
+   "x": 155.4,
+   "y": 384.7
+  },
+  {
+   "id": "brasserie-s-0",
+   "genre": "cafe",
+   "x": 162.9,
+   "y": 384.7
+  },
+  {
+   "id": "brasserie-s-1",
+   "genre": "cafe",
+   "x": 166.6,
+   "y": 384.7
+  },
+  {
+   "id": "brasserie-s-2",
+   "genre": "cafe",
+   "x": 170.4,
+   "y": 384.7
+  },
+  {
+   "id": "brasserie-s-3",
+   "genre": "cafe",
+   "x": 174.1,
+   "y": 384.7
+  },
+  {
+   "id": "brasserie-o-0",
+   "genre": "cafe",
+   "x": 145.3,
+   "y": 358
+  },
+  {
+   "id": "brasserie-o-1",
+   "genre": "cafe",
+   "x": 145.3,
+   "y": 361.9
+  },
+  {
+   "id": "brasserie-o-2",
+   "genre": "cafe",
+   "x": 145.3,
+   "y": 365.9
+  },
+  {
+   "id": "brasserie-o-0",
+   "genre": "cafe",
+   "x": 145.3,
+   "y": 373.8
+  },
+  {
+   "id": "brasserie-o-1",
+   "genre": "cafe",
+   "x": 145.3,
+   "y": 377.9
+  },
+  {
+   "id": "brasserie-o-2",
+   "genre": "cafe",
+   "x": 145.3,
+   "y": 382
+  },
+  {
+   "id": "g-aiguilleurs-o-n-s-0",
+   "genre": "mercerie",
+   "x": 7.5,
+   "y": 346.7
+  },
+  {
+   "id": "g-aiguilleurs-o-n-s-1",
+   "genre": "cremerie",
+   "x": 10.5,
+   "y": 346.7
+  },
+  {
+   "id": "g-aiguilleurs-o-n-s-2",
+   "genre": "horlogerie",
+   "x": 13.5,
+   "y": 346.7
+  },
+  {
+   "id": "g-aiguilleurs-o-n-s-3",
+   "genre": "boulangerie",
+   "x": 16.5,
+   "y": 346.7
+  },
+  {
+   "id": "g-aiguilleurs-o-n-s-0",
+   "genre": "primeurs",
+   "x": 19.5,
+   "y": 346.7
+  },
+  {
+   "id": "g-aiguilleurs-o-n-s-1",
+   "genre": "journaux",
+   "x": 22.5,
+   "y": 346.7
+  },
+  {
+   "id": "g-aiguilleurs-o-n-s-2",
+   "genre": "fleuriste",
+   "x": 25.5,
+   "y": 346.7
+  },
+  {
+   "id": "g-aiguilleurs-o-n-s-3",
+   "genre": "bazar",
+   "x": 28.5,
+   "y": 346.7
+  },
+  {
+   "id": "g-aiguilleurs-o-n-s-0",
+   "genre": "cremerie",
+   "x": 31.5,
+   "y": 346.7
+  },
+  {
+   "id": "g-aiguilleurs-o-n-s-2",
+   "genre": "lampisterie",
+   "x": 37.5,
+   "y": 346.7
+  },
+  {
+   "id": "g-aiguilleurs-o-n-s-3",
+   "genre": "journaux",
+   "x": 40.5,
+   "y": 346.7
+  },
+  {
+   "id": "g-aiguilleurs-o-n-o-0",
+   "genre": "pharmacie",
+   "x": 5.3,
+   "y": 335.5
+  },
+  {
+   "id": "g-aiguilleurs-o-n-o-2",
+   "genre": "fleuriste",
+   "x": 5.3,
+   "y": 341.5
+  },
+  {
+   "id": "g-aiguilleurs-o-n-o-3",
+   "genre": "tabac",
+   "x": 5.3,
+   "y": 344.5
+  },
+  {
+   "id": "g-aiguilleurs-o-e-s-0",
+   "genre": "primeurs",
+   "x": 32,
+   "y": 413.7
+  },
+  {
+   "id": "g-aiguilleurs-o-e-s-1",
+   "genre": "cremerie",
+   "x": 36,
+   "y": 413.7
+  },
+  {
+   "id": "g-aiguilleurs-o-e-o-0",
+   "genre": "cafe",
+   "x": 29.3,
+   "y": 347.7
+  },
+  {
+   "id": "g-aiguilleurs-o-e-o-1",
+   "genre": "mercerie",
+   "x": 29.3,
+   "y": 351
+  },
+  {
+   "id": "g-aiguilleurs-o-e-o-3",
+   "genre": "librairie",
+   "x": 29.3,
+   "y": 357.7
+  },
+  {
+   "id": "g-aiguilleurs-o-e-o-0",
+   "genre": "primeurs",
+   "x": 29.3,
+   "y": 361.1
+  },
+  {
+   "id": "g-aiguilleurs-o-e-o-1",
+   "genre": "fleuriste",
+   "x": 29.3,
+   "y": 364.4
+  },
+  {
+   "id": "g-aiguilleurs-o-e-o-2",
+   "genre": "tabac",
+   "x": 29.3,
+   "y": 367.8
+  },
+  {
+   "id": "g-aiguilleurs-o-e-o-3",
+   "genre": "pharmacie",
+   "x": 29.3,
+   "y": 371.1
+  },
+  {
+   "id": "g-aiguilleurs-o-e-o-0",
+   "genre": "cremerie",
+   "x": 29.3,
+   "y": 374.5
+  },
+  {
+   "id": "g-aiguilleurs-o-e-o-1",
+   "genre": "cafe",
+   "x": 29.3,
+   "y": 377.8
+  },
+  {
+   "id": "g-aiguilleurs-o-e-o-2",
+   "genre": "librairie",
+   "x": 29.3,
+   "y": 381.2
+  },
+  {
+   "id": "g-aiguilleurs-o-e-o-0",
+   "genre": "journaux",
+   "x": 29.3,
+   "y": 387.9
+  },
+  {
+   "id": "g-aiguilleurs-o-e-o-1",
+   "genre": "chapelier",
+   "x": 29.3,
+   "y": 391.2
+  },
+  {
+   "id": "g-aiguilleurs-o-e-o-3",
+   "genre": "mercerie",
+   "x": 29.3,
+   "y": 397.9
+  },
+  {
+   "id": "g-aiguilleurs-o-e-o-0",
+   "genre": "bazar",
+   "x": 29.3,
+   "y": 401.3
+  },
+  {
+   "id": "g-aiguilleurs-o-e-o-1",
+   "genre": "cafe",
+   "x": 29.3,
+   "y": 404.6
+  },
+  {
+   "id": "g-aiguilleurs-o-e-o-3",
+   "genre": "journaux",
+   "x": 29.3,
+   "y": 411.3
+  },
+  {
+   "id": "g-aiguilleurs-o-s-s-0",
+   "genre": "journaux",
+   "x": 7.7,
+   "y": 413.7
+  },
+  {
+   "id": "g-aiguilleurs-o-s-s-1",
+   "genre": "boulangerie",
+   "x": 11.2,
+   "y": 413.7
+  },
+  {
+   "id": "g-aiguilleurs-o-s-s-2",
+   "genre": "chapelier",
+   "x": 14.7,
+   "y": 413.7
+  },
+  {
+   "id": "g-aiguilleurs-o-s-s-0",
+   "genre": "tabac",
+   "x": 21.6,
+   "y": 413.7
+  },
+  {
+   "id": "g-aiguilleurs-o-s-s-1",
+   "genre": "librairie",
+   "x": 25,
+   "y": 413.7
+  },
+  {
+   "id": "g-aiguilleurs-o-s-s-2",
+   "genre": "fleuriste",
+   "x": 28.3,
+   "y": 413.7
+  },
+  {
+   "id": "g-aiguilleurs-o-s-o-0",
+   "genre": "lampisterie",
+   "x": 5.3,
+   "y": 403
+  },
+  {
+   "id": "g-aiguilleurs-o-s-o-1",
+   "genre": "horlogerie",
+   "x": 5.3,
+   "y": 407
+  },
+  {
+   "id": "g-aiguilleurs-o-o-s-0",
+   "genre": "bazar",
+   "x": 8,
+   "y": 401.7
+  },
+  {
+   "id": "g-aiguilleurs-o-o-s-1",
+   "genre": "fleuriste",
+   "x": 12,
+   "y": 401.7
+  },
+  {
+   "id": "g-aiguilleurs-o-o-s-2",
+   "genre": "cafe",
+   "x": 16,
+   "y": 401.7
+  },
+  {
+   "id": "g-aiguilleurs-o-o-o-0",
+   "genre": "journaux",
+   "x": 5.3,
+   "y": 347.7
+  },
+  {
+   "id": "g-aiguilleurs-o-o-o-1",
+   "genre": "primeurs",
+   "x": 5.3,
+   "y": 351.2
+  },
+  {
+   "id": "g-aiguilleurs-o-o-o-2",
+   "genre": "cafe",
+   "x": 5.3,
+   "y": 354.6
+  },
+  {
+   "id": "g-aiguilleurs-o-o-o-0",
+   "genre": "lampisterie",
+   "x": 5.3,
+   "y": 361.7
+  },
+  {
+   "id": "g-aiguilleurs-o-o-o-1",
+   "genre": "horlogerie",
+   "x": 5.3,
+   "y": 365.6
+  },
+  {
+   "id": "g-aiguilleurs-o-o-o-2",
+   "genre": "librairie",
+   "x": 5.3,
+   "y": 369.5
+  },
+  {
+   "id": "g-aiguilleurs-o-o-o-0",
+   "genre": "pharmacie",
+   "x": 5.3,
+   "y": 377.4
+  },
+  {
+   "id": "g-aiguilleurs-o-o-o-1",
+   "genre": "cremerie",
+   "x": 5.3,
+   "y": 381.3
+  },
+  {
+   "id": "g-aiguilleurs-o-o-o-2",
+   "genre": "journaux",
+   "x": 5.3,
+   "y": 385.3
+  },
+  {
+   "id": "g-aiguilleurs-o-o-o-0",
+   "genre": "chapelier",
+   "x": 5.3,
+   "y": 389
+  },
+  {
+   "id": "g-aiguilleurs-o-o-o-1",
+   "genre": "librairie",
+   "x": 5.3,
+   "y": 392.4
+  },
+  {
+   "id": "g-aiguilleurs-o-o-o-2",
+   "genre": "tabac",
+   "x": 5.3,
+   "y": 395.8
+  },
+  {
+   "id": "g-aiguilleurs-o-o-o-3",
+   "genre": "pharmacie",
+   "x": 5.3,
+   "y": 399.3
+  },
+  {
+   "id": "g-aiguilleurs-e-n-s-0",
+   "genre": "cafe",
+   "x": 55.7,
+   "y": 343.7
+  },
+  {
+   "id": "g-aiguilleurs-e-n-s-1",
+   "genre": "cafe",
+   "x": 59,
+   "y": 343.7
+  },
+  {
+   "id": "g-aiguilleurs-e-n-s-2",
+   "genre": "tabac",
+   "x": 62.3,
+   "y": 343.7
+  },
+  {
+   "id": "g-aiguilleurs-e-n-s-3",
+   "genre": "bazar",
+   "x": 65.7,
+   "y": 343.7
+  },
+  {
+   "id": "g-aiguilleurs-e-n-s-4",
+   "genre": "chapelier",
+   "x": 69,
+   "y": 343.7
+  },
+  {
+   "id": "g-aiguilleurs-e-n-s-1",
+   "genre": "fleuriste",
+   "x": 75.7,
+   "y": 343.7
+  },
+  {
+   "id": "g-aiguilleurs-e-n-s-2",
+   "genre": "mercerie",
+   "x": 79,
+   "y": 343.7
+  },
+  {
+   "id": "g-aiguilleurs-e-n-s-3",
+   "genre": "librairie",
+   "x": 82.3,
+   "y": 343.7
+  },
+  {
+   "id": "g-aiguilleurs-e-n-o-1",
+   "genre": "cafe",
+   "x": 53.3,
+   "y": 338.5
+  },
+  {
+   "id": "g-aiguilleurs-e-n-o-2",
+   "genre": "cafe",
+   "x": 53.3,
+   "y": 341.5
+  },
+  {
+   "id": "g-aiguilleurs-e-e-s-0",
+   "genre": "cremerie",
+   "x": 76.5,
+   "y": 372.2
+  },
+  {
+   "id": "g-aiguilleurs-e-e-s-1",
+   "genre": "boulangerie",
+   "x": 79.5,
+   "y": 372.2
+  },
+  {
+   "id": "g-aiguilleurs-e-e-s-2",
+   "genre": "librairie",
+   "x": 82.5,
+   "y": 372.2
+  },
+  {
+   "id": "g-aiguilleurs-e-e-o-0",
+   "genre": "lampisterie",
+   "x": 74.3,
+   "y": 344.6
+  },
+  {
+   "id": "g-aiguilleurs-e-e-o-1",
+   "genre": "cremerie",
+   "x": 74.3,
+   "y": 347.8
+  },
+  {
+   "id": "g-aiguilleurs-e-e-o-2",
+   "genre": "horlogerie",
+   "x": 74.3,
+   "y": 351
+  },
+  {
+   "id": "g-aiguilleurs-e-e-o-3",
+   "genre": "tabac",
+   "x": 74.3,
+   "y": 354.1
+  },
+  {
+   "id": "g-aiguilleurs-e-e-o-4",
+   "genre": "cafe",
+   "x": 74.3,
+   "y": 357.3
+  },
+  {
+   "id": "g-aiguilleurs-e-e-o-0",
+   "genre": "primeurs",
+   "x": 74.3,
+   "y": 360.5
+  },
+  {
+   "id": "g-aiguilleurs-e-e-o-1",
+   "genre": "fleuriste",
+   "x": 74.3,
+   "y": 363.6
+  },
+  {
+   "id": "g-aiguilleurs-e-e-o-2",
+   "genre": "pharmacie",
+   "x": 74.3,
+   "y": 366.8
+  },
+  {
+   "id": "g-aiguilleurs-e-e-o-3",
+   "genre": "bazar",
+   "x": 74.3,
+   "y": 369.9
+  },
+  {
+   "id": "g-aiguilleurs-e-e2-s-0",
+   "genre": "primeurs",
+   "x": 76.5,
+   "y": 413.7
+  },
+  {
+   "id": "g-aiguilleurs-e-e2-s-1",
+   "genre": "lampisterie",
+   "x": 79.5,
+   "y": 413.7
+  },
+  {
+   "id": "g-aiguilleurs-e-e2-s-2",
+   "genre": "cremerie",
+   "x": 82.5,
+   "y": 413.7
+  },
+  {
+   "id": "g-aiguilleurs-e-e2-o-0",
+   "genre": "fleuriste",
+   "x": 74.3,
+   "y": 377.1
+  },
+  {
+   "id": "g-aiguilleurs-e-e2-o-1",
+   "genre": "mercerie",
+   "x": 74.3,
+   "y": 380.2
+  },
+  {
+   "id": "g-aiguilleurs-e-e2-o-2",
+   "genre": "librairie",
+   "x": 74.3,
+   "y": 383.3
+  },
+  {
+   "id": "g-aiguilleurs-e-e2-o-3",
+   "genre": "bazar",
+   "x": 74.3,
+   "y": 386.4
+  },
+  {
+   "id": "g-aiguilleurs-e-e2-o-0",
+   "genre": "cremerie",
+   "x": 74.3,
+   "y": 389.6
+  },
+  {
+   "id": "g-aiguilleurs-e-e2-o-1",
+   "genre": "cafe",
+   "x": 74.3,
+   "y": 392.7
+  },
+  {
+   "id": "g-aiguilleurs-e-e2-o-3",
+   "genre": "mercerie",
+   "x": 74.3,
+   "y": 398.9
+  },
+  {
+   "id": "g-aiguilleurs-e-e2-o-0",
+   "genre": "horlogerie",
+   "x": 74.3,
+   "y": 402.1
+  },
+  {
+   "id": "g-aiguilleurs-e-e2-o-1",
+   "genre": "pharmacie",
+   "x": 74.3,
+   "y": 405.2
+  },
+  {
+   "id": "g-aiguilleurs-e-e2-o-2",
+   "genre": "librairie",
+   "x": 74.3,
+   "y": 408.3
+  },
+  {
+   "id": "g-aiguilleurs-e-s-s-0",
+   "genre": "cremerie",
+   "x": 56.1,
+   "y": 413.7
+  },
+  {
+   "id": "g-aiguilleurs-e-s-s-1",
+   "genre": "mercerie",
+   "x": 60.2,
+   "y": 413.7
+  },
+  {
+   "id": "g-aiguilleurs-e-s-s-0",
+   "genre": "bazar",
+   "x": 67.8,
+   "y": 413.7
+  },
+  {
+   "id": "g-aiguilleurs-e-s-s-1",
+   "genre": "boulangerie",
+   "x": 70.7,
+   "y": 413.7
+  },
+  {
+   "id": "g-aiguilleurs-e-s-o-0",
+   "genre": "cremerie",
+   "x": 53.3,
+   "y": 405.5
+  },
+  {
+   "id": "g-aiguilleurs-e-s-o-1",
+   "genre": "mercerie",
+   "x": 53.3,
+   "y": 408.5
+  },
+  {
+   "id": "g-aiguilleurs-e-s-o-2",
+   "genre": "bazar",
+   "x": 53.3,
+   "y": 411.5
+  },
+  {
+   "id": "g-aiguilleurs-e-o-s-0",
+   "genre": "cafe",
+   "x": 56.3,
+   "y": 404.7
+  },
+  {
+   "id": "g-aiguilleurs-e-o-s-1",
+   "genre": "bazar",
+   "x": 60.8,
+   "y": 404.7
+  },
+  {
+   "id": "g-aiguilleurs-e-o-o-0",
+   "genre": "cafe",
+   "x": 53.3,
+   "y": 344.9
+  },
+  {
+   "id": "g-aiguilleurs-e-o-o-1",
+   "genre": "bazar",
+   "x": 53.3,
+   "y": 348.7
+  },
+  {
+   "id": "g-aiguilleurs-e-o-o-2",
+   "genre": "fleuriste",
+   "x": 53.3,
+   "y": 352.5
+  },
+  {
+   "id": "g-aiguilleurs-e-o-o-3",
+   "genre": "pharmacie",
+   "x": 53.3,
+   "y": 356.3
+  },
+  {
+   "id": "g-aiguilleurs-e-o-o-0",
+   "genre": "chapelier",
+   "x": 53.3,
+   "y": 360
+  },
+  {
+   "id": "g-aiguilleurs-e-o-o-1",
+   "genre": "boulangerie",
+   "x": 53.3,
+   "y": 363.4
+  },
+  {
+   "id": "g-aiguilleurs-e-o-o-2",
+   "genre": "cremerie",
+   "x": 53.3,
+   "y": 366.8
+  },
+  {
+   "id": "g-aiguilleurs-e-o-o-3",
+   "genre": "tabac",
+   "x": 53.3,
+   "y": 370.3
+  },
+  {
+   "id": "g-aiguilleurs-e-o-o-0",
+   "genre": "mercerie",
+   "x": 53.3,
+   "y": 377.1
+  },
+  {
+   "id": "g-aiguilleurs-e-o-o-2",
+   "genre": "horlogerie",
+   "x": 53.3,
+   "y": 383.7
+  },
+  {
+   "id": "g-aiguilleurs-e-o-o-3",
+   "genre": "journaux",
+   "x": 53.3,
+   "y": 387.1
+  },
+  {
+   "id": "g-aiguilleurs-e-o-o-0",
+   "genre": "primeurs",
+   "x": 53.3,
+   "y": 390.7
+  },
+  {
+   "id": "g-aiguilleurs-e-o-o-1",
+   "genre": "cafe",
+   "x": 53.3,
+   "y": 394.5
+  },
+  {
+   "id": "g-aiguilleurs-e-o-o-3",
+   "genre": "bazar",
+   "x": 53.3,
+   "y": 402.1
+  },
+  {
+   "id": "g-lampisterie-o-e-s-0",
+   "genre": "bazar",
+   "x": 107.3,
+   "y": 413.7
+  },
+  {
+   "id": "g-lampisterie-o-e-s-1",
+   "genre": "lampisterie",
+   "x": 111.8,
+   "y": 413.7
+  },
+  {
+   "id": "g-lampisterie-o-e-o-0",
+   "genre": "bazar",
+   "x": 104.3,
+   "y": 386.1
+  },
+  {
+   "id": "g-lampisterie-o-e-o-1",
+   "genre": "lampisterie",
+   "x": 104.3,
+   "y": 390.2
+  },
+  {
+   "id": "g-lampisterie-o-e-o-2",
+   "genre": "chapelier",
+   "x": 104.3,
+   "y": 394.3
+  },
+  {
+   "id": "g-lampisterie-o-e-o-3",
+   "genre": "mercerie",
+   "x": 104.3,
+   "y": 398.3
+  },
+  {
+   "id": "g-lampisterie-o-e-o-0",
+   "genre": "fleuriste",
+   "x": 104.3,
+   "y": 402
+  },
+  {
+   "id": "g-lampisterie-o-e-o-1",
+   "genre": "fleuriste",
+   "x": 104.3,
+   "y": 405.1
+  },
+  {
+   "id": "g-lampisterie-o-e-o-2",
+   "genre": "bazar",
+   "x": 104.3,
+   "y": 408.3
+  },
+  {
+   "id": "g-lampisterie-o-o-s-0",
+   "genre": "primeurs",
+   "x": 97.5,
+   "y": 413.7
+  },
+  {
+   "id": "g-lampisterie-o-o-s-1",
+   "genre": "boulangerie",
+   "x": 100.5,
+   "y": 413.7
+  },
+  {
+   "id": "g-lampisterie-o-o-s-2",
+   "genre": "journaux",
+   "x": 103.5,
+   "y": 413.7
+  },
+  {
+   "id": "g-lampisterie-o-o-o-0",
+   "genre": "journaux",
+   "x": 95.3,
+   "y": 395.6
+  },
+  {
+   "id": "g-lampisterie-o-o-o-1",
+   "genre": "lampisterie",
+   "x": 95.3,
+   "y": 399.5
+  },
+  {
+   "id": "g-lampisterie-o-o-o-3",
+   "genre": "librairie",
+   "x": 95.3,
+   "y": 407.2
+  },
+  {
+   "id": "g-lampisterie-o-o-o-4",
+   "genre": "cafe",
+   "x": 95.3,
+   "y": 411.1
+  },
+  {
+   "id": "g-lampisterie-o-n-s-0",
+   "genre": "horlogerie",
+   "x": 97.5,
+   "y": 394.4
+  },
+  {
+   "id": "g-lampisterie-o-n-s-1",
+   "genre": "pharmacie",
+   "x": 100.5,
+   "y": 394.4
+  },
+  {
+   "id": "g-lampisterie-o-n-s-2",
+   "genre": "tabac",
+   "x": 103.5,
+   "y": 394.4
+  },
+  {
+   "id": "g-lampisterie-o-n-o-0",
+   "genre": "fleuriste",
+   "x": 95.3,
+   "y": 385.6
+  },
+  {
+   "id": "g-lampisterie-o-n-o-2",
+   "genre": "chapelier",
+   "x": 95.3,
+   "y": 392.1
+  },
+  {
+   "id": "g-voyageurs-n-s-0",
+   "genre": "cafe",
+   "x": 130,
+   "y": 405.2
+  },
+  {
+   "id": "g-voyageurs-n-s-1",
+   "genre": "cafe",
+   "x": 134,
+   "y": 405.2
+  },
+  {
+   "id": "g-voyageurs-n-s-2",
+   "genre": "chapelier",
+   "x": 138,
+   "y": 405.2
+  },
+  {
+   "id": "g-voyageurs-n-s-3",
+   "genre": "bazar",
+   "x": 142,
+   "y": 405.2
+  },
+  {
+   "id": "g-voyageurs-n-s-0",
+   "genre": "journaux",
+   "x": 146,
+   "y": 405.2
+  },
+  {
+   "id": "g-voyageurs-n-s-2",
+   "genre": "librairie",
+   "x": 154,
+   "y": 405.2
+  },
+  {
+   "id": "g-voyageurs-n-s-3",
+   "genre": "cremerie",
+   "x": 158,
+   "y": 405.2
+  },
+  {
+   "id": "g-voyageurs-n-s-0",
+   "genre": "boulangerie",
+   "x": 162,
+   "y": 405.2
+  },
+  {
+   "id": "g-voyageurs-n-s-1",
+   "genre": "horlogerie",
+   "x": 166,
+   "y": 405.2
+  },
+  {
+   "id": "g-voyageurs-n-s-2",
+   "genre": "pharmacie",
+   "x": 170,
+   "y": 405.2
+  },
+  {
+   "id": "g-voyageurs-n-s-3",
+   "genre": "cafe",
+   "x": 174,
+   "y": 405.2
+  },
+  {
+   "id": "g-voyageurs-n-o-0",
+   "genre": "cafe",
+   "x": 127.3,
+   "y": 398.1
+  },
+  {
+   "id": "g-voyageurs-n-o-1",
+   "genre": "cafe",
+   "x": 127.3,
+   "y": 402.4
+  },
+  {
+   "id": "g-voyageurs-s-s-0",
+   "genre": "tabac",
+   "x": 129.5,
+   "y": 413.7
+  },
+  {
+   "id": "g-voyageurs-s-s-2",
+   "genre": "primeurs",
+   "x": 135.5,
+   "y": 413.7
+  },
+  {
+   "id": "g-voyageurs-s-s-3",
+   "genre": "journaux",
+   "x": 138.5,
+   "y": 413.7
+  },
+  {
+   "id": "g-voyageurs-s-s-0",
+   "genre": "cremerie",
+   "x": 142,
+   "y": 413.7
+  },
+  {
+   "id": "g-voyageurs-s-s-2",
+   "genre": "bazar",
+   "x": 150,
+   "y": 413.7
+  },
+  {
+   "id": "g-voyageurs-s-s-0",
+   "genre": "tabac",
+   "x": 153.5,
+   "y": 413.7
+  },
+  {
+   "id": "g-voyageurs-s-s-1",
+   "genre": "primeurs",
+   "x": 156.5,
+   "y": 413.7
+  },
+  {
+   "id": "g-voyageurs-s-s-2",
+   "genre": "journaux",
+   "x": 159.5,
+   "y": 413.7
+  },
+  {
+   "id": "g-voyageurs-s-o-0",
+   "genre": "tabac",
+   "x": 127.3,
+   "y": 406.6
+  },
+  {
+   "id": "g-voyageurs-s-o-1",
+   "genre": "primeurs",
+   "x": 127.3,
+   "y": 410.9
+  },
+  {
+   "id": "g-voyageurs-e-s-0",
+   "genre": "cafe",
+   "x": 166,
+   "y": 413.7
+  },
+  {
+   "id": "g-voyageurs-e-s-1",
+   "genre": "cafe",
+   "x": 170,
+   "y": 413.7
+  },
+  {
+   "id": "g-voyageurs-e-s-2",
+   "genre": "cafe",
+   "x": 174,
+   "y": 413.7
+  },
+  {
+   "id": "g-voyageurs-e-o-0",
+   "genre": "cafe",
+   "x": 163.3,
+   "y": 406.6
+  },
+  {
+   "id": "g-voyageurs-e-o-1",
+   "genre": "cafe",
+   "x": 163.3,
+   "y": 410.9
+  },
+  {
+   "id": "hotel-voyageurs-e-s-0",
+   "genre": "fleuriste",
+   "x": 178.8,
+   "y": 344.7
+  },
+  {
+   "id": "hotel-voyageurs-e-s-1",
+   "genre": "horlogerie",
+   "x": 182.5,
+   "y": 344.7
+  },
+  {
+   "id": "hotel-voyageurs-e-o-0",
+   "genre": "tabac",
+   "x": 176.3,
+   "y": 318
+  },
+  {
+   "id": "hotel-voyageurs-e-o-1",
+   "genre": "chapelier",
+   "x": 176.3,
+   "y": 321.9
+  },
+  {
+   "id": "hotel-voyageurs-e-o-2",
+   "genre": "mercerie",
+   "x": 176.3,
+   "y": 325.9
+  },
+  {
+   "id": "hotel-voyageurs-e-o-3",
+   "genre": "cafe",
+   "x": 176.3,
+   "y": 329.8
+  },
+  {
+   "id": "hotel-voyageurs-e-o-0",
+   "genre": "primeurs",
+   "x": 176.3,
+   "y": 333.3
+  },
+  {
+   "id": "hotel-voyageurs-e-o-1",
+   "genre": "lampisterie",
+   "x": 176.3,
+   "y": 336.4
+  },
+  {
+   "id": "hotel-voyageurs-e-o-2",
+   "genre": "bazar",
+   "x": 176.3,
+   "y": 339.4
+  },
+  {
+   "id": "hotel-voyageurs-e-o-3",
+   "genre": "librairie",
+   "x": 176.3,
+   "y": 342.5
+  },
+  {
+   "id": "hotel-voyageurs-o-s-0",
+   "genre": "boulangerie",
+   "x": 167.8,
+   "y": 344.7
+  },
+  {
+   "id": "hotel-voyageurs-o-s-2",
+   "genre": "mercerie",
+   "x": 175.2,
+   "y": 344.7
+  },
+  {
+   "id": "hotel-voyageurs-o-o-0",
+   "genre": "librairie",
+   "x": 165.3,
+   "y": 327.2
+  },
+  {
+   "id": "hotel-voyageurs-o-o-1",
+   "genre": "lampisterie",
+   "x": 165.3,
+   "y": 330.9
+  },
+  {
+   "id": "hotel-voyageurs-o-o-2",
+   "genre": "cremerie",
+   "x": 165.3,
+   "y": 334.7
+  },
+  {
+   "id": "hotel-voyageurs-o-o-3",
+   "genre": "chapelier",
+   "x": 165.3,
+   "y": 338.4
+  },
+  {
+   "id": "hotel-voyageurs-o-o-4",
+   "genre": "horlogerie",
+   "x": 165.3,
+   "y": 342.1
+  },
+  {
+   "id": "hotel-voyageurs-n-s-1",
+   "genre": "boulangerie",
+   "x": 171.5,
+   "y": 326
+  },
+  {
+   "id": "hotel-voyageurs-n-s-2",
+   "genre": "bazar",
+   "x": 175.2,
+   "y": 326
+  },
+  {
+   "id": "hotel-voyageurs-n-o-0",
+   "genre": "primeurs",
+   "x": 165.3,
+   "y": 318.3
+  },
+  {
+   "id": "hotel-voyageurs-n-o-1",
+   "genre": "fleuriste",
+   "x": 165.3,
+   "y": 323
+  },
+  {
+   "id": "maison-tramways-o-s-0",
+   "genre": "pharmacie",
+   "x": 214,
+   "y": 358.7
+  },
+  {
+   "id": "maison-tramways-o-s-1",
+   "genre": "librairie",
+   "x": 218,
+   "y": 358.7
+  },
+  {
+   "id": "maison-tramways-o-o-0",
+   "genre": "horlogerie",
+   "x": 211.3,
+   "y": 332
+  },
+  {
+   "id": "maison-tramways-o-o-1",
+   "genre": "bazar",
+   "x": 211.3,
+   "y": 335.9
+  },
+  {
+   "id": "maison-tramways-o-o-2",
+   "genre": "cafe",
+   "x": 211.3,
+   "y": 339.8
+  },
+  {
+   "id": "maison-tramways-o-o-0",
+   "genre": "primeurs",
+   "x": 211.3,
+   "y": 347.2
+  },
+  {
+   "id": "maison-tramways-o-o-1",
+   "genre": "boulangerie",
+   "x": 211.3,
+   "y": 350.3
+  },
+  {
+   "id": "maison-tramways-o-o-2",
+   "genre": "cremerie",
+   "x": 211.3,
+   "y": 353.4
+  },
+  {
+   "id": "maison-tramways-n-s-1",
+   "genre": "cremerie",
+   "x": 216.5,
+   "y": 330.7
+  },
+  {
+   "id": "maison-tramways-n-s-2",
+   "genre": "fleuriste",
+   "x": 219.5,
+   "y": 330.7
+  },
+  {
+   "id": "maison-tramways-n-s-3",
+   "genre": "primeurs",
+   "x": 222.5,
+   "y": 330.7
+  },
+  {
+   "id": "maison-tramways-n-o-0",
+   "genre": "cafe",
+   "x": 211.3,
+   "y": 319.5
+  },
+  {
+   "id": "maison-tramways-n-o-1",
+   "genre": "pharmacie",
+   "x": 211.3,
+   "y": 322.5
+  },
+  {
+   "id": "maison-tramways-n-o-3",
+   "genre": "journaux",
+   "x": 211.3,
+   "y": 328.5
+  },
+  {
+   "id": "g-terminus-1-n-s-0",
+   "genre": "horlogerie",
+   "x": 8,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-1-n-s-1",
+   "genre": "cremerie",
+   "x": 12,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-1-n-s-2",
+   "genre": "pharmacie",
+   "x": 16,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-1-n-s-0",
+   "genre": "lampisterie",
+   "x": 20,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-1-n-s-1",
+   "genre": "boulangerie",
+   "x": 24,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-1-n-s-2",
+   "genre": "fleuriste",
+   "x": 28,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-1-n-s-1",
+   "genre": "tabac",
+   "x": 36,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-1-n-s-2",
+   "genre": "chapelier",
+   "x": 40,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-1-n-o-1",
+   "genre": "chapelier",
+   "x": 5.3,
+   "y": 433
+  },
+  {
+   "id": "g-terminus-1-n-o-2",
+   "genre": "bazar",
+   "x": 5.3,
+   "y": 437
+  },
+  {
+   "id": "g-terminus-1-e-s-0",
+   "genre": "librairie",
+   "x": 31.5,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-1-e-s-1",
+   "genre": "bazar",
+   "x": 34.5,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-1-e-s-2",
+   "genre": "primeurs",
+   "x": 37.5,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-1-e-o-0",
+   "genre": "cafe",
+   "x": 29.3,
+   "y": 441.3
+  },
+  {
+   "id": "g-terminus-1-e-o-1",
+   "genre": "journaux",
+   "x": 29.3,
+   "y": 445.8
+  },
+  {
+   "id": "g-terminus-1-o-s-0",
+   "genre": "boulangerie",
+   "x": 8,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-1-o-s-1",
+   "genre": "fleuriste",
+   "x": 12,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-1-o-s-2",
+   "genre": "tabac",
+   "x": 16,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-1-o-o-0",
+   "genre": "cafe",
+   "x": 5.3,
+   "y": 440.5
+  },
+  {
+   "id": "g-terminus-1-o-o-2",
+   "genre": "librairie",
+   "x": 5.3,
+   "y": 446.5
+  },
+  {
+   "id": "g-terminus-2-n-s-0",
+   "genre": "librairie",
+   "x": 55.9,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-2-n-s-1",
+   "genre": "pharmacie",
+   "x": 59.6,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-2-n-s-3",
+   "genre": "mercerie",
+   "x": 67.1,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-2-n-s-0",
+   "genre": "bazar",
+   "x": 70.7,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-2-n-s-1",
+   "genre": "cremerie",
+   "x": 74.1,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-2-n-s-2",
+   "genre": "librairie",
+   "x": 77.5,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-2-n-s-3",
+   "genre": "pharmacie",
+   "x": 80.8,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-2-n-s-0",
+   "genre": "mercerie",
+   "x": 87.5,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-2-n-s-1",
+   "genre": "bazar",
+   "x": 90.8,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-2-n-s-2",
+   "genre": "cremerie",
+   "x": 94.1,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-2-n-s-3",
+   "genre": "librairie",
+   "x": 97.4,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-2-n-s-0",
+   "genre": "pharmacie",
+   "x": 100.9,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-2-n-s-1",
+   "genre": "mercerie",
+   "x": 104.6,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-2-n-s-2",
+   "genre": "bazar",
+   "x": 108.4,
+   "y": 439.7
+  },
+  {
+   "id": "g-terminus-2-n-o-1",
+   "genre": "librairie",
+   "x": 53.3,
+   "y": 431.5
+  },
+  {
+   "id": "g-terminus-2-n-o-2",
+   "genre": "pharmacie",
+   "x": 53.3,
+   "y": 434.5
+  },
+  {
+   "id": "g-terminus-2-n-o-3",
+   "genre": "mercerie",
+   "x": 53.3,
+   "y": 437.5
+  },
+  {
+   "id": "g-terminus-2-e-s-0",
+   "genre": "tabac",
+   "x": 104,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-2-e-s-1",
+   "genre": "cremerie",
+   "x": 108,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-2-e-s-2",
+   "genre": "bazar",
+   "x": 112,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-2-e-o-0",
+   "genre": "tabac",
+   "x": 101.3,
+   "y": 440.5
+  },
+  {
+   "id": "g-terminus-2-e-o-1",
+   "genre": "cremerie",
+   "x": 101.3,
+   "y": 443.5
+  },
+  {
+   "id": "g-terminus-2-e-o-2",
+   "genre": "bazar",
+   "x": 101.3,
+   "y": 446.5
+  },
+  {
+   "id": "g-terminus-2-o-s-0",
+   "genre": "fleuriste",
+   "x": 55.5,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-2-o-s-2",
+   "genre": "journaux",
+   "x": 61.5,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-2-o-s-3",
+   "genre": "lampisterie",
+   "x": 64.5,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-2-o-o-0",
+   "genre": "bazar",
+   "x": 53.3,
+   "y": 440.5
+  },
+  {
+   "id": "g-terminus-2-o-o-2",
+   "genre": "cremerie",
+   "x": 53.3,
+   "y": 446.5
+  },
+  {
+   "id": "cite-o-s-0",
+   "genre": "horlogerie",
+   "x": 129.5,
+   "y": 448.7
+  },
+  {
+   "id": "cite-o-s-1",
+   "genre": "mercerie",
+   "x": 132.5,
+   "y": 448.7
+  },
+  {
+   "id": "cite-o-s-2",
+   "genre": "chapelier",
+   "x": 135.5,
+   "y": 448.7
+  },
+  {
+   "id": "cite-o-o-0",
+   "genre": "horlogerie",
+   "x": 127.3,
+   "y": 428.5
+  },
+  {
+   "id": "cite-o-o-1",
+   "genre": "mercerie",
+   "x": 127.3,
+   "y": 431.6
+  },
+  {
+   "id": "cite-o-o-2",
+   "genre": "chapelier",
+   "x": 127.3,
+   "y": 434.6
+  },
+  {
+   "id": "cite-o-o-0",
+   "genre": "pharmacie",
+   "x": 127.3,
+   "y": 441.4
+  },
+  {
+   "id": "cite-o-o-1",
+   "genre": "cremerie",
+   "x": 127.3,
+   "y": 445.8
+  },
+  {
+   "id": "cite-n-s-0",
+   "genre": "primeurs",
+   "x": 141.6,
+   "y": 439.7
+  },
+  {
+   "id": "cite-n-s-1",
+   "genre": "fleuriste",
+   "x": 144.8,
+   "y": 439.7
+  },
+  {
+   "id": "cite-n-s-2",
+   "genre": "boulangerie",
+   "x": 148,
+   "y": 439.7
+  },
+  {
+   "id": "cite-n-s-4",
+   "genre": "journaux",
+   "x": 154.4,
+   "y": 439.7
+  },
+  {
+   "id": "cite-n-o-0",
+   "genre": "cafe",
+   "x": 139.3,
+   "y": 428.5
+  },
+  {
+   "id": "cite-n-o-2",
+   "genre": "bazar",
+   "x": 139.3,
+   "y": 434.5
+  },
+  {
+   "id": "cite-n-o-3",
+   "genre": "lampisterie",
+   "x": 139.3,
+   "y": 437.5
+  },
+  {
+   "id": "cite-e-s-1",
+   "genre": "mercerie",
+   "x": 160.5,
+   "y": 448.7
+  },
+  {
+   "id": "cite-e-s-2",
+   "genre": "librairie",
+   "x": 163.5,
+   "y": 448.7
+  },
+  {
+   "id": "cite-e-s-3",
+   "genre": "lampisterie",
+   "x": 166.5,
+   "y": 448.7
+  },
+  {
+   "id": "cite-e-o-0",
+   "genre": "fleuriste",
+   "x": 155.3,
+   "y": 428.8
+  },
+  {
+   "id": "cite-e-o-1",
+   "genre": "pharmacie",
+   "x": 155.3,
+   "y": 432.3
+  },
+  {
+   "id": "cite-e-o-2",
+   "genre": "cremerie",
+   "x": 155.3,
+   "y": 435.8
+  },
+  {
+   "id": "cite-e-o-0",
+   "genre": "tabac",
+   "x": 155.3,
+   "y": 439.3
+  },
+  {
+   "id": "cite-e-o-1",
+   "genre": "bazar",
+   "x": 155.3,
+   "y": 442.8
+  },
+  {
+   "id": "g-terminus-3-o-s-1",
+   "genre": "horlogerie",
+   "x": 173,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-3-o-s-2",
+   "genre": "fleuriste",
+   "x": 176.3,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-3-o-o-0",
+   "genre": "boulangerie",
+   "x": 167.3,
+   "y": 428.8
+  },
+  {
+   "id": "g-terminus-3-o-o-1",
+   "genre": "cafe",
+   "x": 167.3,
+   "y": 432.3
+  },
+  {
+   "id": "g-terminus-3-o-o-0",
+   "genre": "primeurs",
+   "x": 167.3,
+   "y": 439.3
+  },
+  {
+   "id": "g-terminus-3-o-o-1",
+   "genre": "cremerie",
+   "x": 167.3,
+   "y": 442.8
+  },
+  {
+   "id": "g-terminus-3-e-s-0",
+   "genre": "cafe",
+   "x": 179.7,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-3-e-s-1",
+   "genre": "librairie",
+   "x": 183,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-3-e-s-2",
+   "genre": "boulangerie",
+   "x": 186.3,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-3-e-o-0",
+   "genre": "pharmacie",
+   "x": 177.3,
+   "y": 428.5
+  },
+  {
+   "id": "g-terminus-3-e-o-1",
+   "genre": "bazar",
+   "x": 177.3,
+   "y": 431.6
+  },
+  {
+   "id": "g-terminus-3-e-o-2",
+   "genre": "cremerie",
+   "x": 177.3,
+   "y": 434.7
+  },
+  {
+   "id": "g-terminus-3-e-o-3",
+   "genre": "journaux",
+   "x": 177.3,
+   "y": 437.8
+  },
+  {
+   "id": "g-terminus-3-e-o-0",
+   "genre": "mercerie",
+   "x": 177.3,
+   "y": 441.5
+  },
+  {
+   "id": "g-terminus-3-e-o-1",
+   "genre": "chapelier",
+   "x": 177.3,
+   "y": 445.8
+  },
+  {
+   "id": "g-terminus-4-n-s-0",
+   "genre": "lampisterie",
+   "x": 211.8,
+   "y": 435.2
+  },
+  {
+   "id": "g-terminus-4-n-s-1",
+   "genre": "primeurs",
+   "x": 215.3,
+   "y": 435.2
+  },
+  {
+   "id": "g-terminus-4-n-s-2",
+   "genre": "boulangerie",
+   "x": 218.8,
+   "y": 435.2
+  },
+  {
+   "id": "g-terminus-4-n-s-3",
+   "genre": "horlogerie",
+   "x": 222.3,
+   "y": 435.2
+  },
+  {
+   "id": "g-terminus-4-n-o-0",
+   "genre": "cremerie",
+   "x": 209.3,
+   "y": 428.9
+  },
+  {
+   "id": "g-terminus-4-n-o-1",
+   "genre": "chapelier",
+   "x": 209.3,
+   "y": 432.6
+  },
+  {
+   "id": "g-terminus-4-o-s-0",
+   "genre": "bazar",
+   "x": 211.9,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-4-o-s-1",
+   "genre": "fleuriste",
+   "x": 215.6,
+   "y": 448.7
+  },
+  {
+   "id": "g-terminus-4-o-o-0",
+   "genre": "cafe",
+   "x": 209.3,
+   "y": 435.9
+  },
+  {
+   "id": "g-terminus-4-o-o-1",
+   "genre": "tabac",
+   "x": 209.3,
+   "y": 438.6
+  },
+  {
+   "id": "g-terminus-4-o-o-3",
+   "genre": "horlogerie",
+   "x": 209.3,
+   "y": 444
+  },
+  {
+   "id": "g-terminus-4-o-o-4",
+   "genre": "boulangerie",
+   "x": 209.3,
+   "y": 446.7
+  },
+  {
+   "id": "suite-maison-tramways-e-s-0",
+   "genre": "chapelier",
+   "x": 226.1,
+   "y": 358.7
+  },
+  {
+   "id": "suite-maison-tramways-e-s-1",
+   "genre": "boulangerie",
+   "x": 229.2,
+   "y": 358.7
+  },
+  {
+   "id": "suite-maison-tramways-e-s-2",
+   "genre": "bazar",
+   "x": 232.3,
+   "y": 358.7
+  },
+  {
+   "id": "suite-maison-tramways-e-s-3",
+   "genre": "tabac",
+   "x": 235.4,
+   "y": 358.7
+  },
+  {
+   "id": "suite-maison-tramways-e-o-0",
+   "genre": "chapelier",
+   "x": 223.8,
+   "y": 319.7
+  },
+  {
+   "id": "suite-maison-tramways-e-o-1",
+   "genre": "primeurs",
+   "x": 223.8,
+   "y": 323
+  },
+  {
+   "id": "suite-maison-tramways-e-o-2",
+   "genre": "cafe",
+   "x": 223.8,
+   "y": 326.3
+  },
+  {
+   "id": "suite-maison-tramways-e-o-3",
+   "genre": "librairie",
+   "x": 223.8,
+   "y": 329.7
+  },
+  {
+   "id": "suite-maison-tramways-e-o-0",
+   "genre": "mercerie",
+   "x": 223.8,
+   "y": 333
+  },
+  {
+   "id": "suite-maison-tramways-e-o-2",
+   "genre": "tabac",
+   "x": 223.8,
+   "y": 339.7
+  },
+  {
+   "id": "suite-maison-tramways-e-o-3",
+   "genre": "pharmacie",
+   "x": 223.8,
+   "y": 343
+  },
+  {
+   "id": "suite-maison-tramways-e-o-0",
+   "genre": "bazar",
+   "x": 223.8,
+   "y": 346.3
+  },
+  {
+   "id": "suite-maison-tramways-e-o-1",
+   "genre": "chapelier",
+   "x": 223.8,
+   "y": 349.7
+  },
+  {
+   "id": "suite-maison-tramways-e-o-2",
+   "genre": "cafe",
+   "x": 223.8,
+   "y": 353
+  },
+  {
+   "id": "suite-g-terminus-1-e-s-s-0",
+   "genre": "fleuriste",
+   "x": 32,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-1-e-s-s-2",
+   "genre": "primeurs",
+   "x": 40,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-1-e-s-o-0",
+   "genre": "fleuriste",
+   "x": 29.3,
+   "y": 450
+  },
+  {
+   "id": "suite-g-terminus-1-e-s-o-1",
+   "genre": "lampisterie",
+   "x": 29.3,
+   "y": 454
+  },
+  {
+   "id": "suite-g-terminus-1-e-s-o-2",
+   "genre": "horlogerie",
+   "x": 29.3,
+   "y": 458
+  },
+  {
+   "id": "suite-g-terminus-1-e-s-o-0",
+   "genre": "boulangerie",
+   "x": 29.3,
+   "y": 461.5
+  },
+  {
+   "id": "suite-g-terminus-1-e-s-o-2",
+   "genre": "bazar",
+   "x": 29.3,
+   "y": 467.5
+  },
+  {
+   "id": "suite-g-terminus-1-e-s-o-3",
+   "genre": "chapelier",
+   "x": 29.3,
+   "y": 470.5
+  },
+  {
+   "id": "suite-g-terminus-1-s-s-0",
+   "genre": "bazar",
+   "x": 7.7,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-1-s-s-1",
+   "genre": "primeurs",
+   "x": 11.2,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-1-s-s-2",
+   "genre": "mercerie",
+   "x": 14.7,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-1-s-s-0",
+   "genre": "lampisterie",
+   "x": 21.6,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-1-s-s-1",
+   "genre": "cremerie",
+   "x": 25,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-1-s-s-2",
+   "genre": "journaux",
+   "x": 28.3,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-1-s-o-1",
+   "genre": "boulangerie",
+   "x": 5.3,
+   "y": 466
+  },
+  {
+   "id": "suite-g-terminus-1-s-o-2",
+   "genre": "fleuriste",
+   "x": 5.3,
+   "y": 470
+  },
+  {
+   "id": "suite-g-terminus-1-o-s-s-0",
+   "genre": "lampisterie",
+   "x": 8,
+   "y": 460.7
+  },
+  {
+   "id": "suite-g-terminus-1-o-s-s-2",
+   "genre": "primeurs",
+   "x": 16,
+   "y": 460.7
+  },
+  {
+   "id": "suite-g-terminus-1-o-s-o-0",
+   "genre": "tabac",
+   "x": 5.3,
+   "y": 450
+  },
+  {
+   "id": "suite-g-terminus-1-o-s-o-1",
+   "genre": "mercerie",
+   "x": 5.3,
+   "y": 454
+  },
+  {
+   "id": "suite-g-terminus-1-o-s-o-2",
+   "genre": "pharmacie",
+   "x": 5.3,
+   "y": 458
+  },
+  {
+   "id": "suite-g-terminus-2-e-s-s-0",
+   "genre": "boulangerie",
+   "x": 104,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-2-e-s-s-2",
+   "genre": "mercerie",
+   "x": 112,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-2-e-s-o-0",
+   "genre": "primeurs",
+   "x": 101.3,
+   "y": 449.5
+  },
+  {
+   "id": "suite-g-terminus-2-e-s-o-1",
+   "genre": "cafe",
+   "x": 101.3,
+   "y": 452.5
+  },
+  {
+   "id": "suite-g-terminus-2-e-s-o-2",
+   "genre": "librairie",
+   "x": 101.3,
+   "y": 455.5
+  },
+  {
+   "id": "suite-g-terminus-2-e-s-o-3",
+   "genre": "pharmacie",
+   "x": 101.3,
+   "y": 458.5
+  },
+  {
+   "id": "suite-g-terminus-2-e-s-o-0",
+   "genre": "fleuriste",
+   "x": 101.3,
+   "y": 462
+  },
+  {
+   "id": "suite-g-terminus-2-e-s-o-1",
+   "genre": "lampisterie",
+   "x": 101.3,
+   "y": 466
+  },
+  {
+   "id": "suite-g-terminus-2-e-s-o-2",
+   "genre": "tabac",
+   "x": 101.3,
+   "y": 470
+  },
+  {
+   "id": "suite-g-terminus-2-s-s-0",
+   "genre": "mercerie",
+   "x": 56,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-2-s-s-1",
+   "genre": "primeurs",
+   "x": 60,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-2-s-s-2",
+   "genre": "bazar",
+   "x": 64,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-2-s-s-3",
+   "genre": "fleuriste",
+   "x": 68,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-2-s-s-0",
+   "genre": "cafe",
+   "x": 71.6,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-2-s-s-1",
+   "genre": "tabac",
+   "x": 74.8,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-2-s-s-3",
+   "genre": "mercerie",
+   "x": 81.2,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-2-s-s-4",
+   "genre": "boulangerie",
+   "x": 84.4,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-2-s-s-0",
+   "genre": "pharmacie",
+   "x": 87.6,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-2-s-s-1",
+   "genre": "primeurs",
+   "x": 90.8,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-2-s-s-2",
+   "genre": "chapelier",
+   "x": 94,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-2-s-s-4",
+   "genre": "bazar",
+   "x": 100.4,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-2-s-o-0",
+   "genre": "cremerie",
+   "x": 53.3,
+   "y": 462
+  },
+  {
+   "id": "suite-g-terminus-2-s-o-1",
+   "genre": "pharmacie",
+   "x": 53.3,
+   "y": 466
+  },
+  {
+   "id": "suite-g-terminus-2-s-o-2",
+   "genre": "journaux",
+   "x": 53.3,
+   "y": 470
+  },
+  {
+   "id": "suite-g-terminus-2-o-s-s-0",
+   "genre": "bazar",
+   "x": 56,
+   "y": 460.7
+  },
+  {
+   "id": "suite-g-terminus-2-o-s-s-1",
+   "genre": "cafe",
+   "x": 60,
+   "y": 460.7
+  },
+  {
+   "id": "suite-g-terminus-2-o-s-s-2",
+   "genre": "mercerie",
+   "x": 64,
+   "y": 460.7
+  },
+  {
+   "id": "suite-g-terminus-2-o-s-o-0",
+   "genre": "lampisterie",
+   "x": 53.3,
+   "y": 450
+  },
+  {
+   "id": "suite-g-terminus-2-o-s-o-2",
+   "genre": "horlogerie",
+   "x": 53.3,
+   "y": 458
+  },
+  {
+   "id": "suite-cite-o-s-s-0",
+   "genre": "mercerie",
+   "x": 130,
+   "y": 472.7
+  },
+  {
+   "id": "suite-cite-o-s-s-2",
+   "genre": "tabac",
+   "x": 138,
+   "y": 472.7
+  },
+  {
+   "id": "suite-cite-o-s-o-0",
+   "genre": "lampisterie",
+   "x": 127.3,
+   "y": 449.5
+  },
+  {
+   "id": "suite-cite-o-s-o-1",
+   "genre": "fleuriste",
+   "x": 127.3,
+   "y": 452.5
+  },
+  {
+   "id": "suite-cite-o-s-o-2",
+   "genre": "primeurs",
+   "x": 127.3,
+   "y": 455.5
+  },
+  {
+   "id": "suite-cite-o-s-o-3",
+   "genre": "librairie",
+   "x": 127.3,
+   "y": 458.5
+  },
+  {
+   "id": "suite-cite-o-s-o-1",
+   "genre": "journaux",
+   "x": 127.3,
+   "y": 466
+  },
+  {
+   "id": "suite-cite-o-s-o-2",
+   "genre": "boulangerie",
+   "x": 127.3,
+   "y": 470
+  },
+  {
+   "id": "suite-cite-e-s-s-0",
+   "genre": "tabac",
+   "x": 158,
+   "y": 472.7
+  },
+  {
+   "id": "suite-cite-e-s-s-2",
+   "genre": "primeurs",
+   "x": 166,
+   "y": 472.7
+  },
+  {
+   "id": "suite-cite-e-s-o-0",
+   "genre": "lampisterie",
+   "x": 155.3,
+   "y": 449.5
+  },
+  {
+   "id": "suite-cite-e-s-o-1",
+   "genre": "horlogerie",
+   "x": 155.3,
+   "y": 452.5
+  },
+  {
+   "id": "suite-cite-e-s-o-2",
+   "genre": "cafe",
+   "x": 155.3,
+   "y": 455.5
+  },
+  {
+   "id": "suite-cite-e-s-o-3",
+   "genre": "pharmacie",
+   "x": 155.3,
+   "y": 458.5
+  },
+  {
+   "id": "suite-cite-e-s-o-0",
+   "genre": "mercerie",
+   "x": 155.3,
+   "y": 461.5
+  },
+  {
+   "id": "suite-cite-e-s-o-1",
+   "genre": "librairie",
+   "x": 155.3,
+   "y": 464.5
+  },
+  {
+   "id": "suite-cite-e-s-o-2",
+   "genre": "journaux",
+   "x": 155.3,
+   "y": 467.5
+  },
+  {
+   "id": "suite-cite-s-s-0",
+   "genre": "lampisterie",
+   "x": 141.6,
+   "y": 472.7
+  },
+  {
+   "id": "suite-cite-s-s-1",
+   "genre": "chapelier",
+   "x": 144.8,
+   "y": 472.7
+  },
+  {
+   "id": "suite-cite-s-s-3",
+   "genre": "boulangerie",
+   "x": 151.2,
+   "y": 472.7
+  },
+  {
+   "id": "suite-cite-s-s-4",
+   "genre": "cremerie",
+   "x": 154.4,
+   "y": 472.7
+  },
+  {
+   "id": "suite-cite-s-o-1",
+   "genre": "horlogerie",
+   "x": 139.3,
+   "y": 464.5
+  },
+  {
+   "id": "suite-cite-s-o-2",
+   "genre": "cafe",
+   "x": 139.3,
+   "y": 467.5
+  },
+  {
+   "id": "suite-cite-s-o-3",
+   "genre": "mercerie",
+   "x": 139.3,
+   "y": 470.5
+  },
+  {
+   "id": "suite-g-terminus-3-o-s-s-0",
+   "genre": "pharmacie",
+   "x": 169.7,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-3-o-s-s-2",
+   "genre": "journaux",
+   "x": 176.3,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-3-o-s-o-1",
+   "genre": "journaux",
+   "x": 167.3,
+   "y": 454
+  },
+  {
+   "id": "suite-g-terminus-3-o-s-o-2",
+   "genre": "librairie",
+   "x": 167.3,
+   "y": 458
+  },
+  {
+   "id": "suite-g-terminus-3-o-s-o-0",
+   "genre": "tabac",
+   "x": 167.3,
+   "y": 462
+  },
+  {
+   "id": "suite-g-terminus-3-o-s-o-2",
+   "genre": "fleuriste",
+   "x": 167.3,
+   "y": 470
+  },
+  {
+   "id": "suite-g-terminus-3-e-s-s-0",
+   "genre": "librairie",
+   "x": 179.7,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-3-e-s-s-2",
+   "genre": "cremerie",
+   "x": 186.3,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-3-e-s-o-0",
+   "genre": "lampisterie",
+   "x": 177.3,
+   "y": 450
+  },
+  {
+   "id": "suite-g-terminus-3-e-s-o-1",
+   "genre": "primeurs",
+   "x": 177.3,
+   "y": 454
+  },
+  {
+   "id": "suite-g-terminus-3-e-s-o-2",
+   "genre": "mercerie",
+   "x": 177.3,
+   "y": 458
+  },
+  {
+   "id": "suite-g-terminus-3-e-s-o-0",
+   "genre": "pharmacie",
+   "x": 177.3,
+   "y": 461.5
+  },
+  {
+   "id": "suite-g-terminus-3-e-s-o-1",
+   "genre": "boulangerie",
+   "x": 177.3,
+   "y": 464.5
+  },
+  {
+   "id": "suite-g-terminus-3-e-s-o-2",
+   "genre": "fleuriste",
+   "x": 177.3,
+   "y": 467.5
+  },
+  {
+   "id": "suite-g-terminus-3-e-s-o-3",
+   "genre": "cafe",
+   "x": 177.3,
+   "y": 470.5
+  },
+  {
+   "id": "suite-g-terminus-4-n-e-s-0",
+   "genre": "chapelier",
+   "x": 226.2,
+   "y": 435.2
+  },
+  {
+   "id": "suite-g-terminus-4-n-e-s-1",
+   "genre": "lampisterie",
+   "x": 230.5,
+   "y": 435.2
+  },
+  {
+   "id": "suite-g-terminus-4-n-e-s-2",
+   "genre": "primeurs",
+   "x": 234.8,
+   "y": 435.2
+  },
+  {
+   "id": "suite-g-terminus-4-n-e-o-0",
+   "genre": "fleuriste",
+   "x": 223.3,
+   "y": 428.9
+  },
+  {
+   "id": "suite-g-terminus-4-n-e-o-1",
+   "genre": "bazar",
+   "x": 223.3,
+   "y": 432.6
+  },
+  {
+   "id": "suite-g-terminus-4-e-s-0",
+   "genre": "bazar",
+   "x": 230.8,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-4-e-s-2",
+   "genre": "fleuriste",
+   "x": 235.8,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-4-e-o-0",
+   "genre": "pharmacie",
+   "x": 228.8,
+   "y": 436.1
+  },
+  {
+   "id": "suite-g-terminus-4-e-o-1",
+   "genre": "librairie",
+   "x": 228.8,
+   "y": 439.2
+  },
+  {
+   "id": "suite-g-terminus-4-e-o-2",
+   "genre": "chapelier",
+   "x": 228.8,
+   "y": 442.3
+  },
+  {
+   "id": "suite-g-terminus-4-e-o-3",
+   "genre": "cremerie",
+   "x": 228.8,
+   "y": 445.4
+  },
+  {
+   "id": "suite-g-terminus-4-e-o-1",
+   "genre": "lampisterie",
+   "x": 228.8,
+   "y": 453.3
+  },
+  {
+   "id": "suite-g-terminus-4-e-o-2",
+   "genre": "tabac",
+   "x": 228.8,
+   "y": 457.4
+  },
+  {
+   "id": "suite-g-terminus-4-e-o-0",
+   "genre": "cafe",
+   "x": 228.8,
+   "y": 461.6
+  },
+  {
+   "id": "suite-g-terminus-4-e-o-1",
+   "genre": "primeurs",
+   "x": 228.8,
+   "y": 465.8
+  },
+  {
+   "id": "suite-g-terminus-4-e-o-2",
+   "genre": "mercerie",
+   "x": 228.8,
+   "y": 469.9
+  },
+  {
+   "id": "suite-g-terminus-4-s-s-0",
+   "genre": "chapelier",
+   "x": 212,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-4-s-s-1",
+   "genre": "fleuriste",
+   "x": 215.9,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-4-s-s-3",
+   "genre": "boulangerie",
+   "x": 223.7,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-4-s-s-4",
+   "genre": "journaux",
+   "x": 227.6,
+   "y": 472.7
+  },
+  {
+   "id": "suite-g-terminus-4-s-o-0",
+   "genre": "primeurs",
+   "x": 209.3,
+   "y": 466.4
+  },
+  {
+   "id": "suite-g-terminus-4-s-o-1",
+   "genre": "mercerie",
+   "x": 209.3,
+   "y": 470.1
+  },
+  {
+   "id": "suite-g-terminus-4-o-s-s-0",
+   "genre": "cafe",
+   "x": 211.3,
+   "y": 465.2
+  },
+  {
+   "id": "suite-g-terminus-4-o-s-s-2",
+   "genre": "journaux",
+   "x": 216.3,
+   "y": 465.2
+  },
+  {
+   "id": "suite-g-terminus-4-o-s-o-0",
+   "genre": "librairie",
+   "x": 209.3,
+   "y": 449.7
+  },
+  {
+   "id": "suite-g-terminus-4-o-s-o-1",
+   "genre": "fleuriste",
+   "x": 209.3,
+   "y": 453
+  },
+  {
+   "id": "suite-g-terminus-4-o-s-o-2",
+   "genre": "boulangerie",
+   "x": 209.3,
+   "y": 456.3
+  },
+  {
+   "id": "suite-g-terminus-4-o-s-o-3",
+   "genre": "lampisterie",
+   "x": 209.3,
+   "y": 459.6
+  },
+  {
+   "id": "suite-g-terminus-4-o-s-o-4",
+   "genre": "cremerie",
+   "x": 209.3,
+   "y": 462.9
+  }
+ ],
+ "clients": {
+  "495": [
+   {
+    "x": 53.5,
+    "y": 339.4
+   },
+   {
+    "x": 139.4,
+    "y": 381.5
+   },
+   {
+    "x": 140.4,
+    "y": 363.5
+   },
+   {
+    "x": 142.6,
+    "y": 363.5
+   }
+  ],
+  "735": [
+   {
+    "x": 53.5,
+    "y": 339.4
+   },
+   {
+    "x": 127.5,
+    "y": 400.6
+   },
+   {
+    "x": 127.5,
+    "y": 402.4
+   },
+   {
+    "x": 127.5,
+    "y": 404.6
+   },
+   {
+    "x": 139.4,
+    "y": 375.5
+   },
+   {
+    "x": 140.5,
+    "y": 374.4
+   },
+   {
+    "x": 140.5,
+    "y": 376.6
+   },
+   {
+    "x": 140.5,
+    "y": 380.4
+   },
+   {
+    "x": 141.5,
+    "y": 362.4
+   },
+   {
+    "x": 141.5,
+    "y": 364.6
+   },
+   {
+    "x": 141.6,
+    "y": 375.5
+   },
+   {
+    "x": 141.6,
+    "y": 381.5
+   },
+   {
+    "x": 187.5,
+    "y": 409.6
+   }
+  ],
+  "900": [
+   {
+    "x": 127.5,
+    "y": 402.4
+   },
+   {
+    "x": 187.5,
+    "y": 409.6
+   }
+  ],
+  "1080": [
+   {
+    "x": 53.5,
+    "y": 345.6
+   },
+   {
+    "x": 127.5,
+    "y": 398.4
+   },
+   {
+    "x": 127.5,
+    "y": 404.6
+   },
+   {
+    "x": 140.5,
+    "y": 380.4
+   },
+   {
+    "x": 140.5,
+    "y": 382.6
+   },
+   {
+    "x": 141.5,
+    "y": 356.4
+   },
+   {
+    "x": 141.5,
+    "y": 358.6
+   },
+   {
+    "x": 141.5,
+    "y": 362.4
+   },
+   {
+    "x": 141.6,
+    "y": 375.5
+   },
+   {
+    "x": 141.6,
+    "y": 381.5
+   },
+   {
+    "x": 142.6,
+    "y": 363.5
+   },
+   {
+    "x": 187.5,
+    "y": 407.4
+   }
+  ],
+  "1320": [
+   {
+    "x": 53.5,
+    "y": 345.6
+   },
+   {
+    "x": 127.5,
+    "y": 398.4
+   },
+   {
+    "x": 139.4,
+    "y": 381.5
+   },
+   {
+    "x": 140.5,
+    "y": 382.6
+   },
+   {
+    "x": 141.5,
+    "y": 362.4
+   },
+   {
+    "x": 142.6,
+    "y": 363.5
+   },
+   {
+    "x": 187.5,
+    "y": 407.4
+   }
+  ]
+ }
+}

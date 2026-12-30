@@ -244,7 +244,7 @@ export function sceneCardModel(
   // Le repère au sol ne se dessine que pour un geste à faire quelque part.
   const marked = mine.some((row) => row.gesture !== null && row.gesture.target !== null);
   const late = def === undefined ? null : lastCall({ world, content }, def, run, me);
-  const back = late === null ? null : returnOf(content, run.place, run.id, world.common.day);
+  const back = late === null ? null : returnOf(content, run.place, run.id, world.common.day, world);
   const texts = HISTOIRE_TEXTS.scene;
   return {
     scene: view.scene,
