@@ -1921,7 +1921,9 @@ void main() {
       leafTint.a *= seasonal;
       vec4 stemTint = vec4(uGrassTint.rgb, uGrassTint.a * seasonal);
       base = mix(base, seasonTint(base, leafTint) * mix(1.0, uSeason.y, seasonal), leafy);
-      base = mix(base, seasonTint(base, stemTint) * mix(1.0, uSeason.x, seasonal), stem);
+      // L'herbe d'un modèle (matière gazon) aussi; sa terre, plus rouge que verte, garde sa teinte.
+      float turf = step(abs(layer - ${String(LAYER.grass)}.0), 0.5) * step(base.r, base.g);
+      base = mix(base, seasonTint(base, stemTint) * mix(1.0, uSeason.x, seasonal), max(stem, turf));
       // Dessus des pavés et des dalles du sol (ils gardent l'encre) et fond de leurs joints.
       float roof = step(abs(layer - ${String(LAYER.roof)}.0), 0.5);
       float stone = keepInk * ${S.pavedShare.toFixed(3)} + joint;
