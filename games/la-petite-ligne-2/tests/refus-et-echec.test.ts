@@ -7,9 +7,12 @@ import { describe, expect, it, vi } from 'vitest';
 import manifest from '../duo-game.json';
 import type { GameAction } from '../src/actions';
 import { DATA_SCHEMA } from '../src/etat/monde';
+import { createSaveNotice } from '../src/sauvegarde/avis';
 import { createSaveTrigger } from '../src/sauvegarde/declencheur';
 import { createSession, type SessionAlert } from '../src/session';
+import type { GameEvent } from '../src/simulation/noyau/evenements';
 import { gameContent } from './aides';
+import { createVirtualLink } from './aides-reseau';
 
 const content = gameContent();
 type Host = HostContext<GameAction>;
@@ -288,5 +291,69 @@ describe('ordinateur de l’invité remplacé (HE03)', () => {
     } finally {
       duo.dispose();
     }
+  });
+});
+
+describe('un avis qui échoue n’arrête jamais les sauvegardes (JC01, JC04)', () => {
+  const dawn: GameEvent = { type: 'day_started', day: 2, slept: false };
+  const boom = (): never => {
+    throw new Error('avis cassé');
+  };
+
+  it.each([
+    ['le disque refuse, le journal lève', 'write-error', { warn: boom }],
+    ['trop lourde, le journal lève', 'too-large', { warn: boom }],
+    ['l’écriture rejette, le journal et le bandeau lèvent', 'reject', { warn: boom, failed: boom }],
+    ['l’instantané échoue, le bandeau lève', 'snapshot', { failed: boom }],
+  ] as const)('%s: l’aube suivante s’écrit quand même', async (_, how, notices) => {
+    let broken = true;
+    const written: string[] = [];
+    const deferred: (() => void)[] = [];
+    const trigger = createSaveTrigger({
+      target: {
+        write: (moment) => {
+          if (!broken) {
+            written.push(moment);
+            return Promise.resolve('ok');
+          }
+          if (how === 'reject') return Promise.reject(new Error('liaison'));
+          return Promise.resolve(how === 'snapshot' ? 'ok' : how);
+        },
+      },
+      snapshot: () => {
+        if (broken && how === 'snapshot') throw new Error('instantané');
+        return { label: 'Jour 2', dataSchema: 1, data: {} };
+      },
+      warn: () => undefined,
+      ...notices,
+      defer: (run) => deferred.push(run),
+    });
+    const wake = async (): Promise<void> => {
+      trigger.notify([dawn]);
+      deferred.shift()?.();
+      await trigger.idle();
+    };
+    await wake();
+    // À la demande: un statut, jamais une promesse rejetée; et le vrai, pas un autre.
+    expect(await trigger.saveNow()).toBe(
+      how === 'reject' || how === 'snapshot' ? 'write-error' : how,
+    );
+    broken = false;
+    await wake();
+    expect(written).toEqual(['auto']);
+    trigger.dispose();
+  });
+
+  it('le bandeau de l’hôte casse: l’invité apprend quand même la nouvelle', () => {
+    const link = createVirtualLink({ latencyMs: 0, jitterMs: 0, lossPercent: 0 }, 1, () => 0);
+    const read: string[] = [];
+    createSaveNotice(link.guest, (message) => read.push(message.kind));
+    const host = createSaveNotice(link.host, boom);
+    for (const kind of ['heavy', 'unprepared'] as const)
+      expect(() => {
+        host.announce(kind);
+      }).toThrow('avis cassé');
+    link.deliver(1);
+    expect(read).toEqual(['heavy', 'unprepared']);
   });
 });
