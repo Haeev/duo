@@ -11,9 +11,8 @@
   "work": 1,
   "dirty": false,
   "effort": 0,
-  "after": "bare",
+  "after": "gone",
   "respawnDays": null,
-  "takenText": "Plus rien dedans",
   "toGround": false,
   "rolls": 1,
   "loot": [

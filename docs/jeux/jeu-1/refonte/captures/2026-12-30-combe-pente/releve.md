@@ -18,7 +18,7 @@ Repère : la place d'Aubrune, 6,9 m.
 
 - **Laissé en partant** : l'épouvantail du potager, le poulailler vide, la malle tombée de la placette, la chaise de l'aiguilleur, le bois de sa cabine, son seau à graisse, le tabouret et le panier du potager.
 - **Poussé depuis** : trois bouleaux, cinq buissons, quatre ronciers, des herbes, une planche de culture envahie.
-- **La malle** s'ouvre une fois : une bobine de fil. **Le poulailler** se fouille une fois : deux ou trois poignées de grain au fond du pondoir ; sa porte ne s'anime pas. Rien ne touche à l'intrigue.
+- **La malle** s'ouvre une fois : une bobine de fil. **Le poulailler** se fouille une fois : deux ou trois poignées de grain au fond du pondoir ; sa porte ne s'anime pas. Une fois fouillés, les deux restent en place: le même objet vide remplace le plein, par une condition du plan ; la malle s'ouvre alors comme un coffre vide. Rien ne touche à l'intrigue.
 
 ## Ce qui a été corrigé en regardant
 
