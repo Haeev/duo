@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "id": "en-attendant-la-demie",
+  "title": "En attendant la demie",
+  "together": false,
+  "roles": {
+    "a": "Aux définitions",
+    "b": "À la grille"
+  },
+  "draw": true,
+  "trigger": {
+    "at": null,
+    "when": [
+      {
+        "type": "remembered",
+        "key": "hautefonte.acte1.guichet",
+        "equals": "ouvert"
+      },
+      {
+        "type": "weekday_is",
+        "weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday"]
+      },
+      {
+        "type": "time_is",
+        "from": 420,
+        "to": 495
+      },
+      {
+        "type": "posture",
+        "posture": "sit",
+        "who": "both"
+      },
+      {
+        "type": "reach",
+        "point": "poste-cafetiere",
+        "who": "both",
+        "radius": 10
+      }
+    ],
+    "repeat": "once"
+  },
+  "beats": [
+    {
+      "do": "say",
+      "who": "cafetiere",
+      "text": "Deux chaises, deux gardes. Le guichet dort encore. Tenez, le Petit Rail : l'un lit, l'autre écrit. C'est la règle de la maison.",
+      "emote": "joy",
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Sept lettres. On y attend son tour, et il ferme quand le tour arrive.",
+      "emote": null,
+      "sound": null,
+      "to": "a",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Sept cases. G au début, T à la fin.",
+      "emote": null,
+      "sound": null,
+      "to": "b",
+      "seconds": null
+    },
+    {
+      "do": "await",
+      "parts": [
+        {
+          "role": "b",
+          "hint": "Quel mot écris-tu ? Demande la définition à ta moitié.",
+          "done": [],
+          "gesture": {
+            "type": "choose",
+            "options": [
+              {
+                "label": "Gobelet",
+                "says": {
+                  "a": "Suzon sourit. La définition, encore une fois : sept lettres. On y attend son tour, et il ferme quand le tour arrive.",
+                  "b": "Le mot entre dans les cases. Suzon sourit : la définition n'est pas d'accord."
+                }
+              },
+              {
+                "label": "Gourmet",
+                "says": {
+                  "a": "Suzon sourit. La définition, encore une fois : sept lettres. On y attend son tour, et il ferme quand le tour arrive.",
+                  "b": "Le mot entre dans les cases. Suzon sourit : la définition n'est pas d'accord."
+                }
+              },
+              {
+                "label": "Guichet"
+              }
+            ],
+            "answer": 2
+          }
+        }
+      ]
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Vous échangez. À toi la grille. Cinq cases. D au début, E à la fin.",
+      "emote": null,
+      "sound": null,
+      "to": "a",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Vous échangez. À toi la définition. Cinq lettres. Elle sonne une seule fois, entre deux heures.",
+      "emote": null,
+      "sound": null,
+      "to": "b",
+      "seconds": null
+    },
+    {
+      "do": "await",
+      "parts": [
+        {
+          "role": "a",
+          "hint": "Quel mot écris-tu ? Demande la définition à ta moitié.",
+          "done": [],
+          "gesture": {
+            "type": "choose",
+            "options": [
+              {
+                "label": "Dette",
+                "says": {
+                  "b": "Suzon sourit. La définition, encore une fois : cinq lettres. Elle sonne une seule fois, entre deux heures.",
+                  "a": "Le mot entre dans les cases. Suzon sourit : la définition n'est pas d'accord."
+                }
+              },
+              {
+                "label": "Demie"
+              },
+              {
+                "label": "Drame",
+                "says": {
+                  "b": "Suzon sourit. La définition, encore une fois : cinq lettres. Elle sonne une seule fois, entre deux heures.",
+                  "a": "Le mot entre dans les cases. Suzon sourit : la définition n'est pas d'accord."
+                }
+              }
+            ],
+            "answer": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "effects",
+      "effects": [
+        {
+          "type": "give_item",
+          "item": "tasse-de-the",
+          "count": 1,
+          "to": "duo"
+        }
+      ]
+    },
+    {
+      "do": "say",
+      "who": "cafetiere",
+      "text": "Guichet, demie. Vous voilà [[duo:renseignées|renseignés]]. Le thé est pour moi. Prudence, elle, ouvre à l'heure : c'est son seul défaut.",
+      "emote": "joy",
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    }
+  ]
+}

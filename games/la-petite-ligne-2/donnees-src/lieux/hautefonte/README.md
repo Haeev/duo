@@ -18,6 +18,10 @@ Une scène, deux fichiers, une seule jouée par partie: `scenes/onze-portes.json
 - Fin, à écrire avec l'acte 3: l'étape `fenetre-en-trop` conclut que le 512 existe derrière le 511; compter les portes n'a plus de sens. Ajouter alors aux deux déclencheurs `{ "type": "not", "condition": { "type": "remembered", "key": "hautefonte.acte3.fenetre-en-trop", "equals": "fait" } }`. Le contrôle des données refuse un fait que rien n'écrit encore: `tests/onze-portes.test.ts` rougit le jour où l'étape arrive sans cette borne.
 - 5 m et pas plus: le hall du rez-de-chaussée est à 6 m du palier sur la carte des pièces.
 
+## « En attendant la demie »: l'attente du guichet
+
+`scenes/en-attendant-la-demie.json`: assis tous les deux au café de la Lampisterie, en semaine, de 7 h à 8 h 15, tant que le guichet n'est pas fait. L'un a la définition, l'autre la grille; les trois mots proposés entrent dans les cases, seule la définition de l'autre tranche. Puis on échange. Aucune étape ne l'attend. L'invitation est l'objectif du guichet (`objectives`), qui redevient le sien à 8 h 30.
+
 ## La caisse 512/D: une suite à part, pour l'instant
 
 `quetes/la-caisse-512-d.json` porte les étapes 13 (`paie`), 14 (`fiche-de-paie`) et 16 (`inventaire`) du dossier 05, avec leurs faits définitifs. Elles s'ouvrent après la visite à Corbière, sans attendre les trois visas pas encore jouables; le jour où l'acte 1 se finit, elles rejoignent les actes 1 et 2 de `le-bureau-512`. Lieux provisoires: la table du bureau 503 remplace celle de l'appartement, et les bureaux 511 et 503, reliés par le tube, remplacent les deux salles des archives du sous-sol (changer `desks` des deux dossiers suffira).

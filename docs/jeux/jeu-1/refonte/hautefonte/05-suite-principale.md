@@ -483,3 +483,5 @@ La Tournée de Clovis alignée sur le plan (section 6.3).
 ## Corrections du 2026-12-30
 
 Étape 4 (`escalier`, section 3): la tasse vient avec la scène du thé, ce n'est pas une récompense de l'étape.
+
+Étape 3 (`guichet`, section 3), l'attente avant l'ouverture (GM03): sur la place vers 7 h 05, le guichet ouvre à 8 h 30, soit près de 3 minutes réelles. Du lundi au vendredi, jusqu'à 8 h 30, l'objectif propose le journal, le pain d'Eustache ou le café de la Lampisterie, et Nanou dit l'heure. Assis tous les deux au café entre 7 h et 8 h 15, les joueurs font les mots croisés de Suzon (scène `en-attendant-la-demie`, une fois par partie, un thé chacun). Aucune étape ne l'attend. *Limite:* l'horloge s'arrête pendant une scène; elle remplit l'attente, elle ne la raccourcit pas. Le samedi (ouverture à 9 h) et le dimanche (fermé), rien de tout cela.
