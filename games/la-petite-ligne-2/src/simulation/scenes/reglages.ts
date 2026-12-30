@@ -20,6 +20,10 @@ export interface SceneStaging {
    * (cinq voyageurs descendus du train ne partent pas avant leur réplique).
    */
   readonly leash: number;
+  /** Sans être tenu par sa scène depuis cela (s), un acteur a été rendu à sa journée. */
+  readonly releasedSeconds: number;
+  /** Rappelé par sa scène à plus de cela (m) de sa place, il y retourne. */
+  readonly rejoinDistance: number;
   /** Au-delà (m), un acteur est hors du cadre: rien ne se voit s'il suit encore son planning. */
   readonly sight: number;
   /** Durée d'un regard sans durée écrite (s): il tient jusqu'au suivant ou la fin de la scène. */
@@ -35,6 +39,8 @@ export const SCENE_STAGING: SceneStaging = {
   steps: 12,
   actorClearance: 0.8,
   leash: 6,
+  releasedSeconds: 2,
+  rejoinDistance: 2,
   sight: 12,
   heldLookSeconds: 36_000,
   walkBudgetSeconds: 4,
@@ -48,6 +54,11 @@ export interface SceneWaitingSettings {
    * céder la place à une autre scène, et rend leur liberté aux habitants qu'elle retenait.
    */
   readonly idleSeconds: number;
+  /**
+   * Sans que personne essaie le geste demandé depuis ce délai (s), l'heure et les besoins repartent,
+   * même si les joueurs sont là (décision du client, question 70, 29 décembre 2026).
+   */
+  readonly untriedSeconds: number;
   /**
    * L'heure d'une scène passée, un joueur resté dans le secteur de son déclencheur (sans être sur
    * place) la garde encore ce temps, en minutes de jeu: il lisait la consigne, il n'est pas parti.
@@ -76,6 +87,7 @@ export interface SceneWaitingSettings {
 
 export const SCENE_WAITING: SceneWaitingSettings = {
   idleSeconds: 60,
+  untriedSeconds: 90,
   nearbyMinutes: 60,
   nearbyRadius: 25,
   onStageMinutes: 120,

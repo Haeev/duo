@@ -392,7 +392,7 @@ export function createMapTab(deps: TabDeps, options: MapTabOptions): Tab {
       const frame = el('div', { class: 'carte' });
       frame.insertAdjacentHTML('beforeend', svg);
       const at = model.places.find((p) => p.id === current);
-      const caption = el('div', { class: 'carte__lieu', 'aria-live': 'polite' });
+      const caption = el('div', { class: 'carte__lieu', 'data-dit': '' });
       if (at !== undefined) {
         caption.append(el('b', { text: at.name.charAt(0).toUpperCase() + at.name.slice(1) }));
         if (at.closed)

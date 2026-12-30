@@ -2,15 +2,21 @@
 // achat payé reste servi (cahier 4.4). Au second devant un échange déjà fait, une réponse vraie (BZ02).
 import { describe, expect, it } from 'vitest';
 import type { DialogueDef, DialogueNode } from '../src/donnees/schemas/dialogue';
-import type { Condition } from '../src/donnees/schemas/regles';
+import type { Condition, Effect } from '../src/donnees/schemas/regles';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
-import { exchanges, talkView } from '../src/simulation/dialogues/conversation';
+import {
+  exchanges,
+  heardKey,
+  startTalk,
+  storyExchange,
+  talkView,
+} from '../src/simulation/dialogues/conversation';
 import { DIALOGUES } from '../src/simulation/dialogues/reglages';
 import { idleInput } from '../src/simulation/noyau/entrees';
 import { step as advance, type Sim } from '../src/simulation/noyau/pas';
 import { decisionOffer } from '../src/simulation/quetes/lecture';
 import { toldLines, type ToldStory } from '../src/simulation/quetes/recits';
-import { forget, remember } from '../src/simulation/regles/memoire';
+import { forget, recall, remember } from '../src/simulation/regles/memoire';
 import { giveItem } from '../src/simulation/sac/actions';
 import { act, contextOf } from './aides-l3';
 import { aubruneAt, aubruneContent, open, talk } from './aides-suites-aubrune';
@@ -99,13 +105,15 @@ describe('hygiène et échange sans page de plus', () => {
 const opening = (c: Condition): c is Extract<Condition, { type: 'remembered' }> =>
   c.type === 'remembered' && c.equals !== undefined && c.of === undefined;
 
+/** Tout bloc qui donne ou prend, hors achat payé (AB03), relu ici sans la règle du moteur. */
+const givesOrTakes = (effects: readonly Effect[]): boolean =>
+  effects.some((e) => ['give_item', 'take_item', 'give_bag'].includes(e.type)) &&
+  !effects.some((e) => e.type === 'take_money');
+
 /** L'échange d'histoire se trouve derrière une simple réplique: aucune option pour prévenir. */
 const behindLine = dialogues.flatMap((dialogue) =>
   Object.entries(dialogue.nodes).flatMap(([id, node]) =>
-    node.kind === 'line' &&
-    silent(dialogue, node.next).some(
-      (b) => exchanges(b.effects) && b.effects.some((e) => e.type === 'remember'),
-    )
+    node.kind === 'line' && silent(dialogue, node.next).some((b) => givesOrTakes(b.effects))
       ? [{ dialogue, id }]
       : [],
   ),
@@ -133,7 +141,9 @@ describe('hygiène et échange derrière une simple réplique (CG02)', () => {
         for (const e of node.effects)
           if (e.type === 'remember' && !dialogue.when.some((c) => 'key' in c && c.key === e.key))
             forget(ctx, e.key);
-    giveItem(ctx, 0, 'constat-du-kepi', 1);
+    // Un constat à porter chez qui le lit; rien chez qui en redonne, et pas de sac chez Solange.
+    if (dialogue.id.endsWith('-dementi')) giveItem(ctx, 0, 'constat-du-kepi', 1);
+    if (dialogue.id === 'solange-besaces-encore') sim.world.players[0].bag = null;
     return sim;
   }
   const pockets = (sim: Sim): string =>
@@ -141,16 +151,29 @@ describe('hygiène et échange derrière une simple réplique (CG02)', () => {
 
   it('le relevé des échanges sans option', () => {
     expect(behindLine.map((b) => b.dialogue.id).sort()).toEqual([
+      'achille-canne-fine',
+      'achille-lecon',
       'armand-clarinette',
       'armand-secret-redactions',
       'basile-outils-encore',
+      'berthe-brioche',
+      'berthe-farine',
       'bruit-ambroise-dementi',
       'bruit-firmin-constat',
+      'bruit-firmin-constat-encore',
       'bruit-honorine-dementi',
+      'colette-legumes-du-repas',
+      'colette-tarte',
       'firmin-radis-merci',
       'firmin-radis-sinon-pommes',
+      'jeanne-pari-gagne',
+      'lucie-veille',
+      'mado-hache-moitie',
       'margot-legumes',
       'odette-graines-encore',
+      'rosalie-lettre',
+      'solange-besaces-encore',
+      'solange-sac-a-dos',
     ]);
   });
 
@@ -369,6 +392,91 @@ describe('relecture: ce que chacun a entendu, ni plus ni moins (CG03)', () => {
     }
     for (const p of [0, 1] as const)
       expect(read(sim, p, story)).toMatch(/trois graines de plus.*(Repasse demain|sème ça)/);
+  });
+});
+
+describe('un échange refusé n’est pas une conversation entendue (AA02, AB04)', () => {
+  it.each([
+    ['sale', 5, false],
+    ['poches pleines', 90, true],
+  ] as const)(
+    'Firmin, %s: refusé, puis l’autre signe: le récit est à l’autre seul',
+    (_, clean, full) => {
+      const sim = aubruneAt(content, {});
+      const ctx = contextOf(sim);
+      const id = 'bruit-firmin-constat';
+      remember(ctx, 'aubrune.bruit.firmin-constat', 'ouvert', 'duo');
+      forget(ctx, 'aubrune.bruit.firmin-constat-dit');
+      const [first] = sim.world.players;
+      first.needs.hygiene = clean;
+      act(sim, 0);
+      const [toolbar, bag] = [structuredClone(first.toolbar), structuredClone(first.bag)];
+      const dialogue = dialogues.find((d) => d.id === id);
+      if (dialogue === undefined) throw new Error(id);
+      const heard = (p: PlayerIndex) => recall(sim.world, heardKey('aubrune', dialogue, p));
+      expect(startTalk(ctx, 0, 'firmin', dialogue)).toBe(true);
+      if (full) while (giveItem(ctx, 0, 'pierre', 1) > 0);
+      expect(heard(0)).not.toBeNull();
+      act(sim, 0, { type: 'talk_next' });
+      act(sim, 0, { type: 'talk_close' });
+      expect(heard(0)).toBeNull();
+      Object.assign(first, { toolbar, bag });
+      expect(startTalk(ctx, 1, 'firmin', dialogue)).toBe(true);
+      act(sim, 1, { type: 'talk_next' });
+      expect(heard(1)).not.toBeNull();
+      expect(heard(0)).toBeNull();
+    },
+  );
+
+  it('un don reçu un autre jour reste entendu après un refus', () => {
+    const sim = aubruneAt(content, {});
+    const ctx = contextOf(sim);
+    remember(ctx, 'aubrune.acte1.potager', 'ouvert', 'duo');
+    forget(ctx, 'aubrune.acte1.graines-redonnees');
+    remember(ctx, 'aubrune.acte1.graines', true, 'duo');
+    const dialogue = dialogues.find((d) => d.id === 'odette-graines-encore');
+    if (dialogue === undefined) throw new Error('odette-graines-encore');
+    const key = heardKey('aubrune', dialogue, 0);
+    remember(ctx, key, 1, 0);
+    const day = sim.world.common.day;
+    sim.world.common.day += 2;
+    sim.world.players[0].needs.hygiene = 5;
+    act(sim, 0);
+    expect(startTalk(ctx, 0, 'odette', dialogue)).toBe(true);
+    act(sim, 0, { type: 'talk_next' });
+    expect(sim.world.players[0].talk?.node).toBe(DIALOGUES.tooDirty.node);
+    expect(recall(sim.world, key)).toMatchObject({ v: 1, day });
+  });
+});
+
+describe('dons sans fait (AB03)', () => {
+  const places = Object.values(content.places);
+  it('chaque exception nommée existe et donne quelque chose, avec sa raison', () => {
+    const all = places.flatMap((p) => p.dialogues);
+    for (const [id, why] of Object.entries(DIALOGUES.givenEvenDirty)) {
+      const dialogue = all.find((d) => d.id === id);
+      expect(
+        Object.values(dialogue?.nodes ?? {}).some(
+          (n) => n.kind === 'effects' && givesOrTakes(n.effects),
+        ),
+        id,
+      ).toBe(true);
+      expect(why.length).toBeGreaterThan(20);
+    }
+  });
+
+  it('hors exceptions, tout bloc qui donne ou prend est un échange d’histoire; un achat, jamais', () => {
+    let free = 0;
+    for (const dialogue of places.flatMap((p) => p.dialogues))
+      for (const node of Object.values(dialogue.nodes)) {
+        if (node.kind !== 'effects' || dialogue.id in DIALOGUES.givenEvenDirty) continue;
+        if (givesOrTakes(node.effects)) {
+          free += 1;
+          expect(storyExchange(dialogue, node.effects), dialogue.id).toBe(true);
+        } else if (!node.effects.some((e) => e.type === 'remember' || e.type === 'bump'))
+          expect(storyExchange(dialogue, node.effects), dialogue.id).toBe(false);
+      }
+    expect(free).toBeGreaterThan(30);
   });
 });
 

@@ -157,8 +157,7 @@ describe('présence des joueurs pendant une attente', () => {
     ]);
     expect(missedText(content, AUBRUNE, 'l-autorail-creme')).toMatch(/L'autorail crème.*5\sh\s12/);
     const party = missedText(content, AUBRUNE, 'le-lumignon-de-la-barriere');
-    expect(party).toMatch(/20\sh\s30/);
-    expect(party).toContain('Nuit des lumignons');
+    expect(party).toMatch(/le\s13 de l’été, à\s10\sh/);
   });
 
   it('une scène rangée dont l’heure passe s’annonce aussi (AS01)', () => {
@@ -311,7 +310,9 @@ describe('présence des joueurs pendant une attente', () => {
       if (later === 'le lendemain') sim.world.common.day += 1;
       sim.world.minutes = later === 'le lendemain' ? 700 : 1080;
       expect(untilMissed(sim, LONG), later).toEqual(['les-lisses-en-fleurs']);
-      expect(missedText(content, AUBRUNE, 'les-lisses-en-fleurs')).toMatch(/prochaine fête/);
+      expect(missedText(content, AUBRUNE, 'les-lisses-en-fleurs')).toMatch(
+        /rendez-vous le\s13 du printemps, à\s10\sh/,
+      );
     }
   });
 
@@ -386,14 +387,18 @@ describe('présence des joueurs pendant une attente', () => {
     const text = missedText(content, AUBRUNE, 'l-autorail-creme', 'late');
     expect(text).toMatch(/5\sh\s12/);
     expect(text).not.toMatch(/plus là/);
-    expect(missedText(content, AUBRUNE, 'les-lisses-en-fleurs', 'late')).toMatch(/prochaine fête/);
+    expect(missedText(content, AUBRUNE, 'les-lisses-en-fleurs', 'late')).toMatch(
+      /rendez-vous le\s13 du printemps, à\s10\sh/,
+    );
   });
 
   it('rouverte bien après l’heure, on a une minute pour refaire le geste (AZ05)', () => {
     const sim = vigil();
     moveTo(sim, 0, 'pn-s');
     moveTo(sim, 1, 'quai');
-    sim.world.minutes = 345 + SCENE_WAITING.onStageMinutes + 10;
+    // À +10, l'heure figée resterait pile à la limite des 120 min: l'essai ne la passait que parce que
+    // l'heure repartait au bout de 60 s sans geste (90 maintenant).
+    sim.world.minutes = 345 + SCENE_WAITING.onStageMinutes + 11;
     // Ils essaient depuis plus d'une minute, un appui toutes les vingt secondes.
     for (let i = 0; i < 100 * 30; i++) stepHeld(sim, i % 600 < 30 ? [0] : []);
     const back = reopen(sim);
@@ -435,7 +440,7 @@ describe('présence des joueurs pendant une attente', () => {
     both(sim, 'portail');
     sim.world.minutes = 200;
     const note = sceneCardModel(sim.world, content, 1)?.note ?? '';
-    expect(note).toMatch(/revenez/);
+    expect(note).toMatch(/reviens/);
     expect(note).not.toMatch(/point marqué/);
   });
 

@@ -33,6 +33,8 @@ export interface DialogueTuning {
    * `reglages.json`, puis la conversation se ferme et reprendra à l'échange.
    */
   readonly tooDirty: { readonly node: string };
+  /** Dialogues dont le don passe même à qui est trop sale, avec la raison (contrôlée par un essai). */
+  readonly givenEvenDirty: Readonly<Record<string, string>>;
   /**
    * Priorité à partir de laquelle un dialogue a quelque chose à dire (histoire, quête, souvenir,
    * première rencontre, remarque sur l'hygiène): l'offre de la boutique ne le suit pas à sa
@@ -48,6 +50,8 @@ export interface DialogueTuning {
    * (`commerce.ts`).
    */
   readonly heardPrefix: string;
+  /** `remise-a-plus-tard.<lieu>.j<joueur>`: petite demande remise à plus tard pendant une fête. */
+  readonly postponedPrefix: string;
 }
 
 export const DIALOGUES: DialogueTuning = {
@@ -57,6 +61,10 @@ export const DIALOGUES: DialogueTuning = {
   giftRefused: { node: 'don-sans-place' },
   alreadyDone: { node: 'deja-fait-a-deux' },
   tooDirty: { node: 'trop-sale' },
+  givenEvenDirty: {
+    'controleur-papiers': 'le train de nuit n’a pas de point d’eau, et l’histoire attend ce billet',
+  },
   pendingPriority: 10,
   heardPrefix: 'entendu',
+  postponedPrefix: 'remise-a-plus-tard',
 };

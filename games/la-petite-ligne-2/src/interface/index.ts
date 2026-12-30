@@ -40,6 +40,7 @@ import { createSceneLine } from './histoire/replique';
 import { el, setText, show } from './dom';
 import { createHud, type ProjectToScreen } from './hud';
 import { createVehicleGauge } from './vehicule';
+import { closed, createSpokenZone } from './zone-dite';
 import { createKeyReader, type KeysOf } from './touches';
 import type { Lot } from './a-la-demande';
 import { createGameMenu, type GameMenuPlatform } from './menu-jeu/ecran';
@@ -54,6 +55,7 @@ import { createArchiveScreenOnDemand } from './rapprochements/a-la-demande';
 import { createServiceScreenOnDemand } from './service/a-la-demande';
 import { tram as tramDoor } from '../simulation/tramway/porte';
 import { createTramScreenOnDemand } from './tramway/a-la-demande';
+import type { TramNotice } from './tramway/index';
 import type { SkittlesInput } from './quilles/index';
 import type { SkittlesTable } from '../simulation/quilles/table';
 import type { StageSoundPort } from './musique/index';
@@ -265,6 +267,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   let glanceUntil = -1;
   const runHint = createRunHint(view.content, options.storage);
   const mealHint = createMealHint(options.storage);
+  let mealHintShown = false;
   // Répliques qui ouvrent un écran (`opens` des données): la table des écrans ouvrables.
   const dialogueScreens = createDialogueScreens(
     {
@@ -347,12 +350,13 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     },
   });
   const giveUpText = el('span');
-  const awaitedSign = el('div', { class: 'lpl-attente', role: 'status' }, [
+  const awaitedSign = el('div', { class: 'lpl-attente', 'aria-hidden': 'true' }, [
     el('b', { text: TEXTS.notices.screen.waiting }),
     giveUpText,
   ]);
   awaitedSign.hidden = true;
-  layer.append(awaitedSign);
+  const awaitedSaid = createSpokenZone('attente-dite');
+  layer.append(awaitedSign, awaitedSaid.node);
   const shop = late.counter({
     name: TEXTS.notices.screen.names.shop,
     create: (lot) =>
@@ -485,6 +489,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     return view.localIndex();
   }
 
+  function tramSays(notice: TramNotice | null): void {
+    if (notice !== null) hud.queueNotice('train', notice.text, 0, notice.key);
+  }
   function streetSays(notice: string | null): void {
     if (notice !== null) hud.notice(now, 'info', notice);
   }
@@ -586,8 +593,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     const vehicleNotice = vehicleGauge.onEvent(event, me, now);
     if (vehicleNotice !== null) hud.notice(now, 'train', vehicleNotice);
     streetSays(street.onEvent(event, me, now));
-    const tramNotice = tram.onEvent(event, me, now);
-    if (tramNotice !== null) hud.queueNotice('train', tramNotice.text, 0, tramNotice.key);
+    tramSays(tram.onEvent(event, me, now));
     switch (event.type) {
       case 'refused':
         if (event.player === me) dialogue.unlock();
@@ -603,8 +609,22 @@ export function createInterface(options: InterfaceOptions): GameInterface {
           !shownInDeco
         )
           hud.refusal(now, refusalLine(event.reason, event.target));
-        if (event.player === me && event.reason === 'quest-meal' && mealHint.first())
-          hud.queueNotice('sac', TEXTS.notices.mealHint);
+        if (event.player === me && event.reason === 'quest-meal' && !mealHintShown) {
+          // Noté « vu » quand il paraît; trop vieux, il ne dirait plus de quel plat il parle.
+          const at = now;
+          hud.queueNotice(
+            'sac',
+            () => {
+              if (!mealHintShown && now - at > UI_TUNING.stepLine.staleMs) return '';
+              mealHintShown ||= mealHint.first();
+              return mealHintShown
+                ? fill(TEXTS.notices.mealHint, { touche: pad.label('notebook') })
+                : '';
+            },
+            0,
+            'plat-garde',
+          );
+        }
         // Un train est attendu: la fiche du véhicule dit pourquoi il ne part pas.
         if (event.player === me && event.reason === 'train-due' && event.target !== null) {
           const world = view.world();
@@ -1332,7 +1352,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       orderScreen.frame(world, me, now);
       worksite.frame(world, me, now);
       street.frame(world, me, now);
-      tram.frame(world, me, notebook.isOpen());
+      tramSays(tram.frame(world, me, notebook.isOpen()));
       kitchen.frame(dtMs);
       stage.frame(dtMs);
       deco.frame();
@@ -1350,6 +1370,11 @@ export function createInterface(options: InterfaceOptions): GameInterface {
         fill(skittles?.giveUpCosts() === true ? giveUpStaked : giveUp, {
           touche: pad.label('back'),
         }),
+      );
+      awaitedSaid.say(
+        awaitedSign.hidden
+          ? ''
+          : `${closed(TEXTS.notices.screen.waiting)} ${closed(giveUpText.textContent)}`,
       );
       const shopOpen =
         !awaited &&

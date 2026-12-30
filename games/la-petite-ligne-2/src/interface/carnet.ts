@@ -32,6 +32,7 @@ import { itemThumb } from './pictos';
 import { UI_TUNING } from './reglages';
 import { createKeyReader, type KeysOf } from './touches';
 import { fill, refusalText, TEXTS } from './textes';
+import { createScreenVoice, spokenKeys, spokenLines, type SpokenLine } from './voix-ecran';
 
 const TABS = [
   ['bag', 'sac'],
@@ -105,7 +106,8 @@ export function createNotebook(
             : undefined;
   const layer = el('div', { class: 'carnet-layer' });
   layer.hidden = true;
-  root.append(layer);
+  const voice = createScreenVoice('carnet-dit');
+  root.append(layer, voice.node);
 
   let mode: Mode = { kind: 'closed' };
   let tab = 0;
@@ -326,16 +328,16 @@ export function createNotebook(
       if (equip.kind === 'refused') refusedNote = equip.text;
       if (stow.kind === 'refused') refusedNote = stow.text;
     }
-    // Sinon, la réponse de la partie (le sac équipé a quitté sa case: la fiche est alors vide).
-    const kept = keptNote === null ? equipNote : { ok: true, text: keptNote };
-    const reason = refusedNote === null ? kept : { ok: false, text: refusedNote };
+    // La réponse de la partie d'abord (« Trop loin »), jusqu'à la case suivante: une mention permanente
+    // la cacherait, et le HUD ne la redit pas.
+    const kept = keptNote === null ? null : { ok: true, text: keptNote };
+    const reason = equipNote ?? (refusedNote === null ? kept : { ok: false, text: refusedNote });
     if (reason !== null)
       page.append(
-        el(
-          'div',
-          { class: `equip-note equip-note--${reason.ok ? 'ok' : 'refus'}`, role: 'status' },
-          [icon(reason.ok ? 'sac' : 'refus'), el('span', { text: reason.text })],
-        ),
+        el('div', { class: `equip-note equip-note--${reason.ok ? 'ok' : 'refus'}` }, [
+          icon(reason.ok ? 'sac' : 'refus'),
+          el('span', { text: reason.text }),
+        ]),
       );
     return page;
   }
@@ -528,7 +530,7 @@ export function createNotebook(
           ])
         : el('div', { class: 'book' }, [
             el('section', { class: 'page page--g' }, [zone(left), foot]),
-            el('section', { class: 'page page--d', 'aria-live': 'polite' }, [
+            el('section', { class: 'page page--d' }, [
               zone(pages === null ? [detailPage(world, local)] : (pages.right ?? [])),
               ...(pages === null ? [chestBox(world, local)] : []),
             ]),
@@ -542,6 +544,51 @@ export function createNotebook(
     );
     entering = false;
     settleScroll();
+  }
+
+  /**
+   * Ce qu'entend un lecteur d'écran: l'onglet, la case ou la carte visée, puis la page de droite;
+   * les touches, quand elles changent.
+   */
+  function speak(world: ReadonlyWorld, local: PlayerIndex): void {
+    const store = mode.kind === 'store';
+    const focused = layer.querySelector<HTMLElement>('.page .focus');
+    const label =
+      focused === null
+        ? ''
+        : (focused.getAttribute('aria-label') ?? focused.textContent.replace(/\s+/gu, ' ').trim());
+    const id = TABS[tab]?.[0] ?? 'bag';
+    const heldName =
+      held === null
+        ? ''
+        : (slotModel(
+            content,
+            (held.area === 'toolbar'
+              ? world.players[local].toolbar[held.index]
+              : world.players[local].bag?.slots[held.index]) ?? null,
+          )?.name ?? '');
+    const at = store ? `${side}|${String(focus)}` : `${id}|${label}`;
+    const lines: SpokenLine[] = store
+      ? [
+          ['carnet', TEXTS.store.label],
+          ['cote', side === 'mine' ? TEXTS.store.mine : TEXTS.store.furniture],
+        ]
+      : [
+          ['carnet', TEXTS.notebook.label],
+          ['onglet', TEXTS.notebook.tabs[id]],
+        ];
+    lines.push([id === 'bag' || store ? `${side}|${String(focus)}` : id, label]);
+    if (heldName !== '') lines.push(['prise', fill(TEXTS.notebook.heldSaid, { objet: heldName })]);
+    const note = store ? '' : (equipNote?.text ?? '');
+    lines.push(['note', note]);
+    const right = store ? null : layer.querySelector<HTMLElement>('.page--d');
+    // Une page unique (la carte) dit ce qu'elle désigne, pas tout ce qu'elle montre.
+    const read = right ?? layer.querySelector<HTMLElement>('[data-dit]');
+    if (read !== null)
+      for (const text of spokenLines(read))
+        if (!label.includes(text) && text !== note) lines.push([at, text]);
+    for (const text of spokenKeys(layer)) lines.push(['touches', text]);
+    voice.say(lines);
   }
 
   /** Zone d'une page: tout ce qui défile, le pied de page restant en dessous. */
@@ -688,6 +735,7 @@ export function createNotebook(
       else if (event.type === 'refused' && event.player === local)
         equipNote = { ok: false, text: refusalText(event.reason) };
       else return false;
+      voice.again('note', equipNote.text);
       redraw();
       return true;
     },
@@ -702,11 +750,13 @@ export function createNotebook(
       shownKey = '';
       layer.hidden = true;
       layer.replaceChildren();
+      voice.clear();
       drawn = '';
     },
     frame(world, local) {
       last = { world, local };
       if (mode.kind === 'closed') return;
+      voice.tick();
       const me = world.players[local];
       const store =
         mode.kind === 'store'
@@ -746,6 +796,7 @@ export function createNotebook(
       if (signature === drawn) return;
       drawn = signature;
       draw(world, local);
+      speak(world, local);
     },
     key(code, shift, now) {
       if (mode.kind === 'closed' || last === null) return false;
@@ -832,6 +883,7 @@ export function createNotebook(
     },
     dispose() {
       layer.remove();
+      voice.node.remove();
     },
   };
   return api;

@@ -56,12 +56,11 @@ export function calledTrainMoves(look: Pick<SimContext, 'world' | 'content'>): b
 }
 
 /**
- * Cette scène retient-elle les joueurs à ce pas (besoins figés, cahier 4.3) ? Écarts au mot
- * « figés », accord de la maître le 2026-12-29, en attente du client (q70): non quand personne n'est
- * devant elle (une scène partie toute seule), ni quand le geste demandé n'intéresse plus personne
- * depuis `idleSeconds`, même sur place. La nuit ne viendrait plus, et la scène qui a passé son heure
- * ne s'abandonnerait jamais. Exception à cet écart, elle aussi en attente de q70: un choix affiché
- * tient l'heure sans limite, car à leur poste tous les deux, ils cherchent en se parlant.
+ * Cette scène retient-elle les joueurs à ce pas (besoins figés, cahier 4.3) ? Écarts au mot « figés »
+ * validés par le client (question 70, 2026-12-29): non quand personne n'est devant elle (une scène
+ * partie toute seule), ni quand personne n'essaie le geste demandé depuis `untriedSeconds`, même sur
+ * place. La nuit ne viendrait plus, et la scène qui a passé son heure ne s'abandonnerait jamais.
+ * Un choix affiché fait exception: à leur poste tous les deux, ils cherchent en se parlant.
  */
 export function sceneHolds(look: Pick<SimContext, 'world' | 'content' | 'dt'>): boolean {
   if (!sceneIsPlaying(look)) return false;
@@ -70,13 +69,13 @@ export function sceneHolds(look: Pick<SimContext, 'world' | 'content' | 'dt'>): 
   if (run === null || def === undefined) return false;
   if (!someoneWatches(look, def, run)) return false;
   const beat = awaitOf(def, run);
-  if (beat === null || untriedFor(look, run) < SCENE_WAITING.idleSeconds) return true;
+  if (beat === null || untriedFor(look, run) < SCENE_WAITING.untriedSeconds) return true;
   return thinkingTogether(look, run, beat);
 }
 
 /**
  * L'horloge s'arrête-t-elle à ce pas (cahier 4.3) ? Avec les besoins, sauf tant qu'un train ou une
- * rame roule, appelé ou à son horaire (second écart, en attente de q70 aussi): ses heures sont en
+ * rame roule, appelé ou à son horaire (même décision): ses heures sont en
  * minutes de jeu, il se figerait en pleine voie, barrières baissées et cloche en marche. À l'arrêt
  * de tous, l'heure s'arrête, et aucun train neuf ne part avant la fin de la scène.
  */

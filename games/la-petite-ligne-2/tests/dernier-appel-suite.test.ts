@@ -172,7 +172,7 @@ describe('chacun lit ce qu’il peut faire (AM03, AN01, AN02, AN05, AN06)', () =
     sim.world.minutes = late;
     expect(note(sim, 0)).toMatch(/appelle .*attend/);
     expect(note(sim, 1)).toMatch(/va au point marqué/);
-    for (const me of PLAYERS) expect(note(sim, me)).toMatch(/tout recommencer à 5\sh\s12/);
+    for (const me of PLAYERS) expect(note(sim, me)).toMatch(/rendez-vous à\s5\sh\s12/);
   });
 
   /** Le guet de la soupe à ce temps, bien après l'heure. */
@@ -209,9 +209,7 @@ describe('chacun lit ce qu’il peut faire (AM03, AN01, AN02, AN05, AN06)', () =
       1320 + SCENE_WAITING.onStageMinutes - SCENE_WAITING.warningMinutes - 1440 + 15;
     sim.world.minutes = (sim.world.minutes + 1440) % 1440;
     for (const me of PLAYERS)
-      expect(note(sim, me)).toMatch(
-        /finissez maintenant.*recommencer l’an prochain \(Veillée du premier train\)/,
-      );
+      expect(note(sim, me)).toMatch(/finissez maintenant.*rendez-vous le\s13 de l’hiver, à\s10\sh/);
   });
 });
 
@@ -225,7 +223,7 @@ describe('l’avis d’une scène rangée (AM02, AN03, AN04, BF04)', () => {
       const text = cardsFor(() => sim.world, me).read(0) ?? '';
       page.body.replaceChildren();
       expect(text).toMatch(
-        /La lanterne et la cloche.*heure est passée.*s’arrête.*l’an prochain \(Veillée du premier train\)/,
+        /La lanterne et la cloche.*heure est passée.*Finissez.*Les leviers.*rendez-vous le\s13 de l’hiver, à\s10\sh/,
       );
       expect(text).not.toMatch(/[Rr]ev(iens|enez)|encore un peu/);
     }
@@ -287,7 +285,7 @@ describe('le même avis sur les deux machines, et une promesse tenue (AO01, AO02
     wait(sim, 0.5);
     for (const me of PLAYERS)
       for (const text of readBoth(sim, me)) {
-        expect(text).toMatch(/L'autorail crème.*s’arrête bientôt/);
+        expect(text).toMatch(/L'autorail crème.*Finissez.*La répétition/);
         expect(text).not.toMatch(/manivelle|lanterne|Appelle/);
       }
   });
@@ -302,7 +300,7 @@ describe('le même avis sur les deux machines, et une promesse tenue (AO01, AO02
     sim.world.minutes = 100;
     expect(note(sim, 0)).toMatch(/appelle .*attend/);
     expect(note(sim, 0)).not.toMatch(/consigne/);
-    expect(note(sim, 1)).toMatch(/revenez/);
+    expect(note(sim, 1)).toMatch(/reviens/);
   });
 
   it('deux scènes rangées en retard: l’invité lit la première, puis les deux annonces d’arrêt', () => {
@@ -324,11 +322,11 @@ describe('le même avis sur les deux machines, et une promesse tenue (AO01, AO02
       if (text !== null && seen.at(-1) !== text) seen.push(text);
     }
     expect(seen).toHaveLength(3);
-    expect(seen[0]).toMatch(/La veillée du quai.*s’arrête bientôt/);
+    expect(seen[0]).toMatch(/La veillée du quai.*Finissez.*Les leviers/);
     const ended = seen.slice(1).join(' ');
     expect(ended).toMatch(/La veillée du quai/);
     expect(ended).toMatch(/La lanterne et la cloche/);
-    expect(ended).not.toMatch(/bientôt/);
+    expect(ended).not.toMatch(/Finissez/);
   });
 });
 
@@ -507,7 +505,7 @@ describe('les leviers: qui est à son poste (JF01)', () => {
       Object.assign(sim.world.players[outside].body, { x: signal.x, y: signal.y - m });
     };
     stand(SCENE_WAITING.stageRadius - 1);
-    wait(sim, SCENE_WAITING.idleSeconds + 5);
+    wait(sim, SCENE_WAITING.untriedSeconds + 5);
     expect(still(sim)).toEqual([true, true]);
     stand(SCENE_WAITING.stageRadius + 1);
     expect(still(sim)).toEqual([false, false]);

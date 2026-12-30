@@ -177,9 +177,8 @@ describe('la tour de l’Horloge vue du Port', () => {
         if (plan.tower !== null && d >= from) expect(d - plan.tower).toBeGreaterThan(20);
       }
       if (name.endsWith('vers gare')) expect(seen, name).toBe(0);
-      // Douze mètres et non vingt: elle est plus près du centre de l'arrêt (TC02, elle ne passe plus
-      // derrière puis devant la rame), donc son avenue entre dans l'image plus tard.
-      if (name === 'ceinture, gare vers port') expect(seen).toBeGreaterThan(12);
+      // Vingt relevés d'un demi-mètre: dix mètres au moins, la tour dans l'image.
+      if (name === 'ceinture, gare vers port') expect(seen).toBeGreaterThan(20);
     }
   });
 });

@@ -9,12 +9,13 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { DialogueDef, DialogueNode, DialogueScreenId } from '../../donnees/schemas/dialogue';
 import type { Condition, Effect } from '../../donnees/schemas/regles';
 import type { ReadonlyWorld } from '../../etat/monde';
+import type { Fact } from '../../etat/progression';
 import type { Content } from '../../donnees/charger';
 import type { SimContext } from '../noyau/systemes';
 import { evaluateAll, type RuleContext } from '../regles/conditions';
 import { noteSpoken } from '../quetes/auteurs';
 import { applyEffects } from '../regles/effets';
-import { recall, remember } from '../regles/memoire';
+import { forget, recall, remember } from '../regles/memoire';
 import { RULES } from '../regles/reglages';
 import { choiceOf, decisionState } from '../quetes/decisions';
 import { agreeFor } from './accords';
@@ -32,7 +33,7 @@ import {
 import { DIALOGUES } from './reglages';
 import { answerLeaving, farewellTurn, isLeaving } from '../habitants/depart';
 import { orderOffered } from '../commandes/lecture';
-import { requestToHandOver, todaysRequest } from '../demandes/lecture';
+import { requestOf, requestToHandOver, todaysRequest } from '../demandes/lecture';
 import { REQUESTS } from '../demandes/reglages';
 import { requestDialogueId } from '../../donnees/demandes';
 
@@ -107,10 +108,40 @@ function isFeastChat(dialogue: DialogueDef): boolean {
 }
 
 /**
+ * Fait « remise à plus tard » d'une petite demande, face à un habitant qui a aussi sa réplique de fête:
+ * c'est à elle de passer ensuite. On ne se fie pas aux écoutes du jour: la demande a pu être entendue
+ * le matin, avant la fête.
+ */
+function postponedKey(place: string, player: PlayerIndex): string {
+  return `${DIALOGUES.postponedPrefix}.${place}.j${String(player)}`;
+}
+
+/**
+ * La petite demande qui prend le pas sur ce bavardage de fête, sinon `null`. Qui a de quoi la remettre
+ * passe devant, une conversation sur deux s'il remet à plus tard. Qui n'a pas l'objet entend la
+ * réplique de fête, puis la demande une fois, s'il ne l'a pas encore entendue ce jour.
+ */
+function requestOverChat(
+  sim: { readonly world: ReadonlyWorld; readonly content: Content },
+  place: PlaceContent,
+  player: PlayerIndex,
+  chat: DialogueDef,
+): DialogueDef | null {
+  const { world } = sim;
+  const request = requestOf(sim, chat.villager);
+  if (request === null) return null;
+  const asked = place.dialogues.find((d) => d.id === requestDialogueId(request));
+  if (asked === undefined) return null;
+  if (requestToHandOver(sim, player, chat.villager) === null)
+    return heardThisDay(world, player, chat) && !heardThisDay(world, player, asked) ? asked : null;
+  const postponed = recall(world, postponedKey(place.def.id, player));
+  return postponed?.day === world.common.day && postponed.v === true ? null : asked;
+}
+
+/**
  * Le dialogue à jouer: le plus prioritaire dont les conditions sont vraies et qui n'est pas épuisé.
- * Une petite demande que ce joueur a de quoi remettre passe avant le bavardage de fête, jamais avant
- * l'histoire: sinon sa bulle réclamerait un objet que l'habitant ne prend pas. Remise à plus tard, elle
- * laisse la réplique de fête à la conversation suivante, puis revient.
+ * Une petite demande peut passer avant le bavardage de fête (`requestOverChat`), jamais avant
+ * l'histoire: sinon sa bulle réclamerait un objet que l'habitant ne prend pas.
  */
 export function pickDialogue(
   sim: { readonly world: ReadonlyWorld; readonly content: Content },
@@ -119,6 +150,17 @@ export function pickDialogue(
 ): DialogueDef | null {
   const place = placeContent(sim.content, sim.world);
   if (place === null) return null;
+  const best = topDialogue(sim, place, player, villager);
+  if (best === null || !isFeastChat(best)) return best;
+  return requestOverChat(sim, place, player, best) ?? best;
+}
+
+function topDialogue(
+  sim: { readonly world: ReadonlyWorld; readonly content: Content },
+  place: PlaceContent,
+  player: PlayerIndex,
+  villager: string,
+): DialogueDef | null {
   const ctx: RuleContext = { world: sim.world, content: sim.content, actor: player };
   let best: DialogueDef | null = null;
   for (const dialogue of place.dialogues) {
@@ -126,16 +168,24 @@ export function pickDialogue(
     if (best !== null && dialogue.priority <= best.priority) continue;
     if (isPlayable(sim.world, place, ctx, dialogue, player)) best = dialogue;
   }
-  if (best !== null && isFeastChat(best)) {
-    const request = requestToHandOver(sim, player, villager);
-    const id = request === null ? null : requestDialogueId(request);
-    const asked = place.dialogues.find((d) => d.id === id);
-    if (asked === undefined) return best;
-    const times = (d: DialogueDef): number =>
-      heardToday(sim.world, heardKey(place.def.id, d, player));
-    return times(asked) > times(best) ? best : asked;
-  }
   return best;
+}
+
+/** Retient qui, de la demande ou du bavardage de fête, vient de passer (`postponedKey`). */
+function noteTurn(
+  sim: SimContext,
+  place: PlaceContent,
+  player: PlayerIndex,
+  dialogue: DialogueDef,
+): void {
+  const key = postponedKey(place.def.id, player);
+  if (isFeastChat(dialogue)) {
+    forget(sim, key);
+    return;
+  }
+  if (requestToHandOver(sim, player, dialogue.villager) === null) return;
+  const best = topDialogue(sim, place, player, dialogue.villager);
+  if (best !== null && best !== dialogue && isFeastChat(best)) remember(sim, key, true, player);
 }
 
 /**
@@ -219,6 +269,37 @@ export function heardThisDay(
   return heardToday(world, heardKey(world.common.place, dialogue, player)) >= 1;
 }
 
+/**
+ * Le fait « entendu » d'avant la conversation en cours, par joueur: un échange refusé le rend. Hors
+ * de l'état: une partie reprise a fermé ses conversations (`reprise.ts`), elle n'a rien à rendre.
+ */
+const heardBefore = new WeakMap<
+  ReadonlyWorld,
+  Map<PlayerIndex, { key: string; fact: Fact | null }>
+>();
+
+function hear(sim: SimContext, player: PlayerIndex, dialogue: DialogueDef): void {
+  const key = heardKey(sim.world.common.place, dialogue, player);
+  const known =
+    heardBefore.get(sim.world) ?? new Map<PlayerIndex, { key: string; fact: Fact | null }>();
+  known.set(player, { key, fact: sim.world.progress.memory[key] ?? null });
+  heardBefore.set(sim.world, known);
+  remember(sim, key, heardToday(sim.world, key) + 1, player);
+}
+
+/**
+ * L'échange est refusé (hygiène, poches pleines): cette écoute ne compte pas. Le comptoir tenu le
+ * redira une fois lavé, et le carnet ne prête pas à ce joueur ce que l'autre viendra conclure.
+ */
+function unhear(sim: SimContext, player: PlayerIndex, dialogue: DialogueDef): void {
+  const before = heardBefore.get(sim.world)?.get(player);
+  if (before?.key !== heardKey(sim.world.common.place, dialogue, player)) return;
+  heardBefore.get(sim.world)?.delete(player);
+  if (before.fact === null) forget(sim, before.key);
+  else sim.world.progress.memory[before.key] = before.fact;
+  sim.touch('progress');
+}
+
 /** Une option est un échange (effets qui comptent) et l'hygiène du joueur la fait échouer. */
 export function failsForHygiene(
   world: ReadonlyWorld,
@@ -230,11 +311,19 @@ export function failsForHygiene(
 }
 
 /**
- * Le bloc échange et écrit un fait (les graines d'Odette, le panier de Margot). Un achat payé n'en
- * est pas un: les commerçants servent quand même, en se pinçant le nez (cahier 4.4).
+ * Le bloc donne ou prend un objet ou un sac (la brioche de Berthe), ou retient ce qu'il a échangé.
+ * Un achat payé n'en est pas un: les commerçants servent quand même, en se pinçant le nez (cahier
+ * 4.4). `DIALOGUES.givenEvenDirty`: les rares dons qui passent quand même.
  */
-function storyExchange(effects: readonly Effect[]): boolean {
-  return exchanges(effects) && effects.some((e) => e.type === 'remember' || e.type === 'bump');
+export function storyExchange(dialogue: DialogueDef, effects: readonly Effect[]): boolean {
+  if (dialogue.id in DIALOGUES.givenEvenDirty) return false;
+  if (exchanges(effects) && effects.some((e) => e.type === 'remember' || e.type === 'bump'))
+    return true;
+  const types = effects.map((e) => e.type);
+  return (
+    !types.includes('take_money') &&
+    (types.includes('give_item') || types.includes('take_item') || types.includes('give_bag'))
+  );
 }
 
 /**
@@ -260,7 +349,10 @@ export function optionFailsForHygiene(
         id = node.already ?? null;
         continue;
       }
-      if (storyExchange(node.effects) && failsForHygiene(look.world, player, node.effects))
+      if (
+        storyExchange(dialogue, node.effects) &&
+        failsForHygiene(look.world, player, node.effects)
+      )
         return true;
       id = node.next;
     } else return false;
@@ -335,6 +427,7 @@ function refuseGift(
 ): void {
   const talk = sim.world.players[player].talk;
   if (talk === null) return;
+  unhear(sim, player, dialogue);
   if (dialogue.once !== null)
     remember(
       sim,
@@ -369,10 +462,7 @@ function chainRequest(sim: SimContext, player: PlayerIndex, ended: DialogueDef):
   const next = place.dialogues.find((d) => d.id === requestDialogueId(today.request));
   if (next === undefined || next.id === ended.id || next.once !== null) return false;
   if (!isPlayable(sim.world, place, ruleContext(sim, player), next, player)) return false;
-  if (hasNews(next)) {
-    const key = heardKey(place.def.id, next, player);
-    remember(sim, key, heardToday(sim.world, key) + 1, player);
-  }
+  if (hasNews(next)) hear(sim, player, next);
   talk.dialogue = next.id;
   talk.node = next.start;
   sim.touch('players');
@@ -475,7 +565,10 @@ function enter(
           return;
         }
         // La règle des options vaut aussi derrière une simple réplique.
-        if (storyExchange(node.effects) && failsForHygiene(sim.world, player, node.effects)) {
+        if (
+          storyExchange(dialogue, node.effects) &&
+          failsForHygiene(sim.world, player, node.effects)
+        ) {
           const target = sim.world.players[player].talk?.villager ?? null;
           sim.emit({ type: 'refused', player, reason: 'too-dirty', target });
           refuseGift(sim, player, dialogue, id, DIALOGUES.tooDirty.node);
@@ -485,6 +578,7 @@ function enter(
         if (refused !== null && (node.otherwise !== undefined || isGiftRefusal(refused))) {
           const villager = sim.world.players[player].talk?.villager ?? null;
           sim.emit({ type: 'refused', player, reason: refused, target: villager });
+          if (isGiftRefusal(refused)) unhear(sim, player, dialogue);
           // Un don sans place et sans suite prévue: rien n'est donné, on reprendra ici.
           if (node.otherwise === undefined) {
             refuseGift(sim, player, dialogue, id);
@@ -560,6 +654,7 @@ export function startTalk(
     sim.emit({ type: 'refused', player, reason: 'nothing-to-say', target: villager });
     return false;
   }
+  noteTurn(sim, place, player, dialogue);
   // Un dialogue `once` entamé puis fermé reprend au nœud où il s'était arrêté.
   const from =
     dialogue.once === null
@@ -567,11 +662,8 @@ export function startTalk(
       : (resumeNode(sim.world, place.def.id, dialogue, player) ?? dialogue.start);
   if (dialogue.once !== null)
     remember(sim, onceKey(place.def.id, dialogue, player), from, onceAuthor(dialogue, player));
-  else if (hasNews(dialogue) || chosen !== undefined) {
-    // Fois entendues ce jour (une ancienne sauvegarde a `true`: une fois).
-    const key = heardKey(place.def.id, dialogue, player);
-    remember(sim, key, heardToday(sim.world, key) + 1, player);
-  }
+  // Fois entendues ce jour (une ancienne sauvegarde a `true`: une fois).
+  else if (hasNews(dialogue) || chosen !== undefined) hear(sim, player, dialogue);
   state.talk = { villager, dialogue: dialogue.id, node: from };
   villagerState.met[player] = true;
   villagerState.talkingWith = player;
@@ -669,6 +761,7 @@ export function talkChoose(sim: SimContext, player: PlayerIndex, optionId: strin
     return;
   }
   if (optionFailsForHygiene(sim, player, dialogue, option)) {
+    unhear(sim, player, dialogue);
     sim.emit({ type: 'refused', player, reason: 'too-dirty', target: talk.villager });
     return;
   }

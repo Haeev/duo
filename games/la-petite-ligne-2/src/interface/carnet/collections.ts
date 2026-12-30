@@ -344,12 +344,9 @@ export function createCollectionsTab(
               el('p', {
                 class: 'ecoute__why',
                 text: why,
-                // Il s'éteint sous le doigt: la raison se dit. Un air sans enregistrement l'a toujours été.
-                ...(d.listen === 'waiting' ? { role: 'status' } : {}),
               }),
             );
-          else if (playing)
-            page.append(el('p', { class: 'ecoute__why', role: 'status', text: T.playing }));
+          else if (playing) page.append(el('p', { class: 'ecoute__why', text: T.playing }));
         }
         right.push(page);
       }

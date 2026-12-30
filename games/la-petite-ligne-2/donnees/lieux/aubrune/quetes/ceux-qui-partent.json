@@ -274,7 +274,7 @@
         {
           "id": "tirage",
           "objective": "Montre la photo à Firmin.",
-          "doneText": "Firmin a reconnu l'autorail, et donné la clé de la grille.",
+          "doneText": "La clé de la grille est donnée, l'autorail reconnu.",
           "target": {
             "villager": "firmin"
           },
@@ -861,7 +861,7 @@
         {
           "id": "le-train-d-honorine",
           "objective": "La marmite est vide: Honorine te doit un train.",
-          "doneText": "Honorine a vu un autorail crème, et des gens y monter.",
+          "doneText": "Honorine a vu des gens prendre un autorail crème.",
           "target": {
             "villager": "honorine"
           },
@@ -899,7 +899,7 @@
         {
           "id": "jeanne",
           "objective": "Le verre de la lanterne: Jeanne connaît la cachette d'Émile, au bout de la ligne morte.",
-          "doneText": "La cachette d'Émile est au fond du tunnel, dit Jeanne.",
+          "doneText": "Jeanne situe la cachette d'Émile au fond du tunnel.",
           "target": {
             "villager": "jeanne"
           },
@@ -971,7 +971,7 @@
         {
           "id": "guerite",
           "objective": "Continue le long de la courbe, jusqu'à la guérite du cantonnier.",
-          "doneText": "Une guérite de cantonnier tient encore, dans la courbe.",
+          "doneText": "La guérite du cantonnier tient encore, à la courbe.",
           "target": {
             "point": "te2"
           },
@@ -1008,7 +1008,7 @@
         {
           "id": "tunnel",
           "objective": "Le portail du tunnel est au bout de la courbe. Entre, jusqu'à la première niche.",
-          "doneText": "Le tunnel a une lampe par niche, comme disait Jeanne.",
+          "doneText": "Une lampe par niche au tunnel, comme disait Jeanne.",
           "target": {
             "point": "tu1"
           },
@@ -1337,7 +1337,7 @@
         {
           "id": "matin",
           "objective": "Au matin, va voir Firmin sur le quai. Il a la tête de quelqu'un qui n'a pas dormi non plus.",
-          "doneText": "La montre d'Émile est repartie, dans la main de Firmin.",
+          "doneText": "La montre d'Émile remarche dans la main de Firmin.",
           "target": {
             "villager": "firmin"
           },

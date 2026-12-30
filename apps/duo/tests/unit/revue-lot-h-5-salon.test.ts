@@ -572,7 +572,7 @@ describe('HW06, HW07, HX05: fermer Duo après la partie', () => {
 });
 
 describe('score, à la règle active', () => {
-  it('le jeu de l’hôte plante: une séance interrompue, dite non comptée aux deux', async () => {
+  it('le jeu de l’hôte plante: une séance de moins de 5 minutes, dite non comptée aux deux', async () => {
     const { net, a, b } = await pair();
     await together(net, a, b);
     await openSalon(net, a, b);
@@ -584,7 +584,7 @@ describe('score, à la règle active', () => {
       [a, b].every((machine) => machine.state().salon?.total?.ignored === 1),
     );
     for (const machine of [a, b])
-      expect(machine.state().salon?.total).toMatchObject({ minMinutes: null, stats: [] });
+      expect(machine.state().salon?.total).toMatchObject({ minMinutes: 5, stats: [] });
   });
 });
 
