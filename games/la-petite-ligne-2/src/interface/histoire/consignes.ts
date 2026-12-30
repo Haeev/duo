@@ -29,7 +29,15 @@ import { closed, createSpokenZone } from '../zone-dite';
 import { sideWord } from '../cote';
 import type { SceneCardModel, RowState, SceneRowModel } from './modele';
 import { createNotices } from './annonces';
-import { createSeat, headsOf, liftPrompt, placeNotice, type Heads } from './place-avis';
+import {
+  allHeads,
+  createSeat,
+  headsOf,
+  liftPrompt,
+  NO_HEADS,
+  placeNotice,
+  type Heads,
+} from './place-avis';
 import { answers, shownProgress, shownState } from './echo';
 import {
   bedText,
@@ -182,10 +190,8 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   /** Le chemin dit au début de ce temps. */
   let way = { key: '', text: '' };
 
-  function heads(world: ReadonlyWorld): Heads {
-    return projectToScreen === undefined
-      ? { players: [], others: [] }
-      : headsOf(world, projectToScreen);
+  function heads(world: ReadonlyWorld, me: PlayerIndex): Heads {
+    return projectToScreen === undefined ? NO_HEADS : headsOf(world, projectToScreen, me);
   }
 
   function showNotice(now: number): void {
@@ -194,8 +200,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     missed.hidden = text === null;
     if (text !== null && missed.textContent !== text) missed.replaceChildren(...unbroken(text));
     if (fresh && latest !== null) {
-      const { players, others } = heads(latest.world);
-      placeNotice(missed, root, [...players, ...others], playing() !== null);
+      placeNotice(missed, root, allHeads(heads(latest.world, latest.me)), playing() !== null);
     }
     missedSaid.say(text ?? '');
   }
@@ -686,7 +691,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       visible = true;
       layer.hidden = false;
       update(shown, now, model === null);
-      seat.frame(shown.scene, uiZoom(), now, () => heads(world));
+      seat.frame(shown.scene, uiZoom(), now, () => heads(world, me));
       liftPrompt(root, card, uiZoom());
       hush = false;
       placePin(shown, model === null);

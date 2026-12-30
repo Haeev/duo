@@ -154,14 +154,18 @@ it('elle s’y tient d’une consigne à l’autre, et choisit de nouveau à la 
 describe('la carte grandit, ou la fenêtre change', () => {
   /** L'écran du premier joueur devant les leviers; sa tête à (`x`, `y`), la carte haute de `height`. */
   function drawn() {
-    const at = { x: 500, y: 200, height: 200, inner: 1000 };
+    const at = { x: 500, y: 200, mate: 200, height: 200 };
     const sim = quietAubrune(content, 700, 3);
     both(sim, 'portail');
     // Seuls les deux joueurs, au même endroit: les habitants marchent, la carte ne les suit pas.
     for (const v of Object.values(sim.world.places.aubrune?.villagers ?? {}))
       if (v.life !== undefined) v.life.presence = 'away';
     queueScene(contextOf(sim), 'les-leviers', 0, HOOKS);
-    const project = (_x: number, _y: number, height = 0) => ({ x: at.x, y: at.y - height * 10 });
+    const mine = sim.world.players[0].body;
+    const project = (x: number, _y: number, height = 0) => ({
+      x: at.x,
+      y: (x === mine.x ? at.y : at.mate) - height * 10,
+    });
     const overlay = createSceneOverlay(
       {
         root: page.body as unknown as HTMLElement,
@@ -207,11 +211,24 @@ describe('la carte grandit, ou la fenêtre change', () => {
     end();
   });
 
-  it('sans grandir, elle ne suit pas le joueur qui passe derrière', () => {
+  it('sans grandir, elle laisse passer le joueur; s’il reste dessous, elle se range', () => {
     const { at, frame, end } = drawn();
     frame();
     at.y = 400;
-    expect(frame(1000)).toBe('centre');
+    expect(frame(600), 'il passe').toBe('centre');
+    at.y = 200;
+    expect(frame(1000), 'il est passé').toBe('centre');
+    // L'image se recadre après une porte ou un plan de caméra: il était hors du cadre, il y reste.
+    at.y = 400;
+    expect(frame(1500)).toBe('gauche');
+    end();
+  });
+
+  it('elle ne suit pas l’autre joueur, ni un habitant: seulement qui regarde cet écran', () => {
+    const { at, frame, end } = drawn();
+    frame();
+    at.mate = 400;
+    expect(frame(3000)).toBe('centre');
     end();
   });
 

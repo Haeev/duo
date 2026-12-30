@@ -4,6 +4,7 @@
  * change pas de place pendant qu'on le lit.
  */
 import type { ReadonlyWorld } from '../../etat/monde';
+import type { PlayerIndex } from '../../donnees/schemas/communs';
 import { isOffstage } from '../../etat/habitants';
 import type { ProjectToScreen } from '../hud';
 
@@ -37,13 +38,14 @@ interface Box {
 const crosses = (a: Box, b: Box): boolean =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
-/** Les têtes à l'écran, en pixels de la page: des deux joueurs, puis des habitants. */
+/** Les têtes à l'écran, en pixels de la page: de qui regarde, de l'autre joueur, des habitants. */
 export interface Heads {
-  readonly players: readonly Box[];
+  readonly me: Box | null;
+  readonly mate: Box | null;
   readonly others: readonly Box[];
 }
 
-export function headsOf(world: ReadonlyWorld, project: ProjectToScreen): Heads {
+export function headsOf(world: ReadonlyWorld, project: ProjectToScreen, me: PlayerIndex): Heads {
   const villagers = Object.values(world.places[world.common.place]?.villagers ?? {});
   const head = ({ x, y }: { readonly x: number; readonly y: number }): Box[] => {
     const [low, high] = [project(x, y, HEAD.low), project(x, y, HEAD.high)];
@@ -52,9 +54,17 @@ export function headsOf(world: ReadonlyWorld, project: ProjectToScreen): Heads {
     return [{ left: high.x - half, right: high.x + half, top: high.y, bottom: low.y }];
   };
   return {
-    players: world.players.flatMap((p) => head(p.body)),
+    me: head(world.players[me].body)[0] ?? null,
+    mate: head(world.players[me === 0 ? 1 : 0].body)[0] ?? null,
     others: villagers.filter((v) => !isOffstage(v.life?.presence)).flatMap((v) => head(v.body)),
   };
+}
+
+export const NO_HEADS: Heads = { me: null, mate: null, others: [] };
+
+/** Toutes ensemble, pour qui ne les distingue pas. */
+export function allHeads({ me, mate, others }: Heads): Box[] {
+  return [me, mate, ...others].filter((h) => h !== null);
 }
 
 /** Les places de la carte des consignes, en bas, dans l'ordre de préférence. */
@@ -62,17 +72,18 @@ const SIDES = ['centre', 'gauche', 'droite'] as const;
 
 /**
  * Pose la carte des consignes: au centre si elle n'y cache aucune tête, sinon contre le bord qui en cache
- * le moins. À appeler carte affichée, quand il le faut seulement (`createSeat`): elle ne saute pas d'une
+ * le moins; celle du joueur (`me`) avant toutes les autres. À appeler carte affichée, quand il le faut seulement (`createSeat`): elle ne saute pas d'une
  * consigne à l'autre.
  */
-export function placeCard(card: HTMLElement, heads: readonly Box[]): void {
+export function placeCard(card: HTMLElement, heads: readonly Box[], me: Box | null = null): void {
   // Mesurée posée, pas dans son mouvement d'entrée.
   card.style.animation = 'none';
   let best: { side: string; cost: number } = { side: SIDES[0], cost: Number.POSITIVE_INFINITY };
   for (const side of SIDES) {
     card.dataset.side = side;
     const box = card.getBoundingClientRect();
-    const cost = heads.filter((h) => crosses(box, h)).length;
+    const mine = me !== null && crosses(box, me) ? 1000 : 0;
+    const cost = heads.filter((h) => crosses(box, h)).length + mine;
     if (cost < best.cost) best = { side, cost };
     if (cost === 0) break;
   }
@@ -82,11 +93,14 @@ export function placeCard(card: HTMLElement, heads: readonly Box[]): void {
 
 /** La fenêtre vient de changer: le temps (ms) que l'image se recadre, avant de choisir une place. */
 const RESEAT_MS = 300;
+/** Le joueur sous la carte depuis cela (ms): il n'y passe pas, il y reste. */
+const UNDER_MS = 1000;
 
 /**
- * Quand la carte choisit sa place: au début de la scène; quand la fenêtre change (plein écran); et quand
- * elle a grandi (des options, une note) jusqu'à couvrir la tête d'un des deux joueurs. Sinon elle s'y
- * tient, même si quelqu'un passe derrière.
+ * Quand la carte choisit sa place: au début de la scène; quand la fenêtre change (plein écran); quand
+ * elle a grandi (des options, une note) jusqu'à couvrir la tête d'un des deux joueurs; et quand celui qui
+ * regarde reste dessous (l'image se recadrait encore, après une porte ou un plan de caméra). Sinon elle
+ * s'y tient, même si quelqu'un passe derrière.
  */
 export function createSeat(card: HTMLElement): {
   frame(scene: string, zoom: number, now: number, heads: () => Heads): void;
@@ -94,6 +108,8 @@ export function createSeat(card: HTMLElement): {
 } {
   let seated: { scene: string; size: string; height: number } | null = null;
   let changedAt: number | null = null;
+  /** Depuis quand le joueur est dessous; `Infinity`: aucune place ne le dégage, on n'essaie plus. */
+  let underAt: number | null = null;
   return {
     frame(scene, zoom, now, heads) {
       const size = `${String(window.innerWidth)}x${String(window.innerHeight)}x${String(zoom)}`;
@@ -104,19 +120,26 @@ export function createSeat(card: HTMLElement): {
           changedAt = now;
         }
         if (changedAt === null) {
-          if (box.height <= seated.height + 1) return;
-          seated.height = box.height;
-          if (!heads().players.some((h) => crosses(box, h))) return;
+          const { me, mate } = heads();
+          const under = me !== null && crosses(box, me);
+          underAt = under ? (underAt ?? now) : null;
+          const grown = box.height > seated.height + 1;
+          if (grown) seated.height = box.height;
+          const covers = grown && (under || (mate !== null && crosses(box, mate)));
+          if (!covers && (underAt === null || now - underAt < UNDER_MS)) return;
         } else if (now - changedAt < RESEAT_MS) return;
       }
       changedAt = null;
-      const { players, others } = heads();
-      placeCard(card, [...players, ...others]);
-      seated = { scene, size, height: card.getBoundingClientRect().height };
+      const seen = heads();
+      placeCard(card, allHeads(seen), seen.me);
+      const placed = card.getBoundingClientRect();
+      underAt = seen.me !== null && crosses(placed, seen.me) ? Number.POSITIVE_INFINITY : null;
+      seated = { scene, size, height: placed.height };
     },
     leave() {
       seated = null;
       changedAt = null;
+      underAt = null;
     },
   };
 }
