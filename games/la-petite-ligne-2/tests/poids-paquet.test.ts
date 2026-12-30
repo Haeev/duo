@@ -266,6 +266,11 @@ describe('poids du paquet', () => {
     }
     // Fabriqué sans ses sources, un lieu paraît léger: le relevé le dit (README du lieu, étape 4).
     for (const place of LOTS.keys()) {
+      // Fermé, ses budgets de fiches sont verts sans rien prouver: presque rien n'est là à peser.
+      if (!existsSync(path.join(ROOT, 'donnees/lieux', place)))
+        process.stdout.write(
+          `lieu fermé: ${place}, son dossier n'est pas monté: « fiches ${place} » ne pèse que ses fiches de commun, son budget n'est pas éprouvé\n`,
+        );
       const missing = missingSheets(ROOT, place);
       if (missing.length > 0)
         process.stdout.write(

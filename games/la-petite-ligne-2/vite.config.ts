@@ -60,6 +60,12 @@ const OTHER_CHUNK_BUDGET = 256 * 1024;
  * lisent les fichiers écrits: plus sévère, à plafond égal (décision de la maître).
  */
 const STARTUP_BUDGET = 2_700_000;
+/**
+ * Demandés à part, mais attendus avant la première image (`src/main.ts`, `src/rendu/lieu/decors.ts`):
+ * chacun a son plafond plus haut; leur somme avec le démarrage se dit à chaque fabrication (GW05).
+ */
+const AWAITED_CHUNKS: readonly string[] = ['fichiers', 'portraits-dessins', 'numeros-de-piece'];
+const LOTS = { chunks: CODE_BUDGET, other: OTHER_CHUNK_BUDGET, awaited: AWAITED_CHUNKS };
 
 // base './': le jeu est servi depuis un sous-dossier (duo-game:// dans Duo, /jeu/ dans le faux hôte).
 export default defineConfig({
@@ -76,7 +82,7 @@ export default defineConfig({
   plugins: [
     placeLots(),
     withoutProductionNotes(),
-    codeBudget({ chunks: CODE_BUDGET, other: OTHER_CHUNK_BUDGET, startup: STARTUP_BUDGET }),
+    codeBudget({ ...LOTS, startup: STARTUP_BUDGET }),
   ],
   server: { port: 5173 },
   // Aucun petit fichier recopié dans le code (seuil par défaut de Vite: 4 Ko): tous sont servis.

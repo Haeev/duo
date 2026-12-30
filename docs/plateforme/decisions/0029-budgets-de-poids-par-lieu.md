@@ -146,7 +146,7 @@ Décors: 5 Mo pour la ville entière, trois quartiers de plus compris. Fiches: c
 
 ## Amendement du 2026-12-30: le garde-fou pèse les fichiers écrits
 
-Le refus de la fabrication pesait les lots avant que Vite les complète (adresses des lots tardifs): environ 3 200 octets de moins que ce que lit la machine du joueur, au démarrage. Il pèse maintenant les fichiers écrits (`outils/budget-code.ts`), et chaque fabrication imprime « démarrage: N octets écrits en M lots, marge X ». Aucun plafond ne change: la règle est plus sévère. Le refus tombe après l'écriture: `dist/` existe alors, mais la commande sort en erreur; le `dist/` d'une fabrication en erreur ne se publie jamais. Les relevés d'avant cette date, dont le relevé d'origine du démarrage (2 676 346), sont pris avant complétion.
+Le refus de la fabrication pesait les lots avant que Vite les complète (adresses des lots tardifs): environ 3 200 octets de moins que ce que lit la machine du joueur, au démarrage. Il pèse maintenant les fichiers écrits (`outils/budget-code.ts`), et chaque fabrication imprime « démarrage: N octets écrits en M lots, marge X ». Aucun plafond ne change: la règle est plus sévère. Le refus tombe après l'écriture: la commande sort en erreur, et la page d'entrée de `dist/` devient `index.refuse.html`. Sans `index.html`, l'emballage de Duo refuse ce dossier; la fabrication suivante la remet. Les relevés d'avant cette date, dont le relevé d'origine du démarrage (2 676 346), sont pris avant complétion.
 
 ## Amendement du 2026-12-30: le carnet à la demande
 
@@ -177,3 +177,7 @@ Deux décisions du client, questions 73 et 74 du suivi, répondues le 30 décemb
 | limite absolue | aucune | 200 Mo |
 
 Pourquoi 3,5 Mo: la ferme pleine est chiffrée à 67 767 octets, la marge était de 20 756. Pourquoi des parts vérifiées: un lieu trop lourd ne se cache pas derrière les autres. Un lieu monté à moitié n'ouvre pas ses 10 Mo. Les 200 Mo sont une borne, pas un budget: tout relèvement au-delà de 56 Mo plus 10 par lieu demande une raison écrite ici et l'accord du manager.
+
+Le relevé de `tests/poids-paquet.test.ts` nomme un lieu fermé: son budget de fiches est vert sans être éprouvé, il faut monter le lieu pour le mesurer.
+
+Chaque fabrication imprime aussi deux chiffres sans plafond: « avant la première image » (le démarrage et les lots demandés à part que le jeu attend, `AWAITED_CHUNKS` dans `vite.config.ts`) et le poids des feuilles de style. Relevé du 2026-12-30, vérifié dans le navigateur: 6 438 058 octets de code et 219 260 de styles avant la première image, 247 291 de styles en tout. Un plafond serait une décision du client.
