@@ -9,7 +9,7 @@ import { openRequest } from '../simulation/demandes/lecture';
 import { lookRevealed } from '../simulation/regles/apparence';
 import { postureOf } from '../simulation/briques/postures';
 import { isSeen } from './avis-visible';
-import { headBox, stepOffHead, type Box, type Side } from './bulle-action';
+import { headBox, overVillager, stepOffHeads, type Box, type Side } from './bulle-action';
 import { el, icon, setAttr, setText, show, toggle } from './dom';
 import { createStaminaGauge } from './endurance';
 import {
@@ -405,13 +405,13 @@ export function createHud(
   }
 
   /**
-   * Le bas et le milieu de la bulle (px de l'interface): au-dessus de l'objet, écartée de la tête du
-   * joueur. La pointe reste sur l'objet.
+   * Le bas et le milieu de la bulle (px de l'interface): au-dessus de la cible, écartée de ces têtes.
+   * La pointe reste sur la cible.
    */
   function placePrompt(
     at: { readonly x: number; readonly y: number },
     target: string,
-    head: Box | null,
+    heads: readonly Box[],
   ): { x: number; y: number } {
     const zoom = uiZoom();
     const of = `${prompt.className}|${prompt.textContent}|${String(zoom)}`;
@@ -419,16 +419,16 @@ export function createHud(
       promptSize = { of, width: prompt.offsetWidth, height: prompt.offsetHeight };
     const width = promptSize.width * zoom;
     const step =
-      head === null || width === 0
+      width === 0
         ? null
-        : stepOffHead(
+        : stepOffHeads(
             {
               left: at.x - width / 2,
               right: at.x + width / 2,
               top: at.y - promptSize.height * zoom,
               bottom: at.y,
             },
-            head,
+            heads,
             window.innerWidth,
             promptSide?.target === target ? promptSide.side : null,
           );
@@ -669,17 +669,33 @@ export function createHud(
         show(promptWhy, why !== null && why !== '');
         toggle(prompt, 'prompt--no', model?.refusal !== null && model?.refusal !== undefined);
         // Deux réponses font une bulle large: au milieu, en bas, elle ne passe jamais sous l'horloge.
+        const place = world.places[world.common.place];
+        const talker =
+          model?.kind === 'act' && model.villager !== undefined
+            ? place?.villagers[model.villager]
+            : undefined;
+        const height = talker === undefined ? PROMPT_HEIGHT : overVillager(talker.life, world.tick);
         const at =
           model?.kind === 'act' && second === undefined && project !== undefined
-            ? project(model.x, model.y, PROMPT_HEIGHT)
+            ? project(model.x, model.y, height)
             : null;
         toggle(prompt, 'prompt--anchored', at !== null);
         toggle(prompt, 'prompt--blink', now < blinkUntil);
         if (at !== null && project !== undefined) {
-          const place = world.places[world.common.place];
-          const stance = (place && postureOf(place, local)?.kind) ?? 'stand';
+          const headOf = (player: PlayerIndex): Box | null =>
+            headBox(
+              project,
+              world.players[player].body,
+              (place && postureOf(place, player)?.kind) ?? 'stand',
+            );
+          // Sur un habitant, les deux joueurs se tiennent souvent côte à côte: les deux visages comptent.
+          const heads = [headOf(local), talker === undefined ? null : headOf(local === 0 ? 1 : 0)];
           const target = model?.kind === 'act' ? (model.target ?? model.verb) : '';
-          promptAt = placePrompt(at, target, headBox(project, me.body, stance));
+          promptAt = placePrompt(
+            at,
+            target,
+            heads.filter((head) => head !== null),
+          );
           prompt.style.left = `${Math.round(promptAt.x)}px`;
           prompt.style.top = `${Math.round(promptAt.y)}px`;
         } else {
@@ -700,7 +716,7 @@ export function createHud(
           : Math.hypot(asker.body.x - me.body.x, asker.body.y - me.body.y) >
               UI_TUNING.requestBubble.range
             ? null
-            : pinned(asker.body.x, asker.body.y, UI_TUNING.requestBubble.height);
+            : pinned(asker.body.x, asker.body.y, overVillager(asker.life, world.tick));
       show(requestBubble, bubbleAt !== null);
       // Dite à la première approche; elle ne se redit pas chaque fois qu'on repasse.
       if (asked === null && !menu) requestSaid.say('');
