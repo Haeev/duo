@@ -446,6 +446,8 @@ async function start(shown: () => void): Promise<void> {
     installFromFile,
     brokenGames: () => library.brokenDetails(),
     missingGame: (id) => library.missing(id),
+    needsNewerDuo: (id) => library.needsNewerDuo(id),
+    gamesFolder: () => library.folder(),
     recheckGames: () => {
       library.recheck();
     },

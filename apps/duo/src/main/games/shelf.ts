@@ -1,5 +1,6 @@
 // Bibliothèque au lancement: un jeu dont un fichier est tenu par un autre programme (antivirus de
 // Windows) n'est pas un jeu absent. Il se relit jusqu'à ce qu'il se libère, sans rien retélécharger.
+import { compareVersions } from '@duo/paquet';
 import { within } from '../data/safe-write';
 import type { Journal } from '../journal';
 import type { Catalog, GameEntry } from './catalog';
@@ -151,9 +152,18 @@ export class GameShelf {
       this.delay = this.deps.delayMs ?? REREAD_MS;
       this.tries = 0;
     }
-    const read = new Set(catalog.games.map((game) => game.manifest.id));
-    const kept = [...this.shown].filter(([id]) => !read.has(id) && this.mayBeHeld(id));
-    return { ...catalog, games: [...catalog.games, ...kept.map(([, game]) => game)] };
+    const read = new Map(catalog.games.map((game) => [game.manifest.id, game]));
+    const kept = [...this.shown].filter(([id, { manifest }]) => {
+      const found = read.get(id);
+      if (!this.mayBeHeld(id)) return false;
+      // Un fichier tenu un instant ne fait pas revenir à la version, plus ancienne, fournie avec Duo.
+      return (
+        found === undefined ||
+        (!this.isBroken(id) && compareVersions(manifest.version, found.manifest.version) > 0)
+      );
+    });
+    for (const [id, game] of kept) read.set(id, game);
+    return { ...catalog, games: [...read.values()] };
   }
 
   async refresh(): Promise<void> {

@@ -232,7 +232,13 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
   }
   return (
     <Dialog
-      title={notice.kind === 'versions-differ' ? t.arretJeu.titreVersions : t.arretJeu.titre}
+      title={
+        notice.kind === 'versions-differ'
+          ? t.arretJeu.titreVersions
+          : notice.kind === 'game-broken'
+            ? t.arretJeu.titreAbime
+            : t.arretJeu.titre
+      }
       message="M-14"
       back={{ label: t.arretJeu.compris, testId: 'arret-jeu-compris', onClick: dismiss }}
     >
@@ -243,6 +249,10 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
         </>
       ) : notice.kind === 'versions-differ' ? (
         <p data-testid="versions-differentes">{t.arretJeu.versions}</p>
+      ) : notice.kind === 'game-broken' ? (
+        <p data-testid="jeu-trouve-abime">
+          {t.arretJeu.abime(notice.gameName)} {t.abime.sauvegardes}
+        </p>
       ) : (
         <p>
           {t.arretJeu.echecChargement(notice.gameName, notice.where === 'peer' ? peerName : null)}
