@@ -135,7 +135,7 @@ def vache(e: dict, t: Teintes, robe: Robe):
     for x in (-0.055, 0.055):
         for z in (-0.29, -0.42):
             s.morceau([(x - 0.018, 0.49, z - 0.015), (x + 0.018, 0.49, z - 0.015), (x, 0.49, z + 0.02), (x, 0.41, z)], [(0, 1, 3), (1, 2, 3), (2, 0, 3)], "etoffe", fonce)
-    _tete(s, t, robe, e["ident"], (0.0, 1.1, 0.7), 1.18, True, (0.27, 0.085))
+    _tete(s, t, robe, e["ident"], (0.0, 1.1, 0.7), 1.4, True, (0.27, 0.085))
     _queue(s, robe, e["ident"], 1.26, -0.9, 0.75)
     return s
 

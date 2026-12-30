@@ -1,5 +1,5 @@
 # Gabarits de la ferme d'Aubrune (plan: docs/jeux/jeu-1/refonte/carte-aubrune/ferme/).
-# ÉTUDE: rien n'est livré. Les modèles se construisent à part (`etude.sh`), le temps que la session du
+# ÉTUDE: rien n'est livré. Les modèles se construisent à part (`etude_ferme.py`), le temps que la session du
 # poids passe sur les GLB d'Aubrune.
 #
 # Ajouter une vache: une ligne de plus dans `[robes]`. Ajouter un modèle: une entrée `[[modeles]]`, sa
@@ -37,7 +37,7 @@ id = "cow"
 sorte = "vache"
 graine = 5011
 budget = 460
-pourquoi = "vache de 2,6 m du mufle à la queue et 1,37 m au garrot: dos large et plat, hanches saillantes, ventre bas. Vue de haut, c'est la forme du dos et la robe que l'on lit"
+pourquoi = "vache de 2,8 m du mufle à la queue et 1,37 m au garrot: dos large et plat, hanches saillantes, ventre bas. Vue de haut, c'est la forme du dos et la robe que l'on lit"
 
 [[modeles]]
 id = "calf"

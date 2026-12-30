@@ -23,7 +23,7 @@ duo-python assets-src/decors/ferme-aubrune/etude_ferme.py --sortie <dossier> --l
 | `beehives`   | 188       | 240    | 300                  | 13 736 | 12 160                      | deux bancs côte à côte                                                                         |
 | `bee-smoker` | 108       | 120    | absent               | 8 840  | 7 816                       | tenu en main ou posé à la cabane                                                               |
 
-Octets des données de sommets et d'index; le fichier des quatre pèse 94 156 octets, en-têtes compris (9 692 de JSON). Une vache coûte 84 octets par triangle: ses facettes ont chacune leurs sommets.
+Octets des données de sommets et d'index; le fichier des quatre pèse 94 160 octets, en-têtes compris (9 692 de JSON). Une vache coûte 84 octets par triangle: ses facettes ont chacune leurs sommets.
 
 Le veau à part coûte 26 928 octets. Sans lui, la vache réduite à 57 % est gratuite, mais elle se lit comme une vache lointaine: tête petite, pattes courtes, cornes et pis.
 
@@ -43,6 +43,5 @@ Pas de clip ni de squelette: chaque jambe est un fût à part du ventre, hanche 
 - **Sens.** Le modèle regarde le sud (+z), comme toutes les façades. Le plan compte la tête à l'ouest à la rotation 0 et une emprise de 3 x 1: la fiche serait de 1 x 3, et les rotations du plan sont à décaler d'un quart de tour.
 - **Robe en jeu, tête, queue et marche:** codes dans `src/rendu`, non écrits.
 - **L'effacement.** Une bête entre la caméra et le joueur s'efface à 16 %, comme tout décor assez haut (`occultation.ts`): on voit une vache fantôme. Voulu pour un mur, à décider pour une vache.
-- **La tête.** `echelle-tete-118-ou-140.webp`, à côté de la planche: à gauche la tête actuelle, à droite plus grosse (1,40), à côté d'un habitant et d'une clôture.
-- La vache mesure 2,64 m du mufle à la queue, pour 2,5 m au plan: l'encolure a été allongée pour que le mufle touche l'herbe.
+- La vache mesure 2,80 m du mufle à la queue, pour 2,5 m au plan: encolure allongée pour que le mufle touche l'herbe, tête à 1,40 pour se lire de haut (comparée à 1,18 dans `echelle-tete-118-ou-140.webp`, à côté de la planche).
 - `construire.sh`, l'entrée au manifeste et les fiches de meubles viendront à la livraison.
