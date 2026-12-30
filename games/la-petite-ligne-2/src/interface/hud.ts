@@ -26,6 +26,7 @@ import { itemThumb } from './pictos';
 import { readingExtraMs, refusalTime, UI_TUNING } from './reglages';
 import { gameMenuUp, sceneTitleUp } from './haut-de-lecran';
 import { decisionPending } from './rappel-decision';
+import { sideWord } from './cote';
 import { noticeTime } from './temps-avis';
 import { createSpokenZone } from './zone-dite';
 import { fill, TEXTS } from './textes';
@@ -176,6 +177,7 @@ export function createHud(
   const promptSaid = createSpokenZone('bulle-dite');
   const purseSaid = createSpokenZone('bourse-dite');
   const glanceSaid = createSpokenZone('coup-d-oeil-dit');
+  const heldSaid = createSpokenZone('en-main-dit');
   const prompt = el('div', { class: 'prompt', 'aria-hidden': 'true' }, [
     promptKey,
     promptVerb,
@@ -226,6 +228,7 @@ export function createHud(
     promptSaid.node,
     purseSaid.node,
     glanceSaid.node,
+    heldSaid.node,
     notice,
     noticeSaid.node,
     glanceLayer,
@@ -258,6 +261,8 @@ export function createHud(
   let noticeDrawn = '';
   /** L'avis à dire: son texte, depuis quand, et la dernière fois qu'on a regardé s'il se voit. */
   let promptVoice = { invite: '', why: '', refusals: 0, since: -Infinity };
+  /** La case en main, `null`: pas encore lue. */
+  let inHand: number | null = null;
   /** Ce que la bulle a déjà dit. */
   let promptTold = { invite: '', why: '' };
   /** Refus reçus: le même, deux fois, s'entend deux fois. */
@@ -373,6 +378,38 @@ export function createHud(
     promptTold = { invite, why };
   }
 
+  /** Un jeton du coup d'œil tombé sur un texte se range dessous: on lit les deux. */
+  function clearOfNotices(token: HTMLElement): void {
+    if (token.hidden) return;
+    const zoom = Number.parseFloat(root.style.zoom) || 1;
+    for (const node of root.querySelectorAll<HTMLElement>(
+      '.decision-rappel, .notice, .annonce, .scene-title',
+    )) {
+      if (node.hidden) continue;
+      const [a, b] = [token.getBoundingClientRect(), node.getBoundingClientRect()];
+      if (a.left >= b.right || b.left >= a.right || a.top >= b.bottom || b.top >= a.bottom)
+        continue;
+      const top = (Number.parseFloat(token.style.top) || 0) + (b.bottom - a.top) / zoom + 8;
+      token.style.top = `${String(Math.round(top))}px`;
+    }
+  }
+
+  /** L'objet pris en main, quand le joueur change de case: pas à chaque pile qui bouge. */
+  function sayHeld(world: ReadonlyWorld, local: PlayerIndex): void {
+    const me = world.players[local];
+    const now = me.selected ?? -1;
+    if (now === inHand) return;
+    const start = inHand === null;
+    inHand = now;
+    if (start) return;
+    const model = slotModel(content, me.toolbar[now] ?? null);
+    heldSaid.say(
+      model === null
+        ? `${TEXTS.toolbar.empty}.`
+        : `${fill(TEXTS.notebook.slotLabel, { objet: model.name, n: model.count, max: model.limit })}.`,
+    );
+  }
+
   /**
    * La voix part avec l'image: l'avis se dit quand il se voit (fenêtre devant, rien par-dessus, menu
    * d'Échap fermé), une fois. L'avis d'une décision ouverte se tait: le rappel, qui le suit, la dit
@@ -447,6 +484,7 @@ export function createHud(
       const model = slotModel(content, stack);
       const slot = el('div', {
         class: `slot${model === null ? ' slot--empty' : ''}${me.selected === index ? ' slot--held' : ''}`,
+        role: 'img',
         'aria-label': model === null ? TEXTS.toolbar.empty : model.name,
       });
       slot.append(el('span', { class: 'slot__key', text: keyLabel(`Digit${index + 1}`) }));
@@ -534,6 +572,7 @@ export function createHud(
 
       const signature = toolbarSignature(world, local);
       fold.update(now, signature);
+      sayHeld(world, local);
       if (signature !== toolbarDrawn) {
         drawToolbar(world, local);
         toolbarDrawn = signature;
@@ -643,6 +682,7 @@ export function createHud(
       noticeBottom = bottom;
 
       show(glanceLayer, glancing && !menu);
+      noticeTime.glancing = glancing && !menu;
       if (!glancing || menu) glanceSaid.say('');
       if (glancing) {
         const other = world.players[local === 0 ? 1 : 0];
@@ -669,11 +709,17 @@ export function createHud(
           otherToken.style.top = `${Math.round(h / 2 - Math.cos(dir.angle) * (h / 2 - 70))}px`;
         }
         const target = f.questTarget ?? null;
+        let goal = '';
         show(quest, target !== null);
         if (target !== null) {
           quest.setAttribute('aria-label', target.label);
           quest.title = target.label;
           const qDir = otherDirection(me.body, { x: target.x, y: target.y }, yaw);
+          goal = fill(TEXTS.glance.questSaid, {
+            quoi: target.label,
+            cote: sideWord(qDir.angle),
+            n: Math.round(qDir.distance),
+          });
           const onScreen = project?.(target.x, target.y, TOKEN_HEIGHT) ?? null;
           if (onScreen !== null) {
             quest.style.left = `${Math.round(onScreen.x)}px`;
@@ -685,12 +731,19 @@ export function createHud(
             quest.style.top = `${Math.round(h / 2 - Math.cos(qDir.angle) * (h / 2 - 70))}px`;
           }
         }
+        for (const token of [otherToken, quest]) clearOfNotices(token);
         // Dit une fois en s'ouvrant: l'autre joueur, l'objectif, les besoins; les mètres défilent ensuite.
         if (!menu && glanceSaid.node.textContent === '')
           glanceSaid.say(
             [
-              label?.textContent ?? '',
-              target?.label ?? '',
+              away === null
+                ? fill(TEXTS.glance.otherSaid, {
+                    nom: other.name,
+                    cote: sideWord(dir.angle),
+                    n: Math.round(dir.distance),
+                  })
+                : (label?.textContent ?? ''),
+              goal,
               ...medallions.map((node) => node.getAttribute('aria-label') ?? ''),
             ]
               .filter((part) => part !== '')
@@ -764,6 +817,7 @@ export function createHud(
       promptSaid.node.remove();
       purseSaid.node.remove();
       glanceSaid.node.remove();
+      heldSaid.node.remove();
       notice.remove();
       noticeSaid.node.remove();
       glanceLayer.remove();

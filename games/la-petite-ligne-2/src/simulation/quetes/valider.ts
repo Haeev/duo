@@ -25,7 +25,6 @@ import { archiveFacts, ARCHIVE_FACT_HEAD } from '../rapprochements/faits';
 import { serviceFacts, SERVICE_FACT_HEAD } from '../service/faits';
 import { tram } from '../tramway/porte';
 import { playerFactKey } from '../regles/memoire';
-import { cooksKeyFits, isDish } from './auteurs';
 import { isStoryCondition } from './conditions';
 import { decisionKey, previousDecisionKey } from './decisions';
 import { OBJECTIVE_TOKENS, objectiveTokens } from './lecture';
@@ -355,11 +354,6 @@ function checkCondition(env: Env, c: StepCondition, at: string, scope: StepScope
   switch (c.type) {
     case 'deliver':
       if (!(c.item in env.content.items)) problems.push(`${at}: objet inconnu « ${c.item} »`);
-      // Ses cuisiniers se retiennent sous `plat-<objet>`, qui doit rester une clé permise.
-      if (isDish(env.content, c.item) && !cooksKeyFits(c.item))
-        problems.push(
-          `${at}: plat « ${c.item} » au nom trop long pour une remise: \`plat-${c.item}\` dépasse une clé permise`,
-        );
       if (!hasVillager(place, c.villager))
         problems.push(`${at}: habitant inconnu « ${c.villager} »`);
       else if (!place.dialogues.some((d) => d.villager === c.villager))

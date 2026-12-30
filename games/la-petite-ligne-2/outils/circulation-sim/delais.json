@@ -1,0 +1,56 @@
+[
+  {
+    "x": 181,
+    "y": 354.3,
+    "lieu": "rue du Buffet (181; 354)",
+    "secondes": 5.5
+  },
+  {
+    "x": 193,
+    "y": 378.8265697137581,
+    "lieu": "boulevard (193; 379)",
+    "secondes": 5
+  },
+  {
+    "x": 122.7603251989623,
+    "y": 417.5092743261663,
+    "lieu": "carrefour de la Lampisterie (123; 418)",
+    "secondes": 7.25
+  },
+  {
+    "x": 125.55122864265927,
+    "y": 391.1,
+    "lieu": "Lampisterie (126; 391)",
+    "secondes": 8
+  },
+  {
+    "x": 89,
+    "y": 414.8619293333333,
+    "lieu": "rue du Terminus (89; 415)",
+    "secondes": 5
+  },
+  {
+    "x": 118.32195590711227,
+    "y": 380.00824612895065,
+    "lieu": "place de la Gare (118; 380)",
+    "secondes": 8
+  },
+  {
+    "x": 50.516179236043094,
+    "y": 329.2325279106808,
+    "lieu": "rue de la Compagnie (51; 329)",
+    "secondes": 5
+  },
+  {
+    "x": 88.0033415521245,
+    "y": 330.20428756231496,
+    "lieu": "rue de la Compagnie (88; 330)",
+    "secondes": 5.5
+  },
+  {
+    "x": 47.10088031200897,
+    "y": 414.9046299086098,
+    "lieu": "rue du Terminus (47; 415)",
+    "secondes": 5
+  }
+]

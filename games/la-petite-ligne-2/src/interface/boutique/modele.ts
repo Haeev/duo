@@ -303,7 +303,7 @@ export function shopModel(
     const useChest = chest === 'always' || (chest === 'optional' && ui.chest);
     const unit = tile.unit ?? 0;
     let max = 0;
-    // Un étal qui n'a plus rien le dit d'abord, puis l'argent, puis la part, puis les poches.
+    // L'ordre des refus de la simulation (`commerces/index.ts`): le rayon, la part, les poches, l'argent.
     let blocked =
       tile.state === 'refused'
         ? 'not-wanted'
@@ -317,8 +317,8 @@ export function shopModel(
         const wallet = world.players[me].money + (useChest ? world.common.chest : 0);
         const free = room(content, world, me, tile.item);
         const share = line === undefined ? 0 : shareLeft({ content, world }, shop, line, me);
-        if (tile.state === 'ok' && share <= 0) blocked = 'share-taken';
-        else if (tile.state === 'ok' && free <= 0) blocked = 'pockets-full';
+        if (tile.state !== 'out-of-stock' && share <= 0) blocked = 'share-taken';
+        else if (tile.state !== 'out-of-stock' && free <= 0) blocked = 'pockets-full';
         max = Math.min(tile.stock ?? SHOP_TUNING.maxCount, free, share, Math.floor(wallet / unit));
       } else {
         const cap = capLeft({ content, world }, shop);

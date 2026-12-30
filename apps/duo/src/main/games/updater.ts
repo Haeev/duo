@@ -11,8 +11,8 @@
 // l'interface, et le téléchargement continue dans un salon (seule une partie
 // l'interrompt) pour que le salon montre la progression.
 import { createHash } from 'node:crypto';
-import { createWriteStream } from 'node:fs';
-import { mkdir, rename, rm } from 'node:fs/promises';
+import { createReadStream, createWriteStream } from 'node:fs';
+import { mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -25,6 +25,7 @@ import {
   type CatalogueEntry,
 } from '@duo/paquet';
 import type { GameUpdateView, UpdateCheckView } from '../../shared/updates';
+import { watch, withRetries } from '../data/safe-write';
 import type { Journal } from '../journal';
 import type { InstallOutcome, InstallRequest } from './installer';
 import { bridgeCovers } from './manifest';
@@ -60,7 +61,7 @@ export interface UpdaterDeps {
   /** Jeu abîmé: la même version le répare. */
   readonly isBroken?: (id: string) => boolean;
   /** L'installateur a trouvé ce jeu déjà là: la bibliothèque ne le montrait peut-être pas. */
-  readonly onPresent?: (id: string) => Promise<void> | void;
+  readonly onPresent?: (id: string, version: string) => Promise<void> | void;
   readonly onInstalled: (outcome: Extract<InstallOutcome, { ok: true }>) => Promise<void> | void;
   readonly journal: Journal;
   readonly retryDelaysMs?: readonly number[];
@@ -103,7 +104,7 @@ export class GameUpdater {
   private readonly statuses = new Map<string, GameUpdateView>();
   private readonly doneTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private lastCheckAt: number | null = null;
-  /** Paquets téléchargés qui n'ont pas pu réparer leur jeu. */
+  /** Paquets qui ont déjà servi à réparer leur jeu, ou n'ont pas pu: pas deux fois sans qu'on le demande. */
   private readonly useless = new Set<string>();
 
   constructor(private readonly deps: UpdaterDeps) {}
@@ -152,6 +153,13 @@ export class GameUpdater {
   /** Bouton « Réessayer »: nouvelle recherche tout de suite. */
   retry(): Promise<CheckResult> {
     this.failures = 0;
+    this.useless.clear();
+    return this.check();
+  }
+
+  /** Recherche qui tient compte de ce qui vient de changer: celle en cours l'ignorait peut-être. */
+  async checkAnew(): Promise<CheckResult> {
+    await this.running?.catch(() => undefined);
     return this.check();
   }
 
@@ -260,8 +268,15 @@ export class GameUpdater {
       if (this.deps.isHeld?.(entry.id) === true) return false;
       return newer && bridgeCovers(entry.manifeste.sdk) && this.deps.allowUrl(entry.url);
     });
+    await this.sweepIncoming(wanted);
     for (const [id, status] of this.statuses) {
-      if (status.kind !== 'done' && !wanted.some((entry) => entry.id === id)) {
+      // Écarté après un essai, le jeu manque toujours: l'échec, et « Réessayer », restent affichés.
+      const stays =
+        status.kind === 'done' ||
+        (status.kind === 'failed' &&
+          this.deps.isBroken?.(id) === true &&
+          this.useless.has(`${id}@${status.version}`));
+      if (!stays && !wanted.some((entry) => entry.id === id)) {
         this.statuses.delete(id);
       }
     }
@@ -307,13 +322,18 @@ export class GameUpdater {
         return { kind: 'deferred' };
       }
       this.setStatus(entry.id, { kind: 'installing', version: entry.version });
+      const mends = this.deps.isBroken?.(entry.id) === true;
       const outcome = await this.deps.install({
         archive,
         move: true,
         expected: { id: entry.id, version: entry.version },
         ...(entry.sha256 === undefined ? {} : { sha256: entry.sha256 }),
       });
-      await rm(archive, { force: true });
+      // Fichier tenu ou disque plein un instant: le paquet, bon, resservira au prochain essai.
+      const passing = !outcome.ok && outcome.reason === 'io';
+      if (!passing) await rm(archive, { force: true }).catch(() => undefined);
+      // Un antivirus peut reprendre le même fichier après chaque pose: une fois suffit.
+      if (mends && !passing) this.useless.add(`${entry.id}@${entry.version}`);
       if (outcome.ok) {
         installed += 1;
         this.deps.journal.write('info', 'games', 'game-installed', {
@@ -322,14 +342,16 @@ export class GameUpdater {
           previous: outcome.previous,
         });
         await this.deps.onInstalled(outcome);
-        this.setStatus(entry.id, { kind: 'done', version: entry.version });
+        this.setStatus(
+          entry.id,
+          this.deps.isBroken?.(entry.id) === true
+            ? { kind: 'failed', version: entry.version, playAnyway, cause: 'install' }
+            : { kind: 'done', version: entry.version },
+        );
       } else if (outcome.reason === 'not-newer') {
-        await this.deps.onPresent?.(entry.id);
+        await this.deps.onPresent?.(entry.id, outcome.version);
         this.setStatus(entry.id, null);
       } else {
-        // Un jeu abîmé qui refuse encore ce paquet le refusera à chaque fois: une fois par lancement.
-        if (this.deps.isBroken?.(entry.id) === true)
-          this.useless.add(`${entry.id}@${entry.version}`);
         this.setStatus(entry.id, {
           kind: 'failed',
           version: entry.version,
@@ -364,10 +386,32 @@ export class GameUpdater {
     return parsed.entries;
   }
 
+  /** Paquets gardés pour un essai de plus, et dont plus personne ne veut. */
+  private async sweepIncoming(wanted: readonly CatalogueEntry[]): Promise<void> {
+    const keep = new Set(wanted.map((entry) => packageFileName(entry.id, entry.version)));
+    for (const name of await readdir(this.deps.incomingDir).catch((): string[] => []))
+      if (!keep.has(name))
+        await rm(path.join(this.deps.incomingDir, name), { force: true }).catch(() => undefined);
+  }
+
+  /** Déjà reçu, entier, et resté là faute d'avoir pu s'installer. */
+  private async received(entry: CatalogueEntry, file: string): Promise<boolean> {
+    if (entry.sha256 === undefined) return false;
+    try {
+      if ((await stat(file)).size !== entry.taille) return false;
+      const hash = createHash('sha256');
+      await pipeline(createReadStream(file), hash);
+      return hash.digest('hex') === entry.sha256;
+    } catch {
+      return false;
+    }
+  }
+
   /** Télécharge un paquet dans `.incoming`, contrôle sa taille et son empreinte. */
   private async download(entry: CatalogueEntry): Promise<string> {
     await mkdir(this.deps.incomingDir, { recursive: true });
     const target = path.join(this.deps.incomingDir, packageFileName(entry.id, entry.version));
+    if (await watch(this.received(entry, target))) return target;
     const partial = `${target}.part`;
     const controller = new AbortController();
     this.abort = controller;
@@ -404,10 +448,12 @@ export class GameUpdater {
           callback(null, chunk);
         },
       });
-      await pipeline(
-        Readable.fromWeb(response.body as WebReadableStream<Uint8Array>),
-        meter,
-        createWriteStream(partial),
+      await watch(
+        pipeline(
+          Readable.fromWeb(response.body as WebReadableStream<Uint8Array>),
+          meter,
+          createWriteStream(partial),
+        ),
       );
       if (received !== entry.taille)
         throw new Error(`${received} octets reçus, ${entry.taille} attendus`);
@@ -422,7 +468,7 @@ export class GameUpdater {
       } else if (digest !== entry.sha256) {
         throw new IntegrityError(`empreinte SHA-256 ${digest}, ${entry.sha256} attendue`);
       }
-      await rename(partial, target);
+      await withRetries(() => rename(partial, target));
       return target;
     } catch (error) {
       await rm(partial, { force: true });

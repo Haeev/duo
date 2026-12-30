@@ -53,7 +53,7 @@ describe.skipIf(!available)('écran de boutique: tronc et sac plein', () => {
     keys: string[],
     money: number,
     bag: 'vide' | 'plein',
-  ): Promise<{ sent: unknown[]; said: string; why: string }> {
+  ): Promise<{ sent: unknown[]; said: string; why: string; read: string }> {
     const files = trunkFiles();
     const sim = newSim(loadContent(files));
     const me = sim.world.players[0];
@@ -101,7 +101,7 @@ describe.skipIf(!available)('écran de boutique: tronc et sac plein', () => {
           screen.frame(world, 0, 11);
         }
         const text = (query: string): string => document.querySelector(query)?.textContent ?? '';
-        return { sent, said: text('.shop-say'), why: text('.shop-why') };
+        return { sent, said: text('.shop-say'), why: text('.shop-why'), read: text('.shop-page') };
       },
       { files, world: sim.world, shop, keys },
     );
@@ -130,7 +130,10 @@ describe.skipIf(!available)('écran de boutique: tronc et sac plein', () => {
     expect(said).toBe('Personne ne surveille: prends, et paie au tronc.');
     const after = await press('tronc-factice', ['achat'], 100, 'vide');
     expect(after.said).toBe('Merci pour la boîte.');
+    // La une n'attend pas la fin du merci, et reste après lui (VC02).
+    expect(after.read).toBe('La une du premier jour.');
     const read = await press('tronc-factice', ['achat', 'attente'], 100, 'vide');
-    expect(read.said).toBe('La une du premier jour.');
+    expect(read.said).toBe('Personne ne surveille: prends, et paie au tronc.');
+    expect(read.read).toBe('La une du premier jour.');
   });
 });

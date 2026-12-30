@@ -297,6 +297,10 @@ export function createLiaison(options: LiaisonOptions): Liaison {
     if (store.held?.() === true) {
       heldChecks += 1;
       if (heldChecks === HELD_CHECKS) options.onMemoryHeld?.(true);
+    } else if (store.spoilt?.() === true) {
+      // Libéré, mais abîmé: refait, et l'avis attend cette écriture pour le dire.
+      heldChecks = 0;
+      if (writing === 0 && !unwritten) persist();
     } else {
       if (heldChecks >= HELD_CHECKS) options.onMemoryHeld?.(false);
       heldChecks = 0;
@@ -560,8 +564,16 @@ export function createLiaison(options: LiaisonOptions): Liaison {
       }
       const problems: string[] = [];
       // Écoute TCP d'abord: c'est elle qui déclenche l'alerte du pare-feu de Windows (ADR 0008).
-      await listenWithFallback(problems);
-      await bindUdp(problems);
+      // Duo peut se fermer pendant chacune de ces attentes: ce qu'elle a ouvert se referme.
+      if (isStarted()) await listenWithFallback(problems);
+      if (isStarted()) await bindUdp(problems);
+      if (!isStarted()) {
+        await server?.close();
+        server = null;
+        socket?.close();
+        socket = null;
+        return { tcpPort: null, udpPort: null, problems };
+      }
       if (socket !== null) discovery.start(socket);
       timers.push(
         every(

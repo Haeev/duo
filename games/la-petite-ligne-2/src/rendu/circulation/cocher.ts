@@ -3,19 +3,22 @@
  * toutes, rênes en main, et fondue dans la géométrie du fiacre: aucun appel de dessin de plus. Au
  * repos, le fiacre garde sa géométrie d'origine, siège vide. Repère du modèle: +z vers l'avant (m).
  */
-import { BufferAttribute, BufferGeometry, Color } from 'three';
+import { BoxGeometry, BufferAttribute, BufferGeometry, Color } from 'three';
 import { CROWD_PART } from '../foule/nuanceur';
 import { CROWD_LOOK } from '../foule/reglages';
 import { crowdSilhouette } from '../foule/silhouette';
 
-/** Cotes lues dans `assets-src/decors/mobilier-ville/ville.py`, `fiacre`: coussin, repose-pieds, mors. */
+/** Cotes lues dans `assets-src/decors/mobilier-ville/ville.py`, `fiacre`: coussin, coffre, mors. */
 export const COACHMAN = {
-  /** Hanche: au-dessus du coussin (1,65 m), près de son bord avant. */
-  hip: { y: 1.72, z: -0.46 },
-  /** Un siège haut: la cuisse descend plus qu'elle ne s'avance (radians depuis la verticale). */
-  thigh: 0.55,
-  /** Dessus du repose-pieds. */
-  board: 0.69,
+  /** Hanche: une demi-cuisse au-dessus du coussin (1,65 m), au milieu de sa profondeur. */
+  hip: { y: 1.73, z: -0.61 },
+  /** La cuisse s'avance sur le coussin, le genou un peu plus bas (radians depuis la verticale). */
+  thigh: 1.34,
+  /**
+   * Planche de pieds, fixée au coffre du siège: le marchepied du modèle est à 1 m sous le coussin,
+   * plus bas que ses jambes. Son dessus est sous la semelle, calculé; elle s'arrête avant la croupe.
+   */
+  board: { half: 0.44, back: -0.45, front: -0.05, thick: 0.05, color: '#3b2f2a' },
   /** Bras tendus vers les rênes, depuis la verticale (radians). */
   arms: 1.05,
   reins: { width: 0.018, bit: { x: 0.09, y: 1.62, z: 2.3 }, color: '#3a2c22' },
@@ -62,7 +65,8 @@ export function coachman(): { positions: number[]; normals: number[]; colors: nu
     let ny = normal.getY(i);
     let nz = normal.getZ(i);
     if (part === CROWD_PART.leftShin || part === CROWD_PART.rightShin) {
-      y = COACHMAN.board + (y / body.knee) * (kneeY - COACHMAN.board);
+      // Le tibia pend droit du genou, à sa longueur.
+      y += kneeY - body.knee;
       z += kneeZ;
     } else {
       let pivot: number = body.hip;
@@ -84,8 +88,22 @@ export function coachman(): { positions: number[]; normals: number[]; colors: nu
     colors.push(color.r, color.g, color.b);
   }
   source.dispose();
+  footboard(kneeY - body.knee, positions, normals, colors);
   reins(positions, normals, colors);
   return { positions, normals, colors };
+}
+
+/** La planche où il pose les pieds, son dessus à la hauteur `top`. */
+function footboard(top: number, positions: number[], normals: number[], colors: number[]): void {
+  const { half, back, front, thick, color } = COACHMAN.board;
+  const plank = new BoxGeometry(half * 2, thick, front - back).toNonIndexed();
+  plank.translate(0, top - thick / 2, (front + back) / 2);
+  const tone = new Color(color);
+  positions.push(...plank.getAttribute('position').array);
+  normals.push(...plank.getAttribute('normal').array);
+  for (let i = 0; i < plank.getAttribute('position').count; i++)
+    colors.push(tone.r, tone.g, tone.b);
+  plank.dispose();
 }
 
 /** Deux rênes, des mains au mors: un ruban plat chacune, vu des deux côtés. */

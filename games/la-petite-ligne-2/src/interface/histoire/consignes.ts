@@ -18,7 +18,8 @@ import { watchKeys } from '../clavier-perdu';
 import { el, setAttr, setText, toggle } from '../dom';
 import type { ProjectToScreen } from '../hud';
 import { fill } from '../textes';
-import { createSpokenZone } from '../zone-dite';
+import { closed, createSpokenZone } from '../zone-dite';
+import { sideWord } from '../cote';
 import type { SceneCardModel, RowState, SceneRowModel } from './modele';
 import { createNotices } from './annonces';
 import { answers, shownProgress, shownState } from './echo';
@@ -133,6 +134,8 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   };
   const doneBy = new Set<PlayerIndex>();
   let visible = false;
+  /** Le chemin dit au début de ce temps. */
+  let way = { key: '', text: '' };
 
   function showNotice(now: number): void {
     const text = notices.frame(now);
@@ -354,13 +357,24 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     if (!showMessage && message.textContent !== '') message.textContent = '';
     // Sous le carnet ou une conversation, rien de neuf ne se dit: au retour.
     if (busy()) return;
-    cardSaid.say(ensemble ? T.togetherNow : showMessage ? message.textContent : cardText(m));
+    cardSaid.say(
+      ensemble
+        ? T.togetherNow
+        : showMessage
+          ? closed(message.textContent)
+          : cardText(m, forcedDone),
+    );
   }
 
   /** La consigne de ce joueur, pour un lecteur d'écran: son rôle, quoi faire, avec quelle touche. */
-  function cardText(m: SceneCardModel): string {
+  function cardText(m: SceneCardModel, forcedDone: boolean): string {
     const row = m.rows.find((r) => r.who === 'me');
     const gesture = row?.gesture ?? null;
+    const mate = m.rows.find((r) => r.who === 'other')?.name ?? '';
+    const together =
+      m.together !== null && m.hasGesture ? closed(fill(T.togetherWait, { nom: mate })) : '';
+    if (gesture !== null && (forcedDone || row?.done === true))
+      return `${closed(T.done)} ${together}`.trim();
     const does =
       gesture === null
         ? ''
@@ -375,12 +389,44 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       m.roleName === null ? '' : fill(T.role, { role: m.roleName }),
       row?.text ?? '',
       does,
+      wayText(m),
       ...(gesture?.options ?? []).map((o, i) => `${keyLabel(`Digit${String(i + 1)}`)}\u00a0: ${o}`),
       m.note ?? '',
+      together,
     ]
       .filter((part) => part !== '')
-      .map((part) => (/[.!?…»]$/u.test(part) ? part : `${part}.`))
+      .map(closed)
       .join(' ');
+  }
+
+  /**
+   * Où aller faire son geste: le côté et la distance au début de ce temps, puis « tu y es ». Les
+   * mètres qui défilent ne se redisent pas.
+   */
+  function wayText(m: SceneCardModel): string {
+    const target = m.rows.find((r) => r.who === 'me')?.gesture?.target ?? null;
+    if (target === null || latest === null) return '';
+    const key = `${m.scene}:${String(m.beat)}`;
+    if (target.distance <= target.radius) {
+      way = { key, text: '' };
+      return T.there;
+    }
+    if (way.key !== key || way.text === '') {
+      const { body } = latest.world.players[latest.me];
+      const [from, to] = [
+        projectToScreen?.(body.x, body.y, 0) ?? null,
+        projectToScreen?.(target.x, target.y, 0) ?? null,
+      ];
+      const angle =
+        from !== null && to !== null
+          ? Math.atan2(to.x - from.x, from.y - to.y)
+          : Math.atan2(target.x - body.x, body.y - target.y);
+      way = {
+        key,
+        text: fill(T.way, { cote: sideWord(angle), n: Math.max(1, Math.round(target.distance)) }),
+      };
+    }
+    return way.text;
   }
 
   function placePin(m: SceneCardModel, forcedDone: boolean): void {
@@ -561,6 +607,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       } else if (event.state === 'lost' || event.state === 'expired') {
         doneBy.delete(event.player);
         successUntil = 0;
+        cardSaid.say('');
         const text =
           event.state === 'lost'
             ? T.events.lost

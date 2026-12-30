@@ -721,3 +721,15 @@
   font-weight: 700;
   rotate: none;
 }
+
+/* Ce qu'on lit d'un article payé au tronc (la une du jour): à demeure sous son nom. */
+.lpl-ui .shop-page {
+  margin: 0;
+  max-width: 18rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--paper-sunken);
+  border: 0.0625rem solid var(--line);
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}

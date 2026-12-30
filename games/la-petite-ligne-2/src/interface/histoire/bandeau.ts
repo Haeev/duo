@@ -15,7 +15,7 @@ import { el, setText, show, toggle } from '../dom';
 import type { paginate, Typewriter } from '../modeles';
 import type { portraitMarkup, silhouettePortraitMarkup } from '../portrait';
 import { TEXTS, fill } from '../textes';
-import { createSpokenZone } from '../zone-dite';
+import { closed, createSpokenZone } from '../zone-dite';
 import type { SceneLineModel, SceneScreenModel } from './modele';
 import { HISTOIRE_SETTINGS } from './reglages';
 import { HISTOIRE_TEXTS } from './textes';
@@ -104,10 +104,11 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
   const text = el('p', { class: 'dlg__text' });
   const said = createSpokenZone('replique-dite');
   const titleSaid = createSpokenZone('titre-dit');
+  const otherSaid = createSpokenZone('autre-dit');
   const reads = el('ul', { class: 'scene-line__reads' });
   const nextKey = el('span', { class: 'key' });
   const next = el('div', { class: 'dlg__next' }, [nextKey, el('i')]);
-  const wait = el('p', { class: 'scene-line__wait', 'aria-live': 'polite' });
+  const wait = el('p', { class: 'scene-line__wait' });
   const band = el('section', { class: 'dlg scene-line', 'aria-label': T.label }, [
     bust,
     mark,
@@ -123,13 +124,13 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
 
   const otherTitle = el('b');
   const otherHint = el('span');
-  const otherCard = el('div', { class: 'scene-other', role: 'status' }, [
+  const otherCard = el('div', { class: 'scene-other', 'aria-hidden': 'true' }, [
     el('i', { class: 'token token--other', 'aria-hidden': 'true' }),
     el('span', { class: 'scene-other__text' }, [otherTitle, otherHint]),
   ]);
 
   const layer = el('div', { class: 'scene-say' }, [title, otherCard, band]);
-  root.append(layer, said.node, titleSaid.node);
+  root.append(layer, said.node, titleSaid.node, otherSaid.node);
   band.hidden = true;
   otherCard.hidden = true;
   title.hidden = true;
@@ -235,6 +236,7 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
     toggle(band, 'scene-line--waiting', waiting);
     setText(wait, waiting ? fill(T.waiting, { nom: otherName }) : '');
     show(wait, waiting);
+    otherSaid.say(waiting ? closed(wait.textContent) : '');
   }
 
   /** Espace, Entrée ou clic: tout afficher, page suivante, puis « lu ». */
@@ -267,6 +269,7 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
     }
     bandShown = false;
     otherCard.hidden = true;
+    otherSaid.say('');
   }
 
   return {
@@ -320,6 +323,7 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
         setText(otherTitle, fill(T.otherOnly, { nom: model.otherName }));
         setText(otherHint, fill(T.otherOnlyHint, { nom: model.otherName }));
         show(otherCard, true);
+        otherSaid.say(`${closed(otherTitle.textContent)} ${closed(otherHint.textContent)}`);
         return;
       }
       otherCard.hidden = true;
@@ -354,6 +358,7 @@ export function createSceneBand(options: SceneLineOptions, tools: SceneBandTools
       layer.remove();
       said.node.remove();
       titleSaid.node.remove();
+      otherSaid.node.remove();
     },
   };
 }

@@ -15,6 +15,7 @@ import { SIM_HZ } from '../src/simulation/noyau/constantes';
 import { sceneKey } from '../src/simulation/quetes/faits';
 import { gameContent, newSim } from './aides';
 import { cutBench } from './aides-coupure';
+import { soundSeconds } from './aides-oreille';
 import { fakeAudio, fakeLoad, fakeRandom } from './aides-regie';
 
 const content = gameContent();
@@ -182,7 +183,7 @@ describe('la descente du train (IQ02)', () => {
     await heard.frames(16);
     const themes = heard.jingles().filter(({ file }) => file === THEME);
     expect(themes).toHaveLength(1);
-    const brake = 7; // `train-arrive.ogg`
+    const brake = soundSeconds('train-arrive');
     expect((themes[0]?.from ?? 0) - landed).toBeGreaterThanOrEqual(brake - 0.1);
     expect((themes[0]?.from ?? 0) - landed).toBeLessThan(brake + 1);
     const air = heard.parts.find(({ file }) => file.includes('bourg-matin'));
