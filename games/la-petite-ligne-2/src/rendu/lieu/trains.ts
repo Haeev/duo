@@ -60,6 +60,7 @@ interface VehicleView {
   /** Inscrit à l'occultation: une caisse devant un joueur se fond, comme un bâtiment. */
   occluding: boolean;
   readonly height: number;
+  readonly triangles: number;
   readonly light: DecorManifest['models'][string]['light'] | undefined;
   readonly lamp: TrainLamp | null;
   readonly min: { x: number; y: number; z: number };
@@ -70,7 +71,7 @@ interface VehicleView {
 export interface TrainStats {
   /** Véhicules à l'écran (posés et visibles). */
   vehicles: number;
-  /** Triangles des véhicules posés, d'après le manifeste. */
+  /** Triangles des véhicules posés, comptés dans leur géométrie. */
   triangles: number;
 }
 
@@ -94,18 +95,29 @@ export function buildVehicleBody(
     width: TRAIN_LOOK.standInWidth,
     height: TRAIN_LOOK.standInHeight,
   },
-): { object: Object3D; delivered: boolean } {
+): { object: Object3D; delivered: boolean; triangles: number } {
   const model = models?.instantiate(vehicle.model, key) ?? null;
-  if (model !== null)
-    return {
-      object: materials.ink === null ? model : inkifyModel(model, materials.ink),
-      delivered: true,
-    };
+  if (model !== null) {
+    const object = materials.ink === null ? model : inkifyModel(model, materials.ink);
+    return { object, delivered: true, triangles: trianglesIn(object) };
+  }
   const length = vehicle.front + vehicle.back;
   const geometry = tracker.track(new BoxGeometry(standIn.width, standIn.height, length));
   geometry.translate(0, standIn.height / 2, (vehicle.front - vehicle.back) / 2);
   if (materials.ink !== null) inkTag(geometry, { layer: LAYER.plain });
-  return { object: new Mesh(geometry, materials.standIn), delivered: false };
+  const object = new Mesh(geometry, materials.standIn);
+  return { object, delivered: false, triangles: trianglesIn(object) };
+}
+
+/** Triangles de tout ce que porte cet objet. */
+export function trianglesIn(object: Object3D): number {
+  let count = 0;
+  object.traverse((child) => {
+    if (!isMesh(child)) return;
+    const { index, attributes } = child.geometry;
+    count += (index?.count ?? attributes.position?.count ?? 0) / 3;
+  });
+  return count;
 }
 
 interface Box3Like {
@@ -195,7 +207,7 @@ export class TrainLayer {
   private build(key: string, vehicle: { model: string; front: number; back: number }): void {
     const sheet = this.manifest.models[vehicle.model];
     // Sans modèle livré: une caisse provisoire aux mesures de la rame, jamais un trou.
-    const { object, delivered } = buildVehicleBody(
+    const { object, delivered, triangles } = buildVehicleBody(
       this.models,
       this.materials,
       this.tracker,
@@ -239,6 +251,7 @@ export class TrainLayer {
       fadable: new Fadable(object, this.glowColor),
       occluding: false,
       height,
+      triangles,
       light,
       lamp,
       min: { x: 0, y: 0, z: 0 },
@@ -315,7 +328,7 @@ export class TrainLayer {
     object.rotation.y = vehicle.yaw;
     view.shown = true;
     this.stats.vehicles += 1;
-    this.stats.triangles += this.manifest.models[vehicle.model]?.triangles ?? 12;
+    this.stats.triangles += view.triangles;
     const sin = Math.sin(vehicle.yaw);
     const cos = Math.cos(vehicle.yaw);
     if (view.lamp !== null && view.light !== undefined) {

@@ -20,6 +20,7 @@ import { idleInput, type Intent, type StepInput } from '../src/simulation/noyau/
 import type { GameEvent } from '../src/simulation/noyau/evenements';
 import { step, type Sim } from '../src/simulation/noyau/pas';
 import { recall, remember } from '../src/simulation/regles/memoire';
+import { TEXTS } from '../src/interface/textes';
 import { createVehicleGauge } from '../src/interface/vehicule';
 import { plan } from '../outils/nouveau';
 import { fileURLToPath } from 'node:url';
@@ -312,6 +313,12 @@ describe('course: gabarit', () => {
     };
     look();
     expect(heard[0]).toContain(content.places.aubrune?.races[RACE]?.lines.rule);
+    // Les touches, une fois; un menu passé devant ne fait rien redire (CH08, DK01).
+    expect(heard[0]).toContain(TEXTS.vehicle.pump);
+    gauge.frame(0, sim.world, 0, true);
+    look();
+    expect(heard).toHaveLength(2);
+    expect(heard.pop()).toBe('');
     expect(page.body.querySelector('.rail')?.getAttribute('role')).toBe('group');
     tick(sim, [{ player: 0, intent: TOGGLE }]);
     look();

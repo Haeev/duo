@@ -47,7 +47,7 @@ export interface ShopTile {
   /** Encore en rayon (`null`: sans limite), onglet Acheter. */
   readonly stock: number | null;
   /** Pourquoi ce n'est pas possible: grisé, barré ou en pointillé; `owned`: pièce déjà à toi. */
-  readonly state: 'ok' | 'too-expensive' | 'out-of-stock' | 'refused' | 'owned';
+  readonly state: 'ok' | 'too-expensive' | 'out-of-stock' | 'share-taken' | 'refused' | 'owned';
   readonly need: boolean;
   /** Article du rayon tournant (onglet Acheter): le nom du rayon, sinon `null`. */
   readonly daily: string | null;
@@ -172,7 +172,13 @@ function buyTiles(
         (line.payment ?? 'purse') === 'household' || (line.payment === 'purse-or-chest' && chest);
       const wallet = purse + (canChest ? world.common.chest : 0);
       const state: ShopTile['state'] =
-        left <= 0 ? 'out-of-stock' : wallet < line.price ? 'too-expensive' : 'ok';
+        left <= 0
+          ? 'out-of-stock'
+          : shareLeft(look, shop, line, me) <= 0
+            ? 'share-taken'
+            : wallet < line.price
+              ? 'too-expensive'
+              : 'ok';
       return {
         kind: 'item',
         item: line.item,
