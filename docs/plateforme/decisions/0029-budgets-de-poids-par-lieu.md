@@ -181,3 +181,30 @@ Pourquoi 3,5 Mo: la ferme pleine est chiffrée à 67 767 octets, la marge était
 Le relevé de `tests/poids-paquet.test.ts` nomme un lieu fermé: son budget de fiches est vert sans être éprouvé, il faut monter le lieu pour le mesurer.
 
 Chaque fabrication imprime aussi deux chiffres sans plafond: « avant la première image » (le démarrage et les lots demandés à part que le jeu attend, `AWAITED_CHUNKS` dans `vite.config.ts`) et le poids des feuilles de style. Relevé du 2026-12-30, vérifié dans le navigateur: 6 438 058 octets de code et 219 260 de styles avant la première image, 247 291 de styles en tout. Un plafond serait une décision du client.
+
+## Amendement du 2026-12-30: les modèles d'un lieu à lots viennent avec lui (FJ01)
+
+Hautefonte fermée, trois de ses fichiers de modèles se lisaient quand même au lancement, parce que deux de leurs modèles (`buffer-stop`, `sleeper-stack`) servent aussi à Aubrune.
+
+- `decors` (facultatif) dans `lot.json`: les fichiers GLB que seul ce lieu montre. Ils se demandent avec ses fiches et ses portraits; le lieu s'ouvre quand tout est là. Un lieu fermé ne lit rien. `ville-tramway.glb` reste demandé par le système du tramway (ADR 0031).
+- Un modèle de ces fichiers cité par le socle, un autre lieu ou un autre lot arrête la fabrication, qui nomme le modèle, le fichier et la clé.
+- Les modèles partagés passent dans `commun-voie.glb`, lu au lancement: même forme, même numéro de pièce. La charrette (`market-barrow`) les a rejoints le jour même, avec l'étal de l'épicerie d'Aubrune.
+- L'Atelier et les démonstrations lisent tout, comme avant.
+
+| Relevé (octets) | Avant | Après |
+|---|---|---|
+| modèles de décors lus au lancement, ville fermée | 9 795 604 | 7 420 420 |
+| dont fichiers `ville-*` | 2 443 196 | 0 |
+| décors hautefonte (budget 5 Mo) | 2 585 940 | 2 510 908 |
+| décors d'Aubrune et communs (budget 8,5 Mo) | 7 352 408 | 7 420 420 |
+
+Aucun plafond ne bouge. Ce poids n'est pas dans la ligne « démarrage », qui compte le code: `tests/e2e/decors-de-lieu.spec.ts` lit dans le navigateur ce que le lancement demande.
+
+## Amendement du 2026-12-30: mesures de pose, le jeu n'embarque que ce qu'il lit
+
+Le jeu et le contrôle de cohérence lisent les mêmes fichiers de `donnees-src/pose/`. Le jeu livré les emportait en entier: chaque règle ajoutée au studio pesait au démarrage.
+
+- À la fabrication seulement (`outils/notes-de-production.ts`), `regles.json` ne garde que les champs lus par le jeu (`POSE_RULES`) et `familles.json` perd ses phrases (`dit`). Les outils, qui lancent les mêmes modules sous Node, lisent les fichiers entiers. Un champ de plus lu par le jeu s'ajoute à `POSE_RULES`.
+- `tests/pose-embarquee.test.ts`: mêmes mesures des deux côtés, même règle résolue pour chaque famille, aucune phrase dans le jeu fabriqué, et des réglages fabriqués égaux à ceux de la source.
+
+Démarrage: 2 624 449 octets avant, 2 616 583 après. Aucun plafond ne bouge.

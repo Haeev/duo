@@ -31,5 +31,6 @@
     "reste-fruits-taches",
     "reste-invendus-d-hier"
   ],
+  "decors": ["ville-chantier.glb", "ville-mobilier.glb", "ville-places.glb"],
   "pourquoi": "Ce qui ne sert qu'à Hautefonte et se charge à l'arrivée (ADR 0029): les meubles de la série « ville » (rue, gare, siège, brasserie et son service: modèles des fichiers ville-*), ceux de la série « metropole » (étals tenus et avis à lire de la ville, sur des modèles communs), les visages qu'on n'y rencontre que là, et les ressources que seuls ces meubles donnent (dons des boutiques, caniveau, gravats). Anatole n'y est pas: il fait le voyage depuis Aubrune, son portrait reste au démarrage."
 }

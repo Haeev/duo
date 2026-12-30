@@ -52,9 +52,10 @@ interface Place {
 
 /** Ce que les lots déclarés réclament, en débuts de chemin relatifs au paquet. */
 const LOTS = new Map(
-  readLots(ROOT).map(({ place, props, portraits }) => [
+  readLots(ROOT).map(({ place, props, portraits, decors }) => [
     place,
     {
+      decors,
       fiches: [`donnees/lieux/${place}/`, ...props.map((file) => file.slice(1))],
       portraits: portraits.map((id) => `assets/commun/interface/portraits/${id}.svg`),
     },
@@ -247,13 +248,14 @@ describe('poids du paquet', () => {
     // Relevé pour les comptes rendus (lu par `vitest run tests/poids-paquet.test.ts`).
     process.stdout.write(`poids par famille: ${JSON.stringify(measured)}\n`);
     // Rangés au budget d'un lieu, ces modèles se paient pourtant au lancement, même lieu fermé
-    // (FJ01): à lire avec le budget, tant que leur chargement n'attend pas l'arrivée.
+    // (FJ01), sauf ceux que son `lot.json` déclare (`decors`): lus à l'arrivée.
     for (const { id, décors } of PLACES) {
       const early = readdirSync(path.join(ROOT, DECORS)).filter(
         (file) =>
           décors?.prefixes.some((prefix) => `${DECORS}/${file}`.startsWith(prefix)) === true &&
           file.endsWith('.glb') &&
-          !LATE_DECORS.has(file),
+          !LATE_DECORS.has(file) &&
+          LOTS.get(id)?.decors.includes(file) !== true,
       );
       const bytes = early.reduce(
         (sum, file) => sum + statSync(path.join(ROOT, DECORS, file)).size,

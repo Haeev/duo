@@ -14,6 +14,9 @@
   "portraits": ["habitant-du-lieu"],
   // Facultatif: ressources (donnees/commun/ressources/<id>.json) qui ne se récoltent qu'ici.
   "ressources": [],
+  // Facultatif: fichiers de modèles (assets/commun/decors/<nom>.glb) que seul ce lieu montre. Un seul
+  // de leurs modèles cité par un autre lieu ou par le socle arrête la fabrication, qui le nomme.
+  "decors": [],
   // Pourquoi ces séries et ces visages, et pas d'autres.
   "pourquoi": "ce qu'on ne voit que dans ce lieu"
 }

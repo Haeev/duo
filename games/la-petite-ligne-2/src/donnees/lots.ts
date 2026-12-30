@@ -22,6 +22,14 @@ export const reservedResources: ReadonlyMap<string, string> = new Map(
   ),
 );
 
+/** Les fichiers de décors d'un lieu, lus avec ses fiches. */
+export const decorsOfPlace = (place: string): readonly string[] => lots[place]?.decors ?? [];
+
+/** Tous ceux que le lancement n'attend pas: chacun vient avec son lieu. */
+export const placeDecors: ReadonlySet<string> = new Set(
+  Object.values(lots).flatMap((lot) => lot.decors),
+);
+
 /** Les fiches du lot d'un lieu, par chemin relatif à `donnees/`. */
 export async function placeFiles(place: string): Promise<Readonly<Record<string, unknown>>> {
   const lot = lots[place];

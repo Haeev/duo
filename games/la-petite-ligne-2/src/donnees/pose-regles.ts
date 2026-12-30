@@ -32,6 +32,16 @@ export const FamillesSchema = v.strictObject({
 });
 export type Familles = v.InferOutput<typeof FamillesSchema>;
 
+/**
+ * Le même fichier vu par le jeu: sans les phrases (`dit`), que la fabrication lui ôte
+ * (`outils/notes-de-production.ts`). Les outils, eux, l'exigent en entier (`FamillesSchema`).
+ */
+export const FamillesDuJeuSchema = v.object({
+  defaut: PlacementFieldsSchema,
+  familles: v.record(Nom, v.object({ placement: PlacementFieldsSchema })),
+});
+export type FamillesDuJeu = v.InferOutput<typeof FamillesDuJeuSchema>;
+
 // ---- La fiche d'un meuble, vue par le contrôle
 
 /** Ce que le contrôle lit d'une fiche de meuble (`donnees/commun/meubles/<id>.json`). */
@@ -118,7 +128,7 @@ const TOUS_COTES = PLACEMENT_SIDES;
  * famille inconnue est une faute de données (elle lève). Un meuble à briques dont rien ne dit le
  * côté d'usage s'utilise de n'importe quel côté.
  */
-export function resoudrePose(fiche: FichePose, familles: Familles): PoseResolue {
+export function resoudrePose(fiche: FichePose, familles: FamillesDuJeu): PoseResolue {
   const propre = fiche.placement;
   let famille: PlacementFields = {};
   if (propre !== undefined) {

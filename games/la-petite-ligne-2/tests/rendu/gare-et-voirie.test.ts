@@ -238,7 +238,12 @@ describe('mobilier de ville', () => {
       const model = DECOR_MANIFEST.models[fiche.model];
       expect(model, fiche.id).toBeDefined();
       if (model === undefined) continue;
-      expect(['ville-mobilier.glb', 'ville-places.glb']).toContain(model.file);
+      // Ceux-là, un meuble d'Aubrune les montre aussi: ils se lisent au lancement (FJ01), et eux seuls.
+      const commun = ['buffer-stop', 'sleeper-stack', 'market-barrow'].includes(fiche.model);
+      expect(
+        commun ? ['commun-voie.glb'] : ['ville-mobilier.glb', 'ville-places.glb'],
+        fiche.id,
+      ).toContain(model.file);
       expect(raw.models[fiche.model]?.triangles ?? Infinity).toBeLessThanOrEqual(
         BUDGETS[fiche.model] ?? 0,
       );

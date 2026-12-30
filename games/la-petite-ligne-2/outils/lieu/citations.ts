@@ -132,6 +132,32 @@ export function citationsDe(json: unknown, reserves: Reserves): Citation[] {
   return trouvees;
 }
 
+/**
+ * Où ce JSON nomme l'un de ces modèles 3D (`reserves`: modèle, lieu dont le lot a son fichier). Un
+ * modèle se nomme par bien des champs (`model`, états, véhicules, plan): tout texte égal à son nom
+ * compte, sauf un `id`.
+ */
+export function modelesCites(
+  json: unknown,
+  reserves: ReadonlyMap<string, string>,
+): { readonly modele: string; readonly lieu: string; readonly chemin: string }[] {
+  const trouves: { modele: string; lieu: string; chemin: string }[] = [];
+  const visiter = (node: unknown, chemin: string): void => {
+    if (typeof node === 'string') {
+      const lieu = reserves.get(node);
+      if (lieu !== undefined) trouves.push({ modele: node, lieu, chemin });
+    } else if (Array.isArray(node))
+      node.forEach((item: unknown, rang) => {
+        visiter(item, `${chemin}[${String(rang)}]`);
+      });
+    else if (typeof node === 'object' && node !== null)
+      for (const [cle, valeur] of Object.entries(node))
+        if (cle !== 'id') visiter(valeur, chemin === '' ? cle : `${chemin}.${cle}`);
+  };
+  visiter(json, '');
+  return trouves;
+}
+
 /** Une citation refusée, en clair: où elle est, puis quoi faire. */
 export function direOu({ chemin, par }: Citation): string {
   return `${chemin === '' ? '' : `, en « ${chemin} »`}${par === null ? '' : ` (« ${par} »)`}`;
