@@ -13,6 +13,7 @@ import { AmbienceTableSchema, type AmbienceTable } from '../src/audio/schemas';
 import { loadTables, parseTables, RAW_TABLES, type AudioTables } from '../src/audio/table';
 import { byteLength, sliceMessage } from '../src/reseau/tranches';
 import { stripComments } from '../outils/nouveau';
+import { snapshotOf } from '../src/sauvegarde/sauvegarde';
 import { ambienceSystem } from '../src/simulation/ambiance/index';
 import { HostHush } from '../src/simulation/ambiance/silence';
 import { SIM_DT } from '../src/simulation/noyau/constantes';
@@ -254,6 +255,19 @@ describe('l’annonce dans l’état partagé', () => {
     const context = { world: sim.world, content, touch: () => undefined } as never;
     ambienceSystem.step?.(context);
     expect(place.hush).toBeUndefined();
+  });
+
+  /** `sauvegarde/` doit d'abord oublier `hush`, comme `calm` et `theme`: confié au réseau. */
+  it('aucun lieu livré ne déclare de silence tant que la sauvegarde écrirait l’annonce', () => {
+    const { world } = newSim(content);
+    const place = world.places[world.common.place];
+    if (place === undefined) throw new Error('lieu');
+    place.hush = [[SESSION, SESSION + 3]];
+    const saved = JSON.stringify(snapshotOf(world).data).includes('"hush"');
+    const declared = Object.entries(ambience.places).filter(
+      ([, { silences }]) => silences.length > 0,
+    );
+    if (saved) expect(declared.map(([id]) => id)).toEqual([]);
   });
 
   it('coûte 34 octets à la tranche « lieu » pour un silence', () => {
