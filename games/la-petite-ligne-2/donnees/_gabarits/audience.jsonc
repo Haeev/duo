@@ -1,0 +1,173 @@
+// GABARIT: une manche d'audience (PROTOTYPE, 2026-12-30): deux joueurs répondent à deux sièges.
+// L'un est à la barre: il entend les questions, tend les papiers. L'autre est au dossier, derrière
+// une cloison: il a les six papiers et lit la feuille des sièges par-dessus leur épaule.
+// Pas encore de `pnpm nouveau audience`: ni lieu ni quête ne s'en sert. Essai: `pnpm dev`, puis
+// /src/interface/audience/demo/a-deux.html (robots: #robot).
+// Schéma et contrôles: src/simulation/audience/fiche.ts. Réglages: reglages.ts, même dossier.
+// TOUS LES TEXTES SONT DES TEXTES DE TRAVAIL: ni l'histoire ni l'écriture ne les ont validés.
+{
+  "schema": 1,
+  // À quoi sert la manche dans l'histoire.
+  "pourquoi": "Manche 1: établir que la ligne n'a jamais été fermée. Deux sièges: l'écrit, la mémoire.",
+  "title": "Est-elle fermée ?",
+  // Deux sièges, un à chaque bout de la salle. Chaque texte: 60 caractères au plus, lu debout.
+  "seats": [
+    {
+      "id": "quesnel",
+      "name": "Me Quesnel",
+      // Il écoute; il se lasse; il a fermé son carnet. Aucune jauge: ces trois poses la remplacent.
+      "poses": ["Le stylo levé.", "Il remonte sa montre.", "Son carnet est fermé."],
+      // Sur un papier qui ne répond pas à sa question.
+      "wrong": [
+        "C'est exact. Ce n'est pas ma question.",
+        "Très beau papier. Un autre ?",
+        "Je l'ai déjà lu. Je l'avais signé.",
+      ],
+      // Quand on le fait patienter, papier en moins.
+      "talk": ["Je note que vous cherchez.", "Je note que vous cherchez encore.", "Je n'ai plus de place."],
+      "lost": "Sans réponse. Je l'écris comme tel.",
+    },
+    {
+      "id": "eleonore",
+      "name": "Mme de Saint-Vallier",
+      "poses": ["Elle vous regarde bien.", "Ses yeux se ferment.", "Elle dort."],
+      "wrong": [
+        "C'est charmant. Et pour ma question ?",
+        "On dirait la voix de mon notaire.",
+        "Relisez-le moins fort, il est ennuyeux.",
+      ],
+      "talk": ["Je ne dormais pas.", "Je réfléchissais, les yeux fermés.", "Hm ? Oui. Le vestiaire est à gauche."],
+      "lost": "...",
+    },
+  ],
+  // Six papiers, quatre lignes au plus chacun. On n'en montre qu'une ligne à la fois.
+  "papers": [
+    {
+      "id": "ordre",
+      "name": "L'ordre 87/512",
+      "lines": [
+        { "id": "objet", "text": "Objet : suppression du train de nuit." },
+        { "id": "recu", "text": "Reçu à 23 h 40." },
+        { "id": "vote", "text": "Vote du conseil : (case vide)." },
+        { "id": "bureau", "text": "Établi au bureau 512." },
+      ],
+    },
+    {
+      "id": "seance",
+      "name": "Le procès-verbal",
+      "lines": [
+        { "id": "ouverte", "text": "Séance ouverte à 20 h." },
+        { "id": "points", "text": "Votés : chauffage, moquette, papiers gras." },
+        { "id": "levee", "text": "Séance levée à 22 h 15." },
+        { "id": "train", "text": "Train de nuit : néant." },
+      ],
+    },
+    {
+      "id": "presence",
+      "name": "La feuille de présence",
+      "lines": [
+        { "id": "compte", "text": "Six conseillers sur sept." },
+        { "id": "retard", "text": "M. Valcourt : arrivé à 21 h." },
+        { "id": "eleonore", "text": "Mme de Saint-Vallier : présente, assoupie." },
+        { "id": "depart", "text": "Dernier manteau rendu à 22 h 20." },
+      ],
+    },
+    {
+      "id": "registre",
+      "name": "Le registre d'Aubrune",
+      "lines": [
+        { "id": "nuit", "text": "Cette nuit-là : passé, trois voyageurs." },
+        { "id": "vote", "text": "« Suppression ordonnée. Non votée. »" },
+        { "id": "lendemain", "text": "Lendemain : barrière graissée, personne." },
+      ],
+    },
+    {
+      "id": "indicateur",
+      "name": "L'Indicateur",
+      "lines": [
+        { "id": "tram", "text": "Rame de 21 h 12 : supprimée." },
+        { "id": "nuit", "text": "Train de nuit : circule, sauf avis voté." },
+        { "id": "valable", "text": "Valable jusqu'au prochain Indicateur." },
+      ],
+    },
+    {
+      "id": "reglement",
+      "name": "Le règlement 31",
+      "lines": [
+        { "id": "vote", "text": "Une halte se ferme par un vote." },
+        { "id": "ordre", "text": "Un ordre seul suspend. Il ne ferme pas." },
+        { "id": "porte", "text": "Ce livre ne sert pas à caler les portes." },
+      ],
+    },
+  ],
+  // La question (barre) et la note (dossier) laissent chacune plusieurs lignes possibles; ensemble,
+  // une seule: `fitsAsk` et `fitsNote` le disent, le contrôle le vérifie. C'est ce qui fait parler.
+  "questions": [
+    {
+      "id": "fin-de-seance",
+      "seat": "quesnel",
+      "ask": "Donnez-moi une heure. La bonne.",
+      "note": "« Le conseil, encore assis ? »",
+      "fitsAsk": ["seance.levee", "seance.ouverte", "ordre.recu", "presence.depart", "presence.retard"],
+      "fitsNote": ["seance.levee", "presence.compte"],
+      "answer": "seance.levee",
+      "thanks": "22 h 15. Après, il n'y a plus de conseil.",
+      "pourquoi": "Passé cette heure, plus personne ne pouvait voter.",
+    },
+    {
+      "id": "arrivee-de-l-ordre",
+      "seat": "quesnel",
+      "ask": "À quelle heure, exactement ?",
+      "note": "« 87/512 »",
+      "fitsAsk": ["ordre.recu", "seance.levee", "seance.ouverte", "presence.depart"],
+      "fitsNote": ["ordre.objet", "ordre.recu", "ordre.vote", "ordre.bureau"],
+      "answer": "ordre.recu",
+      "thanks": "23 h 40. Tout le monde était couché.",
+      "pourquoi": "L'ordre est arrivé après la séance.",
+    },
+    {
+      "id": "un-ordre-suffit",
+      "seat": "quesnel",
+      "ask": "Cela suffit-il à fermer une halte ?",
+      "note": "« Un ordre seul ? »",
+      "fitsAsk": ["reglement.vote", "reglement.ordre"],
+      "fitsNote": ["reglement.ordre", "ordre.vote", "registre.vote"],
+      "answer": "reglement.ordre",
+      "thanks": "Suspendue, donc. Depuis longtemps.",
+      "pourquoi": "Un ordre suspend: la halte existe toujours.",
+    },
+    {
+      "id": "y-etais-je",
+      "seat": "eleonore",
+      "ask": "Et moi, j'étais là ?",
+      "note": "Elle a dessiné un oreiller.",
+      "fitsAsk": ["presence.eleonore", "presence.compte"],
+      "fitsNote": ["presence.eleonore", "seance.points"],
+      "answer": "presence.eleonore",
+      "thanks": "Assoupie. Le mot est aimable.",
+      "pourquoi": "Elle siégeait déjà: elle peut dire qu'on n'a rien voté.",
+    },
+    {
+      "id": "vote-quoi",
+      "seat": "eleonore",
+      "ask": "Mais alors, qu'avons-nous voté ?",
+      "note": "« ... quelque chose de moelleux »",
+      "fitsAsk": ["seance.points", "seance.train", "ordre.vote", "registre.vote"],
+      "fitsNote": ["seance.points", "presence.eleonore"],
+      "answer": "seance.points",
+      "thanks": "La moquette ! Elle est encore là.",
+      "pourquoi": "Le conseil a voté trois choses, pas la fermeture.",
+    },
+    {
+      "id": "passe-t-il-encore",
+      "seat": "eleonore",
+      "ask": "Et il passe encore, ce train ?",
+      "note": "« sauf si »",
+      "fitsAsk": ["indicateur.nuit", "indicateur.valable", "registre.nuit", "seance.train"],
+      "fitsNote": ["indicateur.nuit", "reglement.vote"],
+      "answer": "indicateur.nuit",
+      "thanks": "Alors qu'est-ce qu'on attend ?",
+      "pourquoi": "Personne n'a jamais retiré le train de l'Indicateur.",
+    },
+  ],
+}
