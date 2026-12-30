@@ -90,6 +90,10 @@ function codeBudget(): Plugin {
         }
       let total = 0;
       for (const chunk of startup) total += Buffer.byteLength(chunk.code);
+      // Écrit à chaque fabrication, même loin du plafond: le chiffre se suit d'une fournée à l'autre.
+      this.info(
+        `démarrage: ${String(total)} octets en ${String(startup.size)} lots, marge ${String(STARTUP_BUDGET - total)} sur ${String(STARTUP_BUDGET)}`,
+      );
       if (total > STARTUP_BUDGET)
         this.error(
           `Démarrage: ${String(total)} octets en ${String(startup.size)} lots, budget ${String(STARTUP_BUDGET)} (vite.config.ts).`,
