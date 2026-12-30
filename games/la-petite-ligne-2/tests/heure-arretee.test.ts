@@ -15,6 +15,7 @@ import {
   aubruneContent,
   both,
   moveTo,
+  open,
   playThrough,
   quietAubrune,
   sceneNow,
@@ -204,6 +205,93 @@ describe('les écarts', () => {
       });
     },
   );
+
+  it('très en retard, un essai puis plus rien: l’heure repart, et l’abandon ne vient pas avant (AE02)', () => {
+    const sim = quietAubrune(stationOnly(content), 311.8, 3);
+    open(sim, 'aubrune.acte3.veillee');
+    both(sim, 'pn-s');
+    wait(sim, 1);
+    playThrough(sim, 'l-autorail-creme', { until: 2 });
+    moveTo(sim, 0, 'pn-s');
+    moveTo(sim, 1, 'quai');
+    // Au-delà des 120 minutes: rien d'autre que les essais ne la garde.
+    sim.world.minutes = 355 + SCENE_WAITING.onStageMinutes + 1;
+    for (let i = 0; i < 15; i++) stepHeld(sim, [0]);
+    let stopped = 0;
+    let dropped: number | null = null;
+    for (let i = 0; i < 100 * 30 && dropped === null; i++) {
+      if (clockStands(contextOf(sim))) stopped = i / 30;
+      stepHeld(sim, []);
+      if (sim.events.some((e) => e.type === 'scene_ended')) dropped = i / 30;
+    }
+    expect(stopped).toBeGreaterThan(SCENE_WAITING.untriedSeconds - 2);
+    expect(dropped ?? 0).toBeGreaterThanOrEqual(stopped);
+    expect(dropped ?? Infinity).toBeLessThan(SCENE_WAITING.untriedSeconds + 2);
+  });
+
+  it('très en retard, un choix qu’on cherche à deux arrête l’heure: la scène reste (AE02)', () => {
+    const late = aubruneContent((files) => {
+      const levers = files['lieux/aubrune/scenes/les-leviers.json'];
+      Object.assign(levers ?? {}, {
+        trigger: { at: null, when: [{ type: 'time_is', from: 600, to: 660 }], repeat: 'daily' },
+      });
+    });
+    const sim = quietAubrune(late, 700, 3);
+    both(sim, 'po');
+    queueScene(contextOf(sim), 'les-leviers', 0, HOOKS);
+    playThrough(sim, 'les-leviers', { until: 4 });
+    moveTo(sim, 0, 'poste-cabine-leviers');
+    moveTo(sim, 1, 'pg0');
+    sim.world.minutes = 660 + SCENE_WAITING.onStageMinutes + 5;
+    wait(sim, SCENE_WAITING.untriedSeconds + 30);
+    expect(clockStands(contextOf(sim))).toBe(true);
+    expect(sceneNow(sim)?.id).toBe('les-leviers');
+    // L'un s'en va: plus personne ne cherche, elle s'arrête.
+    moveTo(sim, 1, 'portail');
+    wait(sim, 5);
+    expect(sceneNow(sim)).toBeNull();
+  });
+
+  /** La draisine, où le second reste au point au lieu de pomper, son heure dite ou non. */
+  function standing(trigger: object | null): Sim {
+    const stands = aubruneContent((files) => {
+      const def = files['lieux/aubrune/scenes/la-draisine.json'];
+      const beats = def?.beats as { parts?: { gesture?: object }[] }[] | undefined;
+      const part = beats?.[4]?.parts?.[1];
+      if (def === undefined || part === undefined) throw new Error('la draisine a changé');
+      part.gesture = { type: 'stand', point: 'n2', seconds: 30 };
+      if (trigger !== null) Object.assign(def, { trigger });
+    });
+    const sim = quietAubrune(stationOnly(stands), 700, 3);
+    queueScene(contextOf(sim), 'la-draisine', 0, HOOKS);
+    both(sim, 'n2');
+    playThrough(sim, 'la-draisine', { until: 4 });
+    both(sim, 'n2');
+    wait(sim, 1);
+    expect(sceneNow(sim)?.gestures?.[1].down, 'il se tient au point').toBe(true);
+    return sim;
+  }
+
+  it('se tenir au point n’est pas un essai sans fin: l’heure repart (AE03)', () => {
+    const sim = standing(null);
+    const { minutes } = sim.world;
+    wait(sim, SCENE_WAITING.untriedSeconds - 5);
+    expect(sim.world.minutes).toBe(minutes);
+    wait(sim, 10);
+    expect([sceneHolds(contextOf(sim)), clockStands(contextOf(sim))]).toEqual([false, false]);
+    expect(sim.world.minutes).toBeGreaterThan(minutes);
+    // Celui qui a la touche essaie: elle s'arrête de nouveau.
+    for (let i = 0; i < 15; i++) stepHeld(sim, [0]);
+    expect(clockStands(contextOf(sim))).toBe(true);
+  });
+
+  it('ni une raison de garder une scène bien après son heure (AE03)', () => {
+    const when = [{ type: 'time_is', from: 600, to: 720 }];
+    const sim = standing({ at: null, when, repeat: 'daily' });
+    sim.world.minutes = 720 + SCENE_WAITING.onStageMinutes + 5;
+    wait(sim, SCENE_WAITING.untriedSeconds + 5);
+    expect(sceneNow(sim)).toBeNull();
+  });
 
   it('un geste que personne n’essaie plus laisse repartir l’heure et les besoins', () => {
     const sim = quietAubrune(content, 600, 3);
