@@ -175,15 +175,43 @@ interface Presence {
   nearby: number;
   /** Dernier pas où quelqu'un faisait le geste demandé. */
   gesture: number;
-  /** Dernier pas où une partie de l'attente a été gagnée ou perdue, et combien l'étaient. */
+  /** Dernier pas où une partie de l'attente a été gagnée pour de bon, et combien le sont (`won`). */
   progress: number;
   done: number;
+  /** L'attente (`run.since`) où chacun a déjà été à son poste: les délais sont partis de là. */
+  met: number | null;
+  /** Passé `struggleSeconds`, l'essai qui arrête encore l'heure; `null`: aucun. */
+  spare: number | null;
   /** L'attente (`run.since`) où une arrivée au point a déjà compté; `null`: aucune. */
   arrived: number | null;
   /** Temps de retour (s) laissé en plus à qui revient d'une autre scène (`walkBack`). */
   walk: number;
 }
 const presences = new WeakMap<SceneRun, Presence>();
+
+/**
+ * Combien de parties sont gagnées pour de bon. Un geste à faire ensemble ne l'est qu'à deux: l'appui d'un
+ * seul compte un instant pour réussi, puis se perd (EL08).
+ */
+function won(look: Place, run: SceneRun): number {
+  const def = look.content.places[run.place]?.scenes[run.id];
+  const beat = def === undefined ? null : awaitOf(def, run);
+  return run.parts.filter(
+    (ok, i) => ok && (beat?.together === undefined || beat.parts[i]?.gesture === undefined),
+  ).length;
+}
+
+/** Chacun est-il là où son geste se fait (ou l'a-t-il déjà réussi) ? Faux si aucun n'est demandé. */
+export function allAtGesture(look: Place, run: Called, beat: AwaitBeat): boolean {
+  if (!beat.parts.some((part) => part.gesture !== undefined)) return false;
+  return beat.parts.every((part, i) => {
+    if (run.parts[i] === true) return true;
+    const player = playerOfRole(run, part.role);
+    const there = isThere(look, run, part);
+    if (there !== null || part.gesture === undefined || player === null) return there !== false;
+    return atGesture(look, run, part.role, player);
+  });
+}
 
 function presenceOf(look: Look, run: SceneRun): Presence {
   const known = presences.get(run);
@@ -193,7 +221,9 @@ function presenceOf(look: Look, run: SceneRun): Presence {
     nearby: look.world.tick,
     gesture: look.world.tick,
     progress: look.world.tick,
-    done: run.parts.filter(Boolean).length,
+    done: won(look, run),
+    met: null,
+    spare: null,
     arrived: null,
     walk: 0,
   };
@@ -215,6 +245,9 @@ export function noteGesture(look: Look, run: SceneRun): void {
   if (arrives && seen.arrived === run.since) return;
   if (arrives) seen.arrived = run.since;
   seen.gesture = look.world.tick;
+  // Après cinq minutes sans réussir, cet essai arrête l'heure à lui seul: les suivants ne prolongent pas.
+  if (strugglingFor(look, run) >= SCENE_WAITING.struggleSeconds && !spared(look, run, seen))
+    seen.spare = look.world.tick;
 }
 
 /**
@@ -232,19 +265,40 @@ function inGesture(def: SceneDef, run: SceneRun): boolean {
   );
 }
 
+function spared(look: Look, run: SceneRun, seen: Presence): boolean {
+  return seen.spare !== null && since(look, run, seen.spare) < SCENE_WAITING.untriedSeconds;
+}
+
+/**
+ * Les essais arrêtent-ils encore l'heure ? Un essai récent, et moins de cinq minutes sans réussir; au-delà,
+ * chaque nouvel essai l'arrête `untriedSeconds`, puis elle repart (question 75).
+ */
+export function stillTrying(look: Look, run: SceneRun): boolean {
+  const { untriedSeconds, struggleSeconds } = SCENE_WAITING;
+  if (untriedFor(look, run) >= untriedSeconds) return false;
+  return strugglingFor(look, run) < struggleSeconds || spared(look, run, presenceOf(look, run));
+}
+
 /** À appeler à chaque contrôle: note si quelqu'un est à son poste, sur place, ou fait le geste. */
 export function notePresence(look: Look, def: SceneDef, run: SceneRun): void {
   const beat = awaitOf(def, run);
   if (beat === null) return;
   const busy = inGesture(def, run);
-  if (busy) noteGesture(look, run);
   const here =
     busy ||
     peopleThere(look, run, beat) > 0 ||
     ([0, 1] as const).some((p) => onStage(look, def, run, p));
   const seen = presenceOf(look, run);
-  const done = run.parts.filter(Boolean).length;
+  // Une touche gardée tient le compte des 90 s, sans être un nouvel essai (`noteGesture`).
+  if (busy) seen.gesture = look.world.tick;
+  const done = won(look, run);
   if (done !== seen.done) Object.assign(seen, { done, progress: look.world.tick });
+  if (seen.met !== run.since && allAtGesture(look, run, beat))
+    Object.assign(seen, {
+      met: run.since,
+      gesture: look.world.tick,
+      progress: look.world.tick,
+    });
   if (here) Object.assign(seen, { here: look.world.tick, walk: 0 });
   if (here || ([0, 1] as const).some((p) => whereItBegan(look, def, p)))
     seen.nearby = look.world.tick;
@@ -259,13 +313,13 @@ export function idleFor(look: Look, run: SceneRun): number {
   return since(look, run, presenceOf(look, run).here);
 }
 
-/** Depuis combien de temps (s) personne n'essaie le geste demandé, même sur place. */
+/** Depuis combien de temps (s) personne n'essaie le geste demandé, au plus tôt chacun à son poste. */
 export function untriedFor(look: Look, run: SceneRun): number {
   return since(look, run, presenceOf(look, run).gesture);
 }
 
 /** Depuis combien de temps (s) cette attente demande ses gestes sans qu'aucun n'aboutisse. */
-export function strugglingFor(look: Look, run: SceneRun): number {
+function strugglingFor(look: Look, run: SceneRun): number {
   return since(look, run, presenceOf(look, run).progress);
 }
 
@@ -695,7 +749,7 @@ type Choice = Extract<GestureDef, { type: 'choose' }>;
 /** Le choix que cette attente demande encore à ce joueur, s'il est à son poste; `null`: aucun, ou trouvé. */
 export function choicePart(
   look: Place,
-  run: RoleHolder & Pick<Called, 'parts'>,
+  run: Called,
   beat: AwaitBeat,
   player: PlayerIndex,
 ): { readonly index: number; readonly gesture: Choice } | null {
