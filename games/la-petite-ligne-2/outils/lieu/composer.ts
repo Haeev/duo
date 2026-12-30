@@ -398,6 +398,7 @@ export function composer(src: PlanSource, ctx: Contexte): PlanCompose {
     batiments,
     reperes: src.reperes.reperes,
     points_interet: src.reperes.points_interet,
+    ...(src.etages === undefined ? {} : { etages: src.etages }),
     parcelles: src.sols.parcelles,
     quetes,
     points_cles: src.histoire.points_cles,

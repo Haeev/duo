@@ -49,6 +49,28 @@ export interface GameSummary {
   readonly update: GameUpdateView | null;
 }
 
+/**
+ * Jeu installé dont il manque des fichiers: il garde sa carte, sans pouvoir se lancer.
+ * `mending`: réparation en cours, ici ou en ligne. `offline`: rien ici ne le répare, et Internet
+ * manque. `disk-full`, `failed`: Duo n'a pas pu, le joueur peut réessayer.
+ */
+export interface BrokenGameView {
+  readonly id: string;
+  /** Identifiant du jeu quand son manifeste est perdu. */
+  readonly name: string;
+  readonly state: 'mending' | 'disk-full' | 'offline' | 'failed';
+  readonly update: GameUpdateView | null;
+}
+
+/** L'autre joueur a ouvert un salon que cet ordinateur ne peut pas rejoindre. */
+export interface BlockedInvitationView {
+  readonly from: Profile;
+  readonly gameId: string;
+  /** `null`: jeu absent d'ici, dont le nom est inconnu. */
+  readonly gameName: string | null;
+  readonly broken: boolean;
+}
+
 export type PeerView =
   | { readonly status: 'unknown' }
   | { readonly status: 'absent'; readonly profile: Profile }
@@ -533,6 +555,9 @@ export interface AppState {
   readonly games: readonly GameSummary[];
   readonly salon: SalonView | null;
   readonly invitation: InvitationView | null;
+  /** Jeux abîmés; absent: aucun. */
+  readonly brokenGames?: readonly BrokenGameView[];
+  readonly blockedInvitation?: BlockedInvitationView | null;
   readonly match: MatchView | null;
   readonly end: EndView | null;
   readonly notice: NoticeView | null;

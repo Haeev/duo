@@ -11,6 +11,20 @@ import { GameUpdater, type UpdatesSnapshot, type UpdaterDeps } from './updater';
 
 type Installed = Extract<InstallOutcome, { ok: true }>;
 
+/**
+ * Pourquoi un jeu abîmé l'est encore. `no-copy`: aucune archive ici. `taken`: remis en place, et aussitôt
+ * repris. Le reste: ce que le système a répondu.
+ */
+export type BrokenCause = WriteFailure | 'no-copy' | 'taken';
+
+export interface BrokenGame {
+  readonly id: string;
+  readonly name: string;
+  /** Une réparation locale est en cours ou va se tenter. */
+  readonly mending: boolean;
+  readonly cause: BrokenCause | null;
+}
+
 /** Ce que la bibliothèque attend de la plateforme. */
 export interface LibraryHost {
   gameVersion(id: string): string | null;
@@ -18,7 +32,9 @@ export interface LibraryHost {
   setUpdates(snapshot: UpdatesSnapshot): void;
   announceInstalled(outcome: Installed): void;
   announceRepaired(name: string, version: string): void;
-  announceUnreadable(): void;
+  announceUnreadable(name: string): void;
+  /** Ce que la bibliothèque dit des jeux abîmés a changé. */
+  publish?(): void;
   /** Ni partie, ni décompte: les fichiers d'un jeu peuvent changer. */
   mayReplaceGames(): boolean;
   /** Ce jeu s'installe: aucune partie n'en démarre d'ici là. */
@@ -59,17 +75,21 @@ export interface GameLibrary {
   /** « Réessayer »: réparation locale, puis en ligne. */
   retry(): void;
   brokenGames(): ReturnType<GameShelf['brokenGames']>;
+  /** Les mêmes, avec de quoi le dire au joueur. */
+  brokenDetails(): readonly BrokenGame[];
   /** Dernière raison d'un échec d'installation ou de réparation, par jeu. */
-  causeOf(id: string): WriteFailure | null;
+  causeOf(id: string): BrokenCause | null;
 }
 
 export function createGameLibrary(deps: LibraryDeps): GameLibrary {
   const { journal, host } = deps;
   let roots = new Map<string, string>();
-  const causes = new Map<string, WriteFailure>();
+  const causes = new Map<string, BrokenCause>();
   const note = (id: string, outcome: InstallOutcome | null): void => {
-    if (outcome?.ok === false && outcome.reason === 'io') causes.set(id, outcome.cause ?? 'other');
-    else causes.delete(id);
+    // Relu sain, il n'est plus abîmé: cette cause-là ne se montre jamais.
+    if (outcome?.ok === true) causes.set(id, 'taken');
+    else if (outcome?.reason === 'io') causes.set(id, outcome.cause ?? 'other');
+    else if (outcome === null && !causes.has(id)) causes.set(id, 'no-copy');
   };
 
   const scan = async (): Promise<Catalog> => {
@@ -130,8 +150,11 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       // Écarté de la recherche en ligne le temps de sa réparation: une version neuve l'attend peut-être.
       void updater?.checkAnew();
     },
-    broken: () => {
-      host().announceUnreadable();
+    changed: () => {
+      host().publish?.();
+    },
+    broken: ([name = '']) => {
+      host().announceUnreadable(name);
       void updater?.checkAnew();
     },
     journal,
@@ -202,10 +225,18 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     },
     retry: () => {
       // D'abord: elle oublie les paquets écartés, et laisse de côté ce qui se répare d'ici.
+      causes.clear();
       void updater?.retry();
       shelf.retry();
     },
     brokenGames: () => shelf.brokenGames(),
+    brokenDetails: () =>
+      shelf.brokenGames().map(({ id, mending }) => ({
+        id,
+        name: shelf.nameOf(id),
+        mending,
+        cause: causes.get(id) ?? null,
+      })),
     causeOf: (id) => causes.get(id) ?? null,
   };
 }

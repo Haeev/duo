@@ -4,6 +4,7 @@
  * durée permise. Renvoie la liste des problèmes, vide si tout va bien.
  */
 import { terrainProblem } from './carte';
+import { altitudeProblem } from './schemas/altitude';
 import { DOORS, doorSills, wallTest } from './seuils';
 import type { Content, PlaceContent } from './charger';
 import { drain, type Steps } from './etapes';
@@ -648,6 +649,10 @@ function checkLargePlace(content: Content, place: PlaceContent, problems: string
   if (map.terrain !== undefined) {
     const problem = terrainProblem(map.terrain, map.width, map.height);
     if (problem !== null) problems.push(`${at}, terrain: ${problem}`);
+  }
+  if (map.altitude !== undefined) {
+    const problem = altitudeProblem(map.altitude, map);
+    if (problem !== null) problems.push(`${at}, ${problem}`);
   }
   const outdoor = map.outdoor ?? whole;
   if (!within(outdoor)) problems.push(`${at}: le dehors déborde de la carte`);

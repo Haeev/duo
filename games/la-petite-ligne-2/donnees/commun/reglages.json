@@ -61,6 +61,7 @@
     "maxOptions": 3,
     "pocketsFull": "Tes poches sont pleines. Fais de la place, je te le garde.",
     "alreadyDone": "Ta moitié vient de voir ça avec moi. C'est réglé pour vous deux.",
-    "tooDirty": "Va te laver, puis reviens me voir."
+    "tooDirty": "Va te laver, puis reviens me voir.",
+    "cleanFirst": "Une fois propre, tu auras la suite."
   }
 }

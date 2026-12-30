@@ -16,6 +16,12 @@
         "type": "fact_at_least",
         "key": "services.midi-pile.faits",
         "value": 1
+      },
+      {
+        "type": "reach",
+        "point": "salle-brasserie",
+        "who": "both",
+        "radius": 18
       }
     ],
     "repeat": "once"

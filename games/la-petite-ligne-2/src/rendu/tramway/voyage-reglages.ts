@@ -176,6 +176,8 @@ export const RIDE_SETTINGS = {
    */
   riders: {
     looks: 12,
+    /** Aux arrêts, portes ouvertes: ceux qui descendent puis ceux qui montent, un toutes les tant de secondes. */
+    changeSeconds: 0.12,
     places: [
       { seated: [-0.72, -0.44, -0.16, 0.16, 0.44], standing: [-0.3, -0.78] },
       { seated: [-0.68, -0.42, -0.14, 0.2, 0.62], standing: [0.32, 0.02, -0.3, 0.74] },
@@ -238,9 +240,11 @@ export const RIDE_SETTINGS = {
     nightTo: 390,
     /**
      * Le soir, ils rentrent un par un, et reparaissent de même au matin: le dernier `span` minutes de
-     * jeu après le premier, chacun en `each` minutes.
+     * jeu après le premier. Aucun ne paraît ni ne s'en va à l'image: seulement à plus de `unseen` m du
+     * milieu (la vue la plus large en montre 17). Une heure qui saute de plus de `jump` minutes (autre
+     * partie, essai) remet chacun à sa place d'un coup.
      */
-    turn: { span: 25, each: 2 },
+    turn: { span: 25, unseen: 18.5, jump: 5 },
     /** Distance (m) sur laquelle un passant s'efface au bord d'un ouvrage fermé aux piétons. */
     margin: 1.6,
   },

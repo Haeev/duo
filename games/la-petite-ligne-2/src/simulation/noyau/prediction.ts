@@ -5,9 +5,8 @@
  */
 import type { PredictorFactory } from '../../reseau/prediction';
 import { predictedGesture } from '../briques/geste';
-import { canRun } from '../besoins/endurance';
 import { SIM_DT } from './constantes';
-import { canWalk, speedFactorOf, walkStep } from './deplacement';
+import { canRunAt, canWalk, speedFactorOf, walkStep } from './deplacement';
 import { currentBlockers } from './obstacles';
 
 export const createPredictor: PredictorFactory = (content) => ({
@@ -20,10 +19,10 @@ export const createPredictor: PredictorFactory = (content) => ({
       body,
       input.moveX,
       input.moveY,
-      input.run && canRun(world, player),
+      input.run && canRunAt(content, world, player, body),
       content.settings.movement,
       SIM_DT,
-      speedFactorOf(content, world, player),
+      speedFactorOf(content, world, player, body),
     );
   },
   gesture(world, player, intent) {

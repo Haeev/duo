@@ -4,7 +4,23 @@
   "title": "Trois sucres",
   "together": false,
   "roles": null,
-  "trigger": null,
+  "trigger": {
+    "at": null,
+    "when": [
+      {
+        "type": "remembered",
+        "key": "hautefonte.acte1.escalier",
+        "equals": "fait"
+      },
+      {
+        "type": "reach",
+        "point": "corbiere-511",
+        "who": "both",
+        "radius": 8
+      }
+    ],
+    "repeat": "once"
+  },
   "beats": [
     {
       "do": "say",

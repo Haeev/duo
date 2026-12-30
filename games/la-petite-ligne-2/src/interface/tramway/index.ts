@@ -13,6 +13,7 @@ import { callTime } from '../../simulation/tramway/horaires';
 import { fareOf, parseRameAim, rameAt } from '../../simulation/tramway/cible';
 import {
   boardOf,
+  hurryLeft,
   landingOf,
   rideLine,
   promenade,
@@ -25,7 +26,7 @@ import {
 } from '../../simulation/tramway/lecture';
 import { rideOf, sameRide } from '../../simulation/tramway/places';
 import { rameOfTrip } from '../../simulation/tramway/rames';
-import { el } from '../dom';
+import { el, setText } from '../dom';
 import { fill } from '../textes';
 import { createKeyReader, type KeysOf } from '../touches';
 import { createSpokenZone } from '../zone-dite';
@@ -39,6 +40,12 @@ export interface TramNotice {
   readonly key: string;
 }
 
+/** Un avis écrit au moment où il paraît, après les autres; vide: il n'a plus lieu d'être. */
+export interface LateNotice {
+  readonly text: () => string;
+  readonly key: string;
+}
+
 export interface TramScreen {
   isOpen(): boolean;
   /** Ce joueur est en tram: le bandeau occupe le bas de l'écran. */
@@ -48,7 +55,7 @@ export interface TramScreen {
   /** La bulle devant une portière: la ligne, où elle va, le prix; `null`: ce n'est pas une rame. */
   verb(aim: string, refusal: string | null, world: ReadonlyWorld, me: PlayerIndex): string | null;
   /** À chaque image; rend un avis pour la file du HUD, `null`: rien. */
-  frame(world: ReadonlyWorld, me: PlayerIndex, hidden: boolean): TramNotice | null;
+  frame(world: ReadonlyWorld, me: PlayerIndex, hidden: boolean): LateNotice | null;
   key(code: string, now: number): boolean;
   dispose(): void;
 }
@@ -63,23 +70,40 @@ export interface TramScreenOptions {
   readonly world: () => ReadonlyWorld | null;
 }
 
+/** Descendu depuis plus de tant de minutes de jeu, on ne le lit plus dans la page. */
+const LANDED_MINUTES = 5;
+
 export function createTramScreen(options: TramScreenOptions): TramScreen {
   const { root, content, nameOf } = options;
   const pad = createKeyReader(options.keysOf, options.keyLabel);
   const layer = el('div', { class: 'lpl-tram-layer' });
   const strip = el('div', { class: 'lpl-tram-strip' });
   strip.hidden = true;
-  // Pour un lecteur d'écran, deux zones: l'arrêt quand il change, et la réplique. Jamais tout le bandeau.
+  // Pour un lecteur d'écran, trois zones: l'arrêt quand il change, la réplique, et la touche utile avec
+  // l'état des portes et où est l'autre. Chacune ne parle que quand elle change; jamais tout le bandeau.
   const stopSaid = createSpokenZone('tram-arret-dit');
   const lineSaid = createSpokenZone('tram-replique-dite');
-  root.append(layer, strip, stopSaid.node, lineSaid.node);
+  const keySaid = createSpokenZone('tram-touche-dite');
+  root.append(layer, strip, stopSaid.node, lineSaid.node, keySaid.node);
   let board: string | null = null;
   let openedAt = 0;
   let drawnBoard = '';
+  /** Le panneau ouvert: ce qui y change. */
+  let card: {
+    readonly stop: string;
+    readonly time: HTMLElement;
+    readonly table: HTMLElement;
+  } | null = null;
   let drawnStrip = '';
   let aboard = false;
   /** Le dernier arrêt dit au lecteur d'écran. */
   let stopTold = '';
+  /** La touche, les portes et l'autre joueur, tels qu'on vient de les dire. */
+  let keyTold = '';
+  /** L'heure filait à l'image d'avant. */
+  let hurried = false;
+  /** Où il vient de descendre, et quand (minute du jour); `null`: il y a longtemps, ou jamais. */
+  let landed: { readonly stop: string; readonly at: number } | null = null;
   /** Ce que ce joueur vient de demander (faire filer l'heure), avant que l'état ne le dise. */
   let asked: boolean | null = null;
   /** La ligne où ce joueur vient de monter: chez l'invité, l'événement arrive avant l'état. */
@@ -98,23 +122,41 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
 
   function close(): void {
     board = null;
+    card = null;
     drawnBoard = '';
     layer.replaceChildren();
   }
 
+  /**
+   * Le panneau s'ouvre une fois et prend le focus: un lecteur d'écran dit son titre et peut le parcourir.
+   * L'heure y avance sans le refaire; le tableau ne change que quand un départ passe.
+   */
   function drawBoard(world: ReadonlyWorld, stop: string): void {
-    const signature = `${stop} ${String(Math.floor(world.minutes))}`;
+    const lines = boardOf({ content, world }, stop);
+    const signature = JSON.stringify([stop, lines]);
+    if (card?.stop !== stop) {
+      const sheet = content.time.trams[world.common.place]?.stops[stop];
+      const title = fill(T.board.title, { nom: sheet?.name ?? stop });
+      const time = el('time');
+      const table = el('div');
+      const root = el(
+        'article',
+        { class: 'lpl-tram-card', role: 'dialog', 'aria-label': title, tabindex: '-1' },
+        [
+          el('header', {}, [el('h2', { text: title }), time]),
+          table,
+          el('p', { class: 'lpl-tram-keys' }, [chip('back'), T.board.close]),
+        ],
+      );
+      layer.replaceChildren(root);
+      root.focus();
+      drawnBoard = '';
+      card = { stop, time, table };
+    }
+    setText(card.time, clock(world.minutes));
     if (signature === drawnBoard) return;
     drawnBoard = signature;
-    const sheet = content.time.trams[world.common.place]?.stops[stop];
-    const title = fill(T.board.title, { nom: sheet?.name ?? stop });
-    layer.replaceChildren(
-      el('article', { class: 'lpl-tram-card', role: 'dialog', 'aria-label': title }, [
-        el('header', {}, [el('h2', { text: title }), el('time', { text: clock(world.minutes) })]),
-        timetable(boardOf({ content, world }, stop), true),
-        el('p', { class: 'lpl-tram-keys' }, [chip('back'), T.board.close]),
-      ]),
-    );
+    card.table.replaceChildren(timetable(lines, true));
   }
 
   /** Où est l'autre, dit à celui qui est à bord. */
@@ -161,17 +203,21 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
   }
 
   /** Arrivé seul là où l'histoire attend les deux: l'autre est en tram, on dit quand il revient. */
-  function sceneWaits(world: ReadonlyWorld, me: PlayerIndex): TramNotice | null {
+  function sceneWaits(world: ReadonlyWorld, me: PlayerIndex): LateNotice | null {
     const kept = sceneKept({ content, world }, me);
     if (kept === null) return null;
     const said = `${kept.scene} ${String(world.common.day)} ${String(kept.at)}`;
     if (said === keptSaid) return null;
     keptSaid = said;
     const nom = nameOf(me === 0 ? 1 : 0);
-    return {
-      text: bound(fill(T.notices.sceneKept, { nom, heure: clock(kept.at) })),
-      key: 'tram-scene',
+    const text = (): string => {
+      const latest = options.world();
+      const now = latest === null ? null : sceneKept({ content, world: latest }, me);
+      if (now?.scene !== kept.scene) return '';
+      const words = { titre: now.title, nom, heure: clock(now.at), porte: now.shut ?? '' };
+      return bound(fill(now.shut === null ? T.notices.sceneKept : T.notices.sceneKeptShut, words));
     };
+    return { text, key: 'tram-scene' };
   }
 
   function drawStrip(world: ReadonlyWorld, me: PlayerIndex): void {
@@ -181,17 +227,21 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
       drawnStrip = '';
       asked = null;
       stopTold = '';
+      hurried = false;
+      keyTold = '';
       stopSaid.say('');
       lineSaid.say('');
+      if (landed !== null && Math.abs(world.minutes - landed.at) > LANDED_MINUTES) landed = null;
+      const arret = content.time.trams[world.common.place]?.stops[landed?.stop ?? '']?.name;
+      keySaid.say(arret === undefined ? '' : bound(fill(T.ride.landed, { arret })));
       return;
     }
     const { ride, view } = now;
-    if (asked === ride.hurry || view.phase !== 'rolling') asked = null;
+    const canHurry = view.phase === 'rolling' && hurryLeft({ content, world }, ride, view) > 0;
+    if (asked === ride.hurry || !canHurry) asked = null;
     const hurry = asked ?? ride.hurry;
     const line = rideLine({ content, world }, ride, view);
     const other: PlayerIndex = me === 0 ? 1 : 0;
-    const theirs = rideNow({ content, world }, other);
-    const ready = waits(world, other) || theirs?.ride.hurry === true;
     const label =
       view.phase === 'waiting'
         ? fill(T.ride.waiting, { heure: clock(view.at) })
@@ -215,13 +265,16 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
       view.phase === 'rolling'
         ? hurry
           ? T.ride.unhurry
-          : T.ride.hurry
+          : canHurry
+            ? T.ride.hurry
+            : null
         : stopOpen(view.stop) && doors === null
           ? T.ride.alight
           : null;
     const share = Math.round((step / (calls.length - 1)) * 100);
+    // Tous les meubles du lieu se lisent pour savoir s'il attend: seulement quand l'heure file.
     const hint = hurry
-      ? ready
+      ? rideNow({ content, world }, other)?.ride.hurry === true || waits(world, other)
         ? T.ride.hurrying
         : fill(T.ride.waitOther, { nom: nameOf(other) })
       : whereIs(world, me, other, view.phase);
@@ -229,10 +282,21 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
     if (signature === drawnStrip) return;
     drawnStrip = signature;
     const speaker = line === null ? '' : (line.speaker ?? T.ride.rider);
-    if (stopTold !== view.stop.id) stopSaid.say(bound(`${label}: ${view.stop.name}`));
+    const arret = view.stop.name;
+    const where =
+      view.phase === 'waiting' ? arret : fill(T.ride.nextSaid, { arret, heure: clock(view.at) });
+    if (stopTold !== view.stop.id) stopSaid.say(bound(`${label}: ${where}`));
     stopTold = view.stop.id;
     // Un silence n'efface rien: la même réplique, reprise après lui, ne se redit pas.
     if (line !== null) lineSaid.say(bound(`${speaker}: ${line.text}`));
+    const useful =
+      action === null ? doors : fill(T.ride.keySaid, { touche: pad.label('act'), action });
+    // Le vœu retombe de lui-même en vue de l'arrêt: sans appui, rien d'autre ne le dirait.
+    const slowed = hurried && !hurry && action === null ? T.ride.slowed : null;
+    const told = [useful, hint].filter((part) => part !== null).join('. ');
+    if (told !== keyTold) keySaid.say(bound([slowed, told].filter(Boolean).join('. ')));
+    keyTold = told;
+    hurried = hurry;
     strip.replaceChildren(
       el('div', { class: 'lpl-tram-strip__where' }, [
         lineBadge(view.line.letter, view.line.color),
@@ -296,15 +360,24 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
         return said === null ? null : { ...said, text: bound(said.text) };
       }
       if (event.type === 'tram_boarded') {
-        if (mine) boardedLine = event.line;
+        if (mine) {
+          boardedLine = event.line;
+          landed = null;
+        }
         return mine ? null : about(T.notices.otherBoarded);
       }
-      if (event.type === 'tram_alighted') return mine ? null : about(T.notices.otherAlighted);
+      if (event.type === 'tram_alighted') {
+        if (mine && world !== null) landed = { stop: event.stop, at: world.minutes };
+        return mine ? null : about(T.notices.otherAlighted);
+      }
       if (event.type === 'tram_hurry') {
         if (mine) asked = event.on;
         if (mine || !event.on || world === null) return null;
         if (aboard) return about(T.notices.otherHurry);
-        return waits(world, me) ? null : about(T.notices.otherHurryAshore);
+        if (waits(world, me)) return null;
+        // Là où une scène l'attend, on ne l'envoie pas ailleurs.
+        const kept = sceneKept({ content, world }, me) !== null;
+        return about(kept ? T.notices.otherHurry : T.notices.otherHurryAshore);
       }
       if (event.type === 'tram_sight') {
         if (!mine || world === null) return null;
@@ -390,6 +463,7 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
       strip.remove();
       stopSaid.node.remove();
       lineSaid.node.remove();
+      keySaid.node.remove();
     },
   };
 }
