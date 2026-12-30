@@ -8,11 +8,14 @@ import * as v from 'valibot';
 import {
   FILE_LIST_NAME,
   FileListSchema,
+  PACKAGE_EXTENSION,
   compareVersions,
   isSafePackagePath,
+  readPackageList,
   type FileList,
+  type TrustedKey,
 } from '@duo/paquet';
-import { isAbsent, patiently, sharedPatience } from '../data/safe-write';
+import { isAbsent, patiently, sharedPatience, writeFileSafe } from '../data/safe-write';
 import { InvalidPointer, presentVersion, readCurrentPointer } from './installer';
 import { bridgeCovers, checkManifest, type GameManifest } from './manifest';
 
@@ -145,6 +148,24 @@ async function installedFiles(served: string, patience: Patience): Promise<FileL
   return parsed.output;
 }
 
+/**
+ * Jeu installé par Duo 0.4.0, sans liste: celle, signée, de l'archive gardée à côté en tient lieu.
+ * `null` sans archive valable: rien ne permet de le juger.
+ */
+async function archivedFiles(
+  served: string,
+  trustedKeys: readonly TrustedKey[],
+  patience: Patience,
+): Promise<FileList | null> {
+  const archive = `${served}${PACKAGE_EXTENSION}`;
+  const read = await patiently(
+    `liste ${archive}`,
+    () => readPackageList(archive, trustedKeys),
+    patience(),
+  ).catch(() => null);
+  return read?.ok === true && read.list.version === path.basename(served) ? read.list : null;
+}
+
 /** Premier fichier absent, vidé ou tronqué. L'un après l'autre: un seul fil du disque à la fois. */
 async function firstDamaged(served: string, files: FileList['files']): Promise<string | null> {
   for (const record of files) {
@@ -174,6 +195,7 @@ async function readEntry(
   root: GameRoot,
   folder: string,
   patience: Patience,
+  trustedKeys: readonly TrustedKey[],
 ): Promise<GameEntry | CatalogProblem | null> {
   const located = await locate(root, folder, patience);
   if (located === null) return null;
@@ -209,12 +231,18 @@ async function readEntry(
   }
   if (root.source === 'installed') {
     const { served } = located;
-    const list = await installedFiles(served, patience);
+    const own = await installedFiles(served, patience);
+    const list = own ?? (await archivedFiles(served, trustedKeys, patience));
     const damaged =
       list === null
         ? null
         : await patiently(`fichiers ${served}`, () => firstDamaged(served, list.files), patience());
     if (damaged !== null) return { folder: label, problems: [`fichier abîmé: ${damaged}`] };
+    // Une fois suffit: les lancements suivants ne rouvrent plus l'archive.
+    if (own === null && list !== null)
+      await writeFileSafe(path.join(served, FILE_LIST_NAME), JSON.stringify(list), {
+        backup: false,
+      }).catch(() => undefined);
   }
   return {
     manifest,
@@ -232,6 +260,7 @@ async function readEntry(
 export async function scanGames(
   roots: readonly GameRoot[],
   patienceMs = SCAN_PATIENCE_MS,
+  trustedKeys: readonly TrustedKey[] = [],
 ): Promise<Catalog> {
   const patience = sharedPatience(patienceMs);
   const held: string[] = [];
@@ -247,7 +276,7 @@ export async function scanGames(
     for (const folder of folders) {
       const known = games.get(folder);
       if (known !== undefined && (known.source === 'extra' || known.source === 'dev')) continue;
-      const entry = await readEntry(root, folder, patience).catch((error: unknown) => {
+      const entry = await readEntry(root, folder, patience, trustedKeys).catch((error: unknown) => {
         if (error instanceof InvalidPointer)
           return { folder: path.join(root.dir, folder), problems: [error.message] };
         held.push(folder);

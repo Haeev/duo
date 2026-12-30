@@ -68,9 +68,17 @@ export interface SceneWaitingSettings {
   readonly nearbyRadius: number;
   /**
    * De même pour un joueur sur place, sans geste depuis `idleSeconds`: au-delà, il ferait nuit en
-   * plein jour. Tant qu'ils essaient, la scène reste.
+   * plein jour. Tant qu'ils essaient, la scène reste. Borne aussi une scène rangée qui n'attend que
+   * la fin d'une autre.
    */
   readonly onStageMinutes: number;
+  /**
+   * Une scène rangée qui attendait la fin d'une autre laisse, en plus d'`idleSeconds`, le temps d'y
+   * revenir au pas de course: le trajet à vol d'oiseau du joueur le plus loin, multiplié par cette
+   * marge (les rues tournent), au plus `walkBackMaxSeconds`.
+   */
+  readonly walkBackMargin: number;
+  readonly walkBackMaxSeconds: number;
   /** La carte prévient les joueurs ce temps avant `onStageMinutes` (min de jeu). */
   readonly warningMinutes: number;
   /** Un joueur à moins de cela (m) d'un point où la scène se joue y est présent. */
@@ -91,6 +99,8 @@ export const SCENE_WAITING: SceneWaitingSettings = {
   nearbyMinutes: 60,
   nearbyRadius: 25,
   onStageMinutes: 120,
+  walkBackMargin: 1.5,
+  walkBackMaxSeconds: 180,
   warningMinutes: 30,
   stageRadius: 10,
   releaseGraceSeconds: 0.4,
