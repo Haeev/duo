@@ -73,6 +73,7 @@
   // vraie: { "item": "truite", "price": 400, "unlock": { "type": "remembered", "key": "..." } }
   "buys": [
     { "item": "pomme", "price": 60 },
+    { "item": "buche", "price": 40 },
     { "family": "material", "price": 40 },
   ],
   // Facultatif: ce qu'il dépense au plus par jour en rachats (centimes). Absent: sans plafond.
@@ -80,7 +81,19 @@
   // Facultatif: candidats au besoin du jour (écrit à la craie, payé 50 % de plus,
   // src/simulation/commerces/reglages.ts), chacun une fois: un doublon est refusé. Ils passent à
   // tour de rôle, dans un ordre mélangé. Absent: les objets précis de "buys".
-  "dailyNeeds": ["pomme"],
+  "dailyNeeds": ["pomme", "buche"],
+  // Facultatif: précisions par candidat. "seasons": les saisons où on le trouve (absent: toutes; le
+  // chargement refuse une saison sans aucun besoin). "after": un fait d'histoire qui le fait entrer
+  // au tour le lendemain. "says": ce qu'il en dit à la fin d'une conversation ordinaire, quand sa
+  // boutique est ouverte (pour tous les candidats, ou aucun). Les jours où une fête ferme le
+  // commerce ne comptent pas dans le tour. Test: tests/besoin-du-jour.test.ts.
+  "needRules": {
+    "pomme": {
+      "seasons": ["autumn"],
+      "says": "Aujourd'hui, je cherche des pommes. Je paie mieux.",
+    },
+    "buche": { "says": "Aujourd'hui, je cherche des bûches. Je paie mieux." },
+  },
   // Facultatif: bonus d'amitié sur ses rachats, à partir de N cœurs du joueur.
   "friendship": [{ "hearts": 3, "factor": 1.1 }],
   // Facultatif: ce qu'il dit, avec son caractère, de ce qu'il ne rachète pas.

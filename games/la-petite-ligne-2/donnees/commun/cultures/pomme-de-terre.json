@@ -4,14 +4,8 @@
   "name": "Pomme de terre",
   "model": "crop-radis",
   "seed": "plants-de-pomme-de-terre",
-  "seasons": [
-    "spring",
-    "summer"
-  ],
-  "stages": [
-    3,
-    4
-  ],
+  "seasons": ["spring", "summer"],
+  "stages": [3, 4],
   "regrowStage": null,
   "qualities": [
     {

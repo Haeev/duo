@@ -833,9 +833,10 @@ def _planche_de_jardin(s: Atelier, ctx: Contexte, entree: dict) -> dict:
             continue
         poses.append((x, z))
         h = entre(0.24, 0.42, g + essai)
-        for k in range(5):
-            a = g + essai + k / 5 * math.tau
-            s.brin((x + math.cos(a) * 0.012, sol - 0.002, z + math.sin(a) * 0.012), (x + math.cos(a) * h * 0.42, sol + h * entre(0.6, 1.0, a), z + math.sin(a) * h * 0.42), 0.1, "tige", herbe[k % len(herbe)], envers=ton(herbe[0], 0.75))
+        brins = entree.get("brins", 5)
+        for k in range(brins):
+            a = g + essai + k / brins * math.tau
+            s.brin((x + math.cos(a) * 0.012, sol - 0.002, z + math.sin(a) * 0.012), (x + math.cos(a) * h * 0.42, sol + h * entre(0.6, 1.0, a), z + math.sin(a) * h * 0.42), 0.1 if brins > 3 else 0.13, "tige", herbe[k % len(herbe)], envers=ton(herbe[0], 0.75))
     return {}
 
 

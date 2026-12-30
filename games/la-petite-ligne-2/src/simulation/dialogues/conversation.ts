@@ -12,6 +12,7 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import type { Fact } from '../../etat/progression';
 import type { Content } from '../../donnees/charger';
 import type { SimContext } from '../noyau/systemes';
+import { dailyNeed } from '../commerces/prix';
 import { formatEuros } from '../sac/argent';
 import { evaluateAll, type RuleContext } from '../regles/conditions';
 import { noteSpoken } from '../quetes/auteurs';
@@ -893,11 +894,14 @@ function shopOfferView(
   const shop = talkingShop({ content, world }, villager);
   if (shop?.talk === undefined) return null;
   const { node, open, leave } = DIALOGUES.shopOffer;
+  const need = dailyNeed({ content, world }, shop);
+  const says = need === null ? undefined : shop.needRules?.[need]?.says;
   return {
     villager,
     node,
-    speaker: 'player',
-    text: null,
+    // Le commerçant dit son besoin du jour, que l'on ait l'objet ou non; les deux choix le suivent.
+    speaker: says === undefined ? 'player' : villager,
+    text: says === undefined ? null : agreeFor(world, player, says),
     emote: null,
     options: [
       { id: open, text: agreeFor(world, player, shop.talk.open), fails: null, blocked: null },

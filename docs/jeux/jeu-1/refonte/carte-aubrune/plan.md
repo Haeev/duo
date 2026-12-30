@@ -475,7 +475,7 @@ Une entrée de `assets-src/decors/gabarits.toml` par bâtiment, façades dans le
 | cafe-terrasse-chaise-o | chaise | `chair-farm` | 257.5, 111.5 | ouest | la terrasse du café: une chaise à l'est du tonneau qui sert de table, tournée vers lui; hors de la piste de quilles et de la ligne de lancer, sur l'herbe, sans toucher la route |
 | cafe-terrasse-chaise-s | chaise | `chair-farm` | 256.5, 112.5 | nord | la terrasse du café: une seconde chaise au sud du tonneau, face à lui et à la porte du café, à la lisière des jardins de la Rive; hors de la piste (qui s'arrête à x 256) et de ses rigoles, le panneau du carrefour fermant l'est |
 | banc-ponton | banc | `bench-platform` | 201.5, 128.2 | sud | au pied du ponton, face à la rivière et au pigeonnier de l'autre rive |
-| banc-berge | banc | `bench-platform` | 248, 124.4 | sud | face à la rivière, à l'ombre des saules |
+| banc-berge | banc | `bench-platform` | 248, 124.4 | sud | face à la rivière, le saule de la berge sur sa gauche |
 | pompe-jardin | pompe | `water-pump` | 179.5, 121.5 | sud | la pompe du jardin: l'eau de l'arrosoir à deux pas du potager |
 | bois-maison | tas-de-bois | `woodpile` | 167.4, 116.5 | sud | bois de chauffage contre le pignon ouest, à l'abri du vent de pluie |
 | bois-atelier | tas-de-bois | `woodpile` | 171, 93 | sud | les grumes refendues de Basile, au sud de l'atelier |
@@ -668,7 +668,7 @@ Une entrée de `assets-src/decors/gabarits.toml` par bâtiment, façades dans le
 | berge-galets-gue | galets-veines | `veined-pebbles` | 192.5, 129.5 | sud | bout aval de la grève: les galets veinés de quartz roulés depuis la Côte s'y arrêtent, avec les pierres plates |
 | berge-laisse-joncs | laisse-de-crue | `dead-branches-b` | 197.5, 129.5 | sud | au pied des joncs, à côté du bois flotté qui sèche: les joncs retiennent ce que la rivière charrie |
 | berge-tessons-lavoir | tessons-du-lavoir | `laundry-shards` | 225.5, 119.5 | sud | au pied du lavoir, côté bassin, sur la rive ouest de la rigole: les assiettes rincées au bassin y laissent leurs éclats |
-| berge-tessons-rigole | tessons-du-lavoir | `laundry-shards` | 226.5, 128.5 | sud | à la bouche de la rigole, où elle rend à l'Aubrune ce qu'on a lavé: les tessons roulés s'arrêtent dans l'angle, sous le saule |
+| berge-tessons-rigole | tessons-du-lavoir | `laundry-shards` | 226.5, 128.5 | sud | à la bouche de la rigole, où elle rend à l'Aubrune ce qu'on a lavé: les tessons roulés s'arrêtent dans l'angle |
 | berge-plumes-aval | plumes-de-heron | `heron-feathers` | 264.5, 130.5 | sud | sous le saule têtard de l'aval, au sud-est du tronc (vu de la caméra): le héron y pêche à l'aube et y laisse ses plumes |
 | berge-laisse-aval | laisse-de-crue | `dead-branches-b` | 272.5, 130.5 | sud | là où la rive s'avance dans le courant: la crue y dépose son bois avant le coude |
 | berge-coquilles-ile | coquilles-de-greve | `shore-shells` | 37.5, 146.5 | sud | grève de l'Île, au pied de la vanne: l'eau qui tombe du déversoir y roule les coquilles |
@@ -1850,7 +1850,7 @@ Le banc du signal était en (338,5; 75), d'où l'on ne voyait que le bord du bal
 
 **Le tonneau de la guérite**, ouvert comme les quatre autres tonneaux d'eau (`tonneau-d-eau`), est sous le bec de la gouttière, qui tombe dans son ouverture; le pilier droit de la façade recule de 9 cm pour lui faire place. Sa boîte chevauche celle de la guérite, c'est voulu, les volumes ne se touchent pas.
 
-**Les trois saules de la berge** (251; 129), (262; 129,9) et (287; 131,9) sont d'un type à eux, `saule`, qui ne se coupe pas: ils tiennent la berge et ombragent le chemin. Leur pied est dans l'herbe, entre le chemin et l'eau; leurs rameaux retombent vers la rivière (`tranche25-saule-de-la-berge.webp`). Le banc de la berge a le premier sur sa gauche.
+**Les trois saules de la berge** (251; 129), (262; 129,9) et (287; 131,9) sont d'un type à eux, `saule`, qui ne se coupe pas: ils tiennent la berge et ombragent le chemin. Leur pied est dans l'herbe, entre le chemin et l'eau; leurs rameaux retombent vers la rivière (`tranche25-saule-de-la-berge.webp`). Le banc de la berge a le premier sur sa gauche. Leurs rameaux ne sont longs que côté eau: au-dessus du chemin ils s'arrêtent à plus de 2 m. **Manque connu:** les trois saules restent feuillus l'hiver, leur modèle d'hiver n'existe pas encore.
 
 **Les trois chênes du pré** (284; 118), (290,5; 123) et (298,5; 124): trois chênes à couper, en remplacement des arbres de la berge devenus saules; même acte d'ouverture (acte 1). Le script de l'économie compte les chênes de la carte: il en faut 11 pour tenir les jours de la maison (CA-13, CA-40). La coupe de Basile n'ouvre qu'à l'acte 3 et la lisière est déjà serrée; ce pré, entre les jardins et le verger, était vide. Les couronnes ne se touchent pas, on passe entre elles (`tranche26-chenes-du-pre.webp`).
 

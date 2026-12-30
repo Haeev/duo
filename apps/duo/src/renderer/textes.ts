@@ -320,8 +320,8 @@ export const t = {
     recenteEnRoute: (game: string): string =>
       fr`Une version plus récente ${de(game)} est abîmée sur cet ordinateur : Duo la remet en place.`,
     /** Le téléchargement a échoué: le bandeau dit pourquoi. */
-    recenteManquee: (game: string): string =>
-      fr`Une version plus récente ${de(game)} est abîmée sur cet ordinateur, et Duo n'a pas pu la remettre en place.`,
+    recenteManquee: (game: string, version: string): string =>
+      fr`Une version plus récente ${de(game)} est abîmée sur cet ordinateur, et Duo n'a pas pu la remettre en place. Choisis « Jouer quand même » pour jouer à la version ${version} en attendant.`,
     repare: (game: string): string => fr`Duo répare ${game}…`,
     /** Dite à chaque état: c'est la première inquiétude. */
     sauvegardes: fr`Tes sauvegardes ne sont pas touchées.`,
