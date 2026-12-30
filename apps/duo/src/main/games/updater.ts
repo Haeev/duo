@@ -74,6 +74,7 @@ export interface UpdaterDeps {
   /** Un jeu abîmé n'attend plus qu'Internet: la recherche recommence chaque minute, sans bruit. */
   readonly awaitsNetwork?: () => boolean;
   readonly awaitingMs?: number;
+  readonly downloadStallMs?: number;
   readonly onInstalled: (outcome: Extract<InstallOutcome, { ok: true }>) => Promise<void> | void;
   readonly journal: Journal;
   readonly retryDelaysMs?: readonly number[];
@@ -100,6 +101,9 @@ export type CheckResult =
 class Busy extends Error {}
 
 /** Archive reçue dont l'empreinte SHA-256 diffère de celle du catalogue: jamais installée. */
+/** Le catalogue a répondu, mais mal: Internet n'y est pour rien. */
+class BadAnswer extends Error {}
+
 class IntegrityError extends Error {}
 
 /** Paquet reçu entier, que le système n'a pas laissé ranger: il resservira. */
@@ -117,12 +121,11 @@ function failureOf(error: unknown): DownloadFailure {
   if (error instanceof IntegrityError) return 'refused';
   if (error instanceof NotPlaced) return error.failure;
   const failure = writeFailureOf(error);
-  return failure === 'disk-full' || failure === 'locked' ? failure : 'download';
+  return failure === 'other' ? 'download' : failure;
 }
 
 function reasonOf(failure: WriteFailure): UpdateFailureReason {
-  if (failure === 'disk-full' || failure === 'other') return failure;
-  return 'held';
+  return failure === 'locked' ? 'held' : failure;
 }
 
 function describe(error: unknown): string {
@@ -208,12 +211,20 @@ export class GameUpdater {
   }
 
   /** Ce que le dernier catalogue lu propose pour ce jeu; `null`: aucun n'a encore pu se lire. */
-  offer(id: string): { readonly name: string | null; readonly usable: boolean } | null {
+  offer(id: string): {
+    readonly name: string | null;
+    readonly version: string | null;
+    readonly usable: boolean;
+  } | null {
     if (this.catalogue === null) return null;
     const entry = this.catalogue.find((known) => known.id === id);
     return entry === undefined
-      ? { name: null, usable: false }
-      : { name: entry.manifeste.nom, usable: bridgeCovers(entry.manifeste.sdk) };
+      ? { name: null, version: null, usable: false }
+      : {
+          name: entry.manifeste.nom,
+          version: entry.version,
+          usable: bridgeCovers(entry.manifeste.sdk),
+        };
   }
 
   /** La dernière recherche finie a lu le catalogue. */
@@ -357,7 +368,10 @@ export class GameUpdater {
     } catch (error) {
       this.lastCheckAt = this.now();
       // Hors ligne ou délai dépassé: rien n'est bloqué; une mise à jour seulement annoncée est oubliée.
-      this.checkView = { kind: 'unreachable' };
+      this.checkView = {
+        kind: 'unreachable',
+        ...(error instanceof BadAnswer ? { answered: true as const } : {}),
+      };
       this.reached = false;
       for (const [id, status] of this.statuses) {
         if (status.kind === 'available') this.statuses.delete(id);
@@ -383,12 +397,10 @@ export class GameUpdater {
       entries.filter((entry) => wanted.includes(entry) || this.deps.isHeld?.(entry.id) === true),
     );
     for (const [id, status] of this.statuses) {
-      // Écarté après un essai, le jeu manque toujours: l'échec, et « Réessayer », restent affichés.
+      // Paquet écarté après un essai: l'échec, et « Réessayer », restent affichés.
       const stays =
         status.kind === 'done' ||
-        (status.kind === 'failed' &&
-          this.deps.isBroken?.(id) === true &&
-          this.useless.has(`${id}@${status.version}`));
+        (status.kind === 'failed' && this.useless.has(`${id}@${status.version}`));
       if (!stays && !wanted.some((entry) => entry.id === id)) {
         this.statuses.delete(id);
       }
@@ -515,11 +527,11 @@ export class GameUpdater {
       this.deps.catalogueTimeoutMs ?? UPDATE_CONFIG.catalogueTimeoutMs,
     );
     const response = await this.deps.fetch(this.deps.catalogueUrl, { signal });
-    if (!response.ok) throw new Error(`catalogue: HTTP ${response.status}`);
+    if (!response.ok) throw new BadAnswer(`catalogue: HTTP ${response.status}`);
     const text = await response.text();
-    if (text.length > MAX_CATALOGUE_BYTES) throw new Error('catalogue trop gros');
+    if (text.length > MAX_CATALOGUE_BYTES) throw new BadAnswer('catalogue trop gros');
     const parsed = parseCatalogueText(text);
-    if (!parsed.ok) throw new Error(`catalogue écarté: ${parsed.reason}`);
+    if (!parsed.ok) throw new BadAnswer(`catalogue écarté: ${parsed.reason}`);
     if (parsed.skipped > 0) {
       this.deps.journal.write('warn', 'games', 'catalogue-entries-skipped', {
         count: parsed.skipped,
@@ -579,6 +591,11 @@ export class GameUpdater {
     if (this.isStopped()) throw new Busy('Duo se ferme');
     const controller = new AbortController();
     this.abort = controller;
+    // Une connexion muette ne finit pas d'elle-même: le jeu attendrait sans fin.
+    const stall = new Error('téléchargement figé: plus rien ne vient');
+    const timer = setTimeout(() => {
+      controller.abort(stall);
+    }, this.deps.downloadStallMs ?? UPDATE_CONFIG.downloadStallMs);
     try {
       const response = await this.deps.fetch(entry.url, { signal: controller.signal });
       if (!response.ok || response.body === null) throw new Error(`HTTP ${response.status}`);
@@ -603,6 +620,7 @@ export class GameUpdater {
       const meter = new Transform({
         transform(chunk: Buffer, _encoding, callback) {
           received += chunk.length;
+          timer.refresh();
           progress(received / entry.taille);
           if (received > entry.taille) {
             callback(new Error(`plus de ${entry.taille} octets reçus`));
@@ -617,6 +635,7 @@ export class GameUpdater {
           Readable.fromWeb(response.body as WebReadableStream<Uint8Array>),
           meter,
           createWriteStream(partial),
+          { signal: controller.signal },
         ),
       );
       if (received !== entry.taille)
@@ -637,9 +656,11 @@ export class GameUpdater {
       if (error instanceof NotPlaced) throw error;
       // Tenu, il s'effacera une autre fois: ce qui compte est la cause de l'échec.
       await rm(partial, { force: true }).catch(() => undefined);
+      if (controller.signal.reason === stall) throw stall;
       if (controller.signal.aborted) throw new Busy('téléchargement interrompu');
       throw error;
     } finally {
+      clearTimeout(timer);
       if (this.abort === controller) this.abort = null;
     }
   }

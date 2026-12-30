@@ -92,6 +92,8 @@ export const SettingsSchema = v.strictObject({
      * joueurs peuvent la passer plus tôt. Puis attente avant le message « l'autre charge encore ».
      */
     minSeconds: v.pipe(FiniteSchema, v.minValue(2), v.maxValue(12)),
+    /** La même quand le train est déjà à quai (`berthed`): on en descend, il ne roule pas. */
+    berthedSeconds: v.pipe(FiniteSchema, v.minValue(2), v.maxValue(12)),
     slowLoadSeconds: Seconds,
     /** Écart entre les deux joueurs à la descente du train (m), et durée de la descente (s). */
     arrivalSpread: Seconds,

@@ -7,6 +7,7 @@
  * Directions d'un module, dans son propre repère (avant la rotation): `w` et `e` le long de x,
  * `n` vers -z, `s` vers +z; `ne`, `nw`, `se`, `sw` pour les coins.
  */
+import type { HillSlope } from './coteau';
 
 export type Side4 = 'n' | 's' | 'e' | 'w';
 export type Side8 = Side4 | 'ne' | 'nw' | 'se' | 'sw';
@@ -242,9 +243,10 @@ export const TRACK_BED = {
   /**
    * Fossés. Un fossé de voie draine le ballast: il est sec, tapissé d'herbe rase et de terre, sauf
    * là où le plan met de l'eau sous lui (nature en eau de la carte). Les modèles livrés le peignent
-   * en eau: hors de l'eau du plan, il prend cette teinte.
+   * en eau: hors de l'eau du plan, il prend cette teinte. `bare`: natures sans herbe, où
+   * l'épaulement prend la teinte et la matière du sol, au lieu d'un ruban d'herbe vive.
    */
-  ditch: { dry: '#7a7648' },
+  ditch: { dry: '#7a7648', bare: ['friche-rocheuse'] as readonly string[] },
   /** Longueur d'un module (m): ceux d'un tronçon sont étirés pour en couvrir la longueur exacte. */
   step: 1,
   /** Lit levé au-dessus du sol en relief (m): ses fossés ne se battent pas avec lui. */
@@ -298,6 +300,18 @@ export interface LandmarkLook {
    * ainsi au terrain tout autour, sans lame qui flotte ni bord enterré trop bas.
    */
   readonly drape?: number;
+  /** Le coteau où l'ouvrage est bâti, autour de lui (`coteau.ts`). Rendu seulement. */
+  readonly slope?: HillSlope;
+  /**
+   * Le sol des abords va jusqu'au pied de l'ouvrage: autour du repère (`radius` m), les cases
+   * `over` à `cells` cases au plus de la nature `nature` la prennent. Rendu seulement.
+   */
+  readonly forecourt?: {
+    readonly nature: string;
+    readonly over: readonly string[];
+    readonly cells: number;
+    readonly radius: number;
+  };
 }
 
 /** Natures de repère (`landmarks.kind` de la carte) dessinées par un modèle livré. */
@@ -337,6 +351,21 @@ export const LANDMARK_LOOKS: Readonly<Record<string, LandmarkLook>> = {
     facing: { rule: 'along-rail' },
     sink: 0.3,
     drape: 3,
+    // Le gravier de la tranchée bute sur les ailes et sur le coteau: une bande d'herbe entre les
+    // deux se lirait comme un pré où l'on devrait marcher.
+    forecourt: { nature: 'friche-rocheuse', over: ['hors-jeu'], cells: 3, radius: 15 },
+    slope: {
+      pourquoi:
+        'la voie est entaillée dans le coteau: la terre coupée tient à sa pente, haute contre l’ouvrage, plus basse en s’éloignant; elle dit aussi qu’on ne passe pas',
+      over: ['hors-jeu'],
+      height: 4.2,
+      reach: 40,
+      toward: [0, 1],
+      behind: 14,
+      pitch: 1,
+      toe: 0.75,
+      smooth: 1.5,
+    },
   },
   pigeonnier: {
     pourquoi: 'la lucarne d’envol est au sud, au soleil',

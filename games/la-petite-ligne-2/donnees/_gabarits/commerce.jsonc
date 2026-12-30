@@ -78,7 +78,8 @@
   // Facultatif: ce qu'il dépense au plus par jour en rachats (centimes). Absent: sans plafond.
   "dailyBuyCap": 3000,
   // Facultatif: candidats au besoin du jour (écrit à la craie, payé 50 % de plus,
-  // src/simulation/commerces/reglages.ts). Absent: les objets précis de "buys".
+  // src/simulation/commerces/reglages.ts), chacun une fois: un doublon est refusé. Ils passent à
+  // tour de rôle, dans un ordre mélangé. Absent: les objets précis de "buys".
   "dailyNeeds": ["pomme"],
   // Facultatif: bonus d'amitié sur ses rachats, à partir de N cœurs du joueur.
   "friendship": [{ "hearts": 3, "factor": 1.1 }],

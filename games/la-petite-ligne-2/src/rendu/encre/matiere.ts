@@ -1923,9 +1923,11 @@ void main() {
       // Dessus des pavés et des dalles du sol (ils gardent l'encre) et fond de leurs joints.
       float roof = step(abs(layer - ${String(LAYER.roof)}.0), 0.5);
       float stone = keepInk * ${S.pavedShare.toFixed(3)} + joint;
+      // Dessus en terre d'un meuble (planche de jardin): la même part que le sol en terre.
+      float soil = step(abs(layer - ${String(LAYER.dirt)}.0), 0.5) * ${(S.snowByLayer.dirt ?? 1).toFixed(3)};
       float up = roof * smoothstep(${S.roofUp[0].toFixed(3)}, ${S.roofUp[1].toFixed(3)}, N.y)
         + leafy * smoothstep(${S.leafUp[0].toFixed(3)}, ${S.leafUp[1].toFixed(3)}, N.y)
-        + stone * step(0.7, N.y);
+        + (stone + soil) * step(0.7, N.y);
       float sky = openSky(vWorld);
       float snowy = uSnow.a * seasonal * sky;
       // Sur un dallage, la neige se loge d'abord dans les joints, puis tient en plaques au bord
@@ -1938,7 +1940,11 @@ void main() {
           + (fract(vMeta.w * 0.618034 + vMeta.y * 0.1) - 0.5) * ${S.stoneSplit.toFixed(3)} * keepInk
             * smoothstep(${S.stoneFrom[0].toFixed(3)}, ${S.stoneFrom[1].toFixed(3)}, snowy)
           + joint * ${S.jointLead.toFixed(3)};
-      float cap = step(0.001, snowy) * step(0.5, up * snowy * ${S.capGain.toFixed(3)} + (drawn.g - 0.5) * 0.6 + each);
+      // Sur la terre, des plaques plus menues, au grain de celles du sol voisin; la tache
+      // de la texture, trop large pour une planche, n'y compte pas.
+      if (snowy > 0.001 && soil > 0.0)
+        each = (valueNoise(vWorld.xz * ${S.soilPatch.toFixed(3)}) + valueNoise(vWorld.xz * ${(S.soilPatch * 2.3).toFixed(3)} + 17.0) - 1.0) * 0.9;
+      float cap = step(0.001, snowy) * step(0.5, up * snowy * ${S.capGain.toFixed(3)} + (drawn.g - 0.5) * 0.6 * step(soil, 0.0) + each);
       // Sous la pluie, toute face tournée vers le ciel d'une pierre, d'une dalle, d'une bordure ou
       // d'un meuble fonce (pas les toits, la végétation ni les vitres), sauf à l'abri.
       float wetFace = max(step(kind, 0.5) * (1.0 - roof), joint) * step(${S.wetUp.toFixed(3)}, N.y);

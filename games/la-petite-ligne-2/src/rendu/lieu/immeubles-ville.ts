@@ -440,7 +440,8 @@ export function cityShape(
     };
     const runs = Array.from({ length: lots }, (_, k) => runsOf(k));
     // Boutiques: toute la face d'un coup, pour qu'un genre ne revienne pas d'un lot au suivant.
-    const shops = edifice
+    const plain = edifice || form.yard?.includes(face.side) === true;
+    const shops = plain
       ? null
       : assignShops(
           {
@@ -498,7 +499,7 @@ export function cityShape(
         seed: hash01(salt, f * 16 + k, 22),
         color: look.wall,
         ...(codes === undefined ? {} : { bays: codes }),
-        ...(edifice ? { edifice: true } : {}),
+        ...(plain ? { edifice: true } : {}),
         ...(station ? { station: true } : {}),
         ...(local < 0 ? {} : { runs: list }),
         ...(slot === undefined ? {} : { slot }),

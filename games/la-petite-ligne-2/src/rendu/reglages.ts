@@ -165,7 +165,8 @@ export const RENDER_SETTINGS = {
      * milieu du pré (revue du 2026-12-04, défaut 10: `panneau-6`). Les lampes sur fût en sont
      * déjà exemptées par leur lumière (`description.ts`). La corde de cloche (3 cm) aussi: au
      * clocher, le sonneur se tient contre elle, et effacée elle flottait en fantôme à côté de lui
-     * (restes de la revue n° 2, 2026-12-04).
+     * (restes de la revue n° 2, 2026-12-04). L'épouvantail enfin (VP02): seul repère haut du jardin
+     * de la friche, il disparaissait dès qu'on y entrait.
      */
     slender: [
       'fingerpost',
@@ -173,6 +174,7 @@ export const RENDER_SETTINGS = {
       'crossing-sign',
       'lampion-pole',
       'bell-rope',
+      'scarecrow',
     ] as readonly string[],
   },
 

@@ -2,7 +2,7 @@
 // plan, un regard tenu ou un geste demandé ne suspend rien, et le cadran de la halte se voit
 // quels que soient le lacet et le zoom du joueur.
 import { afterEach, describe, expect, it } from 'vitest';
-import { CameraRig, screenToWorld, towardCamera } from '../../src/rendu/camera';
+import { CameraRig, towardCamera } from '../../src/rendu/camera';
 import { CLOCK_FACES } from '../../src/rendu/lieu/aiguilles';
 import { gameCameraSettings } from '../../src/rendu/moteur';
 import { suggestFocus } from '../../src/rendu/regard';
@@ -118,8 +118,8 @@ describe('le cadran de la halte (JX03)', () => {
         }
         // Au premier pas, « haut » monte à l'écran, puis la marche et la vue reviennent vite au lacet
         // du joueur (JH06): son pas ne tourne plus au-delà de 0,4 s.
-        const up0 = screenToWorld(rig.walkYaw(), 0, 1);
-        const climb = up0.x * Math.sin(rig.yawAngle()) - up0.y * Math.cos(rig.yawAngle());
+        const up0 = rig.steer(0, 1);
+        const climb = -(up0.x * to.x + up0.y * to.z) / Math.hypot(to.x, to.z);
         expect(climb, `${label}, premier pas`).toBeCloseTo(1, 6);
         suggestFocus(null);
         for (let t = 0; t < 0.4; t += 1 / 30)

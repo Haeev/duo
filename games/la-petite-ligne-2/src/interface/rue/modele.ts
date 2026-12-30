@@ -4,10 +4,12 @@
  */
 import type { Content } from '../../donnees/charger';
 import type { PlayerIndex } from '../../donnees/schemas/communs';
-import type { ReadonlyWorld } from '../../etat/monde';
+import type { ReadonlyWorld, WorldState } from '../../etat/monde';
 import { dailyNeed, isTrading, shopDef } from '../../simulation/commerces/prix';
 import { findProp } from '../../simulation/noyau/obstacles';
 import { minutesUntil, noveltyOfWeek, windowItems, wishKey } from '../../simulation/rue/lecture';
+import { SIM_DT } from '../../simulation/noyau/constantes';
+import { sceneHolds } from '../../simulation/scenes/tenue';
 import { formatEuros } from '../../simulation/sac/argent';
 import { fill } from '../textes';
 import { STREET_TEXTS as T } from './textes';
@@ -97,9 +99,15 @@ export function waitView(content: Content, world: ReadonlyWorld, me: PlayerIndex
     const left = Math.ceil(minutesUntil(world.minutes, at));
     const line =
       left <= 1 ? fill(T.wait.soon, { quoi: what }) : fill(T.wait.left, { quoi: what, n: left });
-    // L'autre attend le même passage (même minute): l'hôte fait filer l'heure.
+    // L'autre attend le même passage (même minute): l'hôte fait filer l'heure, sauf si une scène la
+    // tient.
     const other = me === 0 ? 1 : 0;
-    const together = Object.values(place.objects).some((s) => s.wait?.[other] === at);
+    const together =
+      Object.values(place.objects).some((s) => s.wait?.[other] === at) &&
+      !sceneHolds(
+        // Lecture pure: elle ne demande un monde modifiable que par ses types.
+        { content, world: world as WorldState, dt: SIM_DT },
+      );
     return { target: id, what, line: together ? `${line}. ${T.wait.together}` : line };
   }
   return null;

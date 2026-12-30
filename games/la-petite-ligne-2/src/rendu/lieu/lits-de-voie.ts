@@ -466,6 +466,15 @@ export function* trackBedSteps(
     const ink = part.getAttribute('aInk');
     const color = part.hasAttribute('color') ? part.getAttribute('color') : null;
     const length = module.s1 - module.s0;
+    // De chaque côté: le sol du bord n'est pas de l'herbe (le gravier d'une tranchée).
+    pointOn(track, (module.s0 + module.s1) / 2, point);
+    tangentAt(track, (module.s0 + module.s1) / 2, s.smooth, tangent);
+    const verges = [-1, 1].map((side) => {
+      const cx = Math.floor(point.x + tangent.y * (outer + 0.3) * side);
+      const cy = Math.floor(point.y - tangent.x * (outer + 0.3) * side);
+      const at = cy * field.width + cx;
+      return s.ditch.bare.includes(field.names[field.cells[at] ?? 0] ?? '');
+    });
     // Voies plus haut dans l'ordre de la carte: celle-ci passe dans leur lit à l'aiguillage.
     const earlier = layout.tracks.slice(0, module.track);
     for (let i = 0; i < position.count; i++) {
@@ -547,6 +556,13 @@ export function* trackBedSteps(
           field.looks[field.cells[cz * field.width + cx] ?? 0]?.water === true;
         if (!wet && blue > color.getY(i) * 1.15 && blue > color.getX(i) * 2)
           color.setXYZ(i, dry.r, dry.g, dry.b);
+        // Épaulement peint en herbe par le modèle: hors de l'herbe, il prend le sol de son bord.
+        const green = color.getY(i);
+        const verge = lx < 0 ? verges[0] : verges[1];
+        if (verge === true && green > color.getX(i) * 1.1 && green > blue * 1.4) {
+          ink.setZ(i, KIND.ground);
+          ink.setW(i, 0);
+        }
       }
       normal.setXYZ(i, tangent.y * nx + tangent.x * nz, ny, -tangent.x * nx + tangent.y * nz);
     }
