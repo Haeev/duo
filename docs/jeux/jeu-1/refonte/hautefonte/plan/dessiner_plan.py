@@ -3357,7 +3357,7 @@ POSES_DENSITE += [
 # Chacun brûle aux heures où quelqu'un le garde (figures-de-nuit.md), pas plus.
 FEUX_DE_NUIT = [
     ('parvis', 129.5, 332.5, 'feu-des-porteurs', "brasero des porteurs, à la place de l'étal de tourtes: ils attendent les derniers trains devant le porche"),
-    ('marche', 199.5, 383.5, 'feu-de-garde', "brasero du veilleur du marché, entre les deux étals bâchés: il garde la marchandise jusqu'à l'aube"),
+    ('marche', 199.5, 383.5, 'feu-du-marche', "brasero du veilleur du marché, entre les deux étals bâchés: il garde la marchandise jusqu'à l'aube"),
     ('cochers', 199.5, 338.5, 'feu-des-cochers', "brasero des cochers, à côté de l'abreuvoir et de leurs voitures: après le dernier tram, on rentre en fiacre"),
     ('boulevard-s', 199.5, 434, 'feu-de-garde', "brasero du gardien du chantier, à côté du banc et de ses sacs: Belair a peur pour ses planches"),
     ('compagnie', 36.5, 320.5, 'feu-de-garde', "brasero du veilleur du siège, à trois pas de la porte: dix étages de dossiers, un seul homme la nuit"),
@@ -3418,8 +3418,12 @@ CONDITIONS = {
                               'when': [{'type': 'time_is', 'from': 375, 'to': 1140}]},
     'quatre-saisons-pliee': {'pourquoi': "à 19 h la marchande a tout rentré: sa charrette reste bâchée jusqu'à la livraison des Halles, à 6 h 15",
                              'when': [{'type': 'time_is', 'from': 1140, 'to': 375}]},
-    'feu-de-garde': {'pourquoi': "les feux de garde (marché, chantier, siège, rue) brûlent toute la nuit, de 19 h à 5 h: le veilleur arrive quand le marché plie",
+    'feu-de-garde': {'pourquoi': "les feux de garde (chantier, siège) brûlent toute la nuit, de 19 h à 5 h: le gardien arrive quand les derniers employés partent",
         'when': [{'type': 'time_is', 'from': 1140, 'to': 300}]},
+    'feu-de-la-ronde': {'pourquoi': "Honoré garde d'abord la rue: son feu de la Lampisterie brûle de 19 h à 21 h 10, tant qu'il est là, puis il l'étouffe et part au marché",
+        'when': [{'type': 'time_is', 'from': 1140, 'to': 1270}]},
+    'feu-du-marche': {'pourquoi': "le feu du marché brûle de 21 h 55, quand Honoré y arrive, à 5 h: jamais seul",
+        'when': [{'type': 'time_is', 'from': 1315, 'to': 300}]},
     'feu-des-porteurs': {'pourquoi': "les porteurs se chauffent de 19 h à 23 h 30: la pointe est passée, les voyageurs s'espacent jusqu'au dernier train",
         'when': [{'type': 'time_is', 'from': 1140, 'to': 1410}]},
     'feu-des-cochers': {'pourquoi': "les cochers attendent de 21 h à 3 h ceux qui n'ont plus de tram",

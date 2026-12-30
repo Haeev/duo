@@ -250,6 +250,27 @@ describe('ce que la rue rentre et sort', () => {
     expect(content.props.brasero?.bricks.map((b) => b.brick)).toEqual(['relieve']);
   });
 
+  it('le feu de la Lampisterie et celui du marché ne brûlent que si Honoré est là, à pied', () => {
+    set(TUESDAY, 18.5);
+    const live = resumed(sim);
+    const alone: string[] = [];
+    let seen = 0;
+    while (live.world.minutes < 1330) {
+      wait(live, 1);
+      const body = live.world.places[HAUTEFONTE]?.villagers['veilleur-du-marche']?.body;
+      for (const id of ['feu-veilleur-lampisterie', 'ville-feu-marche']) {
+        const fire = place.map.objects.find((o) => o.id === id);
+        if (fire === undefined) throw new Error(`feu absent: ${id}`);
+        if (!isObjectPresent({ content, world: live.world }, fire)) continue;
+        seen++;
+        if (Math.hypot((body?.x ?? 0) - fire.x, (body?.y ?? 0) - fire.y) > 1.7)
+          alone.push(`${id} à ${live.world.minutes.toFixed(0)}`);
+      }
+    }
+    expect(alone).toEqual([]);
+    expect(seen).toBeGreaterThan(200);
+  }, 60_000);
+
   it('les bancs du quai 9 n’annoncent que des rames qui viennent', () => {
     const wait9 = content.props['banc-de-quai']?.bricks.find((b) => b.brick === 'wait');
     if (wait9?.brick !== 'wait') throw new Error('brique');

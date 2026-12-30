@@ -2,18 +2,20 @@
 
 `foule.json` ne connaît que des couloirs et des terrasses: le plan ne peut pas encore y poser quelqu'un qui reste sur place. Ce tableau dit qui garde chaque feu (`FEUX_DE_NUIT` de `dessiner_plan.py`). Chaque feu brûle exactement aux heures de sa figure (`dehors/conditions.json`): aucun ne reste seul une fois les figures posées. D'ici là, les feux brûlent sans gardien. Repère du lieu, en mètres.
 
-**Déjà là (2026-12-29)**, comme habitants du lieu (`habitants/`): Bastien au feu des porteurs (`porteur-de-nuit`), Honoré au feu de la Lampisterie de 20 h à 22 h, puis au feu du marché (`veilleur-du-marche`), Yvonne au feu de la Cité (`cheminote-de-nuit`), Paulette à son étal du soir (`tourtiere`). Le tableau dit ceux qui manquent encore.
+**Déjà là (2026-12-29)**, comme habitants du lieu (`habitants/`): Bastien au feu des porteurs (`porteur-de-nuit`), Honoré au feu de la Lampisterie de 19 h à 21 h 10, puis au feu du marché de 21 h 55 à 5 h (`veilleur-du-marche`): entre les deux il marche, et aucun des deux ne brûle, Yvonne au feu de la Cité (`cheminote-de-nuit`), Paulette à son étal du soir (`tourtiere`). Le tableau dit ceux qui manquent encore.
 
 | Identifiant | Qui | Place | Tourné vers | Heures | Geste | Pourquoi |
 | --- | --- | --- | --- | --- | --- | --- |
-| `nuit-porteur-2` | second porteur | debout, (130,7; 332,5) | feu (129,5; 332,5) | 20 h à 23 h 30 | se chauffe les mains | ils attendent les derniers voyageurs; la dernière banlieue arrive vers 23 h |
+| `nuit-porteur-2` | second porteur | debout, (130,7; 332,5) | feu (129,5; 332,5) | 19 h à 23 h 30 | se chauffe les mains | ils attendent les derniers voyageurs; la dernière banlieue arrive vers 23 h |
 | `nuit-cocher-1`, `nuit-cocher-2` | deux cochers | debout, (199,5; 339,7), (198,3; 338,5) | feu (199,5; 338,5) | 21 h à 3 h | parle, se chauffe | leurs voitures sont à côté; après 23 h il n'y a plus de tram |
-| `nuit-gardien-chantier` | gardien de Belair | debout, (198,3; 434) | feu (199,5; 434) | 20 h à 5 h | se chauffe les mains | Belair craint pour ses planches |
-| `nuit-veilleur-siege` | veilleur du siège | debout, (37,7; 320,5) | la porte du siège (40; 320), feu à côté | 20 h à 5 h | debout, sa lanterne à la main | dix étages de dossiers, un seul homme; du feu il ne voit pas le quai 9 bis, caché par le siège |
+| `nuit-gardien-chantier` | gardien de Belair | debout, (198,3; 434) | feu (199,5; 434) | 19 h à 5 h | se chauffe les mains | Belair craint pour ses planches |
+| `nuit-veilleur-siege` | veilleur du siège | debout, (37,7; 320,5) | la porte du siège (40; 320), feu à côté | 19 h à 5 h | debout, sa lanterne à la main | dix étages de dossiers, un seul homme; du feu il ne voit pas le quai 9 bis, caché par le siège |
 | `nuit-rempailleur` | rempailleur | debout, (52,3; 401,5) | feu (53,5; 401,5) | 20 h à 22 h 30 | jette ses chutes au feu | il finit sa journée; ses deux chaises sont à vendre, il ne s'y assoit pas |
 | `nuit-voisin-1`, `nuit-voisin-2` | deux voisins de la cour | assis, chaises `ville-chaise-cour-loge-n2` (69,5; 391,5) et `ville-chaise-cour-loge-s2` (69,5; 393,5) | l'un vers l'autre, la table entre eux, le feu à côté | 20 h à 23 h | parle | la soirée de la cour |
 | `nuit-balayeur` | balayeur | debout, (99,7; 426,5) | feu (98,5; 426,5) | 23 h à 5 h | appuyé sur son balai | sa pause, sur le trottoir, à côté du passage |
 | `nuit-chef-manoeuvre` | chef de manœuvre | debout, (163,2; 304) | feu (162; 304) | 21 h à 5 h | sa lanterne aux pieds | les wagons se trient la nuit |
+| `nuit-chasseur` | chasseur de la Brasserie, en livrée | debout, (168,3; 353,5) | feu (169,5; 353,5), la chaussée devant lui | 19 h à 23 h 30 | lève le bras vers les fiacres | il appelle les voitures pour ceux qui sortent de table |
+| `nuit-receveur` | receveur des tramways | debout, (197,5; 362,7) | feu (197,5; 361,5) | 20 h à 23 h 30 | se chauffe les mains, regarde sa montre | les rames s'espacent: il dit aux derniers voyageurs combien il reste à attendre |
 
 Un laitier (3 h à 6 h, rue du Buffet) attend son modèle de charrette à bidons: avec la charrette du livreur, au même endroit, on ne voyait pas de différence.
 
