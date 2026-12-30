@@ -109,7 +109,7 @@ Lis cette partie une fois, puis reviens-y le jour où tu vois l'un de ces cas.
 | 30 | **L'heure d'un des ordinateurs est fausse.** | Duo dit lequel paraît faux, et où le corriger. | Votre partie recule, ou une sauvegarde est choisie sans vous demander. |
 | 31 | **Un seul ordinateur est passé en 0.5.0.** | Vous pouvez jouer, mais la partie ne se partage pas entre les deux: mettez l'autre à jour. Après cela, pas de code à comparer. | La partie de l'un des deux a disparu. |
 
-Après une ligne 22, le studio peut lire la durée exacte de la relecture. Envoie-lui le fichier du jour, dans le dossier `logs` de Duo: colle `%APPDATA%\Duo\logs` dans la barre d'adresse de l'explorateur de fichiers sur le PC, ou `~/Library/Application Support/Duo/logs` dans Finder > Aller > Aller au dossier sur le Mac. Duo retire de ce fichier ton nom de compte et celui de l'ordinateur. Ne change rien d'autre dans ce dossier.
+**Pour envoyer un problème au studio**: le rapport en un clic que tu avais demandé n'existe pas encore dans Duo. En attendant, envoie à la main le fichier du jour, surtout après une ligne 22: le studio y lit la durée exacte de la relecture. Il est dans le dossier `logs` de Duo: colle `%APPDATA%\Duo\logs` dans la barre d'adresse de l'explorateur de fichiers sur le PC, ou `~/Library/Application Support/Duo/logs` dans Finder > Aller > Aller au dossier sur le Mac. Duo retire de ce fichier ton nom de compte et celui de l'ordinateur. Ne change rien d'autre dans ce dossier.
 
 ## 7. Revenir à la 0.4.0 si quelque chose casse
 
