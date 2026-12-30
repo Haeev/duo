@@ -118,7 +118,7 @@ describe('chargement', () => {
   /** Le moteur du son sur ce contenu, et les fichiers qu'il a demandés. */
   function engineOn(
     shown: Content,
-    at: string | null | (() => { readonly place: string; readonly to?: string }) = null,
+    at: string | null | (() => { readonly place: string; readonly to?: string } | null) = null,
     decode: Promise<unknown> = Promise.resolve(),
     warn: (message: string) => void = () => undefined,
   ): {
@@ -128,7 +128,9 @@ describe('chargement', () => {
     const asked: string[] = [];
     const world = (): unknown => {
       if (at === null) return null;
-      const { place, to } = typeof at === 'string' ? { place: at, to: undefined } : at();
+      const here = typeof at === 'string' ? { place: at, to: undefined } : at();
+      if (here === null) return null;
+      const { place, to } = here;
       return { common: { place, travel: to === undefined ? null : { to } } };
     };
     const engine = createAudioEngine({
@@ -295,6 +297,78 @@ describe('chargement', () => {
     engine.frame(1 / 60);
     const launch = new Set(asked.filter((file) => !town.has(file)));
     expect(engine.stats().loaded).toBe(launch.size);
+    engine.dispose();
+  }, 60_000);
+
+  it('lecture ratée une fois: redemandée, et le son revient; perdue pour de bon: dite une fois (VQ05)', async () => {
+    const [shaky, dead] = ['effets/rue-lire-1.ogg', 'effets/rue-lire-2.ogg'];
+    const { retrySeconds } = tables.tuning;
+    const asked: Record<string, number> = {};
+    const said: string[] = [];
+    const engine = createAudioEngine({
+      host: fakeAudio().host,
+      view: {
+        content,
+        localIndex: () => null,
+        world: () => null,
+        aim: () => null,
+        onEvent: () => () => undefined,
+      } as unknown as AudioEngineOptions['view'],
+      tables,
+      assetUrl: (file) => file,
+      random: fakeRandom,
+      cameraYaw: () => 0,
+      warn: (message) => said.push(message),
+      load: (url) => {
+        asked[url] = (asked[url] ?? 0) + 1;
+        const lost = url === dead || (url === shaky && asked[url] === 1);
+        return lost ? Promise.reject(new Error('lu trop tôt')) : Promise.resolve({} as AudioBuffer);
+      },
+    });
+    await engine.ready();
+    expect(engine.stats().missing).toEqual([shaky, dead]);
+    const pass = async (seconds: number): Promise<void> => {
+      engine.frame(seconds);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    };
+    await pass((retrySeconds[0] ?? 0) - 0.1);
+    expect(asked[shaky]).toBe(1);
+    await pass(0.2);
+    expect(asked[shaky]).toBe(2);
+    expect(engine.stats().missing).toEqual([dead]);
+    for (const wait of retrySeconds) await pass(wait + 0.1);
+    for (let i = 0; i < 5; i++) await pass(60);
+    expect(asked[dead]).toBe(1 + retrySeconds.length);
+    expect(asked[shaky]).toBe(2);
+    expect(said.filter((message) => message.includes(dead))).toEqual([
+      `audio: fichier illisible: ${dead} (Error: lu trop tôt)`,
+      `audio: fichier perdu après ${String(1 + retrySeconds.length)} essais: ${dead}`,
+    ]);
+    expect(engine.stats().missing).toEqual([dead]);
+    engine.dispose();
+  });
+
+  it('invité dont l’état tarde: la partie s’ouvre, le journal le dit, les sons suivent l’état', async () => {
+    const said: string[] = [];
+    const shown = await openHautefonte();
+    const places: Content['places'] = {};
+    const state: { at: { place: string } | null } = { at: null };
+    const { asked, engine } = engineOn(
+      { ...shown, places },
+      () => state.at,
+      undefined,
+      (message) => said.push(message),
+    );
+    await engine.readyToOpen();
+    expect(said).toEqual([
+      'audio: état de la partie pas encore là, ses sons se chargeront avec lui',
+    ]);
+    engine.frame(1 / 60);
+    expect(asked.filter((file) => street.has(file))).toEqual([]);
+    Object.assign(places, shown.places);
+    state.at = { place: 'hautefonte' };
+    engine.frame(1 / 60);
+    expect(new Set(asked.filter((file) => street.has(file)))).toEqual(street);
     engine.dispose();
   }, 60_000);
 
