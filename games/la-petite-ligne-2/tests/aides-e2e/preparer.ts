@@ -5,6 +5,15 @@ import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
 export function prepareSaves(): void {
+  prepare('duo');
+}
+
+/** Départs de l'avis des scènes (`avis-de-scene.spec.ts`). */
+export function prepareNoticeSaves(): void {
+  prepare('avis');
+}
+
+function prepare(which: 'duo' | 'avis'): void {
   const result = spawnSync(
     'pnpm',
     [
@@ -13,7 +22,7 @@ export function prepareSaves(): void {
       'run',
       '--config',
       join(import.meta.dirname, 'vitest.prep.config.ts'),
-      'tests/aides-e2e/fabrique-sauvegardes-duo.prep.ts',
+      `tests/aides-e2e/fabrique-sauvegardes-${which}.prep.ts`,
     ],
     { cwd: join(import.meta.dirname, '../..'), encoding: 'utf8' },
   );
