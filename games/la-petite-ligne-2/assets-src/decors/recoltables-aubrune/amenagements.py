@@ -772,33 +772,74 @@ def _bordure_carre(s: Atelier, ctx: Contexte) -> dict:
     return {}
 
 
-def _planche_de_jardin(s: Atelier, ctx: Contexte) -> dict:
-    """Planche de jardin de 3 x 2 m, d'une pièce: la terre bêchée, pleine jusqu'aux planches et dans les
-    coins, et ses bordures de 15 cm (dix planches d'un mètre bout à bout), piquets côté terre."""
-    bois, clair, terre = ctx.tons("bois_meuble"), ctx.tons("bois_clair"), ctx.tons("terre_billon")
-    dx, dz, e = 1.5, 1.0, 0.024
-    # Terre: 5 cm au-dessus du sol, dont les bords peints sont bombés de 3,5 cm: elle les couvre; ce qui y est planté garde le pied dedans.
-    boite(s, -dx + e + 0.001, dx - e - 0.001, 0.0, 0.05, -dz + e + 0.001, dz - e - 0.001, "terre", terre[1], tremble=0.0, dessus=ctx.un("terre_billon_dessus"))
+def _planche_de_jardin(s: Atelier, ctx: Contexte, entree: dict) -> dict:
+    """Planche de jardin d'une pièce, ses cotes dans son entrée: `planche` = largeur (x) et profondeur
+    (z), `bordure` et `terre` = hauteurs (m). La terre est pleine jusqu'aux planches et dans les coins;
+    les bordures sont des planches d'un mètre bout à bout, leurs piquets côté terre.
+
+    Envahie: `restes` de rangs affaissés et `herbes` qui repoussent au hasard, jamais à moins de 45 cm
+    des points `epargne` (x, z), là où la carte plante autre chose."""
+    bois, clair, terre = ctx.tons("bois_meuble"), ctx.tons("bois_clair"), ctx.tons("terre_bechee")
+    dx, dz = (c / 2 for c in entree["planche"])
+    haut, sol, e, g = entree["bordure"], entree["terre"], 0.024, entree["graine"]
+    boite(s, -dx + e + 0.001, dx - e - 0.001, 0.0, sol, -dz + e + 0.001, dz - e - 0.001, "terre", terre[1], tremble=0.0, dessus=terre[0])
+
+    def troncons(demi):
+        n = max(1, round(2 * demi))
+        return [(-demi + 2 * demi * k / n + 0.001, -demi + 2 * demi * (k + 1) / n - 0.001) for k in range(n)]
+
     for signe in (-1, 1):
         # Longs côtés: d'un coin à l'autre. Petits côtés: pris entre les deux.
         z0, z1 = sorted((signe * dz, signe * (dz - e)))
-        for k in range(3):
-            boite(s, -dx + k + 0.001, -dx + k + 0.999, 0.0, 0.15, z0, z1, "bois", clair[(k + (signe > 0)) % len(clair)], tremble=0.0)
+        for k, (a, b) in enumerate(troncons(dx)):
+            boite(s, a, b, 0.0, haut, z0, z1, "bois", clair[(k + (signe > 0)) % len(clair)], tremble=0.0)
         x0, x1 = sorted((signe * dx, signe * (dx - e)))
-        long = dz - e - 0.001
-        for k in range(2):
-            boite(s, x0, x1, 0.0, 0.15, -long + k * long + 0.001, k * long - 0.001, "bois", clair[(k + 2 + (signe > 0)) % len(clair)], tremble=0.0)
-        p = 0.0015
+        for k, (a, b) in enumerate(troncons(dz - e)):
+            boite(s, x0, x1, 0.0, haut, a, b, "bois", clair[(k + 2 + (signe > 0)) % len(clair)], tremble=0.0)
         # Un piquet à chaque bout et à chaque joint, côté terre.
-        for cx in (-1.42, -0.5, 0.5, 1.42):
-            a, b = sorted((signe * (dz - e - p), signe * (dz - e - p - 0.04)))
-            boite(s, cx - 0.02, cx + 0.02, 0.051, 0.18, a, b, "bois", bois[1], tremble=0.0)
-        a, b = sorted((signe * (dx - e - p), signe * (dx - e - p - 0.04)))
-        boite(s, a, b, 0.051, 0.18, -0.02, 0.02, "bois", bois[1], tremble=0.0)
+        p = e + 0.0015
+        for cx in [-dx + 0.08, *(b for _, b in troncons(dx)[:-1]), dx - 0.08]:
+            a, b = sorted((signe * (dz - p), signe * (dz - p - 0.04)))
+            boite(s, cx - 0.02, cx + 0.02, sol + 0.001, haut + 0.03, a, b, "bois", bois[1], tremble=0.0)
+        for cz in [b for _, b in troncons(dz - e)[:-1]]:
+            a, b = sorted((signe * (dx - p), signe * (dx - p - 0.04)))
+            boite(s, a, b, sol + 0.001, haut + 0.03, cz - 0.02, cz + 0.02, "bois", bois[1], tremble=0.0)
+
+    def libre(x, z, marge):
+        return all(math.hypot(x - ex, z - ez) >= marge for ex, ez in entree.get("epargne", []))
+
+    # Restes de rangs: des bosses basses et longues, alignées, qui s'interrompent.
+    rangs = entree.get("restes", 0)
+    for r in range(rangs):
+        z = (r + 0.5) / rangs * 2 * (dz - 0.12) - (dz - 0.12)
+        for k in range(round(2 * dx)):
+            x = -dx + k + 0.5 + penche(g + r * 5 + k, 0.12)
+            if tirage(g + r * 7.3 + k * 2.9) < 0.3 or not libre(x, z, 0.45):
+                continue
+            # Un toit bas à deux pans, bouts en pente: une bosse de terre retournée puis lavée par la pluie.
+            l, c, hh = min(entre(0.36, 0.48, g + r + k), dx - 0.08 - abs(x)), 0.13, entre(0.055, 0.085, g + r * 3 + k)
+            pts = [(-l, 0, -c), (l, 0, -c), (l, 0, c), (-l, 0, c), (-l + 0.13, hh, 0), (l - 0.13, hh, 0)]
+            s.morceau(pts, [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4)], "terre", [terre[1], terre[2], terre[2], terre[1]], at(x, sol - 0.003, z, penche(g + r + k, 0.08)), coeur=(0, -0.1, 0))
+    # Mauvaises herbes, plus serrées le long des planches.
+    herbe = ctx.tons("herbe_folle")
+    poses, essai = [], 0
+    while len(poses) < entree.get("herbes", 0) and essai < 400:
+        essai += 1
+        # À 24 cm du bord au moins: les brins restent dans la planche.
+        x = penche(g + essai * 1.31, dx - 0.24)
+        z = penche(g + essai * 2.17, dz - 0.24)
+        bord = min(dx - abs(x), dz - abs(z))
+        if (bord > 0.35 and essai % 3) or not libre(x, z, 0.45) or any(math.hypot(x - u, z - w) < 0.26 for u, w in poses):
+            continue
+        poses.append((x, z))
+        h = entre(0.24, 0.42, g + essai)
+        for k in range(5):
+            a = g + essai + k / 5 * math.tau
+            s.brin((x + math.cos(a) * 0.012, sol - 0.002, z + math.sin(a) * 0.012), (x + math.cos(a) * h * 0.42, sol + h * entre(0.6, 1.0, a), z + math.sin(a) * h * 0.42), 0.1, "tige", herbe[k % len(herbe)], envers=ton(herbe[0], 0.75))
     return {}
 
 
-OUVRAGES_JARDIN = {"planche-de-jardin": _planche_de_jardin, "portillon": _portillon, "cabane-outils": _cabane_outils, "epouvantail": _epouvantail, "bordure-carre": _bordure_carre}
+OUVRAGES_JARDIN = {"portillon": _portillon, "cabane-outils": _cabane_outils, "epouvantail": _epouvantail, "bordure-carre": _bordure_carre}
 
 
 def _meuble(sorte: str, entree: dict, ctx: Contexte, graine: float, vide: bool) -> tuple[Atelier, dict]:
@@ -1222,6 +1263,8 @@ def _meuble(sorte: str, entree: dict, ctx: Contexte, graine: float, vide: bool) 
         notice["top"] = 0.84
     elif sorte in OUVRAGES_JARDIN:
         notice.update(OUVRAGES_JARDIN[sorte](s, ctx))
+    elif sorte == "planche-de-jardin":
+        notice.update(_planche_de_jardin(s, ctx, entree))
     else:
         raise SystemExit(f"{entree['id']}: sorte de meuble inconnue « {sorte} »")
     return s, notice

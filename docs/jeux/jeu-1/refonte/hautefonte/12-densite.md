@@ -82,7 +82,7 @@ surface creuse = aire de la plus grande composante connexe des cellules où R(c)
 
 **Le plus long trajet sans rencontre.** Sur le graphe à pied du plan (`chemins.json`), chaque arête est échantillonnée tous les 1 m. Un échantillon est une **rencontre** s'il a, à l'heure H, un élément FAIRE ou INTERAGIR à 4 m ou moins (la portée de la bulle d'action plus un pas), ou deux éléments VOIR à 8 m ou moins. Le trajet sans rencontre est la plus longue suite d'échantillons consécutifs (arêtes enchaînées par leurs nœuds) sans rencontre. Il doit rester sous le seuil du type d'endroit traversé.
 
-**Heures mesurées**: 8 h 15 (pointe), 12 h 15 (midi), 15 h (creux), 18 h (pointe), 22 h (nuit). Lacet 45 par défaut; les lacets 135, 225 et 315 en contrôle à la recette.
+**Heures mesurées**: 7 h (les commerces ouvrent), 8 h 15 (pointe), 12 h 15 (midi), 15 h (creux), 18 h (pointe), 19 h 15 et 20 h 45 (ils ferment; seuils de jour), 22 h (nuit). Les trois heures de bord ont été ajoutées le 2026-12-30: sans elles, le trou de 19 h ne se voyait pas. Lacet 45 par défaut; les lacets 135, 225 et 315 en contrôle à la recette.
 
 **Réussite d'un type d'endroit**: au moins 95 % des centres (grille de 2 m sur ses cellules marchables) tiennent les trois minimums à chaque heure de jour, et 100 % des cadres du chemin de l'étape `arrivee` (V1 à V5 du plan) les tiennent.
 

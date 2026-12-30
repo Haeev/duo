@@ -184,6 +184,8 @@ export interface GameInterface {
   frame(dt: number): void;
   /** Avis en haut à droite (reprise de partie, partie enregistrée). */
   notice(text: string): void;
+  /** Un appui n'a rien fait: la bulle cligne. */
+  blink(): void;
   /**
    * Un écran de l'interface prend le clavier (dialogue, carnet, rangement): la boucle ne doit
    * alors envoyer ni déplacement ni touche d'action à la simulation.
@@ -917,8 +919,10 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       case 'service_changed':
       case 'service_rushed':
       case 'service_client':
+      case 'service_dropped':
       case 'service_ended':
       case 'service_opened':
+      case 'service_orphan':
       case 'service_ready':
       case 'service_served':
       case 'service_shout':
@@ -1294,6 +1298,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
   return {
     notice(text) {
       hud.notice(now, 'info', text);
+    },
+    blink() {
+      hud.blink(now);
     },
     frame(dt) {
       const dtMs = Math.max(0, Math.min(250, dt * 1000));

@@ -150,33 +150,6 @@ export function decorFiles(manifest: DecorManifest = DECOR_MANIFEST): string[] {
   return [...new Set(Object.values(manifest.models).map((model) => model.file))].sort();
 }
 
-/**
- * Premier numéro de pièce des modèles de chaque fichier (`inkCode`: contour, teinte d'un buisson).
- * Des nombres fixes, ceux de l'image livrée au 2026-12-28: ajouter un décor à un fichier ne change
- * la teinte de rien dans les autres. Un fichier absent d'ici tire le sien de son nom.
- */
-const FIRST_PIECE: Readonly<Record<string, number>> = {
-  'aubrune-arbres': 0,
-  'aubrune-fetes': 46,
-  'aubrune-lisieres': 59,
-  'aubrune-luminaires': 74,
-  'aubrune-meubles': 77,
-  'aubrune-mobilier': 103,
-  'aubrune-objets': 198,
-  'aubrune-ouvrages': 240,
-  'aubrune-potager': 246,
-  'aubrune-recoltes': 336,
-  'aubrune-salle-d-eau': 363,
-  'aubrune-trains': 365,
-  'aubrune-verrous': 370,
-  'ville-mobilier': 394,
-};
-
-export function firstPiece(file: string): number {
-  const name = file.replace(/\.glb$/u, '');
-  return FIRST_PIECE[name] ?? Math.floor(keyDraw(name, 47) * 62);
-}
-
 /** Tirage stable de 0 à 1 d'après une clé (l'identifiant d'un exemplaire posé). */
 export function keyDraw(key: string, salt: number): number {
   let h = 2166136261 ^ salt;

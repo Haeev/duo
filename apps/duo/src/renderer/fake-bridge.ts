@@ -198,6 +198,7 @@ function withoutRank(note: FoundNote): FoundNote {
 
 const BROKEN_WHY: Partial<Record<string, NonNullable<BrokenGameView['why']>>> = {
   'jeu-abime-tenu': 'held',
+  'jeu-abime-muet': 'stuck',
   'jeu-abime-repris': 'taken',
   'jeu-abime-refuse': 'refused',
   'jeu-abime-duo-ancien': 'unsupported',
@@ -239,6 +240,7 @@ function scenarioState(name: string | null): AppState {
     case 'jeu-abime-hors-ligne':
     case 'jeu-abime-retenu':
     case 'jeu-abime-tenu':
+    case 'jeu-abime-muet':
     case 'jeu-abime-repris':
     case 'jeu-abime-refuse':
     case 'jeu-abime-duo-ancien':
@@ -275,10 +277,22 @@ function scenarioState(name: string | null): AppState {
     case 'maj-refusee':
     case 'maj-echec':
     case 'recente-abimee':
-    case 'recente-abimee-attente': {
+    case 'recente-abimee-attente':
+    case 'recente-abimee-en-route': {
       const why = UPDATE_WHY[name];
       const game: GameSummary = name.startsWith('recente')
-        ? { ...GAME, newerBroken: name === 'recente-abimee' ? 'mending' : 'waiting' }
+        ? {
+            ...GAME,
+            ...(name === 'recente-abimee-attente'
+              ? {
+                  newerBroken: 'waiting',
+                  newerView: { id: GAME.id, name: GAME.name, state: 'disk-full', update: null },
+                }
+              : { newerBroken: 'mending' }),
+            ...(name === 'recente-abimee-en-route'
+              ? { update: { kind: 'downloading', version: '1.1.0', progress: 0.4 } }
+              : {}),
+          }
         : {
             ...GAME,
             update: {
@@ -337,18 +351,97 @@ function scenarioState(name: string | null): AppState {
       };
     case 'salon-versions-hote':
     case 'salon-versions-invite':
+    case 'salon-versions-hors-ligne':
+    case 'salon-versions-echec':
+    case 'salon-versions-duo':
+    case 'salon-versions-tenue':
+    case 'salon-versions-introuvable':
+    case 'salon-versions-refus':
+    case 'salon-versions-refus-hors-ligne':
       return {
         ...BASE,
+        updateCheck: { kind: name.endsWith('hors-ligne') ? 'unreachable' : 'ok' },
         salon: {
           ...SALON,
+          ...(name === 'salon-versions-echec' || name.startsWith('salon-versions-refus')
+            ? {
+                game: {
+                  ...GAME,
+                  update: {
+                    kind: 'failed',
+                    version: '1.1.0',
+                    playAnyway: name === 'salon-versions-echec',
+                    cause: 'install',
+                    why: 'disk-full',
+                  },
+                },
+              }
+            : {}),
           role: name === 'salon-versions-hote' ? 'host' : 'guest',
           selfReady: false,
           peerReady: false,
           versionGap:
             name === 'salon-versions-hote'
               ? { kind: 'peer-older', peerVersion: '1.0.0', selfVersion: '1.1.0' }
-              : { kind: 'self-older', peerVersion: '1.1.0', selfVersion: '1.0.0' },
+              : {
+                  kind: 'self-older',
+                  peerVersion: '1.1.0',
+                  selfVersion: '1.0.0',
+                  ...(name === 'salon-versions-duo' ? { needsDuo: true } : {}),
+                  ...(name === 'salon-versions-tenue' ? { settling: true } : {}),
+                  ...(name === 'salon-versions-introuvable' ? { notFound: true } : {}),
+                },
         },
+      };
+    case 'jeu-erreur-nommee':
+      return {
+        ...BASE,
+        salon: SALON,
+        notice: {
+          kind: 'game-crashed',
+          gameName: GAME.name,
+          where: 'self',
+          detail: 'Fiche fausse: donnees/recettes/tarte.json, champ « duree » absent',
+          fate: 'lost',
+          saveTrouble: null,
+          lastSavedAt: TROUBLE.lastSavedAt,
+        },
+      };
+    case 'jeux-illisibles':
+    case 'jeux-en-lecture':
+      return {
+        ...BASE,
+        games: [],
+        gamesFolder: name === 'jeux-illisibles' ? 'unreadable' : 'reading',
+      };
+    case 'jeu-trouve-abime':
+      return {
+        ...BASE,
+        games: [],
+        brokenGames: [{ id: GAME.id, name: GAME.name, state: 'failed', update: null }],
+        notice: { kind: 'game-broken', gameName: GAME.name },
+      };
+    case 'invitation-recherche':
+      return {
+        ...BASE,
+        updateCheck: { kind: 'checking' },
+        invitation: {
+          from: { pseudo: 'Sacha', color: 'crescent' },
+          game: GAME,
+          saveChoice: 'new',
+          save: null,
+        },
+      };
+    case 'maj-serveur':
+      return {
+        ...BASE,
+        games: [
+          {
+            ...GAME,
+            update: { kind: 'failed', version: '1.1.0', playAnyway: false, cause: 'download' },
+          },
+        ],
+        updateCheck: { kind: 'unreachable', answered: true },
       };
     case 'versions-refusees':
       return {

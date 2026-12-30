@@ -27,7 +27,7 @@ import {
   spotById,
   spotInFront,
 } from './lecture';
-import { fishOf, gameSeconds, shadowPosition, waveOf, type Shadow } from './ombres';
+import { fishOf, shadowPosition, swimSeconds, waveOf, type Shadow } from './ombres';
 import { FISHING } from './reglages';
 import { noteFirstCatch } from '../regles/souvenirs';
 import { countHeld } from '../regles/conditions';
@@ -134,7 +134,7 @@ function chooseShadow(
   bait: string | null,
 ): { shadow: Shadow; distance: number } | null {
   const other = fishing.lines[player === 0 ? 1 : 0];
-  const seconds = gameSeconds(sim.content, sim.world.common.day, sim.world.minutes);
+  const seconds = swimSeconds(sim.world);
   const at = { x: 0, y: 0 };
   const near: {
     shadow: Shadow;

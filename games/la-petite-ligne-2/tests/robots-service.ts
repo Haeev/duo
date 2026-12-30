@@ -14,7 +14,12 @@ import { idleInput, type Intent, type StepInput } from '../src/simulation/noyau/
 import { bodyCollides } from '../src/simulation/noyau/grille';
 import { currentBlockers } from '../src/simulation/noyau/obstacles';
 import type { Sim as FullSim } from '../src/simulation/noyau/pas';
-import { serviceOf, serviceView } from '../src/simulation/service/lecture';
+import {
+  platesToTake,
+  serviceOf,
+  serviceView,
+  ticketsToStart,
+} from '../src/simulation/service/lecture';
 import { offerAt, pendingOffers, type Offer } from '../src/simulation/service/offres';
 import { dishGesture, gestureAim, MISE } from '../src/simulation/service/plats';
 
@@ -30,13 +35,14 @@ const ORDER: Readonly<Record<Post, readonly Offer['act'][]>> = {
     'drop-dirty',
     'pick-plate',
     'take-order',
+    'toss',
     'pick-bell',
     'clear',
     'set',
     'bread',
     'fold',
   ],
-  cuisine: ['garnish', 'put-plate', 'plate-dish', 'start-dish', 'wash', 'mise'],
+  cuisine: ['toss', 'garnish', 'put-plate', 'plate-dish', 'start-dish', 'wash', 'mise'],
 };
 
 export interface RobotSettings {
@@ -46,7 +52,8 @@ export interface RobotSettings {
   readonly swap: boolean;
   /**
    * Duo attentif: il coupe les coins au lieu de suivre les cases, court dès deux mètres, et coupe
-   * des garnitures avant d'en manquer. Même temps de réflexion.
+   * des garnitures avant d'en manquer. Il se parle: la cuisine lance et la salle prend d'abord ce
+   * qu'attend le client le plus près de partir. Même temps de réflexion.
    */
   readonly attentive?: boolean;
 }
@@ -57,6 +64,9 @@ export const SLOW: RobotSettings = { ...ATTENTIVE, think: 1.2 };
 /** Deux débutants: lents, et ils oublient des garnitures; `HESITANT` cherche encore ses touches. */
 export const BEGINNER: RobotSettings = { ...REASONABLE, think: 1.2 };
 export const HESITANT: RobotSettings = { ...REASONABLE, think: 2 };
+
+/** Un appui de flèche (s). */
+const PICK_S = 0.2;
 
 interface Robot {
   think: number;
@@ -168,6 +178,42 @@ export function createRobots(settings: RobotSettings = REASONABLE): {
     return waiting?.table === undefined || waiting.table === null
       ? null
       : (found?.def.room.tables[waiting.table - 1]?.table ?? null);
+  }
+
+  /** Ce qu'un duo qui se parle ferait partir d'abord: le ticket du client le plus près de s'en aller. */
+  function urgent(sim: Sim, ids: readonly number[]): number | null {
+    const state = serviceOf(sim)?.state;
+    const until = (id: number): number => {
+      const client = state?.tickets.find((t) => t.id === id)?.client;
+      return (
+        state?.clients.find((c) => c.id === client && c.state === 'waiting')?.until ?? Infinity
+      );
+    };
+    return ids.length === 0 ? null : ids.reduce((a, b) => (until(b) < until(a) ? b : a));
+  }
+
+  /** L'appui des flèches qu'il faut avant d'agir, `null`: le bon ticket est déjà choisi. */
+  function arrows(
+    sim: Sim,
+    player: PlayerIndex,
+    wanted: { offer: string; object: string },
+  ): Intent | null {
+    const found = serviceOf(sim);
+    if (settings.attentive !== true || found === null) return null;
+    const { state, def } = found;
+    const ids =
+      wanted.offer === 'pick-plate'
+        ? platesToTake(state).filter((id) => heard(sim, id) !== null)
+        : wanted.offer === 'start-dish'
+          ? ticketsToStart(
+              sim.content,
+              state,
+              def.room.prep.includes(wanted.object) ? 'prep' : 'cook',
+            )
+          : [];
+    const best = urgent(sim, ids);
+    if (best === null || offerAt(sim, player, wanted.object)?.ticket === best) return null;
+    return { type: 'service_pick', step: 1 };
   }
 
   function choose(sim: Sim, player: PlayerIndex): { offer: string; object: string } | null {
@@ -304,6 +350,12 @@ export function createRobots(settings: RobotSettings = REASONABLE): {
           const mate = robots[player === 0 ? 1 : 0];
           if (swapping?.by === player || mate.goal?.offer !== 'swap' || mate.path.length > 1)
             return { input, intents };
+        }
+        const pick = arrows(sim, player, wanted);
+        if (pick !== null) {
+          intents.push(pick);
+          robot.think = PICK_S;
+          return { input, intents };
         }
         intents.push({ type: 'act' });
         robot.goal = null;

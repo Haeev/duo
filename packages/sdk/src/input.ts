@@ -3,6 +3,7 @@ import type { ManifestAction } from '@duo/protocol';
 import type { DuoInput, InputFrame, Unsubscribe } from './api';
 import { createInputState } from './input-state';
 import { keyLabel, mouseLabel, readLayoutMap, type LayoutMap } from './keys';
+import { isTypingTarget } from './typing';
 
 const BUTTONS: readonly ('left' | 'middle' | 'right' | undefined)[] = ['left', 'middle', 'right'];
 
@@ -88,15 +89,6 @@ export function createInput<TAction extends string>(
   void readLayoutMap().then((map) => {
     layout = map;
   });
-
-  const isTypingTarget = (event: Event): boolean => {
-    const el = event.target;
-    return (
-      el instanceof HTMLInputElement ||
-      el instanceof HTMLTextAreaElement ||
-      (el instanceof HTMLElement && el.isContentEditable)
-    );
-  };
 
   const onKeyDown = (event: KeyboardEvent): void => {
     if (event.code === 'Escape') {

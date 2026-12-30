@@ -46,6 +46,9 @@
     // se garnit seule: le mobilier du trottoir dit le commerce (tables et chaises: café; cagettes:
     // primeurs), les autres travées sont tirées, toujours les mêmes, sans voisines pareilles.
     // "commerces": ["boulangerie", "librairie"],
+    // Facultatif: les côtés qui donnent sur une cour ("nord", "est", "sud", "ouest"). De grandes baies
+    // y remplacent les boutiques: on ne tient pas vitrine dans une cour de logements.
+    // "cour": ["ouest"],
     // Facultatif, avec "rdc": "gare" seulement: le nom de la gare, en majuscules (24 lettres au
     // plus), peint sur un fronton à horloge posé sur la corniche au droit de la porte. Sans lui,
     // pas de fronton (une aile de gare n'a pas d'horloge à elle). Exemple: "GARE CENTRALE".

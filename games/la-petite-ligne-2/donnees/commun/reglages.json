@@ -49,6 +49,7 @@
   "travel": {
     "clockHours": 2,
     "minSeconds": 10,
+    "berthedSeconds": 3,
     "slowLoadSeconds": 11,
     "from": 360,
     "to": 1200,

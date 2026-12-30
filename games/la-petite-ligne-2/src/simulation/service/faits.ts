@@ -10,7 +10,18 @@ export const SERVICE_FACT_HEAD: string = SERVICE.memory.head;
 export function serviceFacts(def: ServiceDef): [string, ReadonlySet<FactValue> | null][] {
   const m = SERVICE.memory;
   const slots = (def.sessions ?? []).flatMap((s) => [`${m.done}-${s.id}`, `${m.day}-${s.id}`]);
-  const names = [m.done, m.day, m.served, m.record, m.success, m.bellAt, ...slots];
+  const names = [
+    m.done,
+    m.day,
+    m.served,
+    m.record,
+    m.success,
+    m.played,
+    m.won,
+    m.failed,
+    m.bellAt,
+    ...slots,
+  ];
   const counters = names.map((key): [string, null] => [serviceKey(def.id, key), null]);
   return [
     ...counters,

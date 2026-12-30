@@ -8,6 +8,7 @@ import {
   type Camera,
   Frustum,
   type InstancedMesh,
+  LOD,
   type Material,
   Matrix4,
   type Mesh,
@@ -18,6 +19,7 @@ import {
   Vector3,
   type WebGLRenderer,
 } from 'three';
+import { PassSorter } from '../../src/rendu/lieu/tri-exemplaires';
 import { WebGLRenderLists } from 'three/src/renderers/webgl/WebGLRenderLists.js';
 import type { Content } from '../../src/donnees/charger';
 import type { InkUniforms } from '../../src/rendu/encre/matiere';
@@ -95,7 +97,7 @@ export class PlaceView {
 
   /**
    * Même départ pour chaque vue: les tuiles gardées de la précédente sont rendues, et les tris
-   * d'exemplaires refaits (un tri reste valable 1,5 m autour de la vue qui l'a fait). Sans cela le
+   * d'exemplaires refaits (un tri reste valable 1,35 m autour de la vue qui l'a fait). Sans cela le
    * compte d'un point dépendait du chemin suivi, de 13 % au pire.
    */
   private forget(key: string): void {
@@ -110,8 +112,10 @@ export class PlaceView {
     const sun = new OrthographicCamera();
     sun.layers.enable(SUN_LAYER);
     this.scene.traverse((object) => {
-      const { fused, trimmed } = object.userData;
-      if (fused !== true && trimmed !== true && !object.name.startsWith('meubles-')) return;
+      if (object instanceof PassSorter)
+        for (const camera of [this.camera, sun]) object.update(camera);
+      const { fused } = object.userData;
+      if (fused !== true && !object.name.startsWith('meubles-')) return;
       const mesh = object as Mesh;
       for (const camera of [this.camera, sun])
         (mesh.onBeforeRender as Hook)(null, this.scene, camera, mesh.geometry, mesh.material, null);
@@ -119,15 +123,26 @@ export class PlaceView {
   }
 
   /**
-   * La caméra tourne d'un tour complet sur place, à l'allure du jeu et à la cadence du PC de
-   * référence: ce que chaque image dessinerait, tris de la rotation (à marge large) compris.
+   * La caméra tourne d'un tour complet, à l'allure du jeu et à la cadence du PC de référence: ce
+   * que chaque image dessinerait, tris de la rotation compris. `degrees`: à chaque image (négatif:
+   * dans l'autre sens; un glissé à la souris n'a pas d'allure). `walk`: mètres marchés par image,
+   * aller et retour vers l'est.
    */
-  *spin(x: number, y: number, width: number, minutes: number, fps = 30): Generator<ViewCount> {
+  *spin(
+    x: number,
+    y: number,
+    width: number,
+    minutes: number,
+    how: { readonly degrees?: number; readonly walk?: number } = {},
+  ): Generator<ViewCount> {
     const { defaultYawDeg, yawSpeedDeg } = gameCameraSettings('encre');
+    const degrees = how.degrees ?? yawSpeedDeg / 30;
     this.look(x, y, width, minutes);
     this.count();
-    for (let turned = yawSpeedDeg / fps; turned < 360; turned += yawSpeedDeg / fps) {
-      this.look(x, y, width, minutes, defaultYawDeg + turned);
+    const images = Math.ceil(360 / Math.abs(degrees));
+    for (let i = 1; i < images; i++) {
+      const gone = Math.min(i, images - i) * (how.walk ?? 0);
+      this.look(x + gone, y, width, minutes, defaultYawDeg + i * degrees);
       yield this.count();
     }
   }
@@ -212,6 +227,7 @@ export class PlaceView {
     const list = this.lists.get(this.scene, 0);
     list.init();
     this.scene.traverseVisible((object: Object3D) => {
+      if (object instanceof LOD && object.layers.test(camera.layers)) object.update(camera);
       const mesh = object as Mesh;
       if ((object as Partial<Mesh>).isMesh !== true || !mesh.layers.test(camera.layers)) return;
       if (mesh.frustumCulled && !frustum.intersectsObject(mesh)) return;
@@ -266,7 +282,6 @@ export class PlaceView {
     let triangles = 0;
     let calls = 0;
     for (const { count, instances } of this.items(camera)) {
-      if (count === 0 || instances === 0) continue;
       triangles += (count / 3) * instances;
       calls += 1;
     }

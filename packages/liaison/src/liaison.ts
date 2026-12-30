@@ -434,7 +434,13 @@ export function createLiaison(options: LiaisonOptions): Liaison {
     });
   };
 
-  links.events.on('established', () => {
+  links.events.on('established', ({ link }) => {
+    // Changés pendant la comparaison du code, ou pendant une coupure: ce que l'accueil en a dit a vieilli.
+    link.sendReliable('profile.update', {
+      pseudo: profile.pseudo.slice(0, 32),
+      color: profile.color.slice(0, 16),
+    });
+    link.sendReliable('games.update', { games });
     refreshPartner();
   });
   links.events.on('health', () => {

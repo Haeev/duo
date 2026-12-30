@@ -72,7 +72,7 @@ export interface LibraryDeps {
   /** `null`: aucune recherche en ligne. */
   readonly online: Pick<
     UpdaterDeps,
-    'catalogueUrl' | 'fetch' | 'allowUrl' | 'retryDelaysMs' | 'awaitingMs'
+    'catalogueUrl' | 'fetch' | 'allowUrl' | 'retryDelaysMs' | 'awaitingMs' | 'downloadStallMs'
   > | null;
   /** Relectures et réparations (essais). */
   readonly delayMs?: number;
@@ -98,6 +98,12 @@ export interface GameLibrary {
   /** Un jeu a échoué en cours de route: ses fichiers se relisent dès que Duo est au repos. */
   recheck(): void;
   missing(id: string): MissingGame;
+  /** Le catalogue a mieux, pour un Duo plus récent seulement. */
+  needsNewerDuo(id: string): boolean;
+  offeredVersion(id: string): string | null | undefined;
+  settlingVersion(id: string): string | null;
+  /** Le dossier entier des jeux ne se lit pas: pas encore, ou plus du tout. */
+  folder(): 'reading' | 'unreadable' | null;
   brokenGames(): ReturnType<GameShelf['brokenGames']>;
   /** Les mêmes, avec de quoi le dire au joueur. */
   brokenDetails(): readonly BrokenGame[];
@@ -196,6 +202,17 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     else unswept.set(id, version);
   };
 
+  /** Restes d'une fermeture en plein ménage: une fois par jeu et par lancement, dès qu'il est lu sain. */
+  const tidied = new Set<string>();
+  const tidy = (): void => {
+    for (const { manifest } of shelf.healthy()) {
+      if (tidied.has(manifest.id)) continue;
+      tidied.add(manifest.id);
+      installer.adopt(manifest.id, manifest.version);
+      sweep(manifest.id, manifest.version);
+    }
+  };
+
   const shelf: GameShelf = new GameShelf({
     scan,
     show: (read) => {
@@ -204,7 +221,8 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     },
     // Salon ouvert, un jeu retiré le fermerait sous les joueurs.
     idle: () => host().canRereadGames(),
-    unplayed: () => host().canUpdate(),
+    // Un salon ouvert laisse relire, pas un décompte: la partie partirait pendant l'échange.
+    unplayed: () => host().mayReplaceGames(),
     repair: async (id) => {
       unshown.delete(id);
       const outcome = await installer.tryRepair(id);
@@ -212,7 +230,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       note(id, outcome);
       if (outcome?.ok !== true) return outcome === null ? false : 'again';
       journal.write('info', 'games', 'game-repaired', { id, version: outcome.version });
-      return true;
+      return { version: outcome.version };
     },
     repaired: ({ manifest }) => {
       mended(manifest.id, manifest.version);
@@ -230,6 +248,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
         sweep(id, outcome.version);
         host().announceInstalled(outcome);
       }
+      tidy();
     },
     changed: () => {
       host().publish?.();
@@ -298,6 +317,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       return catalog;
     },
     start: () => {
+      tidy();
       shelf.start();
     },
     stop: () => {
@@ -346,6 +366,13 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
           offer !== null && (!offer.usable || (causes.has(id) && causes.get(id) !== 'download')),
       };
     },
+    needsNewerDuo: (id) => {
+      const offer = updater?.offer(id) ?? null;
+      return offer?.usable === false && offer.name !== null;
+    },
+    offeredVersion: (id) => updater?.offer(id)?.version,
+    settlingVersion: (id) => unshown.get(id)?.version ?? null,
+    folder: () => (shelf.isBroken('*') ? 'unreadable' : shelf.isReading('*') ? 'reading' : null),
     brokenGames: () => shelf.brokenGames(),
     brokenDetails: () =>
       shelf.brokenGames().map(({ id, mending }) => {

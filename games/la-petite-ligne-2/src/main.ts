@@ -8,7 +8,6 @@ import manifest from '../duo-game.json';
 import type { GameAction } from './actions';
 import { loadContent } from './donnees/charger';
 import { createPlaceLoader } from './donnees/lieux-a-la-demande';
-import { loadService } from './simulation/service/index';
 import { lotPlaces, placeFiles, reservedResources } from './donnees/lots';
 import { createShownTarget } from './entrees/cible-montree';
 import { createPressJournal } from './entrees/journal-des-touches';
@@ -67,20 +66,13 @@ const plans = plansOf(DATA_FILES);
 const places = createPlaceLoader({
   content,
   read: async (place) => {
-    const [files] = await Promise.all([
-      placeFiles(place),
-      loadPlacePortraits(place),
-      loadService(),
-    ]);
+    const [files] = await Promise.all([placeFiles(place), loadPlacePortraits(place)]);
     return files;
   },
   onLoaded: (_place, files) => {
     Object.assign(plans, plansOf(files));
   },
 });
-// Un restaurant dans un lieu du démarrage: son moteur aussi.
-if (Object.values(content.places).some((place) => Object.keys(place.services).length > 0))
-  await loadService();
 // Partie reprise (ou neuve) dans un lieu à lots: ils sont là avant la séance, donc avant l'image.
 if (duo.role === 'host') {
   const saved = duo.saves.loaded;
@@ -281,14 +273,15 @@ if (probed)
   void import('./plateforme/sonde-essai').then((m) => m.installTestProbe({ session, renderer }));
 const controls = createControls({
   input: duo.input,
-  journal: createPressJournal(duo.input),
+  journal: createPressJournal(duo.input, { passing: () => renderer?.passing() ?? false }),
   view: session.view,
   shownTarget: createShownTarget(session.view),
   camera: renderer,
   captured: () => ui?.capturing() ?? false,
   // Au noir, on ne marche ni n'agit à l'aveugle.
-  veiled: () => renderer?.veiled() ?? false,
+  veiled: () => renderer?.blind() ?? false,
   lit: () => renderer?.lit() ?? true,
+  onLost: () => ui?.blink(),
 });
 // Un appui donné au noir ne survit ni à une pause, ni au départ du clavier (autre fenêtre, carnet).
 duo.on('pause', controls.forget);
@@ -338,7 +331,7 @@ duo.loop.start({
       // Après le rendu: la projection lit la caméra de l'image qui vient d'être dessinée.
       // En pause, les pas sont arrêtés: l'interface arrête ses horloges avec eux (un combat de
       // pêche ou une cuisson joués ici continueraient seuls, et l'hôte refuserait le résultat).
-      veil.frame(renderer.veiled(), frame.dt);
+      veil.frame(renderer.veiled(), frame.dt, session.view);
       ui?.frame(session.paused() ? 0 : frame.dt);
       return;
     }

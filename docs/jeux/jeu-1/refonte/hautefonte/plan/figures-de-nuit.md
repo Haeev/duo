@@ -2,7 +2,7 @@
 
 `foule.json` ne connaît que des couloirs et des terrasses: le plan ne peut pas encore y poser quelqu'un qui reste sur place. Ce tableau dit qui garde chaque feu (`FEUX_DE_NUIT` de `dessiner_plan.py`). Chaque feu brûle exactement aux heures de sa figure (`dehors/conditions.json`): aucun ne reste seul une fois les figures posées. D'ici là, les feux brûlent sans gardien. Repère du lieu, en mètres.
 
-**Déjà là (2026-12-29)**, comme habitants du lieu (`habitants/`): Bastien au feu des porteurs (`porteur-de-nuit`), Honoré au feu du marché (`veilleur-du-marche`), Yvonne au feu de la Cité (`cheminote-de-nuit`), Paulette à son étal du soir (`tourtiere`). Le tableau dit ceux qui manquent encore.
+**Déjà là (2026-12-29)**, comme habitants du lieu (`habitants/`): Bastien au feu des porteurs (`porteur-de-nuit`), Honoré au feu de la Lampisterie de 20 h à 22 h, puis au feu du marché (`veilleur-du-marche`), Yvonne au feu de la Cité (`cheminote-de-nuit`), Paulette à son étal du soir (`tourtiere`). Le tableau dit ceux qui manquent encore.
 
 | Identifiant | Qui | Place | Tourné vers | Heures | Geste | Pourquoi |
 | --- | --- | --- | --- | --- | --- | --- |

@@ -11,9 +11,11 @@ import {
   accepter,
   arbresDuLieu,
   ARBRES,
+  carteDuLieu,
   controlerArbres,
   lireEssences,
   lireExceptions,
+  texteArbres,
   type CarteArbres,
   type FicheArbre,
 } from '../outils/coherence';
@@ -49,6 +51,8 @@ function carte(objects: CarteArbres['objects']): CarteArbres {
 const arbre = (x: number, y: number) => ({ id: 'a', type: 'chene', x, y, rotation: 0 });
 const controle = (...objects: CarteArbres['objects']) =>
   controlerArbres(carte(objects), FICHES).map((d) => [d.id, d.gravite]);
+const regles = (...objects: CarteArbres['objects']) =>
+  controlerArbres(carte(objects), FICHES).map((d) => d.regle);
 
 describe('arbres du dehors', () => {
   it('sur une terre: rien, même près de la chaussée', () => {
@@ -75,7 +79,7 @@ describe('arbres du dehors', () => {
     ['un mur', 5.7, 5, []],
     ['un meuble', 2.5, 6.5, [{ id: 'b', type: 'banc', x: 3.8, y: 6.5, rotation: 0 }]],
   ])('sur le pavé, le pied touche %s: alerte', (_quoi, x, y, autour) => {
-    expect(controle(arbre(x, y), ...autour)).toEqual([['a', 'alerte']]);
+    expect(regles(arbre(x, y), ...autour)).toEqual(['arbre-pied', 'arbre-pave']);
   });
 
   it('le pied a un côté réglé, d’au moins 0,8 m', () => {
@@ -107,7 +111,7 @@ describe('arbres dans l’eau, sur un ouvrage, dans un bâtiment', () => {
 
   it('le même côté de pied vaut pour les rails: alerte s’il mord sur la voie', () => {
     // Voie à y = 8,2: 0,75 m de demi-voie, plus 0,4 m de pied.
-    expect(controle(arbre(2.5, 7.1))).toEqual([['a', 'alerte']]);
+    expect(regles(arbre(2.5, 7.1))).toEqual(['arbre-pied', 'arbre-pave']);
     expect(
       controle(arbre(2.5, 6.9), { id: 'g', type: 'grille', x: 2.5, y: 6.9, rotation: 0 }),
     ).toEqual([]);
@@ -265,5 +269,156 @@ describe('arbres de la vraie carte d’Hautefonte', () => {
     const { arbres, diagnostics } = await arbresDuLieu('hautefonte');
     expect(arbres).toBeGreaterThan(10);
     expect(diagnostics.filter((d) => d.gravite === 'erreur')).toEqual([]);
+  }, 120_000);
+});
+
+describe('seconde relecture de la règle des arbres', () => {
+  const sol = (nature: string, x = 1.5, y = 1.5) =>
+    controlerArbres(
+      { width: 3, height: 3, terrain: { legend: [nature], runs: [0, 9] }, objects: [arbre(x, y)] },
+      FICHES,
+    ).map((d) => d.regle);
+
+  it.each(['lisiere-cloture', 'lisiere-grille', 'lisiere-mur', 'escalier'])(
+    'tronc dans %s: erreur',
+    (nature) => {
+      expect(sol(nature)).toEqual(['arbre']);
+    },
+  );
+
+  it.each(['eau', 'gue', 'ouvrage', 'passerelle-nue', 'escalier'])(
+    'le pied qui mord sur %s: alerte',
+    (nature) => {
+      const c = {
+        width: 4,
+        height: 3,
+        terrain: { legend: ['herbe', nature], runs: [0, 2, 1, 2, 0, 2, 1, 2, 0, 2, 1, 2] },
+        objects: [arbre(1.8, 1.5)],
+      };
+      expect(controlerArbres(c, FICHES).map((d) => d.regle)).toEqual(['arbre-pied']);
+    },
+  );
+
+  it('pied gêné sur pavé nu: les deux règles, et l’exception de l’une laisse l’autre', () => {
+    const trouves = controlerArbres(carte([arbre(2.5, 4.2)]), FICHES);
+    const voulu = { regle: 'arbre-pied', sujet: 'a', raison: 'voulu, pour l’essai' };
+    expect(accepter(trouves, [voulu]).diagnostics.map((d) => d.regle)).toEqual(['arbre-pave']);
+  });
+
+  it('la grille ne vaut que si le pied entier tient dans sa fonte', () => {
+    const avec = (ecart: number) =>
+      regles(arbre(2.5, 6.5), { id: 'g', type: 'grille', x: 2.5 + ecart, y: 6.5, rotation: 0 });
+    expect(avec(0.4)).toEqual([]);
+    expect(avec(0.5)).toEqual(['arbre-pave']);
+  });
+
+  it('un quai passe avant le sol peint sous le tronc', () => {
+    const c: CarteArbres = {
+      width: 3,
+      height: 3,
+      terrain: { legend: ['route'], runs: [0, 9] },
+      buildings: { q: { rect: { x: 0, y: 0, w: 3, h: 3 }, door: null } },
+      objects: [arbre(1.5, 1.5)],
+    };
+    expect(controlerArbres(c, FICHES).map((d) => d.regle)).toEqual(['arbre-pave']);
+  });
+});
+
+describe('arbres de la vraie carte de Combe-Veilleuse', () => {
+  it('les murs de soutènement viennent des étages, et un tronc n’y passe pas', async () => {
+    const { carte: vraie } = await carteDuLieu('combe-veilleuse');
+    const cases = [...(vraie.soutenements ?? [])];
+    expect(cases.length).toBeGreaterThan(0);
+    const raisons = cases.flatMap((i) =>
+      controlerArbres(
+        { ...vraie, objects: [arbre((i % vraie.width) + 0.5, Math.floor(i / vraie.width) + 0.5)] },
+        FICHES,
+      ).map((d) => d.raison),
+    );
+    expect(raisons).toContain('tronc dans un mur de soutènement');
+    const { arbres, diagnostics } = await arbresDuLieu('combe-veilleuse');
+    expect(arbres).toBeGreaterThan(0);
+    expect(diagnostics.filter((d) => d.gravite === 'erreur')).toEqual([]);
+  }, 120_000);
+});
+
+describe('le quai B, sur la vraie carte d’Aubrune', () => {
+  it('un arbre sur le quai n’est pas « sur la chaussée »', async () => {
+    const { carte: vraie } = await carteDuLieu('aubrune');
+    const sur = controlerArbres({ ...vraie, objects: [arbre(190.5, 101.5)] }, FICHES);
+    expect(sur.map((d) => d.regle)).not.toContain('arbre');
+    // Au bord ouest: le pied commence pile à la première colonne du quai.
+    const bord = controlerArbres({ ...vraie, objects: [arbre(186, 101.5)] }, FICHES);
+    expect(bord.map((d) => d.raison).join()).not.toContain('chaussée');
+  }, 60_000);
+});
+
+describe('troisième relecture de la règle des arbres', () => {
+  const fiches = new Map<string, FicheArbre>([
+    ...FICHES,
+    ['gros', { model: 'great-oak-tree', size: { w: 2, h: 2 }, solid: true }],
+    ['cloture', { model: 'fence', size: { w: 2, h: 1 }, solid: true }],
+  ]);
+  const noms = (c: CarteArbres) => controlerArbres(c, fiches).map((d) => d.regle);
+  const quai = (nature: string, x = 1.5): CarteArbres => ({
+    width: 4,
+    height: 3,
+    terrain: { legend: [nature], runs: [0, 12] },
+    buildings: { q: { rect: { x: 1, y: 0, w: 3, h: 3 }, door: null } },
+    objects: [arbre(x, 1.5)],
+  });
+
+  it('ce qu’un quai porte et qui ne se marche pas reste: une grille de fer', () => {
+    expect(noms(quai('lisiere-grille'))).toEqual(['arbre']);
+    expect(noms(quai('trottoir'))).toEqual(['arbre-pave']);
+  });
+
+  it('la première colonne d’un quai est du quai pour le pied aussi', () => {
+    expect(noms(quai('route', 1.2 + 0.2))).toEqual(['arbre-pave']);
+  });
+
+  it('un gros arbre ne tient pas dans une grille: c’est son pied qui compte', () => {
+    const c = {
+      ...quai('place'),
+      buildings: {},
+      objects: [
+        { id: 'g', type: 'gros', x: 2, y: 1.5, rotation: 0 },
+        { id: 'f', type: 'grille', x: 2, y: 1.5, rotation: 0 },
+      ],
+    };
+    expect(noms(c)).toContain('arbre-pave');
+  });
+
+  it('dans une clôture posée en meuble: erreur; à 0,5 m d’elle: rien', () => {
+    const avec = (y: number) =>
+      noms({
+        width: 6,
+        height: 6,
+        terrain: { legend: ['herbe'], runs: [0, 36] },
+        objects: [arbre(3, y), { id: 'c', type: 'cloture', x: 3, y: 3, rotation: 0 }],
+      });
+    expect(avec(3)).toEqual(['arbre']);
+    expect(avec(3.3)).toEqual(['arbre-pied']);
+    expect(avec(3.5)).toEqual([]);
+  });
+
+  it('la sortie texte nomme la règle, et celle de l’exception inutile', () => {
+    const trouves = controlerArbres(carte([arbre(2.5, 2.5)]), FICHES);
+    const raison = 'voulu, pour l’essai';
+    const texte = texteArbres(accepter(trouves, [{ regle: 'arbre-pied', sujet: 'a', raison }]));
+    expect(texte).toContain('ERREUR  arbre  a (2.5; 2.5)');
+    expect(texte).toContain('exception « arbre-pied » qui ne sert plus');
+  });
+});
+
+describe('un arbre sur les vrais quais d’Hautefonte', () => {
+  it('pas « sur la chaussée » au bord, mais dans la grille de fer du quai 9', async () => {
+    const { carte: vraie } = await carteDuLieu('hautefonte');
+    const a = (x: number, y: number) =>
+      controlerArbres({ ...vraie, objects: [arbre(x, y)] }, FICHES).map((d) => d.raison);
+    expect(a(150.5, 302.5)).toEqual(['tronc dans une grille (lisiere-grille)']);
+    const q = vraie.buildings?.['quai-9']?.rect;
+    if (q === undefined) throw new Error('quai-9 absent');
+    expect(a(q.x + q.w / 2, q.y + q.h / 2).join()).not.toContain('chaussée');
   }, 120_000);
 });

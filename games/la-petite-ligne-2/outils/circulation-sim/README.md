@@ -7,7 +7,7 @@ Les voitures d'Hautefonte et la vraie foule du jeu, sans rendu, sans réseau. **
 ```text
 pnpm circulation                                 une journée de 24 h, sans joueur
 pnpm circulation --jours 2 --graines 7,11,23     deux journées enchaînées, nuit comprise, trois foules
-pnpm circulation --joueurs plantes               aucun, plantes, relais, marchent, parlent, occupes (`joueurs.ts`)
+pnpm circulation --joueurs plantes               aucun, plantes, relais, marchent, parlent, occupes, dedans (`joueurs.ts`)
 pnpm circulation --cas fige                      normal, fige (une scène à 18 h), file (l'heure douze fois plus vite)
 pnpm circulation --de 8 --duree 60               une heure de jeu, comme après un chargement à 8 h
 pnpm circulation --delais                        refait `delais.json`, si la foule ou un tour change
@@ -18,11 +18,17 @@ pnpm circulation --delais                        refait `delais.json`, si la fou
 - `voitures.ts`: ce que l'hôte ferait. Il ne lit aucun passant.
 - `passants.ts`: ce que l'écran montrerait, les passants retenus au bord puis rattrapant leur heure.
 - `delais.json`: combien de temps avant une voiture la foule est prévenue, par passage. Fabriqué, sur trois foules.
-- `joueurs.ts`: deux personnes qui gênent, de cinq façons.
+- `joueurs.ts`: deux personnes qui gênent, de cinq façons; et `dedans`, posées de force dans une voiture, pour prouver que le relevé voit un contact.
 - `cadres.ts`: ce qui roule dans l'image, à la caméra du jeu, vraies rames du tram comprises.
 - `gabarit.ts`: ce que le lieu pose à moins de 0,3 m du flanc d'une voiture, le long de chaque file. L'essai le refuse; les véhicules immobiles que le plan lèvera (`aLever`) ne comptent pas.
 - `reglages.ts`: toutes les valeurs de l'amendement.
 - `simuler.ts`: la journée et le relevé. Les passages se trouvent seuls: là où la foule coupe une file.
+
+## Les attentes
+
+- `attentes`: plus de 45 s immobile, sans compter les arrêts, le repos, la scène qui fige l'heure et les secondes dues à un joueur occupé. Ces secondes seules sortent du compte: une fois le joueur parti, l'attente reprend.
+- `occupeePire`: les secondes dues à un joueur occupé, au pire. L'essai les borne à 2 min, le temps qu'il reste au même endroit.
+- **Pas encore tenu (2026-12-30), deux jours, foules 7, 101 et 202**: il reste des attentes de plus de 45 s au carrefour de la Lampisterie quand un joueur marche (51 s au pire), se relaie avec l'autre au même endroit (75 s) ou y reste occupé (51 s, hors ce qui lui est dû).
 
 ## Ce qu'il ne dit pas
 

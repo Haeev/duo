@@ -1,5 +1,6 @@
 // Bibliothèque au lancement: un jeu dont un fichier est tenu par un autre programme (antivirus de
 // Windows) n'est pas un jeu absent. Il se relit jusqu'à ce qu'il se libère, sans rien retélécharger.
+import { compareVersions } from '@duo/paquet';
 import { within } from '../data/safe-write';
 import type { Journal } from '../journal';
 import type { Catalog, GameEntry } from './catalog';
@@ -11,6 +12,8 @@ const BROKEN_AFTER = 5;
 /** Réparations locales d'un jeu par lancement, ou par « Réessayer ». */
 const REPAIRS = 3;
 
+export type RepairResult = boolean | 'again' | { readonly version: string };
+
 export interface ShelfDeps {
   readonly scan: () => Promise<Catalog>;
   /** Publie les jeux lus. */
@@ -21,9 +24,9 @@ export interface ShelfDeps {
   readonly unplayed?: () => boolean;
   /**
    * Réinstalle un jeu abîmé depuis son archive locale. Faux: rien ici ne le permet. `again`: disque
-   * plein ou fichier tenu, une autre tentative peut aboutir.
+   * plein ou fichier tenu, une autre tentative peut aboutir. `version`: celle qui vient d'être posée.
    */
-  readonly repair?: (id: string) => Promise<boolean | 'again'>;
+  readonly repair?: (id: string) => Promise<RepairResult>;
   /** Réparé, et relu sain. */
   readonly repaired?: (game: GameEntry) => void;
   /** Un jeu est abîmé, et rien sur cet ordinateur ne permet de le réparer. */
@@ -34,6 +37,13 @@ export interface ShelfDeps {
   readonly settled?: () => void;
   readonly journal: Journal;
   readonly delayMs?: number;
+}
+
+/** Le jeu montré est bien celui qui vient d'être posé, et non une autre version fournie avec Duo. */
+function isRepaired(done: RepairResult, { source, manifest }: GameEntry): boolean {
+  return typeof done === 'object'
+    ? source === 'installed' && manifest.version === done.version
+    : done === true;
 }
 
 export class GameShelf {
@@ -48,7 +58,7 @@ export class GameShelf {
   /** Abîmés dont la réparation locale a échoué pour de bon, ou n'est pas à refaire. */
   private readonly mended = new Set<string>();
   /** Réparations dont la relecture n'a pas encore dit le résultat; `null`: en cours. */
-  private readonly unsettled = new Map<string, boolean | 'again' | null>();
+  private readonly unsettled = new Map<string, RepairResult | null>();
   /** Abîmés pour de bon, déjà dits aux joueurs. */
   private readonly lost = new Set<string>();
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -142,13 +152,24 @@ export class GameShelf {
       this.delay = this.deps.delayMs ?? REREAD_MS;
       this.tries = 0;
     }
-    const read = new Set(catalog.games.map((game) => game.manifest.id));
-    const kept = [...this.shown].filter(([id]) => !read.has(id) && this.mayBeHeld(id));
-    return { ...catalog, games: [...catalog.games, ...kept.map(([, game]) => game)] };
+    const read = new Map(catalog.games.map((game) => [game.manifest.id, game]));
+    const kept = [...this.shown].filter(([id, { manifest }]) => {
+      const found = read.get(id);
+      if (!this.mayBeHeld(id)) return false;
+      // Un fichier tenu un instant ne fait pas revenir à la version, plus ancienne, fournie avec Duo.
+      return (
+        found === undefined ||
+        (!this.isBroken(id) && compareVersions(manifest.version, found.manifest.version) > 0)
+      );
+    });
+    for (const [id, game] of kept) read.set(id, game);
+    return { ...catalog, games: [...read.values()] };
   }
 
   async refresh(): Promise<void> {
     await this.publish(await this.read());
+    // Posé à l'instant, et tenu: même un salon ouvert ne doit pas en suspendre la relecture.
+    if (this.held.size > 0) this.doubtful = true;
     this.deps.settled?.();
     this.settle();
     // Repris par l'antivirus juste après sa pose: il se répare sans attendre le prochain lancement.
@@ -174,7 +195,8 @@ export class GameShelf {
       return;
     }
     this.late = false;
-    this.doubtful = false;
+    // Tenu encore: le salon qui l'attend a besoin de la suite.
+    this.doubtful = this.doubtful && this.held.size > 0;
     await this.publish(catalog);
     this.deps.settled?.();
     this.settle();
@@ -193,7 +215,17 @@ export class GameShelf {
     this.attempts.clear();
     this.mended.clear();
     this.lost.clear();
-    if (this.started && this.toMend().length > 0) this.later(0);
+    if (!this.started || (this.toMend().length === 0 && this.held.size === 0)) return;
+    this.doubtful = true;
+    this.later(0);
+  }
+
+  /** Jeux installés que la dernière lecture a trouvés entiers. */
+  healthy(): GameEntry[] {
+    return [...this.shown.values()].filter(
+      ({ source, manifest }) =>
+        source === 'installed' && !this.mayBeHeld(manifest.id) && !this.isBroken(manifest.id),
+    );
   }
 
   /** Jeux abîmés, et s'il reste une réparation locale à tenter ou en cours. */
@@ -248,12 +280,14 @@ export class GameShelf {
   private settle(): void {
     for (const [id, done] of [...this.unsettled]) {
       if (done === null) continue;
+      // Tenu juste après sa pose: ce qui se montre à sa place ne prouve rien.
+      if (!this.isBroken(id) && this.mayBeHeld(id)) continue;
       this.unsettled.delete(id);
       const game = this.shown.get(id);
       if (!this.isBroken(id)) {
         // Repris plus tard, il aura droit aux mêmes réparations.
         this.forget(id);
-        if (done === true && game !== undefined) this.deps.repaired?.(game);
+        if (game !== undefined && isRepaired(done, game)) this.deps.repaired?.(game);
       } else if (done !== false && (this.attempts.get(id) ?? 0) < REPAIRS) this.mended.delete(id);
     }
     const lost: string[] = [];

@@ -67,7 +67,15 @@ import {
 } from './terrain-rendu';
 import { GROUND_ORDER } from '../table';
 import { FusedBuilder, type FusedRange, showFused } from './fusion';
-import { type Eye, trianglesOf, trimBuilding, trimFused } from './tri-exemplaires';
+import {
+  type Eye,
+  needsCut,
+  PassSorter,
+  trianglesOf,
+  trimBuilding,
+  trimFused,
+  trimSown,
+} from './tri-exemplaires';
 import { tileRect } from './tuiles';
 
 export interface TileMaterials {
@@ -402,8 +410,9 @@ export class TileView {
   driverCalls(): DriverCalls {
     let main = 0;
     let shadow = 0;
-    for (const object of this.group.children) {
-      if ((object as Partial<Mesh>).isMesh !== true) continue;
+    for (const child of this.group.children) {
+      const object = child instanceof PassSorter ? child.children[0] : child;
+      if ((object as Partial<Mesh> | undefined)?.isMesh !== true) continue;
       const mesh = object as Mesh;
       let calls = 1;
       if (mesh instanceof BatchedMesh) {
@@ -1257,12 +1266,12 @@ export function* buildTile(kit: TileKit, tile: number): Generator<void, TileView
  * Dallages, ballast et files (haies, murs, grilles): seuls partent les morceaux que la vue montre, ou dont l'ombre y tombe
  * (`sun`), comme pour les arbres. Le maillage reste un seul appel et garde son ordre.
  */
-function* trimGround(kit: TileKit, mesh: Mesh, sun: boolean): Generator<void, void> {
+function* trimGround(kit: TileKit, mesh: Mesh, sun: boolean, rigid = false): Generator<void, void> {
   if (kit.eye === undefined) return;
   yield;
   const pieces = yield* spanSteps(mesh.geometry);
   mesh.userData.fused = true;
-  trimFused(mesh, pieces, kit.eye, { view: true, sun, others: true });
+  trimFused(mesh, pieces, kit.eye, { view: true, sun, others: true, rigid });
 }
 
 function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void, void> {
@@ -1293,7 +1302,7 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
         mesh.receiveShadow = true;
         mesh.userData.ground = true;
         view.add(mesh);
-        yield* trimGround(kit, mesh, false);
+        yield* trimGround(kit, mesh, false, true);
       }
   }
   yield;
@@ -1439,7 +1448,11 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
         if (item !== undefined) putBox(mesh, i, item);
       },
     );
-    for (const mesh of [stones, blades]) if (mesh !== null) mesh.userData.semis = true;
+    for (const mesh of [stones, blades]) {
+      if (mesh === null) continue;
+      mesh.userData.semis = true;
+      if (kit.eye !== undefined) trimSown(mesh, kit.eye);
+    }
     yield;
   }
 
@@ -1455,7 +1468,9 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
     view.buildingMeshes.set(b.id, mesh);
     if (kit.eye !== undefined) {
       yield;
-      trimBuilding(mesh, kit.eye, spansOf);
+      // Une église entière se coupait d'une traite, au-delà du temps d'une image (JI04).
+      const cut = needsCut(b.geometry) ? yield* spanSteps(b.geometry) : null;
+      trimBuilding(mesh, kit.eye, spansOf, cut);
     }
     const wallId = `${b.id}-murs`;
     view.models.set(wallId, new Fadable(mesh, modelGlow));

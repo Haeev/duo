@@ -228,6 +228,8 @@ export async function walk(
   options: {
     readonly tolerance?: number;
     readonly timeoutMs?: number;
+    /** Un point de passage dépassé compte comme franchi (`walkBoth`). */
+    readonly passed?: boolean;
     /** La marche n'a plus lieu d'être (porte déjà passée): on s'arrête là, sans défaut. */
     readonly stop?: (w: ProbeWorld) => boolean;
   } = {},
@@ -242,6 +244,7 @@ export async function walk(
     // Les cases des portes ne sont pas des passages: y marcher fait entrer dans la pièce.
     avoid: doorCells(map),
     leaveAvoided: true,
+    ...(options.passed === undefined ? {} : { passed: options.passed }),
     ...(options.stop === undefined ? {} : { stop: options.stop }),
   });
   const [seatH, seatG] = await seats(duo);
