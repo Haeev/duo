@@ -277,7 +277,8 @@ describe('une demande factice', () => {
     };
     const best = (item: string): number =>
       Math.max(0, ...shops.map((shop) => ordinary(shop, item)));
-    // Le vrai rachat de Basile, deux jours de suite, et non un calcul refait ici.
+    expect(best('buche')).toBeGreaterThan(100);
+    // Le vrai rachat de Basile, sept jours de suite, et non un calcul refait ici.
     const sim = simAt(content, 7, 4);
     const basile = shops.find((s) => s.id === 'menuiserie-cornu');
     if (basile === undefined) throw new Error('menuiserie-cornu');
