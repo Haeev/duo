@@ -81,13 +81,13 @@ L'outil lit la place des 857 devantures par le calcul même du rendu (`outils/li
 - **À regarder**: `ville-lamp-horloge-cite` (2,95 m) et `ville-tramways-plan` (2,62 m) passent sous l'enseigne mais masquent la vitrine; deux pompes, une boîte aux lettres, trois braseros, deux objets de livraison.
 - **Voulus à déclarer**: neuf palissades (elles ferment la rue de travers), par une exception.
 - **Devant les grandes baies de la gare, du siège, de la rampe, du dépôt et des faces sur cour (27)**: les cotes peintes sont dans `devanture.baies`. Des bancs et une colonne d'affiches, défauts comme ailleurs (`banc-parvis-0`, `-1`, `-2`, `arret-tp-banc`, `ville-compagnie-banc-18-40`, `ville-compagnie-colonne-24-40`); des tableaux des trains, avis, braseros et outils du dépôt, à regarder; l'arche du porche et ses deux piles, qui sont de l'architecture, à déclarer.
-- **Marchandise à marquer au plan (15)**: le champ `commerce` de la pose dit de quel commerce elle est; devant ce commerce elle ne sort plus, devant un autre elle reste une alerte. Essayé en mémoire: quatorze alertes de moins à Hautefonte une fois les champs écrits.
+- **Marchandise à marquer au plan (15)**: le champ `commerce` de la pose dit de quel commerce elle est; devant ce commerce elle ne sort plus, devant un autre elle reste une alerte. Essayé en mémoire: quatorze alertes de moins à Hautefonte une fois les champs écrits, quinze avec la table aux journaux.
   - `fleuriste`: `pots-du-fleuriste-384`, `-386`, `-388`, `fleuriste-lamp-1`, `fleuriste-lamp-2`
   - `mercerie`: `caisse-tout-a-un-euro`, `mercerie-sud-bobines`
   - `librairie`: `librairie-malle`, `cartons-librairie`
   - `cafe`: `caisse-brasserie`, `caisses-suzon`
   - `chapelier`: `caisse-chapelier`; `bazar`: `bazar-lampisterie`; `cremerie`: `bidons-cremier`
-  - `journaux`: `ville-terminus-journaux`, le seul qui reste une alerte: la vitrine derrière lui n'est pas celle d'un marchand de journaux. À déplacer, ou à regarder.
+  - `cafe` aussi pour `ville-terminus-journaux`: vu de près, ce n'est pas un kiosque mais une table basse (0,57 m) contre la devanture d'un café. Elle n'en cache que le pied, la porte voisine est libre: pas une vraie gêne. Son « pourquoi » parle d'un bouquiniste, qui n'a pas de boutique là: à récrire (les journaux du café), sinon la déplacer devant un marchand de journaux.
 - **Avis publics devant une vitrine, défauts (6)**: `affiche-palissade-aiguilleurs`, `affiche-palissade-terminus`, `ville-avis-palissade-compagnie`, `ville-tramways-tarifs`, `ville-tramways-avis`, `ville-dortoir-avis`. Ils ont leur famille de pose, `avis`, à part des ardoises de commerce (`panneau`).
 
 ### Combe-Veilleuse, relevé à l'œil
@@ -138,6 +138,13 @@ Tout est sur la planche, vignette entre parenthèses.
 ## Le relief de Combe
 
 Planche refaite avec le relief en étages. Rien n'est posé en haut ni au pied de l'escalier, et aucune porte ne donne contre un mur de soutènement; les maisons du sud ouvrent à l'ouest, sur la cour ou le passage entre deux maisons. Vu à l'œil: l'accès à pied à chaque porte n'a pas été calculé.
+
+## Règle de nuit, en attente
+
+Toute trouvaille ramassable la nuit doit avoir une flamme allumée à cette heure à moins de 5 m à pied, un mur compte. Rien n'est codé: la règle attend le lot du contenu de Combe et le réveil par quartier. Il lui faudrait deux champs au plan:
+
+- sur une trouvaille, les heures ou la condition où elle se ramasse la nuit;
+- sur une flamme (veilleuse, brasero), la condition et les heures où elle est allumée, histoire comprise.
 
 ## Limites
 
