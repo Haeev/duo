@@ -264,11 +264,17 @@
   display: block;
   margin-bottom: 0.25rem;
 }
+.lpl-service__bandeau .tard {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--accent);
+}
 .lpl-service__bandeau .etoiles {
   color: var(--accent);
   font-style: normal;
 }
 .lpl-service__fin .manque,
+.lpl-service__fin .souffle,
 .lpl-service__fin .fierte {
   max-width: 24rem;
   text-align: center;
@@ -293,6 +299,11 @@
 .lpl-service__bandeau {
   top: 4.25rem;
   width: max-content;
+}
+/* Avant l'ouverture, on est au crochet, en haut: la bulle de l'appui couvrirait la consigne. */
+.lpl-service:not(.lpl-service--ouvert) .lpl-service__bandeau {
+  top: auto;
+  bottom: 12.5rem;
 }
 .lpl-service__bandeau .echange {
   color: var(--accent);

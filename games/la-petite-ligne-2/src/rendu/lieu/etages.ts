@@ -14,7 +14,7 @@ import type { StairDef } from '../../donnees/schemas/etages';
 import { inkCode, LAYER } from '../encre/couches';
 import { GeometryBuilder } from './geometrie';
 import { STOREY_LOOK } from './reglages-etages';
-import type { BoxItem, BuildingShape } from './terrain-rendu';
+import type { BoxItem, BuildingShape, FacadeQuad } from './terrain-rendu';
 
 type Point3 = readonly [number, number, number];
 
@@ -410,6 +410,13 @@ export function raiseBuilding(
   const base = field.groundAt(door?.x ?? rect.x + rect.w / 2, door?.y ?? rect.y + rect.h / 2);
   if (base === 0 && foot === 0) return shape;
   const up = (box: BoxItem): BoxItem => ({ ...box, base: box.base + base });
+  // Une façade peinte compte ses étages depuis l'altitude 0: `pnpm lieu` refuse un immeuble plus
+  // haut; ses faces montent quand même avec la maison, plutôt que de rester au fond de la combe.
+  const lift = (face: FacadeQuad): FacadeQuad => ({
+    ...face,
+    top: face.top + base,
+    bottom: (face.bottom ?? 0) + base,
+  });
   const p = STOREY_LOOK.plinth;
   const walls = shape.walls.map(up);
   if (base - foot > p.bury)
@@ -429,6 +436,8 @@ export function raiseBuilding(
     glass: shape.glass.map(up),
     roof: shape.roof === null ? null : { ...shape.roof, base: shape.roof.base + base },
     ...(shape.roofBoxes === undefined ? {} : { roofBoxes: shape.roofBoxes.map(up) }),
+    ...(shape.facades === undefined ? {} : { facades: shape.facades.map(lift) }),
+    ...(shape.plates === undefined ? {} : { plates: shape.plates.map(lift) }),
     wallHeight: shape.wallHeight + base,
     lamps: shape.lamps.map((lamp) => ({ ...lamp, y: lamp.y + base })),
     windows: shape.windows.map((pane) => ({ ...pane, sill: pane.sill + base })),

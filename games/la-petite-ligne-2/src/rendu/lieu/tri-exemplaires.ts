@@ -153,18 +153,27 @@ class Screen {
   }
 }
 
-/** Un choix gardé d'une image à l'autre: pour quelle vue et quel soleil, et sa plage d'index. */
-interface Pick {
-  readonly offset: number;
+/** Les vues pour lesquelles un choix a été fait, gardé d'une image à l'autre. */
+interface Views {
   /** La vue du choix, puis celles où la rotation la mène; seules les `used` premières comptent. */
   readonly screens: readonly Screen[];
   used: number;
-  readonly toSun: Vector3;
-  count: number;
   valid: boolean;
   /** Axe droit de la vue au dernier dessin, et depuis combien d'images il ne bouge plus. */
   readonly seen: Vector3;
   still: number;
+}
+
+/** Un choix dans un maillage fusionné: pour quel soleil, et sa plage d'index. */
+interface Pick extends Views {
+  readonly offset: number;
+  readonly toSun: Vector3;
+  count: number;
+}
+
+/** Le tirage d'un maillage (0 à 1): il décale ses tris de ceux des autres. */
+interface Lot {
+  lot: number;
 }
 
 const corner = new Vector3();
@@ -176,6 +185,51 @@ const SQRT3 = Math.sqrt(3);
 const VERTICAL = new Vector3(0, 1, 0);
 /** Vues gardées d'avance, au plus. */
 const AHEAD_VIEWS = Math.ceil(TRIM_SETTINGS.turning.to / TRIM_SETTINGS.turning.step);
+
+const newViews = (): Views => ({
+  screens: Array.from({ length: 1 + AHEAD_VIEWS }, () => new Screen()),
+  used: 1,
+  valid: false,
+  seen: new Vector3(),
+  still: 0,
+});
+
+/**
+ * Le choix fait pour ces vues vaut-il encore pour celle du moment (`now`) ? Sinon elles la suivent,
+ * avec celles où la rotation la mène, et il faut le refaire. `margin`: celle du choix; `slack`: ce
+ * qu'il en reste.
+ */
+function outgrown(views: Views, own: Lot, top: number, margin: number, slack: number): boolean {
+  const { floor, zoom, turning } = TRIM_SETTINGS;
+  // De combien la vue a tourné depuis l'image d'avant (rad, signé).
+  const spin = Math.asin(Math.max(-1, Math.min(1, corner.crossVectors(views.seen, now.right).y)));
+  views.still = Math.abs(spin) > 1e-5 ? 0 : views.still + 1;
+  views.seen.copy(now.right);
+  // La vue ne tourne plus: ce maillage revient à la seule vue du moment, à son tour.
+  if (views.used > 1 && views.still > 1 + own.lot * turning.settle) views.valid = false;
+  const [first] = views.screens;
+  const loose = first === undefined || first.halfWidth > now.halfWidth * zoom + margin;
+  if (views.valid && !loose)
+    for (let i = 0; i < views.used; i++)
+      if (views.screens[i]?.holds(now, floor, top, slack) === true) return false;
+  const turned =
+    views.valid && views.still === 0 && (first?.right.distanceTo(now.right) ?? 0) > turning.angle;
+  views.used = 1;
+  let step = 0;
+  if (turned) {
+    // Suite du nombre d'or: les avances d'un même maillage ne se répètent pas.
+    own.lot = (own.lot + 0.618034) % 1;
+    const ahead = turning.from + (turning.to - turning.from) * own.lot;
+    const count = Math.ceil(ahead / turning.step);
+    views.used += count;
+    step = (Math.sign(spin) * ahead) / count;
+  }
+  views.screens.forEach((screen, ahead) => {
+    if (ahead < views.used) screen.turn(now, step * ahead);
+  });
+  views.valid = true;
+  return true;
+}
 
 /** Tirage d'un maillage, de 0 à 1, d'après sa place: toujours le même, rarement celui du voisin. */
 function drawOf(pieces: readonly FusedPiece[]): number {
@@ -234,8 +288,7 @@ function shows(
 export class FusedTrim {
   private readonly margin: number;
   private readonly rigid: boolean;
-  /** Son tirage: il décale ses tris de ceux des autres. */
-  private lot: number;
+  private readonly own: Lot;
   /** Triangles gardés à part: la plage de la vue ou de l'ombre est réécrite depuis eux. */
   private readonly source: Uint16Array | Uint32Array;
   private readonly index: BufferAttribute;
@@ -250,9 +303,9 @@ export class FusedTrim {
     private readonly eye: Eye,
     passes: FusedPasses,
   ) {
-    this.lot = drawOf(pieces);
+    this.own = { lot: drawOf(pieces) };
     const { margin, spread } = TRIM_SETTINGS;
-    this.margin = margin * (1 + spread * (this.lot * 2 - 1));
+    this.margin = margin * (1 + spread * (this.own.lot * 2 - 1));
     const index = geometry.index;
     if (index === null) throw new Error('tri des exemplaires: géométrie sans index');
     this.source = index.array as Uint16Array | Uint32Array;
@@ -268,14 +321,10 @@ export class FusedTrim {
     const pick = (wanted: boolean): Pick | null =>
       wanted
         ? {
+            ...newViews(),
             offset: size * slots++,
-            screens: Array.from({ length: 1 + AHEAD_VIEWS }, () => new Screen()),
-            used: 1,
             toSun: new Vector3(),
             count: size,
-            valid: false,
-            seen: new Vector3(),
-            still: 0,
           }
         : null;
     this.view = pick(passes.view);
@@ -337,46 +386,13 @@ export class FusedTrim {
   }
 
   private draw(pick: Pick, toSun: Vector3 | null): void {
-    const { floor, zoom, turning } = TRIM_SETTINGS;
-    const { margin } = this;
-    // De combien la vue a tourné depuis l'image d'avant (rad, signé).
-    const spin = Math.asin(Math.max(-1, Math.min(1, corner.crossVectors(pick.seen, now.right).y)));
-    pick.still = Math.abs(spin) > 1e-5 ? 0 : pick.still + 1;
-    pick.seen.copy(now.right);
-    // La vue ne tourne plus: ce maillage revient à la seule vue du moment, à son tour.
-    if (pick.used > 1 && pick.still > 1 + this.lot * turning.settle) pick.valid = false;
     // Un soleil qui tourne déplace le bout des ombres: autant de marge en moins.
     const drift = toSun === null ? 0 : sunReach(this.top, toSun) * pick.toSun.distanceTo(toSun);
-    const [first] = pick.screens;
-    const loose = first === undefined || first.halfWidth > now.halfWidth * zoom + margin;
-    if (!pick.valid || loose || !this.holds(pick, floor, margin - drift)) {
-      const turned =
-        pick.valid && pick.still === 0 && (first?.right.distanceTo(now.right) ?? 0) > turning.angle;
-      pick.used = 1;
-      let step = 0;
-      if (turned) {
-        // Suite du nombre d'or: les avances d'un même maillage ne se répètent pas.
-        this.lot = (this.lot + 0.618034) % 1;
-        const ahead = turning.from + (turning.to - turning.from) * this.lot;
-        const views = Math.ceil(ahead / turning.step);
-        pick.used += views;
-        step = (Math.sign(spin) * ahead) / views;
-      }
-      pick.screens.forEach((screen, ahead) => {
-        if (ahead < pick.used) screen.turn(now, step * ahead);
-      });
+    if (outgrown(pick, this.own, this.top, this.margin, this.margin - drift)) {
       if (toSun !== null) pick.toSun.copy(toSun);
-      pick.valid = true;
       this.select(pick, toSun);
     }
     this.geometry.setDrawRange(pick.offset, pick.count);
-  }
-
-  /** Une des vues du choix tient-elle encore tout ce que la caméra montre ? */
-  private holds(pick: Pick, low: number, margin: number): boolean {
-    for (let i = 0; i < pick.used; i++)
-      if (pick.screens[i]?.holds(now, low, this.top, margin) === true) return true;
-    return false;
   }
 
   private select(pick: Pick, toSun: Vector3 | null): void {
@@ -470,9 +486,9 @@ export function trimSown(mesh: InstancedMesh, eye: Eye): PassSorter {
     top = Math.max(top, (matrices[i * 16 + 13] ?? 0) + (reach[i] ?? 0));
   const { margin: ordinary, spread } = TRIM_SETTINGS;
   const draw = Math.sin((matrices[12] ?? 0) * 12.9898 + (matrices[14] ?? 0) * 78.233) * 43758.5453;
-  const margin = ordinary * (1 + spread * ((draw - Math.floor(draw)) * 2 - 1));
-  const screen = new Screen();
-  let valid = false;
+  const own = { lot: draw - Math.floor(draw) };
+  const margin = ordinary * (1 + spread * (own.lot * 2 - 1));
+  const views = newViews();
   const show = (keep: (i: number) => boolean): void => {
     let at = 0;
     for (let i = 0; i < count; i++) {
@@ -482,28 +498,38 @@ export function trimSown(mesh: InstancedMesh, eye: Eye): PassSorter {
       at += 1;
     }
     mesh.count = at;
+    if (at === 0) return;
+    // Seuls les objets gardés partent vers la carte graphique, pas les centaines de la tuile.
+    instanceMatrix.addUpdateRange(0, at * 16);
     instanceMatrix.needsUpdate = true;
-    if (instanceColor !== null) instanceColor.needsUpdate = true;
+    if (instanceColor === null) return;
+    instanceColor.addUpdateRange(0, at * 3);
+    instanceColor.needsUpdate = true;
   };
   const sorter = new PassSorter((camera) => {
     const view = eye.camera;
+    // La passe du soleil ne le dessine pas (sans ombre): elle n'a pas à défaire le choix de la vue.
+    if (view !== null && camera !== view && camera.layers.isEnabled(SUN_LAYER)) return;
     if (view === null || camera !== view) {
       if (mesh.count !== count) show(() => true);
-      valid = false;
+      views.valid = false;
       return;
     }
     now.read(view);
-    const loose = screen.halfWidth > now.halfWidth * TRIM_SETTINGS.zoom + margin;
-    if (valid && !loose && screen.holds(now, TRIM_SETTINGS.floor, top, margin)) return;
-    screen.copy(now);
-    valid = true;
+    if (!outgrown(views, own, top, margin, margin)) return;
     show((i) => {
       corner.fromArray(matrices, i * 16 + 12);
       const room = margin + (reach[i] ?? 0);
-      return (
-        Math.abs(corner.dot(screen.right) - screen.u) <= screen.halfWidth + room &&
-        Math.abs(corner.dot(screen.up) - screen.v) <= screen.halfHeight + room
-      );
+      for (let k = 0; k < views.used; k++) {
+        const screen = views.screens[k];
+        if (
+          screen !== undefined &&
+          Math.abs(corner.dot(screen.right) - screen.u) <= screen.halfWidth + room &&
+          Math.abs(corner.dot(screen.up) - screen.v) <= screen.halfHeight + room
+        )
+          return true;
+      }
+      return false;
     });
   });
   mesh.parent?.add(sorter);

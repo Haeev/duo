@@ -34,6 +34,10 @@ Le trait entre deux décors voisins et la teinte d'un buisson viennent d'un num�
 
 Ajouter, retirer ou déplacer un décor ne change ainsi aucun de ses voisins. `tests/rendu/numeros-de-piece.test.ts` le garde, et refuse deux modèles neufs au même numéro (il faudrait en renommer un). Le trait n'a que 62 valeurs: deux modèles peuvent se partager la même à l'écran.
 
+Pourquoi une liste et pas une règle (relevé du 2026-12-29): la 0.24.0 numérotait les modèles dans l'ordre où leurs fichiers arrivaient, donc sans ordre stable d'un lancement à l'autre.
+Un ordre alphabétique aurait changé le numéro de 263 modèles sur 388, dont 67 des 89 du mobilier.
+La liste fige l'image que le client connaît.
+
 ## Teintes en 16 bits (`quantifier_couleurs.py`)
 
 Blender écrit les teintes des sommets (`COLOR_0`) en flottants 32 bits. `exporter` (`recoltables-aubrune/construire.py`, repris par `mobilier-ville/`) les range aussitôt en entiers de 16 bits normalisés: 4 octets de moins par sommet (environ 840 Ko sur la famille des décors), écart inférieur à 0,002 pas de 1/255, image inchangée. Pas en 8 bits: les teintes sont linéaires, des sombres bougeraient jusqu'à 3 pas sRGB. Le jeu ramène tout en flottants à l'arrivée (`floatAttributes`, `src/rendu/lieu/decors.ts`). Sur des GLB déjà écrits: `python3 games/la-petite-ligne-2/assets-src/decors/quantifier_couleurs.py games/la-petite-ligne-2/assets/commun/decors` (relançable, un fichier déjà quantifié reste tel quel).

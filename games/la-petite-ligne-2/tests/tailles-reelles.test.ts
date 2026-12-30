@@ -96,7 +96,7 @@ const WRITERS: Readonly<Record<string, readonly [writes: number, ...families: st
   'rue/gains.ts': [1, 'rue.gains'],
   'rue/index.ts': [1, 'envies'],
   'scenes/lecteur.ts': [1, 'scenes'],
-  'service/moteur.ts': [12, 'services'],
+  'service/moteur.ts': [16, 'services'],
   'tramway/index.ts': [2, 'tram.vu', 'tram.cadeau'],
   'tramway/rendez-vous.ts': [1, 'rendez-vous'],
 };
