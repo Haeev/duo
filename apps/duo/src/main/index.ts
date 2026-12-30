@@ -28,14 +28,14 @@ import { GameStorageFiles } from './data/game-storage';
 import { LocalHistory } from './data/local-history';
 import { LocalSaves } from './data/local-saves';
 import { SCORE_RULES } from './data/score';
-import { hasAbandonedWork, sharedPatience, within } from './data/safe-write';
+import { sharedPatience, within } from './data/safe-write';
 import { pruneCrashDumps } from './crash-dumps';
 import { MachineStore, START_LIMIT_MS } from './data/store';
-import { GameShelf } from './games/shelf';
-import { scanGames, type Catalog, type GameEntry, type GameRoot } from './games/catalog';
-import { GameInstaller, type InstallOutcome } from './games/installer';
+import type { GameRoot } from './games/catalog';
+import type { InstallOutcome } from './games/installer';
+import { createGameLibrary } from './games/library';
 import { trustedKeys } from './games/trusted-keys';
-import { CATALOGUE_URL, GameUpdater } from './games/updater';
+import { CATALOGUE_URL } from './games/updater';
 import { bridgeCodec } from './game-host/bridge';
 import { GameHost } from './game-host/game-host';
 import { checkIntent } from './ipc-schemas';
@@ -47,7 +47,13 @@ import { Platform } from './platform';
 import { APP_ORIGIN, handleAppProtocol, handleGameProtocol, registerSchemes } from './protocols';
 import { hardenSession } from './security';
 import { AppVersionChecker, REPOSITORY_URL, VERSION_FILE_URL } from './versions';
-import { StartupSign, startSafely, type ShownSign, type StartupExits } from './startup';
+import {
+  StartupSign,
+  listenEarly,
+  startSafely,
+  type ShownSign,
+  type StartupExits,
+} from './startup';
 import { AppWindow } from './window';
 
 const APP_USER_MODEL_ID = 'io.github.haeev.duo';
@@ -73,20 +79,19 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   registerSchemes();
   crashReporter.start({ uploadToServer: false });
-  app.on('second-instance', () => {
-    openWindow();
-  });
-  // Mac: relancer Duo, ou cliquer son icône du Dock, passe par ici et non par `second-instance`.
-  app.on('activate', () => {
-    reopenWindow();
+  listenEarly(app, {
+    open: () => {
+      openWindow();
+    },
+    reopen: () => {
+      reopenWindow();
+    },
+    kill: () => {
+      process.kill(process.pid, 'SIGKILL');
+    },
   });
   app.on('window-all-closed', () => {
     if (windowShown && !isMac) app.quit();
-  });
-  // Posé avant toute lecture. Une opération restée sans réponse retiendrait encore le processus, et
-  // son verrou: Duo ne pourrait plus se relancer.
-  app.on('quit', () => {
-    if (hasAbandonedWork()) process.kill(process.pid, 'SIGKILL');
   });
   void app.whenReady().then(() => {
     const sign = new StartupSign(showWaiting);
@@ -302,53 +307,26 @@ async function start(shown: () => void): Promise<void> {
     journal.write('warn', 'app', 'notebook-unavailable', { message: String(error) });
     return null;
   });
-  let gameRootById = new Map<string, string>();
-  const loadCatalog = async (): Promise<Catalog> => {
-    const scanned = await scanGames(gameRoots());
-    for (const problem of scanned.problems) {
-      journal.write('warn', 'games', 'manifest-invalid', {
-        folder: problem.folder,
-        problems: problem.problems,
-      });
-    }
-    journal.write('info', 'games', 'catalog', {
-      games: scanned.games.map(
-        (game: GameEntry) => `${game.manifest.id}@${game.manifest.version} (${game.source})`,
-      ),
-    });
-    return scanned;
-  };
-  /** Les dossiers servis suivent ce que la bibliothèque montre, jamais une lecture encore en cours. */
-  const serve = (read: Catalog): void => {
-    gameRootById = new Map(read.games.map((game) => [game.manifest.id, game.root]));
-  };
-  const shelf: GameShelf = new GameShelf({
-    scan: loadCatalog,
-    show: (read) => {
-      serve(read);
-      return platform.setGames(read.games);
-    },
-    // Salon ouvert, un jeu retiré le fermerait sous les joueurs.
-    idle: () => platform.canUpdate() && platform.snapshot().salon === null,
-    repair: async (id) => {
-      const outcome = await installer.repair(id);
-      if (outcome?.ok !== true) return false;
-      journal.write('info', 'games', 'game-repaired', { id, version: outcome.version });
-      return true;
-    },
-    repaired: ({ manifest }) => {
-      platform.announceRepaired(manifest.name, manifest.version);
-      // Écarté de la recherche en ligne le temps de sa réparation: une version neuve l'attend peut-être.
-      void updater?.checkAnew();
-    },
-    broken: () => {
-      platform.announceUnreadable();
-      void updater?.checkAnew();
-    },
+  const gamesDir = installedGamesDir();
+  const url = catalogueUrl();
+  const library = createGameLibrary({
+    roots: gameRoots(),
+    gamesDir,
+    trustedKeys: trustedKeys(),
+    host: () => platform,
     journal,
+    online:
+      url === null
+        ? null
+        : {
+            catalogueUrl: url,
+            // `net.fetch`: pile réseau de Chromium, avec le mandataire du système.
+            fetch: (target, init) => net.fetch(target, { signal: init.signal }),
+            allowUrl: allowPackageUrl,
+          },
   });
-  const catalog = await shelf.first(left());
-  serve(catalog);
+  const { updater } = library;
+  const catalog = await library.first(left());
 
   const defaultSession = session.defaultSession;
   const gameSession = session.fromPartition(GAME_PARTITION);
@@ -358,8 +336,8 @@ async function start(shown: () => void): Promise<void> {
   const rendererDir = path.join(outDir, 'renderer');
   handleAppProtocol(defaultSession, rendererDir);
   // Vignettes dans le lanceur et pages des jeux dans leur session.
-  handleGameProtocol(defaultSession, (id) => gameRootById.get(id) ?? null);
-  handleGameProtocol(gameSession, (id) => gameRootById.get(id) ?? null);
+  handleGameProtocol(defaultSession, (id) => library.rootOf(id));
+  handleGameProtocol(gameSession, (id) => library.rootOf(id));
 
   for (const option of options.network.invalid) {
     journal.write('warn', 'app', 'option-invalide', { option: option.split('=')[0] });
@@ -386,19 +364,6 @@ async function start(shown: () => void): Promise<void> {
     arch: process.arch,
   });
 
-  const gamesDir = installedGamesDir();
-  const installer = new GameInstaller({
-    gamesDir,
-    trustedKeys: trustedKeys(),
-    effectiveVersion: (id) => platform.gameVersion(id),
-    isBroken: (id) => shelf.isBroken(id),
-    journal,
-  });
-  /** Installation réussie: catalogue relu (Duo est au repos), puis bibliothèque publiée. */
-  const afterInstall = async (outcome: InstallOutcome): Promise<void> => {
-    if (outcome.ok) await shelf.refresh();
-    else if (outcome.reason === 'not-newer') await shelf.present(outcome.id, outcome.version);
-  };
   const pickPackage = async (): Promise<string | null> => {
     // Version de test: fichier désigné par l'essai, sans boîte de dialogue.
     if (DUO_TEST && process.env.DUO_TEST_FICHIER_JEU !== undefined) {
@@ -419,43 +384,8 @@ async function start(shown: () => void): Promise<void> {
   const installFromFile = async (): Promise<InstallOutcome | null> => {
     const file = await pickPackage();
     if (file === null) return null;
-    const outcome = await installer.install({ archive: file, move: false, again: true });
-    journal.write(outcome.ok ? 'info' : 'warn', 'games', 'import', {
-      ok: outcome.ok,
-      ...(outcome.ok
-        ? { id: outcome.id, version: outcome.version }
-        : { reason: outcome.reason, ...('detail' in outcome ? { detail: outcome.detail } : {}) }),
-    });
-    await afterInstall(outcome);
-    // Aussitôt repris par l'antivirus: la bibliothèque tente la réparation, et dit ce qu'il en est.
-    if (outcome.ok && shelf.isBroken(outcome.id)) return null;
-    return outcome;
+    return library.importFile(file);
   };
-  const url = catalogueUrl();
-  const updater: GameUpdater | null =
-    url === null
-      ? null
-      : new GameUpdater({
-          catalogueUrl: url,
-          // `net.fetch`: pile réseau de Chromium, avec le mandataire du système.
-          fetch: (target, init) => net.fetch(target, { signal: init.signal }),
-          incomingDir: path.join(gamesDir, '.incoming'),
-          install: (request) => installer.install(request),
-          effectiveVersion: (id) => platform.gameVersion(id),
-          isIdle: () => platform.canUpdate(),
-          isHeld: (id) => shelf.isHeld(id),
-          isBroken: (id) => shelf.isBroken(id),
-          onPresent: (id, version) => shelf.present(id, version),
-          allowUrl: allowPackageUrl,
-          onStatus: (snapshot) => {
-            platform.setUpdates(snapshot);
-          },
-          onInstalled: async (outcome) => {
-            await afterInstall(outcome);
-            if (!shelf.isBroken(outcome.id)) platform.announceInstalled(outcome);
-          },
-          journal,
-        });
   let updaterStarted = false;
 
   /** Liens ouverts par l'avis de version dans une version de test, au lieu du navigateur. */
@@ -522,7 +452,7 @@ async function start(shown: () => void): Promise<void> {
               updater.checkIfStale();
             },
             retry: () => {
-              void updater.retry();
+              library.retry();
             },
             playAnyway: (gameId) => {
               updater.playAnyway(gameId);
@@ -633,7 +563,7 @@ async function start(shown: () => void): Promise<void> {
   reopenWindow = createWindow;
   windowShown = true;
   shown();
-  shelf.start();
+  library.start();
   void pruneCrashDumps(app.getPath('crashDumps')).catch((error: unknown) => {
     journal.write('warn', 'app', 'crash-dumps-kept', { message: String(error) });
   });
@@ -644,8 +574,7 @@ async function start(shown: () => void): Promise<void> {
     event.preventDefault();
     // ⌘Q pendant une partie: même confirmation que la fermeture de la fenêtre (M-15).
     if (platform.interceptClose('quit')) return;
-    shelf.stop();
-    updater?.stop();
+    library.stop();
     versionChecker?.stop();
     void platform.shutdown().finally(() => {
       shutdownDone = true;
@@ -662,8 +591,7 @@ async function start(shown: () => void): Promise<void> {
     // Au salon ou à la bibliothèque, rien ne retient le système.
     if (platform.busy) event?.preventDefault();
     journal.write('info', 'app', 'system-ending');
-    shelf.stop();
-    updater?.stop();
+    library.stop();
     versionChecker?.stop();
     void platform.systemShutdown().finally(() => {
       shutdownDone = true;

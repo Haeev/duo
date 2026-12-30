@@ -1,7 +1,7 @@
 // Mémoire de la liaison (reseau.json), suite: constats SH01 à SH03 de la relecture du 29 décembre
 // 2026, 22 h 55.
 import type * as Fs from 'node:fs/promises';
-import { mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -85,6 +85,27 @@ describe('SH01: mise de côté ratée', () => {
     expect((await readdir(path.dirname(file))).filter((name) => name.includes('abime'))).toEqual(
       [],
     );
+  });
+});
+
+describe('IU07: mis de côté, puis écriture ratée', () => {
+  it('l’avis ne se retire pas: il dit « refait » une fois le neuf écrit', async () => {
+    const file = await folder();
+    await writeFile(file, '{ abîmé');
+    held.add('reseau.json');
+    await createFileStore(file, { heldMs: 20 }).load();
+    const store = createFileStore(file, { heldMs: 20 });
+    await store.load();
+    held.clear();
+    // Mis de côté, puis plus rien ne s'écrit.
+    held.add('reseau.json.tmp');
+    await expect(store.save(memoryOf('2'))).rejects.toThrow();
+    await rm(file, { force: true });
+    await store.recover?.();
+    expect([store.held?.(), store.spoilt?.()]).toEqual([false, true]);
+    held.clear();
+    await store.save(memoryOf('2'));
+    expect(store.remade?.()).toBe(true);
   });
 });
 
