@@ -5,7 +5,7 @@
 // le budget en le disant). Le code fabriqué a son propre
 // garde-fou dans `outils/budget-code.ts` (plafonds: `vite.config.ts`). Les sons, les décors, les fiches et les
 // portraits se comptent par lieu (ADR 0029).
-import { readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { missingSheets, readLots, staleSheets } from '../outils/lots-lieux';
@@ -26,6 +26,8 @@ interface Family {
   readonly skip?: readonly string[];
   readonly maxBytes: number;
   readonly maxFiles: number;
+  /** Lieu à qui sont ces fichiers; absent: Aubrune et le socle. */
+  readonly place?: string;
 }
 
 interface Limits {
@@ -82,13 +84,14 @@ const PLACES: readonly Place[] = [
 /** Relevé du 2026-11-11 entre parenthèses (Mo de 1 048 576 octets, fichiers). */
 const FAMILIES: readonly Family[] = [
   // (2,28 Mo, 1 383): fiches de données (lot « fichiers », `src/donnees/fichiers.ts`) et
-  // manifestes (lot principal), tous embarqués.
+  // manifestes (lot principal), tous embarqués. Plafond de 3,2 à 3,5 Mo: décision du client,
+  // question 73 du suivi, 30 décembre 2026 (la ferme d'Aubrune, 67 767 octets); mesure inchangée.
   {
     id: 'données',
     dirs: ['donnees', 'assets'],
     ext: '.json',
     skip: [...LOTS.values()].flatMap((lot) => lot.fiches),
-    maxBytes: 3.2 * MO,
+    maxBytes: 3.5 * MO,
     maxFiles: 2000,
   },
   // (2,20 Mo, 26): lot à part (`src/interface/portraits-dessins.ts`).
@@ -155,6 +158,7 @@ const FAMILIES: readonly Family[] = [
     const own: Family[] = [
       {
         id: `fiches ${id}`,
+        place: id,
         dirs: ['donnees'],
         ext: '.json',
         only: LOTS.get(id)?.fiches ?? [],
@@ -164,6 +168,7 @@ const FAMILIES: readonly Family[] = [
     if (portraits !== undefined)
       own.push({
         id: `portraits ${id}`,
+        place: id,
         dirs: ['assets/commun/interface/portraits'],
         ext: '.svg',
         only: LOTS.get(id)?.portraits ?? [],
@@ -172,6 +177,7 @@ const FAMILIES: readonly Family[] = [
     if (sons !== undefined)
       own.push({
         id: `sons ${id}`,
+        place: id,
         dirs: ['assets/commun/son'],
         ext: '.ogg',
         only: sons.prefixes,
@@ -181,6 +187,7 @@ const FAMILIES: readonly Family[] = [
     if (décors !== undefined)
       own.push({
         id: `décors ${id}`,
+        place: id,
         dirs: ['assets/commun/decors'],
         ext: '.glb',
         only: décors.prefixes,
@@ -191,8 +198,28 @@ const FAMILIES: readonly Family[] = [
   }),
 ];
 
-/** Total des fichiers livrés relevés ici (hors code et polices): 43,0 Mo le 2026-11-11. */
+/**
+ * Total des fichiers livrés relevés ici (hors code et polices): 43,0 Mo le 2026-11-11. Décision du
+ * client, question 74 du suivi, 30 décembre 2026 (56 Mo pour tout le jeu avant): 56 Mo pour Aubrune
+ * et le socle, plus 10 Mo par lieu ajouté et monté en entier; lieu fermé, le total reste à 56 Mo.
+ * 200 Mo est la limite absolue du client (« si réellement justifié »): dépasser 56 Mo plus 10 par
+ * lieu demande une raison écrite dans l'ADR 0029 et l'accord du manager.
+ */
 const TOTAL_BUDGET = 56 * MO;
+const PLACE_ALLOWANCE = 10 * MO;
+const TOTAL_LIMIT = 200 * MO;
+
+/** Lieux à lots montés en entier: eux seuls ouvrent leurs 10 Mo. Fermé, un lieu n'a pas de dossier. */
+const mountedPlaces = (): string[] =>
+  [...LOTS.keys()].filter(
+    (place) =>
+      existsSync(path.join(ROOT, 'donnees/lieux', place)) &&
+      missingSheets(ROOT, place).length === 0,
+  );
+
+function totalBudget(mounted: number): number {
+  return Math.min(TOTAL_BUDGET + mounted * PLACE_ALLOWANCE, TOTAL_LIMIT);
+}
 
 function filesOf(family: Family): { bytes: number; files: number } {
   let bytes = 0;
@@ -267,15 +294,31 @@ describe('poids du paquet', () => {
 
   it('chaque famille tient son budget de poids et de nombre de fichiers', () => {
     let total = 0;
+    const shares = new Map<string | undefined, number>();
     for (const family of FAMILIES) {
       const { bytes, files } = filesOf(family);
       measured[family.id] = `${(bytes / MO).toFixed(2)} Mo, ${String(files)} fichiers`;
       total += bytes;
+      shares.set(family.place, (shares.get(family.place) ?? 0) + bytes);
       expect(files, `${family.id}: aucun fichier, dossier déplacé ?`).toBeGreaterThan(0);
       expect(bytes, `${family.id} (octets)`).toBeLessThanOrEqual(family.maxBytes);
       expect(files, `${family.id} (fichiers)`).toBeLessThanOrEqual(family.maxFiles);
     }
-    measured.total = `${(total / MO).toFixed(2)} Mo`;
-    expect(total, 'total').toBeLessThanOrEqual(TOTAL_BUDGET);
+    const mounted = mountedPlaces();
+    const allowed = (totalBudget(mounted.length) / MO).toFixed(0);
+    measured.total = `${(total / MO).toFixed(2)} Mo sur ${allowed}, lieux montés: ${mounted.join(', ') || 'aucun'}`;
+    expect(total, `total, lieux montés: ${mounted.join(', ') || 'aucun'}`).toBeLessThanOrEqual(
+      totalBudget(mounted.length),
+    );
+    // Un lieu trop lourd ne se cache pas derrière les autres, ni Aubrune derrière un lieu.
+    for (const [place, bytes] of shares)
+      expect(bytes, `part de ${place ?? 'Aubrune et du socle'} (octets)`).toBeLessThanOrEqual(
+        place === undefined ? TOTAL_BUDGET : PLACE_ALLOWANCE,
+      );
+  });
+
+  it('le total s’ouvre de 10 Mo par lieu monté, jamais au-delà de 200 Mo', () => {
+    expect([0, 1, 2].map((n) => totalBudget(n) / MO)).toEqual([56, 66, 76]);
+    expect(totalBudget(100) / MO).toBe(200);
   });
 });

@@ -115,6 +115,11 @@ export const ReglesSchema = v.strictObject({
     /** Une ouverture dans une cloison compte comme passage jusqu'à cette largeur (cases). */
     passage: v.pipe(v.number(), v.integer(), v.minValue(0)),
   }),
+  /**
+   * Portes des bâtiments, au dehors (`coherence-portes.ts`): la profondeur à garder libre est celle
+   * de `portes.degagement`. Hors de `regles`, dont chaque règle se juge sur un intérieur ou une zone.
+   */
+  portes_dehors: ReglageRegle,
   points: v.strictObject({
     /**
      * Rôles dont le point se pose sur le meuble même, s'il a l'une de ces briques (un siège sur

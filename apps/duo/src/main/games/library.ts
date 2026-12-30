@@ -441,16 +441,13 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       void bringBack();
     },
     recheck: (id, deep = false) => {
-      if (id === undefined || !deep) {
-        shelf.recheck();
-        return;
-      }
+      shelf.recheck();
+      if (id === undefined || !deep) return;
       // Même taille, autre contenu: seule l'empreinte le voit, et elle coûte une lecture entière.
       void installer.contentOf(id).then((content) => {
-        if (content === 'altered') {
-          journal.write('error', 'games', 'game-files-altered', { id });
-          shelf.condemn(id);
-        }
+        if (content !== 'altered') return;
+        journal.write('error', 'games', 'game-files-altered', { id });
+        shelf.condemn(id);
         shelf.recheck();
       });
     },
