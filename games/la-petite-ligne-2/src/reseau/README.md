@@ -61,7 +61,7 @@ L'état lent du lieu courant (`PlaceSlow`: meubles, sol, meubles posés, habitan
 
 - **Complète** (`base: -1`) au départ, à la reprise de la liaison, au changement de lieu, quand une liste a changé d'ordre, quand la différence pèse plus de la moitié de l'état, et au filet de sécurité (`NET_SETTINGS.place.fullEveryTicks`, 30 s).
 - **Différence** sinon, au plus tous les 6 pas et seulement si `revisions.place` a changé: seules les entités modifiées, ajoutées ou retirées partent.
-- Midi pile: dès que les mains d'un joueur changent dans le service (`SERVICE_HANDS`: travail, port, choix aux flèches, postes, échange), le lieu part au pas même au lieu d'attendre ses 6 pas. Sans cela, l'invité perdait ses appuis jusqu'à 0,17 s après la fin d'un geste. Sur 90 s de service joué par deux robots: retard au pire 0 pas au lieu de 5, 654 octets par seconde au lieu de 653 (`tests/service-au-pas-meme.test.ts`).
+- Midi pile: dès que les mains d'un joueur changent dans le service (`SERVICE_HANDS`: travail, port, choix aux flèches, postes, échange, étoile, tickets), le lieu part au pas même au lieu d'attendre ses 6 pas. Sans cela, l'invité perdait ses appuis jusqu'à 0,17 s après la fin d'un geste. Sur 90 s de service joué par deux robots: retard au pire 0 pas au lieu de 5, 654 octets par seconde au lieu de 653 (`tests/service-au-pas-meme.test.ts`).
 - Chaque révision est découpée en morceaux d'environ 12 Ko (16 Kio au plus): aucun message ne déborde, quel que soit le lieu.
 - Chez l'invité, l'état n'est publié qu'une fois la révision entière reçue et validée par `PlaceSlowSchema`; un morceau en double ou une révision déjà appliquée est sans effet (idempotent), une différence orpheline attend la prochaine complète.
 
