@@ -93,6 +93,8 @@ export const TRAM_TEXTS = {
     giftCents: '{prix} en pièces: ton sac est trop plein pour un ticket',
     meeting: 'Un rendez-vous: ta moitié est dans l’Indicateur (carnet, Carte)',
   },
+  /** Au noir, le lot du tram ne se lit pas (`noir.ts`). */
+  dark: "Le tram ne s'affiche pas. Le voyage continue: tu descends {lieu} à {heure}.",
   /** La bulle devant la portière. */
   aim: {
     to: 'Monter, {ligne} vers {arrets} ({prix})',
