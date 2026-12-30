@@ -291,3 +291,4 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - À l'ouest et au sud d'un escalier vu du sud-ouest, un arbre cache les marches; à l'est, non.
 - Un `levier-d-aiguille` n'est admis sur une voie que si elle s'appelle `garage`; un `heurtoir`, au bout de n'importe quelle voie.
 - Modèles qui trahissent un village abandonné: `corde-a-linge` (draps), `table-de-banquet` (nappe blanche), `panneau-de-gare` (« AUBRUNE »).
+- Avant de rendre une rue, contrôler aussi ce qui était déjà posé: des lampadaires à pas régulier tombent sur les seuils. Le rendu place une maison ordinaire ainsi: porte de 1,2 m, fenêtres de 0,8 m tous les 2,6 m (`reglages-tuiles.ts`, `building`; formule reprise dans `facades_en_jeu` de `dessiner_plan.py` de Combe). Regarder chaque porte à la caméra du jeu, une image par porte.

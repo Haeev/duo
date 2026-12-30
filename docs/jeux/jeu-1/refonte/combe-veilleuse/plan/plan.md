@@ -101,8 +101,8 @@ Coordonnées en mètres (x, y), coin nord-ouest. Les codes sont ceux de CV/03 et
 <!-- genere:veilleuses:debut -->
 | Tronçon | Veilleuses | Brasero | Veilleuse la plus loin | Aller à la marche | Flamme de l'allumoir |
 |---|---|---|---|---|---|
-| bas (placette à auberge) | x 54 à 81 | (49, 160) | 34 m | 22 s | 40 s (50 et 60 s avec l'aide) |
-| milieu (auberge à poste) | x 85 à 112 | (99, 159) | 17 m | 11 s | 40 s (50 et 60 s avec l'aide) |
+| bas (placette à auberge) | x 54 à 80 | (49, 160) | 33 m | 22 s | 40 s (50 et 60 s avec l'aide) |
+| milieu (auberge à poste) | x 85 à 114 | (97, 160) | 19 m | 13 s | 40 s (50 et 60 s avec l'aide) |
 | haut (poste à escalier B) | x 116 à 144 | (139, 158) | 25 m | 16 s | 40 s (50 et 60 s avec l'aide) |
 <!-- genere:veilleuses:fin -->
 
@@ -274,12 +274,12 @@ Mesure de `13-densite.md` (sections 1.1 à 1.4), de jour, village abandonné, su
 <!-- genere:densite:debut -->
 | Type d'endroit | Cadres | Signes posés (plancher) | À voir (plancher) | Interactions (plancher) | À faire (plancher) | Plus grand vide (plafond) | Où | Plus long trajet au-delà de 6 m | Sous le plancher |
 |---|---|---|---|---|---|---|---|---|---|
-| Quai et bout de quai | 90 | 2 / 4 (2) | 4 / 5 (4) | 1 / 3 (1) | 1 / 2 (1) | 5,1 m (7 m) | (69, 192) | 0 m | 0 |
+| Quai et bout de quai | 90 | 2 / 3 (2) | 4 / 5 (4) | 1 / 3 (1) | 1 / 2 (1) | 5,1 m (7 m) | (69, 192) | 0 m | 0 |
 | Grand-Rue et placette | 146 | 3 / 4 (3) | 4 / 5 (4) | 1 / 4 (1) | 1 / 2 (1) | 7,1 m (8 m) | (56, 153) | 4 m | 0 |
 | Ruelle et seuils | 39 | 2 / 3 (2) | 2 / 5 (2) | 1 / 4 (1) | 1 / 2 (1) | 6,5 m (8 m) | (74, 155) | 2 m | 0 |
 | Escalier A | 18 | 2 / 4 (1) | 2 / 3 (2) | 1 / 2 (1) | 1 / 2 (1) | 4,9 m (7 m) | (42, 167) | 0 m | 0 |
-| Ruine (abords) | 35 | 3 / 4 (3) | 3 / 5 (3) | 3 / 4 (2) | 2 / 3 (2) | 5,4 m (6 m) | (130, 156) | 0 m | 0 |
-| Cour, route, rampe et chemins du Terminus | 370 | 1 / 2 (1) | 1 / 2 (1) | 1 / 2 (1) | 0 / 1 (0) | 8,3 m (10 m) | (54, 200) | 6 m | 0 |
+| Ruine (abords) | 35 | 3 / 4 (3) | 3 / 5 (3) | 3 / 4 (2) | 2 / 3 (2) | 5,5 m (6 m) | (121, 153) | 0 m | 0 |
+| Cour, route, rampe et chemins du Terminus | 370 | 1 / 2 (1) | 1 / 2 (1) | 1 / 2 (1) | 0 / 1 (0) | 8,2 m (10 m) | (55, 167) | 6 m | 0 |
 | Vide voulu: route le long de la friche | 40 | 0 / 2 (0) | 1 / 3 (1) | 1 / 2 (0) | 1 / 2 (0) | 5,7 m (10 m) | (136, 199) | 0 m | 0 |
 <!-- genere:densite:fin -->
 
@@ -290,6 +290,8 @@ Planches: `captures/2026-12-30-combe-contenu/` (quai, escalier A, placette, Gran
 **Limites, dites.** Les façades comptent dans la grille comme signes d'abandon; ici elles ne comptent pas, parce qu'en jeu les maisons ont encore l'air intactes (modèles à faire). La règle des trois verbes différents dans deux cadres voisins (13-densite 5.4) n'est pas tenue partout: sept choses se lisent maintenant (horaire, tableau des habitants, affiche, avis, deux boîtes, borne), il en faudrait encore. Certains cadres montrent trois herbes, buissons, pierres ou branches du même modèle, toujours des plantes et des débris, jamais trois meubles, sauf la clôture du chef de gare, qui est une seule clôture.
 
 **Vide voulu: la friche du heurtoir** (x 112 à 160, y 182 à 218). La route la longe avec, à ses bords, l'abri du cantonnier, un lorry et des blocs d'ardoise; l'intérieur reste nu pour que la file des lanternes de la voie de brume se lise d'un trait (section 4.1). Un geste reste toujours à moins de 6 m sur la route.
+
+**Ce qu'il y a autour** (défaut vu par le client le 2026-12-30: des veilleuses plantées sur les seuils). Le script refuse maintenant: rien devant une porte (2 m de profondeur, 0,4 m de chaque côté du vantail), rien de plus haut que l'appui devant une fenêtre, rien de haut devant une enseigne à venir, aucun meuble plein à moins de 0,75 m de l'axe d'un chemin. 24 cas trouvés et corrigés, dont 11 des 12 veilleuses sur poteau: elles gardent le bord amont, avec 5 à 11 m entre deux poteaux au lieu de 8 partout. Le brasero de la trouée a reculé de 2 m, il coupait le passage vers la porte d'Aurèle. Chaque porte a été regardée (`rue-portes-jour` et `rue-portes-nuit`).
 
 **Places réservées.** Elles attendent des modèles en préparation. Elles ne comptent dans aucune mesure ci-dessus, et le script refuse qu'on y pose autre chose.
 
@@ -303,13 +305,15 @@ Planches: `captures/2026-12-30-combe-contenu/` (quai, escalier A, placette, Gran
 | guérite de pesée | (130, 215) 2 x 2 m | à côté du tablier: l'un monte dessus, l'autre lit le cadran |
 | lavoir et sa vanne | (118, 212) 3 x 3 m | au plus bas du village, là où le ruisseau sort vers la vallée; geste à deux |
 | chèvre Cabriole | (126, 199) 2 x 2 m | elle broute la friche, à l'écart de la route et de la file des lanternes |
+| bas de l'escalier B | (134, 145) 3 x 5 m | l'escalier s'ouvre à l'acte 3: son pied reste libre |
+| entrée du jardin de la poste | (119, 148) 3 x 2 m | entre les deux clôtures: on y passe |
 | chatte du fournil | (52, 163) 1 x 1 m | devant le four froid, l'endroit le plus abrité de la rue |
 | enseigne « AUBERGE DU REL » | au mur, au-dessus de la porte (83, 149) | le métier de la maison, à demi effacé |
 | enseigne « TAB » | au mur, au-dessus de la porte (97, 149) | le métier de la maison, à demi effacé |
 | enseigne « FRUITI » | au mur, au-dessus de la porte (142, 149) | le métier de la maison, à demi effacé |
 <!-- genere:reserves:fin -->
 
-Ce qui a été posé (388 éléments, chacun avec son « pourquoi » dans `mobilier.json` et `nature.json`), par groupe:
+Ce qui a été posé (389 éléments, chacun avec son « pourquoi » dans `mobilier.json` et `nature.json`), par groupe:
 
 | Groupe (début des identifiants) | Ce qu'on y trouve | Qui l'a laissé, pourquoi ici |
 |---|---|---|
@@ -389,7 +393,7 @@ Trois points cachés, acceptés: la tête du quai et la porte de la halle sur le
 | Les Bains | 5984 m² | 150 m² | 3 % |
 | Les Tilleuls | 4368 m² | 638 m² | 15 % |
 | Les Écailles | 4160 m² | 717 m² | 17 % |
-| La Grand-Rue | 3696 m² | 1096 m² | 30 % |
+| La Grand-Rue | 3696 m² | 1099 m² | 30 % |
 | Le Terminus | 6720 m² | 982 m² | 15 % |
 <!-- genere:vides:fin -->
 
@@ -402,7 +406,7 @@ Trois points cachés, acceptés: la tête du quai et la porte de la halle sur le
 |---|---|---|---|
 | arrivée, jour (samovar seul) | 1 | 20 % | 89 m |
 | acte 1, jour (samovar, fumée du wagon) | 1 | 29 % | 77 m |
-| acte 1, nuit (lanternes, wagon, 8 veilleuses) | 1 | 71 % | 51 m |
+| acte 1, nuit (lanternes, wagon, 8 veilleuses) | 1 | 70 % | 51 m |
 | acte 2, nuit (Grand-Rue allumée) | 2 | 80 % | 51 m |
 | acte 3, jour (samovar, wagon, bureau) | 3 | 22 % | 152 m |
 | acte 3, nuit, avec les 24 lanternes de jalon (proposition) | 3 | 77 % | 67 m |

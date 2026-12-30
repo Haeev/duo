@@ -172,7 +172,7 @@ bat('G8d', 'maison vide (à démonter)', (86, 157, 7, 8), 2, alt_gr(89) - 3, (86
 bat('G8e', 'maison de souvenirs (Aurèle)', (105, 157, 7, 8), 2, alt_gr(108) - 3, (105, 161), 'O', 'souvenirs', 'grand-rue')
 bat('D3', 'maison effondrée (décor)', (114, 157, 6, 7), 2, alt_gr(117) - 3, None, 'S', 'decor', 'grand-rue')
 bat('G8f', 'maison vide (à démonter)', (122, 157, 7, 8), 2, alt_gr(125) - 3, (122, 161), 'O', 'demonter', 'grand-rue')
-bat('G7b', 'ancienne boulangerie du haut, annexe du fournil (à démonter)', (131.5, 157, 5.5, 5), 1, alt_gr(134) - 3, (131.5, 160), 'O', 'demonter', 'grand-rue')
+bat('G7b', 'ancienne boulangerie du haut, annexe du fournil (à démonter)', (131, 157, 6, 5), 1, alt_gr(134) - 3, (131, 160), 'O', 'demonter', 'grand-rue')
 # Les Écailles (2)
 bat('E2', 'cabane du contremaître', (20, 111, 7, 6), 1, alt_ec(24), (23.5, 117), 'S', 'attache', 'ecailles')
 bat('E4', 'forge de la carrière', (36, 110, 9, 8), 1, alt_ec(40), (40.5, 118), 'S', 'neutre', 'ecailles')
@@ -205,11 +205,13 @@ BAT = {b['code']: b for b in B}
 # Objets posés (dessin et contrôles): veilleuses, lanternes, braseros, bancs, repères.
 LANTERNES_QUAI = [(52.0 + 3.8 * i, 211.4) for i in range(12)]
 SAMOVAR = (90.0, 208.6)
+POTEAUX = (55.5, 63.5, 73.5, 80.5, 88.5, 99.5, 106.5, 113.5, 118.5, 127.5, 137.5, 144.5)
 VEILLEUSES = []
 for i in range(24):
-    x = 54.0 + 3.9 * i
-    VEILLEUSES.append((x, 148.8 if i % 2 == 0 else 150.4))   # niche (façade) ou poteau (bord amont)
-BRASEROS = [(49.0, 160.0), (99.0, 159.0), (139.0, 158.5)]   # bas (placette), milieu (trouée), haut
+    # Niche dans la façade tous les 7,8 m, ou poteau au bord amont: posé dans mobilier.json, décalé
+    # de 1 à 3 m du pas régulier pour ne se tenir ni devant une porte, ni une fenêtre, ni une enseigne.
+    VEILLEUSES.append((54.0 + 3.9 * i, 148.8) if i % 2 == 0 else (POTEAUX[i // 2], 150.4))
+BRASEROS = [(49.0, 160.0), (97.5, 160.5), (139.0, 158.5)]   # bas (placette), milieu (trouée), haut
 POTAGER = [(64.5 + 3.3 * i, 189.6) for i in range(8)]       # 8 bacs de 2 x 1,2 m (T11)
 # Un puits au prototype: le seul modèle de fontaine est une fontaine de ville, réservée à Hautefonte.
 PUITS = (38.0, 152.0)
@@ -255,7 +257,7 @@ N = {
     'gr-dispensaire': (129, 153, alt_gr(129)), 'gr-escB': (135.5, 153, alt_gr(135.5)),
     'gr-fruitiere': (142, 153, alt_gr(142)), 'gr-haut': (146, 153, alt_gr(146)),
     'gr-souvenirs-zen': (57, 150, alt_gr(57)), 'gr-ruine-b': (65.5, 150, alt_gr(65.5)),
-    'gr-ruine-d': (85, 161, alt_gr(85)), 'gr-ruine-f': (121, 160, alt_gr(121)), 'gr-annexe': (130.5, 160, alt_gr(130.5)), 'gr-130': (130.5, 153, alt_gr(130.5)),
+    'gr-ruine-d': (85, 161, alt_gr(85)), 'gr-ruine-f': (121, 160, alt_gr(121)), 'gr-annexe': (130, 160, alt_gr(130)), 'gr-130': (130, 153, alt_gr(130)),
     'lacet-e1a': (157, 150, 15.6), 'lacet-e1b': (157, 128, 17.9),
     # Écailles
     'ec-est': (148, 123, 19), 'escB-haut': (135.5, 123, alt_ec(135.5)), 'ec-cottages': (113, 123, alt_ec(113)),
@@ -914,6 +916,8 @@ RESERVES = [
     ('guérite de pesée', [(130, 215, 2, 2)], 'à côté du tablier: l\'un monte dessus, l\'autre lit le cadran'),
     ('lavoir et sa vanne', [(118, 212, 3, 3)], 'au plus bas du village, là où le ruisseau sort vers la vallée; geste à deux'),
     ('chèvre Cabriole', [(126, 199, 2, 2)], 'elle broute la friche, à l\'écart de la route et de la file des lanternes'),
+    ('bas de l\'escalier B', [(134, 145, 3, 5)], 'l\'escalier s\'ouvre à l\'acte 3: son pied reste libre'),
+    ('entrée du jardin de la poste', [(119, 148, 3, 2)], 'entre les deux clôtures: on y passe'),
     ('chatte du fournil', [(52, 163, 1, 1)], 'devant le four froid, l\'endroit le plus abrité de la rue'),
 ]
 # Enseignes murales à venir: au-dessus des portes, elles ne prennent aucune place au sol.
@@ -930,6 +934,82 @@ def reserves_occupees():
                     out.append('place réservée (%s): « %s » est posé dessus' % (nom, i))
             out += ['place réservée (%s): dans %s' % (nom, b['code']) for b in B if chevauche(b['rect'], r)]
     return out
+
+
+# Ce que le jeu dessine sur une façade (src/rendu/lieu/reglages-tuiles.ts, building): largeur de la
+# porte, largeur, appui et pas des fenêtres (m).
+PORTE_LARGE, FENETRE_LARGE, FENETRE_APPUI, FENETRE_PAS = 1.2, 0.8, 1.1, 2.6
+# Une clôture qui s'arrête sous l'appui, à 1 cm près, ne cache pas la vitre.
+FENETRE_JEU = 0.05
+# Devant une porte: 0,4 m de chaque côté du vantail, 2 m de profondeur. Une enseigne: 1,5 m de large.
+PORTE_MARGE, PORTE_DEVANT, ENSEIGNE_LARGE = 0.4, 2.0, 1.5
+
+
+def facades_en_jeu():
+    """Par bâtiment du prototype: (code, emprise, porte, côté de la porte, fenêtres [(côté, position)])."""
+    with open(os.path.join(DEHORS, 'batiments.json'), encoding='utf-8') as f:
+        batis = [b for b in json.load(f)['batiments'] if b['porte'] is not None]
+    out = []
+    for b in batis:
+        x, y, w, h = b['rect']
+        px, py = b['porte']
+        ecarts = {'S': abs(py - y - h), 'N': abs(py - y), 'O': abs(px - x), 'E': abs(px - x - w)}
+        cote_porte = min(ecarts, key=ecarts.get)
+        fenetres = []
+        for cote, debut, long in (('S', x, w), ('N', x, w), ('O', y, h), ('E', y, h)):
+            n = math.floor((long - 1.2) / FENETRE_PAS)
+            for k in range(n):
+                a = debut + (long - (n - 1) * FENETRE_PAS) / 2 + k * FENETRE_PAS
+                p = px if cote in 'SN' else py
+                if cote != cote_porte or abs(a - p) >= (FENETRE_LARGE + PORTE_LARGE) / 2 + 0.4:
+                    fenetres.append((cote, a))
+        out.append((b['id'], (x, y, w, h), (px, py), cote_porte, fenetres))
+    return out
+
+
+def bande(rect, cote, a, demi, profond):
+    """Rectangle devant une façade: centré sur a, de 2 x demi m de large, profond de profond m."""
+    x, y, w, h = rect
+    return {'S': (a - demi, y + h, 2 * demi, profond), 'N': (a - demi, y - profond, 2 * demi, profond),
+            'O': (x - profond, a - demi, profond, 2 * demi), 'E': (x + w, a - demi, profond, 2 * demi)}[cote]
+
+
+def poses_genantes():
+    """Ce qui est posé devant une porte, une fenêtre ou une enseigne, ou en travers d'un passage."""
+    with open(os.path.join(JEU, 'assets', 'commun', 'decors', 'decors.json'), encoding='utf-8') as f:
+        modeles = json.load(f)['models']
+    poses = []
+    with open(os.path.join(DEHORS, 'mobilier.json'), encoding='utf-8') as f:
+        types = {m['id']: m['type'] for m in json.load(f)['meubles']}
+    for i, p, w, h in emprises_posees():
+        with open(os.path.join(FICHES, 'meubles', types[i] + '.json'), encoding='utf-8') as f:
+            fiche = json.load(f)
+        r = (p[0] - w / 2 + 0.05, p[1] - h / 2 + 0.05, w - 0.1, h - 0.1)
+        poses.append((i, p, r, modeles[fiche['model']]['size']['h'], fiche['solid']))
+    out = []
+    enseignes = {code for _, code in ENSEIGNES}
+    for code, rect, porte, cote, fenetres in facades_en_jeu():
+        a = porte[0] if cote in 'SN' else porte[1]
+        devant = bande(rect, cote, a, PORTE_LARGE / 2 + PORTE_MARGE, PORTE_DEVANT)
+        for i, p, r, haut, _ in poses:
+            if chevauche(r, devant):
+                out.append(('porte', i, code))
+            elif code in enseignes and haut > 2 and abs(p[0] - a) < ENSEIGNE_LARGE / 2 + 0.85 and 0 < p[1] - porte[1] < 1.5:
+                out.append(('enseigne', i, code))
+            if haut > FENETRE_APPUI + FENETRE_JEU:
+                for c, f in fenetres:
+                    t = p[0] if c in 'SN' else p[1]
+                    if abs(t - f) < FENETRE_LARGE / 2 + 0.3 and chevauche(r, bande(rect, c, f, 0.9, 1.2)):
+                        out.append(('fenêtre', i, code))
+    for u, v, c in A:
+        if type_densite(u, v, c) is None:
+            continue
+        # Un passage d'un mètre et demi reste libre de tout meuble plein, à l'axe du chemin.
+        for i, _, r, _, plein in poses:
+            coins = [(r[0] + r[2] * dx, r[1] + r[3] * dy) for dx in (0, 0.5, 1) for dy in (0, 0.5, 1)]
+            if plein and min(d_seg(q, N[u], N[v]) for q in coins) < 0.75:
+                out.append(('passage', i, '%s-%s' % (u, v)))
+    return sorted(set(out))
 
 
 def tableau_reserves():
@@ -1829,6 +1909,7 @@ def main():
     # Un cadre sous le plancher de son type est une erreur du plan (CA-C15).
     maigres = defauts_densite(densite)
     erreurs += maigres + reserves_occupees()
+    erreurs += ['%s gêné(e): « %s » devant %s' % g for g in poses_genantes()]
     m = mesures()
     m['densite'] = tableau_densite(densite)
     svg1, c1 = dessiner_ensemble(m)
