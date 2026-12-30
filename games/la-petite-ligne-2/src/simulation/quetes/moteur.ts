@@ -14,6 +14,7 @@ import type { Effect } from '../../donnees/schemas/regles';
 import type { PlayerState } from '../../etat/joueur';
 import { answerDelivery } from '../dialogues/conversation';
 import { exchangeRefusal, type ExchangeRefusal } from '../dialogues/echanges';
+import { givesAfterTalk, isDirty } from '../dialogues/proprete';
 import { countAccepted, removeAccepted } from '../regles/belle-qualite';
 import type { RuleContext } from '../regles/conditions';
 import { recall, remember } from '../regles/memoire';
@@ -321,6 +322,8 @@ export function checkQuests(sim: SimContext, hooks: StoryHooks): void {
       const doer = stepDoer(sim, state, step);
       if (doer === null) continue;
       const actor = stepActor(sim, step, doer.by);
+      // Sale, on a écouté, mais on ne reçoit rien: l'habitant le dit à la fin (`heldByDirt`).
+      if (givesAfterTalk(step) && isDirty(sim.world, actor)) continue;
       // Un don d'étape ne tombe jamais au sol: l'étape attend qu'il y ait de la place.
       const refused = stepGiftRefusal(sim, step, actor);
       if (refused === null) passStep(sim, line, step, doer.by, hooks, doer.shared === true);

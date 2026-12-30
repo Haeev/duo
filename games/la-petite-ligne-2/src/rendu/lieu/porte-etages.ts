@@ -25,6 +25,8 @@ export interface Storeys {
   lift(geometry: BufferGeometry): void;
   /** Escaliers et murs de soutènement d'une tuile, dans un constructeur vide; `null`: aucun. */
   parts(builder: GeometryBuilder, tint: Color, rect: Rect): BufferGeometry | null;
+  /** Altitude (m) de la porte d'un bâtiment: son sol, et celui de son modèle livré. */
+  seat(id: string): number;
   /** Le bâtiment posé à l'altitude de sa porte. */
   raise(shape: BuildingShape): BuildingShape;
   /** Hauteur que vise la caméra au-dessus de (x, y), rattrapée en `dt` secondes. */
