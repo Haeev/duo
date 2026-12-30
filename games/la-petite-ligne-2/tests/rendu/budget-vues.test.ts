@@ -28,7 +28,7 @@ import {
   type PassSorter,
 } from '../../src/rendu/lieu/tri-exemplaires';
 import { gameContent } from '../aides';
-import { DECOR_CALLS, DECOR_CEILING, DECOR_TARGET } from './plafonds';
+import { DECOR_CALLS, DECOR_TARGET } from './plafonds';
 import { HOT } from './points-charges';
 import { type PlaceView, buildAubruneView } from './vue-aubrune';
 
@@ -49,16 +49,14 @@ beforeAll(async () => {
 }, 20_000);
 
 describe('budget par vue d’Aubrune', () => {
-  const DECOR_TRIANGLES = DECOR_CEILING.aubrune ?? 0;
-
   for (const width of [14, 28])
-    it(`tient le plafond de triangles du décor, ombres comprises, en vue de ${String(width)} m`, () => {
+    it(`tient la cible de triangles du décor, ombres comprises, en vue de ${String(width)} m`, () => {
       const over: string[] = [];
       for (const [name, x, y] of HOT)
         for (const minutes of [450, 720, 1080]) {
           aubrune.look(x, y, width, minutes);
           const { triangles } = aubrune.count();
-          if (triangles > DECOR_TRIANGLES)
+          if (triangles > DECOR_TARGET)
             over.push(`${name} à ${String(minutes)}: ${String(triangles)}`);
         }
       expect(over).toEqual([]);
@@ -383,6 +381,21 @@ describe('tri des exemplaires d’un maillage fusionné', () => {
           expect(shown.has(`${String(x)};${String(z)}`)).toBe(true);
       expect(shown.size).toBeLessThan(1800);
     }
+    // La passe du soleil ne le dessine pas: elle ne défait rien, et la vue ne refait rien après elle.
+    const sun = new OrthographicCamera();
+    sun.layers.set(SUN_LAYER);
+    const sorts = (images: number, turn: number): number => {
+      const from = mesh.instanceMatrix.version;
+      for (let i = 0; i < images; i++) {
+        aim(cam, 30, 30, 1 + i * turn, 0.8);
+        sorter.update(sun);
+        sorter.update(cam);
+      }
+      return mesh.instanceMatrix.version - from;
+    };
+    sorts(60, 0);
+    expect(sorts(60, 0), 'vue arrêtée').toBe(0);
+    expect(sorts(60, 0.07), 'vue qui tourne').toBeLessThan(25);
     // Une passe inconnue (la carte d'abri) reçoit tout.
     expect(drawn(new OrthographicCamera()).size).toBe(3600);
   });

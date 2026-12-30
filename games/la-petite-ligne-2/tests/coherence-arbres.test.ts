@@ -524,7 +524,19 @@ describe('quatrième relecture de la règle des arbres', () => {
   });
 });
 
+/** Le `rect` de la recette du README: les cases que couvre le pied, centrées sur le tronc. */
+function ilotDe(x: number, y: number): [number, number, number, number] {
+  const x0 = Math.floor(x - 0.4);
+  const y0 = Math.floor(y - 0.4);
+  return [x0, y0, Math.ceil(x + 0.4) - x0, Math.ceil(y + 0.4) - y0];
+}
+
 describe('la recette de l’îlot du README, sur les trois lieux', () => {
+  it('se centre sur le tronc: un arbre au milieu de sa case, ou sur un coin', () => {
+    expect(ilotDe(32.5, 147.5)).toEqual([32, 147, 1, 1]);
+    expect(ilotDe(33, 148)).toEqual([32, 147, 2, 2]);
+  });
+
   // L'arbre est factice et sa case choisie dans la carte: un arbre réel finit par être corrigé.
   it.each([
     ['aubrune', 'cour', 'place'],
@@ -560,12 +572,15 @@ describe('la recette de l’îlot du README, sur les trois lieux', () => {
       expect(trouvee).toBeGreaterThanOrEqual(0);
       const x = (trouvee % width) + 0.5;
       const y = Math.floor(trouvee / width) + 0.5;
-      rect = [Math.floor(x - 0.4), Math.floor(y - 0.4), 2, 2];
+      rect = ilotDe(x, y);
+      // Arbre au milieu de sa case: l'îlot est sa case, pas un carré décalé.
+      expect([rect[0] + rect[2] / 2, rect[1] + rect[3] / 2]).toEqual([x, y]);
       const apres = await sols(true);
       const ailleurs = apres.cases.filter((sol, i) => {
         const cx = i % width;
         const cy = Math.floor(i / width);
-        const dedans = cx >= rect[0] && cx < rect[0] + 2 && cy >= rect[1] && cy < rect[1] + 2;
+        const dedans =
+          cx >= rect[0] && cx < rect[0] + rect[2] && cy >= rect[1] && cy < rect[1] + rect[3];
         return !dedans && sol !== avant.cases[i];
       });
       expect(ailleurs).toEqual([]);
@@ -574,4 +589,38 @@ describe('la recette de l’îlot du README, sur les trois lieux', () => {
     },
     180_000,
   );
+});
+
+describe('arbres et repères du plan', () => {
+  // Le château d'eau (4,9 m de côté) et la grue à eau (0,84 x 2,685 m), sur une prairie.
+  const avec = (kind: string, x: number, y = 10) =>
+    controlerArbres(
+      {
+        width: 20,
+        height: 20,
+        terrain: { legend: ['herbe'], runs: [0, 400] },
+        landmarks: { r: { x: 10, y: 10, kind } },
+        objects: [arbre(x, y)],
+      },
+      FICHES,
+    ).map((d) => d.regle);
+
+  it('planté dans un repère: erreur', () => {
+    expect(avec('chateau-d-eau', 10)).toEqual(['arbre']);
+    expect(avec('chateau-d-eau', 12)).toEqual(['arbre']);
+  });
+
+  it('le pied contre lui: alerte; plus loin: rien', () => {
+    expect(avec('chateau-d-eau', 12.7)).toEqual(['arbre-pied']);
+    expect(avec('chateau-d-eau', 13)).toEqual([]);
+  });
+
+  it('un repère étroit: erreur en son cœur, alerte sur ce que son cap peut couvrir', () => {
+    expect(avec('grue-a-eau', 10)).toEqual(['arbre']);
+    expect(avec('grue-a-eau', 11.2)).toEqual(['arbre-pied']);
+  });
+
+  it('un repère sans modèle (un arbre du plan) ne compte pas', () => {
+    expect(avec('arbre', 10)).toEqual([]);
+  });
 });

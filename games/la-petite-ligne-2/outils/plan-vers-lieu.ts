@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import * as v from 'valibot';
 import { galeriesDuPlan } from './lieu/bouches.ts';
-import { calculerEtages, EtagesSchema, poserEtages } from './lieu/etages.ts';
+import { assisesDe, calculerEtages, EtagesSchema, poserEtages } from './lieu/etages.ts';
 
 // ---- Le plan (format `plan-de-lieu`, version 1, composé par `outils/lieu/composer.ts`) ----
 
@@ -629,10 +629,16 @@ const CLOSE_REACH = 8;
  * les cases franchissables jusqu'au premier plein (`CLOSE_REACH` au plus). Sans plein à portée,
  * rien n'est fermé de ce côté (le contrôle des fuites le dira).
  */
-function closeBeside(site: LockSite, ground: Uint8Array, W: number, H: number): void {
+function closeBeside(
+  site: LockSite,
+  ground: Uint8Array,
+  W: number,
+  H: number,
+  pleins: ReadonlySet<number>,
+): void {
   const { rect, across } = site;
   const solid = (x: number, y: number): boolean =>
-    x < 0 || y < 0 || x >= W || y >= H || SOLID.has(ground[y * W + x] ?? 0);
+    x < 0 || y < 0 || x >= W || y >= H || pleins.has(ground[y * W + x] ?? 0);
   const rows = across === 'x' ? rect.h : rect.w;
   for (let k = 0; k < rows; k++)
     for (const side of [-1, 1]) {
@@ -810,8 +816,14 @@ export function planToMap(
     ground[i] = g;
   }
   // Étages: talus et murs arrêtent la marche, les marches ont leur nature.
-  const relief = plan.etages === undefined ? null : calculerEtages(plan.etages, W, height, H);
+  const relief =
+    plan.etages === undefined
+      ? null
+      : calculerEtages(plan.etages, W, height, H, assisesDe(plan.batiments));
   const talus = relief === null ? -1 : poserEtages(relief, ground, SOLID, codeOf);
+  // Un talus arrête déjà la marche: aucune haie ne s'y plante.
+  const solid = new Set(SOLID);
+  if (talus >= 0) solid.add(talus);
   // Verrous: un obstacle là où le chemin verrouillé passe d'un acte à l'autre (sinon on le
   // contournerait par l'herbe de la zone fermée); à défaut, à la place du verrou dans le plan.
   const locks: Record<string, unknown> = {};
@@ -827,7 +839,7 @@ export function planToMap(
     // Ce qui reste du passage de part et d'autre de l'obstacle (l'herbe au bord du sentier, un
     // coin de limite d'acte) se ferme d'une lisière jusqu'au premier plein: on ne contourne pas
     // l'obstacle, et ce qui arrête est visible (une haie), pas un mur invisible.
-    for (const s of sites) closeBeside(s, ground, W, H);
+    for (const s of sites) closeBeside(s, ground, W, H, solid);
     // Les objets de la carte qui forment l'obstacle (posés par l'assemblage, mêmes noms).
     const pieces = lockPieces(
       gameId(id),
@@ -881,7 +893,7 @@ export function planToMap(
     for (let x = 0; x < W; x++) {
       const i = y * W + x;
       const act = actOf[i] ?? 0;
-      if (act <= 1 || inLock[i] === 1 || SOLID.has(ground[i] ?? 0)) continue;
+      if (act <= 1 || inLock[i] === 1 || solid.has(ground[i] ?? 0)) continue;
       const lower = [i - 1, i + 1, i - W, i + W].some((j, k) => {
         if ((k === 0 && x === 0) || (k === 1 && x === W - 1) || j < 0 || j >= W * H) return false;
         const other = actOf[j] ?? 0;
@@ -890,8 +902,6 @@ export function planToMap(
       if (lower) ground[i] = CODE.lisiere;
     }
 
-  const solid = new Set(SOLID);
-  if (talus >= 0) solid.add(talus);
   dressLisieres(plan, ground, W, H, codeOf, solid);
 
   const solidAt = (i: number): boolean => solid.has(ground[i] ?? 0);

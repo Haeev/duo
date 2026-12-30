@@ -95,7 +95,10 @@ describe('l’arrivée à Hautefonte et le kiosque, à deux', () => {
 
     expect(plans(sim, 0) + plans(sim, 1)).toBe(0);
     const said = askNanou(sim, 0, 'siege');
-    expect(said.at(-1)).toContain('Les gardes ne paient pas le premier plan');
+    // Le guichet n'est pas ouvert: elle finit sur l'heure et sur la table de Suzon.
+    expect(said.at(-3)).toContain('Les gardes ne paient pas le premier plan');
+    expect(said.at(-2)).toContain('à la demie de huit heures');
+    expect(said.at(-1)).toContain('dès sept heures');
     wait(sim, 0.5);
     expect(passed(sim.world)).toEqual(['arrivee', 'kiosque']);
     expect(recall(sim.world, 'hautefonte.acte1.kiosque')).toBe('fait');

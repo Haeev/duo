@@ -34,6 +34,10 @@ Le trait entre deux décors voisins et la teinte d'un buisson viennent d'un num�
 
 Ajouter, retirer ou déplacer un décor ne change ainsi aucun de ses voisins. `tests/rendu/numeros-de-piece.test.ts` le garde, et refuse deux modèles neufs au même numéro (il faudrait en renommer un). Le trait n'a que 62 valeurs: deux modèles peuvent se partager la même à l'écran.
 
+Pourquoi une liste et pas une règle (relevé du 2026-12-29): la 0.24.0 numérotait les modèles dans l'ordre où leurs fichiers arrivaient, donc sans ordre stable d'un lancement à l'autre.
+Un ordre alphabétique aurait changé le numéro de 263 modèles sur 388, dont 67 des 89 du mobilier.
+La liste fige l'image que le client connaît.
+
 ## Teintes et normales en 16 bits (`quantifier_couleurs.py`)
 
 Blender écrit teintes (`COLOR_0`) et normales (`NORMAL`) des sommets en flottants 32 bits. `exporter` (`recoltables-aubrune/construire.py`, repris par `mobilier-ville/`) passe aussitôt l'outil, qui fait trois gestes sans changer l'image:

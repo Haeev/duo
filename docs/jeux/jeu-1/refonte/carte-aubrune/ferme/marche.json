@@ -1,0 +1,53 @@
+{
+ "pas": 1.5,
+ "trajet_m": 44.0,
+ "auge_a_m": 9.4,
+ "betes": [
+  {
+   "nom": "duchesse",
+   "pre": 17.2,
+   "fin": 3.9,
+   "barriere": 11.5,
+   "auge": 17.7,
+   "stalle": 48.4,
+   "metres": 65.0
+  },
+  {
+   "nom": "biscotte",
+   "pre": 17.4,
+   "fin": 2.7,
+   "barriere": 13.8,
+   "auge": 20.1,
+   "stalle": 49.9,
+   "metres": 64.0
+  },
+  {
+   "nom": "reglisse",
+   "pre": 20.2,
+   "fin": 2.7,
+   "barriere": 16.1,
+   "auge": 22.7,
+   "stalle": 52.6,
+   "metres": 66.8
+  },
+  {
+   "nom": "lune",
+   "pre": 22.3,
+   "fin": 3.9,
+   "barriere": 18.5,
+   "auge": 25.1,
+   "stalle": 55.7,
+   "metres": 70.1
+  }
+ ],
+ "secondes": 55.7,
+ "minutes_de_jeu": 26.7,
+ "premiere_a_la_barriere_min": 5.5,
+ "derniere_a_la_barriere_min": 8.9,
+ "matin_secondes": 53.8,
+ "file_a_deux_secondes": 34.9,
+ "file_jusqu_aux_stalles_secondes": 79.1,
+ "depart": 1080,
+ "traite": 1104,
+ "premiere_a_sa_stalle_min": 23.2
+}

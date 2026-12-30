@@ -261,7 +261,7 @@ TITRES = {1: "La ferme d'Aubrune, tranche 1 « le lait »: un midi d'été", 3: 
 def planche(T, garde={}):
     mes = [garde.setdefault((v, m), MF.mesurer(v, m)) for v, m, _ in VIGNETTES[T]]
     hp = VH * E
-    o = ['<rect width="100%" height="100%" fill="#FFFDF5"/>', t(20, 36, TITRES[T] + ' (plan, version 7)', 27, gras=True, ancre='start', halo=False),
+    o = ['<rect width="100%" height="100%" fill="#FFFDF5"/>', t(20, 36, TITRES[T] + ' (plan, version 8)', 27, gras=True, ancre='start', halo=False),
          '<path d="M2270,42 L2270,12 M2270,6 l-7,13 h14 Z" stroke="%s" stroke-width="2.5" fill="%s"/>' % (ENCRE, ENCRE), t(2284, 36, 'N', 16, gras=True, ancre='start', halo=False),
          '<rect x="1980" y="28" width="%g" height="8" fill="%s"/>' % (20 * E, ENCRE) + t(1970, 38, '20 m', 15, ancre='end', halo=False),
          '<svg x="20" y="52" width="%g" height="%g" viewBox="%d %d %d %d">' % (W - 40, hp, VX, VY, VW, VH)] + principal(T) + ['</svg>']
