@@ -51,6 +51,24 @@ describe('simulateur de circulation', () => {
     60_000,
   );
 
+  // Tout état « occupé » pose d'abord le joueur au bord (essai « parlent »); ici, le pire: il y est resté.
+  it('deux joueurs occupés, restés sur la file: jamais touchés, et eux seuls font attendre', async () => {
+    const r = await simuler({ ...pointe, joueurs: 'occupes' });
+    expect(r.occupees.length).toBeGreaterThan(0);
+    expect(r.attentes).toEqual([]);
+    expect([r.contacts, r.contactsJoueur, r.pousse, r.traverses]).toEqual([0, 0, 0, 0]);
+  }, 60_000);
+
+  // Le 30 décembre, une voiture y gardait le carrefour devant un joueur et en bloquait deux autres 83 s.
+  it('au carrefour de la Lampisterie, un joueur qui va et vient n’arrête personne une minute', async () => {
+    const r = await simuler({
+      ...{ jours: 1, heures: [8], de: 300, duree: 220 },
+      ...{ joueurs: 'marchent', graine: 23 },
+    });
+    expect(r.fenetres[0]?.arret.duree ?? Infinity).toBeLessThan(60);
+    expect([r.contacts, r.contactsJoueur, r.traverses]).toEqual([0, 0, 0]);
+  }, 60_000);
+
   it('l’heure figée par une scène, ou qui file: personne n’est traversé, et la ville repart', async () => {
     for (const cas of ['fige', 'file'] as const) {
       const r = await simuler({
