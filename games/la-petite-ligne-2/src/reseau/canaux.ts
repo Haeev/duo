@@ -72,13 +72,15 @@ export const BUDGET_BYTES = {
  */
 export const PLACE_OBJECTS_STATE_BYTES = 65_536;
 
-/** Une tranche lourde part au plus tous les N pas; « joueurs » et « commun » partent au pas même. */
+/** Une tranche lourde part au plus tous les N pas; « joueurs » et « commun » partent au pas même, le lieu aussi pour `SERVICE_HANDS`. */
 export const SLICE_EVERY_TICKS: Readonly<Record<Slice, number>> = {
   common: 1,
   players: 1,
   progress: 15,
   place: 6,
 };
+/** Champs du service (`etat/service.ts`) qui font partir le lieu au pas même: ce que les mains font. */
+export const SERVICE_HANDS = ['work', 'carry', 'pick', 'posts', 'swap'] as const;
 /** Sans changement, chaque tranche repart quand même tous les N pas (filet de sécurité). */
 export const SLICE_KEEPALIVE_TICKS = 150;
 
