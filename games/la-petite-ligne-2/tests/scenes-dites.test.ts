@@ -125,9 +125,15 @@ it('la consigne: quoi faire et avec quelle touche; l’erreur, deux fois; la sc�
   cards.dispose();
 });
 
-it('la réplique de l’autre: qui lit, et que la scène l’attend', () => {
+it.each([
+  ['Ada', 'dès qu’Ada'],
+  ['Hugo', 'dès qu’Hugo'],
+  ['Camille', 'dès que Camille'],
+  ['Yann', 'dès que Yann'],
+])('la réplique de l’autre: %s lit, et la scène l’attend', (name, once) => {
   // Une scène d'Aubrune où une réplique ne s'adresse qu'à un joueur.
   const sim = quietAubrune(content, 700);
+  for (const player of sim.world.players) player.name = name;
   const band = createSceneLine(
     {
       root: page.body as unknown as HTMLElement,
@@ -156,11 +162,7 @@ it('la réplique de l’autre: qui lit, et que la scène l’attend', () => {
     return [zone('autre-dit'), zone('replique-dite')];
   });
   const other = heard.find(([wait]) => wait !== '');
-  const name = sim.world.players.map((p) => p.name).find((n) => other?.[0]?.includes(n));
-  expect(other).toEqual([
-    `${name ?? '?'} lit sa réplique. La scène reprend dès qu’${name ?? '?'} a lu.`,
-    '',
-  ]);
+  expect(other).toEqual([`${name} lit sa réplique. La scène reprend ${once} a lu.`, '']);
   expect(page.body.querySelector('.scene-other')?.getAttribute('role')).toBeNull();
   band.dispose();
 });
