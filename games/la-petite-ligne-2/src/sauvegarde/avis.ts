@@ -38,8 +38,12 @@ export function createSaveNotice(net: Net, show: (message: SaveNoticeMessage) =>
   const off = channel.onMessage(show);
   return {
     announce(kind) {
-      show({ kind });
-      channel.send({ kind });
+      // Le bandeau d'ici peut casser: l'autre joueur l'apprend quand même.
+      try {
+        show({ kind });
+      } finally {
+        channel.send({ kind });
+      }
     },
     tellGuest(text) {
       channel.send({ kind: 'resumed', text: text.slice(0, 300) });

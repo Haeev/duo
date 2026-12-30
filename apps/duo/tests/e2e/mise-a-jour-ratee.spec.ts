@@ -286,3 +286,13 @@ test('la récente s’abîme à chaque retour: la carte le dit, et « Réessayer
   ).toContain('update:retry');
   await page.close();
 });
+
+test('Réglages: le numéro de version de Duo se lit sur chaque ordinateur', async () => {
+  const page = await open('accueil');
+  await page.getByTestId('onglet-reglages').click();
+  await expect(page.getByTestId('version-duo')).toHaveText(
+    /^Tu as Duo 0\.1\.0 sur cet ordinateur\.$/,
+  );
+  await shoot(page, 'reglages-version');
+  await page.close();
+});

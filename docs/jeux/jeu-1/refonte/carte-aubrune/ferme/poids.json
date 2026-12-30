@@ -14,13 +14,13 @@
   },
   "reste_sous_le_plafond": 333287,
   "lots": {
-   "demarrage": 2681798,
+   "demarrage": 2611706,
    "fichiers": 1517318
   },
   "tailles": {
    "sauvegarde": 304452,
-   "sauvegarde_avec_hautefonte": 364579,
-   "sauvegarde_ville_pleine": 375519,
+   "sauvegarde_avec_hautefonte": 364872,
+   "sauvegarde_ville_pleine": 375412,
    "etat_du_lieu": 148759,
    "morceaux_du_lieu": 15,
    "commun": 818,
@@ -30,9 +30,9 @@
  },
  "1": {
   "elements": 59,
-  "total": 78027,
+  "total": 78114,
   "detail": {
-   "briques à coder: écart des fiches": 2580,
+   "briques à coder: écart des fiches": 2667,
    "manifeste des modèles": 2368,
    "donnees/commun/meubles/auge-a-remplir.json": 326,
    "donnees/commun/meubles/baratte-de-paulin.json": 364,
@@ -151,30 +151,30 @@
     }
    }
   },
-  "reste_sous_le_plafond": 255260,
+  "reste_sous_le_plafond": 255173,
   "lots": {
-   "demarrage": 2683179,
+   "demarrage": 2613087,
    "fichiers": 1548963
   },
   "tailles": {
    "sauvegarde": 306054,
-   "sauvegarde_avec_hautefonte": 368513,
-   "sauvegarde_ville_pleine": 379453,
+   "sauvegarde_avec_hautefonte": 368806,
+   "sauvegarde_ville_pleine": 379346,
    "etat_du_lieu": 151337,
    "morceaux_du_lieu": 16,
    "commun": 818,
    "essais": "Tests  24 passed (24)"
   },
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1602 ms (valider 64, composer 68, carte brute 189, assembler 174, mettre en forme 966)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 120 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1307 ms (valider 57, composer 51, carte brute 171, assembler 158, mettre en forme 754)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 105 ms (détail: pnpm coherence aubrune)"
   ]
  },
  "2": {
   "elements": 134,
-  "total": 147400,
+  "total": 147518,
   "detail": {
-   "briques à coder: écart des fiches": 3739,
+   "briques à coder: écart des fiches": 3857,
    "manifeste des modèles": 3096,
    "donnees/commun/cultures/betterave.json": 475,
    "donnees/commun/meubles/auge-a-remplir.json": 326,
@@ -361,30 +361,30 @@
     }
    }
   },
-  "reste_sous_le_plafond": 185887,
+  "reste_sous_le_plafond": 185769,
   "lots": {
-   "demarrage": 2683608,
+   "demarrage": 2613516,
    "fichiers": 1574308
   },
   "tailles": {
    "sauvegarde": 316801,
-   "sauvegarde_avec_hautefonte": 380278,
-   "sauvegarde_ville_pleine": 391218,
+   "sauvegarde_avec_hautefonte": 380571,
+   "sauvegarde_ville_pleine": 391111,
    "etat_du_lieu": 163040,
    "morceaux_du_lieu": 17,
    "commun": 818,
    "essais": "Tests  24 passed (24)"
   },
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1556 ms (valider 63, composer 65, carte brute 170, assembler 162, mettre en forme 941)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 119 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1357 ms (valider 77, composer 60, carte brute 172, assembler 158, mettre en forme 766)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 110 ms (détail: pnpm coherence aubrune)"
   ]
  },
  "3": {
   "elements": 136,
-  "total": 157533,
+  "total": 157651,
   "detail": {
-   "briques à coder: écart des fiches": 3595,
+   "briques à coder: écart des fiches": 3713,
    "manifeste des modèles": 3096,
    "donnees/commun/cultures/betterave.json": 475,
    "donnees/commun/meubles/ardoise-du-troupeau.json": 490,
@@ -583,23 +583,23 @@
     }
    }
   },
-  "reste_sous_le_plafond": 175754,
+  "reste_sous_le_plafond": 175636,
   "lots": {
-   "demarrage": 2683608,
+   "demarrage": 2613516,
    "fichiers": 1580278
   },
   "tailles": {
    "sauvegarde": 316755,
-   "sauvegarde_avec_hautefonte": 381025,
-   "sauvegarde_ville_pleine": 391965,
+   "sauvegarde_avec_hautefonte": 381318,
+   "sauvegarde_ville_pleine": 391858,
    "etat_du_lieu": 163088,
    "morceaux_du_lieu": 17,
    "commun": 818,
    "essais": "Tests  24 passed (24)"
   },
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1515 ms (valider 70, composer 57, carte brute 178, assembler 168, mettre en forme 906)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 113 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1770 ms (valider 82, composer 53, carte brute 194, assembler 213, mettre en forme 1028)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 119 ms (détail: pnpm coherence aubrune)"
   ]
  },
  "vues": [

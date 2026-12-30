@@ -380,6 +380,8 @@ export const TILE_SETTINGS = {
      * Un arbre garde la place de son pied; un buisson, sa boule.
      */
     clear: { tufts: 0.3, pebbles: 0.12, trees: 1, bushes: 0.6 },
+    /** Pas d'une porte (m, de part et d'autre): rien ne s'y sème, un arbre se tient un mètre plus loin. */
+    doorstep: 2,
   },
   /**
    * Pièces (rendu encré, ADR 0023). Une pièce est un monde clos à l'écran: seule celle du joueur

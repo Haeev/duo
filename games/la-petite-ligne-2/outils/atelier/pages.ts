@@ -7,6 +7,7 @@
 import type { SourceOperation } from '../../src/atelier/types';
 import {
   alerteDeBranche,
+  type EnAttente,
   fichierDesPages,
   garderPages,
   garderTombees,
@@ -74,15 +75,24 @@ export class PagesAMain {
   private readonly memoire: string | null;
   private readonly branche: () => string;
   private readonly maintenant: () => number;
+  private readonly existe: (branche: string) => boolean;
+  /** `existe`: une branche effacée, ou le commit d'un arbre détaché, ne reviendra pas. */
   constructor(
     memoire: string | null,
     branche: () => string,
     maintenant: () => number = () => Date.now(),
+    existe: (branche: string) => boolean = () => true,
   ) {
     this.memoire = memoire;
     this.file = memoire === null ? null : fichierDesPages(memoire);
     this.branche = branche;
     this.maintenant = maintenant;
+    this.existe = existe;
+  }
+
+  /** Faite sur une autre branche, qui existe encore: elle l'attend. */
+  private attend({ branche }: EnAttente, ici: string): boolean {
+    return branche !== null && branche !== ici && this.existe(branche);
   }
 
   private charger(): string | null {
@@ -121,30 +131,53 @@ export class PagesAMain {
     if (ferme === true) this.vues.delete(page);
     else this.vues.set(page, this.maintenant());
     if (operations !== null) {
-      const heritees = reprises.flatMap((id) => this.pages[id]?.file ?? []);
-      const connues = [...heritees, ...(this.pages[page]?.file ?? [])];
+      // D'une page à plusieurs branches, seules celles d'ici ont été proposées: les autres attendent.
+      const restent = new Map<string, EnAttente[]>();
+      const rendre = (id: string): EnAttente[] => {
+        const toutes = this.pages[id]?.file ?? [];
+        restent.set(
+          id,
+          toutes.filter((item) => this.attend(item, ici)),
+        );
+        return toutes.filter((item) => !this.attend(item, ici));
+      };
+      const heritees = reprises.flatMap((id) => rendre(id).map((item) => ({ id, item })));
+      const laisses = laissees.flatMap((id) => rendre(id).map((item) => ({ id, item })));
+      const connues = [...heritees.map(({ item }) => item), ...(this.pages[page]?.file ?? [])];
       const file = suivre(connues, operations, ici);
       // Reprises, mais tombées dans la page: gardées à part, comme celles de la session.
       const perdues = [
         ...heritees
-          .filter((item) => !file.includes(item))
-          .map((item) => ({ ...item, why: 'ne tient plus sur les données relues' })),
-        ...laissees.flatMap((id) =>
-          (this.pages[id]?.file ?? []).map((item) => ({ ...item, why: 'laissée de côté' })),
-        ),
+          .filter(({ item }) => !file.includes(item))
+          .map((perdue) => ({ ...perdue, why: 'ne tient plus sur les données relues' })),
+        ...laisses.map((perdue) => ({ ...perdue, why: 'laissée de côté' })),
       ];
       if (perdues.length > 0 && this.memoire !== null) {
-        const garde = garderTombees(this.memoire, perdues);
-        dire(
-          'fichier' in garde
-            ? `${String(perdues.length)} opération(s) gardée(s) à part, entières, dans ${garde.fichier}`
-            : `pas pu garder à part ${nommer(perdues.map(({ op }) => op))} (${garde.echec})`,
+        const garde = garderTombees(
+          this.memoire,
+          perdues.map(({ item, why }) => ({ ...item, why })),
         );
+        if ('fichier' in garde)
+          dire(
+            `${String(perdues.length)} opération(s) gardée(s) à part, entières, dans ${garde.fichier}`,
+          );
+        else {
+          // Pas à l'abri ailleurs: elles restent ici, et la page suivante les proposera encore.
+          for (const { id, item } of perdues) restent.set(id, [...(restent.get(id) ?? []), item]);
+          dire(
+            `pas pu garder à part ${nommer(perdues.map(({ item }) => item.op))} (${garde.echec}): elles restent en attente, la prochaine page les proposera`,
+          );
+        }
       }
       const change =
-        reprises.length + laissees.length > 0 ||
-        JSON.stringify(file) !== JSON.stringify(this.pages[page]?.file ?? []);
-      for (const id of [...reprises, ...laissees, page]) this.oublier(id);
+        restent.size > 0 || JSON.stringify(file) !== JSON.stringify(this.pages[page]?.file ?? []);
+      for (const [id, reste] of restent) {
+        const quand = this.pages[id]?.quand;
+        this.oublier(id);
+        if (reste.length > 0 && quand !== undefined)
+          this.pages = { ...this.pages, [id]: { quand, file: reste } };
+      }
+      this.oublier(page);
       if (file.length > 0)
         this.pages = {
           ...this.pages,
@@ -159,18 +192,18 @@ export class PagesAMain {
         id !== page &&
         (id === avant || this.maintenant() - (this.vues.get(id) ?? -Infinity) > FERMEE_MS),
     );
-    const ailleurs = fermees.filter(([, { file }]) => file.some((x) => (x.branche ?? ici) !== ici));
-    for (const [, { file }] of ailleurs)
-      dire(
-        `${String(file.length)} opération(s) d'une page fermée attendent la branche ${[...new Set(file.map((x) => x.branche ?? 'non notée'))].join(', ')}: ${nommer(file.map(({ op }) => op))}`,
-      );
+    for (const [, { file }] of fermees) {
+      const loin = file.filter((item) => this.attend(item, ici));
+      if (loin.length > 0)
+        dire(
+          `${String(loin.length)} opération(s) d'une page fermée attendent la branche ${[...new Set(loin.map((x) => x.branche))].join(', ')}: ${nommer(loin.map(({ op }) => op))}`,
+        );
+    }
     return {
-      aReprendre: fermees
-        .filter((entree) => !ailleurs.includes(entree))
-        .map(([id, { file }]) => {
-          const ops = file.map(({ op }) => op);
-          return { page: id, operations: ops, noms: nommer(ops) };
-        }),
+      aReprendre: fermees.flatMap(([id, { file }]) => {
+        const ops = file.filter((item) => !this.attend(item, ici)).map(({ op }) => op);
+        return ops.length === 0 ? [] : [{ page: id, operations: ops, noms: nommer(ops) }];
+      }),
       avis: avis.join('; ') || null,
     };
   }

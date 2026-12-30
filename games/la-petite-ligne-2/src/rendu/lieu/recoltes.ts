@@ -55,6 +55,9 @@ interface Instance {
  * saison (`spring`...) si ce modèle a les quatre: une planche de jardin montre ce qui s'y cueille.
  * Hors de sa saison, celle qui laisse un `bare` le montre aussi (l'hiver, ses branches nues si le modèle
  * les a): pas de pommes à un arbre qui n'en donne pas aujourd'hui.
+ *
+ * L'hiver, un arbre (un modèle qui a des branches nues) les montre, qu'il se récolte ou non; une
+ * souche reste une souche.
  */
 export function objectState(
   look: Look,
@@ -62,6 +65,28 @@ export function objectState(
   states: ReadStates | undefined,
   settings: HarvestLookSettings = HARVEST_LOOK,
   model?: string,
+): string | null {
+  const shown = brickState(look, bricks, states, settings, model);
+  if (model === undefined || stateModel(model, 'winter') === null || !isWinter(look)) return shown;
+  // Entamé sans forme propre, ou sans fruits: ce serait l'arbre feuillu.
+  const leafy =
+    shown === null ||
+    shown === settings.states.empty ||
+    (shown === settings.states.worked && stateModel(model, shown) === null);
+  return leafy ? 'winter' : shown;
+}
+
+function isWinter(look: Look): boolean {
+  return seasonOf(look.content.settings.clock, look.world.common.day) === 'winter';
+}
+
+/** L'état que donnent les briques seules, arbres d'hiver mis à part. */
+function brickState(
+  look: Look,
+  bricks: readonly Brick[],
+  states: ReadStates | undefined,
+  settings: HarvestLookSettings,
+  model: string | undefined,
 ): string | null {
   for (const brick of bricks) {
     if (brick.brick === 'harvest') {
@@ -71,12 +96,8 @@ export function objectState(
       if ((states?.harvest?.work ?? 0) > 0) return settings.states.worked;
       const season = model === undefined ? null : seasonState(look, model);
       if (season !== null) return season;
-      if (resource.after === settings.states.empty && outOfSeason(look, resource)) {
-        const now = seasonOf(look.content.settings.clock, look.world.common.day);
-        // L'arbre qui a ses branches nues les montre en hiver.
-        const bare = now === 'winter' && model !== undefined && stateModel(model, now) !== null;
-        return bare ? now : resource.after;
-      }
+      if (resource.after === settings.states.empty && outOfSeason(look, resource))
+        return resource.after;
     } else if (brick.brick === 'gather' && brick.stock !== null && states !== undefined) {
       if (gatherLeft(look, brick, states) === 0) return settings.states.empty;
     }
@@ -94,7 +115,7 @@ function outOfSeason(look: Look, resource: ResourceDef): boolean {
 
 /**
  * L'état de la saison en cours, pour un modèle qui a les quatre. Un arbre n'en a qu'un (`winter`, ses
- * branches nues): ce n'est pas ce qui se récolte, il ne change pas ici.
+ * branches nues): ce n'est pas ce qui se récolte, `objectState` s'en charge.
  */
 function seasonState(look: Look, model: string): string | null {
   const states = DECOR_MANIFEST.models[model]?.states;

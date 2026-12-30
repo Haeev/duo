@@ -227,7 +227,7 @@ export function createHost(
    */
   function sendProgress(full: boolean): boolean {
     watchMemory();
-    const current = progressDoc(sim.world.progress);
+    const current = progressDoc(sim.world.progress, sim.content);
     const base = full ? null : sentProgress;
     const head = {
       target: PROGRESS_TARGET,

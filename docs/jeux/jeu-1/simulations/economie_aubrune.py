@@ -99,8 +99,9 @@ def moyenne_butin(ressource, objet):
     return r['rolls'] * sum(l['weight'] / total * (l['min'] + l['max']) / 2 for l in lignes if l['item'] == objet)
 
 
-def compter(type_de_meuble):
-    return sum(1 for o in CARTE['objects'] if o['type'] == type_de_meuble)
+def compter(type_de_meuble, acte):
+    """Meubles de ce type que le duo atteint à cet acte: derrière un verrou, ils ne comptent pas encore."""
+    return sum(1 for o in CARTE['objects'] if o['type'] == type_de_meuble and ouvert(o, acte))
 
 
 def valeur_moyenne_poisson(absents):
@@ -184,23 +185,24 @@ def table_des_cultures():
 def activites(periode):
     """Liste de (nom, objet vendu, unités par jour au plus, secondes par unité, frais par unité en centimes)."""
     h = HYPOTHESES
+    acte = acte_de(periode)
     hache = OBJETS['hache']['tool']
     coups = RESSOURCES['chene']['work'] / hache['work']['power'] * hache['gestureSeconds']
     buches = moyenne_butin('chene', 'buche')
     liste = [
         ('œufs du poulailler', 'oeuf', periode['poules'], h['seconde_par_oeuf'],
          prix_d_achat(POULE['food'], periode['absents']) * POULE['ration']),
-        ('bûches des chênes', 'buche', compter('chene') / RESSOURCES['chene']['respawnDays'] * buches,
+        ('bûches des chênes', 'buche', compter('chene', acte) / RESSOURCES['chene']['respawnDays'] * buches,
          (coups + h['marche_par_arbre']) / buches, 0),
-        ('pierres', 'pierre', compter('caillou') / RESSOURCES['caillou']['respawnDays'], h['marche_par_caillou'], 0),
+        ('pierres', 'pierre', compter('caillou', acte) / RESSOURCES['caillou']['respawnDays'], h['marche_par_caillou'], 0),
         ('vieilles pièces (fouilles)', 'vieille-piece',
-         compter('point-de-fouille') / RESSOURCES['point-de-fouille']['respawnDays']
+         compter('point-de-fouille', acte) / RESSOURCES['point-de-fouille']['respawnDays']
          * moyenne_butin('point-de-fouille', 'vieille-piece'),
          h['marche_par_fouille'] + RESSOURCES['point-de-fouille']['work'] / OBJETS['beche']['tool']['work']['power'], 0),
     ]
     tas = MEUBLES['tas-de-bois']['bricks'][0]
     par_tas = tas['stock']['count'] * min(2, 1440 / tas['stock']['refillMinutes'])
-    liste.append(('bûches des tas de bois', 'buche', compter('tas-de-bois') * par_tas,
+    liste.append(('bûches des tas de bois', 'buche', compter('tas-de-bois', acte) * par_tas,
                   tas['seconds'] + h['marche_par_tas'] / tas['stock']['count'], 0))
     # Potager: la culture qui rapporte le plus par case et par jour, arrosée chaque jour (le meilleur
     # résultat), une récolte tous les `sum(stages)` jours; sans saison donnée, saisons ignorées (borne haute).
@@ -497,7 +499,7 @@ def distances(departs, acte):
 
 def acces(o, acte):
     """Mètres de l'objet aux deux bouts du chemin le plus proche, en passant par ce chemin: [(mètres, nœud)].
-    Vide si ce chemin est encore fermé."""
+    Ce chemin encore fermé: le seul bout du même côté du verrou que l'objet."""
     noeuds, mieux = CARTE['graph']['nodes'], None
     for e in chemins():
         a, b = noeuds[e['a']], noeuds[e['b']]
@@ -505,8 +507,16 @@ def acces(o, acte):
         t = max(0, min(1, ((o['x'] - a['x']) * dx + (o['y'] - a['y']) * dy) / ((dx * dx + dy * dy) or 1)))
         ecart, longueur = math.hypot(a['x'] + t * dx - o['x'], a['y'] + t * dy - o['y']), math.hypot(dx, dy)
         if mieux is None or ecart < mieux[0]:
-            mieux = (ecart, e, [(ecart + t * longueur, e['a']), (ecart + (1 - t) * longueur, e['b'])])
-    return [] if ferme(mieux[1], acte) else mieux[2]
+            mieux = (ecart, e, [(ecart + t * longueur, e['a']), (ecart + (1 - t) * longueur, e['b'])], t)
+    _, chemin, bouts, t = mieux
+    if not ferme(chemin, acte):
+        return bouts
+    a, b = noeuds[chemin['a']], noeuds[chemin['b']]
+    dx, dy = b['x'] - a['x'], b['y'] - a['y']
+    rects = CARTE['locks'][chemin['lock']]['rects']
+    verrou = [((r['x'] + r['w'] / 2 - a['x']) * dx + (r['y'] + r['h'] / 2 - a['y']) * dy) / ((dx * dx + dy * dy) or 1)
+              for r in rects]
+    return bouts[:1] if t < min(verrou) else bouts[1:] if t > max(verrou) else []
 
 
 DEPART = [(0.0, 'quai')]
