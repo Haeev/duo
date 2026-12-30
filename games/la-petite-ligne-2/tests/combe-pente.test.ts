@@ -1,5 +1,5 @@
 // La pente de Combe-Veilleuse: la malle tombée et le poulailler vide se fouillent une seule fois,
-// restent en place, et disent ensuite qu'il n'y a plus rien.
+// et le même objet, vide, reste à leur place.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { aimOf } from '../src/simulation/briques/visee';
 import { absentObjects } from '../src/simulation/lieux/index';
@@ -15,14 +15,14 @@ beforeAll(async () => {
   combe = await buildCombe();
 });
 
-/** Objet posé, verbe, objet trouvé, texte une fois vide, distance au sud d'où on le fouille. */
+/** Objet plein, son verbe, ce qu'on y trouve, l'objet vide qui le remplace, distance au sud. */
 const FINDS = [
-  ['esca-malle', 'Ouvrir', 'bobine-de-fil', 'Plus rien dedans', 1],
-  ['sentier-poulailler', 'Fouiller', 'grain', 'Plus un grain', 1.5],
+  ['esca-malle', 'Ouvrir', 'bobine-de-fil', 'esca-malle-vide', 1],
+  ['sentier-poulailler', 'Fouiller', 'grain', 'sentier-poulailler-fouille', 1.5],
 ] as const;
 
 describe('les trouvailles de la pente', () => {
-  it.each(FINDS)('%s', (id, verb, item, emptyText, reach) => {
+  it.each(FINDS)('%s', (id, verb, item, empty, reach) => {
     const { content, place } = combe;
     const object = place.map.objects.find((o) => o.id === id);
     if (object === undefined) throw new Error(`${id} n'est pas posé`);
@@ -39,17 +39,20 @@ describe('les trouvailles de la pente', () => {
     facing();
     wait(sim, 0.1);
     expect(aimOf(sim, 0)).toMatchObject({ id, verb, refusal: null });
+    expect(absentObjects(sim).has(empty)).toBe(true);
     send(sim, 0, { type: 'act' });
     wait(sim, 2);
     expect(countHeld(world.players[0], item)).toBeGreaterThan(0);
-    expect(absentObjects(sim).has(id)).toBe(false);
-    facing();
-    world.common.day += 30;
-    wait(sim, 0.1);
-    expect(aimOf(sim, 0)).toMatchObject({ id, refusal: 'not-yet-back' });
-    // Le mot de la bulle, une fois l'objet vide, est celui de la fiche.
-    const brick = content.props[object.type]?.bricks.find((b) => b.brick === 'harvest');
-    if (brick?.brick !== 'harvest') throw new Error(`${id} ne se fouille pas`);
-    expect(content.resources[brick.resource]?.takenText).toBe(emptyText);
+    // Le plein a disparu, le vide est là, à la même place et du même modèle; et pour toujours.
+    for (const days of [0, 30]) {
+      world.common.day += days;
+      wait(sim, 0.1);
+      expect(absentObjects(sim).has(id)).toBe(true);
+      expect(absentObjects(sim).has(empty)).toBe(false);
+    }
+    const left = place.map.objects.find((o) => o.id === empty);
+    if (left === undefined) throw new Error(`${empty} n'est pas posé`);
+    expect(left).toMatchObject({ x: object.x, y: object.y, rotation: object.rotation });
+    expect(content.props[left.type]?.model).toBe(content.props[object.type]?.model);
   });
 });

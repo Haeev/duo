@@ -320,7 +320,7 @@ Planches: `captures/2026-12-30-combe-contenu/`, sur le sol en étages: quai, esc
 | enseigne « FRUITI » | au mur, au-dessus de la vitrine à venir (143,3, 149); rien devant l'une ni l'autre | le métier de la maison, à demi effacé |
 <!-- genere:reserves:fin -->
 
-Ce qui a été posé (439 éléments, dont 14 flammes qui n'apparaissent qu'une fois allumées, chacun avec son « pourquoi » dans `mobilier.json` et `nature.json`), par groupe:
+Ce qui a été posé (441 éléments, dont 14 flammes qui n'apparaissent qu'une fois allumées et deux objets fouillés qui remplacent les pleins, chacun avec son « pourquoi » dans `mobilier.json` et `nature.json`), par groupe:
 
 | Groupe (début des identifiants) | Ce qu'on y trouve | Qui l'a laissé, pourquoi ici |
 |---|---|---|
