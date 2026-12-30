@@ -79,7 +79,8 @@ export function createDialogue(
   root.append(layer, said.node, choiceSaid.node);
 
   let current: TalkView | null = null;
-  let villager = '';
+  /** L'habitant dont le portrait, la plaque et le babil sont à l'écran. */
+  let shown = '';
   let pages: string[] = [];
   let page = 0;
   let focus = 0;
@@ -98,13 +99,20 @@ export function createDialogue(
   let decision = false;
   let remindUntil = 0;
   const writer = new Typewriter((char) => {
-    onBabble({ villager, char });
+    onBabble({ villager: shown, char });
   });
 
   const nameOf = (id: string): string =>
     Object.values(content.places)
       .flatMap((p) => p.villagers)
       .find((v) => v.id === id)?.name ?? id;
+
+  function showFace(id: string): void {
+    if (id === shown) return;
+    shown = id;
+    bust.innerHTML = portraitMarkup(id);
+    setText(name, nameOf(id));
+  }
 
   function startPage(): void {
     writer.start(pages[page] ?? '', reduced());
@@ -286,12 +294,10 @@ export function createDialogue(
       const opening = current === null;
       current = view;
       pending = false;
-      villager = view.villager;
       if (opening) {
         openedAt = now;
         layer.hidden = false;
-        bust.innerHTML = portraitMarkup(view.villager);
-        setText(name, nameOf(view.villager));
+        shown = '';
       }
       focus = 0;
       // Nœud nouveau: ses choix repartent cachés, donc avec une garde neuve.
@@ -301,10 +307,14 @@ export function createDialogue(
       choiceTold = '';
       choiceSaid.say('');
       show(choices, false);
-      // Expression du portrait: l'émotion de la réplique, quand c'est l'habitant qui parle.
+      // Qui parle, à l'écran comme à la voix: l'hôte de la conversation, ou un autre habitant venu dire
+      // sa réplique. Un choix garde la dernière, et qui l'a dite.
+      const face =
+        view.speaker !== 'player' ? view.speaker : view.text === null ? shown : view.villager;
+      showFace(face === '' ? view.villager : face);
       bust.setAttribute(
         'data-expr',
-        view.speaker === view.villager ? moodOfEmote(view.emote) : 'neutre',
+        view.speaker === 'player' ? 'neutre' : moodOfEmote(view.emote),
       );
       // Un choix garde la dernière réplique à l'écran: on lit la question en répondant.
       if (view.text !== null) {
