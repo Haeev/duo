@@ -181,8 +181,11 @@ export function createSession(options: SessionOptions): Session {
     if (loaded !== null) {
       const restored = restoreWorld(content, loaded, members);
       notice = restored.notice;
-      if (restored.ok) world = restored.world;
-      else {
+      if (restored.ok) {
+        world = restored.world;
+        if (restored.lost.length > 0)
+          duo.log.warn('sauvegarde: service illisible, retiré', { places: restored.lost });
+      } else {
         // Jamais d'écriture par-dessus une sauvegarde qu'on n'a pas su lire: le salon de Duo
         // laisse choisir; un Duo plus ancien joue une partie neuve, dite et non enregistrée.
         refusal = duo.saves.refuse(restored.notice.message) ? 'returned' : 'unsaved';

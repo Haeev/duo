@@ -113,7 +113,13 @@ export interface ResumeNotice {
 }
 
 export type RestoreResult =
-  | { readonly ok: true; readonly world: WorldState; readonly notice: ResumeNotice | null }
+  | {
+      readonly ok: true;
+      readonly world: WorldState;
+      readonly notice: ResumeNotice | null;
+      /** Lieux dont le service en cours était illisible (pour le journal). */
+      readonly lost: readonly string[];
+    }
   | { readonly ok: false; readonly reason: string; readonly notice: ResumeNotice };
 
 const REFUSAL_TEXT: Readonly<Record<ReadFailure | 'other-duo' | 'unknown-place', string>> = {
@@ -166,9 +172,13 @@ export function restoreWorld(
     return refusal('unknown-place', `lieu inconnu: ${place}`);
   const replaced = seatMembers(world, members, match);
   settleForResume(content, world);
+  const said = [replaced, read.lost.length > 0 ? SAVE_TEXTS.lostService : null].filter(
+    (text) => text !== null,
+  );
   return {
     ok: true,
     world,
-    notice: replaced === null ? null : { kind: 'info', message: replaced },
+    notice: said.length === 0 ? null : { kind: 'info', message: said.join(' ') },
+    lost: read.lost,
   };
 }
