@@ -131,7 +131,11 @@ export class GameShelf {
     this.condemned.add(id);
   }
 
-  /** Remis en place: ses empreintes viennent d'être contrôlées. */
+  isCondemned(id: string): boolean {
+    return this.condemned.has(id);
+  }
+
+  /** Remis en place, ou relu: ses empreintes viennent d'être contrôlées. */
   absolve(id: string): void {
     this.condemned.delete(id);
   }
