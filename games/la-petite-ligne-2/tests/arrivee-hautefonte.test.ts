@@ -2,7 +2,7 @@
 // deux joueurs partent d'Aubrune par « En voiture », descendent voie 9 bis à 6 h 30, portent leurs
 // valises à la consigne, trouvent Nanou à son kiosque et reçoivent chacun leur plan. Le lieu est
 // fermé dans le jeu livré: tout est assemblé en mémoire (`aides-hautefonte.ts`).
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, onTestFinished } from 'vitest';
 import type { Content, PlaceContent } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { talkView } from '../src/simulation/dialogues/conversation';
@@ -10,6 +10,7 @@ import { isShopOpen } from '../src/simulation/habitants/lecture';
 import { trainPoses, type TrainPose } from '../src/simulation/monde/trains';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { glanceTarget, journal } from '../src/simulation/quetes/lecture';
+import { STORY } from '../src/simulation/quetes/reglages';
 import { storyStates, unreachableQuestSpots, unreachableStoryElements } from './aides-acces';
 import {
   ARRIVAL_MINUTE,
@@ -143,6 +144,14 @@ describe('l’arrivée à Hautefonte et le kiosque, à deux', () => {
   }, 20_000);
 
   it('un joueur seul franchit les deux étapes (CA-31)', () => {
+    // L'absent tient chaque réplique 8 s (`tests/quetes.test.ts`): deux suffisent ici, sinon la scène
+    // d'arrivée se simule près de trois minutes.
+    const tuning = STORY as { soloReadSeconds: number };
+    const patience = tuning.soloReadSeconds;
+    tuning.soloReadSeconds = 2;
+    onTestFinished(() => {
+      tuning.soloReadSeconds = patience;
+    });
     const sim = throughArrival(content, [0]);
     askNanou(sim, 0, 'plan');
     wait(sim, 0.5);
