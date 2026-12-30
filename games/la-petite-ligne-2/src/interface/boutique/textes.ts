@@ -18,6 +18,7 @@ export const SHOP_TEXTS = {
   unitOwned: '{objet}, tu en as {n}, {nom} en donne {prix} l’unité',
   tooExpensive: ', il te manque {montant}',
   outOfStock: ', plus en rayon aujourd’hui',
+  shareTaken: ', ta part du jour est prise',
   stock: 'En rayon : {n}',
   owned: 'Dans ton sac : {n}',
   hunger: 'Faim : plus {n}',
