@@ -1,10 +1,6 @@
 {
- "schema": 1,
- "note": "Les fiches que le plan demanderait, telles qu'elles seraient écrites: elles servent à la pesée. Rien n'est posé dans le jeu.",
- "type_en_petite": {
-  "vache-au-pre": "vache",
-  "genisse": "vache"
- },
+ "schema": 2,
+ "note": "Les fiches que le plan demanderait, telles qu'elles seraient écrites: elles servent à la pesée et aux essais sur une copie. Rien n'est posé dans le jeu. Un chemin précédé de « pleine: » remplace la fiche commune dans la version pleine.",
  "fichiers": {
   "donnees/commun/meubles/vache.json": {
    "versions": [
@@ -54,7 +50,7 @@
     "effort": 0,
     "after": "bare",
     "respawnDays": 1,
-    "takenText": "Déjà traite aujourd'hui",
+    "takenText": "Un bol pour toi, le reste à Paulin",
     "toGround": false,
     "rolls": 1,
     "loot": [
@@ -68,7 +64,16 @@
       "weathers": [],
       "seasons": []
      }
-    ]
+    ],
+    "feedback": {
+     "reaction": null,
+     "particles": {
+      "shape": "drop",
+      "colors": [
+       "#fffdf5"
+      ]
+     }
+    }
    }
   },
   "donnees/commun/objets/lait.json": {
@@ -155,12 +160,8 @@
      }
     ],
     "feedback": {
-     "particles": {
-      "colors": [
-       "#d8d4cc",
-       "#b9b4aa"
-      ]
-     }
+     "reaction": null,
+     "particles": null
     }
    }
   },
@@ -179,6 +180,43 @@
      "hunger": 2
     },
     "tool": null
+   }
+  },
+  "pleine:donnees/commun/meubles/banc-de-ruches.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "banc-de-ruches",
+    "name": "Banc de ruches",
+    "model": "beehives",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "ruches"
+     },
+     {
+      "brick": "read",
+      "verb": "Écouter",
+      "title": "Au rucher",
+      "texts": [
+       "Un ronron, tout bas, derrière la planche. Elles sont là.",
+       "Ça ronfle comme Paulin après la soupe. En plus appliqué."
+      ],
+      "rotation": "day"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
    }
   },
   "donnees/commun/meubles/vache-au-pre.json": {
@@ -208,29 +246,31 @@
     }
    }
   },
-  "donnees/commun/ressources/caresse.json": {
+  "donnees/commun/meubles/vache-couchee.json": {
    "versions": [
     "pleine"
    ],
    "contenu": {
     "schema": 1,
-    "id": "caresse",
-    "name": "Vache",
-    "kind": "pick",
-    "verb": "Caresser",
-    "clip": "reach",
-    "seconds": 0.6,
-    "tool": null,
-    "minTier": 0,
-    "work": 1,
-    "dirty": false,
-    "effort": 0,
-    "after": "bare",
-    "respawnDays": 1,
-    "takenText": "Elle rumine, contente",
-    "toGround": false,
-    "rolls": 1,
-    "loot": []
+    "id": "vache-couchee",
+    "name": "Vache couchée",
+    "model": "cow-lying",
+    "size": {
+     "w": 3,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "harvest",
+      "resource": "caresse"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
    }
   },
   "donnees/commun/meubles/genisse.json": {
@@ -257,6 +297,35 @@
     ],
     "placement": {
      "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/ressources/caresse.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "caresse",
+    "name": "Bête",
+    "kind": "pick",
+    "verb": "Caresser",
+    "clip": "reach",
+    "seconds": 0.6,
+    "tool": null,
+    "minTier": 0,
+    "work": 1,
+    "dirty": false,
+    "effort": 0,
+    "after": "bare",
+    "respawnDays": 1,
+    "takenText": "Elle rumine, contente",
+    "toGround": false,
+    "rolls": 1,
+    "loot": [],
+    "feedback": {
+     "reaction": null,
+     "particles": null
     }
    }
   },
@@ -337,18 +406,7 @@
     "takenText": "Le rang est propre",
     "toGround": false,
     "rolls": 1,
-    "loot": [
-     {
-      "item": "grain",
-      "min": 1,
-      "max": 1,
-      "weight": 1,
-      "rare": false,
-      "hours": null,
-      "weathers": [],
-      "seasons": []
-     }
-    ]
+    "loot": []
    }
   },
   "donnees/commun/meubles/piquet-a-ruban.json": {
@@ -374,8 +432,7 @@
       "title": "Un piquet de Paulin",
       "texts": [
        "Un piquet de châtaignier, un ruban rouge. Le nœud est très soigné.",
-       "Le ruban est neuf. Le piquet, lui, a l'âge de Léon.",
-       "De ce piquet, on voit le suivant. Sauf les jours de brume."
+       "Au bout du rang, un piquet. Neuf mètres plus loin, un autre. Toujours du côté du logis."
       ],
       "rotation": "day"
      }
@@ -385,17 +442,83 @@
     }
    }
   },
-  "donnees/commun/meubles/charrue.json": {
+  "donnees/commun/meubles/panneau-du-rucher.json": {
    "versions": [
     "pleine"
    ],
    "contenu": {
     "schema": 1,
-    "id": "charrue",
-    "name": "Charrue",
-    "model": "plough",
+    "id": "panneau-du-rucher",
+    "name": "Panneau du rucher",
+    "model": "fingerpost",
     "size": {
-     "w": 3,
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "read",
+      "verb": "Lire",
+      "title": "Rucher Delmas",
+      "texts": [
+       "« Marcher, ne pas courir. » Dessous, au crayon: « Léon, c'est pour toi. »"
+      ],
+      "rotation": "season"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/ardoise-du-troupeau.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "ardoise-du-troupeau",
+    "name": "Ardoise du troupeau",
+    "model": "chalk-board",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "read",
+      "verb": "Lire",
+      "title": "L'ordre du soir",
+      "texts": [
+       "« Ce soir: d'abord celle qui a une oreille noire, puis la tachetée, puis la têtue, puis l'autre. »",
+       "« Ce soir: la têtue en premier, sinon elle boude. La tachetée ferme la marche. »",
+       "« Ce soir: l'oreille noire après la tachetée. Elles se sont disputées. »"
+      ],
+      "rotation": "day"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/epouvantail-des-delmas.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "epouvantail-des-delmas",
+    "name": "Épouvantail",
+    "model": "scarecrow",
+    "size": {
+     "w": 1,
      "h": 1
     },
     "solid": true,
@@ -405,11 +528,43 @@
      {
       "brick": "read",
       "verb": "Regarder",
-      "title": "La charrue des Delmas",
+      "title": "L'épouvantail",
       "texts": [
-       "Le soc brille comme une cuillère. Le reste a rouillé en paix."
+       "Il porte l'ancienne veste de Paulin. Les corbeaux aussi le trouvent ronchon."
       ],
-      "rotation": "day"
+      "rotation": "season"
+     }
+    ],
+    "placement": {
+     "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/eau-des-abeilles.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "eau-des-abeilles",
+    "name": "Eau des abeilles",
+    "model": "sink-stone",
+    "size": {
+     "w": 1,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [
+     {
+      "brick": "read",
+      "verb": "Regarder",
+      "title": "L'eau des abeilles",
+      "texts": [
+       "Une pierre creuse, de l'eau, trois cailloux pour se poser. Elles font la queue."
+      ],
+      "rotation": "season"
      }
     ],
     "placement": {
@@ -464,7 +619,7 @@
     "bricks": [
      {
       "brick": "sit",
-      "seats": 1,
+      "seats": 2,
       "restPerMinute": 6
      }
     ],
@@ -495,9 +650,9 @@
       "verb": "Regarder",
       "title": "La croix de chemin",
       "texts": [
-       "Une croix de pierre sur deux marches. La route continuait. L'herbe, non: elle s'est arrêtée là pour regarder."
+       "Une croix de pierre sur deux marches. La route continuait. L'herbe a pris la suite."
       ],
-      "rotation": "day"
+      "rotation": "season"
      }
     ],
     "placement": {
@@ -516,7 +671,7 @@
     "model": "cow-shed",
     "size": {
      "w": 7,
-     "h": 4
+     "h": 5
     },
     "solid": false,
     "placeable": false,
@@ -535,12 +690,12 @@
     "schema": 1,
     "id": "barriere-de-pre",
     "name": "Barrière de pré",
-    "model": "field-gate-open",
+    "model": "field-gate",
     "size": {
      "w": 4,
      "h": 1
     },
-    "solid": false,
+    "solid": true,
     "placeable": false,
     "series": null,
     "bricks": [],
@@ -568,6 +723,28 @@
     "bricks": [],
     "placement": {
      "family": "exterieur"
+    }
+   }
+  },
+  "donnees/commun/meubles/haie-vive.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "haie-vive",
+    "name": "Haie vive",
+    "model": "hedge-row-5",
+    "size": {
+     "w": 5,
+     "h": 1
+    },
+    "solid": true,
+    "placeable": false,
+    "series": null,
+    "bricks": [],
+    "placement": {
+     "family": "nature"
     }
    }
   },
@@ -630,6 +807,60 @@
      "garnish": "miel"
     }
    }
+  },
+  "donnees/lieux/aubrune/dialogues/margot-souvenir-lait.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "margot-souvenir-lait",
+    "villager": "margot",
+    "priority": 30,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     }
+    ],
+    "once": "player",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "margot",
+      "text": "La traite du soir est à qui passe. Un bol pour toi, le reste au bidon. Paulin a dit non. Puis il a sorti le bol.",
+      "next": null
+     }
+    }
+   }
+  },
+  "donnees/lieux/aubrune/dialogues/paulin-souvenir-ardoise.json": {
+   "versions": [
+    "pleine"
+   ],
+   "contenu": {
+    "schema": 1,
+    "id": "paulin-souvenir-ardoise",
+    "villager": "paulin",
+    "priority": 30,
+    "when": [
+     {
+      "type": "remembered",
+      "key": "aubrune.decor.gue-refait"
+     }
+    ],
+    "once": "player",
+    "start": "a",
+    "nodes": {
+     "a": {
+      "kind": "line",
+      "speaker": "paulin",
+      "text": "L'ardoise, à la barrière: l'ordre du soir. L'un tient, l'autre appelle les bêtes. Seul, non. J'ai essayé. Non.",
+      "next": null
+     }
+    }
+   }
   }
  },
  "modeles": {
@@ -658,7 +889,7 @@
     "petite",
     "pleine"
    ],
-   "taille": "3 ruches de 50 x 50 cm sur un banc de 2,6 m, 1,05 m de haut",
+   "taille": "3 ruches de 50 x 50 cm sur un banc de 2,6 m, 1,05 m de haut, entrées tournées de 45 degrés",
    "fiche": {
     "bottom": 0.0,
     "budget": 750,
@@ -673,11 +904,30 @@
     "triangles": 600
    }
   },
+  "cow-lying": {
+   "versions": [
+    "pleine"
+   ],
+   "taille": "2,3 m de long, 1 m de haut, tête levée",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 700,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 1.1,
+     "h": 1.0,
+     "w": 2.3
+    },
+    "source": "ferme-aubrune",
+    "triangles": 600
+   }
+  },
   "heifer": {
    "versions": [
     "pleine"
    ],
-   "taille": "2 m de long, 1,15 m au garrot, piquet et corde compris",
+   "taille": "1,9 m de long, 1,15 m au garrot, licol compris",
    "fiche": {
     "bottom": 0.0,
     "budget": 600,
@@ -686,7 +936,7 @@
     "size": {
      "d": 0.6,
      "h": 1.25,
-     "w": 2.0
+     "w": 1.9
     },
     "source": "ferme-aubrune",
     "triangles": 500
@@ -696,7 +946,7 @@
    "versions": [
     "pleine"
    ],
-   "taille": "1,9 m de large, 1,3 m de haut, un creux à 45 cm pour deux",
+   "taille": "1,9 m de large, 1,3 m de haut: ce qu'on monte à deux fourches, et d'où un enfant saute; creux à 45 cm",
    "fiche": {
     "bottom": 0.0,
     "budget": 400,
@@ -730,25 +980,6 @@
     "triangles": 60
    }
   },
-  "plough": {
-   "versions": [
-    "pleine"
-   ],
-   "taille": "2,6 m de long mancherons compris, 1 m de haut",
-   "fiche": {
-    "bottom": 0.0,
-    "budget": 500,
-    "family": "mobilier",
-    "file": "aubrune-ferme.glb",
-    "size": {
-     "d": 0.8,
-     "h": 1.0,
-     "w": 2.6
-    },
-    "source": "ferme-aubrune",
-    "triangles": 320
-   }
-  },
   "hay-cart": {
    "versions": [
     "pleine"
@@ -772,7 +1003,7 @@
    "versions": [
     "pleine"
    ],
-   "taille": "planche de 60 cm à 45 cm du sol, cordes de 2 m",
+   "taille": "planche de 1,2 m à 45 cm du sol, portique de bois de 2,4 m",
    "fiche": {
     "bottom": 0.0,
     "budget": 200,
@@ -810,14 +1041,14 @@
    "versions": [
     "pleine"
    ],
-   "taille": "7 x 4 m, 3 m sous le pignon, 2,2 m sur les poteaux",
+   "taille": "7 x 5 m, 3 m au mur, 2,2 m sur les poteaux; quatre stalles, une mangeoire à chaque bout",
    "fiche": {
     "bottom": 0.0,
     "budget": 800,
     "family": "mobilier",
     "file": "aubrune-ferme.glb",
     "size": {
-     "d": 4.0,
+     "d": 5.0,
      "h": 3.0,
      "w": 7.0
     },
@@ -825,20 +1056,20 @@
     "triangles": 520
    }
   },
-  "field-gate-open": {
+  "field-gate": {
    "versions": [
     "pleine"
    ],
-   "taille": "3,5 m de passage, 1,2 m de haut, montrée ouverte",
+   "taille": "vantail de 3,9 m, 1,2 m de haut",
    "fiche": {
     "bottom": 0.0,
     "budget": 250,
     "family": "mobilier",
     "file": "aubrune-ferme.glb",
     "size": {
-     "d": 0.3,
+     "d": 0.12,
      "h": 1.2,
-     "w": 3.6
+     "w": 3.9
     },
     "source": "ferme-aubrune",
     "triangles": 120
@@ -862,6 +1093,105 @@
     "source": "ferme-aubrune",
     "triangles": 90
    }
+  },
+  "hedge-row-5": {
+   "versions": [
+    "pleine"
+   ],
+   "taille": "5 m, 1,5 m de haut: cinq modules de la haie livrée",
+   "fiche": {
+    "bottom": 0.0,
+    "budget": 400,
+    "family": "mobilier",
+    "file": "aubrune-ferme.glb",
+    "size": {
+     "d": 0.85,
+     "h": 1.5,
+     "w": 5.0
+    },
+    "source": "ferme-aubrune",
+    "triangles": 280
+   }
+  }
+ },
+ "points": [
+  {
+   "id": "leon-au-foin",
+   "x": 168,
+   "y": 165,
+   "role": "poste",
+   "qui": "Léon",
+   "pourquoi": "au pied de la meule où il saute"
+  },
+  {
+   "id": "traite",
+   "x": 188.5,
+   "y": 177.5,
+   "role": "poste",
+   "qui": "Paulin",
+   "pourquoi": "à l'entrée de l'étable, pour la traite"
+  }
+ ],
+ "horaires": {
+  "leon": {
+   "remplace": "sauter-dans-le-foin",
+   "par": [
+    {
+     "from": 420,
+     "to": 840,
+     "at": {
+      "point": "leon-au-foin"
+     },
+     "activity": "sauter-dans-le-foin",
+     "gesture": null
+    }
+   ]
+  },
+  "martial": {
+   "remplace": "mediter-a-la-croix",
+   "par": [
+    {
+     "from": 810,
+     "to": 990,
+     "at": {
+      "seat": "banc-de-la-croix"
+     },
+     "activity": "mediter-a-la-croix",
+     "gesture": null
+    }
+   ]
+  },
+  "paulin": {
+   "remplace": "travailler-aux-champs",
+   "par": [
+    {
+     "from": 420,
+     "to": 480,
+     "at": {
+      "point": "traite"
+     },
+     "activity": "traire",
+     "gesture": null
+    },
+    {
+     "from": 480,
+     "to": 1140,
+     "at": {
+      "point": "fe1"
+     },
+     "activity": "travailler-aux-champs",
+     "gesture": null
+    },
+    {
+     "from": 1140,
+     "to": 1200,
+     "at": {
+      "point": "traite"
+     },
+     "activity": "traire",
+     "gesture": null
+    }
+   ]
   }
  }
 }
