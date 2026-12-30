@@ -205,7 +205,7 @@ describe('une seule formule pour dire quand elle revient (AQ02 à AQ05, QA06)', 
       // L'ouverture manquée emporte le reste, et on le dit; la clôture, non.
       const opens = scene === 'l-appel-du-registre' || scene === 'la-cire-et-la-meche';
       expect(/ni vote, ni clôture, ni récompense/i.test(ended), ended).toBe(opens);
-      for (const text of [card, shelved]) expect(/fête manquée/.test(text), text).toBe(opens);
+      for (const text of [card, shelved]) expect(text.includes('fête manquée'), text).toBe(opens);
     },
   );
 
