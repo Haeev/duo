@@ -65,7 +65,6 @@ import {
   tileSemis,
   type TreeItem,
 } from './terrain-rendu';
-import { footGeometry, type TreeFoot } from './pied-d-arbre';
 import { GROUND_ORDER } from '../table';
 import { FusedBuilder, type FusedRange, showFused } from './fusion';
 import {
@@ -154,8 +153,6 @@ export interface TileKit {
   readonly runs?: RunLayout | null;
   /** Rendu encré: lits de voie (ballast, fossés, tranchée) en modules livrés (`lits-de-voie.ts`). */
   readonly beds?: TrackBedLayout | null;
-  /** Pieds des arbres plantés dans un sol pavé (`pied-d-arbre.ts`); absent: aucun. */
-  readonly feet?: readonly TreeFoot[];
   /** Caméra de la vue: la végétation fusionnée ne dessine que ses exemplaires vus. Absent: tout. */
   readonly eye?: Eye;
 }
@@ -1397,19 +1394,6 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
       yield* trimGround(kit, mesh, true);
       yield;
     }
-  }
-
-  const feet = footGeometry(kit.feet ?? [], tileRect(kit.map, tile), (x, z) =>
-    relief === null ? 0 : relief.heightAt(x, z),
-  );
-  if (feet !== null) {
-    const mesh = new Mesh(view.tracker.track(feet), materials.ground);
-    mesh.name = 'pieds-d-arbre';
-    mesh.receiveShadow = true;
-    // À fleur du sol: son ombre ne se verrait pas.
-    mesh.userData.ground = true;
-    view.add(mesh);
-    yield;
   }
 
   if (shapes.pebble !== undefined && shapes.tuft !== undefined) {

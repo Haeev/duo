@@ -1408,7 +1408,6 @@ class Engine implements GameRenderer {
           crowd: CrowdLayer.wanted(place),
           houses: this.houses,
         },
-        description.volumes,
       );
       this.tiled.eye.camera = this.camera;
       this.tiled.daylight = (room) => passageDaylight(place, content.props, room);

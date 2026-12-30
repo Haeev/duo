@@ -119,7 +119,6 @@ export async function buildPlace(
     fences.length > 0,
     undefined,
     { crowd: place.crowd !== null, houses: tradingHouses(content, place) },
-    description.volumes,
   );
   return { place: tiled, models };
 }

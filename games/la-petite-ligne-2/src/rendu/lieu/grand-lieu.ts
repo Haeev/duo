@@ -5,8 +5,6 @@
  * case de 4 m) et les repères, toujours affichés. Occultation des murs, toits et houppiers devant
  * le joueur local; lueur des fenêtres la nuit; eau animée.
  */
-import type { SceneVolume } from './description';
-import { treeFeet } from './pied-d-arbre';
 import {
   Box3,
   BoxGeometry,
@@ -376,8 +374,6 @@ export class TiledPlace {
     look: HarvestLookSettings = HARVEST_LOOK,
     /** Ce que la vie du lieu change à ses bâtiments (rendu encré). */
     private readonly life: PlaceLife = QUIET,
-    /** Volumes posés du lieu: les arbres plantés dans un pavé y prennent leur pied (rendu encré). */
-    volumes: readonly SceneVolume[] = [],
   ) {
     this.ink = ink;
     this.delivered = delivered;
@@ -587,7 +583,6 @@ export class TiledPlace {
       fences: !(ink !== null && modelledFences),
       runs,
       beds,
-      feet: ink === null ? [] : treeFeet(volumes, this.field),
       eye: this.eye,
       // Rien ne se sème dans un meuble (un potager en est un), un repère ou un bâtiment.
       keepOut:
