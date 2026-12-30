@@ -1197,3 +1197,25 @@ Aussi corrigé: la main de Célestin (S6), les pupitres (S3), le compte de 18 é
 | C54 | corrigé | Irène l'a remonté et le pliait en quatre (A4.2, S5); Roland n'en parle plus; Émile le descend |
 | C55 | corrigé | D2 en préalable; S1 est un geste, sans option par défaut: ne rien faire est lâcher |
 | C56 | corrigé | la phrase est dite en S6 par Zénaïde, Amédée enchaîne; Mélie présente dans toutes les branches |
+
+---
+
+## Annexe 4. Ce qui tient les joueurs dans les trois longs creux de peur
+
+*Lu sur le papier. « Tient » veut dire: il y a une question, un malaise, un chagrin ou un geste à deux. Au prototype de le dire.*
+
+**63 minutes, de S1 à S1 bis (A1.5 à A2.2): c'est le creux le plus faible.**
+1. A1.5 (10), A1.6 (15): le câble décroché sans explication, un goûter sans nom; puis un geste à deux (la plume) et la page coupée. Cela tient.
+2. A1.7 (12): **rien.** On allume huit flammes, c'est joli, aucune question n'avance.
+3. A1.8 (8), A2.1 (3), A2.2 (15 avant la poignée): quinze annoncés, douze comptés, trois doigts levés; puis le mot raturé et le pouls. Le malaise revient et monte jusqu'à S1 bis.
+4. **Proposition pour A1.7, non intégrée**: la huitième veilleuse est derrière une poignée du câble. L'un écarte la poignée et la tient, l'autre allume; seul, on la cale avec l'allumoir. Elle ne bouge pas. Théophile, trop vite: « Celle-là, on la laisse éteinte, d'habitude. » Durée inchangée, étape toujours faisable seul.
+
+**72 minutes, de S2 à S3 (A2.8 à A3.5): il tient.**
+5. A2.8 (8), A2.9 (10): la barrière, les couches de son qui s'éteignent en plein jour; puis la décision n° 1, à deux, sur un mensonge gentil.
+6. A3.1 (5), A3.2 (20): le samovar froid, l'inquiétude pour quelqu'un qu'on aime; puis le chagrin le plus doux du chapitre, avec un geste à deux (prêter le Cornet).
+7. A3.3 (12), A3.4 (12), A3.5 (5): l'année qui manque; le jeu par la manche, où l'on rit; le calendrier. Point faible: A3.3, surtout de la lecture. Si le rythme tombe, on la coupe à 8, on n'y ajoute rien.
+
+**81 minutes, de S4 bis à S9 (A4.10 à A5.5): il tient, sans peur.**
+8. A4.10 (12), A4.12 et A5.1 (18): chagrin très fort et décision n° 2; puis trois gestes à deux, parfaits, pour rien, et la colère.
+9. A4.11 (3), A5.2 (12): le répit, voulu, avec l'arrêt conseillé. Un seul malaise: Émile sait à qui était le torchon.
+10. A5.3 (8), A5.4 (10), A5.5 (18): trois gestes à deux de suite (la manche, le bras d'Émile, éclairer et écouter), jusqu'au chagrin le plus fort. Le risque n'est pas l'ennui, c'est la fatigue: d'où l'arrêt en A5.2.
