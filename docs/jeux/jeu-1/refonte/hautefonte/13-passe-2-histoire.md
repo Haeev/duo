@@ -518,7 +518,7 @@ Par rapport à la première version de cette passe, `loyers` disparaît: il tien
 | A | Convention avec la Ville, 1951 | « Art. 3: pour la ligne et pour ceux qui l'ont servie. » « Art. 4: {si la ligne est fermée, le solde revient à la Ville}. » | `fermee` |
 | A | Fiche de paie des gardes | « Rubrique: {Divers}. » | `rubrique` |
 | B | Carnet gris | « 512/D. Reçu: {20 500 €}, trente fois. Dépensé en tout: 1 800 €. Reste: {613 200 €}. » | `recu`, `reste` |
-| B | Procès-verbaux du conseil, 1987 | « Chauffage. Moquette. Papiers gras. {Néant pour le train de nuit}. Séance levée à 22 h 15. » | `votes` |
+| B | Procès-verbaux du conseil, 1987 | « Chauffage. Moquette. Papiers gras. {Néant pour le train de nuit}. Séance ouverte à 20 h 30, levée à 22 h 15. Ordre 87/512: reçu à 23 h 40, non lu. » | `votes` |
 | B | Reçus des annonces du 15 mars | « Réglé: {caisse 512/D}. » | `caisse` |
 
 | N° | A | B | Relation | Ce que dit le carnet |
@@ -603,7 +603,7 @@ Par rapport à la première version de cette passe, `loyers` disparaît: il tien
 
 | N° | Qui | Au cornet, pupitre seul | Apport: **juste** / faux / faux | Note, salle seule | Phrase: **juste** / faux / faux |
 |---|---|---|---|---|---|
-| **1** | Quesnel | « Un imprimé. Rien d'écrit à la main: j'en ai vu de trop belles. » | **l'Indicateur de 1987** / procès-verbaux de 1987 / registre de la halte d'Aubrune | « la séance: finie à quelle heure ? » | **« La séance a été levée à 22 h 15. »** / « L'ordre est arrivé à 23 h 40. » / « La séance a ouvert à 20 h 30. » |
+| **1** | Quesnel | « Un imprimé. Rien d'écrit à la main: j'en ai vu de trop belles. » | **l'Indicateur de 1987** / procès-verbaux de 1987 / registre de la halte d'Aubrune | « la séance: ouverte à quelle heure ? » | **« La séance a ouvert à 20 h 30. »** / « La séance a été levée à 22 h 15. » / « L'ordre est arrivé à 23 h 40. » |
 | **2** | Mélinand | « Un papier percé par un contrôleur. Un trou, cela ne se recopie pas. » | **vos deux cartes de ligne** / agrandissement en couleurs de Lucie / Indicateur de 1987 | des wagons dessinés, sans couleur: « quelle teinte ? » | **« Il est crème. »** / « On compte neuf fenêtres. » / « Il passe à 5 h 12. » |
 | **3** | Mélinand | « Pas un témoin. Quelqu'un qui signe. » | **Casimir** / Lucie / Rosalie | « toit, quai: en quel état ? » | **« Nous avons refait le toit et le quai. »** / « Le Service des haltes l'a rouverte. » / « Le train du samedi s'y arrête. » |
 | **4** *(assise)* | Fernande | « Fais-moi venir celui qui a écrit "néant". » | **Vaucelle** / Prudence / Valcourt | son torchon: « g. 4 », barré quarante fois, puis « plus jamais le 4 » | **« Au guichet des badges, à huit heures. »** / « Guichet 4, à huit heures. » / « Guichet 4, à midi. » |
@@ -655,8 +655,8 @@ Par rapport à la première version de cette passe, `loyers` disparaît: il tien
 
 - QUESNEL: « Non votée. » C'est l'auteur qui l'écrit. Cela ne me suffit pas.
 - [pupitre] QUESNEL (au cornet): Un imprimé. Rien d'écrit à la main: j'en ai vu de trop belles.
-- [salle] NARRATION: Sur sa feuille: « la séance: finie à quelle heure ? »
-  - *(gagnée)* QUESNEL: Levée à 22 h 15. Le tampon de l'ordre dit 23 h 40. La salle était vide. Et l'horaire imprimé donne encore le train. *(il débouche son stylo)*
+- [salle] NARRATION: Sur sa feuille: « la séance: ouverte à quelle heure ? »
+  - *(gagnée)* QUESNEL: Ouverte à 20 h 30. Ce qui arrive après l'ouverture ne se vote pas. L'ordre porte 23 h 40. Et l'horaire imprimé donne encore le train. *(il débouche son stylo)*
   - *(gagnée, Éléonore éveillée)* ÉLÉONORE: J'y étais. On a voté la moquette.
 - *(registre en retard)* QUESNEL: Votre liste annonce un registre. / VAUCELLE: Les gardes le déposeront demain. C'est convenu entre nous.
   - > **Choix à deux**: « On nous a proposé une maison. » / « Il arrivera demain. »
@@ -1445,7 +1445,7 @@ Chance supposée par essai: 50%. Parts en %, puis caisse gelée
 | T17 | corrigé | étape 37 et verdict 3: il connaissait la règle, il le dit si on le lui demande |
 | T18 | corrigé | 5.3: la ligne « entretien » dépend de D6 |
 | T19 | corrigé | la question 5 ne promet que les arriérés, un de plus chaque lundi, comptés dans les deux partages; Fernande écrit 89 elle-même |
-| T20 | corrigé | étape 26: au dos de l'ordre 87/512, le tampon de la gare, « Reçu 23 h 40 »; rappelé au carnet à l'étape 32. Depuis le second essai, la bonne phrase est l'heure de levée, 22 h 15 (étape 38); 23 h 40 sert à Quesnel pour conclure |
+| T20 | corrigé | étape 26: au dos de l'ordre 87/512, le tampon de la gare, « Reçu 23 h 40 »; rappelé au carnet à l'étape 32. Depuis le second essai, la bonne phrase est l'heure d'ouverture, 20 h 30; les trois heures se lisent ensemble sur les procès-verbaux (étape 38), et 23 h 40 sert à Quesnel pour conclure |
 | T21 | corrigé, avec une réserve | « il parle » est le chemin le plus sûr vers « classée » (75 contre 70). Pour seulement éviter le pire, la procuration avec « on parle » reste devant d'un point: 5.2 le dit |
 | T22 | corrigé, à éprouver | comme T02; sept questions refaites après l'essai à l'aveugle (fiche, parties 0 et 2) |
 | T23 | corrigé | l'enveloppe est un choix à deux, qui attend l'accord |
