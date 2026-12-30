@@ -15348,3 +15348,9 @@ Les trois documents d'histoire sont des propositions: ils entrent au dépôt pou
 Renvoyé à l'équipe du contenu de Combe, vu sur les planches: sur la placette, une tache rectangulaire pâle sur le pavé à gauche de la table (objet transparent ou reste de rendu, à expliquer); dans la rue, à un angle de maison, une ardoise et une chaise au pied d'un emmarchement gris (à vérifier: rien au débouché d'un passage). Les planches datent d'avant l'ambiance lugubre: à refaire.
 
 Trois écarts au plan de la placette, jugés: pas de charrette bâchée (accepté, les étals restent à Hautefonte); une piste de quilles en plus (acceptée: un village qui jouait, et un jeu arrêté net dit l'abandon mieux qu'un meuble); le baquet plein d'eau (accepté: l'eau de pluie de trente ans).
+
+### Contrôles rapides sur la fournée 98, et second contrôle des histoires
+
+Les 25 contrôles rapides ont fini à 0 sur la tête 356bd7950ef8 (14 h 31; Duo: 63 fichiers, 886 essais; démarrage 2 625 915 octets, reste 74 085).
+
+Second contrôle des passes 2 bis par six relecteurs: Combe-Veilleuse 7, 7 et 6,5 (30 constats M01 à M30, 5 bloquants, dans `combe-veilleuse/14-passe-2-bis-contradiction.md`); Aubrune 6, 7 et 7 (30 constats B01 à B30, 1 bloquant, dans `histoire-aubrune-passe-2-bis-contradiction.md`). Une passe 2 ter est demandée aux deux équipes.
