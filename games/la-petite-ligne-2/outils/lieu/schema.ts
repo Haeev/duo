@@ -55,6 +55,11 @@ export const LieuSchema = v.strictObject({
   vitesses: v.objectWithRest({ marche: Num, course: Num }, Num),
   /** Hauteur de l'annexe des intérieurs, sous le dehors (m). */
   annexe: Positif,
+  /**
+   * Lampes de porte des maisons sans modèle livré, la nuit: absent, allumées. Un bâtiment fait
+   * exception par sa `lampe_de_porte` (`dehors/batiments.json`).
+   */
+  lampes_de_porte: v.exactOptional(v.strictObject({ allumees: v.boolean(), pourquoi: Pourquoi })),
   /** Notes d'histoire du plan, recopiées telles quelles en tête du plan composé. */
   annotations: v.record(v.string(), v.unknown()),
   /** Les intérieurs du lieu, dans l'ordre où ils entrent dans le graphe (un fichier chacun). */
@@ -417,6 +422,8 @@ export const BatimentsSchema = v.strictObject({
           v.maxLength(4),
         ),
       ),
+      /** Sa lampe de porte, quand elle n'est pas comme celles du lieu (`lampes_de_porte`). */
+      lampe_de_porte: v.exactOptional(v.strictObject({ allumee: v.boolean(), pourquoi: Pourquoi })),
       /**
        * Fumée des conduits `fumee` de sa fiche: condition nommée (absente: toujours) et plage
        * d'heures en minutes depuis minuit (absente: toute la journée).

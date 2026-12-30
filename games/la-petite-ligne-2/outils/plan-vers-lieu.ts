@@ -115,6 +115,7 @@ const PlanSchema = v.looseObject({
     }),
   ),
   ouvrages: v.array(v.looseObject({ id: v.string(), nature: v.string(), x: Num, y: Num, r: Num })),
+  lampes_de_porte: v.optional(v.looseObject({ allumees: v.boolean() })),
   batiments: v.array(
     v.looseObject({
       id: v.string(),
@@ -132,6 +133,7 @@ const PlanSchema = v.looseObject({
       ),
       /** États du modèle, condition déjà résolue par le composeur (`when`). */
       etats: v.optional(v.array(v.looseObject({ etat: v.string(), when: v.array(v.unknown()) }))),
+      lampe_de_porte: v.optional(v.looseObject({ allumee: v.boolean() })),
       fumee: v.optional(
         v.looseObject({
           when: v.optional(v.array(v.unknown())),
@@ -1030,6 +1032,7 @@ export function planToMap(
     width: W,
     height,
     outdoor: { x: 0, y: 0, w: W, h: H },
+    ...(plan.lampes_de_porte === undefined ? {} : { doorLamps: plan.lampes_de_porte.allumees }),
     blocked,
     // Les nœuds du plan servent aussi de points nommés (postes des habitants, cibles de quête).
     points: Object.fromEntries(
@@ -1092,6 +1095,7 @@ export function planToMap(
           rect: { x: b.rect[0], y: b.rect[1], w: b.rect[2], h: b.rect[3] },
           door: b.porte === null ? null : { x: b.porte[0], y: b.porte[1] },
           interior: b.interieur === null ? null : gameId(b.id),
+          ...(b.lampe_de_porte === undefined ? {} : { doorLamp: b.lampe_de_porte.allumee }),
           ...(b.gabarit?.ville === undefined ? {} : { form: b.gabarit.ville }),
           ...(b.etats === undefined
             ? {}
