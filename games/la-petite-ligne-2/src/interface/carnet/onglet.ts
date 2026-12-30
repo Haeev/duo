@@ -29,6 +29,11 @@ export interface Tab {
   signature(world: ReadonlyWorld, local: PlayerIndex): string;
   /** `true` si la touche est prise par l'onglet. */
   key(code: string, shift: boolean, world: ReadonlyWorld, local: PlayerIndex): boolean;
+  /**
+   * Ce dont parle la page quand elle n'a rien à viser: un autre sujet, et elle se lit de nouveau.
+   * Absent: toujours le même.
+   */
+  topic?(world: ReadonlyWorld, local: PlayerIndex): string;
   /** Touches utiles en pied de page. */
   hints(): readonly TabHint[];
   /** Le carnet se ferme (mémorise ce qui a été vu). */

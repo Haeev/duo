@@ -240,13 +240,11 @@ export function createShopScreen(
             ? SHOP_TEXTS.outOfStock
             : tile.state === 'share-taken'
               ? SHOP_TEXTS.shareTaken
-              : tile.state === 'too-expensive'
-                ? fill(SHOP_TEXTS.tooExpensive, {
-                    montant: formatEuros(
-                      (tile.unit ?? 0) - (last?.world.players[last.me].money ?? 0),
-                    ),
-                  })
-                : '')
+              : tile.state === 'pockets-full'
+                ? SHOP_TEXTS.pocketsFull
+                : tile.state === 'too-expensive'
+                  ? fill(SHOP_TEXTS.tooExpensive, { montant: formatEuros(tile.missing) })
+                  : '')
         : tile.state === 'refused'
           ? `${tile.name} : ${fill(SHOP_TEXTS.notWanted, { nom: keeperName })}`
           : fill(SHOP_TEXTS.unitOwned, {
@@ -647,14 +645,13 @@ export function createShopScreen(
           ]);
       if (!mine) action.addEventListener('click', confirm);
       // Ce qui empêche l'achat ou la vente se dit en image et en mots, jamais par la seule couleur.
-      const purse = world.players[me].money + d.chestPart;
       const why =
         d.tile.state === 'refused'
           ? fill(SHOP_TEXTS.notWanted, { nom: keeperName })
           : d.tile.state === 'out-of-stock'
             ? (shopRefusalText('out-of-stock') ?? '')
             : d.blocked === 'not-enough-money'
-              ? `${shopRefusalText('not-enough-money') ?? ''}${fill(SHOP_TEXTS.tooExpensive, { montant: formatEuros((d.tile.unit ?? 0) - purse) })}`
+              ? `${shopRefusalText('not-enough-money') ?? ''}${fill(SHOP_TEXTS.tooExpensive, { montant: formatEuros(d.tile.missing) })}`
               : d.tile.state === 'owned'
                 ? SHOP_TEXTS.mine
                 : d.blocked === null

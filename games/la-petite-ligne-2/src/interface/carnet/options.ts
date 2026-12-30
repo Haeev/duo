@@ -13,6 +13,7 @@ import {
   type GraphicsPreset,
 } from '../../rendu/options';
 import { ASSIST_LEVELS } from '../../etat/joueur';
+import type { ReadonlyWorld } from '../../etat/monde';
 import { el, icon } from '../dom';
 import { CARNET_TUNING } from './parametres';
 import type { SettingsLimits, SettingsPort, UiScale, UiSettings } from './lectures';
@@ -66,6 +67,28 @@ export interface SettingsState {
   readonly ui: UiSettings;
   readonly gfx: GraphicsOptions;
   readonly limits?: SettingsLimits;
+  /** La partie connaît un service de restaurant: l'aide y joue aussi, et la note peut le dire. */
+  readonly served?: boolean;
+}
+
+/**
+ * Le compteur des services menés à leur terme, `services.<id>.faits` (`SERVICE.memory.done`), quel que
+ * soit le restaurant. Écrit ici pour ne pas charger le moteur du service avec le carnet.
+ */
+const SERVICES_DONE = /^services\.[^.]+\.faits$/u;
+
+/** La partie a déjà joué un service: avant, en parler gâcherait la surprise. */
+export function knowsService(world: ReadonlyWorld): boolean {
+  return Object.entries(world.progress.memory).some(
+    ([key, fact]) => typeof fact.v === 'number' && fact.v >= 1 && SERVICES_DONE.test(key),
+  );
+}
+
+/** Ce que fait le cran d'aide choisi. */
+function assistNote({ ui, served }: SettingsState): string {
+  const note = T.assistNotes[ui.assist];
+  const more = served === true ? T.assistServed[ui.assist] : '';
+  return more === '' ? note : note.replace(/\.$/u, more);
 }
 
 export function settingsModel(state: SettingsState): readonly SettingRowModel[] {
@@ -93,7 +116,7 @@ export function settingsModel(state: SettingsState): readonly SettingRowModel[] 
       kind: 'choice',
       value: T.assists[ui.assist],
       ratio: 0,
-      note: T.assistNotes[ui.assist],
+      note: assistNote(state),
     },
     toggle('needs', T.needs, ui.needsAlways),
     toggle('toolbar', T.toolbar, ui.toolbarAlways),
@@ -186,8 +209,8 @@ export function createSettingsTab(deps: TabDeps, port: SettingsPort): Tab {
   }
 
   return {
-    render() {
-      const rows = settingsModel(state());
+    render(world) {
+      const rows = settingsModel({ ...state(), served: knowsService(world) });
       const advice = settingsAdvice(state());
       const list = el('div', { class: 'reglages', role: 'group', 'aria-label': T.title });
       rows.forEach((r, i) => {
@@ -297,24 +320,4 @@ export function createSettingsTab(deps: TabDeps, port: SettingsPort): Tab {
   };
 }
 
-/** Réglages tenus en mémoire; `main.ts` les garde par `onUi`. Le rendu fournit `graphics`. */
-export function memorySettings(
-  graphics: { get(): GraphicsOptions; set(options: GraphicsOptions): void },
-  initial: UiSettings,
-  onUi: (next: UiSettings) => void = () => undefined,
-  limits?: () => SettingsLimits,
-): SettingsPort {
-  let ui = initial;
-  return {
-    ui: () => ui,
-    setUi(next) {
-      ui = next;
-      onUi(next);
-    },
-    graphics: () => graphics.get(),
-    setGraphics: (options) => {
-      graphics.set(options);
-    },
-    ...(limits === undefined ? {} : { limits }),
-  };
-}
+export { memorySettings } from './reglages-ui';

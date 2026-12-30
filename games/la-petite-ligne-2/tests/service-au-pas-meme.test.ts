@@ -3,6 +3,7 @@
 // perdait ses appuis jusqu'à 0,17 s après la fin d'un geste, même sur une liaison parfaite.
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Content } from '../src/donnees/charger';
+import { SERVICE_HANDS } from '../src/reseau/canaux';
 import { createGuest } from '../src/reseau/invite';
 import { createHost } from '../src/reseau/hote';
 import { byteLength } from '../src/reseau/tranches';
@@ -14,9 +15,10 @@ import { step } from '../src/simulation/noyau/pas';
 import { serviceOf } from '../src/simulation/service/lecture';
 import { MEMBERS } from './aides';
 import { HAUTEFONTE, openHautefonte } from './aides-hautefonte';
-import { brasserieAt, takeAprons } from './aides-midi';
+import { act } from './aides-l3';
+import { brasserieAt, HOOKS, takeAprons } from './aides-midi';
 import { createVirtualLink, memoryLog } from './aides-reseau';
-import { REASONABLE } from './aides-service';
+import { REASONABLE, standAt } from './aides-service';
 import { createRobots } from './robots-service';
 
 let content: Content;
@@ -26,7 +28,7 @@ beforeAll(async () => {
 
 const hands = (world: ReadonlyWorld | null): string => {
   const state = world?.places[HAUTEFONTE]?.service;
-  return JSON.stringify([state?.work, state?.carry, state?.pick, state?.posts, state?.swap]);
+  return JSON.stringify(SERVICE_HANDS.map((field) => state?.[field]));
 };
 
 describe('Midi pile, liaison à 20 ms', () => {
@@ -99,4 +101,36 @@ describe('Midi pile, liaison à 20 ms', () => {
     // 20 ms de liaison: au pas suivant, le message est là.
     expect(worst).toBeLessThanOrEqual(1);
   }, 60_000);
+
+  it('l’étoile choisie aux flèches, avant l’ouverture, lui revient aussi au pas même (GT06)', () => {
+    const sim = brasserieAt(content, 720, { seed: 7, wins: 11 });
+    standAt(sim, 0, HOOKS.salle);
+    act(sim, 0, { type: 'act' });
+    let now = 0;
+    const link = createVirtualLink({ latencyMs: 20, jitterMs: 0, lossPercent: 0 }, 5, () => now);
+    const host = createHost(sim, link.host, memoryLog(), 0);
+    const guest = createGuest(content, link.guest, MEMBERS[1].id, { now: () => now });
+    host.sendAll();
+    const stars = (world: ReadonlyWorld | null): number | undefined =>
+      world?.places[HAUTEFONTE]?.service?.stars;
+    const play = (): void => {
+      now += 1000 / SIM_HZ;
+      link.deliver(now);
+      host.step(idleInput(0));
+      guest.step(idleInput(0));
+    };
+    for (let i = 0; i < 20; i++) play();
+    const seen = new Set<number | undefined>();
+    // Trois flèches rapprochées: chacune se voit au pas suivant, jamais celle d'avant.
+    for (let i = 0; i < 3; i++) {
+      host.queueLocal({ type: 'service_pick', step: stars(sim.world) === 1 ? 1 : -1 });
+      play();
+      const chosen = stars(sim.world);
+      now += 1000 / SIM_HZ;
+      link.deliver(now);
+      expect(stars(guest.world())).toBe(chosen);
+      seen.add(chosen);
+    }
+    expect(seen.size).toBeGreaterThan(1);
+  });
 });

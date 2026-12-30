@@ -345,3 +345,77 @@ it('un simple rendez-vous, sans geste, dit aussi de quel côté aller (DK02)', (
   expect(zone('consigne-dite')).toMatch(/Le point est (en|à) .*, à \d+ m\.|Tu y es\./u);
   cards.dispose();
 });
+
+it('à travers des portes, « Tu y es » attend le vrai but, et chaque porte redit où aller (AL04)', () => {
+  const sim = quietAubrune(content, 700);
+  const { body } = sim.world.players[0];
+  const row = (door: string | undefined, dx: number, done = false): SceneCardModel =>
+    ({
+      scene: 's',
+      beat: 0,
+      roleName: null,
+      together: null,
+      hasGesture: false,
+      ensemble: false,
+      allDone: false,
+      note: null,
+      rows: [
+        {
+          who: 'me',
+          player: 0,
+          name: 'Ada',
+          text: 'Va au quai.',
+          done,
+          state: done ? 'done' : 'idle',
+          gesture: null,
+          way: {
+            x: body.x + dx,
+            y: body.y,
+            radius: 1,
+            distance: Math.abs(dx),
+            ...(door === undefined ? {} : { door }),
+          },
+        },
+      ],
+    }) as unknown as SceneCardModel;
+  let shown = row('chambre', 0.2);
+  const cards = createSceneCards(
+    {
+      root: page.body as unknown as HTMLElement,
+      content,
+      keyLabel,
+      keyTarget: window,
+      busy: () => false,
+    },
+    () => shown,
+  );
+  let now = 0;
+  const heard = (next: SceneCardModel): string => {
+    shown = next;
+    cards.frame(sim.world, 0, (now += 100));
+    return zone('consigne-dite');
+  };
+  const first = heard(shown);
+  expect(first).toContain('Le point est à droite');
+  expect(first).not.toContain('Tu y es');
+  const second = heard(row('entree', -6));
+  expect(second).toContain('Le point est à gauche, à 6 m.');
+  expect(heard(row(undefined, 14))).toContain('Le point est à droite, à 14 m.');
+  expect(heard(row(undefined, 0.4))).toContain('Tu y es.');
+  // Sa part est acquise: repartir n'y renvoie pas.
+  expect(heard(row(undefined, 9, true))).toBe('Fait.');
+  cards.dispose();
+});
+
+it('le but dans une autre pièce: le modèle dit quelle porte prendre (AL04)', () => {
+  const sim = quietAubrune(content, 700);
+  both(sim, 'pg0');
+  queueScene(contextOf(sim), 'la-draisine', 0, HOOKS);
+  wait(sim, 0.1);
+  const way = () => sceneCardModel(sim.world, content, 0)?.rows.find((r) => r.who === 'me')?.way;
+  expect(way()?.door).toBeUndefined();
+  const inside = Object.entries(content.places.aubrune?.interiors ?? {})[0]?.[1];
+  if (inside === undefined) throw new Error('intérieur');
+  Object.assign(sim.world.players[0].body, { x: 50.5, y: 213.8 });
+  expect(way()?.door).toBeDefined();
+});

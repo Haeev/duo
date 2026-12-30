@@ -324,6 +324,7 @@
 }
 .lpl-ui .shop-tile--too-expensive,
 .lpl-ui .shop-tile--share-taken,
+.lpl-ui .shop-tile--pockets-full,
 .lpl-ui .shop-tile--out-of-stock {
   border-style: dashed;
   background: var(--paper-sunken);

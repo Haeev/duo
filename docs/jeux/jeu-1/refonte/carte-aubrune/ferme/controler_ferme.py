@@ -154,9 +154,9 @@ def pre_ferme(version, els):
 
 
 def mufle(e):
-    """Le bout du nez: une bête a la tête à l'ouest à la rotation 0."""
-    l = 1.25 if MF.modele(e['type'])[0][0] == 3 else 0.95
-    dx, dy = ((-1, 0), (0, 1), (1, 0), (0, -1))[e['rotation']]
+    """Le bout du nez: une bête regarde le sud à la rotation 0, comme une façade."""
+    l = 1.32 if MF.modele(e['type'])[0][1] == 3 else 1.0
+    dx, dy = ((0, 1), (1, 0), (0, -1), (-1, 0))[e['rotation']]
     return e['x'] + dx * l, e['y'] + dy * l
 
 
@@ -181,7 +181,7 @@ def betes(version, els):
             if sous:
                 minute = next(m for m in QUARTS if MF.present(e, 'winter', m))
                 sol, b = MF.libre(version, 'winter', minute), rect(e)
-                if e['rotation'] % 2:
+                if e['rotation'] % 2 == 0:
                     flancs = [[(math.floor(x), y) for y in range(round(b[1]), round(b[3]))] for x in (b[0] - 0.5, b[2] + 0.5)]
                 else:
                     flancs = [[(x, math.floor(y)) for x in range(round(b[0]), round(b[2]))] for y in (b[1] - 0.5, b[3] + 0.5)]

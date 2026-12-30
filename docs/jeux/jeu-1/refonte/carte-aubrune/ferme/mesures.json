@@ -448,308 +448,45 @@
  "tranche 1": {
   "midi": {
    "spring": {
-    "praticable": 12227,
+    "praticable": 12233,
     "rien_a_faire": {
-     "vrai": 86.3,
-     "vrai_a_l_ouest": 70.7,
-     "avec_repetes": 82.6,
-     "tout_compte": 76.4,
-     "avec_insectes_du_jeu": 81.2,
-     "avec_insectes_du_plan": 81.2,
+     "vrai": 88.5,
+     "vrai_a_l_ouest": 74.3,
+     "avec_repetes": 84.7,
+     "tout_compte": 78.5,
+     "avec_insectes_du_jeu": 83.3,
+     "avec_insectes_du_plan": 83.3,
      "grands_vides": [
       {
-       "m2": 7857,
+       "m2": 10401,
        "centre": [
-        266,
-        173
-       ],
-       "boite": [
-        177,
-        138,
-        334,
-        204
-       ],
-       "chemin": "chemin des Champs",
-       "au_chemin": 0.0,
-       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui",
-       "nom": "tout l'est"
-      },
-      {
-       "m2": 2134,
-       "centre": [
-        152,
-        180
-       ],
-       "boite": [
-        130,
-        145,
-        189,
-        204
-       ],
-       "chemin": "tour de la ferme",
-       "au_chemin": 0.0,
-       "decision": "gardé: on y va chaque jour nourrir cinq bêtes, Comtesse tout au sud, mais les nourrir est un seul et même geste, donc le pré compte vide",
-       "nom": "le pré des laitières"
-      },
-      {
-       "m2": 303,
-       "centre": [
-        189,
-        174
-       ],
-       "boite": [
-        176,
-        162,
-        204,
-        189
-       ],
-       "chemin": "tour de la ferme",
-       "au_chemin": 0.0,
-       "decision": "gardé: l'étable est vide le jour, et les vaches y passent; le soir, on y trait",
-       "nom": "autour de l'étable"
-      },
-      {
-       "m2": 165,
-       "centre": [
-        165,
-        146
-       ],
-       "boite": [
-        155,
-        141,
-        176,
-        156
-       ],
-       "chemin": "tour de la ferme",
-       "au_chemin": 2.3,
-       "decision": "gardé: un bout de rive entre le portillon et le gué, l'eau y suffit",
-       "nom": "la rive, à la clôture"
-      },
-      {
-       "m2": 87,
-       "centre": [
-        207,
-        142
-       ],
-       "boite": [
-        200,
-        139,
-        215,
-        147
-       ],
-       "chemin": "chemin du Ponton",
-       "au_chemin": 9.0,
-       "decision": null,
-       "nom": null
-      }
-     ],
-     "par_chemin": {
-      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
-      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 31.8,
-      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 48.0,
-      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 45.0,
-      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
-      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
-      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 52.8,
-      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
-      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
-      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
-      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 98.9,
-      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
-      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
-      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
-     }
-    },
-    "rien_a_voir_ni_a_faire": {
-     "plus_grand_vide": [
-      5803,
-      274,
-      180
-     ],
-     "total": 6138,
-     "part": 50.2
-    }
-   },
-   "summer": {
-    "praticable": 12227,
-    "rien_a_faire": {
-     "vrai": 86.3,
-     "vrai_a_l_ouest": 70.7,
-     "avec_repetes": 82.6,
-     "tout_compte": 76.4,
-     "avec_insectes_du_jeu": 81.2,
-     "avec_insectes_du_plan": 81.2,
-     "grands_vides": [
-      {
-       "m2": 7857,
-       "centre": [
-        266,
-        173
-       ],
-       "boite": [
-        177,
-        138,
-        334,
-        204
-       ],
-       "chemin": "chemin des Champs",
-       "au_chemin": 0.0,
-       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui",
-       "nom": "tout l'est"
-      },
-      {
-       "m2": 2134,
-       "centre": [
-        152,
-        180
-       ],
-       "boite": [
-        130,
-        145,
-        189,
-        204
-       ],
-       "chemin": "tour de la ferme",
-       "au_chemin": 0.0,
-       "decision": "gardé: on y va chaque jour nourrir cinq bêtes, Comtesse tout au sud, mais les nourrir est un seul et même geste, donc le pré compte vide",
-       "nom": "le pré des laitières"
-      },
-      {
-       "m2": 303,
-       "centre": [
-        189,
-        174
-       ],
-       "boite": [
-        176,
-        162,
-        204,
-        189
-       ],
-       "chemin": "tour de la ferme",
-       "au_chemin": 0.0,
-       "decision": "gardé: l'étable est vide le jour, et les vaches y passent; le soir, on y trait",
-       "nom": "autour de l'étable"
-      },
-      {
-       "m2": 165,
-       "centre": [
-        165,
-        146
-       ],
-       "boite": [
-        155,
-        141,
-        176,
-        156
-       ],
-       "chemin": "tour de la ferme",
-       "au_chemin": 2.3,
-       "decision": "gardé: un bout de rive entre le portillon et le gué, l'eau y suffit",
-       "nom": "la rive, à la clôture"
-      },
-      {
-       "m2": 87,
-       "centre": [
-        207,
-        142
-       ],
-       "boite": [
-        200,
-        139,
-        215,
-        147
-       ],
-       "chemin": "chemin du Ponton",
-       "au_chemin": 9.0,
-       "decision": null,
-       "nom": null
-      }
-     ],
-     "par_chemin": {
-      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
-      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 31.8,
-      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 48.0,
-      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 45.0,
-      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
-      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
-      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 52.8,
-      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
-      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
-      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
-      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 98.9,
-      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
-      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
-      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
-     }
-    },
-    "rien_a_voir_ni_a_faire": {
-     "plus_grand_vide": [
-      5803,
-      274,
-      180
-     ],
-     "total": 6138,
-     "part": 50.2
-    }
-   },
-   "autumn": {
-    "praticable": 12227,
-    "rien_a_faire": {
-     "vrai": 86.0,
-     "vrai_a_l_ouest": 67.1,
-     "avec_repetes": 82.3,
-     "tout_compte": 76.3,
-     "avec_insectes_du_jeu": 80.9,
-     "avec_insectes_du_plan": 80.9,
-     "grands_vides": [
-      {
-       "m2": 7891,
-       "centre": [
-        266,
-        174
-       ],
-       "boite": [
-        188,
-        139,
-        334,
-        204
-       ],
-       "chemin": "chemin des Champs",
-       "au_chemin": 0.0,
-       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui",
-       "nom": "tout l'est"
-      },
-      {
-       "m2": 1985,
-       "centre": [
-        150,
-        180
-       ],
-       "boite": [
-        130,
-        145,
-        187,
-        204
-       ],
-       "chemin": "tour de la ferme",
-       "au_chemin": 0.0,
-       "decision": "gardé: on y va chaque jour nourrir cinq bêtes, Comtesse tout au sud, mais les nourrir est un seul et même geste, donc le pré compte vide",
-       "nom": "le pré des laitières"
-      },
-      {
-       "m2": 322,
-       "centre": [
-        189,
+        240,
         175
        ],
        "boite": [
+        130,
+        138,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui. À l'ouest, le pré des laitières se compte avec: on y va chaque jour nourrir cinq bêtes, mais c'est un seul et même geste",
+       "nom": "tout l'est"
+      },
+      {
+       "m2": 246,
+       "centre": [
+        189,
+        172
+       ],
+       "boite": [
         176,
         162,
         204,
-        190
+        183
        ],
-       "chemin": "tour de la ferme",
+       "chemin": "vieille route",
        "au_chemin": 0.0,
        "decision": "gardé: l'étable est vide le jour, et les vaches y passent; le soir, on y trait",
        "nom": "autour de l'étable"
@@ -770,29 +507,190 @@
        "au_chemin": 2.3,
        "decision": "gardé: un bout de rive entre le portillon et le gué, l'eau y suffit",
        "nom": "la rive, à la clôture"
-      },
-      {
-       "m2": 90,
-       "centre": [
-        207,
-        142
-       ],
-       "boite": [
-        199,
-        139,
-        215,
-        147
-       ],
-       "chemin": "chemin du Ponton",
-       "au_chemin": 9.0,
-       "decision": null,
-       "nom": null
       }
      ],
      "par_chemin": {
       "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
       "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 31.8,
-      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 46.0,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 80.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 45.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 52.8,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 100.0,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
+    },
+    "rien_a_voir_ni_a_faire": {
+     "plus_grand_vide": [
+      6068,
+      270,
+      181
+     ],
+     "total": 6331,
+     "part": 51.8
+    }
+   },
+   "summer": {
+    "praticable": 12233,
+    "rien_a_faire": {
+     "vrai": 88.5,
+     "vrai_a_l_ouest": 74.3,
+     "avec_repetes": 84.7,
+     "tout_compte": 78.5,
+     "avec_insectes_du_jeu": 83.3,
+     "avec_insectes_du_plan": 83.3,
+     "grands_vides": [
+      {
+       "m2": 10401,
+       "centre": [
+        240,
+        175
+       ],
+       "boite": [
+        130,
+        138,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui. À l'ouest, le pré des laitières se compte avec: on y va chaque jour nourrir cinq bêtes, mais c'est un seul et même geste",
+       "nom": "tout l'est"
+      },
+      {
+       "m2": 246,
+       "centre": [
+        189,
+        172
+       ],
+       "boite": [
+        176,
+        162,
+        204,
+        183
+       ],
+       "chemin": "vieille route",
+       "au_chemin": 0.0,
+       "decision": "gardé: l'étable est vide le jour, et les vaches y passent; le soir, on y trait",
+       "nom": "autour de l'étable"
+      },
+      {
+       "m2": 165,
+       "centre": [
+        165,
+        146
+       ],
+       "boite": [
+        155,
+        141,
+        176,
+        156
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 2.3,
+       "decision": "gardé: un bout de rive entre le portillon et le gué, l'eau y suffit",
+       "nom": "la rive, à la clôture"
+      }
+     ],
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 31.8,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 80.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 45.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 52.8,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 100.0,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
+    },
+    "rien_a_voir_ni_a_faire": {
+     "plus_grand_vide": [
+      6068,
+      270,
+      181
+     ],
+     "total": 6331,
+     "part": 51.8
+    }
+   },
+   "autumn": {
+    "praticable": 12233,
+    "rien_a_faire": {
+     "vrai": 88.2,
+     "vrai_a_l_ouest": 70.6,
+     "avec_repetes": 84.4,
+     "tout_compte": 78.4,
+     "avec_insectes_du_jeu": 83.0,
+     "avec_insectes_du_plan": 83.0,
+     "grands_vides": [
+      {
+       "m2": 10308,
+       "centre": [
+        241,
+        175
+       ],
+       "boite": [
+        130,
+        139,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui. À l'ouest, le pré des laitières se compte avec: on y va chaque jour nourrir cinq bêtes, mais c'est un seul et même geste",
+       "nom": "tout l'est"
+      },
+      {
+       "m2": 246,
+       "centre": [
+        189,
+        172
+       ],
+       "boite": [
+        176,
+        162,
+        204,
+        183
+       ],
+       "chemin": "vieille route",
+       "au_chemin": 0.0,
+       "decision": "gardé: l'étable est vide le jour, et les vaches y passent; le soir, on y trait",
+       "nom": "autour de l'étable"
+      },
+      {
+       "m2": 165,
+       "centre": [
+        165,
+        146
+       ],
+       "boite": [
+        155,
+        141,
+        176,
+        156
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 2.3,
+       "decision": "gardé: un bout de rive entre le portillon et le gué, l'eau y suffit",
+       "nom": "la rive, à la clôture"
+      }
+     ],
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 31.8,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 78.0,
       "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 35.0,
       "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
       "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
@@ -800,7 +698,7 @@
       "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 2.0,
       "tour de la ferme, de (168 ; 182) à (164 ; 160)": 44.4,
       "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
-      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 98.9,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 100.0,
       "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
       "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
       "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
@@ -808,71 +706,54 @@
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      5803,
-      274,
-      180
+      6068,
+      270,
+      181
      ],
-     "total": 6138,
-     "part": 50.2
+     "total": 6331,
+     "part": 51.8
     }
    },
    "winter": {
-    "praticable": 12227,
+    "praticable": 12233,
     "rien_a_faire": {
-     "vrai": 87.5,
-     "vrai_a_l_ouest": 70.7,
-     "avec_repetes": 83.7,
-     "tout_compte": 77.3,
-     "avec_insectes_du_jeu": 82.4,
-     "avec_insectes_du_plan": 82.4,
+     "vrai": 89.6,
+     "vrai_a_l_ouest": 74.3,
+     "avec_repetes": 85.9,
+     "tout_compte": 79.4,
+     "avec_insectes_du_jeu": 84.5,
+     "avec_insectes_du_plan": 84.5,
      "grands_vides": [
       {
-       "m2": 8000,
+       "m2": 10544,
        "centre": [
-        265,
-        173
+        240,
+        175
        ],
        "boite": [
-        177,
+        130,
         138,
         334,
         204
        ],
        "chemin": "chemin des Champs",
        "au_chemin": 0.0,
-       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui",
+       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui. À l'ouest, le pré des laitières se compte avec: on y va chaque jour nourrir cinq bêtes, mais c'est un seul et même geste",
        "nom": "tout l'est"
       },
       {
-       "m2": 2134,
-       "centre": [
-        152,
-        180
-       ],
-       "boite": [
-        130,
-        145,
-        189,
-        204
-       ],
-       "chemin": "tour de la ferme",
-       "au_chemin": 0.0,
-       "decision": "gardé: on y va chaque jour nourrir cinq bêtes, Comtesse tout au sud, mais les nourrir est un seul et même geste, donc le pré compte vide",
-       "nom": "le pré des laitières"
-      },
-      {
-       "m2": 303,
+       "m2": 246,
        "centre": [
         189,
-        174
+        172
        ],
        "boite": [
         176,
         162,
         204,
-        189
+        183
        ],
-       "chemin": "tour de la ferme",
+       "chemin": "vieille route",
        "au_chemin": 0.0,
        "decision": "gardé: l'étable est vide le jour, et les vaches y passent; le soir, on y trait",
        "nom": "autour de l'étable"
@@ -893,29 +774,12 @@
        "au_chemin": 2.3,
        "decision": "gardé: un bout de rive entre le portillon et le gué, l'eau y suffit",
        "nom": "la rive, à la clôture"
-      },
-      {
-       "m2": 87,
-       "centre": [
-        207,
-        142
-       ],
-       "boite": [
-        200,
-        139,
-        215,
-        147
-       ],
-       "chemin": "chemin du Ponton",
-       "au_chemin": 9.0,
-       "decision": null,
-       "nom": null
       }
      ],
      "par_chemin": {
       "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
       "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 31.8,
-      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 48.0,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 80.0,
       "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 45.0,
       "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
       "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
@@ -923,7 +787,7 @@
       "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
       "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
       "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
-      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 98.9,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 100.0,
       "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
       "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
       "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
@@ -931,76 +795,42 @@
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      5803,
-      274,
-      180
+      6068,
+      270,
+      181
      ],
-     "total": 6138,
-     "part": 50.2
+     "total": 6331,
+     "part": 51.8
     }
    }
   },
   "21 h": {
    "spring": {
-    "praticable": 12226,
+    "praticable": 12232,
     "rien_a_faire": {
-     "vrai": 86.3,
-     "vrai_a_l_ouest": 70.7,
-     "avec_repetes": 84.1,
-     "tout_compte": 78.5,
-     "avec_insectes_du_jeu": 86.3,
-     "avec_insectes_du_plan": 86.3,
+     "vrai": 88.4,
+     "vrai_a_l_ouest": 74.2,
+     "avec_repetes": 86.2,
+     "tout_compte": 80.6,
+     "avec_insectes_du_jeu": 88.4,
+     "avec_insectes_du_plan": 88.4,
      "grands_vides": [
       {
-       "m2": 7857,
+       "m2": 10484,
        "centre": [
-        266,
-        173
+        239,
+        175
        ],
        "boite": [
-        177,
+        130,
         138,
         334,
         204
        ],
        "chemin": "chemin des Champs",
        "au_chemin": 0.0,
-       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui",
+       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui. À l'ouest, le pré des laitières se compte avec: on y va chaque jour nourrir cinq bêtes, mais c'est un seul et même geste",
        "nom": "tout l'est"
-      },
-      {
-       "m2": 2217,
-       "centre": [
-        153,
-        180
-       ],
-       "boite": [
-        130,
-        145,
-        189,
-        204
-       ],
-       "chemin": "tour de la ferme",
-       "au_chemin": 0.0,
-       "decision": "gardé: on y va chaque jour nourrir cinq bêtes, Comtesse tout au sud, mais les nourrir est un seul et même geste, donc le pré compte vide",
-       "nom": "le pré des laitières"
-      },
-      {
-       "m2": 216,
-       "centre": [
-        192,
-        177
-       ],
-       "boite": [
-        185,
-        163,
-        204,
-        189
-       ],
-       "chemin": "tour de la ferme",
-       "au_chemin": 0.0,
-       "decision": null,
-       "nom": null
       },
       {
        "m2": 165,
@@ -1020,233 +850,76 @@
        "nom": "la rive, à la clôture"
       },
       {
-       "m2": 87,
+       "m2": 159,
        "centre": [
-        207,
-        142
-       ],
-       "boite": [
-        200,
-        139,
-        215,
-        147
-       ],
-       "chemin": "chemin du Ponton",
-       "au_chemin": 9.0,
-       "decision": null,
-       "nom": null
-      }
-     ],
-     "par_chemin": {
-      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
-      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 31.8,
-      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 48.0,
-      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 45.0,
-      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
-      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
-      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 52.8,
-      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
-      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
-      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
-      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 98.9,
-      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
-      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
-      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
-     }
-    },
-    "rien_a_voir_ni_a_faire": {
-     "plus_grand_vide": [
-      5803,
-      274,
-      180
-     ],
-     "total": 6407,
-     "part": 52.4
-    }
-   },
-   "summer": {
-    "praticable": 12226,
-    "rien_a_faire": {
-     "vrai": 86.3,
-     "vrai_a_l_ouest": 70.7,
-     "avec_repetes": 84.1,
-     "tout_compte": 78.5,
-     "avec_insectes_du_jeu": 81.2,
-     "avec_insectes_du_plan": 81.2,
-     "grands_vides": [
-      {
-       "m2": 7857,
-       "centre": [
-        266,
-        173
-       ],
-       "boite": [
-        177,
-        138,
-        334,
-        204
-       ],
-       "chemin": "chemin des Champs",
-       "au_chemin": 0.0,
-       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui",
-       "nom": "tout l'est"
-      },
-      {
-       "m2": 2217,
-       "centre": [
-        153,
-        180
-       ],
-       "boite": [
-        130,
-        145,
-        189,
-        204
-       ],
-       "chemin": "tour de la ferme",
-       "au_chemin": 0.0,
-       "decision": "gardé: on y va chaque jour nourrir cinq bêtes, Comtesse tout au sud, mais les nourrir est un seul et même geste, donc le pré compte vide",
-       "nom": "le pré des laitières"
-      },
-      {
-       "m2": 216,
-       "centre": [
-        192,
-        177
-       ],
-       "boite": [
-        185,
-        163,
-        204,
-        189
-       ],
-       "chemin": "tour de la ferme",
-       "au_chemin": 0.0,
-       "decision": null,
-       "nom": null
-      },
-      {
-       "m2": 165,
-       "centre": [
-        165,
-        146
-       ],
-       "boite": [
-        155,
-        141,
-        176,
-        156
-       ],
-       "chemin": "tour de la ferme",
-       "au_chemin": 2.3,
-       "decision": "gardé: un bout de rive entre le portillon et le gué, l'eau y suffit",
-       "nom": "la rive, à la clôture"
-      },
-      {
-       "m2": 87,
-       "centre": [
-        207,
-        142
-       ],
-       "boite": [
-        200,
-        139,
-        215,
-        147
-       ],
-       "chemin": "chemin du Ponton",
-       "au_chemin": 9.0,
-       "decision": null,
-       "nom": null
-      }
-     ],
-     "par_chemin": {
-      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
-      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 31.8,
-      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 48.0,
-      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 45.0,
-      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
-      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
-      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 52.8,
-      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
-      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
-      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
-      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 98.9,
-      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
-      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
-      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
-     }
-    },
-    "rien_a_voir_ni_a_faire": {
-     "plus_grand_vide": [
-      5803,
-      274,
-      180
-     ],
-     "total": 6407,
-     "part": 52.4
-    }
-   },
-   "autumn": {
-    "praticable": 12226,
-    "rien_a_faire": {
-     "vrai": 86.0,
-     "vrai_a_l_ouest": 67.0,
-     "avec_repetes": 83.8,
-     "tout_compte": 78.4,
-     "avec_insectes_du_jeu": 86.0,
-     "avec_insectes_du_plan": 86.0,
-     "grands_vides": [
-      {
-       "m2": 7891,
-       "centre": [
-        266,
+        194,
         174
        ],
        "boite": [
-        188,
-        139,
+        185,
+        163,
+        204,
+        183
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.5,
+       "decision": null,
+       "nom": null
+      }
+     ],
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 31.8,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 80.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 45.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 52.8,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 100.0,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
+    },
+    "rien_a_voir_ni_a_faire": {
+     "plus_grand_vide": [
+      6068,
+      270,
+      181
+     ],
+     "total": 6600,
+     "part": 54.0
+    }
+   },
+   "summer": {
+    "praticable": 12232,
+    "rien_a_faire": {
+     "vrai": 88.4,
+     "vrai_a_l_ouest": 74.2,
+     "avec_repetes": 86.2,
+     "tout_compte": 80.6,
+     "avec_insectes_du_jeu": 83.3,
+     "avec_insectes_du_plan": 83.3,
+     "grands_vides": [
+      {
+       "m2": 10484,
+       "centre": [
+        239,
+        175
+       ],
+       "boite": [
+        130,
+        138,
         334,
         204
        ],
        "chemin": "chemin des Champs",
        "au_chemin": 0.0,
-       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui",
+       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui. À l'ouest, le pré des laitières se compte avec: on y va chaque jour nourrir cinq bêtes, mais c'est un seul et même geste",
        "nom": "tout l'est"
-      },
-      {
-       "m2": 2068,
-       "centre": [
-        151,
-        180
-       ],
-       "boite": [
-        130,
-        145,
-        187,
-        204
-       ],
-       "chemin": "tour de la ferme",
-       "au_chemin": 0.0,
-       "decision": "gardé: on y va chaque jour nourrir cinq bêtes, Comtesse tout au sud, mais les nourrir est un seul et même geste, donc le pré compte vide",
-       "nom": "le pré des laitières"
-      },
-      {
-       "m2": 235,
-       "centre": [
-        192,
-        177
-       ],
-       "boite": [
-        182,
-        163,
-        204,
-        190
-       ],
-       "chemin": "tour de la ferme",
-       "au_chemin": 0.0,
-       "decision": null,
-       "nom": null
       },
       {
        "m2": 165,
@@ -1266,19 +939,19 @@
        "nom": "la rive, à la clôture"
       },
       {
-       "m2": 90,
+       "m2": 159,
        "centre": [
-        207,
-        142
+        194,
+        174
        ],
        "boite": [
-        199,
-        139,
-        215,
-        147
+        185,
+        163,
+        204,
+        183
        ],
-       "chemin": "chemin du Ponton",
-       "au_chemin": 9.0,
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.5,
        "decision": null,
        "nom": null
       }
@@ -1286,7 +959,96 @@
      "par_chemin": {
       "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
       "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 31.8,
-      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 46.0,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 80.0,
+      "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 45.0,
+      "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
+      "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
+      "tour de la ferme, de (198 ; 184) à (182.5 ; 183)": 52.8,
+      "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
+      "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
+      "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 100.0,
+      "chemin des Champs, de (226 ; 160) à (264 ; 158)": 72.0,
+      "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
+      "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
+     }
+    },
+    "rien_a_voir_ni_a_faire": {
+     "plus_grand_vide": [
+      6068,
+      270,
+      181
+     ],
+     "total": 6600,
+     "part": 54.0
+    }
+   },
+   "autumn": {
+    "praticable": 12232,
+    "rien_a_faire": {
+     "vrai": 88.1,
+     "vrai_a_l_ouest": 70.6,
+     "avec_repetes": 85.9,
+     "tout_compte": 80.5,
+     "avec_insectes_du_jeu": 88.1,
+     "avec_insectes_du_plan": 88.1,
+     "grands_vides": [
+      {
+       "m2": 10391,
+       "centre": [
+        241,
+        175
+       ],
+       "boite": [
+        130,
+        139,
+        334,
+        204
+       ],
+       "chemin": "chemin des Champs",
+       "au_chemin": 0.0,
+       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui. À l'ouest, le pré des laitières se compte avec: on y va chaque jour nourrir cinq bêtes, mais c'est un seul et même geste",
+       "nom": "tout l'est"
+      },
+      {
+       "m2": 165,
+       "centre": [
+        165,
+        146
+       ],
+       "boite": [
+        155,
+        141,
+        176,
+        156
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 2.3,
+       "decision": "gardé: un bout de rive entre le portillon et le gué, l'eau y suffit",
+       "nom": "la rive, à la clôture"
+      },
+      {
+       "m2": 159,
+       "centre": [
+        194,
+        174
+       ],
+       "boite": [
+        185,
+        163,
+        204,
+        183
+       ],
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.5,
+       "decision": null,
+       "nom": null
+      }
+     ],
+     "par_chemin": {
+      "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
+      "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 31.8,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 78.0,
       "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 35.0,
       "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
       "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
@@ -1294,7 +1056,7 @@
       "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 2.0,
       "tour de la ferme, de (168 ; 182) à (164 ; 160)": 44.4,
       "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
-      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 98.9,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 100.0,
       "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
       "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
       "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
@@ -1302,74 +1064,40 @@
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      5803,
-      274,
-      180
+      6068,
+      270,
+      181
      ],
-     "total": 6407,
-     "part": 52.4
+     "total": 6600,
+     "part": 54.0
     }
    },
    "winter": {
-    "praticable": 12226,
+    "praticable": 12232,
     "rien_a_faire": {
-     "vrai": 87.5,
-     "vrai_a_l_ouest": 70.7,
-     "avec_repetes": 85.3,
-     "tout_compte": 79.5,
-     "avec_insectes_du_jeu": 87.5,
-     "avec_insectes_du_plan": 87.5,
+     "vrai": 89.6,
+     "vrai_a_l_ouest": 74.2,
+     "avec_repetes": 87.4,
+     "tout_compte": 81.5,
+     "avec_insectes_du_jeu": 89.6,
+     "avec_insectes_du_plan": 89.6,
      "grands_vides": [
       {
-       "m2": 8000,
+       "m2": 10627,
        "centre": [
-        265,
-        173
+        239,
+        174
        ],
        "boite": [
-        177,
+        130,
         138,
         334,
         204
        ],
        "chemin": "chemin des Champs",
        "au_chemin": 0.0,
-       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui",
+       "decision": "rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui. À l'ouest, le pré des laitières se compte avec: on y va chaque jour nourrir cinq bêtes, mais c'est un seul et même geste",
        "nom": "tout l'est"
-      },
-      {
-       "m2": 2217,
-       "centre": [
-        153,
-        180
-       ],
-       "boite": [
-        130,
-        145,
-        189,
-        204
-       ],
-       "chemin": "tour de la ferme",
-       "au_chemin": 0.0,
-       "decision": "gardé: on y va chaque jour nourrir cinq bêtes, Comtesse tout au sud, mais les nourrir est un seul et même geste, donc le pré compte vide",
-       "nom": "le pré des laitières"
-      },
-      {
-       "m2": 216,
-       "centre": [
-        192,
-        177
-       ],
-       "boite": [
-        185,
-        163,
-        204,
-        189
-       ],
-       "chemin": "tour de la ferme",
-       "au_chemin": 0.0,
-       "decision": null,
-       "nom": null
       },
       {
        "m2": 165,
@@ -1389,19 +1117,19 @@
        "nom": "la rive, à la clôture"
       },
       {
-       "m2": 87,
+       "m2": 159,
        "centre": [
-        207,
-        142
+        194,
+        174
        ],
        "boite": [
-        200,
-        139,
-        215,
-        147
+        185,
+        163,
+        204,
+        183
        ],
-       "chemin": "chemin du Ponton",
-       "au_chemin": 9.0,
+       "chemin": "tour de la ferme",
+       "au_chemin": 0.5,
        "decision": null,
        "nom": null
       }
@@ -1409,7 +1137,7 @@
      "par_chemin": {
       "vieille route, de (182.5 ; 140) à (182.5 ; 150)": 42.1,
       "vieille route, de (182.5 ; 150) à (182.5 ; 183)": 31.8,
-      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 48.0,
+      "vieille route, de (182.5 ; 183) à (182.5 ; 197)": 80.0,
       "tour de la ferme, de (182.5 ; 150) à (198 ; 159)": 45.0,
       "tour de la ferme, de (198 ; 159) à (198 ; 167)": 100.0,
       "tour de la ferme, de (198 ; 167) à (198 ; 184)": 58.3,
@@ -1417,7 +1145,7 @@
       "tour de la ferme, de (182.5 ; 183) à (168 ; 182)": 52.0,
       "tour de la ferme, de (168 ; 182) à (164 ; 160)": 48.6,
       "tour de la ferme, de (164 ; 160) à (182.5 ; 150)": 17.4,
-      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 98.9,
+      "chemin des Champs, de (198 ; 159) à (226 ; 160)": 100.0,
       "chemin des Champs, de (226 ; 160) à (264 ; 158)": 100.0,
       "chemin des Champs, de (264 ; 158) à (302 ; 156)": 100.0,
       "chemin des Champs, de (302 ; 156) à (316 ; 151)": 100.0
@@ -1425,12 +1153,12 @@
     },
     "rien_a_voir_ni_a_faire": {
      "plus_grand_vide": [
-      5803,
-      274,
-      180
+      6068,
+      270,
+      181
      ],
-     "total": 6407,
-     "part": 52.4
+     "total": 6600,
+     "part": 54.0
     }
    }
   }
