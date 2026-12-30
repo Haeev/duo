@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 389 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 390 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -247,7 +247,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `angle-de-caisse` | Angle de caisse | structure | 0,14 x 0,14 x 2,15 | 1 x 1 | - | 0 | 0 |
 | `arche-du-porche` | Arche du porche | structure | 7,16 x 0,31 x 6,62 | 8 x 1 | - | 0 | 0 |
 | `ascenseur-a-grille` | Ascenseur à grille | structure | 1,94 x 0,8 x 2,81 | 2 x 1 | - | 0 | 0 |
-| `bordure-de-carre` | Bordure de carré | structure | 1 x 0,07 x 0,18 | 1 x 1 | - | 33 | 0 |
+| `bordure-de-carre` | Bordure de carré | structure | 1 x 0,07 x 0,18 | 1 x 1 | - | 23 | 0 |
 | `bouche-de-tunnel` | Sortie du tunnel | structure | 5 x 0,8 x 1,25 | 5 x 1 | passage | 1 | 0 |
 | `cloche` | Cloche | structure | 1 x 1 x 1,74 | 1 x 1 | - | 1 | 0 |
 | `colonne-de-marbre` | Colonne de marbre | structure | 0,8 x 0,8 x 3,6 | 1 x 1 | - | 0 | 0 |
@@ -352,6 +352,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `wagon-oublie` | Wagon oublié | exterieur | 6,45 x 2,8 x 3,31 | 7 x 3 | - | 1 | 0 |
 | `bouche-d-egout` | Bouche d'égout | pose-au-sol | 0,9 x 0,58 x 0,16 | 1 x 1 | - | 0 | 0 |
 | `grille-d-arbre` | Grille d'arbre | pose-au-sol | 1,6 x 1,6 x 0,03 | 2 x 2 | - | 0 | 0 |
+| `planche-de-jardin` | Planche de jardin | pose-au-sol | 3 x 2 x 0,18 | 3 x 2 | - | 1 | 0 |
 | `planche-de-quilles` | Planche de quilles | pose-au-sol | 4,8 x 1,41 x 0,07 | 5 x 2 | - | 1 | 0 |
 | `voie-de-tunnel` | Voie ferrée | pose-au-sol | 2,41 x 4 x 0,09 | 3 x 4 | - | 8 | 0 |
 | `banderole` | Banderole | fete | 3,93 x 0,13 x 3,2 | 4 x 1 | - | 2 | 0 |

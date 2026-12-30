@@ -772,7 +772,33 @@ def _bordure_carre(s: Atelier, ctx: Contexte) -> dict:
     return {}
 
 
-OUVRAGES_JARDIN = {"portillon": _portillon, "cabane-outils": _cabane_outils, "epouvantail": _epouvantail, "bordure-carre": _bordure_carre}
+def _planche_de_jardin(s: Atelier, ctx: Contexte) -> dict:
+    """Planche de jardin de 3 x 2 m, d'une pièce: la terre bêchée, pleine jusqu'aux planches et dans les
+    coins, et ses bordures de 15 cm (dix planches d'un mètre bout à bout), piquets côté terre."""
+    bois, clair, terre = ctx.tons("bois_meuble"), ctx.tons("bois_clair"), ctx.tons("terre_billon")
+    dx, dz, e = 1.5, 1.0, 0.024
+    # Terre: 5 cm au-dessus du sol, dont les bords peints sont bombés de 3,5 cm: elle les couvre; ce qui y est planté garde le pied dedans.
+    boite(s, -dx + e + 0.001, dx - e - 0.001, 0.0, 0.05, -dz + e + 0.001, dz - e - 0.001, "terre", terre[1], tremble=0.0, dessus=ctx.un("terre_billon_dessus"))
+    for signe in (-1, 1):
+        # Longs côtés: d'un coin à l'autre. Petits côtés: pris entre les deux.
+        z0, z1 = sorted((signe * dz, signe * (dz - e)))
+        for k in range(3):
+            boite(s, -dx + k + 0.001, -dx + k + 0.999, 0.0, 0.15, z0, z1, "bois", clair[(k + (signe > 0)) % len(clair)], tremble=0.0)
+        x0, x1 = sorted((signe * dx, signe * (dx - e)))
+        long = dz - e - 0.001
+        for k in range(2):
+            boite(s, x0, x1, 0.0, 0.15, -long + k * long + 0.001, k * long - 0.001, "bois", clair[(k + 2 + (signe > 0)) % len(clair)], tremble=0.0)
+        p = 0.0015
+        # Un piquet à chaque bout et à chaque joint, côté terre.
+        for cx in (-1.42, -0.5, 0.5, 1.42):
+            a, b = sorted((signe * (dz - e - p), signe * (dz - e - p - 0.04)))
+            boite(s, cx - 0.02, cx + 0.02, 0.051, 0.18, a, b, "bois", bois[1], tremble=0.0)
+        a, b = sorted((signe * (dx - e - p), signe * (dx - e - p - 0.04)))
+        boite(s, a, b, 0.051, 0.18, -0.02, 0.02, "bois", bois[1], tremble=0.0)
+    return {}
+
+
+OUVRAGES_JARDIN = {"planche-de-jardin": _planche_de_jardin, "portillon": _portillon, "cabane-outils": _cabane_outils, "epouvantail": _epouvantail, "bordure-carre": _bordure_carre}
 
 
 def _meuble(sorte: str, entree: dict, ctx: Contexte, graine: float, vide: bool) -> tuple[Atelier, dict]:
