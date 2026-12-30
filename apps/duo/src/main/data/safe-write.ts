@@ -2,7 +2,7 @@
 // secours `.bak`, renommage atomique. Une file par fichier: jamais deux
 // écritures concurrentes du même fichier. Reprises courtes sur les erreurs
 // passagères de Windows (antivirus, indexeur).
-import fs, { constants } from 'node:fs';
+import fs, { constants, createReadStream } from 'node:fs';
 import { copyFile, mkdir, open, readFile, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import * as v from 'valibot';
@@ -169,6 +169,34 @@ export function abandon(work: Promise<unknown>): void {
 export function watch<T>(work: Promise<T>): Promise<T> {
   abandon(work);
   return work;
+}
+
+/**
+ * Relit `file` en entier. Une lecture muette ne finit pas d'elle-même: sans un octet pendant `stallMs`,
+ * le disque ne répond pas. Lente, elle a tout son temps.
+ */
+export async function readWhole(
+  file: string,
+  stallMs: number,
+  take: (chunk: Buffer) => void,
+): Promise<void> {
+  const stream = createReadStream(file);
+  const stuck = Promise.withResolvers<never>();
+  const timer = setTimeout(() => {
+    stuck.reject(noAnswer());
+    stream.destroy();
+  }, stallMs);
+  const read = async (): Promise<void> => {
+    for await (const chunk of stream) {
+      timer.refresh();
+      take(chunk as Buffer);
+    }
+  };
+  try {
+    await Promise.race([stuck.promise, watch(read())]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /**
