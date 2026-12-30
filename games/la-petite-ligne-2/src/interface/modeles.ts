@@ -10,6 +10,7 @@ import type { Stack } from '../etat/joueur';
 import type { Aim } from '../simulation/briques/types';
 import { brickView } from '../simulation/briques/visee';
 import { groundAimId } from '../simulation/briques/ramasser';
+import { calendarOf } from '../simulation/monde/calendrier';
 import { findProp } from '../simulation/noyau/obstacles';
 import { resourceOf } from '../simulation/outils/ressources';
 import { stackLimit } from '../simulation/sac/inventaire';
@@ -28,7 +29,6 @@ export const NEEDS: readonly NeedId[] = ['hunger', 'sleep', 'hygiene'];
 
 export interface ClockModel {
   readonly time: string;
-  readonly day: string;
   readonly night: boolean;
   readonly canSleep: boolean;
   /** Avancement du jour, de 0 (aube) à 1 (crépuscule), pour l'astre du cadran. */
@@ -44,6 +44,15 @@ export function formatClock(minutes: number): string {
   return `${h}${NBSP}h${NBSP}${m.toString().padStart(2, '0')}`;
 }
 
+/** « 13 de l'hiver », « 1er du printemps »: la date de ce jour, dans sa saison. */
+export function seasonDate(content: Content, day: number): string {
+  const { season, dayOfSeason } = calendarOf(content, day);
+  return fill(TEXTS.clock.date, {
+    jour: dayOfSeason === 1 ? TEXTS.clock.firstDay : dayOfSeason,
+    saison: TEXTS.clock.seasons[season],
+  });
+}
+
 export function clockModel(
   world: ReadonlyWorld,
   local: PlayerIndex,
@@ -55,7 +64,6 @@ export function clockModel(
   const arc = night ? 1 : (minutes - tuning.nightUntil) / span;
   return {
     time: formatClock(minutes),
-    day: fill(TEXTS.clock.day, { n: world.common.day }),
     night,
     canSleep: minutes >= tuning.sleepFrom || minutes < tuning.nightUntil,
     arc: Math.max(0, Math.min(1, arc)),
@@ -215,7 +223,12 @@ export type PromptModel =
     };
 
 /** Le texte d'un refus; une ressource prise dit le sien (`takenText`) si sa fiche en a un. */
-export function aimRefusal(content: Content, world: ReadonlyWorld, id: string, refusal: string): string {
+export function aimRefusal(
+  content: Content,
+  world: ReadonlyWorld,
+  id: string,
+  refusal: string,
+): string {
   const fallback = refusalText(refusal);
   if (refusal !== 'not-yet-back') return fallback;
   const place = content.places[world.common.place];
@@ -224,7 +237,10 @@ export function aimRefusal(content: Content, world: ReadonlyWorld, id: string, r
   const prop = findProp(place, state, id);
   const brick = content.props[prop?.type ?? '']?.bricks.find((b) => b.brick === 'harvest');
   if (prop === null || brick === undefined) return fallback;
-  const resource = resourceOf({ content, world }, { ...brickView(state, prop, brick), params: brick });
+  const resource = resourceOf(
+    { content, world },
+    { ...brickView(state, prop, brick), params: brick },
+  );
   return resource?.takenText ?? fallback;
 }
 
