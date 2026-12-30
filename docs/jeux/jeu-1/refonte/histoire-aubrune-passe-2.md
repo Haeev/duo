@@ -158,7 +158,7 @@ Par rapport à la première version, beaucoup de coupes sont abandonnées: une �
 | 35 | veillee | modifiée | la nuit (3.6) | A voit, B éclaire | trois arrivées | `s/l-autorail-creme`, un événement neuf, T1 puis T2 |
 | 36 | matin | modifiée | une réplique selon la nuit | | | `d/firmin-apres`, T2 |
 | 37 | troisieme-lettre | gardée | | | | |
-| 38 | depart | modifiée | une réplique selon qui tient la lanterne | | | `s/en-voiture`, T2 |
+| 38 | depart | modifiée | une réplique selon qui tient la lanterne; Firmin prête le registre | | | `s/en-voiture`, T2 |
 | + | la-garde | **neuve** | décision: qui lève la lanterne après vous (4.1) | chacun propose | le désaccord attend, on peut partir quand même | `q3` (dernier chapitre), `d/firmin-garde`, T2 |
 
 ### 2.4 Durée (estimation, à mesurer)
@@ -246,7 +246,8 @@ Le carnet n'affiche la version de l'autre qu'une fois la déduction faite. Il di
 - JEANNE (après une minute, à A): Firmin, il t'a dit qui était pas dans le train ? Non ? Alors dis au moins qu'il manquait quelqu'un.
 - JEANNE (après une minute, à B): Ambroise, il fait jamais rien sans un papier. Il te l'a pas dit ? Il le dit à tout le monde.
 - JEANNE: Donc il a pas menti, l'un. Et il a pas menti, l'autre. ... J'ai perdu mon pari contre personne.
-- JEANNE: Mais y en a un qui a gardé un bout pour lui. Et quelqu'un a tout vu, cette nuit-là. Forcément. Un train, ça se regarde.
+- JEANNE: Mais y en a un qui a gardé un bout pour lui. Un ordre de qui ?
+- JEANNE: Et quelqu'un a tout vu, cette nuit-là. Forcément. Un train, ça se regarde.
 - NARRATION (A): Tu lèves les yeux vers la rue. Des volets clos, partout. Presque partout.
 - NARRATION (B): Au bout de la Grand-Route, un rideau vient de retomber.
 
@@ -274,7 +275,7 @@ Puis toute la confidence livrée, sans une coupe: l'ordre de la Compagnie, « on
 - Choix: « Pourquoi as-tu fait ça ? » ou « Tu as gardé l'ordre ? »
 - AMBROISE (pourquoi): Bonne journée.
 - AMBROISE (l'ordre, livrée): Dans le boîtier de ma première pendule. On ne jette pas une faute: on la range.
-- NARRATION: Une feuille pliée en quatre. « Avancer d'une minute. Exécution immédiate. » Au bas, il laisse son pouce sur la signature.
+- NARRATION: Une feuille pliée en quatre. « Avancer d'une minute. Exécution immédiate. » Un tampon, une date, une signature illisible.
 
 Suivent ses répliques livrées: « ... Honorine. Évidemment. », « J'étais régleur, pas héros. », « Une minute d'obéissance. Je la regrette depuis trente ans. », et la clé dans sa poche. Le calcul des seize millions de minutes devient un souvenir, dit après le premier train, quand on a le droit d'en rire.
 
@@ -284,7 +285,7 @@ Firmin garde tout, du « mauvais bonhomme » à l'échelle (« On n'a pas besoin
 
 - NARRATION: Il lit. Il relit. Son doigt suit la ligne, s'arrête sur « une minute », et n'avance plus.
 
-Le pouce d'Ambroise laisse la question du nom ouverte sans mentir (9.2).
+« Un ordre de qui ? » reste sans réponse à Aubrune: c'est voulu, la réponse appartient à Hautefonte (9.2).
 
 ### 3.4 Le registre de la cave (`s/la-trappe`, étapes `trappe` et `registre`)
 
@@ -600,6 +601,7 @@ Les deux disent la même chose, aucune option n'est mauvaise, le désaccord atte
 - AMBROISE (dans la pendule): Elle est là, derrière la vitre. Je la vois tous les matins. Je préfère la voir que la savoir.
 - MARTHE (registre reposé): Firmin descend chez vous le jeudi. Il remonte avec de l'encre aux doigts. Je n'ai rien vu.
 - SOLANGE (registre porté): Firmin tient un livre, au guichet. Il tourne la page dès qu'on approche. Mauvais acteur.
+- FIRMIN (départ, dans les deux cas): Le registre. Je vous le prête. J'ai laissé la dernière ligne en blanc: vous me direz.
 - NARRATION (départ, Firmin seul): Au bout du quai, une lumière. Elle monte d'un coup, puis elle ne bouge plus.
 - NARRATION (départ, à deux): Deux lumières: une au quai, une à la barrière. Elles ne montent pas ensemble. Ambroise était en avance.
 
@@ -611,13 +613,15 @@ Les deux disent la même chose, aucune option n'est mauvaise, le désaccord atte
 |---|---|---|
 | ardoise | Hautefonte, `ecriture-de-nuit`, un joueur à Aubier | « Chez nous, on écrit "passé". » ou « Nous, on avait écrit "vent". On a appris depuis. » |
 | ardoise | Combe, Anatole (il passe chaque nuit) | « J'ai lu votre ardoise, en passant. L'orthographe était bonne. » |
-| registre porté | Hautefonte, `ecriture-de-nuit` | « Dans une cave » devient « Au guichet de notre halte » |
-| photo `courte` | Hautefonte, conseil, manche 2 | TARRIDE: « Il en manque deux morceaux. » / {moitié}: « Il était plus long que notre cadre. C'est ça, la preuve. » |
-| photo `longue` | Hautefonte, conseil, manche 2 | TARRIDE: « C'est flou. » / {moitié}: « Un reflet ne bouge pas. Celui-là avançait. » |
+| registre porté | Hautefonte, `ecriture-de-nuit` | « Dans une cave » devient « Au guichet de notre halte ». La passe 2 bis d'Hautefonte y fait tenir le registre en main: où qu'il soit resté, Firmin le prête au départ (`en-voiture`) |
+| photo `courte` | Hautefonte, `piece-photo`, le mot de Lucie | « Je ris, mais bon. Il en manque deux morceaux: c'était plus long que mon cadre. » |
+| photo `longue` | Hautefonte, `piece-photo`, le mot de Lucie | « Je ris, mais bon. C'est flou. Un reflet ne bouge pas. Ça, ça avançait. » |
+| feuille au tableau | Hautefonte, `ecriture-de-nuit`, un joueur puis Aubier | « On a un ordre de 1987 au mur. La signature est illisible. » / AUBIER: « Cas fréquent. Je note: illisible, mais affichée. » |
+| feuille dans la pendule | même étape | « On a un ordre de 1987 dans une pendule. La signature est illisible. » / AUBIER: « Dans une pendule. Cas rare. Je note l'heure. » |
 | arrivée `hesite` ou `tard` | Hautefonte, `terminus-pour-vous`, Anatole | « Ici, pas besoin de lanterne. ... Je dis ça sans arrière-pensée. » |
 | lanterne à deux | Combe, D-30, Firmin | « Ambroise garde la barrière. On ne se regarde pas: on regarde la voie. » |
 
-La feuille n'a pas de rappel à Hautefonte tant que son auteur n'est pas décidé (9.2). Émile ne sait rien de l'ardoise: Firmin et lui ne s'écrivent pas avant Combe.
+Ces deux répliques sur la feuille ne disent ni que Corbière l'a écrite, ni qu'il la connaît. Émile ne sait rien de l'ardoise: Firmin et lui ne s'écrivent pas avant Combe.
 
 ### 4.4 Les réconciliations dans les emplois du temps
 
@@ -885,7 +889,7 @@ Ne change pas: 4.1 (sens et horaire du 5 h 12), 6.4, CA-19 (prix des œufs), CA-
 ## 9. Ce que je n'ai pas tranché
 
 1. **Les 150 € de cuisine avant le récit d'Honorine** (D21). *Recommandation*: ne pas y toucher, demander en séance si l'attente a gêné.
-2. **Le nom sur la feuille de 1987.** À décider avec Hautefonte. Le pouce d'Ambroise laisse tout possible; dans le jeu livré, l'ordre est « signé, tamponné, daté », et cette réplique reste. *Recommandation*: si Corbière en est l'auteur, son aveu à Hautefonte doit le dire, et le pouce se lève sur « A. C. ». Sinon, Hautefonte nomme quelqu'un d'autre. Ne pas laisser la question sans réponse.
+2. **Le nom sur la feuille de 1987.** Illisible à Aubrune (décision de la conversation maître): Hautefonte doit répondre à « Un ordre de qui ? ». Or sa passe 2 bis (commit 1d1b814b80d6) ne parle nulle part de l'ordre d'avancer la pendule: Corbière y avoue la suppression du train, pas la minute. *Recommandation*: une réplique dans son aveu, ou un autre nom, avant de produire l'un des deux chapitres. Sinon, la question reste en l'air.
 3. **Le trajet du 5 h 12** (3.6): à confirmer par les auteurs des trois chapitres avant d'écrire la réplique d'Anatole sur le tunnel.
 4. **Ouvrir « Les lettres en retard » dès l'acte 2.** *Recommandation*: non, dans cette passe. La sixième lettre a besoin de la cave, et le souper en prépare déjà l'effet.
 5. **Donner un passé aux deux joueurs**: Odette demanderait à chacun ce qu'il a laissé, et le répéterait à l'autre. *Recommandation*: en parler au client; cela touche à leurs personnages, pas à l'intrigue.
@@ -903,12 +907,12 @@ Ne change pas: 4.1 (sens et horaire du 5 h 12), 6.4, CA-19 (prix des œufs), CA-
 | A04 | corrigé | la grille ne sert plus de passage; indice du rail (3.9, la guérite) |
 | A05 | corrigé en partie | réplique coupée, trois papiers dont les signes se recoupent (3.4). Gardé: on soupçonne Firmin tôt, la cave apporte la preuve |
 | A06 | corrigé | le souper ne dit plus ni Émile, ni gardes; les lettres ne sont pas avancées (3.2, 9.4) |
-| A07 | à décider | répliques de Jeanne et de Corbière retirées; décision avec Hautefonte (9.2) |
+| A07 | corrigé ici, à finir à Hautefonte | signature illisible, « Un ordre de qui ? » gardé, plus rien n'attribue la feuille à Corbière (3.3, 4.3). La réponse manque encore à Hautefonte (9.2) |
 | A08 | corrigé, à vérifier | repères de l'ouest; planche à la caméra requise (3.6, 9.7) |
 | A09 | corrigé | première nuit vague comme aujourd'hui; plus de question à la cachette |
 | A10 | corrigé | Firmin accuse un geste, pas une maladresse (3.3) |
 | A11 | corrigé | présence bornée à une nuit (3.9) |
-| A12 | corrigé | photo au conseil, remarque d'Anatole (4.3) |
+| A12 | corrigé | mot de Lucie selon la photo, remarque d'Anatole (4.3); le conseil d'Hautefonte, récrit, n'emploie plus la photo |
 | A13 | corrigé | 39 devient 33, même définition; liste en 2 |
 | A14 | corrigé | B seul voit quand fermer, durée tirée (3.5) |
 | A15 | corrigé | texte de fin changé, Honorine interroge l'autre (2.2, 3.3); pas compté dans les huit |
