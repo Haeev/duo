@@ -19,7 +19,7 @@
  * (`controlerArbres`, réglages `ARBRES`), sur la carte fabriquée en mémoire, `--json` compris.
  * Règle `arbre` (erreur): tronc hors de la carte, dans l'annexe des intérieurs, dans l'eau, sur un
  * ouvrage ou des marches, dans une clôture, un muret, une palissade, un portillon, un bâtiment ou un
- * mur de soutènement, sur une chaussée ou des rails. Règle `arbre-pied` (alerte): son pied mord l'un
+ * mur de soutènement, dans un repère du plan, sur une chaussée ou des rails. Règle `arbre-pied` (alerte): son pied mord l'un
  * d'eux ou un meuble. Règle `arbre-pave` (alerte): tronc ou pied sur le pavé sans grille d'arbre. Les essences sont les modèles de la famille
  * `arbre` du manifeste des décors. Une incohérence voulue s'accepte dans
  * `donnees-src/lieux/<lieu>/plan/dehors/exceptions.json`:
@@ -31,6 +31,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as v from 'valibot';
+import { LANDMARK_LOOKS } from '../src/rendu/lieu/reglages-files.ts';
 import { fabriquer } from './lieu/chaine.ts';
 import {
   controlerLieu,
@@ -154,6 +155,10 @@ export interface CarteArbres {
   readonly buildings?: Readonly<Record<string, { readonly rect: Rect; readonly door?: unknown }>>;
   /** Cases (y * largeur + x) d'un mur de soutènement, que la carte peint en `talus`. */
   readonly soutenements?: ReadonlySet<number>;
+  /** Les repères du plan; ceux d'un modèle livré occupent le sol. */
+  readonly landmarks?: Readonly<
+    Record<string, { readonly x: number; readonly y: number; readonly kind?: string }>
+  >;
   readonly objects: readonly {
     readonly id: string;
     readonly type: string;
@@ -263,6 +268,24 @@ function sansGene(fiche: FicheArbre, tailles: ReadonlyMap<string, Taille>): bool
   );
 }
 
+/**
+ * L'emprise au sol d'un repère. Son cap se calcule au rendu: `coeur` est le carré qu'il couvre quel
+ * que soit ce cap (petit côté du modèle), `tour` celui qu'il ne dépasse pas (grand côté).
+ */
+function reperes(
+  carte: CarteArbres,
+  tailles: ReadonlyMap<string, Taille>,
+): { id: string; coeur: Rect; tour: Rect }[] {
+  return Object.entries(carte.landmarks ?? {}).flatMap(([id, { x, y, kind }]) => {
+    const taille = tailles.get(LANDMARK_LOOKS[kind ?? '']?.model ?? '');
+    if (taille === undefined) return [];
+    const carre = (cote: number): Rect => ({ x: x - cote / 2, y: y - cote / 2, w: cote, h: cote });
+    return [
+      { id, coeur: carre(Math.min(taille.w, taille.h)), tour: carre(Math.max(taille.w, taille.h)) },
+    ];
+  });
+}
+
 /** Ce que touche le pied d'un arbre; vide: il tient. */
 function gene(
   carte: CarteArbres,
@@ -286,6 +309,8 @@ function gene(
   const rail = surRails(carte, arbre.x, arbre.y, Math.max(w, h) / 2);
   if (rail !== null) touche.add(`les rails de « ${rail} »`);
   for (const [id, b] of murs(carte)) if (croise(pied, b)) touche.add(`le mur de « ${id} »`);
+  for (const r of reperes(carte, tailles))
+    if (croise(pied, r.tour)) touche.add(`le repère « ${r.id} »`);
   for (const o of carte.objects) {
     if (o.id === arbre.id) continue;
     const fiche = fiches.get(o.type);
@@ -339,6 +364,7 @@ export function controlerArbres(
 ): DiagnosticArbre[] {
   const nature = natures(carte);
   const batis = murs(carte);
+  const marques = reperes(carte, tailles);
   const out: DiagnosticArbre[] = [];
   for (const o of carte.objects) {
     if (!essences.has(fiches.get(o.type)?.model ?? '')) continue;
@@ -353,6 +379,7 @@ export function controlerArbres(
     const rail = surRails(carte, x, y);
     const bati = batis.find(([, r]) => croise({ x, y, w: 0, h: 0 }, r));
     const interdit = ARBRES.interdits[sol];
+    const repere = marques.find((r) => contient(r.coeur, x, y));
     const cloture = carte.objects.find((c) => {
       const fiche = fiches.get(c.type);
       return (
@@ -364,6 +391,7 @@ export function controlerArbres(
     if (x < 0 || y < 0 || x >= carte.width || y >= carte.height) mal('tronc hors de la carte');
     else if (rail !== null) mal(`tronc sur les rails de « ${rail} »`);
     else if (bati !== undefined) mal(`tronc dans le bâtiment « ${bati[0]} »`);
+    else if (repere !== undefined) mal(`tronc dans le repère « ${repere.id} »`);
     else if (interdit !== undefined) mal(`tronc ${interdit} (${sol})`);
     else if (cloture !== undefined) mal(`tronc dans la clôture « ${cloture.id} »`);
     else if (soutenu(carte, x, y)) mal('tronc dans un mur de soutènement');
