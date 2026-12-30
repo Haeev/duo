@@ -1,12 +1,15 @@
 // L'avis d'une scène (`.scene-missed`) dans le vrai jeu: trois lignes au plus à toute largeur, et il ne
 // croise ni l'horloge, ni les besoins, ni le souffle, ni le rappel, ni la fête, ni la carte des consignes,
 // ni la barre, ni le personnage (QE07, VN03, VN04). Avec les plus longs textes que le jeu compose.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { settle } from '../aides-e2e/contenu';
 import { startDuo } from '../aides-e2e/duo';
-import { crossings, pin, scaleTo, type Part } from '../aides-e2e/haut-de-lecran';
+import { prepareNoticeSaves } from '../aides-e2e/preparer';
+import { crossings, hiddenBy, pin, scaleTo, type Part } from '../aides-e2e/haut-de-lecran';
 
 const DATE = 'rendez-vous l’an prochain, le\u00a013 de l’automne (jour\u00a0111), à\u00a010\u00a0h';
+test.beforeAll(prepareNoticeSaves);
+
 /** Les titres et consignes les plus longs des scènes à heure, et un prénom de douze lettres. */
 const LONGEST = {
   bloque:
@@ -68,6 +71,7 @@ test('l’avis d’une scène tient en trois lignes et ne couvre rien', async ({
                 value: (c: string, force?: boolean) =>
                   c === 'lpl-ui--scene' ? on : toggle(c, force),
               });
+              node.dataset.place = on ? 'haut' : 'bas';
               node.textContent = said;
               const style = getComputedStyle(node);
               const inner =
@@ -93,3 +97,59 @@ test('l’avis d’une scène tient en trois lignes et ne couvre rien', async ({
   expect(duo.errors).toEqual([]);
   await duo.close();
 });
+
+// Le vrai avis, posé par le jeu, au milieu du bourg réuni sur le quai: aucune tête cachée, ni joueur ni
+// habitant, et rien d'affiché dessous (A3, EL04).
+for (const { save, at, says } of [
+  // Tout près du quai, le dernier appel ne court qu'une demi-heure de jeu après la fermeture.
+  { save: 'avis-rangee', at: 1236, says: /L'appel du registre.*Finissez/ },
+  { save: 'avis-manquee', at: 1141, says: /Ni vote, ni clôture, ni récompense/ },
+])
+  for (const zoom of [1, 1.15])
+    test(`${save} x${String(zoom)}: l’avis ne cache aucune tête`, async ({ browser }) => {
+      test.setTimeout(240_000);
+      const size = (page: Page): Promise<void> => page.setViewportSize({ width: 960, height: 540 });
+      const duo = await startDuo(browser, `${save}-${String(zoom)}`, {
+        save,
+        onHostPage: size,
+        onGuestPage: size,
+      });
+      await Promise.all([duo.host.untilLit(), duo.guest.untilLit()]);
+      for (const side of [duo.host, duo.guest]) await scaleTo(side, zoom);
+      await duo.setMinutes(at);
+      for (const [side, who] of [
+        [duo.host, 'hote'],
+        [duo.guest, 'invite'],
+      ] as const) {
+        const notice = side.game().locator('.lpl-ui > .scene-missed:not([hidden])');
+        await expect(notice).toHaveText(says, { timeout: 40_000 });
+        const over = await hiddenBy(side, '.lpl-ui > .scene-missed', [
+          '.lpl-ui > .hud-clock',
+          '.lpl-ui > .needs',
+          '.lpl-ui > .stamina',
+          '.lpl-ui > .decision-rappel',
+          '.lpl-ui > .annonce',
+          '.scene-layer > .scene-card',
+        ]);
+        const lines = await side.game().evaluate(() => {
+          const node = document.querySelector<HTMLElement>('.lpl-ui > .scene-missed');
+          if (node === null) return 99;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          return new Set([...range.getClientRects()].map((r) => Math.round(r.bottom))).size;
+        });
+        expect(lines, `${who}: lignes`).toBeLessThanOrEqual(3);
+        // La bulle d'action peut paraître pendant la lecture: elle passe devant.
+        const [below, above] = await side.game().evaluate(() =>
+          ['.scene-missed', '.prompt'].map((css) => {
+            const node = document.querySelector(`.lpl-ui > ${css}`);
+            return node === null ? NaN : Number(getComputedStyle(node).zIndex);
+          }),
+        );
+        expect(below).toBeLessThan(above ?? NaN);
+        await side.shot(`${save}-${String(zoom)}-${who}`);
+        expect(over, who).toEqual([]);
+      }
+      expect(duo.errors).toEqual([]);
+      await duo.close();
+    });

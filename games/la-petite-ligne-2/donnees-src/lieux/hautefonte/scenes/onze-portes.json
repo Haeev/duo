@@ -1,18 +1,20 @@
 {
   "schema": 1,
   "id": "onze-portes",
-  "title": "Onze portes",
+  "title": "Le couloir du cinquième",
   "together": false,
   "roles": {
     "a": "Aux portes",
     "b": "Au plan mural"
   },
+  "draw": true,
   "trigger": {
     "at": null,
     "when": [
       {
         "type": "remembered",
-        "key": "hautefonte.acte1.escalier"
+        "key": "hautefonte.acte1.escalier",
+        "equals": "ouvert"
       },
       {
         "type": "reach",
@@ -25,9 +27,20 @@
   },
   "beats": [
     {
+      "do": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.acte1.onze-portes",
+          "value": "ouvert",
+          "by": "duo"
+        }
+      ]
+    },
+    {
       "do": "say",
       "who": "narrator",
-      "text": "L'étage 5. Onze portes, une poussière dorée, le bruit d'une horloge qui hésite. À la dernière, une lumière.",
+      "text": "L'étage 5. Un long couloir, une poussière dorée, le bruit d'une horloge qui hésite. Tout au bout, une lumière.",
       "emote": null,
       "sound": "Tic... tac... tic...",
       "to": "both",
@@ -36,7 +49,7 @@
     {
       "do": "say",
       "who": "narrator",
-      "text": "Aux portes, un doigt compte: 501, 502... jusqu'au bout du couloir. Le compte se dit à l'autre.",
+      "text": "Les numéros se lisent par les portes ouvertes, 501, 502... Va jusqu'au bout du couloir, et dis ton compte à voix haute.",
       "emote": null,
       "sound": null,
       "to": "a",
@@ -45,25 +58,91 @@
     {
       "do": "say",
       "who": "narrator",
-      "text": "Un plan mural montre l'étage, bureau par bureau. Le dernier carré porte un numéro. Il se dit à l'autre.",
+      "text": "Un plan mural montre l'étage, bureau par bureau. Dis à voix haute par quel numéro il finit.",
       "emote": null,
       "sound": null,
       "to": "b",
       "seconds": null
     },
     {
-      "do": "say",
-      "who": "a",
-      "text": "Onze portes.",
-      "emote": null,
-      "sound": null,
-      "to": "both",
-      "seconds": null
+      "do": "await",
+      "parts": [
+        {
+          "role": "a",
+          "hint": "Compte les portes en allant au bout du couloir. Combien ?",
+          "done": [
+            {
+              "type": "reach",
+              "point": "couloir-511",
+              "who": "one",
+              "radius": 4
+            }
+          ],
+          "gesture": {
+            "type": "choose",
+            "options": [
+              {
+                "label": "Dix portes",
+                "says": {
+                  "a": "Il en manque une, tout au bout. C'est la seule où la lampe est allumée.",
+                  "b": "Au bout du couloir, un doigt recompte depuis la première porte."
+                }
+              },
+              {
+                "label": "Onze portes"
+              },
+              {
+                "label": "Douze portes",
+                "says": {
+                  "a": "Le mur du fond n'est pas une porte. Il a presque l'air de le regretter.",
+                  "b": "Au bout du couloir, on compte un mur avec les portes."
+                }
+              }
+            ],
+            "answer": 1
+          }
+        },
+        {
+          "role": "b",
+          "hint": "Lis le plan, au mur du bureau 501. Quel est son dernier numéro ?",
+          "done": [
+            {
+              "type": "reach",
+              "point": "palier-cinquieme",
+              "who": "one",
+              "radius": 5.5
+            }
+          ],
+          "gesture": {
+            "type": "choose",
+            "options": [
+              {
+                "label": "510",
+                "says": {
+                  "a": "Sur le palier, un doigt s'arrête un carré trop tôt.",
+                  "b": "Il reste un carré après celui-là."
+                }
+              },
+              {
+                "label": "511"
+              },
+              {
+                "label": "512",
+                "says": {
+                  "a": "Sur le palier, on cherche un carré que le plan n'a pas.",
+                  "b": "Après le 511, le dessinateur a tracé un mur."
+                }
+              }
+            ],
+            "answer": 1
+          }
+        }
+      ]
     },
     {
       "do": "say",
-      "who": "b",
-      "text": "Et le plan s'arrête au 511.",
+      "who": "narrator",
+      "text": "Onze portes, et le plan s'arrête au 511. Pour le bureau 512, il manque une porte.",
       "emote": "question",
       "sound": null,
       "to": "both",

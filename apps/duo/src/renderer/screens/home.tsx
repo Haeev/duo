@@ -212,7 +212,9 @@ function NewerBroken({
       <p id={id} class="petit" role="status" data-testid={id}>
         {playable
           ? t.abime.recente(game.name, game.version, mending)
-          : t.abime.recenteEnRoute(game.name)}{' '}
+          : game.update?.kind === 'failed'
+            ? t.abime.recenteManquee(game.name)
+            : t.abime.recenteEnRoute(game.name)}{' '}
         {t.abime.sauvegardes}
         {game.newerView !== undefined && playable && ` ${explain(game.newerView)}`}
       </p>
@@ -338,6 +340,11 @@ function Library({ state }: { state: AppState }): JSX.Element {
           ))}
         </div>
       )}
+      {state.gamesFolder && state.games.length + broken.length > 0 && (
+        <p class="petit" role="status" data-testid="dossier-des-jeux">
+          {state.gamesFolder === 'unreadable' ? t.bibliotheque.illisible : t.bibliotheque.enLecture}
+        </p>
+      )}
       {state.updateCheck.kind === 'unreachable' && (
         <p class="petit texte-second" data-testid="maj-injoignable">
           {majTextes.injoignable}
@@ -349,12 +356,19 @@ function Library({ state }: { state: AppState }): JSX.Element {
           type="button"
           class="bouton bouton-secondaire"
           data-testid="installer-fichier"
+          aria-disabled={state.importing === true}
+          aria-describedby={state.importing === true ? 'import-en-cours' : undefined}
           onClick={() => {
-            void send('library:install-file', null);
+            if (state.importing !== true) void send('library:install-file', null);
           }}
         >
           {t.bibliotheque.installerFichier}
         </button>
+        {state.importing === true && (
+          <p id="import-en-cours" class="petit" role="status" data-testid="import-en-cours">
+            {t.bibliotheque.controle}
+          </p>
+        )}
       </div>
     </section>
   );
@@ -505,6 +519,19 @@ function BlockedInvitationBanner({
         >
           {t.invitation.rejoindre}
         </button>
+        {(invitation.why === 'disk-full' || invitation.why === 'held') && (
+          <button
+            type="button"
+            class="bouton bouton-secondaire"
+            aria-describedby="invitation-raison"
+            data-testid="invitation-reessayer"
+            onClick={() => {
+              void send('update:retry', null);
+            }}
+          >
+            {t.abime.reessayer}
+          </button>
+        )}
         <button
           type="button"
           class="bouton bouton-secondaire"
@@ -518,7 +545,7 @@ function BlockedInvitationBanner({
   );
 }
 
-function blockedReason({ broken, reason, gameName, from }: BlockedInvitationView): string {
+function blockedReason({ broken, reason, why, gameName, from }: BlockedInvitationView): string {
   if (broken && gameName !== null) {
     const text = reason === 'mending' ? t.abime.invitationRepare : t.abime.invitation;
     return `${text(gameName, from.pseudo)} ${t.abime.sauvegardes}`;
@@ -529,6 +556,18 @@ function blockedReason({ broken, reason, gameName, from }: BlockedInvitationView
     case 'downloading':
       return t.abime.enRoute(gameName, from.pseudo);
     case 'unavailable':
+      switch (why) {
+        case 'disk-full':
+          return t.abime.sansPlace;
+        case 'held':
+          return t.abime.absentTenu;
+        case 'stuck':
+          return t.abime.absentMuet;
+        case 'unsupported':
+          return t.abime.absentDuo(from.pseudo);
+        case undefined:
+          break;
+      }
       return t.abime.indisponible;
     case 'absent':
     case 'broken':

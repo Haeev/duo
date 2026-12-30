@@ -308,7 +308,7 @@ export function feastOpenToDuo(
 }
 
 /** La scène qu'attend cette étape peut encore se jouer aujourd'hui, ou se joue en ce moment. */
-function sceneStillToday(world: ReadonlyWorld, content: Content, scene: SceneDef): boolean {
+export function sceneStillToday(world: ReadonlyWorld, content: Content, scene: SceneDef): boolean {
   return sceneIsOpen(world, scene) || !hoursOver(world, content, scene);
 }
 
@@ -439,6 +439,21 @@ function capital(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** Ce que dit une étape ouverte à ce joueur, au carnet comme au coup d'œil: jamais une heure passée. */
+function askedText(
+  world: ReadonlyWorld,
+  content: Content,
+  player: PlayerIndex,
+  feast: FeastSteps,
+  step: QuestStepDef,
+  place: string,
+): string {
+  if (feast.kind === 'open' && feast.overtime?.step === step.id)
+    return OVERTIME_TEXT.replace('{titre}', feast.overtime.scene.title);
+  const objective = currentObjective(world, content, player, step);
+  return objectiveText(world, content, player, objective, place);
+}
+
 /** Le carnet du joueur: suites ouvertes, la principale d'abord, les finies à la fin. */
 export function journal(
   world: ReadonlyWorld,
@@ -475,16 +490,7 @@ export function journal(
             ]
           : (feast.kind === 'open' ? feast.steps : activeSteps(line, passed)).map((s) => ({
               id: s.id,
-              objective:
-                feast.kind === 'open' && feast.overtime?.step === s.id
-                  ? OVERTIME_TEXT.replace('{titre}', feast.overtime.scene.title)
-                  : objectiveText(
-                      world,
-                      content,
-                      player,
-                      currentObjective(world, content, player, s),
-                      place,
-                    ),
+              objective: askedText(world, content, player, feast, s, place),
               together: s.together,
             })),
       passed: passed.length,
@@ -585,13 +591,7 @@ export function glanceTarget(
     const head = {
       quest,
       step: step.id,
-      objective: objectiveText(
-        world,
-        content,
-        player,
-        currentObjective(world, content, player, step),
-        found.place,
-      ),
+      objective: askedText(world, content, player, feast, step, found.place),
     };
     // Le but est dans une autre pièce (un commerçant derrière son comptoir): le repère mène à la
     // porte à prendre, pas à travers les murs.

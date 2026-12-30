@@ -17,15 +17,22 @@ export type UpdateFailureCause = 'download' | 'integrity' | 'install';
 
 /**
  * Ce que Duo sait de plus. `held`: fichiers tenus par un autre programme. `refused`: paquet reçu, et
- * mauvais. `stuck`: le disque ne répond pas. Absent: rien de plus que `cause`.
+ * mauvais. `stuck`: le disque ne répond pas. `slow`: la connexion ne
+ * donnait plus rien. Absent: rien de plus que `cause`.
  */
 export type UpdateFailureReason =
-  'disk-full' | 'held' | 'stuck' | 'refused' | 'unsupported' | 'other';
+  'disk-full' | 'held' | 'stuck' | 'slow' | 'refused' | 'unsupported' | 'other';
 
 /** Mise à jour d'un jeu installé. */
 export type GameUpdateView =
-  | { readonly kind: 'available'; readonly version: string }
-  | { readonly kind: 'downloading'; readonly version: string; readonly progress: number }
+  /** `playAnyway`: déjà accepté après un échec; la version d'avant se joue jusqu'à l'installation. */
+  | { readonly kind: 'available'; readonly version: string; readonly playAnyway?: true }
+  | {
+      readonly kind: 'downloading';
+      readonly version: string;
+      readonly progress: number;
+      readonly playAnyway?: true;
+    }
   | { readonly kind: 'installing'; readonly version: string }
   | {
       readonly kind: 'failed';
@@ -52,6 +59,9 @@ export function launchGate(update: GameUpdateView | null, check: UpdateCheckView
     switch (update.kind) {
       case 'available':
       case 'downloading':
+        return update.playAnyway === true
+          ? { kind: 'open' }
+          : { kind: 'updating', version: update.version };
       case 'installing':
         return { kind: 'updating', version: update.version };
       case 'failed':

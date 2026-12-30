@@ -76,7 +76,13 @@ export interface ProbeWorld {
             >
           >;
           readonly villagers?: Readonly<
-            Record<string, { readonly body: { readonly x: number; readonly y: number } }>
+            Record<
+              string,
+              {
+                readonly body: { readonly x: number; readonly y: number };
+                readonly life?: { readonly presence?: string };
+              }
+            >
           >;
         }
       | undefined
