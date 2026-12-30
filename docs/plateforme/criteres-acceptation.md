@@ -4,8 +4,8 @@
 |---|---|
 | Références | `docs/plateforme/cahier-des-charges.md` v0.2; `docs/plateforme/architecture.md` v0.1 (proposition); `docs/plateforme/ux/parcours.md` v0.1 (brouillon) |
 | Statut | brouillon, à valider avec le cahier des charges |
-| Version du document | 0.2 |
-| Dernière mise à jour | 2026-10-30 |
+| Version du document | 0.3 |
+| Dernière mise à jour | 2026-12-30 |
 | Rédigé par | qa-testeur |
 
 > Ce document est la section 7 du cahier des charges de la plateforme. Une fois le cahier validé par le client, la plateforme n'est livrée que si chaque critère est satisfait au jalon indiqué. Toute modification passe par le manager et s'inscrit dans l'historique (section 9).
@@ -84,7 +84,7 @@ Le cahier v0.2 laisse ces points ouverts, ou les tranche autrement que l'archite
 | H-08 | Salon | L'hôte seul choisit le jeu et la sauvegarde; tout changement remet les deux joueurs à « Pas encore » et prévient l'autre. Démarrage après « La partie commence dans 3 », annulé par « Pas encore » ou Échap sur l'un ou l'autre ordinateur (UX 2.2, 0.6). | F03 | 024, 025, 026 |
 | H-09 | Pause et reprise | Échap met la partie en pause sur les deux machines et affiche qui l'a demandée. La reprise attend « Reprendre » sur les deux ordinateurs, puis « Reprise dans 3 » (UX 3.1), après une pause comme après une reconnexion. | F05, F06 | 035, 036, 046 |
 | H-10 | Fin de partie | « Rejouer » relance quand les deux l'ont choisi; « Retour au salon » n'y emmène que celui qui le choisit, l'autre voit qu'il l'attend (UX 4.1). | F05 | 037 |
-| H-11 | Partie interrompue | Une partie arrêtée avant la fin, par un joueur ou par un plantage, est inscrite à l'historique comme « interrompue », avec sa durée, sans compter dans les scores d'un jeu avec fin de partie; une séance d'un jeu sans fin de partie compte dès 5 minutes, quelle que soit sa fin (question Q5 du cahier, recommandation de l'architecture et de l'UX). | F05, F08, F09 | 038, 047, 062, 067 |
+| H-11 | Partie interrompue | Jeu avec fin de partie: une partie arrêtée avant la fin, par un joueur ou par un plantage, est inscrite à l'historique comme « interrompue », avec sa durée, sans compter dans les scores. Jeu sans fin de partie: « Retour au salon » et quitter Duo sont des fins ordinaires, sans mention; seuls un plantage, la disparition de l'autre ordinateur et un arrêt pendant une coupure disent « interrompue »; la séance compte dès 5 minutes de jeu, quelle que soit sa fin (question Q5 du cahier, amendée par la question 66 du suivi, décision du client du 29 décembre 2026). | F05, F08, F09 | 038, 047, 062, 067 |
 | H-12 | Fenêtre réduite | Réduire la fenêtre ne met pas la partie en pause (comme une perte du focus: les touches sont relâchées), et la simulation de l'hôte garde son rythme (architecture 7.5, UX 0.5). | F05 | 041 |
 | H-13 | Fermer Duo en pleine partie | Confirmation « Quitter Duo ? », sauvegarde de sortie, puis l'autre machine est prévenue et revient au salon sans attendre de reconnexion (UX 3.5). | F05, F06 | 042 |
 | H-14 | Coupure du réseau | Pause en moins de 3 s (perte déclarée après 3 s sans battement, architecture 7.5); aucune pause pour une interruption de 500 ms ou moins; attente sans limite de durée, « Arrêter la partie » toujours possible; reconnexion sans action, puis pause ordinaire et reprise selon H-09 (UX 3.2). | F06 | 044, 045, 046, 047 |
@@ -414,7 +414,7 @@ Chaque message attendu par un critère a un identifiant. Son texte exact est cel
 **CA-PF-038. Arrêter une partie en cours**
 - Étant donné une partie en pause,
 - quand un joueur choisit « Retour au salon » dans le menu de pause et confirme,
-- alors les deux machines reviennent au salon en moins de 3 s, et l'autre joueur en est prévenu par une notification; si le jeu déclare une sauvegarde à la sortie, elle est écrite sur les deux machines avant ce retour; la partie est inscrite à l'historique comme interrompue.
+- alors les deux machines reviennent au salon en moins de 3 s, et l'autre joueur en est prévenu par une notification; si le jeu déclare une sauvegarde à la sortie, elle est écrite sur les deux machines avant ce retour; pour un jeu avec fin de partie, la partie est inscrite à l'historique comme interrompue; pour un jeu sans fin de partie, la séance y est inscrite comme une séance ordinaire, sans mention (H-11, CA-PF-062).
 - Vérification: EL. Jalon: alpha. Hypothèse: H-11.
 
 **CA-PF-039. Un jeu qui plante ne ferme pas Duo**
@@ -586,9 +586,9 @@ Chaque message attendu par un critère a un identifiant. Son texte exact est cel
 - Vérification: E. Jalon: alpha.
 
 **CA-PF-062. Parties interrompues**
-- Étant donné une partie arrêtée avant la fin et une partie arrêtée par un plantage,
+- Étant donné, pour un jeu avec fin de partie, une partie arrêtée avant la fin et une partie arrêtée par un plantage; et, pour un jeu sans fin de partie, une séance finie par « Retour au salon », une en quittant Duo, une arrêtée pendant une coupure et une finie par un plantage,
 - quand on ouvre l'historique,
-- alors les deux figurent avec le résultat « interrompue » et leur durée jouée. Pour un jeu avec fin de partie, elles ne changent pas le score cumulé; pour un jeu sans fin de partie, chacune y compte si elle a duré au moins 5 minutes.
+- alors toutes figurent avec leur durée jouée, sans le temps des coupures ni des veilles. Les deux parties du premier jeu portent « interrompue » et ne changent pas le score cumulé. Du second, seules la séance arrêtée pendant une coupure et celle finie par un plantage portent « interrompue »; chacune des quatre compte dans le score cumulé si elle a duré au moins 5 minutes.
 - Vérification: EL. Jalon: alpha. Hypothèse: H-11.
 
 **CA-PF-063. Rattrapage sans doublon**
@@ -625,8 +625,8 @@ Chaque message attendu par un critère a un identifiant. Son texte exact est cel
 
 **CA-PF-068. Progression commune en coopération**
 - Étant donné un jeu de coopération qui déclare sa progression à chaque sauvegarde (par exemple « Niveau 4 sur 10 »),
-- quand on ouvre l'écran des scores,
-- alors la progression affichée pour ce jeu est la dernière déclarée, identique sur les deux machines.
+- quand on ouvre le salon de ce jeu,
+- alors la progression de la partie proposée s'affiche à côté d'elle, identique sur les deux machines; elle ne figure pas dans le score cumulé, car ce n'est pas un total (ADR 0030, point 6; proposé par le studio, question 77 au suivi, en attente de la réponse du client).
 - Vérification: E. Jalon: alpha. Hypothèse: H-21.
 
 ### F10 Réglages
@@ -1103,3 +1103,4 @@ Les autres critères à vérifier chez le client (pare-feu et autorisations refu
 |---|---|---|---|
 | 2026-10-30 | 0.1 | Première version, d'après le cahier des charges v0.1 (décisions Q2 et Q3 incluses) | qa-testeur |
 | 2026-10-30 | 0.2 | Alignement sur le cahier v0.2 (F02, F06, F13, section 6, Q5, Q6), sur l'architecture v0.1 (compatibilité, copie des jeux, chaîne de révisions, budgets) et sur la spécification UX v0.1 (reprise des deux côtés, fin de partie, échange de touches, présence, tailles d'écran); critères CA-PF-118 à CA-PF-132 ajoutés; hypothèses H-32 à H-35 ajoutées | qa-testeur |
+| 2026-12-30 | 0.3 | H-11 et CA-PF-062: séances comptées dès 5 minutes (question 66 du suivi, décision du client du 29 décembre 2026) et fins qui disent « interrompue »; CA-PF-038 accordé à H-11. CA-PF-068: progression dite au salon, hors du score: proposé par le studio, question 77 au suivi, en attente de la réponse du client | client (question 66), studio (question 77) |

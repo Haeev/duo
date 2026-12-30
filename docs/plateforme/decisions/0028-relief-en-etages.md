@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | proposée (en attente de relecture par le manager; deux questions pour le client) |
+| Statut | acceptée le 2026-12-29 (option A): le client a répondu « Oui, le vrai relief » à la question 63 du suivi; la rotation libre avec fondu (question 2) et les recommandations des questions 3 à 5 sont retenues par le manager |
 | Date | 2026-12-05 |
 | Rédacteur | architecte-technique |
 | À relire par | dev-gameplay-3d (relief, caméra, simulation), tech-artist (talus, murs, ombres, coût par point), level-designer (données d'étages, règles de pente), dev de l'Atelier (vues, cohérence), game-designer (vitesse sur les marches), qa-testeur (critères du prototype) |
@@ -127,7 +127,7 @@ Tout reste à y = 0. Les étages sont séparés par des bandes de talus peintes 
 
 1. **Aubrune inchangée**: carte fabriquée identique octet pour octet, géométrie de chaque tuile identique (empreinte des positions), quatre planches de l'Atelier identiques au point près en rendu logiciel, relevé F9 (appels, triangles, programmes) identique.
 2. **Hauteurs**: `heightAt` rend 0 ± 0,7 m sur le Terminus (relief fin seul), 8,0 ± 0,05 m au haut de l'escalier A, l'altitude de `alt_gr` ± 0,05 m sur l'axe de la Grand-Rue; maillage de l'escalier: 47 contremarches de 17 cm ± 0,5 cm, 2 paliers.
-3. **Montée**: un joueur simulé monte l'escalier A du pied au haut sans accroc ni glissement sur les murs, en 19 m divisés par la vitesse du réglage des marches (± 0,2 s); il ne peut franchir le talus nulle part (Vitest, quelques secondes de simulation).
+3. **Montée**: un joueur simulé monte l'escalier A du pied au haut sans accroc ni glissement sur les murs, en 19 m divisés par la vitesse du réglage des marches (± 0,2 s); il ne peut franchir le talus nulle part (Vitest, quelques secondes de simulation). Précision du 2026-12-29: la simulation avance en plan (17 m); le réglage de 0,8 vaut le long de la pente, soit 0,72 fois la marche en plan (`reglages-marches.ts`).
 4. **Habitants**: un habitant va du quai à la placette par l'escalier A, et par la rampe si l'escalier est fermé (Vitest sur le graphe).
 5. **Caméra**: pendant la montée, le joueur reste dans le tiers central de l'image en hauteur; le point visé ne saute jamais de plus de 0,1 m d'une image à l'autre; à Aubrune, hauteur visée constante.
 6. **Rien de caché**: aux lacets 0, 45, 90, 135, 180, 225, 270 et 315 degrés, aux largeurs 8, 18 et 28 m, chaque case praticable du prototype a son personnage visible ou en fondu (contrôle par rayons, comme `plan.md` section 9): 0 case cachée sans fondu.
@@ -162,12 +162,12 @@ Total: 17 jours; prototype (E1, E2 partiel, E3, E4, E5 partiel, E7 partiel, E8):
 
 ## Questions ouvertes
 
-**Pour le client (via le manager)**
+**Pour le client (via le manager)**: tranchées le 2026-12-29, voir le statut.
 
 1. Monter une pente se voit vraiment (option A) au prix d'environ 17 jours de moteur, dont 9 avant de voir le prototype. Recommandation: oui, c'est le cœur de Combe-Veilleuse, et Hautefonte en profite (pont, passage sous les voies).
 2. La caméra reste libre sur 360 degrés en Combe; tournée vers le bas de la pente, un mur de soutènement s'efface en fondu, comme une maison. Recommandation: garder la rotation libre et le fondu, sans limiter l'angle.
 
-**Pour l'équipe**
+**Pour l'équipe**: 3 à 5 tranchées le 2026-12-29 avec leur recommandation (pour la 4: au-delà de 35 degrés, c'est un mur et il se déclare); 6 et 7 restent ouvertes.
 
 3. Vitesse sur les marches et course permise ou non (game-designer). Recommandation: 0,8 fois la marche, pas de course, pour que l'escalier « raide » se sente sans être lent.
 4. Pentes des talus de Combe au-delà de 35 degrés: mur ou talus élargi ? (level-designer, script du plan).

@@ -1,0 +1,28 @@
+// GABARIT: le relief en étages d'un lieu (ADR 0028). Sans ce fichier, le lieu est plat.
+// Ajouter: copier dans donnees-src/lieux/<lieu>/plan/dehors/etages.json, retirer les commentaires, remplir, puis
+// `pnpm lieu <lieu>` (il refuse une pente ou des marches hors mesure). Schéma: outils/lieu/etages.ts.
+// Un étage, une liaison ou un mur de plus: une ligne de plus, aucun code. Test court: tests/etages.test.ts.
+{
+  "schema": 1,
+  // Montée du talus (m par m), partout hors des étages et des liaisons: 0,7 au plus (35 degrés).
+  "talus": { "pente": 0.66, "pourquoi": "l'herbe tient, et la caméra au plus près voit toujours le pied" },
+  "etages": [
+    // Altitude plane (m)...
+    { "id": "bas", "nom": "Le bas", "poly": [[0, 24], [40, 24], [40, 40], [0, 40]], "altitude": 0, "pourquoi": "le quai" },
+    // ... ou inclinée le long d'un axe: [place sur l'axe, altitude] à chaque bout, tenue au-delà.
+    { "id": "haut", "nom": "Le haut", "poly": [[0, 0], [40, 0], [40, 12], [0, 12]], "altitude": { "axe": "x", "de": [0, 4], "a": [40, 5] }, "pourquoi": "la rue" }
+  ],
+  "liaisons": [
+    // Rampe: x, y, altitude de chaque point; 12 % au plus.
+    { "id": "rampe", "sorte": "rampe", "largeur": 4, "pts": [[38, 24, 0], [2, 12, 4.05]], "pourquoi": "le chemin des charrettes" },
+    // Escalier: du pied (de) au haut (a). Contremarche de 15 à 18 cm, giron de 27 à 33 cm, et un palier toutes
+    // les 16 marches au plus: "paliers" donne le rang des marches allongées de "palier" mètres.
+    { "id": "escalier", "sorte": "escalier", "largeur": 2, "de": [20, 21.4, 0], "a": [20, 12, 4.5], "marches": 26, "paliers": [13], "palier": 1.2, "garde_corps": true, "pourquoi": "le raccourci" }
+  ],
+  // Hors du jeu, la montagne monte au-delà de l'étage voisin, jusqu'à "sommet" (m).
+  "versants": [],
+  // Là où le terrain reste plus raide qu'un talus: le tracé, et la distance (m) où il prend les cases.
+  "murs": [
+    { "id": "mur", "pts": [[0, 12.5], [40, 12.5]], "portee": 1.6, "parapet": 0, "pourquoi": "il tient la rue au-dessus de la rampe" }
+  ]
+}

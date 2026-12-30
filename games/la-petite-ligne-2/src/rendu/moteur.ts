@@ -145,6 +145,7 @@ import { SkittlesLayer } from './quilles/couche';
 import type { SkittlesTable } from '../simulation/quilles/table';
 import { laneToWorld } from '../simulation/quilles/index';
 import { SKITTLES } from '../simulation/quilles/reglages';
+import { rideOf } from '../simulation/tramway/places';
 import { createTripFrame, tripFrame, type TripActor } from './voyage/sequence';
 
 export interface RenderOptions {
@@ -1573,11 +1574,23 @@ class Engine implements GameRenderer {
   }
 
   veiled(): boolean {
-    if (this.cut.dark) return true;
+    if (this.cut.dark || this.rideUnseen(this.options.view.world())) return true;
     // Le lieu où l'on est n'est pas encore construit: l'image qui va le charger fige la machine
     // plusieurs secondes, il faut l'avoir dit avant.
     const place = this.options.view.world()?.common.place;
     return place !== undefined && place !== (this.place?.description.id ?? null);
+  }
+
+  /**
+   * Ce joueur est en tram et le lot du tramway n'est pas là (lecture longue, ou ratée et redemandée):
+   * sans la rame ni la ville, on le verrait debout dans la rue. Le noir tient jusque-là, au plus tard
+   * jusqu'à sa descente.
+   */
+  private rideUnseen(world: ReadonlyWorld | null): boolean {
+    if (world === null || this.trams !== null || this.imposed !== null) return false;
+    const { place } = world.common;
+    if (this.options.view.content.time.trams[place] === undefined) return false;
+    return rideOf(world.places[place], this.options.view.localIndex() ?? 0) !== null;
   }
 
   /**
@@ -1599,6 +1612,7 @@ class Engine implements GameRenderer {
     // L'état à dessiner (chez l'invité: les autres interpolés, soi-même prédit), pas l'état logique.
     const world = view.frame(alpha);
     this.fade = this.fadeExposure(dt) * this.cut.step(dt, this.warm());
+    if (this.rideUnseen(world)) this.fade = 0;
     this.renderer.toneMappingExposure = RENDER_SETTINGS.renderer.exposure * this.fade;
     const placeId = world?.common.place ?? null;
     this.retryTrams(dt, placeId);

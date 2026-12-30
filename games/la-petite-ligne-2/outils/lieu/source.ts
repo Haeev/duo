@@ -13,6 +13,7 @@ import { retoucher } from './retouche.ts';
 import {
   cheminInterieur,
   ErreurPlan,
+  FICHIER_ETAGES,
   FICHIERS,
   InterieurSchema,
   validerFichier,
@@ -92,6 +93,9 @@ export function lirePlan(dossier: string): PlanSource {
     conditions: lire(FICHIERS.conditions),
     mobilier: lire(FICHIERS.mobilier),
     histoire: lire(FICHIERS.histoire),
+    ...(existsSync(path.join(dossier, FICHIER_ETAGES.chemin))
+      ? { etages: lire(FICHIER_ETAGES) }
+      : {}),
     interieurs,
   };
 }
@@ -101,6 +105,7 @@ export function textesDuPlan(plan: PlanSource): Map<string, string> {
   const textes = new Map<string, string>();
   for (const cle of Object.keys(FICHIERS) as CleFichier[])
     textes.set(FICHIERS[cle].chemin, mettreEnForme(plan[cle]));
+  if (plan.etages !== undefined) textes.set(FICHIER_ETAGES.chemin, mettreEnForme(plan.etages));
   for (const [id, interieur] of Object.entries(plan.interieurs))
     textes.set(cheminInterieur(id), mettreEnForme(interieur));
   return textes;

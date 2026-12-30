@@ -1052,6 +1052,14 @@ graine = 1229
 pourquoi = "épouvantail de 1,70 m (un homme) planté dans un carré de légumes: bras ouverts à 1,19 m du sol (envergure de 1 m), tunique de toile rapiécée, tête de sac, chapeau de paille; il fait face au sud, côté d'où l'on vient"
 
 [[modeles]]
+id = "bordered-bed"
+famille = "meuble"
+sorte = "planche-de-jardin"
+graine = 1237
+budget = 280
+pourquoi = "planche de jardin de 3 x 2 m d'une pièce: la terre va jusqu'aux planches et dans les coins"
+
+[[modeles]]
 id = "bed-border"
 famille = "meuble"
 sorte = "bordure-carre"

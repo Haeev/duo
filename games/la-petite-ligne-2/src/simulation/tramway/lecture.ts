@@ -30,11 +30,13 @@ import {
   passagesAt,
   type HourBand,
 } from './horaires';
+import { doorRefusal } from '../lieux/portes';
+import { doorChain } from '../lieux/traversee';
 import { stopOpen } from './liaisons';
 import { minutesUntil } from '../rue/lecture';
 import { playerFactKey, recall } from '../regles/memoire';
 import { rideOf, sameRide } from './places';
-import { rameOfTrip } from './rames';
+import { rameOfTrip, secondsPerMinute, visibleAround } from './rames';
 import { TRAMWAY } from './reglages';
 
 export { stopOpen };
@@ -453,14 +455,40 @@ export function awayOf(
     : { x: point.x, y: point.y, at: landing.at, stop: landing.stop };
 }
 
+/** Une scène qui attend, là où est ce joueur, que l'autre descende du tram. */
+export interface SceneKept {
+  readonly scene: string;
+  readonly title: string;
+  /** L'heure de son retour. */
+  readonly at: number;
+  /** Ce que dit une porte d'ici fermée à cette heure-là; `null`: tout est ouvert. */
+  readonly shut: string | null;
+}
+
+/** À `minutes`, une porte entre l'arrêt et ce joueur sera-t-elle fermée à l'autre ? Ce qu'elle dit. */
+function shutAt(
+  look: Look,
+  player: PlayerIndex,
+  other: PlayerIndex,
+  minutes: number,
+): string | null {
+  const place = look.content.places[look.world.common.place];
+  const from = groundOf(look, other);
+  if (place === undefined || from === null) return null;
+  const { x, y } = look.world.players[player].body;
+  const then = { content: look.content, world: { ...look.world, minutes: minutes % DAY } };
+  for (const hop of doorChain(place, from.x, from.y, x, y) ?? []) {
+    const door = place.map.doors?.[hop.door];
+    if (door !== undefined && doorRefusal(then, other, door) !== null) return door.says ?? '';
+  }
+  return null;
+}
+
 /**
  * La scène de ce lieu que ce joueur, à pied, déclencherait ici si l'autre n'était pas en tram: elle
  * attend son retour (`scenes/lecteur.ts`), et rien d'autre ne le dit. `at`: l'heure de ce retour.
  */
-export function sceneKept(
-  look: Look,
-  player: PlayerIndex,
-): { readonly scene: string; readonly at: number } | null {
+export function sceneKept(look: Look, player: PlayerIndex): SceneKept | null {
   const { content, world } = look;
   const id = world.common.place;
   const other: PlayerIndex = player === 0 ? 1 : 0;
@@ -468,16 +496,46 @@ export function sceneKept(
     return null;
   const back = landingOf(look, other);
   if (back === null) return null;
-  for (const { id: scene, trigger } of Object.values(content.places[id]?.scenes ?? {})) {
+  const { story } = world.common;
+  const begun = [story?.scene, ...(story?.paused ?? [])].map((run) => run?.id);
+  for (const { id: scene, title, trigger } of Object.values(content.places[id]?.scenes ?? {})) {
     if (!trigger?.when.some((c) => c.type === 'reach')) continue;
+    if (begun.includes(scene)) continue;
     const seen = sceneSeenOn(world, id, scene);
     if (trigger.repeat === 'once' ? seen !== null : seen === world.common.day) continue;
     if (trigger.at !== null && !inWindow(world.minutes, trigger.at)) continue;
     // Un rendez-vous à deux: lui y est déjà, l'autre y manque.
     const when = trigger.when.map((c) => (c.type === 'reach' ? { ...c, who: 'one' as const } : c));
-    if (evaluateStepAll({ world, content, actor: player }, when)) return { scene, at: back.at };
+    if (evaluateStepAll({ world, content, actor: player }, when))
+      return { scene, title, at: back.at, shut: shutAt(look, player, other, back.at) };
   }
   return null;
+}
+
+/**
+ * Minutes que l'heure peut encore sauter avant le prochain arrêt, ouvert ou non: là, le vœu se redemande.
+ * On garde l'entrée en gare: la rame arrive à l'écran, comme pour qui est à quai. Négatif: trop tard.
+ */
+export function hurryLeft(look: Look, ride: DeepReadonly<TramRide>, view: RideView): number {
+  const { calls } = view.service;
+  const { rank } = view;
+  const quay = networkOf(look)?.stops[calls[rank]?.stop ?? '']?.platform?.quays.find(
+    (q) => q.line === ride.line,
+  );
+  const legs = calls.slice(0, rank + 1).reduce((sum, call) => sum + (call.leg?.minutes ?? 0), 0);
+  const start = absoluteMinutes(look.content, ride.day, ride.departure);
+  const now = absoluteMinutes(look.content, look.world.common.day, look.world.minutes);
+  const seen =
+    quay === undefined
+      ? 0
+      : visibleAround(
+          view.line,
+          quay,
+          { arrive: 0, depart: 0, arriving: null, leaving: null, from: 'line', to: 'line' },
+          secondsPerMinute(look.content),
+        ).before;
+  const dwell = rank === calls.length - 1 ? 0 : view.line.dwell;
+  return start + legs - dwell - seen - TRAMWAY.hurryStop - now;
 }
 
 // ---- Rendez-vous

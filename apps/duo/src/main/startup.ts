@@ -11,6 +11,32 @@ export interface StartupExits {
   leave(stuck: boolean): void;
 }
 
+/** Ce que Duo emploie d'`app`. */
+export interface AppEvents {
+  on(event: 'second-instance' | 'activate' | 'quit', listener: () => void): unknown;
+}
+
+/**
+ * Écouteurs posés avant toute lecture: un disque muet peut retenir le lancement avant la fenêtre.
+ * `activate`: Mac, Duo relancé ou icône du Dock cliquée; il vient aussi au tout premier lancement.
+ */
+export function listenEarly(
+  events: AppEvents,
+  hooks: { open(): void; reopen(): void; kill(): void },
+): void {
+  events.on('second-instance', () => {
+    hooks.open();
+  });
+  events.on('activate', () => {
+    hooks.reopen();
+  });
+  // Une opération restée sans réponse retiendrait encore le processus, et son verrou: Duo ne pourrait
+  // plus se relancer.
+  events.on('quit', () => {
+    if (hasAbandonedWork()) hooks.kill();
+  });
+}
+
 /** Au-delà, un écran vide passerait pour un double-clic manqué. */
 const SAY_AFTER_MS = 3000;
 

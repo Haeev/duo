@@ -4,6 +4,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import type { Sim } from '../src/simulation/noyau/pas';
+import { playableDialogues } from '../src/simulation/dialogues/conversation';
+import { playerInterior } from '../src/simulation/lieux/portes';
 import { recall, remember } from '../src/simulation/regles/memoire';
 import { rideOf } from '../src/simulation/tramway/places';
 import { act, contextOf, wait } from './aides-l3';
@@ -164,5 +166,41 @@ describe('un déclencheur vu pendant un voyage', () => {
       wait(sim, 1.5);
       expect(played(sim, ID)).toBe(false);
     });
+  });
+
+  it('« Un service sans vous »: demandé pendant que l’autre roule, il attend les deux dans la salle (RA03)', () => {
+    const sim = inTown(real, BEFORE);
+    const ID = 'leonce-sans-vous';
+    const room = real.places[HAUTEFONTE]?.map.points['salle-brasserie'];
+    if (room === undefined) throw new Error('salle');
+    const enter = (player: 0 | 1): void => {
+      // Chacun dans un coin opposé de la salle (16 x 14 m), à un pas des murs.
+      const [dx, dy] = player === 0 ? [-8, -7.5] : [6, 4.5];
+      Object.assign(sim.world.players[player].body, { x: room.x + dx, y: room.y + dy });
+    };
+    const quest = sim.world.progress.quests[QUEST];
+    if (quest === undefined) throw new Error('suite');
+    Object.assign(quest, {
+      chapter: 'quatre-visas',
+      step: 'visa-brasserie',
+      passed: ['arrivee', 'kiosque', 'guichet', 'visas', 'escalier'],
+    });
+    door(sim, true);
+    enter(1);
+    remember(contextOf(sim), 'hautefonte.acte1.visa-brasserie', 'ouvert', 'duo');
+    remember(contextOf(sim), 'hautefonte.acte1.leonce-variante', 'demande', 'duo');
+    wait(sim, 1.5);
+    expect(played(sim, ID)).toBe(false);
+    // Seul, il en parle à Léonce: il lui faut les deux.
+    expect(playableDialogues(sim, 1, 'leonce')[0]?.id).toBe('leonce-visa-a-deux');
+    // L'autre descend, loin de la brasserie: rien ne se joue dans la rue, et le visa n'est pas donné.
+    door(sim, false);
+    wait(sim, 2);
+    expect(played(sim, ID)).toBe(false);
+    expect(recall(sim.world, 'hautefonte.acte1.leonce-visa')).toBeNull();
+    enter(0);
+    for (const p of [0, 1] as const) expect(playerInterior(sim, p)).toBe('brasserie');
+    wait(sim, 1.5);
+    expect(sim.world.common.story?.scene?.id).toBe(ID);
   });
 });

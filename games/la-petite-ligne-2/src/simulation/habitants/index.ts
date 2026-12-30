@@ -20,6 +20,7 @@ import type { GameSystem, SimContext } from '../noyau/systemes';
 import { evaluateAll } from '../regles/conditions';
 import { bump, recall, remember } from '../regles/memoire';
 import { bodyCollides } from '../noyau/grille';
+import { stairFactor } from '../noyau/marches';
 import { placeBlockers } from '../noyau/obstacles';
 import { type AvoidSegment, findRoute, type Route } from './chemins';
 import { closedDoorSet, closedLockSet } from '../lieux/chemins';
@@ -469,7 +470,9 @@ function walk(
   const route = rt.route;
   const body = villager.body;
   if (route === null) return true;
-  let budget = VILLAGERS.walkSpeed * dt;
+  // Dans des marches, il ralentit comme un joueur (ADR 0028).
+  const pace = VILLAGERS.walkSpeed * stairFactor(content.map, body.x, body.y);
+  let budget = pace * dt;
   while (budget > 0) {
     const target = route.points[rt.next];
     if (target === undefined) {
@@ -517,10 +520,10 @@ function walk(
     body.x += ux * budget;
     body.y += uy * budget;
     body.facing = Math.atan2(uy, ux);
-    body.speed = VILLAGERS.walkSpeed;
+    body.speed = pace;
     return false;
   }
-  body.speed = VILLAGERS.walkSpeed;
+  body.speed = pace;
   return false;
 }
 

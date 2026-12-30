@@ -24,6 +24,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fabriquer } from './lieu/chaine.ts';
 import { controlerLieu, jsonReleve, markdownReleve, texteReleve } from './lieu/releve-coherence.ts';
+import { direEtages } from './lieu/etages.ts';
 import { ErreurPlan } from './lieu/schema.ts';
 import { chargerContexte, chargerVoies, dossierPlan, lirePlan, PAQUET } from './lieu/source.ts';
 import { direMesure, mesurerVoiesHautes, type MesureHaute } from './lieu/voies-hautes.ts';
@@ -288,6 +289,13 @@ async function main(args: readonly string[]): Promise<number> {
     dire('\nvoies en hauteur (m):');
     for (const m of hautes) dire(`  ${m.tenu ? 'tenu  ' : 'ERREUR'}  ${direMesure(m)}`);
   }
+  const { etages, lieu: fiche } = lirePlan(dossierPlan(lieu));
+  const relief =
+    cible !== undefined || etages === undefined
+      ? []
+      : direEtages(etages, fiche.taille.largeur, fiche.taille.hauteur);
+  if (relief.length > 0 && !args.includes('--json'))
+    dire(['\nrelief en étages:', ...relief.map((ligne) => `  ${ligne}`)].join('\n'));
   const arbres = cible === undefined && !args.includes('--json') ? await arbresDuLieu(lieu) : [];
   if (cible === undefined && !args.includes('--json')) {
     const erreurs = arbres.filter((a) => a.gravite === 'erreur').length;
@@ -306,6 +314,7 @@ async function main(args: readonly string[]): Promise<number> {
   }
   const erreurs =
     hautes.some((m) => !m.tenu) ||
+    relief.some((ligne) => ligne.startsWith('ERREUR')) ||
     arbres.some((a) => a.gravite === 'erreur') ||
     releve.rapports.some((r) => r.diagnostics.some((d) => d.gravite === 'erreur'));
   return args.includes('--strict') && erreurs ? 1 : 0;

@@ -1,11 +1,14 @@
 /**
  * Les consignes des scènes (`consignes.ts`) sont dans un lot à part (`charge.ts`): il se charge dès
- * qu'une scène commence, avant son premier geste. La caméra, elle, suit la scène sans l'attendre.
+ * qu'une scène commence, avant son premier geste, ou qu'une fête s'ouvre: son ouverture manquée doit
+ * se dire. La caméra, elle, suit la scène sans l'attendre.
  * Les événements reçus d'ici là attendent et sont rejoués.
  */
 import type { PlayerIndex } from '../../donnees/schemas/communs';
+import type { ReadonlyWorld } from '../../etat/monde';
 import { suggestFocus } from '../../rendu/regard';
 import type { GameEvent } from '../../simulation/noyau/evenements';
+import { feastBegun } from '../../simulation/quetes/lecture';
 import { sceneView } from '../../simulation/scenes/lecture';
 import { screensLot, type ScreensLot } from './charge';
 import type { SceneOverlay, SceneOverlayOptions } from './consignes';
@@ -21,13 +24,22 @@ export function createSceneOverlay(
   let talked: { readonly villager: string; readonly at: number } | null = null;
   const early: (readonly [event: GameEvent, me: PlayerIndex, masked: boolean])[] = [];
 
+  /** Une fête a-t-elle commencé ici aujourd'hui ? Relu quand la minute de jeu change. */
+  let looked = { minute: -1, here: false };
+  function feastHere(world: ReadonlyWorld): boolean {
+    const minute = Math.floor(world.minutes);
+    if (minute !== looked.minute) looked = { minute, here: feastBegun(world, options.content) };
+    return looked.here;
+  }
+
   return {
     frame(world, me, now) {
       suggestFocus(sceneView(world, options.content, me)?.camera ?? null);
       const { talk } = world.players[me];
       if (talk !== null) talked = { villager: talk.villager, at: now };
       if (overlay === null) {
-        if ((world.common.story?.scene ?? null) === null && early.length === 0) return;
+        const idle = (world.common.story?.scene ?? null) === null && early.length === 0;
+        if (idle && !feastHere(world)) return;
         lot.load();
         overlay =
           lot

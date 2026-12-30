@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as Three from 'three';
 import type { Content } from '../../src/donnees/charger';
 import type { GameRenderer } from '../../src/rendu/moteur';
+import type * as TramLoader from '../../src/rendu/tramway/index';
 import { buildWorld, DEFAULT_MOMENT } from '../../src/atelier/monde';
 import type { GameView } from '../../src/session';
 import { defaultPlayerLook } from '../../src/rendu/personnages/apparence';
@@ -23,6 +24,17 @@ vi.mock('three', async (original) => {
     readonly forceContextLoss = vi.fn();
   }
   return { ...three, WebGLRenderer };
+});
+
+/** La lecture du lot du tramway, que l'essai peut faire rater. */
+const lot = vi.hoisted(() => ({ broken: false }));
+vi.mock('../../src/rendu/tramway/index', async (original) => {
+  const real = await original<typeof TramLoader>();
+  return {
+    ...real,
+    loadTramRender: () =>
+      lot.broken ? Promise.reject(new Error('lot illisible')) : real.loadTramRender(),
+  };
 });
 
 const { createRenderer } = await import('../../src/rendu/moteur');
@@ -122,6 +134,40 @@ describe('la reprise en tramway', () => {
       if (engine.stats().fade > 0) expect(parts.ride).not.toBeNull();
     }
     expect(engine.stats().fade).toBe(1);
+    engine.dispose();
+  }, 60_000);
+
+  it('le lot ne se lit pas: jamais le voyageur dans la rue, et le voyage dès qu’il est relu (RD05)', async () => {
+    lot.broken = true;
+    const { engine, world } = start(await tramContent());
+    const place = world.places[HAUTEFONTE];
+    if (place === undefined) throw new Error('lieu');
+    world.minutes = 10 * 60 + 17;
+    const { day } = world.common;
+    const trip = { line: 'ceinture', service: 'tour', departure: 10 * 60 + 12, day, from: 0 };
+    place.tramway = { rides: [{ ...trip, paid: 'cash', hurry: false }, null], meetings: {} };
+    const parts = engine as unknown as { ride: unknown; tramsLoading: boolean };
+    await vi.waitFor(() => {
+      engine.frame(DT);
+      expect(engine.placeId()).toBe(HAUTEFONTE);
+    }, 20_000);
+    await vi.waitFor(() => {
+      expect(parts.tramsLoading).toBe(false);
+    }, 20_000);
+    // Vingt-quatre secondes, bien au-delà du plus long noir (8 s): les nouvelles lectures ratent aussi.
+    for (let i = 0; i < 24; i++) {
+      engine.frame(1);
+      await Promise.resolve();
+      expect(engine.stats().fade).toBe(0);
+      expect(engine.veiled()).toBe(true);
+    }
+    lot.broken = false;
+    await vi.waitFor(() => {
+      engine.frame(1);
+      if (engine.stats().fade > 0) expect(parts.ride).not.toBeNull();
+      expect(engine.stats().fade).toBe(1);
+    }, 20_000);
+    expect(parts.ride).not.toBeNull();
     engine.dispose();
   }, 60_000);
 });
