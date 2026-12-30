@@ -3103,9 +3103,9 @@ POSES_DENSITE += [
     # elle et la marquise des guichets, où les porteurs posent les bagages. Le milieu (x 136 à 144) reste ouvert: c'est par là
     # qu'on va des guichets à la place.
     ('voiture-parvis-1', 'fiacre', 133, 336.5, 3,
-     "première voiture de la dépose du parvis, tête vers la sortie du porche (ouest): elle charge qui arrive par le train"),
+     "première voiture de la dépose du parvis, tête à l'ouest: elle charge qui arrive par le train. On y vient par la rue de l'Horloge, entre les deux colonnes du pied de la tour, et l'on en sort par la rue de la Compagnie; aucun tour de la circulation n'y passe, elle attend sur place"),
     ('voiture-hotel', 'fiacre', 147, 336.5, 3,
-     "la voiture de l'hôtel des Voyageurs, seconde de la file, à droite de la marquise des guichets: elle attend ses clients et leurs malles"),
+     "la voiture de l'hôtel des Voyageurs, seconde de la file, à droite de la marquise des guichets: elle attend ses clients et leurs malles; elle est entrée par la rue de l'Horloge et suivra la première vers l'ouest"),
     ('candelabre-parvis-1', 'candelabre', 137, 335.5, 0,
      "candélabre à trois lanternes de la dépose, à gauche du passage des guichets: il éclaire les marchepieds la nuit"),
     ('candelabre-parvis-2', 'candelabre', 143.5, 335.5, 0, "second candélabre, à droite du passage des guichets, symétrique du premier"),
@@ -3119,7 +3119,8 @@ POSES_DENSITE += [
     ('gateaux-cagette', 'caisse-de-legumes', 130.5, 332.5, 0, "les pommes de la marchande du parvis, à côté de son étal"),
     ('gateaux-ardoise', 'ardoise-de-boutique', 131.5, 332.5, 0, "l'ardoise de la marchande du parvis: la part de tourte et la pomme"),
     ('grille-tilleul-parvis', 'grille-d-arbre', 139.5, 341, 0, "grille de fonte au pied du tilleul du parvis: on marche dessus"),
-    ('banc-parvis-tilleul', 'banc-de-ville', 141.5, 342, 1, "banc à l'ombre du tilleul du parvis, tourné vers la rue de l'Horloge (est): on y guette sa voiture"),
+    ('banc-parvis-tilleul', 'banc-de-ville', 141, 342.5, 2,
+     "banc à l'ombre du tilleul du parvis, tourné vers la gare (nord): les portes des guichets, l'horloge, ceux qui sortent avec leurs malles et les deux voitures de la dépose; l'autre banc de l'îlot regarde la fontaine"),
     ('banc-parvis-fontaine', 'banc-de-ville', 134.5, 343, 1,
      "banc du parvis est, tourné vers la borne-fontaine (est): on y attend quelqu'un qui descend du train, à l'écart du flot"),
     ('departs-porche', 'panneau-d-affichage', 114.5, 330.5, 0,
@@ -3975,6 +3976,9 @@ def exporter_prototype(ecrire=True):
         poses = [m_ for m_ in json.load(f)['meubles'] if not m_['id'].startswith(GEN_PREFIXES)]
     generes = mobilier_genere(bats, noeuds, arbres, poses)
     generes += palissades(bats + suites)
+    generes += [{'id': 'ville-grille-' + a_['id'], 'type': 'grille-d-arbre', 'x': a_['x'], 'y': a_['y'], 'rotation': 0, 'acte': 1,
+                 'pourquoi': "grille de fonte au pied d'un tilleul du boulevard: l'arbre boit et respire sous le pavé, on marche dessus"}
+                for a_ in arbres if a_['id'].startswith('tilleul-bd-')]
     generes += mobilier_densite(bats, noeuds, [(m_['x'], m_['y']) for m_ in poses + generes + arbres])
     quartiers = [module.quartier(sys.modules[__name__]) for module in modules_de_quartier()]
     ville = [{'id': 'ville-' + i, 'type': ty, 'x': x, 'y': y, 'rotation': ro, 'pourquoi': pq, 'acte': 9} for i, ty, x, y, ro, pq in POSES_VILLE]
