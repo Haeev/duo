@@ -787,6 +787,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       // Les autres événements ne touchent pas l'interface: les changements de palier
       // (`need_tier`) se lisent dans l'état, le médaillon paraît; le babil part de l'écriture.
       // La pêche a son médaillon (`peche/`), qui lit ses événements lui-même.
+      case 'fish_away':
       case 'fish_cast':
       case 'fish_caught':
       case 'fish_hooked':

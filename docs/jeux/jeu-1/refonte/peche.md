@@ -16,6 +16,11 @@ Rédaction: dev-gameplay-3d, 2026-11-10. Règles de référence: cahier 4.7 (R29
 
 Espace (lancer, ferrer, mouliner), Q et D (viser, contrer), Retour arrière (ranger la ligne). Pendant la pêche, l'interface prend le clavier: le personnage ne marche pas.
 
+Clavier parti (autre fenêtre, carnet de séance, pause), décisions du 29 décembre 2026:
+
+- **Seul**: ce qui était tenu se lâche et la ligne attend, jusqu'au premier appui de jeu après le retour; cet appui reprend, il ne lance ni ne ferre. Si l'absence dure au point que l'hôte range la ligne, un message le dit au retour et l'appât mangé revient au sac (l'ombre n'est pas effrayée).
+- **À deux**: le temps continue. L'autre lit « {nom} a lâché sa canne. » ou « {nom} a posé l'épuisette. » jusqu'au retour. « Elle a filé » attend le retour pour s'effacer; un plongeon raté ne masque pas « Canne lâchée »; à l'épuisette, on ne parle pas de canne.
+
 ## Pourquoi c'est amusant dix fois de suite
 
 - Chaque poisson se lit avant d'être pris: la taille de l'ombre fait espérer, le combat révèle l'espèce par son caractère (le goujon frétille, la tanche tire lourd et lentement, la truite change de côté sans prévenir).

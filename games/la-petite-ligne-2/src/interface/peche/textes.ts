@@ -11,6 +11,15 @@ export const FISHING_TEXTS = {
   noBait: 'Sans appât ({touche} pour changer)',
   /** Clavier parti pendant qu'on tenait la canne ou le moulinet. */
   dropped: 'Canne lâchée: rappuie pour reprendre.',
+  /** Clavier parti sans rien tenir: la ligne attend aussi. */
+  waiting: 'Ta ligne t’a attendu: appuie pour reprendre.',
+  /** Rangée par l'hôte après une longue absence. */
+  putAway: 'Ligne rangée: elle attendait depuis trop longtemps. Rien n’est perdu, ni l’appât.',
+  /** Pêche à deux: l'autre a quitté son clavier. Le temps, lui, continue. */
+  mateAway: {
+    rod: '{nom} a lâché sa canne.',
+    net: '{nom} a posé l’épuisette.',
+  },
   /** Pêche à deux: consignes de chaque rôle (les deux écrans ne montrent pas la même chose). */
   pairRod: 'Tu sens où elle tire, sans la voir. Tiens {espace} quand elle tire, dis de quel côté.',
   pairNet:

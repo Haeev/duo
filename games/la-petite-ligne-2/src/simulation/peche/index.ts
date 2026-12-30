@@ -34,7 +34,15 @@ import { countHeld } from '../regles/conditions';
 import { remember } from '../regles/memoire';
 import { removeItem } from '../sac/inventaire';
 import type { DeepReadonly } from '../../etat/monde';
-import { gestureTick, judgeNet, missNet, netAlreadyJudged, stepPair, type Lane } from './a-deux';
+import {
+  gestureTick,
+  judgeNet,
+  missNet,
+  netAlreadyJudged,
+  pairRole,
+  stepPair,
+  type Lane,
+} from './a-deux';
 import { baitFactor, uniqueOf } from './uniques';
 import { assistFactor } from '../aide/index';
 
@@ -162,6 +170,11 @@ function chooseShadow(
 function eatBait(sim: SimContext, player: PlayerIndex, line: FishingLine): void {
   if (line.bait === undefined) return;
   if (removeItem(sim.world.players[player], line.bait, 1)) sim.touch('players');
+}
+
+/** Ligne rangée sans que le joueur l'ait voulu: l'appât déjà mangé revient au sac. */
+function giveBack(sim: SimContext, player: PlayerIndex, line: DeepReadonly<FishingLine>): void {
+  if (line.hooked && line.bait !== undefined) giveItem(sim, player, line.bait, 1);
 }
 
 function cast(
@@ -414,6 +427,10 @@ export const fishingSystem: GameSystem = {
       sim.touch('place');
     } else if (intent.type === 'fish_net') {
       plungeNet(sim, player, intent.lane, intent.tick);
+    } else if (intent.type === 'fish_away') {
+      const fishing = placeOf(sim)?.fishing;
+      if (fishing !== undefined && pairRole(fishing.lines, player) !== null)
+        sim.emit({ type: 'fish_away', player, away: intent.away });
     } else if (intent.type === 'fish_cancel') {
       const fishing = placeOf(sim)?.fishing;
       if (fishing === undefined || fishing.lines[player] === null) return;
@@ -431,7 +448,7 @@ export const fishingSystem: GameSystem = {
     const fishing = placeOf(sim)?.fishing;
     const line = fishing?.lines[player] ?? null;
     if (fishing === undefined || line === null) return;
-    if (line.hooked && line.bait !== undefined) giveItem(sim, player, line.bait, 1);
+    giveBack(sim, player, line);
     endLine(sim, fishing, player, false);
   },
   step(sim) {
@@ -457,7 +474,8 @@ export const fishingSystem: GameSystem = {
       const moved = Math.hypot(body.x - line.stanceX, body.y - line.stanceY) > 1;
       const spot = spotById(sim.content, sim.world, line.spot);
       if (pairWanted(sim, line) && stepPairLine(sim, fishing, player, line)) continue;
-      // Filet de sécurité: un résultat qui n'arrive jamais (machine partie) range la ligne.
+      // Filet de sécurité: un résultat qui n'arrive jamais (machine partie, joueur parti de son
+      // clavier) range la ligne; le joueur n'y est pour rien, il le lit et garde son appât.
       const fightLimit = pairWanted(sim, line) ? FISHING.pair.maxSeconds : FISHING.fight.maxSeconds;
       const limit =
         def === null
@@ -467,8 +485,12 @@ export const fishingSystem: GameSystem = {
             10;
       const late = (sim.world.tick - line.tick) * SIM_DT > limit;
       if (moved || spot === null || heldRod(sim.content, sim.world, player) === null || late) {
+        if (late) giveBack(sim, player, line);
         endLine(sim, fishing, player, false);
-        sim.emit({ type: 'fish_lost', player, reason: 'cancelled' });
+        sim.emit({
+          ...{ type: 'fish_lost', player, reason: 'cancelled' },
+          ...(late ? { late: true } : {}),
+        });
       }
     }
   },

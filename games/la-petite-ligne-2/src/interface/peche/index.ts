@@ -80,6 +80,8 @@ const REEL_CUE_PERIOD_S = 0.7;
 /** Pêche à deux: durée des messages d'un plongeon raté et d'un poisson parti (s). */
 const NOTICE_MISSED_S = 2.2;
 const NOTICE_ESCAPED_S = 4;
+/** Durée du message d'une ligne rangée par l'hôte (s). */
+const NOTICE_PUT_AWAY_S = 6;
 
 function polar(deg: number, radius: number): string {
   const a = (deg * Math.PI) / 180;
@@ -206,6 +208,11 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
   const keys = { left: false, right: false, space: false };
   /** La canne s'est lâchée toute seule. */
   let dropped = false;
+  /** Pêche seul: le clavier est parti, la ligne attend le premier appui de jeu. */
+  let waiting = false;
+  /** Pêche à deux: ce que l'hôte sait de mon absence, et ce que je sais de celle de l'autre. */
+  let toldAway = false;
+  let mateAway = false;
   /** Touches enfoncées sous un autre écran: elles ne comptent qu'une fois relâchées puis rappuyées. */
   const swallowed = new Set<string>();
   /** À l'épuisette: couloir visé et position affichée (glisse d'un couloir à l'autre). */
@@ -214,6 +221,9 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
   let netting = false;
   /** Message d'un plongeon raté ou d'un poisson parti, sur les deux écrans (s). */
   let noticeLeft = 0;
+  let noticeText = '';
+  /** Dit la fin de la partie: il attend le retour du joueur au lieu de s'effacer sans lui. */
+  let noticeKept = false;
   const phaseOut: PairPhase = { kind: 'pull', side: 0, into: 0, length: 1, warn: 0 };
 
   function releaseKeys(): void {
@@ -222,13 +232,23 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
     keys.space = false;
   }
 
-  /** Clavier parti ou pause: ce qui était tenu se lâche, et cela se dit jusqu'à l'appui suivant. */
+  /**
+   * Clavier parti ou pause: ce qui était tenu se lâche, et cela se dit jusqu'à l'appui suivant. À
+   * l'épuisette, rien ne se tient: chaque appui est un geste entier.
+   */
   function loseKeys(): void {
-    if ((keys.left || keys.right || keys.space) && (game !== null || netting)) {
-      dropped = true;
-      hint.textContent = FISHING_TEXTS.dropped;
+    if (game !== null) {
+      if (keys.left || keys.right || keys.space) dropped = true;
+      waiting = true;
     }
     releaseKeys();
+  }
+
+  /** La pêche à deux ne s'arrête pas pour un absent: l'hôte le dit à l'autre. */
+  function tellAway(away: boolean): void {
+    if (away === toldAway) return;
+    toldAway = away;
+    send({ type: 'fish_away', away });
   }
 
   function steer(): -1 | 0 | 1 {
@@ -241,9 +261,27 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
     return lines === undefined ? null : pairRole(lines, me);
   }
 
-  function say(text: string, seconds: number): void {
-    hint.textContent = text;
+  function say(text: string, seconds: number, kept = false): void {
+    noticeText = text;
     noticeLeft = seconds;
+    noticeKept = kept;
+  }
+
+  /** La consigne: une fin de partie, sinon le geste perdu, un plongeon raté, l'absent, le rôle. */
+  function drawHint(world: ReadonlyWorld | null, me: PlayerIndex | null, role: string): void {
+    const mate = me === null ? undefined : world?.players[me === 0 ? 1 : 0].name;
+    hint.textContent =
+      noticeLeft > 0 && noticeKept
+        ? noticeText
+        : dropped
+          ? FISHING_TEXTS.dropped
+          : waiting
+            ? FISHING_TEXTS.waiting
+            : noticeLeft > 0
+              ? noticeText
+              : mateAway
+                ? FISHING_TEXTS.mateAway[netting ? 'rod' : 'net'].replace('{nom}', mate ?? '')
+                : role;
   }
 
   const onKey = (raw: Event): void => {
@@ -293,7 +331,11 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
       }
       return;
     }
-    if (is('down') && game.phase().kind === 'aim') {
+    if (waiting && keyOfGame) {
+      // L'appui qui reprend ne lance ni ne ferre: tenu, il mouline ou contre.
+      waiting = false;
+      dropped = false;
+    } else if (is('down') && game.phase().kind === 'aim') {
       // Appât suivant parmi ceux qu'on a sur soi (et sans appât).
       const choices = baitChoices(content, world, me);
       const at = choices.indexOf(game.bait());
@@ -306,7 +348,11 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
   options.keyTarget.addEventListener('keydown', onKey);
   options.keyTarget.addEventListener('keyup', onKey);
   // Un relâchement ne nous parviendrait pas, la canne tirerait seule.
-  const watch = watchKeys(options.keyTarget, loseKeys);
+  const watch = watchKeys(options.keyTarget, () => {
+    loseKeys();
+    const [world, me] = [options.world(), options.local()];
+    if (world !== null && me !== null && pairOf(world, me) !== null) tellAway(true);
+  });
 
   function drawKeys(): void {
     for (const key of leftKeys) key.classList.toggle('lpl-peche--appui', keys.left);
@@ -340,12 +386,12 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
     pull.setAttribute('transform', `rotate(${(phase.side * 55 + shake).toFixed(1)})`);
     pull.style.opacity = pulling ? (1 - 0.45 * fatigue).toFixed(2) : '0';
     strength.setAttribute('width', (120 * (1 - fatigue)).toFixed(1));
-    if (noticeLeft <= 0 && !dropped)
-      hint.textContent = FISHING_TEXTS.pairRod.replace('{espace}', pad.label('act'));
+    drawHint(world, me, FISHING_TEXTS.pairRod.replace('{espace}', pad.label('act')));
   }
 
   /** À l'épuisette: l'eau vue de la berge (ombre, bulles), sans rien sentir. */
   function drawNet(world: ReadonlyWorld, angler: PlayerIndex, dt: number): void {
+    const me: PlayerIndex = angler === 0 ? 1 : 0;
     const line = world.places[world.common.place]?.fishing?.lines[angler] ?? null;
     const pair = line?.pair;
     if (line === null || pair === undefined) return;
@@ -362,11 +408,14 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
     shadow.style.opacity = rising ? (0.45 + 0.45 * k).toFixed(2) : '0.16';
     bubbles.style.opacity = pairWarning(phase) ? '1' : '0';
     bubbles.setAttribute('transform', `translate(${(side * 72).toFixed(1)} -70)`);
-    if (noticeLeft <= 0 && !dropped)
-      hint.textContent = FISHING_TEXTS.pairNet
+    drawHint(
+      world,
+      me,
+      FISHING_TEXTS.pairNet
         .replace('{gauche}', pad.label('left'))
         .replace('{droite}', pad.label('right'))
-        .replace('{espace}', pad.label('act'));
+        .replace('{espace}', pad.label('act')),
+    );
   }
 
   function draw(phase: LocalPhase): void {
@@ -446,14 +495,19 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
           root.dataset.phase = 'closed';
         }
       }
-      if (noticeLeft > 0) noticeLeft -= dt;
-      if (game === null && !netting) dropped = false;
-      root.classList.toggle('lpl-peche--lache', dropped);
+      const away = watch.away();
+      if (noticeLeft > 0 && !(noticeKept && away)) noticeLeft -= dt;
+      if (game === null) dropped = waiting = false;
+      // À deux, l'hôte mène la ligne: elle n'attend pas.
+      else if (game.phase().kind === 'pair') waiting = false;
+      root.classList.toggle('lpl-peche--lache', dropped || waiting);
       if (options.blocked?.() === true) releaseKeys();
       const world = options.world();
       const me = options.local();
       // À l'épuisette d'une pêche à deux: l'eau, sans la canne.
       const role = world === null || me === null ? null : pairOf(world, me);
+      if (role === null) toldAway = mateAway = false;
+      else if (!away) tellAway(false);
       if (role?.role === 'net' && world !== null && feastLeft <= 0) {
         if (!netting) {
           netting = true;
@@ -468,13 +522,15 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
       netting = false;
       if (game === null || world === null || me === null) {
         if (feastLeft <= 0) root.dataset.phase = noticeLeft > 0 ? 'avis' : 'closed';
+        if (noticeLeft > 0) drawHint(world, me, '');
         marker.hidden = true;
         return;
       }
       game.hold({ steer: steer(), reel: keys.space });
-      // Clavier parti: la ligne attend. À deux, c'est l'hôte qui la mène: elle continue.
-      for (const intent of game.update(watch.away() ? 0 : dt, world)) send(intent);
+      // Clavier parti: la ligne attend, puis le premier appui. À deux, l'hôte la mène: elle continue.
+      for (const intent of game.update(away || waiting ? 0 : dt, world)) send(intent);
       const phase = game.phase();
+      if (phase.kind !== 'pair') drawHint(world, me, '');
       if (phase.kind === 'aim') drawBait(world, me, game.bait());
       if ((phase.kind === 'fight' || phase.kind === 'pair') && keys.space) {
         reelCueIn -= dt;
@@ -514,10 +570,14 @@ export function createFishingOverlay(options: FishingOverlayOptions): FishingOve
         if (event.player === me) game = null;
         netting = false;
         if (event.reason === 'escaped' && (mine || wasNetting))
-          say(FISHING_TEXTS.pairEscaped, NOTICE_ESCAPED_S);
+          say(FISHING_TEXTS.pairEscaped, NOTICE_ESCAPED_S, true);
+        else if (event.late === true && event.player === me)
+          say(FISHING_TEXTS.putAway, NOTICE_PUT_AWAY_S, true);
         root.dataset.phase = feastLeft > 0 ? 'fete' : noticeLeft > 0 ? 'avis' : 'closed';
       } else if (event.type === 'fish_net_missed' && (mine || wasNetting)) {
         say(FISHING_TEXTS.netMissed[event.reason], NOTICE_MISSED_S);
+      } else if (event.type === 'fish_away' && event.player !== me && (mine || wasNetting)) {
+        mateAway = event.away;
       }
     },
     dispose() {
