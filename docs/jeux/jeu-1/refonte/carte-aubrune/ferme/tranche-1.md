@@ -1,39 +1,101 @@
 # Tranche 1, « le lait »: à construire dans cet ordre
 
-62 fiches, 57 éléments à poser, 12 modèles, 14 900 octets de code à l'estime. Dix étapes; chacune se regarde avant la suivante. Les fiches sont prêtes dans `fiches.json`, les places dans `ferme.json`; rien n'est à inventer.
+66 fiches, 59 éléments à poser, 13 modèles, 18 020 octets de code, dont 3 200 au démarrage. Onze étapes; chacune se regarde avant la suivante. Les fiches sont prêtes dans `fiches.json`, les places dans `ferme.json`; rien n'est à inventer.
 
 ## Avant de commencer
 
-- **Le plafond des données à 3,5 Mo** (commit `28f2fda24`) doit être entré avant la troisième étape. La tranche en prend 69 573, il en reste 265 756.
-- **Chaque modèle se pèse à son arrivée.** Place: 150 116 octets; prévu: 146 730. Si l'on dépasse, le veau attend.
-- **`contenu` et `essai`.** Dans `fiches.json`, `contenu` est la fiche voulue. Quand elle a besoin d'un code pas encore écrit, `essai` est celle que le jeu charge aujourd'hui. On pose `essai`, puis `contenu` dès que le code est là. Les trois ressources des soins (`auge-a-remplir`, `linge-de-margot`, `orniere`) ne servent qu'à `essai`: elles partent avec lui.
+- **Ce qui doit être entré:** le poids par lieu (`claude/hautefonte-poids-par-lieu-1`: données à 3,5 Mo, décors en 16 bits) et les bêtes (`claude/aubrune-lot-k-1`: `coat`, `neverFades`, `robes.ts`, `betes.ts`, le pas). La tranche prend 74 360 octets de données, il en reste 258 927; 154 730 octets de décors sur 1 560 488.
+- **`contenu` et `essai`.** Dans `fiches.json`, `contenu` est la fiche voulue. Quand elle a besoin d'un champ que le jeu refuse encore, `essai` est celle qu'il charge aujourd'hui. **Si les schémas entrent d'abord (lot C, premier temps), `essai` ne sert pas.** Les trois ressources des soins (`auge-a-remplir`, `linge-de-margot`, `orniere`) n'existent que pour lui: ne pas les copier.
 - **Tranche 1 sans betterave:** retirer `betterave` des `accepts`, l'objet arrive à la tranche 2.
 - **On pose avec l'atelier** (`pnpm atelier poser`), à la place et à la rotation des tableaux, puis `pnpm lieu aubrune` et `pnpm coherence aubrune`. Une bête regarde le sud à la rotation 0, l'est à 1, le nord à 2, l'ouest à 3.
 - **Les conditions** à écrire dans le plan du lieu, au fur et à mesure: `barriere-fermee`, `barriere-ouverte`, `betes-dehors`, `grelot-grand`, `laitieres-au-pre`, `laitieres-rentrees`, `veau-ne`. Leur contenu est dans `ferme.json`, `conditions`. Tout ne s'ouvre qu'une fois le gué refait.
-- **Vérifié:** les dix étapes, posées l'une après l'autre sur une copie avec les briques d'aujourd'hui, se fabriquent sans erreur, et 111 essais du jeu passent à chacune (données, accès, commerces, cuisine, friche, dialogues).
+- **Vérifié sur le clone:** les onze étapes, posées l'une après l'autre avec les fiches `essai`, se fabriquent sans erreur, et 111 essais du jeu passent à chacune (données, accès, commerces, cuisine, friche, dialogues). Les fiches `contenu` ne se chargent pas encore: leurs champs attendent le lot C.
+
+## Quatre lots qui n'écrivent pas dans les mêmes fichiers
+
+Tous les chemins partent de `games/la-petite-ligne-2/`. **Un fichier n'a qu'un seul lot.** Un lot qui a besoin d'une ligne chez un autre la demande.
+
+| Lot | Qui | Ce qu'il fait | Ce qu'il attend |
+|---|---|---|---|
+| **M. Modèles** | artiste 3D, artiste 2D | 13 modèles, 8 vignettes | le poids par lieu |
+| **C. Code** | gameplay 3D | la porte `ferme`, les briques, la marche | les bêtes du lot K, déjà écrites |
+| **F. Fiches et dialogues** | game designer | 63 fiches, les rachats, les textes | les schémas de C et les modèles de M: une fiche au champ ou au modèle inconnu est refusée |
+| **P. Plan et pose** | level designer | 59 éléments, conditions, postes, horaires, trajet | les fiches de F; **la fin du lot B**, qui touche `reperes.json` et les trois habitants |
+
+### L'ordre: cinq temps
+
+| Temps | M | C | F | P |
+|---|---|---|---|---|
+| **1** | la vache (`cow`), les oreilles en deux pièces | tous les schémas, la porte vide | | |
+| **2** | l'étable, la clôture, la meule, le vantail, l'auge | la vache vit; nourrir; la marche | Duchesse, l'herbe, le foin | Duchesse seule: **étape 1, on la montre** |
+| **3** | la corde nue, les ornières, le quai, le fumier; les vignettes | le toit; soigner; la gourmandise | les bêtes, les meubles, les récoltes, les objets, au fil des modèles | étapes 2 à 4 |
+| **4** | le veau | chacun son rôle; le compte des soins | les recettes, les paniers, tous les dialogues, les rachats | étapes 5 à 9 |
+| **5** | | | | étapes 10 et 11, puis la planche de chaque lieu |
+
+M et C commencent ensemble et ne s'attendent pas. F suit M de près. P ferme la marche, et c'est lui qui regarde chaque étape à la caméra du jeu.
+
+### Les fichiers de chaque lot
+
+**M. Modèles**
+
+- `assets-src/decors/ferme-aubrune/`: `ferme.toml`, `ferme.py`, `README.md`, et un `construire.sh` neuf.
+- `assets/commun/decors/aubrune-ferme.glb` (neuf) et `assets/commun/decors/decors.json`: `calf`, `clothesline-bare`, `cow`, `cow-shed`, `dung-heap`, `field-fence-5`, `field-gate`, `field-trough`, `haystack`, `milk-stand`, `trough-water`, `wheel-rut`, `wheel-rut-filled`.
+- `assets-src/interface-encre/vignettes/` et `assets/commun/interface/vignettes/<objet>.svg`, `-48.png`, `-96.png`: `baratte-de-paulin`, `caille-aux-mures`, `creme-aux-noisettes`, `foin`, `herbe`, `lait`, `lait-cremeux`, `noisette`.
+
+**C. Code**
+
+- Neufs: `src/simulation/ferme/` (`porte.ts`, `moteur.ts`, `marche.ts`, `soigner.ts`, `a-deux.ts`, `reglages.ts`, `README.md`), `src/donnees/schemas/ferme.ts` (le trajet, les gestes à deux), `donnees/_gabarits/geste-a-deux.jsonc` et `marche.jsonc`, `tests/ferme-marche.test.ts`, `tests/ferme-soigner.test.ts`, `tests/ferme-a-deux.test.ts`.
+- Schémas: `src/donnees/schemas/rue-briques.ts` (`care`; `favourite` et `texts` sur `feed`), `src/donnees/schemas/briques.ts` (`fedToday` et `duo` sur `harvest`), `src/donnees/charger.ts`, `src/donnees/valider.ts`, `donnees/_gabarits/meuble.jsonc`.
+- État et événements: `src/etat/briques.ts`, `src/etat/lieu.ts`, `src/simulation/noyau/evenements.ts`, `src/interface/index.ts`.
+- Branchement: `src/simulation/noyau/systemes-de-lieu.ts` et `systemes-de-lieu-tous.ts`, `src/simulation/briques/{types,visee,index,geste,cueillir}.ts`, `src/simulation/rue/briques.ts`, `src/simulation/quetes/valider.ts` (les faits `rue.soin.*`).
+- Rendu: `src/rendu/lieu/betes.ts`, `src/rendu/lieu/lieu.ts`, `src/rendu/lieu/description.ts`, `src/rendu/moteur.ts` (il charge `betes.ts` avec le lieu).
+- `tests/demarrage-sans-moteurs.test.ts`: la porte `ferme` dans sa liste.
+
+**F. Fiches et dialogues**
+
+- `donnees/commun/objets/`: `baratte-de-paulin`, `caille-aux-mures`, `creme-aux-noisettes`, `foin`, `herbe`, `lait`, `lait-cremeux`, `noisette`.
+- `donnees/commun/ressources/`: `bois-de-la-grange`, `noisetier`, `quai-aux-bidons`, `ronces-de-la-ferme`, `tas-de-fumier`, `tas-de-pierres`, `traite`, `traite-cremeuse`, `trefle`.
+- `donnees/commun/meubles/`: `auge-a-remplir`, `baratte-de-paulin`, `barriere-de-pre`, `barriere-ouverte`, `biscotte`, `biscotte-a-traire`, `bois-de-la-grange`, `cloture-de-pre`, `comtesse`, `duchesse`, `duchesse-a-traire`, `etable-ouverte`, `grelot`, `linge-de-margot`, `lune`, `lune-a-traire`, `meule-a-foin`, `meule-de-foin`, `noisetier`, `orniere`, `pigeons-du-toit`, `quai-aux-bidons`, `reglisse`, `reglisse-a-traire`, `ronces-de-la-ferme`, `tas-de-fumier`, `tas-de-pierres`, `trefle`, `veau`.
+- `donnees/commun/recettes/`: `caille-aux-mures`, `creme-aux-noisettes`. `donnees/commun/gestes-a-deux/` (dossier neuf): `vache-agitee`.
+- `donnees/lieux/aubrune/dialogues/`: `leon-grelot`, `leon-panier-orniere`, `leon-recette-lune`, `margot-biscotte-attend`, `margot-bol-maigre`, `margot-panier-linge-de-margot`, `margot-pots`, `margot-preferees`, `margot-recette-reglisse`, `margot-souvenir-lait`, `margot-veau`, `paulin-baratte`, `paulin-panier-auge-a-remplir`, `paulin-tabouret`; et deux répliques à réécrire, `leon-quotidien` et `paulin-quotidien`.
+- `donnees/lieux/aubrune/commerces/cafe-de-la-halte.json` et `cour-des-delmas.json` (les rachats).
+- `tests/habitants-aubrune.test.ts`: les faits `rue.lien.*` et `rue.soin.*` dans la liste de ceux que le jeu pose lui-même.
+
+**P. Plan et pose**
+
+- `donnees-src/lieux/aubrune/plan/dehors/mobilier.json` et `conditions.json`, par l'atelier.
+- `donnees-src/lieux/aubrune/plan/dehors/reperes.json`: 4 points nommés. **Le lot B y ajoute deux points, les coins de la maison:** P part de sa version, et place les siens en tête de `points_nommes`, sans toucher aux autres.
+- `donnees/lieux/aubrune/habitants/leon.json`, `margot.json`, `paulin.json`: les horaires seulement. Le lot B y a ajouté une ligne chacun: même règle.
+- `donnees/lieux/aubrune/lieu.json` (`"systems": ["ferme"]`) et `donnees/lieux/aubrune/marches/laitieres.json` (neuf, le trajet).
+- `donnees/lieux/aubrune/carte.json` et `plan.json`: fabriqués par `pnpm lieu aubrune`, jamais à la main, et par P seul.
+
+**À la jointure,** le manager fusionne dans l'ordre M, C, F, P à chaque temps. Deux lots n'ont alors aucun fichier en commun.
+
+## Les onze étapes, dans l'ordre où le jeu grandit
 
 ### Le poids des données, étape par étape
 
-Mesuré, cumulé, sans la fiche du trajet. Il reste 335 329 octets sous 3,5 Mo; sous 3,2 Mo, il en resterait 20 756, et la troisième étape ne passerait plus.
+Mesuré, cumulé, sans la fiche du trajet. Il reste 333 287 octets sous 3,5 Mo.
 
 | Étape | Données, cumul | Reste sous 3,5 Mo |
 |---|---|---|
-| 1. Une vache d'essai | 2 719 | 332 610 |
-| 2. Le pré et ses bêtes | 19 239 | 316 090 |
-| 3. L'étable et la traite | 29 397 | 305 932 |
-| 4. La barrière et la marche | 36 210 | 299 119 |
-| 5. Le bol crémeux et la gourmandise | 39 001 | 296 328 |
-| 6. Les trois soins | 41 798 | 293 531 |
-| 7. Le tour de la ferme | 53 705 | 281 624 |
-| 8. Les deux recettes | 57 050 | 278 279 |
-| 9. Le petit panier | 60 883 | 274 446 |
-| 10. Le veau et les cadeaux tardifs | 68 873 | 266 456 |
+| 1. Une vache d'essai | 2 740 | 330 547 |
+| 2. Le pré et ses bêtes | 19 880 | 313 407 |
+| 3. L'étable et la traite | 30 628 | 302 659 |
+| 4. La barrière et la marche | 37 441 | 295 846 |
+| 5. Le bol crémeux et la gourmandise | 40 232 | 293 055 |
+| 6. La vache agitée, à deux | 40 952 | 292 335 |
+| 7. Les trois soins | 43 749 | 289 538 |
+| 8. Le tour de la ferme | 58 208 | 275 079 |
+| 9. Les deux recettes | 61 553 | 271 734 |
+| 10. Le petit panier | 65 386 | 267 901 |
+| 11. Le veau et les cadeaux tardifs | 73 660 | 259 627 |
 
 ## 1. Une vache d'essai
 
 **Modèles à livrer:** vache debout (`cow`, 33 299 octets, pesé).
 
-**Code à écrire:** robe et taille par bête (environ 800 octets), la vache vit et répond (environ 2 500 octets).
+**Code à écrire:** la porte du système « ferme » (environ 300 octets), robe par bête (environ 0 octets), la vache vit et répond (environ 1 900 octets).
 
 **Fiches:** objets: `herbe`, `foin`.
 
@@ -132,7 +194,7 @@ Mesuré, cumulé, sans la fiche du trajet. Il reste 335 329 octets sous 3,5 Mo; 
 
 **Modèles à livrer:** vantail (`field-gate`, 9 600 octets, estimé), auge (`field-trough`, 7 200 octets, estimé), eau de l'auge (`trough-water`, 800 octets, estimé).
 
-**Code à écrire:** la marche du pré à l'étable (environ 4 300 octets).
+**Code à écrire:** la marche du pré à l'étable (environ 5 320 octets), la brique « soigner » (environ 3 600 octets).
 
 **Le trajet:** la fiche de lieu neuve (`marche` et `trajets` dans `ferme.json`): (188,5 ; 177) puis (188,5 ; 183) puis (168,2 ; 182) puis (165,8 ; 170) puis (160,5 ; 169), à 1,2 m par seconde.
 
@@ -164,15 +226,21 @@ Mesuré, cumulé, sans la fiche du trajet. Il reste 335 329 octets sous 3,5 Mo; 
 
 **Fiches:** ressources: `traite-cremeuse`; objets: `lait-cremeux`; dialogues: `margot-souvenir-lait`, `margot-bol-maigre`, `margot-preferees`.
 
-**Rachats:** `lait-cremeux` à 2,60 € (cafe-de-la-halte).
+**Rachats:** `lait-cremeux` à 3,00 € (cafe-de-la-halte).
 
 **C'est bon quand:** nourrie le jour même, elle rend du crémeux; à jeun, du maigre; sa gourmandise en donne un de plus.
 
-## 6. Les trois soins
+## 6. La vache agitée, à deux
+
+**Code à écrire:** la brique « chacun son rôle » (environ 3 200 octets).
+
+**Fiches:** gestes-a-deux: `vache-agitee`.
+
+**C'est bon quand:** un soir, l'un voit les oreilles, l'autre trait; trois temps calmes; deux ratés, un seul bol; seul, on trait comme avant.
+
+## 7. Les trois soins
 
 **Modèles à livrer:** corde à linge nue (`clothesline-bare`, 5 600 octets, estimé), ornière (`wheel-rut`, 1 600 octets, estimé), ornière comblée (`wheel-rut-filled`, 1 600 octets, estimé).
-
-**Code à écrire:** la brique « soigner » (environ 3 600 octets).
 
 **Fiches:** ressources: `linge-de-margot`, `orniere`.
 
@@ -188,11 +256,11 @@ Mesuré, cumulé, sans la fiche du trajet. Il reste 335 329 octets sous 3,5 Mo; 
 
 **C'est bon quand:** le linge, l'auge et l'ornière changent d'allure une fois faits, jusqu'au lendemain 6 h.
 
-## 7. Le tour de la ferme
+## 8. Le tour de la ferme
 
-**Modèles à livrer:** quai aux bidons (`milk-stand`, 10 400 octets, estimé).
+**Modèles à livrer:** quai aux bidons (`milk-stand`, 10 400 octets, estimé), tas de fumier (`dung-heap`, 8 000 octets, estimé).
 
-**Fiches:** ressources: `quai-aux-bidons`, `ronces-de-la-ferme`, `bois-de-la-grange`, `tas-de-pierres`, `noisetier`; objets: `noisette`.
+**Fiches:** ressources: `quai-aux-bidons`, `ronces-de-la-ferme`, `bois-de-la-grange`, `tas-de-pierres`, `noisetier`, `tas-de-fumier`; objets: `noisette`.
 
 | Fiche de meuble | Modèle | Geste et brique |
 |---|---|---|
@@ -201,6 +269,8 @@ Mesuré, cumulé, sans la fiche du trajet. Il reste 335 329 octets sous 3,5 Mo; 
 | Bois de la grange (`bois-de-la-grange`) | `woodpile` | récolter (`harvest`) |
 | Tas de pierres (`tas-de-pierres`) | `rock` | récolter (`harvest`) |
 | Noisetier (`noisetier`) | `berry-bush-bare` | récolter (`harvest`), lire (`read`) |
+| Tas de fumier (`tas-de-fumier`) | `dung-heap` | récolter (`harvest`) |
+| Pigeons (`pigeons-du-toit`) | `pigeon-spot` | nourrir (`feed`) |
 
 | À poser | Fiche | Place | Rotation | Quand |
 |---|---|---|---|---|
@@ -215,6 +285,8 @@ Mesuré, cumulé, sans la fiche du trajet. Il reste 335 329 octets sous 3,5 Mo; 
 | `cageot-de-margot` | `caisse-de-legumes` | 204,5 ; 162,5 | 0 (sud) | toujours |
 | `banc-de-la-cour` | `banc-de-ferme` | 207,5 ; 162 | 3 (ouest) | toujours |
 | `lanterne-de-la-cour` | `lanterne-de-quai` | 200,5 ; 161,5 | 0 (sud) | toujours |
+| `tas-de-fumier` | `tas-de-fumier` | 188 ; 197,5 | 0 (sud) | toujours |
+| `pigeons-du-toit` | `pigeons-du-toit` | 215,5 ; 150,5 | 0 (sud) | toujours |
 
 **Rachats:** `noisette` à 0,20 € (cour-des-delmas).
 
@@ -222,15 +294,15 @@ Mesuré, cumulé, sans la fiche du trajet. Il reste 335 329 octets sous 3,5 Mo; 
 
 **C'est bon quand:** la tournée se fait d'une traite; `economie_ferme.py` tient ses cibles.
 
-## 8. Les deux recettes
+## 9. Les deux recettes
 
 **Fiches:** objets: `caille-aux-mures`, `creme-aux-noisettes`; recettes: `caille-aux-mures`, `creme-aux-noisettes`; dialogues: `margot-recette-reglisse`, `leon-recette-lune`.
 
-**Rachats:** `caille-aux-mures` à 4,90 € (cafe-de-la-halte), `creme-aux-noisettes` à 4,70 € (cafe-de-la-halte).
+**Rachats:** `caille-aux-mures` à 5,70 € (cafe-de-la-halte), `creme-aux-noisettes` à 5,50 € (cafe-de-la-halte).
 
 **C'est bon quand:** Margot donne le caillé quand Réglisse a mangé trois jours, Léon la crème quand c'est Lune; le café achète les deux.
 
-## 9. Le petit panier
+## 10. Le petit panier
 
 **Code à écrire:** le compte des soins (environ 700 octets).
 
@@ -238,7 +310,7 @@ Mesuré, cumulé, sans la fiche du trajet. Il reste 335 329 octets sous 3,5 Mo; 
 
 **C'est bon quand:** quatre jours de soins, un panier, jamais deux en sept jours.
 
-## 10. Le veau et les cadeaux tardifs
+## 11. Le veau et les cadeaux tardifs
 
 **Modèles à livrer:** veau (`calf`, 26 231 octets, pesé).
 
@@ -259,6 +331,5 @@ Mesuré, cumulé, sans la fiche du trajet. Il reste 335 329 octets sous 3,5 Mo; 
 
 ## Laissé de côté, exprès
 
-- La vache agitée (à deux, chaque soir): elle attend ta réponse. Si c'est oui, elle vient après la cinquième étape: 3 200 octets de code, et les oreilles en deux pièces, à prévoir dès la première vache.
 - Le meuglement: pas de place dans les sons. Le lait dans le seau, oui.
-- Le tas de fumier et les pigeons: tranche 2.
+- Deux allures selon la saison pour le trèfle et le noisetier: la place existe, ce n'est pas compté.
