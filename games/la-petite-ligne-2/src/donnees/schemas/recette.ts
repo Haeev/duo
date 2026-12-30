@@ -9,11 +9,12 @@ import {
   FiniteSchema,
   IdSchema,
   IntSchema,
+  ItemIdSchema,
   LabelSchema,
 } from './communs';
 import { STATIONS } from './briques';
 
-const Portion = v.strictObject({ item: IdSchema, count: v.pipe(CountSchema, v.minValue(1)) });
+const Portion = v.strictObject({ item: ItemIdSchema, count: v.pipe(CountSchema, v.minValue(1)) });
 const Inputs = v.pipe(v.array(Portion), v.minLength(1), v.maxLength(6));
 const StationSchema = v.picklist(STATIONS);
 

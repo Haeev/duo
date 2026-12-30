@@ -98,7 +98,7 @@ Ces documents alimentent les **Rapprochements** (fichier 02, section 6). Chacun 
 - *Objectif:* « Monte voir l'étage 5: l'ascenseur ne s'y arrête plus, prends l'escalier. »
 - *Faire:* l'ascenseur saute le 5 (bouton muré, étiquette « en travaux depuis 1987 »); on monte à pied; couloir 501 à 511; tout est vide, poussiéreux; au bout, une porte entrebâillée: Corbière, qui dit « Excusez-moi, je ne vous attendais pas », offre du thé, dit qu'il est « le dernier à l'étage ». Dialogue `corbiere-premiere-visite`: il écoute l'histoire du bureau 512, pâlit à peine, promet de chercher « dans les plans ».
 - *Chaque joueur:* l'un compte les portes du couloir (jusqu'à 511), l'autre lit le plan mural (jusqu'à 511): ils se le disent (indice pour `fenetre-en-trop`). Faisable seul.
-- *Récompense:* amitié de Corbière (+20), une tasse de thé (objet: boisson, faim +5).
+- *Récompense:* amitié de Corbière (+20). La tasse de thé (objet: boisson, faim +5) vient ensuite, à deux, avec la scène du thé dans son bureau; ce n'est pas une récompense de l'étape.
 - *Débloque:* l'étage 5. *Rattrapage:* aucun risque; si un joueur ne monte pas, l'autre franchit.
 
 *La première nuit* (dortoir): le dortoir des cheminots, gare, 0 €, lits de camp, est ouvert tant que le logement n'est pas reçu (étape `appartement`). Il fait office d'abri; rien n'est perdu à y dormir plusieurs nuits.
@@ -479,3 +479,7 @@ La Tournée de Clovis alignée sur le plan (section 6.3).
 | Objet | Avant | Après |
 |---|---|---|
 | Tournée | 413 m, à pied 2 h 12, triporteur 44 min (92 s), départ vers 6 h 10 | 395 m, à pied 2 h 06, triporteur 42 min (88 s), départ vers 6 h 13 (calcul du graphe du plan) |
+
+## Corrections du 2026-12-30
+
+Étape 4 (`escalier`, section 3): la tasse vient avec la scène du thé, ce n'est pas une récompense de l'étape.

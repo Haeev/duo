@@ -12,6 +12,8 @@
   "together": true,
   // Scène à deux asymétrique: le nom de chaque rôle. "a": le joueur qui la déclenche, "b": l'autre.
   // null: les deux voient la même chose.
+  // "draw": true (facultatif, avec un déclencheur): quand rien ne départage les joueurs, les rôles
+  // se tirent au lieu de donner toujours "a" à l'hôte.
   "roles": { "a": "Au guichet", "b": "Sur le quai" },
   // Déclencheur de monde, ou null (alors seulement par play_scene).
   //   "at": heure en minutes depuis minuit (5 h 12 = 312), ou null pour « dès que »;

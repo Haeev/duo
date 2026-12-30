@@ -24,6 +24,7 @@ import {
   sightsOf,
   stopOpen,
   type RideView,
+  type SceneKept,
 } from '../../simulation/tramway/lecture';
 import { rideOf, sameRide } from '../../simulation/tramway/places';
 import { rameOfTrip } from '../../simulation/tramway/rames';
@@ -199,23 +200,33 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
     return null;
   }
 
-  /** Arrivé seul là où l'histoire attend les deux: l'autre est en tram, on dit quand il revient. */
+  /** Seul là où une scène attend les deux, l'autre en tram: on dit aux deux ce qui attend, et quand. */
   function sceneWaits(world: ReadonlyWorld, me: PlayerIndex): LateNotice | null {
-    const kept = sceneKept({ content, world }, me);
+    const other: PlayerIndex = me === 0 ? 1 : 0;
+    const aboardNow = rideOf(world.places[world.common.place], me) !== null;
+    const waiting = aboardNow ? other : me;
+    const kept = sceneKept({ content, world }, waiting);
     if (kept === null) return null;
     const said = `${kept.scene} ${String(world.common.day)} ${String(kept.at)}`;
     if (said === keptSaid) return null;
     keptSaid = said;
-    const nom = nameOf(me === 0 ? 1 : 0);
+    const nom = nameOf(other);
     const text = (): string => {
       const latest = options.world();
-      const now = latest === null ? null : sceneKept({ content, world: latest }, me);
-      if (now?.scene !== kept.scene) return '';
-      const { sceneKept: alone, sceneKeptBoth, sceneKeptShut } = T.notices;
-      const said = now.shut !== null ? sceneKeptShut : now.both ? sceneKeptBoth : alone;
-      return bound(fill(said, { nom, heure: clock(now.at), porte: now.shut ?? '' }));
+      const now = latest === null ? null : sceneKept({ content, world: latest }, waiting);
+      if (latest === null || now?.scene !== kept.scene) return '';
+      const values = { nom, heure: clock(now.at), porte: now.shut ?? '' };
+      return bound(fill(agreeFor(latest, other, keptText(now, aboardNow)), values));
     };
     return { text, key: 'tram-scene' };
+  }
+
+  function keptText({ needed, both, shut }: SceneKept, aboardNow: boolean): string {
+    const { notices } = T;
+    if (aboardNow) return needed ? notices.awaitsYou : notices.momentAwaitsYou;
+    if (!needed) return notices.momentKept;
+    if (shut !== null) return notices.sceneKeptShut;
+    return both ? notices.sceneKeptBoth : notices.sceneKept;
   }
 
   function drawStrip(world: ReadonlyWorld, me: PlayerIndex): void {
@@ -393,9 +404,11 @@ export function createTramScreen(options: TramScreenOptions): TramScreen {
         switch (hurryNeed(look, me)) {
           // À bord, le bandeau le dit à côté de la touche.
           case null:
+          case 'dark':
           case 'press':
             return null;
           case 'roll':
+          case 'near':
             return about(T.notices.otherHurry);
           case 'shelter':
             return about(

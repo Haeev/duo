@@ -180,3 +180,65 @@ test('version d’en face trop récente pour ce Duo: c’est Duo qu’il faut me
   await shoot(page, 'salon-versions-duo');
   await page.close();
 });
+
+test('« Jouer quand même » accepté: la cause et « Réessayer » restent, sans alerte', async () => {
+  const page = await library('maj-acceptee');
+  await expect(page.getByTestId('jeu-jeu-temoin')).toBeEnabled();
+  await expect(page.getByTestId('maj-jeu-temoin-acceptee')).toBeVisible();
+  const retry = page.getByTestId('maj-jeu-temoin-reessayer');
+  await expect(retry).toHaveAccessibleDescription(/n.a pas abouti/);
+  await expect(page.getByTestId('maj-jeu-temoin-jouer')).toHaveCount(0);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await shoot(page, 'maj-acceptee');
+  await page.close();
+});
+
+test('il se retélécharge après cet accord: la progression se voit, le jeu se lance', async () => {
+  const page = await library('maj-acceptee-en-route');
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '40');
+  await expect(page.getByTestId('jeu-jeu-temoin')).toBeEnabled();
+  await page.close();
+});
+
+test('connexion trop lente: dite, et la reprise annoncée', async () => {
+  const page = await library('maj-lente');
+  await expect(page.getByTestId('maj-jeu-temoin')).toContainText(
+    /connexion à Internet est trop lente.*Duo le reprendra où il en est/,
+  );
+  await page.close();
+});
+
+test('la récente n’a pas pu revenir: la carte ne dit pas qu’elle revient', async () => {
+  const page = await library('recente-abimee-manquee');
+  const line = page.getByTestId('recente-abimee-jeu-temoin');
+  await expect(line).toContainText(/Duo n.a pas pu la remettre en place/);
+  await expect(line).not.toContainText(/la remet en place/);
+  await shoot(page, 'recente-abimee-manquee');
+  await page.close();
+});
+
+test('dossier des jeux illisible, un jeu fourni avec Duo se montre: l’explication reste', async () => {
+  const page = await library('jeux-illisibles-fourni');
+  await expect(page.getByTestId('jeu-jeu-temoin')).toBeVisible();
+  await expect(page.getByTestId('dossier-des-jeux')).toContainText(
+    /Duo n.arrive pas à lire le dossier de tes jeux/,
+  );
+  await page.close();
+});
+
+test('salon qui attend un Duo plus récent: le bouton, ou ce que Duo cherche', async () => {
+  const found = await open('salon-versions-duo-trouve');
+  const button = found.getByTestId('salon-duo-mettre-a-jour');
+  await expect(button).toHaveAccessibleDescription(/s.ouvre dans ton navigateur/);
+  await button.click();
+  expect(
+    await found.evaluate(
+      () => (globalThis as { __fauxPontIntentions?: string[] }).__fauxPontIntentions ?? [],
+    ),
+  ).toContain('app-update:download');
+  await shoot(found, 'salon-versions-duo-trouve');
+  await found.close();
+  const missing = await open('salon-versions-duo');
+  await expect(missing.getByTestId('salon-duo-raison')).toContainText(/Duo cherche sa mise à jour/);
+  await missing.close();
+});

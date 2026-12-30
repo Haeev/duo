@@ -28,6 +28,7 @@ import {
 import { request as httpRequest } from 'node:http';
 import path from 'node:path';
 import { direUneFois } from './dire.ts';
+import { attendreFin, attendreVoisine, type Ping, type Voisine } from './fin-de-session.ts';
 import type * as Donnees from '../analyse/donnees.ts';
 import type {
   CameraOptions,
@@ -1024,27 +1025,55 @@ function sleep(ms: number): Promise<void> {
   });
 }
 
-async function alive(session: SessionInfo): Promise<boolean> {
+async function ping(session: SessionInfo): Promise<Ping> {
   try {
     const answer = await send(session.port, '/ping', null, PILOT.pingTimeoutMs);
-    return (
-      typeof answer === 'object' && answer !== null && (answer as { ok?: unknown }).ok === true
-    );
-  } catch {
-    return false;
+    const { ok, pid } = (answer ?? {}) as { ok?: unknown; pid?: unknown };
+    // Un autre programme a pris ce port: la session, elle, n'écoute plus.
+    return ok === true && pid === session.pid ? 'oui' : 'refusee';
+  } catch (error) {
+    return error instanceof Error && 'code' in error && error.code === 'ECONNREFUSED'
+      ? 'refusee'
+      : 'muette';
   }
+}
+
+async function alive(session: SessionInfo): Promise<boolean> {
+  return (await ping(session)) === 'oui';
+}
+
+function neighbour(session: SessionInfo): Voisine {
+  return {
+    ping: () => ping(session),
+    processusLa: () => {
+      try {
+        process.kill(session.pid, 0);
+        return true;
+      } catch (error) {
+        return error instanceof Error && 'code' in error && error.code === 'EPERM';
+      }
+    },
+    fichierLa: () => readSession()?.pid === session.pid,
+    dormir: sleep,
+    maintenant: () => Date.now(),
+  };
 }
 
 async function stop(): Promise<boolean> {
   const session = readSession();
   if (session === null) return false;
-  const was = await alive(session);
+  const other = neighbour(session);
+  const was = await attendreVoisine(other).catch(sessionError);
   if (was) {
     await send(session.port, '/arreter', {}, PILOT.pingTimeoutMs).catch(() => undefined);
-    for (let i = 0; i < 100 && existsSync(SESSION); i += 1) await sleep(50);
+    await attendreFin(other).catch(sessionError);
   }
   rmSync(SESSION, { force: true });
   return was;
+}
+
+function sessionError(error: unknown): never {
+  throw new SessionError(error instanceof Error ? error.message : String(error));
 }
 
 function serverLog(): string {
@@ -1063,7 +1092,7 @@ function serverLog(): string {
 async function ensureSession(): Promise<{ session: SessionInfo; started: boolean }> {
   const stamp = stampOfTools();
   const known = readSession();
-  if (known !== null && (await alive(known))) {
+  if (known !== null && (await attendreVoisine(neighbour(known)).catch(sessionError))) {
     if (known.empreinte === stamp) return { session: known, started: false };
     await stop();
   } else if (known !== null) rmSync(SESSION, { force: true });

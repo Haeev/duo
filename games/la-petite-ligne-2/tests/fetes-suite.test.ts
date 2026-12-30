@@ -287,6 +287,7 @@ describe('C45: une fête passée ne demande plus rien au carnet', () => {
       wait(sim, 0.2);
       expect(sim.world.common.story?.scene?.id).toBe(scene);
       expect(asked(sim, quest)).toContain('l’heure est passée');
+      expect(asked(sim, quest)).not.toContain('avant 19');
       expect(asked(sim, quest)).not.toContain(DATES[3]);
       return sim;
     };

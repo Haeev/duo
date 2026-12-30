@@ -12,6 +12,7 @@ import {
   FiniteSchema,
   IdSchema,
   IntSchema,
+  ItemIdSchema,
   LabelSchema,
   TextSchema,
 } from './communs';
@@ -25,7 +26,7 @@ export const StoryConditionSchema = v.variant('type', [
   /** Un joueur parle à `villager` en tenant `count` exemplaires de `item`: ils lui sont remis. */
   v.strictObject({
     type: v.literal('deliver'),
-    item: IdSchema,
+    item: ItemIdSchema,
     count: v.pipe(CountSchema, v.minValue(1)),
     villager: IdSchema,
   }),
