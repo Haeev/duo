@@ -155,6 +155,24 @@ Briques ajoutées au moteur (`src/audio`, hors simulation): `delay` (secondes) s
 
 **Limites connues**: l'événement ne dit pas la durée de la course, elle est déduite de la force (la ligne droite; une boule déviée touche une quille un peu plus tôt ou plus tard, de l'ordre de 0,1 à 0,3 s). L'issue `out` (boule qui sort de la planche après avoir touché) n'a pas de marque dans `special`: elle joue la chute des quilles, sans son de sortie. Le nombre de quilles est déduit des points (bonus de 3 et de 10 compris): une quille annoncée touchée mais debout peut sonner « quelques ». Un `skittles_ended` arrive peut-être avant la fin du dernier roulement: le lot et le record sont différés de 0,2 s et 2 s.
 
+### Gestes qui étaient muets (30 décembre 2026)
+
+Relevé des événements du jeu contre la table: le filet à insectes, l'atelier, la basse-cour, le courrier, un meuble rangé depuis le sac et un objet donné ne faisaient aucun bruit; semer et arroser n'avaient que le tintement général. Un seul fichier neuf (`geste-filet`): le plafond des sons d'Aubrune (1,8 Mo, `tests/poids-paquet.test.ts`) n'avait plus que 5 769 octets de libre, il en reste 795. Les autres réemploient un fichier qui a le bon grain, à leur propre niveau. Test: `tests/sons-gestes-muets.test.ts`.
+
+| Événement | Son | Pourquoi ce fichier | Qui l'entend |
+|---|---|---|---|
+| `gesture_done` `sow` | `geste-cueillette-sol` | la main dans la terre, froissement bas | les deux, placé |
+| `gesture_done` `water` | `geste-arroser` (fichiers `pas-eau`) | de l'eau qui tombe en gouttes, trois variantes | les deux, placé |
+| `net_swung` | `geste-filet`: souffle doux qui monte puis retombe, sans claquement; plus `ramasser` si un insecte est pris | son neuf (`sons_gestes.py`) | les deux, placé |
+| `craft_hit`; `crafted` | `atelier-coup` (fichier `geste-hache`, 2 dB plus bas, un coup par seconde); `reussite` | un choc sec sur du bois | les deux, placé |
+| `tool_sharpened` | `draisine-frein` | un frottement qui tourne et ralentit; il dure 1,2 s pour un tour de meule de 1 s | les deux, placé |
+| `shelter_filled`; `shelter_collected` | `abri-grain` (fichiers `pas-gravier`); `ramasser` | des grains qui roulent | les deux, placé |
+| `animal_petted` | `abri-caresse` (fichiers `pas-herbe`) | un froissement doux: des plumes | les deux, placé |
+| `furniture_stowed`; `item_given` | `meuble-ranger`; `poser` | les mêmes gestes, déjà sonorisés ailleurs | les deux, placé |
+| `mail_taken` | `page` | on ouvre une lettre | soi |
+
+Restent sans son, exprès ou faute de place: un insecte qui s'enfuit (le geste raté se voit), une poule qui arrive (il faudrait un gloussement, donc un fichier de plus), la pluie qui arrose le potager (elle se voit, et son air `bourg-pluie` joue de jour; aucune ambiance de pluie n'existe), la descente du tramway.
+
 ## Babil
 
 Une note par lettre annoncée par l'interface (toutes les trois lettres, réglage de l'interface), sur un timbre d'instrument: voyelle plus longue, consonne plus brève, `?` monte, `.` retombe, `!` appuie. Même caractère, même degré de la gamme: la voix se reconnaît d'une phrase à l'autre.
@@ -261,7 +279,7 @@ Mesures: `controler.py` sur les fichiers décodés (`mesures.csv`), raccord au p
 
 Rythme `long` pour les fêtes et veillées. Test: `tests/airs-aubrune.test.ts` (chaque fiche a son air, ses fichiers durent la boucle annoncée et se décodent; chaque fête et veillée désigne un air livré, de jour et le soir).
 
-**Ce qui manque pour écouter depuis le carnet** (code, hors de ce lot): le bouton « Écouter » de la page d'une musique (`interface/carnet/collections.ts`, `canListen`) n'a ni touche ni action, et la régie (`MusicDirector`) n'a pas de méthode pour jouer un morceau précis. Il faudrait `listen(trackId)` (fondu vers le morceau, rythme `steady`, au-dessus des règles) et `stopListening()` à la fermeture du carnet, appelés avec l'identifiant de l'entrée; aucune donnée de plus n'est nécessaire. Les fiches gardent leur schéma strict (`CollectionEntrySchema`): le lien passe par l'identifiant, pas par un champ de fichier.
+**Écouter depuis le carnet**: le bouton « Écouter » de la page d'un air passe par `listen(trackId)` de la régie (`src/audio/musique/regie.ts`), avec l'identifiant de l'entrée; `stopListening()` rend la musique du lieu. Il attend la fin d'un thème d'arrivée, d'un petit air ou de coups de cloche. Les fiches gardent leur schéma strict (`CollectionEntrySchema`): le lien passe par l'identifiant, pas par un champ de fichier.
 
 **Planche d'écoute**: `assets-src/son/ecoute/airs-aubrune.m4a` (86 s, un extrait de 10 s par air, instants dans `airs-aubrune.txt`), produite par `assets-src/son/musique/planche_airs.py` depuis les fichiers livrés. Copies M4A complètes (hors dépôt): `assets-src/son/musique/ecoute/`.
 
@@ -301,3 +319,4 @@ La liste entière, dans cet ordre:
 15. **Hautefonte, les sons chargés avec la ville**: à la première arrivée, puis en rouvrant une partie enregistrée là-bas, nourrir les pigeons, écouter un musicien, attendre sur un banc du quai, regarder un étal, ouvrir un service à la brasserie. Aucun premier son ne doit manquer: à la reprise, la première image les attend, 2 s au plus.
 16. **L'invité relance Duo** pendant une partie, puis les deux reprennent: l'air de l'hôte revient chez lui sans thème d'arrivée. Essayé ici sur un banc simulé seulement.
 17. **La liaison coupée juste à l'arrivée d'un train** (couper le Wi-Fi du PC pendant l'écran du trajet): à la reprise, le thème sonne une seule fois, au même instant sur les deux. Essayé ici sur un banc simulé seulement.
+18. **Les gestes qui étaient muets**: un coup de filet dans le vide puis un insecte pris, semer, arroser, trois coups de marteau à l'établi, un tour de meule, la basse-cour (grain, œufs, caresse). Chaque bruit ressemble-t-il au geste ? L'eau de l'arrosoir ne fait-elle pas penser à des pas, et la meule à un frein ?
