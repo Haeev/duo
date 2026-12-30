@@ -2714,6 +2714,8 @@ COMMERCES_IMMEUBLES = {
     'g-terminus-2-n': ['librairie', 'pharmacie', 'mercerie', 'bazar', 'cremerie'],
     'g-terminus-2-e': ['tabac', 'cremerie', 'bazar', 'horlogerie', 'fleuriste'],          # la crémerie et ses bidons (y 440)
 }
+# Les faces qui donnent sur la cour de la loge (question 68): on ne tient pas boutique dans une cour de logements.
+COTES_SUR_COUR = {'g-aiguilleurs-e-n': ['sud'], 'g-aiguilleurs-e-e': ['sud', 'ouest'], 'g-aiguilleurs-e-e2': ['ouest']}
 _HALLE = {'base': 'immeuble', 'niveaux': 1, 'corniche': 6, 'toit': 'deux-pans', 'rdc': 'edifice', 'facades': ['brique'],
           'note': "halle de remisage de brique, un niveau de 6 m, pignon et porte cochère sur le boulevard, une voie par porte"}
 HALLES_DEPOT_Y = [386.75, 397.25, 407.75]      # milieu des portes cochères (plan)
@@ -3691,7 +3693,8 @@ def exporter_prototype(ecrire=True):
             return
         bats.append({'id': bid, 'nom': nom, 'rect': rr, 'porte': _lieu(porte) if porte else None, 'noeud': noeud,
                      'qui': qui, 'raison': raison, 'acte': 1, 'ancien': None, 'interieur': interieur or INTERIEURS_IMMEUBLES.get(bid), 'sur_rail': None,
-                     'gabarit': dict(gab, **({'commerces': COMMERCES_IMMEUBLES[bid]} if bid in COMMERCES_IMMEUBLES else {}))})
+                     'gabarit': dict(gab, **({'commerces': COMMERCES_IMMEUBLES[bid]} if bid in COMMERCES_IMMEUBLES else {}),
+                                     **({'cour': COTES_SUR_COUR[bid]} if bid in COTES_SUR_COUR else {}))})
 
     ajouter('siege', "l'Hôtel de la Compagnie (siège)", (8, 281, 37, 39), (40, 320), 'siege',
             'Compagnie: guichet des badges, archives, bureau 512',
