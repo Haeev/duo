@@ -12,6 +12,7 @@ import {
   FiniteSchema,
   IdSchema,
   IntSchema,
+  ItemIdSchema,
   LabelSchema,
 } from './communs';
 
@@ -30,7 +31,7 @@ export const SpeciesSchema = v.strictObject({
   /** Prix d'achat (centimes). */
   price: CentsSchema,
   /** La seule nourriture: un objet de `commun/objets/`; un exemplaire vaut une ration. */
-  food: IdSchema,
+  food: ItemIdSchema,
   /** Rations mangées par jour et par bête. */
   ration: v.pipe(IntSchema, v.minValue(1), v.maxValue(4)),
   /** Ce qu'elle donne et tous les combien de jours (nourrie). */
@@ -38,7 +39,7 @@ export const SpeciesSchema = v.strictObject({
     every: v.pipe(IntSchema, v.minValue(1), v.maxValue(7)),
     /** Qualités, de la plus simple à la meilleure: atteinte à partir de `hearts` cœurs. */
     qualities: v.pipe(
-      v.array(v.strictObject({ hearts: v.pipe(IntSchema, v.minValue(0)), item: IdSchema })),
+      v.array(v.strictObject({ hearts: v.pipe(IntSchema, v.minValue(0)), item: ItemIdSchema })),
       v.minLength(1),
       v.maxLength(4),
     ),
@@ -134,7 +135,7 @@ export type Animal = v.InferOutput<typeof AnimalSchema>;
 export const ShelterStateSchema = v.strictObject({
   feed: v.pipe(IntSchema, v.minValue(0), v.maxValue(99)),
   nest: v.pipe(
-    v.array(v.strictObject({ item: IdSchema, count: v.pipe(IntSchema, v.minValue(1)) })),
+    v.array(v.strictObject({ item: ItemIdSchema, count: v.pipe(IntSchema, v.minValue(1)) })),
     v.maxLength(4),
   ),
   animals: v.pipe(v.array(AnimalSchema), v.maxLength(12)),

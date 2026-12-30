@@ -11,7 +11,9 @@ import {
   FiniteSchema,
   IdSchema,
   IntSchema,
+  ItemIdSchema,
   LabelSchema,
+  PropIdSchema,
   RectSchema,
   TextSchema,
 } from './communs';
@@ -34,7 +36,7 @@ export const CollectionsFileSchema = v.strictObject({
          * reçoit, une seule fois, dans l'inventaire du logement du lieu de la collection.
          * `null` ou absent: pas de trophée.
          */
-        reward: v.optional(v.nullable(v.strictObject({ prop: IdSchema })), null),
+        reward: v.optional(v.nullable(v.strictObject({ prop: PropIdSchema })), null),
       }),
     ),
     v.minLength(1),
@@ -58,7 +60,7 @@ export type Rarity = v.InferOutput<typeof RaritySchema>;
  * `tune`: un air entendu (événement) ou appris. `manual`: un système appelle `recordFind`.
  */
 export const EntrySourceSchema = v.variant('type', [
-  v.strictObject({ type: v.literal('item'), item: IdSchema }),
+  v.strictObject({ type: v.literal('item'), item: ItemIdSchema }),
   v.strictObject({ type: v.literal('recipe'), recipe: IdSchema }),
   v.strictObject({ type: v.literal('insect') }),
   v.strictObject({ type: v.literal('photo') }),
@@ -87,7 +89,7 @@ export const InsectSchema = v.strictObject({
   /** Entrée du carnet (source `insect`). */
   entry: IdSchema,
   /** Objet reçu à la capture (`objets/<id>.json`), `null`: seulement l'entrée du carnet. */
-  item: v.nullable(IdSchema),
+  item: v.nullable(ItemIdSchema),
   places: v.pipe(v.array(IdSchema), v.minLength(1)),
   /** Terrains des zones de `nature.json` où il se pose. */
   terrains: v.pipe(v.array(IdSchema), v.minLength(1)),

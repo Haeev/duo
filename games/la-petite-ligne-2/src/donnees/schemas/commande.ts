@@ -11,6 +11,7 @@ import {
   FileVersionSchema,
   IdSchema,
   IntSchema,
+  ItemIdSchema,
   LabelSchema,
   TextSchema,
 } from './communs';
@@ -34,7 +35,7 @@ export const OrderLineSchema = v.pipe(
   v.strictObject({
     /** Unique dans le lieu, toutes tables confondues (c'est la clé de la ligne dans la mémoire). */
     id: IdSchema,
-    item: IdSchema,
+    item: ItemIdSchema,
     count: v.strictObject({ min: Count, max: Count }),
     price: UnitPrice,
     when: v.array(ConditionSchema),

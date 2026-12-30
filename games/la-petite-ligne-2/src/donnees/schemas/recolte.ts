@@ -12,6 +12,7 @@ import {
   FiniteSchema,
   IdSchema,
   IntSchema,
+  ItemIdSchema,
   LabelSchema,
 } from './communs';
 import { CATCH_WEATHERS, SEASONS } from './prise';
@@ -19,7 +20,7 @@ import { GestureFeedbackOverrideSchema } from './retour-geste';
 
 const Materials = v.pipe(
   v.array(
-    v.strictObject({ item: IdSchema, count: v.pipe(IntSchema, v.minValue(1), v.maxValue(99)) }),
+    v.strictObject({ item: ItemIdSchema, count: v.pipe(IntSchema, v.minValue(1), v.maxValue(99)) }),
   ),
   v.maxLength(4),
 );
@@ -42,7 +43,7 @@ export const ToolWorkSchema = v.strictObject({
   cells: v.pipe(IntSchema, v.minValue(1), v.maxValue(18)),
   bluntCells: v.pipe(IntSchema, v.minValue(1), v.maxValue(18)),
   /** Amélioration à la forge: l'objet obtenu et son prix; `null`: dernier niveau. */
-  upgrade: v.nullable(v.strictObject({ to: IdSchema, cost: CostSchema })),
+  upgrade: v.nullable(v.strictObject({ to: ItemIdSchema, cost: CostSchema })),
   /** Réparation payée (meule, rustine, fil); `null`: ne se répare pas (outil de base). */
   repair: v.nullable(CostSchema),
 });
@@ -52,7 +53,7 @@ const MinuteOfDay = v.pipe(IntSchema, v.minValue(0), v.maxValue(1440));
 
 /** Une ligne d'une table de butin: conditions de rareté (heure, météo, saison) et poids du tirage. */
 export const LootEntrySchema = v.strictObject({
-  item: IdSchema,
+  item: ItemIdSchema,
   min: v.pipe(IntSchema, v.minValue(1), v.maxValue(20)),
   max: v.pipe(IntSchema, v.minValue(1), v.maxValue(20)),
   weight: v.pipe(FiniteSchema, v.minValue(0.01), v.maxValue(1000)),
@@ -116,7 +117,7 @@ export type ResourceDef = v.InferOutput<typeof ResourceSchema>;
 /** Une qualité de récolte: atteinte quand la part de jours arrosés vaut au moins `wateredShare`. */
 export const CropQualitySchema = v.strictObject({
   wateredShare: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(1)),
-  item: IdSchema,
+  item: ItemIdSchema,
   count: v.pipe(IntSchema, v.minValue(1), v.maxValue(10)),
 });
 
@@ -130,7 +131,7 @@ export const CropSchema = v.strictObject({
    */
   model: v.exactOptional(IdSchema),
   /** Graine qui la sème (objet de famille `seed`). */
-  seed: IdSchema,
+  seed: ItemIdSchema,
   /** Saisons où elle se sème et pousse; hors saison, elle attend sans mourir. Vide: toutes. */
   seasons: v.array(v.picklist(SEASONS)),
   /** Points de pousse de chaque stade avant la maturité (jour sec 1, arrosé 2). */

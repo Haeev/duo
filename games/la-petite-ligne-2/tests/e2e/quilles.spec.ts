@@ -135,7 +135,7 @@ const LONGEST_SCORE = [
   fillText(SKITTLES_TEXTS.head.points, { n: 108 }),
   fillText(SKITTLES_TEXTS.head.record, { n: 214 }),
   fillText(SKITTLES_TEXTS.head.solo, { n: 108 }),
-].join(' · ');
+].join('\u00a0· ');
 
 test('quilles: score et tronc laissent la place de l’horloge, des besoins et de l’avis', async ({
   browser,

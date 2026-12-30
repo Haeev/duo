@@ -14523,3 +14523,30 @@ Contrôles rapides de l'ensemble (tête 67bd80bc), tous à 0 : installation, typ
 N'entre pas : le relief 883ea3d4, confirmé par son équipe mais en conflit avec la tâche 26 dans `outils/coherence.ts` ; renvoyé à son équipe, qui fusionne la nouvelle tête et reconfirme.
 
 Correction de la section précédente : le rouge de la suite 84 ne disait pas une étape lourde. D'après le lot du rendu, l'étape 262 de la tuile 42 est la découpe d'un bâtiment, gardée en mémoire après le premier passage : l'essai ne la voyait qu'une fois, à froid, compilation comprise, alors qu'il juge « le meilleur de six passages ». Mesurée à neuf dix fois : de 0,08 à 0,54 ms. L'essai sera corrigé pour refaire les bâtiments à chaque passage et échouer si une étape n'est pas vue six fois, limite inchangée ; accepté par la maître, non encore entré. Reste vrai en jeu : la toute première découpe se fait à froid (3,6 ms relevés une fois), à regarder sur le PC.
+
+## Suite complète de la fournée 85 (30 décembre, 8 h 15)
+
+Tête 8c131c54, suite lancée à 7 h 46, seule sur la machine, finie à 8 h 15 : 510 fichiers, 5 013 essais, 5 012 verts, 1 rouge, 1 772 s. Elle n'est pas verte.
+
+- Le rouge : `tests/coherence-arbres.test.ts`, « la recette de l'îlot du README, sur les trois lieux », cas « aubrune, parcelle cour » (ligne 573) : l'essai attend une alerte `arbre-pave` sur le tilleul de la place en (198,5 ; 111,5) avant d'appliquer la recette, et n'en trouve plus.
+- La cause, cette fois réelle et non de charge : deux lots entrés ensemble se croisent. La tâche 26 a écrit cet essai sur un vrai tilleul « sur du pavé » ; le lot K a donné sa terre à ce même tilleul. Chacun était vert seul, sur l'ancienne tête. Le jeu n'a aucun défaut : c'est l'exemple de l'essai qui a disparu. Le cas de Combe cassera de la même façon à l'entrée du relief.
+- Ce que la fusion à blanc ne voit pas : un conflit de sens sans conflit de texte. Retenu pour la suite : quand deux lots de la même fournée touchent la même règle (ici les arbres), leurs essais ciblés se rejouent ensemble avant la suite.
+- Renvoyé aux petites tâches (tâche 28) : l'essai plante lui-même un arbre factice sur une case pavée de chaque lieu, au lieu de dépendre d'un arbre réel que quelqu'un corrigera. Même force d'assertion.
+
+## Entrée de la fournée 86 (30 décembre, 8 h 30)
+
+Six lots entrés sur 8c131c54, tous fusionnés à blanc en chaîne avant d'entrer (0 conflit, 0 lien symbolique), chaque ligne retirée d'un essai ou d'un outil existant lue par la maître.
+
+| Lot | Commit | Ce qui entre | Lignes d'essais existants changées |
+|---|---|---|---|
+| Lot A | 7d8f8331 | les fêtes perdues dites au coucher et au réveil, une fois et pareil aux deux ; l'avis de scène qui choisit sa place pour ne plus cacher une tête ; 84 fiches de fête resserrées à contenu identique | `avis-justes` : « avant 0 h » devient « avant minuit » ; AP04 passe d'une alternative à la consigne exacte selon le rôle (plus strict) |
+| Tramway | 2eb58b45 | « Onze portes » à deux réponses et rôles tirés ; les moments à deux que l'on peut laisser ; « attend que son écran revienne » | le cas RC06 et deux cas de `tramway-scenes` repris, plus durs, dans `tramway-ecran` et `onze-portes.test.ts` |
+| Poids | eaa45439 | le démarrage lu sur les fichiers écrits (plus sévère, plafond égal) ; les lots de lieu lus dans leurs sources ; la session de l'Atelier qui garde sa file ; la pêche à deux ; une annonce des quilles qui revient | plafonds de `vite.config.ts` comparés nombre par nombre : identiques ; un libellé de `quilles.spec.ts` prend une espace insécable |
+| Lot H | 20d25f31 | Duo, tranche 27 : jeu abîmé, mise à jour ratée, reprise des téléchargements, version plus ancienne proposée pour un jeu abîmé | une attente de `jeu-abime.spec.ts` suit le texte validé ; l'aide `fetch` gagne `headers` |
+| Petites tâches | e6195754, d3dab1ce | tâche 27 : l'élision des prénoms à l'écran de musique ; tâche 28 : l'essai de la recette de l'îlot plante son propre arbre | l'essai rouge de la suite 85 est réécrit sur un arbre factice, mêmes assertions (alerte avant, plus d'alerte après, aucune autre case changée) |
+
+Contrôles rapides (tête 2b3a509b, avant la tâche 28), 25 sur 25 à 0 : Duo 826 essais, types et lint, trois lieux, deux builds, poids, sons, décors, économie. Démarrage, désormais lu sur les fichiers écrits : 2 670 574 octets en 47 lots, reste 29 426 sur 2 700 000. Données : 3 332 498 octets, marge 22 945 sur 3 355 443 (le lot A en a rendu plus de 15 000). Jours d'achat inchangés. Après la tâche 28 : `coherence-arbres` et `elision-ecrans` rejoués, 62 sur 62.
+
+N'entrent pas, renvoyés à leur équipe pour fusionner la nouvelle tête : le lot C 5ae14d93 (conflits dans l'ADR 0029 et `consignes.ts`), le lot B 1a6767ba (conflit dans `schemas/commerce.ts`), le relief (conflit levé chez lui, série à refaire), les plans 70793ad7 (suite jouée sur un commit voisin).
+
+Défaut trouvé par le lot H dans le lot du réseau entré à la fournée 85, bloquant avant toute publication : dans le SDK, le rappel `weighed` et l'écouteur `onFailure` ne sont pas protégés ; s'ils lèvent, la sauvegarde ne part pas et la sortie ne se fait pas. Corrigé chez le réseau (2e4358aa, à confirmer).
