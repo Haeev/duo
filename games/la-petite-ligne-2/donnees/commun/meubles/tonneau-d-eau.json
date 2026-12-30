@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "tonneau-d-eau",
+  "name": "Tonneau d'eau",
+  "model": "water-barrel",
+  "size": { "w": 1, "h": 1 },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [],
+  "placement": { "family": "appoint" }
+}

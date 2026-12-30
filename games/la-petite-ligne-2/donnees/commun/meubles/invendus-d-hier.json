@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "id": "invendus-d-hier",
-  "name": "Invendus d'hier, servez-vous",
+  "name": "Ficelle des invendus, servez-vous",
   "model": "giveaway-papers",
-  "pourquoi": "La table du crieur à la sortie de la place: le journal d'hier ne se vend plus, il se donne.",
+  "pourquoi": "La table du crieur à la sortie de la place: les invendus d'hier y attendent le chiffonnier en paquets; leur ficelle est à qui en veut, une pièce oubliée parfois avec.",
   "size": {
     "w": 2,
     "h": 1

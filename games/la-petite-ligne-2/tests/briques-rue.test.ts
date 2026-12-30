@@ -4,13 +4,14 @@
 // se vise, sert chez l'hôte, et l'invité en reçoit l'effet. Graine fixe, quelques secondes.
 import { fileURLToPath } from 'node:url';
 import * as v from 'valibot';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { soundsForEvent } from '../src/audio/regles';
 import { loadTables } from '../src/audio/table';
 import { loadContent, type Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { validateContent } from '../src/donnees/valider';
 import { DATA_SCHEMA } from '../src/etat/monde';
+import { createStreetScreen } from '../src/interface/rue/ecran';
 import { readCard, waitView, windowView } from '../src/interface/rue/modele';
 import { strollsModel } from '../src/interface/carnet/flaneries';
 import { emptyWait, waitShown } from '../src/rendu/rue/attente';
@@ -43,6 +44,7 @@ import { streetEarn, streetEarnedToday } from '../src/simulation/rue/gains';
 import { readVariant, wishesOf } from '../src/simulation/rue/lecture';
 import { STREET } from '../src/simulation/rue/reglages';
 import { contextOf } from './aides-l3';
+import { installDom } from './aides-dom';
 import { put } from './aides-noyau';
 import { createVirtualLink, memoryLog } from './aides-reseau';
 import { dataFiles, MEMBERS, SEED } from './aides';
@@ -260,9 +262,27 @@ describe('briques de la rue', () => {
       at: 612,
     });
     expect(waitView(content, sim.world, 0)?.line).toBe('On attend la rame : 12 min');
+    // Pour un lecteur d'écran: dit une fois, les minutes défilent en silence.
+    const page = installDom();
+    const street = createStreetScreen(
+      page.body as unknown as HTMLElement,
+      content,
+      () => undefined,
+      (code) => code,
+      0,
+      () => 'Alix',
+    );
+    const zone = page.body.querySelector('.attente-de-rue-dite');
+    street.frame(sim.world, 0);
+    expect(zone?.textContent).toBe('On attend la rame : 12 min');
     // Seul: une seconde réelle fait moins d'une minute de jeu.
     run(sim, 1);
     expect(sim.world.minutes).toBeLessThan(601.5);
+    street.frame({ ...sim.world, minutes: 606 }, 0);
+    expect(page.body.querySelector('.lpl-street-wait')?.textContent).toContain('6 min');
+    expect(zone?.textContent).toBe('On attend la rame : 12 min');
+    street.dispose();
+    vi.unstubAllGlobals();
     before(sim, 1, 'abri-essai', 0.4);
     press(sim, 1);
     const events = run(sim, 2.5);

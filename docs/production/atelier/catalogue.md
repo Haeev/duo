@@ -2,7 +2,7 @@
 
 Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-2`): ne pas retoucher à la main, un test vérifie qu'il est à jour. Outil C2 de l'Atelier (`docs/production/atelier.md`). Planches à l'échelle: `pnpm atelier catalogue --famille <famille>`, une fiche: `pnpm atelier catalogue --fiche <identifiant>`.
 
-- 388 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
+- 389 fiches de `donnees/commun/meubles/`, rangées par famille de pose (`donnees-src/pose/familles.json`).
 - Modèle: largeur le long de la façade x profondeur x hauteur, en mètres, mesurées sur le modèle livré (`assets/commun/decors/decors.json`).
 - Emprise: cases de 1 m déclarées par la fiche (largeur x profondeur), façade au sud.
 - Poses: exemplaires posés dans Aubrune (carte, intérieurs, mobilier de départ des logements).
@@ -21,7 +21,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `tabouret-sauge` | Tabouret sauge | siege | 0,34 x 0,36 x 0,46 | 1 x 1 | sit | 0 | 0 |
 | `banc` | Banc | banc | 1,7 x 0,53 x 0,88 | 2 x 1 | perform, sit | 17 | 0 |
 | `banc-d-eglise` | Banc d'église | banc | 2 x 0,86 x 0,97 | 2 x 1 | sit | 14 | 0 |
-| `banc-de-ferme` | Banc de ferme | banc | 1,86 x 0,36 x 0,45 | 2 x 1 | sit | 6 | 0 |
+| `banc-de-ferme` | Banc de ferme | banc | 1,86 x 0,36 x 0,45 | 2 x 1 | sit | 7 | 0 |
 | `banc-de-hall` | Banc de hall | banc | 1,94 x 0,61 x 0,98 | 2 x 1 | sit | 0 | 0 |
 | `banc-de-quai` | Banc de quai | banc | 2,03 x 0,61 x 1,1 | 2 x 1 | wait, sit | 0 | 1 |
 | `banc-de-table` | Banc de table | banc | 1,6 x 0,32 x 0,46 | 2 x 1 | sit | 4 | 0 |
@@ -86,7 +86,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `casier-a-bouteilles` | Casier à bouteilles | installation | 1,9 x 0,52 x 0,95 | 2 x 1 | - | 0 | 0 |
 | `desserte-de-salle` | Desserte de salle | installation | 1,96 x 0,55 x 1,42 | 2 x 1 | - | 0 | 0 |
 | `fourneau-de-brasserie` | Fourneau à marmites | installation | 1,94 x 0,92 x 1,33 | 2 x 1 | - | 0 | 0 |
-| `invendus-d-hier` | Invendus d'hier, servez-vous | installation | 1,24 x 0,52 x 0,75 | 2 x 1 | harvest | 0 | 0 |
+| `invendus-d-hier` | Ficelle des invendus, servez-vous | installation | 1,24 x 0,52 x 0,75 | 2 x 1 | harvest | 0 | 0 |
 | `leviers-d-aiguillage` | Leviers d'aiguillage | installation | 1,88 x 0,8 x 1,3 | 2 x 1 | - | 1 | 0 |
 | `meules-du-moulin` | Meules du moulin | installation | 1,92 x 1,93 x 1,88 | 2 x 2 | - | 1 | 0 |
 | `presentoir-a-journaux` | Présentoir à journaux | installation | 1,2 x 0,56 x 0,57 | 2 x 1 | read | 0 | 0 |
@@ -213,7 +213,8 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `seau` | Seau | appoint | 0,31 x 0,3 x 0,41 | 1 x 1 | - | 24 | 0 |
 | `tas-de-bois` | Tas de bois | appoint | 0,85 x 0,46 x 0,78 | 1 x 1 | gather | 3 | 0 |
 | `tas-de-buches` | Tas de bûches | appoint | 0,74 x 0,86 x 0,54 | 1 x 1 | - | 4 | 0 |
-| `tonneau` | Tonneau | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | - | 9 | 0 |
+| `tonneau` | Tonneau | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | - | 4 | 0 |
+| `tonneau-d-eau` | Tonneau d'eau | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | - | 5 | 0 |
 | `tonneau-de-fins-de-serie` | Fins de série, une par jour | appoint | 0,49 x 0,49 x 0,86 | 1 x 1 | harvest | 0 | 0 |
 | `tonneau-des-quilles` | Tonneau des quilles | appoint | 0,59 x 0,62 x 0,85 | 1 x 1 | skittles | 1 | 0 |
 | `tonnelet` | Tonnelet | appoint | 0,48 x 0,49 x 0,46 | 1 x 1 | - | 16 | 0 |

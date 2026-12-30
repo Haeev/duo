@@ -118,7 +118,9 @@
   {"id": "brasserie-caillebotis-2", "type": "caillebotis-de-cuisine", "x": 19, "y": 1.5, "rotation": 0, "pourquoi": "devant les plans de travail, dans le même esprit"},
   {"id": "brasserie-caisse-2", "type": "caisse", "x": 23.5, "y": 13.5, "rotation": 0, "pourquoi": "seconde caisse de la réserve, dans le coin sud-est"}
  ],
- "points": [],
+ "points": [
+  {"id": "salle-brasserie", "x": 9, "y": 8.5, "role": "passage", "qui": null}
+ ],
  "porte": {"x": 0.5, "y": 7.5, "regard": 1, "jeu_dehors": {"opens": [{"type": "time_is", "from": 420, "to": 1380}], "says": "La brasserie ouvre de 7 h à 23 h."}},
  "escaliers": [],
  "exceptions": [

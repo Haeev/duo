@@ -482,7 +482,7 @@
         {
           "id": "banc",
           "objective": "L'histoire d'Honorine est en deux morceaux: asseyez-vous à deux au banc de la berge, et recollez-la à voix haute.",
-          "doneText": "Au banc de la berge, les deux moitiés sont recollées.",
+          "doneText": "Au banc de la berge, l'histoire est recollée.",
           "target": {
             "point": "siege-banc-berge"
           },
@@ -521,7 +521,7 @@
         {
           "id": "recolle",
           "objective": "Raconte à Honorine l'histoire recollée.",
-          "doneText": "Honorine a écouté son histoire, valise et tasses comprises.",
+          "doneText": "Honorine a tout écouté, valise et tasses comprises.",
           "target": {
             "villager": "honorine"
           },

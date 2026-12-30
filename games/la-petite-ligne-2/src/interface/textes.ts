@@ -297,9 +297,9 @@ export const TEXTS = {
       /** Le rappel lu, replié: la suite, qui a dit quoi, puis à qui de jouer. */
       short: {
         title: '{titre}\u00a0:',
-        theirs: { said: '{nom} dit «\u00a0{choix}\u00a0».', turn: 'À toi.' },
-        mine: { said: 'tu dis «\u00a0{choix}\u00a0».', turn: 'À {nom}.' },
-        split: { said: '', turn: 'pas d’accord. Parlez-en.' },
+        theirs: { said: '{nom} dit «\u00a0{choix}\u00a0».', turn: 'À toi\u00a0: vois {habitant}.' },
+        mine: { said: 'tu dis «\u00a0{choix}\u00a0».', turn: 'À {nom} de voir {habitant}.' },
+        split: { said: '', turn: 'pas d’accord. Parlez-en, puis vois {habitant}.' },
       },
     },
     /** Récompense qui n'est pas un objet (`reward_given`), par nature. */
@@ -342,7 +342,7 @@ export const TEXTS = {
       others: ' et d’autres',
     },
     /** Premier refus d'un plat gardé pour l'histoire, une fois (`astuce-plat-garde.ts`). */
-    mealHint: 'Tu peux le manger depuis le sac.',
+    mealHint: 'Tu peux le manger depuis le carnet ({touche}).',
     /** Rappel de la course, une fois (`astuce-course.ts`); `{touche}` selon le clavier réel. */
     runHint: 'Maintiens {touche} pour courir (ça creuse un peu l’appétit)',
   },
@@ -380,8 +380,22 @@ export const TEXTS = {
     /** Pour un lecteur d'écran: qui demande. */
     said: '{nom} demande\u00a0: {n} × {objet}',
   },
+  /** Huit côtés de l'écran, du haut et dans le sens horaire (`cote.ts`). */
+  sides: [
+    'en haut',
+    'en haut à droite',
+    'à droite',
+    'en bas à droite',
+    'en bas',
+    'en bas à gauche',
+    'à gauche',
+    'en haut à gauche',
+  ] as readonly string[],
   glance: {
     other: '{nom}, à {n} m',
+    /** Pour un lecteur d'écran: l'autre et l'objectif, avec leur côté. */
+    otherSaid: '{nom}, {cote}, à {n} m',
+    questSaid: '{quoi}, {cote}, à {n} m',
     /** L'autre est entre deux quartiers: où et quand il descendra. */
     otherAway: '{nom}, en tram, de retour à {heure}',
     questSoon: 'Quête : bientôt',
@@ -392,7 +406,7 @@ export const TEXTS = {
     /** Sous les choix: la touche qui valide (Espace), ou Entrée pour une décision à deux. */
     choose: 'choisir',
     decide: 'décider à deux',
-    choicesDecision: 'Décision à deux, Entrée pour décider',
+    choicesDecision: 'Décision à deux, {touche} pour décider',
     /** Pour un lecteur d'écran: les choix à leur arrivée, puis celui que l'on vise. */
     choicesSaid: '{titre}, {n} choix.',
     choiceSaid: '{i} sur {n}\u00a0: {choix}',
@@ -458,6 +472,8 @@ export const TEXTS = {
     deposit: 'Verser',
     withdraw: 'Retirer',
     nothing: 'Choisis une case',
+    /** Pour un lecteur d'écran: la pile prise attend sa place. */
+    heldSaid: '{objet}, en main\u00a0: choisis où le poser',
   },
   /** « Déjà raconté »: relecture des conversations et des scènes, onglet Quêtes (`carnet/recits.ts`). */
   told: {

@@ -5,6 +5,9 @@
  */
 import { el, setText } from './dom';
 
+/** Une phrase dite se ferme par un point. */
+export const closed = (text: string): string => (/[.!?…»]$/u.test(text) ? text : `${text}.`);
+
 export interface SpokenZone {
   readonly node: HTMLElement;
   /** Le message à dire; `''`: plus rien. Le même texte ne se redit pas. */

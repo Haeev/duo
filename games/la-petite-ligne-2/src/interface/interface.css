@@ -229,8 +229,10 @@
 }
 .lpl-ui .purse__gain {
   position: absolute;
-  left: 6.5rem;
-  bottom: -1.75rem;
+  /* À droite de la bourse, sous les besoins: dessous, elle couvrait le souffle et le tronc. */
+  left: calc(100% + 0.5rem);
+  bottom: 0;
+  white-space: nowrap;
   padding: 0 0.5rem;
   border-radius: 62rem;
   background: var(--paper-raised);
@@ -239,11 +241,6 @@
   font-weight: 800;
   font-size: 0.875rem;
   /* Fondu d'entrée mené par `hud.ts` (pas d'animation CSS: voir là-bas). */
-}
-/* Sous un menu (boutique), le panneau couvrirait la pastille: elle passe à droite de la bourse. */
-.lpl-ui--menu .purse__gain {
-  left: calc(100% + 0.5rem);
-  bottom: 0.625rem;
 }
 .lpl-ui .coin {
   width: 1.375rem;
@@ -529,28 +526,25 @@
   pointer-events: none;
   animation: fondu var(--d-slow) var(--ease) both;
 }
-/* Lu, le rappel tient sur une ligne: s'il manque de place, le titre se coupe, puis le choix, jamais la fin. */
+/* Lu, le rappel tient sur une ligne: s'il manque de place, la phrase va à la ligne, entière; seul un titre trop long se coupe. */
 .lpl-ui .decision-rappel--repli > .decision-rappel__entier,
 .lpl-ui .decision-rappel:not(.decision-rappel--repli) > .decision-rappel__court {
   display: none;
 }
 .lpl-ui .decision-rappel__court {
-  display: flex;
-  gap: 0.3125rem;
   min-width: 0;
-  white-space: nowrap;
 }
-.lpl-ui :is(.decision-rappel__suite, .decision-rappel__dit) {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.lpl-ui .decision-rappel__court > * + * {
+  margin-left: 0.3125rem;
 }
 .lpl-ui .decision-rappel__suite {
-  flex: 0 1000 auto;
-  min-width: 3.5rem;
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
   color: var(--rappel-accent);
-}
-.lpl-ui .decision-rappel__tour {
-  flex: none;
 }
 /*
  * Fenêtre étroite (`haut-de-lecran.ts`): à gauche, sous l'horloge et la jauge d'endurance, à une place
@@ -719,7 +713,7 @@
 }
 
 /* Coup d'œil */
-/* Au-dessus du rappel et des avis: ses jetons ne durent que quelques secondes. */
+/* Ses jetons se rangent sous le rappel, l'avis et l'annonce (`hud.ts`). */
 .lpl-ui .glance {
   position: absolute;
   inset: 0;
