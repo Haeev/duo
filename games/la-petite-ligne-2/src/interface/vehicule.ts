@@ -225,6 +225,8 @@ export function createVehicleGauge(
   let raceDrawn = '';
   /** Ce que la course a à dire, à ce dessin. */
   let raceSaid = '';
+  /** Ce que la voix a dit la dernière fois (`speak`); vide: à redire. */
+  let spoken = '';
 
   /** La partie « course » du panneau: proposée, préparée, en cours, ou rien. */
   function drawRace(world: ReadonlyWorld, local: PlayerIndex): void {
@@ -283,6 +285,10 @@ export function createVehicleGauge(
    * l'arrêt suivant, les touches. Le chrono et les mètres défilent sans un mot.
    */
   function speak(view: VehicleView): void {
+    // Les phrases ne se refont que si ce qu'elles disent a changé.
+    const key = `${String(view.moving)}|${String(view.full)}|${view.next?.name ?? ''}|${raceSaid}`;
+    if (key === spoken) return;
+    spoken = key;
     const keySaid = (action: GameAction, verbe: string): string =>
       fill(TEXTS.vehicle.keySaid, { touche: pad.label(action), verbe });
     const keysSaid = view.moving
@@ -310,6 +316,7 @@ export function createVehicleGauge(
       show(node, view !== null);
       if (view === null) {
         // Un menu passe devant: rien ne se redit en le fermant. À terre, tout s'oublie.
+        spoken = '';
         if (vehicleView(content, world, local) === null) said.clear();
         else said.pause();
         return;
