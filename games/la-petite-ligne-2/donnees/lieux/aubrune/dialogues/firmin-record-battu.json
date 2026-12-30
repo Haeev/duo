@@ -3,9 +3,7 @@
   "id": "firmin-record-battu",
   "villager": "firmin",
   "priority": 50,
-  "when": [
-    { "type": "remembered", "key": "aubrune.draisine.temps-d-emile", "equals": true }
-  ],
+  "when": [{ "type": "remembered", "key": "aubrune.draisine.temps-d-emile", "equals": true }],
   "once": "player",
   "start": "n1",
   "nodes": {

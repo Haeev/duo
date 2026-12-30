@@ -6,8 +6,9 @@ import type { Content } from '../src/donnees/charger';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { createGuest } from '../src/reseau/invite';
 import { createHost } from '../src/reseau/hote';
-import { startTalk, talkView } from '../src/simulation/dialogues/conversation';
+import { priceOf, startTalk, talkView } from '../src/simulation/dialogues/conversation';
 import { idleInput } from '../src/simulation/noyau/entrees';
+import { addItem } from '../src/simulation/sac/inventaire';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { gameContent, MEMBERS } from './aides';
 import { act, contentWith, contextOf } from './aides-l3';
@@ -106,6 +107,48 @@ describe('ce qu’il manque, dit par l’habitant', () => {
     expect(() => selling([bread])).toThrow(/essai-manque, nœud refus: « \{manque\} » demande un/);
     expect(() => selling([pay, { ...pay, amount: 300 }, bread])).toThrow(/demande un seul prix/);
     expect(() => selling([pay, bread], 'Il manque {manque}.')).toThrow(/que dans une réplique/);
+  });
+
+  const sellers = ['achille', 'basile', 'colette', 'margot', 'odette', 'solange'];
+  const paying = gameContent().places.aubrune?.dialogues.filter((d) => priceOf(d) !== null) ?? [];
+
+  it('chaque vente en conversation d’Aubrune dit son manque: il y en a sept', () => {
+    const expected = [...sellers.map((name) => `${name}-boutique`), 'rosalie-confiture'];
+    expect(paying.map((d) => d.id).sort()).toEqual(expected.sort());
+  });
+
+  it.each(paying)('$id: bourse trop maigre, puis poches pleines', (dialogue) => {
+    const price = priceOf(dialogue) ?? 0;
+    /** Mène la vente jusqu'à la réponse de l'habitant. */
+    const answer = (money: number, full: boolean): string => {
+      const shipped = selling([pay, bread]);
+      const sim = quietAubrune(shipped, 700, 13);
+      visit(sim, 0, dialogue.villager);
+      const me = sim.world.players[0];
+      me.money = money;
+      if (full) while (addItem(shipped, me, 'buche', 1) === 0);
+      expect(startTalk(contextOf(sim), 0, dialogue.villager, dialogue)).toBe(true);
+      for (let i = 0; i < 6; i++) {
+        const options = talkView(shipped, sim.world, 0)?.options ?? [];
+        const buy = options.find((o) => o.id === 'offre' || o.id === 'prendre');
+        if (buy !== undefined) {
+          act(sim, 0, { type: 'talk_choose', option: buy.id });
+          expect(me.money).toBe(money);
+          return said(shipped, sim.world, 0);
+        }
+        act(sim, 0, { type: 'talk_next' });
+      }
+      throw new Error('aucune offre');
+    };
+    const poor = answer(price - 70, false);
+    expect(poor).toMatch(/Il te manque 0,70 €\. ./);
+    expect(poor).not.toMatch(/poches|place/);
+    // Seule une vente qui donne un objet peut buter sur les poches: les autres se mangent sur place.
+    const gives = JSON.stringify(dialogue.nodes).includes('"give_item"');
+    if (!gives) return;
+    const packed = answer(price, true);
+    expect(packed).toMatch(/poches/);
+    expect(packed).not.toMatch(/manque|sous/);
   });
 
   it('Rosalie sépare la bourse des poches (jour et soir)', () => {

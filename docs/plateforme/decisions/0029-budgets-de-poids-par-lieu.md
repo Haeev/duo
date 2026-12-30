@@ -111,9 +111,9 @@ Le plafond du lot `index` (2 700 000) ne change pas, mais il ne dit pas tout: `i
 
 ## Amendement du 2026-12-28 (nuit): les écrans d'activité à la demande
 
-Les douze écrans d'activité (boutique, atelier, commande, chantier, rue, éditeur, déco, cuisine, musique, basse-cour, pêche, quilles) quittent le démarrage pour un seul lot, `src/interface/ecrans-lot.ts`. Un par un, ils partageraient de gros morceaux communs et ne gagneraient presque rien.
+Les écrans d'activité (à cette date: boutique, atelier, commande, chantier, rue, éditeur, déco, cuisine, musique, basse-cour, pêche, quilles) quittent le démarrage pour un seul lot, `src/interface/ecrans-lot.ts`. Un par un, ils partageraient de gros morceaux communs et ne gagneraient presque rien.
 
-- **Un seul mécanisme**: `src/interface/a-la-demande.ts` (lot, remplaçant de chaque écran, essais), `ecrans-tardifs.ts` (les douze, et le carnet depuis le 2026-12-30). Le lot se charge après la première image, puis un écran se crée par image.
+- **Un seul mécanisme**: `src/interface/a-la-demande.ts` (lot, remplaçant de chaque écran, essais), `ecrans-tardifs.ts` (la liste, qui fait foi). Le lot se charge après la première image, puis un écran se crée par image.
 - **Demandé trop tôt**: l'écran se dit ouvert pour le clavier (le personnage ne part pas) et s'ouvre à l'arrivée du lot. Au bout de 300 ms, un signe « Ça arrive… » remplace la bulle d'action; Retour ou Échap rend la main, éditeur compris. Les événements et les appuis gardés sont rejoués à leur heure, sauf les répétitions d'une touche tenue et les touches qui valident ou engagent (elles achèteraient ce que le joueur n'a pas vu): celles-ci restent sans effet jusqu'à 300 ms après l'apparition.
 - **Échec**: trois essais rapides (1 s puis 3 s d'attente; un essai sans réponse en 10 s compte comme raté), puis plus rien tant que personne n'a besoin d'un écran. Un événement gardé qui attend son écran retente toutes les 8 s. Il s'éteint avec ce qu'il annonce: invitation tombée, partie quittée, air fini, lieu quitté, avis de rue de plus de 30 s. Au-delà de 300 appels gardés pour un écran, lot perdu, tout est oublié et les essais cessent; cela ne se dit que si le joueur l'attendait. Le joueur est rendu libre et lit ce qui ne s'ouvre pas. Toute demande relance les essais rapides, de même qu'un événement qui a besoin de l'écran (quilles, épuisette, air joué par l'autre, avis de rue).
 - **Sans l'écran, personne n'est pris au piège**: aux quilles, la première boule attend l'écran des deux (`skittles_wait`, « Ça arrive » des deux côtés); s'il ne vient pas, la partie s'arrête et les mises sont rendues. Si une boule est déjà partie, l'autre finit et la mise du joueur sorti reste en jeu (il peut donc la perdre); il lit sa part à la fin, sans carte ni caméra prise. Par ailleurs, le joueur à l'épuisette marche encore, la réplique qui ouvre l'éditeur attend, le meneur ne lance pas l'air tant que l'autre attend sa partition (`music_wait`).
@@ -150,7 +150,7 @@ Le refus de la fabrication pesait les lots avant que Vite les complète (adresse
 
 ## Amendement du 2026-12-30: le carnet à la demande
 
-Le carnet, ses onglets et l'écran de rangement rejoignent le lot des écrans d'activité: treize écrans et non plus douze. Mêmes règles d'attente et d'échec.
+Le carnet, ses onglets et l'écran de rangement rejoignent le lot des écrans d'activité. Mêmes règles d'attente et d'échec.
 
 - **Créé le premier** quand le lot arrive: c'est l'écran qu'on demande le plus tôt. Pendant l'attente, C, Retour ou Échap y renoncent; jeter, donner et le coffre commun ne sont pas rejoués.
 - **Réglages hors du carnet** (`src/interface/carnet/reglages-ui.ts`): taille, aide et mouvement réduit se lisent dès la première image. Rien du démarrage n'importe `carnet.ts` ni ses onglets (`tests/carnet-tardif.test.ts`).

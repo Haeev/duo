@@ -4,14 +4,8 @@
   "name": "Poireau",
   "model": "crop-radis",
   "seed": "graines-poireau",
-  "seasons": [
-    "autumn",
-    "winter"
-  ],
-  "stages": [
-    4,
-    4
-  ],
+  "seasons": ["autumn", "winter"],
+  "stages": [4, 4],
   "regrowStage": null,
   "qualities": [
     {

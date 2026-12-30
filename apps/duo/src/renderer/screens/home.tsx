@@ -213,7 +213,7 @@ function NewerBroken({
         {playable
           ? t.abime.recente(game.name, game.version, mending)
           : game.update?.kind === 'failed'
-            ? t.abime.recenteManquee(game.name)
+            ? t.abime.recenteManquee(game.name, game.version)
             : t.abime.recenteEnRoute(game.name)}{' '}
         {t.abime.sauvegardes}
         {game.newerView !== undefined && playable && ` ${explain(game.newerView)}`}
