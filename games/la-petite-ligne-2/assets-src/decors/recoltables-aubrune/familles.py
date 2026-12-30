@@ -474,7 +474,8 @@ def _souche(s: Atelier, e: dict, ctx: Contexte, graine: float, taille: float):
 
 def _rideaux(s: Atelier, r: dict, masses, taille: float, tons, graine: float):
     """Les rameaux souples du saule: du bord de chaque masse du pourtour tombe un voile plissé, côté
-    dehors, au bas irrégulier. `plis` par masse, `ouverture` (radians), `bas`: hauteur moyenne du bas."""
+    dehors, au bas irrégulier. `plis` par masse, `ouverture` (radians), `bas`: hauteur moyenne du bas,
+    `chemin`: hauteur la plus basse du côté -z."""
     n = r["plis"]
     for j, m in enumerate(masses):
         if m["tete"]:
@@ -485,7 +486,10 @@ def _rideaux(s: Atelier, r: dict, masses, taille: float, tons, graine: float):
             a = m["a"] + (k / n - 0.5) * r["ouverture"]
             pli = 1.0 if k % 2 else 0.8
             y = m["y"]
+            # Côté chemin (-z), le voile s'arrête au-dessus des têtes: on passe dessous, pas au travers.
             fond = (r["bas"] + penche(g, 0.24) + (0.0 if k % 2 else 0.75)) * taille
+            if m["z"] + math.sin(a) * m["r"] < 0.0:
+                fond = max(fond, (r["chemin"] + (0.0 if k % 2 else 0.12)) * taille)
             for rang, rr, yy in ((haut, 0.7, y + m["r"] * 0.12), (milieu, 1.06 * pli, y - m["r"] * 0.28), (bas, 1.12 * pli, fond)):
                 rang.append((m["x"] + math.cos(a) * m["r"] * rr, yy, m["z"] + math.sin(a) * m["r"] * rr))
         pts = haut + milieu + bas
@@ -758,28 +762,35 @@ def _ronce(s: Atelier, ctx: Contexte, entree: dict, graine: float, taille: float
             for k, (dx, dy, dz) in enumerate(places[: 4 + (g % 3 == 0)]):
                 c = noire if (k + g) % 3 else rouge
                 # La grappe pend sur la tige (posée dessus, la tige ne la traverse pas).
-                s.octa(rf, rf * 1.15, rf, at(p[0] + dx * rf * 1.5, p[1] + 0.008 + rf * 1.75 + dy * rf * 1.5, p[2] + dz * rf * 1.5, k + g), "fruit", c, dessus=ton(c, 1.25))
+                s.octa(rf, rf, rf, at(p[0] + dx * rf * 1.5, p[1] + 0.008 + rf * 1.75 + dy * rf * 1.5, p[2] + dz * rf * 1.5, k + g), "fruit", c, dessus=ton(c, 1.25))
 
-        # Et des mûres sur les masses de feuilles, là où la vue plongeante les montre: les arcs ne
-        # portent qu'une grappe ou deux, qui se perdaient à 18 m de vue (VP03, 2026-12-30).
+        # Et des grappes sur les masses de feuilles, là où la vue plongeante les montre: une mûre a sa
+        # vraie taille (4 cm de rayon au plus, écart de pose compris), c'est la grappe et ses couleurs
+        # qui se lisent à 18 m de vue (VP03, GN04).
         poses: list = [np.array((p[0], p[1] + 0.008 + rf * 1.75, p[2])) for p, _ in grappes]
-        ecarts = [rf * 3.2] * len(poses)
-        for m, (x, y, z, _r, dessus) in enumerate(masses):
-            coeur = np.array((x, y, z))
-            for q, p in enumerate(dessus):
-                c = p - (p - coeur) / np.linalg.norm(p - coeur) * rf * 0.3
-                if any(np.linalg.norm(c - o) < e + rf for o, e in zip(poses, ecarts)):
+        reste = f.get("sur_feuilles", 0)
+        for q in range(7):
+            for m, (x, y, z, _r, dessus) in enumerate(masses):
+                if reste <= 0:
+                    break
+                coeur, p = np.array((x, y, z)), np.array(dessus[q])
+                haut = (p - coeur) / np.linalg.norm(p - coeur)
+                if any(np.linalg.norm(p - o) < rf * 5 for o in poses):
                     continue
-                if any(np.linalg.norm(c - np.array(o[:3])) < o[3] * 0.95 for n_, o in enumerate(masses) if n_ != m):
+                if any(np.linalg.norm(p - np.array(o[:3])) < o[3] * 0.98 for n_, o in enumerate(masses) if n_ != m):
                     continue
-                if any(np.linalg.norm(c - t_) < rf * 1.25 + 0.02 for t_ in fil):
+                if any(np.linalg.norm(p - t_) < rf * 3 + 0.01 for t_ in fil):
                     continue
-                poses.append(c)
-                ecarts.append(rf * 1.1)
-                teinte = noire if len(poses) % 3 else rouge
-                s.octa(rf, rf, rf, at(c[0], c[1], c[2], q), "fruit", teinte, dessus=ton(teinte, 1.25))
-
-
+                poses.append(p)
+                reste -= 1
+                cote = np.cross(haut, (0.0, 1.0, 0.0))
+                cote /= np.linalg.norm(cote) + 1e-12
+                autre = np.cross(cote, haut)
+                # Quatre mûres qui se touchent: une au milieu, trois autour, un peu enfoncées.
+                for k, (u, w) in enumerate(((0.0, 0.0), (1.9, 0.4), (-1.2, 1.5), (-0.7, -1.7))):
+                    c = p + (cote * u + autre * w) * rf - haut * rf * (0.05 if k == 0 else 0.35)
+                    teinte = rouge if (k + len(poses)) % 3 == 0 else noire
+                    s.octa(rf, rf, rf, at(c[0], c[1], c[2], q + k), "fruit", teinte, dessus=ton(teinte, 1.12))
 
 
 def _un_buisson(entree: dict, ctx: Contexte, graine: float, taille: float, fruits: bool) -> Atelier:

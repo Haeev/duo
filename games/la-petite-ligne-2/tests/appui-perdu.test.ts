@@ -95,6 +95,26 @@ describe('à l’écran', () => {
     expect(eteinte()).toBe(false);
   });
 
+  it('GN08: la bulle a disparu (l’autre a pris l’objet): elle repasse éteinte, un instant', () => {
+    const galerie = PLACE.interiors.find((r) => r.id === 'tunnel')?.at ?? { x: 0, y: 0 };
+    const sim = devantLaPile(0, { x: galerie.x + 2.5, y: galerie.y + 25 });
+    const ecran = machine(sim, 0, heldLot().lot);
+    ecran.frames(3);
+    const mot = (): string => ecran.root.querySelector('.prompt__verb')?.textContent ?? '';
+    const eteinte = (): boolean =>
+      ecran.root.querySelector('.prompt')?.classList.contains('prompt--blink') === true;
+    const avant = mot();
+    expect([ecran.shows('.prompt'), avant === '']).toEqual([true, false]);
+    prise(sim);
+    ecran.frames(1);
+    expect(ecran.shows('.prompt')).toBe(false);
+    ecran.ui.blink();
+    ecran.frames(1);
+    expect([ecran.shows('.prompt'), eteinte(), mot()]).toEqual([true, true, avant]);
+    ecran.frames(Math.ceil(UI_TUNING.blinkMs / 1000 / FRAME) + 1);
+    expect([ecran.shows('.prompt'), eteinte()]).toEqual([false, false]);
+  });
+
   it('un refus « late » de l’autre joueur ne fait rien clignoter ici', () => {
     const sim = devantLaPile(0.4);
     const ecran = machine(sim, 0, heldLot().lot);

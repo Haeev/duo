@@ -582,8 +582,13 @@ export function createHud(
       // Bulle: au-dessus de l'objet si le rendu sait projeter, sinon au-dessus de la barre.
       let promptAt: { x: number; y: number } | null = null;
       const refusing = now < refusalUntil;
-      if (menu || (model === null && !refusing)) show(prompt, false);
-      else {
+      if (menu || (model === null && !refusing)) {
+        // L'objet est parti avec sa bulle: la dernière montrée repasse, éteinte, le temps de voir que
+        // l'appui est perdu.
+        const lost = !menu && now < blinkUntil && promptVerb.textContent !== '';
+        show(prompt, lost);
+        toggle(prompt, 'prompt--blink', lost);
+      } else {
         show(prompt, true);
         setText(promptKey, model?.key ?? keyLabel('Space'));
         setText(promptVerb, model?.verb ?? '');

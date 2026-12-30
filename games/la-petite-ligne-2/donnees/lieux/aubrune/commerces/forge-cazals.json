@@ -4,72 +4,28 @@
   "name": "Forge Cazals",
   "keeper": "mado",
   "icon": "rouage",
-  "hours": {
-    "from": 420,
-    "to": 1200
-  },
+  "hours": { "from": 420, "to": 1200 },
   "sells": [
-    {
-      "item": "hache",
-      "price": 800,
-      "dailyStock": 1,
-      "restockDays": 7
-    },
-    {
-      "item": "beche",
-      "price": 800,
-      "dailyStock": 1,
-      "restockDays": 7
-    },
+    { "item": "hache", "price": 800, "dailyStock": 1, "restockDays": 7 },
+    { "item": "beche", "price": 800, "dailyStock": 1, "restockDays": 7 },
     {
       "item": "arrosoir",
       "price": 800,
       "dailyStock": 1,
       "restockDays": 7,
-      "unlock": {
-        "type": "remembered",
-        "key": "aubrune.acte1.arrosoirs"
-      }
+      "unlock": { "type": "remembered", "key": "aubrune.acte1.arrosoirs" }
     },
-    {
-      "item": "lampe-a-petrole",
-      "price": 1600,
-      "dailyStock": 1,
-      "payment": "purse-or-chest"
-    },
-    {
-      "item": "lampe-de-table",
-      "price": 1400,
-      "dailyStock": 1,
-      "payment": "purse-or-chest"
-    },
-    {
-      "item": "patere",
-      "price": 900,
-      "dailyStock": 2,
-      "payment": "purse-or-chest"
-    },
-    {
-      "item": "boites-a-provisions",
-      "price": 800,
-      "dailyStock": 1,
-      "payment": "purse-or-chest"
-    },
-    {
-      "item": "seau",
-      "price": 400,
-      "dailyStock": 2,
-      "payment": "purse-or-chest"
-    },
+    { "item": "lampe-a-petrole", "price": 1600, "dailyStock": 1, "payment": "purse-or-chest" },
+    { "item": "lampe-de-table", "price": 1400, "dailyStock": 1, "payment": "purse-or-chest" },
+    { "item": "patere", "price": 900, "dailyStock": 2, "payment": "purse-or-chest" },
+    { "item": "boites-a-provisions", "price": 800, "dailyStock": 1, "payment": "purse-or-chest" },
+    { "item": "seau", "price": 400, "dailyStock": 2, "payment": "purse-or-chest" },
     {
       "item": "poele",
       "price": 5600,
       "dailyStock": 1,
       "restockDays": 7,
-      "unlock": {
-        "type": "remembered",
-        "key": "aubrune.acte2.train"
-      },
+      "unlock": { "type": "remembered", "key": "aubrune.acte2.train" },
       "payment": "purse-or-chest"
     }
   ],
@@ -78,36 +34,25 @@
     "pourquoi": "Ce qui passe par la forge pour une virole ou un manche neuf, et que Mado revend une fois remis d'aplomb.",
     "count": 1,
     "lines": [
-      {
-        "item": "marteau",
-        "price": 550,
-        "dailyStock": 1
-      },
-      {
-        "item": "balai",
-        "price": 450,
-        "dailyStock": 1
-      }
+      { "item": "marteau", "price": 550, "dailyStock": 1 },
+      { "item": "balai", "price": 450, "dailyStock": 1 }
     ]
   },
   "buys": [
-    {
-      "item": "buche",
-      "price": 40
-    },
-    {
-      "item": "pierre",
-      "price": 60
-    }
+    { "item": "buche", "price": 40 },
+    { "item": "pierre", "price": 60 }
   ],
   "dailyBuyCap": 800,
   "dailyNeeds": ["pierre", "buche"],
-  "friendship": [
-    {
-      "hearts": 3,
-      "factor": 1.1
+  "needRules": {
+    "pierre": {
+      "says": "Aujourd'hui, je cherche de la pierre, je la paie mieux. Ha ! Le foyer se refait pas tout seul."
+    },
+    "buche": {
+      "says": "Aujourd'hui, je cherche des bûches, je les paie mieux. Ha ! Le feu a une faim de loup."
     }
-  ],
+  },
+  "friendship": [{ "hearts": 3, "factor": 1.1 }],
   "refusal": "Ça se forge pas, ça se brûle pas. Qu'est-ce que tu veux que j'en fasse ?",
   "lines": {
     "bought": "Ha ! Bonne pioche. Si ça casse, c'est que t'as tapé de travers.",
@@ -115,8 +60,5 @@
     "noMoney": "Ha ! Pas assez de sous. Le fer attend pas, mais moi si: reviens.",
     "closed": "Ha ! La forge est froide, pour une fois. Jour de fête: on tape dans les mains, pas sur l'enclume. Reviens après."
   },
-  "talk": {
-    "open": "Je regarde ton râtelier.",
-    "leave": "Je te laisse taper."
-  }
+  "talk": { "open": "Je regarde ton râtelier.", "leave": "Je te laisse taper." }
 }

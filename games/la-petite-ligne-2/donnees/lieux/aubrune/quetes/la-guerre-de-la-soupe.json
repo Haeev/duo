@@ -118,7 +118,7 @@
         },
         {
           "id": "truite",
-          "objective": "Pour Colette: une truite de l'aval, là où la berge tourne. Elle ne mord que par temps gris (pluie, brume, ciel couvert), jamais l'hiver.",
+          "objective": "Pour Colette: une truite de l'aval, où la berge tourne. Elle mord par temps gris, jamais l'hiver. Rien en deux jours, ou en hiver: va voir Achille.",
           "doneText": "Colette a sa truite de l'aval.",
           "target": {
             "villager": "colette"

@@ -4,89 +4,52 @@
   "name": "Fournil Pradel",
   "keeper": "achille",
   "icon": "bol",
-  "hours": {
-    "from": 420,
-    "to": 1080
-  },
+  "hours": { "from": 420, "to": 1080 },
   "sells": [
-    {
-      "item": "pain",
-      "price": 120,
-      "dailyStock": 8
-    },
-    {
-      "item": "tarte-aux-pommes",
-      "price": 450,
-      "dailyStock": 2
-    },
-    {
-      "item": "corbeille-de-pain",
-      "price": 400,
-      "dailyStock": 1,
-      "payment": "purse-or-chest"
-    }
+    { "item": "pain", "price": 120, "dailyStock": 8 },
+    { "item": "tarte-aux-pommes", "price": 450, "dailyStock": 2 },
+    { "item": "corbeille-de-pain", "price": 400, "dailyStock": 1, "payment": "purse-or-chest" }
   ],
   "rotating": {
     "name": "La planche du fournil",
     "pourquoi": "Ce qui va avec le pain: un sac de farine pour qui cuit chez soi, les confitures de la saison, des boîtes pour garder le pain au sec.",
     "count": 1,
     "lines": [
-      {
-        "item": "farine",
-        "price": 90,
-        "dailyStock": 3
-      },
+      { "item": "farine", "price": 90, "dailyStock": 3 },
       {
         "item": "bocaux-de-confiture",
         "price": 550,
         "dailyStock": 1,
         "seasons": ["summer", "autumn"]
       },
-      {
-        "item": "boites-a-provisions",
-        "price": 850,
-        "dailyStock": 1
-      }
+      { "item": "boites-a-provisions", "price": 850, "dailyStock": 1 }
     ]
   },
   "buys": [
-    {
-      "item": "oeuf",
-      "price": 100
-    },
-    {
-      "item": "oeuf-roux",
-      "price": 150
-    },
-    {
-      "item": "pomme",
-      "price": 70
-    },
-    {
-      "item": "mures",
-      "price": 50
-    },
-    {
-      "item": "buche",
-      "price": 50
-    },
-    {
-      "item": "tarte-aux-pommes",
-      "price": 170
-    },
-    {
-      "item": "tarte-doree",
-      "price": 200
-    }
+    { "item": "oeuf", "price": 100 },
+    { "item": "oeuf-roux", "price": 150 },
+    { "item": "pomme", "price": 70 },
+    { "item": "mures", "price": 50 },
+    { "item": "buche", "price": 50 },
+    { "item": "tarte-aux-pommes", "price": 170 },
+    { "item": "tarte-doree", "price": 200 }
   ],
   "dailyBuyCap": 1500,
   "dailyNeeds": ["oeuf", "mures", "buche"],
-  "friendship": [
-    {
-      "hearts": 3,
-      "factor": 1.1
+  "needRules": {
+    "oeuf": {
+      "after": "aubrune.acte1.vendu-achille",
+      "says": "Aujourd'hui, je cherche des œufs, je les paie mieux. La pâte en a rêvé."
+    },
+    "mures": {
+      "seasons": ["summer", "autumn"],
+      "says": "Aujourd'hui, je cherche des mûres, je les paie mieux. J'ai une tarte qui ne dort plus."
+    },
+    "buche": {
+      "says": "Aujourd'hui, je cherche des bûches, je les paie mieux. Le four se lève avant moi."
     }
-  ],
+  },
+  "friendship": [{ "hearts": 3, "factor": 1.1 }],
   "refusal": "Ça ne lève pas, ça ne cuit pas. Je ne saurais pas quoi lui dire.",
   "lines": {
     "bought": "Tiens. Porte-le doucement, il dort encore un peu.",
@@ -94,8 +57,5 @@
     "noMoney": "Il te manque quelques sous. Rien ne presse: ici, tout lève lentement.",
     "closed": "Le fournil dort. La pâte a sa fête, elle aussi: elle lève sans moi. Reviens quand le four sera rallumé."
   },
-  "talk": {
-    "open": "Je regarde ton étal.",
-    "leave": "Je te laisse à ta pâte."
-  }
+  "talk": { "open": "Je regarde ton étal.", "leave": "Je te laisse à ta pâte." }
 }
