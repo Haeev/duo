@@ -24,8 +24,15 @@ import {
   parseCatalogueText,
   type CatalogueEntry,
 } from '@duo/paquet';
-import type { GameUpdateView, UpdateCheckView } from '../../shared/updates';
-import { watch, withRetries } from '../data/safe-write';
+import type { GameUpdateView, UpdateCheckView, UpdateFailureReason } from '../../shared/updates';
+import {
+  HELD_PATIENCE_MS,
+  isAbsent,
+  watch,
+  withRetries,
+  writeFailureOf,
+  type WriteFailure,
+} from '../data/safe-write';
 import type { Journal } from '../journal';
 import type { InstallOutcome, InstallRequest } from './installer';
 import { bridgeCovers } from './manifest';
@@ -62,6 +69,11 @@ export interface UpdaterDeps {
   readonly isBroken?: (id: string) => boolean;
   /** L'installateur a trouvé ce jeu déjà là: la bibliothèque ne le montrait peut-être pas. */
   readonly onPresent?: (id: string, version: string) => Promise<void> | void;
+  /** Ce qui a empêché d'avoir le paquet: le système, son contenu, ou la connexion. */
+  readonly onFailed?: (id: string, cause: DownloadFailure) => void;
+  /** Un jeu abîmé n'attend plus qu'Internet: la recherche recommence chaque minute, sans bruit. */
+  readonly awaitsNetwork?: () => boolean;
+  readonly awaitingMs?: number;
   readonly onInstalled: (outcome: Extract<InstallOutcome, { ok: true }>) => Promise<void> | void;
   readonly journal: Journal;
   readonly retryDelaysMs?: readonly number[];
@@ -73,6 +85,8 @@ export interface UpdaterDeps {
   readonly onStatus?: (snapshot: UpdatesSnapshot) => void;
   readonly now?: () => number;
 }
+
+export type DownloadFailure = WriteFailure | 'refused' | 'download';
 
 export type CheckResult =
   | { readonly kind: 'done'; readonly installed: number }
@@ -87,6 +101,29 @@ class Busy extends Error {}
 
 /** Archive reçue dont l'empreinte SHA-256 diffère de celle du catalogue: jamais installée. */
 class IntegrityError extends Error {}
+
+/** Paquet reçu entier, que le système n'a pas laissé ranger: il resservira. */
+class NotPlaced extends Error {
+  readonly failure: WriteFailure;
+
+  constructor(error: unknown) {
+    super(describe(error));
+    this.failure = writeFailureOf(error);
+  }
+}
+
+/** Disque plein ou fichier tenu: la connexion n'y est pour rien. */
+function failureOf(error: unknown): DownloadFailure {
+  if (error instanceof IntegrityError) return 'refused';
+  if (error instanceof NotPlaced) return error.failure;
+  const failure = writeFailureOf(error);
+  return failure === 'disk-full' || failure === 'locked' ? failure : 'download';
+}
+
+function reasonOf(failure: WriteFailure): UpdateFailureReason {
+  if (failure === 'disk-full' || failure === 'other') return failure;
+  return 'held';
+}
 
 function describe(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -106,6 +143,13 @@ export class GameUpdater {
   private lastCheckAt: number | null = null;
   /** Paquets qui ont déjà servi à réparer leur jeu, ou n'ont pas pu: pas deux fois sans qu'on le demande. */
   private readonly useless = new Set<string>();
+  /** Dernier catalogue lu. */
+  private catalogue: readonly CatalogueEntry[] | null = null;
+  private reached = false;
+  /** Une recherche par minute est en cours, faute d'Internet. */
+  private awaiting = false;
+  /** La prochaine recherche ne se montre pas: personne ne l'a demandée. */
+  private quiet = false;
 
   constructor(private readonly deps: UpdaterDeps) {}
 
@@ -161,6 +205,27 @@ export class GameUpdater {
   async checkAnew(): Promise<CheckResult> {
     await this.running?.catch(() => undefined);
     return this.check();
+  }
+
+  /** Ce que le dernier catalogue lu propose pour ce jeu; `null`: aucun n'a encore pu se lire. */
+  offer(id: string): { readonly name: string | null; readonly usable: boolean } | null {
+    if (this.catalogue === null) return null;
+    const entry = this.catalogue.find((known) => known.id === id);
+    return entry === undefined
+      ? { name: null, usable: false }
+      : { name: entry.manifeste.nom, usable: bridgeCovers(entry.manifeste.sdk) };
+  }
+
+  /** La dernière recherche finie a lu le catalogue. */
+  isOnline(): boolean {
+    return this.reached;
+  }
+
+  /** Remis en place sans passer par ici: l'échec d'une version qu'il a déjà ne le bloque plus. */
+  settled(id: string, version: string): void {
+    const status = this.statuses.get(id);
+    if (status?.kind === 'failed' && compareVersions(status.version, version) <= 0)
+      this.setStatus(id, null);
   }
 
   /** Bouton « Jouer quand même » après un échec: la version installée reste jouable. */
@@ -224,6 +289,16 @@ export class GameUpdater {
     }
     this.pending = false;
     const result = await this.attempt();
+    if (result.kind === 'failed' && result.step === 'catalogue' && this.awaitsNetwork()) {
+      if (!this.awaiting) {
+        this.awaiting = true;
+        this.deps.journal.write('warn', 'games', 'awaiting-network', { detail: result.detail });
+      }
+      this.failures = 0;
+      this.again(this.deps.awaitingMs ?? UPDATE_CONFIG.awaitingMs);
+      return result;
+    }
+    this.endWait();
     if (result.kind === 'deferred') this.pending = true;
     if (result.kind === 'failed') {
       this.failures += 1;
@@ -235,29 +310,55 @@ export class GameUpdater {
         failures: this.failures,
         retryInMs: delay ?? null,
       });
-      if (delay !== undefined && !this.stopped) {
-        if (this.retryTimer !== null) clearTimeout(this.retryTimer);
-        this.retryTimer = setTimeout(() => {
-          this.retryTimer = null;
-          void this.check();
-        }, delay);
-      }
+      if (delay !== undefined) this.again(delay);
     } else if (result.kind === 'done') {
       this.failures = 0;
     }
     return result;
   }
 
+  private awaitsNetwork(): boolean {
+    return !this.stopped && this.deps.awaitsNetwork?.() === true;
+  }
+
+  private endWait(): void {
+    if (!this.awaiting) return;
+    this.awaiting = false;
+    this.deps.journal.write('info', 'games', 'awaiting-network-over', {});
+  }
+
+  /** Une seule recherche prévue à la fois. */
+  private again(delayMs: number): void {
+    if (this.retryTimer !== null) clearTimeout(this.retryTimer);
+    this.retryTimer = null;
+    if (this.stopped) return;
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      // Remis entre-temps: la recherche reprend son rythme ordinaire.
+      if (this.awaiting && !this.awaitsNetwork()) this.endWait();
+      else {
+        this.quiet = this.awaiting;
+        void this.check();
+      }
+    }, delayMs);
+  }
+
   private async attempt(): Promise<CheckResult> {
     let entries: readonly CatalogueEntry[];
-    this.checkView = { kind: 'checking' };
-    this.emit();
+    // Chaque minute, la bibliothèque n'a pas à dire qu'elle vérifie.
+    const { quiet } = this;
+    this.quiet = false;
+    if (!quiet) {
+      this.checkView = { kind: 'checking' };
+      this.emit();
+    }
     try {
       entries = await this.readCatalogue();
     } catch (error) {
       this.lastCheckAt = this.now();
       // Hors ligne ou délai dépassé: rien n'est bloqué; une mise à jour seulement annoncée est oubliée.
       this.checkView = { kind: 'unreachable' };
+      this.reached = false;
       for (const [id, status] of this.statuses) {
         if (status.kind === 'available') this.statuses.delete(id);
       }
@@ -265,6 +366,8 @@ export class GameUpdater {
       return { kind: 'failed', step: 'catalogue', detail: describe(error) };
     }
     this.lastCheckAt = this.now();
+    this.catalogue = entries;
+    this.reached = true;
     const wanted = entries.filter((entry) => {
       const current = this.deps.effectiveVersion(entry.id);
       const order = current === null ? 1 : compareVersions(entry.version, current);
@@ -316,11 +419,21 @@ export class GameUpdater {
         }
         // Les autres jeux continuent: un échec ne laisse pas leurs mises à jour en attente.
         // La version installée n'est pas touchée: elle reste jouable (« Jouer quand même »).
-        const cause = error instanceof IntegrityError ? 'integrity' : 'download';
-        this.setStatus(entry.id, { kind: 'failed', version: entry.version, playAnyway, cause });
+        const placing = error instanceof NotPlaced;
+        const reason = failureOf(error);
+        const cause =
+          reason === 'refused' ? 'integrity' : reason === 'download' ? 'download' : 'install';
+        this.deps.onFailed?.(entry.id, reason);
+        this.setStatus(entry.id, {
+          kind: 'failed',
+          version: entry.version,
+          playAnyway,
+          cause,
+          ...(reason === 'refused' || reason === 'download' ? {} : { why: reasonOf(reason) }),
+        });
         failure ??= {
           kind: 'failed',
-          step: 'download',
+          step: placing ? 'install' : 'download',
           detail: `${entry.id}@${entry.version}: ${describe(error)}`,
         };
         continue;
@@ -346,7 +459,10 @@ export class GameUpdater {
       const passing = !outcome.ok && outcome.reason === 'io';
       if (!passing) await rm(archive, { force: true }).catch(() => undefined);
       // Un antivirus peut reprendre le même fichier après chaque pose: une fois suffit.
-      if (mends && !passing) this.useless.add(`${entry.id}@${entry.version}`);
+      // Refusé une fois, le même contenu le sera toujours, jeu abîmé ou non.
+      const refused =
+        !outcome.ok && (outcome.reason === 'invalid' || outcome.reason === 'unsupported');
+      if ((mends && !passing) || refused) this.useless.add(`${entry.id}@${entry.version}`);
       if (outcome.ok) {
         installed += 1;
         this.deps.journal.write('info', 'games', 'game-installed', {
@@ -355,12 +471,19 @@ export class GameUpdater {
           previous: outcome.previous,
         });
         await this.deps.onInstalled(outcome);
-        this.setStatus(
-          entry.id,
-          this.deps.isBroken?.(entry.id) === true
-            ? { kind: 'failed', version: entry.version, playAnyway, cause: 'install' }
-            : { kind: 'done', version: entry.version },
-        );
+        if (this.deps.isBroken?.(entry.id) === true)
+          this.setStatus(entry.id, {
+            kind: 'failed',
+            version: entry.version,
+            playAnyway,
+            cause: 'install',
+          });
+        // Tenu juste après sa pose: rien ne se dit à jour avant d'être montré.
+        else
+          this.setStatus(
+            entry.id,
+            this.deps.isHeld?.(entry.id) === true ? null : { kind: 'done', version: entry.version },
+          );
       } else if (outcome.reason === 'not-newer') {
         await this.deps.onPresent?.(entry.id, outcome.version);
         this.setStatus(entry.id, null);
@@ -370,6 +493,12 @@ export class GameUpdater {
           version: entry.version,
           playAnyway,
           cause: 'install',
+          why:
+            outcome.reason === 'invalid'
+              ? 'refused'
+              : outcome.reason === 'unsupported'
+                ? 'unsupported'
+                : reasonOf(outcome.cause ?? 'other'),
         });
         failure ??= {
           kind: 'failed',
@@ -403,20 +532,39 @@ export class GameUpdater {
   private async sweepIncoming(wanted: readonly CatalogueEntry[]): Promise<void> {
     const keep = new Set(wanted.map((entry) => packageFileName(entry.id, entry.version)));
     for (const name of await readdir(this.deps.incomingDir).catch((): string[] => []))
-      if (!keep.has(name))
+      if (!keep.has(name.replace(/\.part$/, '')))
         await rm(path.join(this.deps.incomingDir, name), { force: true }).catch(() => undefined);
   }
 
   /** Déjà reçu, entier, et resté là faute d'avoir pu s'installer. */
   private async received(entry: CatalogueEntry, file: string): Promise<boolean> {
     if (entry.sha256 === undefined) return false;
-    try {
-      if ((await stat(file)).size !== entry.taille) return false;
+    const size = await stat(file).then(
+      (known) => known.size,
+      () => null,
+    );
+    if (size !== entry.taille) return false;
+    const read = async (): Promise<boolean> => {
       const hash = createHash('sha256');
       await pipeline(createReadStream(file), hash);
       return hash.digest('hex') === entry.sha256;
-    } catch {
+    };
+    try {
+      return await withRetries(read, HELD_PATIENCE_MS);
+    } catch (error) {
+      // Tenu par un autre programme, il est peut-être bon: le retélécharger ne servirait à rien.
+      if (!isAbsent(error) && writeFailureOf(error) === 'locked') throw new NotPlaced(error);
       return false;
+    }
+  }
+
+  /** Le contenu vient d'être jugé bon: une panne d'ici là n'accuse ni lui, ni Internet. */
+  private async place(partial: string, target: string): Promise<string> {
+    try {
+      await withRetries(() => rename(partial, target), HELD_PATIENCE_MS);
+      return target;
+    } catch (error) {
+      throw new NotPlaced(error);
     }
   }
 
@@ -426,6 +574,9 @@ export class GameUpdater {
     const target = path.join(this.deps.incomingDir, packageFileName(entry.id, entry.version));
     if (await watch(this.received(entry, target))) return target;
     const partial = `${target}.part`;
+    if (await watch(this.received(entry, partial))) return this.place(partial, target);
+    // Duo a pu se fermer pendant cette relecture.
+    if (this.isStopped()) throw new Busy('Duo se ferme');
     const controller = new AbortController();
     this.abort = controller;
     try {
@@ -481,10 +632,11 @@ export class GameUpdater {
       } else if (digest !== entry.sha256) {
         throw new IntegrityError(`empreinte SHA-256 ${digest}, ${entry.sha256} attendue`);
       }
-      await withRetries(() => rename(partial, target));
-      return target;
+      return await this.place(partial, target);
     } catch (error) {
-      await rm(partial, { force: true });
+      if (error instanceof NotPlaced) throw error;
+      // Tenu, il s'effacera une autre fois: ce qui compte est la cause de l'échec.
+      await rm(partial, { force: true }).catch(() => undefined);
       if (controller.signal.aborted) throw new Busy('téléchargement interrompu');
       throw error;
     } finally {

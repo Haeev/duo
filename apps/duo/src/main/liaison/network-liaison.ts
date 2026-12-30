@@ -31,6 +31,7 @@ import type {
   LinkQualityView,
   LocalIdentity,
   PeerInfo,
+  PlayableGame,
   SessionsView,
   StopReason,
   PairingControl,
@@ -123,6 +124,9 @@ export interface NetworkLiaisonOptions {
   readonly displayNow?: () => number;
 }
 
+/** Limite du message `games.update` (packages/liaison). */
+const MAX_GAMES_TOLD = 256;
+
 export class NetworkLiaison implements Liaison {
   private readonly listeners = new Set<(event: LiaisonEvent) => void>();
   private readonly tools: SessionTools = {
@@ -135,6 +139,7 @@ export class NetworkLiaison implements Liaison {
   private link: NetworkLink | null = null;
   private identity: LocalIdentity | null = null;
   private peer: PeerInfo | null = null;
+  private games: readonly PlayableGame[] = [];
   private partnerLink: 'connected' | 'unstable' | 'lost' | null = null;
   private lastPeerInstance: string | null = null;
   /** Partie arrêtée ici pendant une coupure: elle ne se relance pas si l'hôte la redit. */
@@ -214,6 +219,7 @@ export class NetworkLiaison implements Liaison {
         ...(options.arch === undefined ? {} : { arch: options.arch }),
       },
       profile: { pseudo: identity.profile.pseudo, color: identity.profile.color },
+      games: this.games,
       store,
       peers: options.network.peers,
       allowLoopback: options.network.allowLoopback,
@@ -343,6 +349,15 @@ export class NetworkLiaison implements Liaison {
 
   closeSalon(): void {
     this.applyOwn({ type: 'close' });
+  }
+
+  selectVersion(version: string): void {
+    this.applyOwn({ type: 'select-version', version });
+  }
+
+  setGames(games: readonly PlayableGame[]): void {
+    this.games = games.slice(0, MAX_GAMES_TOLD);
+    this.link?.updateGames(this.games);
   }
 
   selectSave(choice: SalonGame['saveChoice'], save: SalonGame['save'], picked = false): void {
@@ -596,12 +611,14 @@ export class NetworkLiaison implements Liaison {
       instanceId: partner.instance,
       appVersion: partner.appVersion,
       profile: this.peerProfile(partner.pseudo, partner.color),
+      games: partner.games.map(({ id, version }) => ({ id, version })),
     };
     const changed =
       this.peer?.machineId !== peer.machineId ||
       this.peer.instanceId !== peer.instanceId ||
       this.peer.profile.pseudo !== peer.profile.pseudo ||
-      this.peer.profile.color !== peer.profile.color;
+      this.peer.profile.color !== peer.profile.color ||
+      JSON.stringify(this.peer.games) !== JSON.stringify(peer.games);
     if (changed) {
       this.peer = peer;
       this.emit({ type: 'peer', peer });

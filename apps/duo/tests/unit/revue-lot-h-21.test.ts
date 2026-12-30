@@ -90,7 +90,7 @@ describe('IT02 et IU02: ce que la bibliothèque dit d’un jeu abîmé', () => {
     a.platform.setUpdates({ check: { kind: 'ok' }, games: failed('install') });
     expect(state()).toBe('failed');
     a.platform.setUpdates({ check: { kind: 'ok' }, games: failed('download') });
-    expect(state()).toBe('offline');
+    expect(state()).toBe('failed');
     a.platform.setUpdates({
       check: { kind: 'ok' },
       games: new Map([['jeu-abime', { kind: 'downloading', version: '1.1.0', progress: 0.5 }]]),
