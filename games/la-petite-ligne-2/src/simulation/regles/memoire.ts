@@ -8,6 +8,7 @@ import { FactKeySchema, type FactValue } from '../../donnees/schemas/regles';
 import type { Fact } from '../../etat/progression';
 import type { ReadonlyWorld } from '../../etat/monde';
 import type { SimContext } from '../noyau/systemes';
+import { forgetSpent } from './oubli';
 import { RULES } from './reglages';
 
 export type FactAuthor = PlayerIndex | 'duo';
@@ -30,14 +31,17 @@ export function recall(world: ReadonlyWorld, key: string): Readonly<Fact> | null
 }
 
 /**
- * Retient un fait. Refuse une clé mal formée et, au-delà de `maxFacts`, toute clé nouvelle (une
- * clé déjà connue se réécrit toujours): la mémoire ne grossit jamais sans fin.
+ * Retient un fait; seule une clé mal formée est refusée. À partir de `maxFacts`, une clé nouvelle
+ * fait d'abord oublier ce qui ne servait qu'un jour passé (`oubli.ts`). S'il ne reste rien à oublier,
+ * le fait s'écrit quand même: l'hôte le journalise (`reseau/hote.ts`), l'histoire n'est pas perdue.
  */
 export function remember(sim: SimContext, key: string, value: FactValue, by: FactAuthor): boolean {
   const memory = sim.world.progress.memory;
   if (!isFactKey(key)) return false;
-  const known = key in memory;
-  if (!known && Object.keys(memory).length >= RULES.memory.maxFacts) return false;
+  if (!(key in memory)) {
+    const room = RULES.memory.maxFacts - Object.keys(memory).length;
+    if (room < 1) forgetSpent(sim, 1 - room);
+  }
   const previous = memory[key];
   if (previous?.v === value && previous.by === by && previous.day === sim.world.common.day)
     return true;
