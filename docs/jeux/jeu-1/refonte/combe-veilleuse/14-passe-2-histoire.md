@@ -2,7 +2,7 @@
 
 Auteur: game-designer, 2026-12-30. Écriture seule (aucun code, aucune donnée). **Ce fichier contient tous les secrets du chapitre: le client, qui est l'un des deux joueurs, ne le lit pas sans l'avoir demandé.**
 
-Historique. Passe 2: première version (commit 310e33ab15de). Passe 2 bis: refonte après les 56 constats de `14-passe-2-contradiction.md`. Le cœur a changé: plus d'enfants qui frappent et comptent dans les murs, plus de partie de cache-cache à finir, plus de « Vingt ». À la place, un câble, une cloche muette et un appel que tout le village a entendu. La réponse à chaque constat est en annexe.
+Historique. Passe 2: première version (commit 310e33ab15de). Passe 2 bis: refonte après les 56 constats de `14-passe-2-contradiction.md`. Le cœur a changé: plus d'enfants qui frappent et comptent dans les murs, plus de partie de cache-cache à finir, plus de « Vingt ». À la place, un câble, une cloche muette et un appel que tout le village a entendu. La réponse à chaque constat est en annexe. Complément du même jour: la note du sound-designer (la peur vient de ce qui se retire) est appliquée; il n'y a plus aucun sursaut.
 
 **Portée.** Ce fichier propose; il ne modifie aucun autre dossier. La section 9 dit quoi reporter où, cahier des charges compris.
 
@@ -104,7 +104,7 @@ Mesure comparable, sur l'histoire seule: aujourd'hui, la dernière grande répon
 
 ## 3. La courbe de peur et de chagrin
 
-**Règles.** Pas de gore, pas de poursuite, pas d'image jetée au visage. Un seul sursaut (le premier coup de cloche, A4.4), que les joueurs ont eux-mêmes préparé. La peur se joue des mains: tenir, lâcher, rester assis, suivre un câble, ne pas perdre quelqu'un. Chaque peur s'explique un jour, et l'explication est toujours plus triste. On ne montre et on n'évoque aucun corps. Le mot « morts » est dit une fois, par une vivante.
+**Règles.** Pas de gore, pas de poursuite, pas d'image jetée au visage. **Aucun sursaut.** La peur vient de ce qui se retire. La peur se joue des mains: tenir, lâcher, rester assis, suivre un câble, ne pas perdre quelqu'un. Chaque peur s'explique un jour, et l'explication est toujours plus triste. On ne montre et on n'évoque aucun corps. Le mot « morts » est dit une fois, par une vivante.
 
 | Moment | Peur (minutes) | Ce que font les mains | Chagrin |
 |---|---|---|---|
@@ -115,7 +115,7 @@ Mesure comparable, sur l'histoire seule: aujourd'hui, la dernière grande répon
 | A3.2 Émile entend | répit | | **fort et doux** |
 | A3.4 le petit train | répit (12), on rit | se tenir par la manche, ne pas lâcher | |
 | A3.6 la classe de nuit (S3) | **forte (6)** | rester assis; répondre « présent » | |
-| A4.4 dix-neuf coups (S4) | **forte (6), le sursaut** | retenir le câble qui part des mains | |
+| A4.4 dix-neuf coups (S4) | **forte (6)** | retenir le câble qui part des mains | |
 | Suites au choix | répits | | par endroits |
 | A4.9 les goûters (S5) | | plier un torchon | **très fort** |
 | A4.11, A5.1 le train passe, l'aveu (S6) | moyenne (3) | trois gestes parfaits, pour rien | fort (colère) |
@@ -128,6 +128,20 @@ Mesure comparable, sur l'histoire seule: aujourd'hui, la dernière grande répon
 | Grande Veillée (S11) | | | fort une fois |
 
 Six scènes de peur jouées, une au moins par acte, 38 minutes environ sur 507. La plus effrayante de toutes, le brouillard, ne contient **aucun fantôme**.
+
+**Ce que le son retire** (les deux machines ensemble, toujours: jamais un silence sur une seule).
+
+| Moyen | Où, et pas ailleurs |
+|---|---|
+| Les couches s'éteignent une à une (le volet, puis le ruisseau, puis le vent), et rien n'arrive | acte 1: S1, avant le premier coup; acte 2: A2.8, de jour, à la barrière du col; acte 3: sur le seuil de S3; acte 4: S4; acte 5: à l'entrée du clocheton, S8. Une fois par acte |
+| Une porte se referme deux secondes après qu'on est entré | S3 |
+| Un pas de trop, quand les deux se sont arrêtés | S2, une seule fois dans tout le jeu |
+| Le roulement de 5 h 12 ne vient pas | la nuit de A4.4 |
+| Une porte s'ouvre et on ne l'entend pas se refermer | la portière, S12 |
+| Un babil s'arrête au milieu d'un mot | Clothilde, S8 |
+| Une réplique écrite, sans babil | Anatole, quand il appelle « Sauvan, Mélie », S12 |
+| Le Cornet se tait net; seul son porteur le lit | S1, S3 |
+| Un sifflet | **aucun avant S9**, pas même celui de l'autorail à l'arrivée (10 §3 en prévoit un: à retirer). Le premier du chapitre est celui de la descente |
 
 **Refuges.** Le quai et l'intérieur du wagon. Après la première nuit, Émile décroche le câble du wagon: on dort en paix. Mais au coucher, s'il est vingt-deux heures, on l'entend encore cogner, au loin, dans la rue. Dix-neuf fois. Jusqu'à la fin.
 
@@ -260,8 +274,9 @@ Les 17: A1.4, A1.6, A1.8; A2.2, A2.5, A2.7, A2.9; A3.2, A3.4, A3.6; A4.4, A4.6, 
 Merci d'avance. É. L. »
 
 N: Dix heures. Le poêle ronfle. Au-dessus des couchettes, la poignée du câble pend.
+*(Dehors, le volet ne bat plus. Une dizaine de secondes, et le ruisseau s'est tu. Puis le vent. Rien n'arrive. Il ne reste que le poêle.)*
 N: Elle bouge.
-*(Le câble se tend, tire vers le haut, retombe. Une console cogne dehors. Une fois. Puis encore. Lent, régulier. Le jeu ne compte pas. Les joueurs, si.)*
+*(Le câble se tend, tire vers le haut, retombe. Une console cogne. Le son ne sort que d'une machine, celle du joueur le plus près de la poignée: les deux se retournent vers elle. Une fois. Puis encore. Lent, régulier. Le jeu ne compte pas. Les joueurs, si.)*
 
 > [l'un ou l'autre] Prendre le câble. *(maintenir)*
 
@@ -273,7 +288,8 @@ C: Tout au bout, très haut, très loin, quelqu'un respire. Quelqu'un de petit, 
 C: On renifle. On recommence.
 [à qui tient] Presque rien.
 C: On ne tire plus. On écoute.
-*(C'était le dix-neuvième. Le câble mollit d'un coup: le Cornet n'entend plus que la pièce.)*
+C: Le Cornet s'est tu.
+*(C'était le dix-neuvième. Le câble mollit d'un coup: il n'y a plus rien au bout.)*
 *(Huit secondes. Le poêle, la flamme. Rien d'autre.)*
 
 > [ensemble] Tirer un coup.
@@ -301,6 +317,7 @@ N: Sur le mur, à hauteur de main: une console. Un câble.
 
 *(Les deux partent. Il y a deux sens. S'ils ne se mettent pas d'accord à voix haute, ils s'éloignent.)*
 *(Dix heures. Le câble tire sous leurs deux mains en même temps. Une fois. Encore. Les consoles cognent dans toute la rue, l'une après l'autre, comme si quelque chose descendait vers eux.)*
+*(Au premier arrêt commun, quand ni l'un ni l'autre n'avance: un pas. Un de trop. Il sort d'une seule machine, et chacun croit que c'est l'autre qui a bougé.)*
 *(Qui lâche perd le mur. Qui tient avance entre deux secousses.)*
 [au premier qui atteint la ruine] Ta main rencontre une main.
 [au même] Froide. Mouillée. Vivante.
@@ -322,6 +339,8 @@ UNE FEMME: Pardon. Je vous ai pris pour d'autres.
 
 N: La porte est ouverte. Il fait plus froid dedans que dehors. Deux pupitres sont tirés, côte à côte. Trop petits.
 V: Une dame très droite, en robe de lainage, attend au tableau. Elle regarde les pupitres.
+
+*(On est entré. Une seconde. Deux. La porte se referme derrière vous.)*
 
 > [ensemble] S'asseoir. *(rester assis: maintenir)*
 
@@ -347,9 +366,9 @@ V: Elle essaie encore. On voit qu'elle crie.
 C: Tu n'entends que son souffle.
 *(Six secondes. La cloche de l'école ne sonne pas dix heures: c'est la console, dans le mur du fond, qui cogne une première fois.)*
 V: Il n'y a plus personne au tableau.
-C: Il n'y a plus personne derrière vous.
+C: Le Cornet s'est tu. Il n'y a plus personne derrière vous.
 *(On peut se lever.)*
-V: Il reste la date. Elle n'a pas été écrite cette nuit: « Mardi 8 janvier 1991 ». Et dessous, une dictée d'une seule ligne: « Demain, le train ».
+V: Il reste la date. Elle n'a pas été écrite cette nuit: « Mardi 8 janvier 1991 ». Et dessous, une dictée d'une seule ligne: « Demain, le tr ».
 
 ### S4. Dix-neuf coups (A4.4, quai, 21 h 58)
 
@@ -360,12 +379,14 @@ V: Personne sur le quai ne regarde la poignée.
 
 > [ensemble] Prendre le câble.
 
-*(Ils n'ont pas le temps de tirer.)*
-*(Le câble leur part des mains, vers le haut, d'un coup sec.)*
+*(Ils n'ont pas à tirer. Le volet ne bat plus. Le ruisseau se tait. Le vent tombe. Personne ne dit rien.)*
+*(Sous leurs mains, le câble se tend. Lentement. Il monte, et leurs mains avec.)*
+V: Tout en haut de la pente, une fenêtre verte s'éteint. Puis celle d'en dessous. Puis la suivante. Ça descend vers vous.
+C: Une voix de moins. Une autre. Elles s'arrêtent sans finir leur phrase.
+V: Sur le quai, il n'y a plus personne. Zénaïde a laissé sa place vide au milieu du banc.
+*(Le câble est au bout de sa course. Deux secondes. On sait ce qui vient. On peut encore avoir envie que ça ne vienne pas.)*
 N: **Un coup de cloche.**
-*(Énorme. Toute la combe. Le seul sursaut du chapitre. Dans la seconde, toutes les fenêtres vert d'eau s'éteignent. Le quai est noir, sauf la Veilleuse.)*
-V: Il n'y a plus personne. Pas un.
-C: Pas une voix.
+*(Il arrive de loin, il enfle, il passe sur le village et s'en va dans la vallée. Il n'est pas fort. Il est immense.)*
 *(Le câble redescend, et repart. Deux.)*
 
 > [ensemble] Retenir le câble. *(maintenir, tous les deux)*
@@ -381,7 +402,7 @@ N: Émile n'est plus sur sa chaise. Il est contre le mur de la halle, les deux m
 ÉMILE: C'est le vent.
 N: Il n'y a pas de vent.
 ÉMILE: C'est le vent, je vous dis. Rentrez.
-*(Le quai reste noir jusqu'au matin. En chemin, on entend très loin, en bas, un petit moteur qui monte la route trop vite.)*
+*(Le quai reste noir jusqu'au matin. À 5 h 12, si l'on veille, on attend le roulement. Il ne vient pas. En chemin, on entend très loin, en bas, un petit moteur qui monte la route trop vite.)*
 
 ### S5. Les goûters (A4.9, Porte basse, 20 h 25)
 
@@ -510,7 +531,7 @@ V: Barthélemy recule d'un pas, pour lui laisser la rue.
 
 ### S8. Le 8 janvier (A5.5, clocheton, après 22 h)
 
-*La Veilleuse de pierre brûle. Dix-neuf fois, tout à l'heure, le câble a tiré dans leurs mains. Émile n'est pas entré sous le clocheton: il s'est arrêté à dix pas. Échange proposé. Le cahier est là. Il faut les deux: **la page ne se lit que sous la lampe, et la voix ne vient que si le Cornet est posé sur la corde.** Si l'un arrête, tout s'arrête, sans faute et sans reproche.*
+*La Veilleuse de pierre brûle. En entrant sous le clocheton, le vent est tombé, puis le ruisseau du lac, puis tout. Dix-neuf fois, tout à l'heure, le câble a tiré dans leurs mains. Émile n'est pas entré sous le clocheton: il s'est arrêté à dix pas. Échange proposé. Le cahier est là. Il faut les deux: **la page ne se lit que sous la lampe, et la voix ne vient que si le Cornet est posé sur la corde.** Si l'un arrête, tout s'arrête, sans faute et sans reproche.*
 
 V: La dame de l'école est assise contre le mur, les deux enfants serrés contre elle. Le grand tient la petite par la manche. Le manteau est sur eux. Un cahier sur ses genoux.
 C: Une voix de femme. Cassée, usée jusqu'au fil, et très calme. Tu ne l'as jamais entendue. « On va faire une dictée. Comme ça, personne ne dort. Vous aussi, les grands. »
@@ -530,8 +551,9 @@ V: Elle a levé la tête vers la vallée. Tout son visage se défait. Elle rit. 
 C: « Quelqu'un nous a entendus. Nous ne bougeons plus. »
 V: *(deux fois. La droite, la penchée. De l'énorme, une majuscule, et le trait descend jusqu'au bas de la page)*
 C: « On finira pour toi. »
-C: « Demain, le train »
-V: *(une fois)*
+C: « Demain, le tr
+V: *(une fois; la droite s'arrête au même endroit)*
+*(Le babil s'est coupé au milieu du mot. Il ne reprend pas.)*
 *(V éclaire toujours. C écoute toujours. La flamme bouge. Un peu de buée passe devant le Cornet, une fois. Dix secondes. Puis il n'y a plus de buée.)*
 *(Rien ne dit d'arrêter. Ils arrêteront quand ils voudront.)*
 
@@ -589,7 +611,7 @@ V: Clothilde s'est levée. Elle époussette sa robe. Elle vous tend une manche.
 *Le petit train, pour de vrai. V devant, la lampe haute; Clothilde le tient par la manche; Titouan; Mélie; C ferme la marche. Émile a la main sur le câble. On voit à trois mètres. V ne peut pas éclairer derrière lui et devant lui. C n'a que ses oreilles. Mélie chantonne la chanson de A3.4.*
 
 - **Le geste.** V avance (sa vitesse est celle du train); C écoute. Trop vite: la chanson s'éloigne. C ne peut pas crier dans le jeu: il doit le dire à sa moitié, sur le canapé.
-- **Au lac.** Le brouillard gagne. Le câble a quitté le chemin. En bas, un sifflet. Un temps. Un autre. C'est celui de Théophile, et c'est Jacqueline qui souffle: avant de monter, on lui a transmis la demande de son père (« Toutes les minutes. Même s'il n'y a pas de train. »). V marche vers le sifflet, C surveille la chanson: ils ne peuvent plus suivre la même chose.
+- **Au lac.** Le brouillard gagne. Le câble a quitté le chemin. En bas, un sifflet: le premier de tout le chapitre. Un temps. Un autre. C'est celui de Théophile, et c'est Jacqueline qui souffle: avant de monter, on lui a transmis la demande de son père (« Toutes les minutes. Même s'il n'y a pas de train. »). V marche vers le sifflet, C surveille la chanson: ils ne peuvent plus suivre la même chose. (Le sifflet n'indique ni gauche ni droite: il est plus net quand la file va dans le bon sens, et il est écrit pour les deux.)
 - **Aux Tilleuls.** La chanson s'arrête.
 
 C: Rien.
@@ -692,7 +714,8 @@ N: La pierre n'est plus sur le comptoir. À Aubrune, ce printemps, sa sacoche pe
 
 *Le train s'est arrêté dans un soupir de freins. Les adieux sont faits. Au bout du quai, sous la plaque d'émail, trois personnes n'ont pas bougé.*
 
-ANATOLE: Rey, Clothilde. Sauvan, Titouan. Sauvan, Mélie.
+ANATOLE: Rey, Clothilde. Sauvan, Titouan.
+ANATOLE: Sauvan, Mélie. *(écrit, sans babil: rien ne sort d'aucune des deux machines)*
 V: Clothilde regarde les enfants. Titouan tient Mélie par la manche. Il ne regarde pas le train. Il regarde la route.
 C: « On attend. C'est écrit qu'on vient. »
 ÉMILE: On est venu, mes petits.
@@ -733,6 +756,7 @@ IRÈNE: Hop.
 V: Mélie s'envole.
 IRÈNE: Et hop.
 V: Titouan se laisse faire. À neuf ans, d'habitude, on ne veut plus.
+*(La portière est restée ouverte. On ne l'entendra pas se refermer.)*
 
 *(Clothilde est restée sur le quai. Irène a le manteau, si on le lui a donné ou si on l'a laissé là-haut: Émile l'a descendu. Elle le tient ouvert devant elle, à hauteur d'épaules, comme on aide quelqu'un à l'enfiler. Elle ne sait pas où est la dame. V le voit.)*
 V: Elle glisse un bras. Puis l'autre.
@@ -789,7 +813,7 @@ Chacune porte désormais **une pièce du 8 janvier** et trois s'ouvrent avant l'
 | **1. Le dernier bal** (exigée) | gardé: le grand répit | trois partitions au lieu de huit; Joseph et Léontine parlent en même temps, C doit choisir qui il a entendu | la baguette, brisée puis recollée, datée de janvier | 63 |
 | **4. La dernière donne** (au choix) | gardé: comédie | un témoin au lieu de trois; Honorine demande de mal traduire exprès | il était déjà mort, et il riait fort; il s'est tu à dix-neuf | 32 |
 | **8. Le coup de sifflet** (exigée) | gardé, puis rouvert | le contre-ordre est lu, sa fille est là, et il ne siffle pas. V: il regarde le col, pas la voie. Il refuse le sifflet qu'on lui tend: « Ce n'est pas ce départ-là. » Jacqueline le garde | le sifflet était tombé dans la fosse, avec de la vase du lac | 44 |
-| **5. La craie** (ce qui reste du cache-cache) | gardé, court | Margaux et Clothilde: V lit la craie, Margaux recopie. Le **cache-cache** devient un jeu libre avec Paul, puis Jeanne et Léon; il ne porte plus rien de l'histoire | « Demain, le train », sans point | 8 |
+| **5. La craie** (ce qui reste du cache-cache) | gardé, court | Margaux et Clothilde: V lit la craie, Margaux recopie. Le **cache-cache** devient un jeu libre avec Paul, puis Jeanne et Léon; il ne porte plus rien de l'histoire | « Demain, le tr », que Margaux n'ose pas finir | 8 |
 
 **« Dire ou taire une phrase » n'apparaît plus que trois fois** (S5, S8, S11). Ailleurs, le geste change: tirer une manche (S7), guider une main (S10), tracer trois traits (suite 6), ramasser une bille (A4.6), recopier une craie (suite 5), choisir qui on a entendu (suite 1), mal traduire exprès (suite 4), transmettre le geste ou le mot (suite 7), garder un secret joyeux (suite 2).
 
@@ -821,13 +845,13 @@ ZITA: Voilà. C'est commencé.
 | Interface | la page de la dictée (écritures sans lettres lisibles) | 2 jours |
 | Personnages | Irène (vivante, neuve); poses: bras levés, appeler sans voix, tirer une manche, soulever une absence, tenir un manteau ouvert, assis à trois, tenir le câble au passage, montrer trois doigts | 1 modèle, 8 poses |
 | Objets | câble, consoles, poignées (en nombre), plaque d'émail, torchon noué et plié, tartines, battant et son paquet, manteau, cahier, trois tasses, pierre, mobylette | 12 à 14 modèles |
-| Sons | câble (tension, relâche, console: 6 variantes), cloche (près, loin), corde, craie, souffle, buée, sifflet dans la brume, petit moteur, pas dans la rue, chanson de Mélie (quatre notes d'instrument) | 16 à 20 fichiers. Aucune voix humaine: la réponse d'en bas est un son neutre, **seul le texte dit qui c'est** |
+| Sons | câble (tension, relâche, console: 6 variantes), cloche (près, loin), corde, craie, souffle, buée, sifflet dans la brume, petit moteur, pas dans la rue, le pas de trop (à créer), chanson de Mélie (quatre notes d'instrument) | 16 à 20 fichiers. Aucune voix humaine: la réponse d'en bas est un son neutre, **seul le texte dit qui c'est**. La porte en retard existe déjà dans le moteur, d'après le sound-designer |
 | Musique | rien pendant les scènes de peur ni S8. Un piano, une minute, après le dernier sifflet | 1 pièce |
 | Écriture | environ 500 répliques neuves ou refaites | 6 à 8 jours |
 
 **À prototyper d'abord**: S1 (le câble: la peur dans la main), puis S2 (demande D2), puis S5. S1 seule dit si le chapitre tient.
 
-**Deux machines dans une même pièce.** Chacun entend le haut-parleur de l'autre. Tout ce qui est réservé à un joueur est donc du texte ou un geste, jamais une information portée par le son. Pendant les silences, quelque chose vit toujours à l'écran: la flamme chez l'un, la buée chez l'autre.
+**Deux machines dans une même pièce.** Chacun entend le haut-parleur de l'autre. Tout ce qui est réservé à un joueur est donc du texte ou un geste, jamais une information portée par le son. Le son dit seulement « on te parle »; c'est le joueur qui répète, ou non. Aucune direction gauche ou droite utile, aucun son très faible, aucun silence sur une seule machine. Pendant les silences, quelque chose vit toujours à l'écran: la flamme chez l'un, la buée chez l'autre.
 
 ---
 
@@ -846,14 +870,14 @@ ZITA: Voilà. C'est commencé.
 | Où | Aujourd'hui | Rédaction proposée |
 |---|---|---|
 | Lignes 19 et 618; ligne 765 (D24, A02) | « lugubre par l'abandon, jamais par la peur » | « lugubre par l'abandon, avec de vraies peurs jouées à deux et un vrai chagrin; jamais de gore, de poursuite ni d'image jetée au visage » |
-| Ligne 765 | « aucun sursaut », « jamais "mort" » | « un seul sursaut dans le chapitre, préparé par les joueurs; le mot "morts" dit une fois, par un vivant; aucun corps montré ni évoqué » |
-| Ligne 808 et CA-C04 | aucun son au-dessus de l'ambiance de plus de 6 dB | « hors le premier coup de cloche (A4.4) et l'appel (A5.5), chiffrés par le sound-designer » |
+| Ligne 765 | « jamais "mort" » (« aucun sursaut » reste) | « le mot "morts" dit une fois, par un vivant; aucun corps montré ni évoqué » |
+| CA-C04 (la ligne 808 ne change pas) | aucun son au-dessus de l'ambiance de plus de 6 dB | « hors la cloche (A4.4, A5.5), à attaque lente, chiffrée par le sound-designer » |
 | CA-C01 | un esprit ne se déplace jamais vers un joueur, jamais à moins de 1,5 m | « hors les deux petits trains (A3.4, A5.6), la classe (A3.6) et les adieux, où ils sont conduits par les joueurs » |
 | CA-C13 | tout inexpliqué s'explique avant la fin de l'acte 3 | « le câble s'explique à l'acte 5; tout autre inexpliqué, avant la fin de l'acte 3 » |
 | Section 6.6 (version 1) | Le facteur à la Bêta | selon le point 4 |
 | CA-31 et 2.1 | 20 ⚑ au plus | **respecté** (17), rien à changer |
 
-**Dossiers à reprendre après accord**: 01 (§3, §7), 02 (section 0; mécaniques 3 et 4; le câble comme mécanique), 03 (câble, consoles, barrière du col), 04 (fiches 2.1, 2.3, 2.4, 2.6 à 2.13, 3.3, 3.10, fiche neuve d'Irène), 05, 06, 07 (dont D-40: la Veilleuse s'est éteinte en 1993, inchangé; D-45, D-69, D-70 remplacées), 09 (question 6), 10 (lignes 114 et les interdits), 11 (§5.1), 13 (affiche n° 03, plaques n° 02), `textes-a-lire.md` (blocs C et D1), `plan/`. Aubrune et Hautefonte: rien à changer dans les textes livrés.
+**Dossiers à reprendre après accord**: 01 (§3, §7), 02 (section 0; mécaniques 3 et 4; le câble comme mécanique), 03 (câble, consoles, barrière du col), 04 (fiches 2.1, 2.3, 2.4, 2.6 à 2.13, 3.3, 3.10, fiche neuve d'Irène), 05, 06, 07 (dont D-40: la Veilleuse s'est éteinte en 1993, inchangé; D-45, D-69, D-70 remplacées), 09 (question 6), 10 (ligne 114, les interdits de peur, le coup de sifflet de l'arrivée §3), 11 (« jamais effrayant », §5.1), 13 (affiche n° 03, plaques n° 02), `textes-a-lire.md` (blocs C et D1), `plan/`. Aubrune et Hautefonte: rien à changer dans les textes livrés.
 
 ---
 
