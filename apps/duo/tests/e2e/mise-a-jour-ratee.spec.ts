@@ -212,7 +212,7 @@ test('la récente n’a pas pu revenir: la carte ne dit pas qu’elle revient', 
   const page = await library('recente-abimee-manquee');
   const line = page.getByTestId('recente-abimee-jeu-temoin');
   await expect(line).toContainText(/Duo n.a pas pu la remettre en place/);
-  await expect(line).toContainText(/Choisis « Jouer quand même » pour jouer à la version 1\.0\.0/);
+  await expect(line).toContainText(/Choisis «\sJouer quand même\s» pour jouer à la version 1\.0\.0/);
   await expect(page.getByTestId('maj-jeu-temoin-jouer')).toBeVisible();
   await expect(line).not.toContainText(/la remet en place/);
   await shoot(page, 'recente-abimee-manquee');
