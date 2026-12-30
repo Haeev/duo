@@ -1,5 +1,5 @@
 # Combe-Veilleuse: les esprits et les vivants
-
+###### L'histoire fait foi dans 14-passe-2-histoire.md (2 quater, 2026-12-30). Ce dossier raconte encore l'ancienne version du cache-cache: ne rien produire à partir de lui sans relire 14.
 Historique: 2026-12-05, game-designer: relecture d'originalité appliquée (12, C9 à C12): le billet devient la fenêtre rallumée à deux à l'allumoir (champ « Fenêtre » des fiches), plus de plat cuisiné offert à un esprit (thé, tisane, poses), la docteure s'appelle désormais Gilberte et la fille d'Amédée Félicie (12 section 3).
 
 Quinze esprits, neuf vivants qui reviennent, Émile, plus le Contrôleur et douze retardataires (06). Tous humains, tous tendres, aucun effrayant. Chaque fiche suit le même modèle (donc un gabarit): nom, âge et ancienneté, métier, caractère, voix, répliques types, présence, ce qui le retient, ce qui l'apaise, secrets (2 cœurs, 4 cœurs), liens, ponts vers Aubrune et Hautefonte.
@@ -220,7 +220,7 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
 
 ### 2.10 Titouan
 
-- **Âge**: 9 ans. **Au terminus depuis**: l'hiver 1991 (« on est arrivés avec la brume »). **Ce qu'il était**: écolier de Combe, l'un des deux derniers élèves de la classe.
+- **Âge**: 9 ans. **Au terminus depuis**: fin novembre 1990 (« on est arrivés avec la brume »). **Ce qu'il était**: écolier de Combe, l'un des deux derniers élèves de la classe.
 - **Caractère**: meneur, fanfaron, **triche à cache-cache**, vexé si on dit « tu es là » avant 20. Peur secrète: être « trouvé pour de bon ».
 - **Voix**: ocarina (high). Trilles pressés.
 - **Répliques types**:
