@@ -518,7 +518,7 @@ function* paving(builder: GeometryBuilder, relief: Relief, rect: Rect): Generato
       builder.piece(pieceOf(profile.paving));
       tint.set(look.color).multiplyScalar(mesh.jointShade);
       // Là où une rampe rejoint le plat, un carré d'une case percerait les pavés: par demi-case.
-      const step = relief.base === null ? 1 : 0.5;
+      const step = relief.base?.bent(cx, cy) === true ? 0.5 : 1;
       for (let z = cy; z < cy + 1; z += step)
         for (let x = cx; x < end; x += step === 1 ? end - cx : step) {
           const to = step === 1 ? end : x + step;

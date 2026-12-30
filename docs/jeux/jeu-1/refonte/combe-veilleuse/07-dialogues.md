@@ -863,7 +863,7 @@ ROLAND: Roland Gouin. Mon père veillait ici, sur les lumières. Je viens voir s
 ROLAND: J'étais à dix-neuf. Je n'ai jamais fini de compter.
 
 ### D-70 `la-grande-cachette` (L5, sous l'escalier, nuit) ⚑ Veillée n° 8
-ROLAND: Je comptais jusqu'à vingt. J'étais à dix-neuf. Depuis vingt-six ans.
+ROLAND: Je comptais jusqu'à vingt. J'étais à dix-neuf. Depuis vingt-sept ans.
 **Tour 1** (C lit: « Dites-lui qu'ils sont toujours ... et attendent qu'il dise "trouvé". »; mot caché: **cachés**; V voit: Titouan et Mélie se serrent l'un contre l'autre sous l'escalier)
 > « Les enfants sont encore cachés, tous les deux ensemble, et ils attendent votre "trouvé". »
 > « Les enfants sont encore fâchés, tous les deux ensemble, et ils attendent votre "trouvé". »
