@@ -30,6 +30,7 @@ import {
 } from '../../src/rendu/lieu/recoltes';
 import { createPlaceState } from '../../src/simulation/noyau/monde';
 import { dataFiles, newSim } from '../aides';
+import { trianglesDe } from '../aides-glb';
 
 const files = dataFiles();
 const content = loadContent(files);
@@ -55,6 +56,26 @@ function freshState(id: string, c: Content = content): PlaceState {
 }
 
 describe('état montré d’un meuble', () => {
+  it('GN01: un récoltable sans butin ne montre jamais de fruits', () => {
+    const sans = Object.values(content.props).filter((p) =>
+      p.bricks.some(
+        (b) => b.brick === 'harvest' && content.resources[b.resource]?.loot.length === 0,
+      ),
+    );
+    expect(sans.map((p) => p.id)).toContain('ronces-maison');
+    for (const p of sans) {
+      const sheet = DECOR_MANIFEST.models[p.model];
+      const fruits = [p.model, ...(sheet?.variants ?? [])].filter((m) =>
+        trianglesDe(DECOR_MANIFEST.models[m]?.file ?? '', m).has('fruit'),
+      );
+      expect(fruits, p.id).toEqual([]);
+    }
+    // Sans fruits, mais de la taille des autres ronces.
+    const jitter = (id: string): unknown =>
+      DECOR_MANIFEST.models[content.props[id]?.model ?? '']?.jitter;
+    expect(jitter('ronces-maison')).toEqual(jitter('ronces'));
+  });
+
   const day = world.common.day;
 
   it('lit souche, buisson cueilli, rien, entamé et stock vide dans les briques', () => {

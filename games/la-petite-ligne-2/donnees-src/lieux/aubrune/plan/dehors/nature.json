@@ -29,6 +29,8 @@
   {"id": "chene-coupe-2", "type": "chene", "x": 158, "y": 64, "pourquoi": "la coupe de Basile, côté aval du chemin"},
   {"id": "chene-coupe-3", "type": "chene", "x": 167, "y": 56, "pourquoi": "la coupe de Basile, côté amont"},
   {"id": "chene-coupe-4", "type": "chene", "x": 171, "y": 60, "pourquoi": "la coupe de Basile, vers le carrefour du bas"},
+  {"id": "jardin-pommier", "type": "pommier-d-automne", "x": 330.5, "y": 80.5, "pourquoi": "le pommier du cantonnier, retourné au sauvage: il ne donne plus qu'à l'automne"},
+  {"id": "friche-bouleau-n", "type": "bouleau", "x": 367.5, "y": 84.5, "pourquoi": "un bouleau dans l'herbe du creux: le premier arbre à prendre là où l'on ne passe plus"},
   {"id": "pommier-verger", "type": "pommier-d-automne", "x": 309.5, "y": 118.5, "pourquoi": "le pommier du verger communal: on le secoue, les pommes tombent dans l'herbe; le coin de cueillette est au sud-est, côté caméra, hors du houppier"}
  ],
  "ressources": [
