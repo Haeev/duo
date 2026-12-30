@@ -47,6 +47,8 @@ export const HISTOIRE_TEXTS = {
       expiredMe: 'Trop tôt : attends {nom}',
       expiredOther: '{nom} a appuyé trop tôt',
       wrongMe: 'Pas celle-là. Parlez-en à deux.',
+      /** Personne n'essaie le geste depuis un moment (question 75, mots validés par le client). */
+      clockRuns: 'L’heure repart. Prenez votre temps, elle s’arrêtera dès que vous essaierez.',
       wrongOther: '{nom} vient d’essayer : regarde ce que ça fait',
     },
     /**

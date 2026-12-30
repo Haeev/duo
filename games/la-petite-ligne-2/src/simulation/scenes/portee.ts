@@ -9,6 +9,21 @@ import type { Look } from '../briques/types';
 import { atGesture, awaitOf, isThere } from './attente';
 import { playerOfRole } from './roles';
 
+/** Chacun est-il là où son geste se fait (ou l'a-t-il déjà réussi) ? Faux si aucun n'est demandé. */
+export function allAtGesture(look: Look): boolean {
+  const run = look.world.common.story?.scene ?? null;
+  const def = run === null ? undefined : look.content.places[run.place]?.scenes[run.id];
+  const beat = run === null || def === undefined ? null : awaitOf(def, run);
+  if (run === null || beat?.parts.some((part) => part.gesture !== undefined) !== true) return false;
+  return beat.parts.every((part, i) => {
+    if (run.parts[i] === true) return true;
+    const player = playerOfRole(run, part.role);
+    const there = isThere(look, run, part);
+    if (there !== null || part.gesture === undefined || player === null) return there !== false;
+    return atGesture(look, run, part.role, player);
+  });
+}
+
 export function gestureInReach(look: Look, player: PlayerIndex): boolean {
   const run = look.world.common.story?.scene ?? null;
   const def = run === null ? undefined : look.content.places[run.place]?.scenes[run.id];

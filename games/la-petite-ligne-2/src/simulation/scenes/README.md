@@ -21,6 +21,7 @@ Une scène (`donnees/lieux/<lieu>/scenes/<id>.json`, schéma `src/donnees/schema
 - Temps `train` (`trains.ts`): la scène fait entrer en gare la rame d'un événement (`arrive`), l'attend (`wait`), la renvoie (`leave`). Sans `leave`, elle part à la fin de la scène, ou quand le fait `while` n'est plus vrai. Un événement `called` ne sert qu'à décrire une telle rame. Test: `tests/scenes-trains.test.ts`.
 - Geste `choose` (« choisir »): options, bonne réponse et effets des erreurs dans les données; touches 1 à 4 (`choiceTakesKeys`, intention `scene_choose`). L'autre joueur ne reçoit que l'effet qu'il voit. Test: `tests/scenes-choisir.test.ts`.
 - L'invité reçoit toutes les scènes rangées du lieu courant, un nombre chacune, sauf à l'embarquement et en voyage ; ni la file, ni qui retient la rame (`reseau/tranches.ts`). La tranche « commun » tient son budget au pire (`tests/tailles.test.ts`).
+- L'heure repart devant un geste que personne n'essaie, chacun à son poste: une ligne sous la carte le dit aux deux (question 75), lue de l'heure du monde sur chaque machine (`watchClock` dans `interface/histoire/consignes.ts`), sans événement réseau.
 - Pendant un geste demandé, la touche d'action ne vise rien d'autre (`gestureTakesKey`, lu par `entrees/commandes.ts`), et seulement pour qui est là où il se fait: ailleurs en ville, la bulle d'action, le plat tenu et la pêche restent à lui (`portee.ts`), même si la scène laissée attend encore.
 
 ## Attendre, abandonner, revenir

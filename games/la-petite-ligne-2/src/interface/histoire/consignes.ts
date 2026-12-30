@@ -17,7 +17,7 @@ import { postureOf } from '../../simulation/briques/postures';
 import { feastOfScene, feastSceneLeft, type FeastScene } from '../../simulation/quetes/fetes';
 import { canSkipNight } from '../../simulation/noyau/horloge';
 import { sceneIsOpen } from '../../simulation/quetes/lecture';
-import { gestureInReach } from '../../simulation/scenes/portee';
+import { allAtGesture, gestureInReach } from '../../simulation/scenes/portee';
 import { dayItClosed, sceneIsStale } from '../../simulation/scenes/attente';
 import { watchKeys } from '../clavier-perdu';
 import { el, setAttr, setText, toggle } from '../dom';
@@ -168,6 +168,10 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   let visible = false;
   /** La scène dont la carte a déjà sa place (`placeCard`), `null`: à choisir. */
   let seated: string | null = null;
+  /** L'heure du jeu, et depuis quand elle ne bouge pas, chacun à son geste; `null`: pas ce cas. */
+  let stood: { readonly minutes: number; readonly at: number } | null = null;
+  /** L'heure repart: à dire dès qu'aucun écran ne couvre la carte. */
+  let clockRuns = false;
   /** Un raté vient d'arriver: la zone reste vide une image, sinon le même texte ne s'entendrait pas. */
   let hush = false;
   /** Le chemin dit au début de ce temps. */
@@ -294,6 +298,21 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
         now,
       );
     }
+  }
+
+  /**
+   * Chacun est à son geste, l'heure était arrêtée et elle avance: personne n'essayait plus. Lu de
+   * l'heure elle-même, donc pareil chez l'hôte et l'invité.
+   */
+  function watchClock(world: ReadonlyWorld, now: number): void {
+    if (world.common.phase !== 'day' || !allAtGesture({ world, content: options.content })) {
+      stood = null;
+      clockRuns = false;
+      return;
+    }
+    if (stood?.minutes === world.minutes) return;
+    if (stood !== null && now - stood.at >= HISTOIRE_SETTINGS.clockStoodMs) clockRuns = true;
+    stood = { minutes: world.minutes, at: now };
   }
 
   /** Combien sont au lit à une heure où la nuit peut passer; avant, c'est une sieste. */
@@ -584,6 +603,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       callShelved(world, me, now);
       tellFeasts(world, now);
       tellBed(world, now);
+      watchClock(world, now);
       showNotice(now);
       model = read(world, me);
       if (playing() === null) seated = null;
@@ -627,6 +647,11 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
           heldAt = mine.gesture?.type === 'hold' ? performance.now() : null;
         wasThere = there;
         frozen = model;
+        if (clockRuns && !busy()) {
+          clockRuns = false;
+          message.textContent = T.events.clockRuns;
+          messageUntil = now + HISTOIRE_SETTINGS.clockLineMs;
+        }
       }
       if (next !== signature || !visible) {
         signature = next;
