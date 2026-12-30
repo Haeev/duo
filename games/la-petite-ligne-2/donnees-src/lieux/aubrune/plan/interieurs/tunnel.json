@@ -30,6 +30,7 @@
   {"id": "tunnel-niche-1", "type": "niche-de-tunnel", "x": 4.5, "y": 20, "rotation": 3, "pourquoi": "la première niche, à 16 m du portail: la lampe de mineur"},
   {"id": "tunnel-niche-3", "type": "niche-de-la-boite", "x": 4.5, "y": 6, "rotation": 3, "pourquoi": "la dernière niche, au pied de l'éboulis: la boîte d'Émile"},
   {"id": "tunnel-niche-2", "type": "niche-de-l-escalier", "x": 4.5, "y": 14.5, "rotation": 3, "when": [{"type": "not", "condition": {"type": "remembered", "key": "aubrune.verrou.v10", "equals": true}}], "pourquoi": "la deuxième niche, entre la première et la cachette: la porte de l'escalier de service, sa plaque et sa lampe; la barre du verrou, de ce côté, dit qu'elle est fermée"},
+  {"id": "tunnel-lanterne-plaque", "type": "lanterne-de-porte", "x": 4.5, "y": 26.5, "rotation": 3, "pourquoi": "la lanterne du repère: applique de la paroi est, à 2 m au nord de la plaque pour qu'on lise la flèche dans les 15 m sans lampe; assez loin pour ne passer devant elle à aucun des deux angles de caméra qui montrent sa face, hors de la voie et des points de passage"},
   {"id": "tunnel-niche-2-ouverte", "type": "niche-de-l-escalier-ouverte", "x": 4.5, "y": 14.5, "rotation": 3, "when": [{"type": "remembered", "key": "aubrune.verrou.v10", "equals": true}], "pourquoi": "la même niche après la cachette: la barre est debout contre la paroi, la porte s'ouvre"}
  ],
  "points": [
@@ -50,6 +51,7 @@
   {"regle": "porte-encombree", "sujet": "tunnel-niche-2-ouverte", "raison": "le même arc: on passe dessous, la barre est contre la paroi, hors du passage"},
   {"regle": "porte-encombree", "sujet": "tunnel-sortie", "raison": "c'est le seuil de la bouche lui-même: 2,5 cm de haut, on marche dessus; les pieds de l'arc sont pris dans la paroi"},
   {"regle": "chevauchement", "sujet": "tunnel-sortie", "raison": "le seuil passe sous la voie, comme la dalle"},
-  {"regle": "porte-encombree", "sujet": "tunnel-voie-3", "raison": "la voie passe devant l'escalier comme devant tout le tunnel: à fleur de dalle, on marche dessus"}
+  {"regle": "porte-encombree", "sujet": "tunnel-voie-3", "raison": "la voie passe devant l'escalier comme devant tout le tunnel: à fleur de dalle, on marche dessus"},
+  {"regle": "piece-adaptee", "sujet": "tunnel-lanterne-plaque", "raison": "applique du dehors posée exprès dans la galerie: c'est la lanterne de la paroi d'un tunnel de chemin de fer, pour lire le repère la nuit"}
  ]
 }

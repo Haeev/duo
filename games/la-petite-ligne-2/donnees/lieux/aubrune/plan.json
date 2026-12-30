@@ -14020,6 +14020,15 @@
           "pourquoi": "la deuxième niche, entre la première et la cachette: la porte de l'escalier de service, sa plaque et sa lampe; la barre du verrou, de ce côté, dit qu'elle est fermée"
         },
         {
+          "id": "tunnel-lanterne-plaque",
+          "type": "lanterne-de-porte",
+          "modele": "wall-lantern",
+          "x": 4.5,
+          "y": 26.5,
+          "rotation": 3,
+          "pourquoi": "la lanterne du repère: applique de la paroi est, à 2 m au nord de la plaque pour qu'on lise la flèche dans les 15 m sans lampe; assez loin pour ne passer devant elle à aucun des deux angles de caméra qui montrent sa face, hors de la voie et des points de passage"
+        },
+        {
           "id": "tunnel-niche-2-ouverte",
           "type": "niche-de-l-escalier-ouverte",
           "modele": "tunnel-niche-stairs-open",
