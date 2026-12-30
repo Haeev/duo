@@ -77,6 +77,7 @@
     {
       "stars": 1,
       "when": [],
+      "half": 0.4,
       "clients": 8,
       "covers": 3,
       "dishes": 3,
@@ -107,8 +108,8 @@
       },
       "aim": 4,
       "plates": {
-        "clean": 4,
-        "dirty": 14
+        "clean": 5,
+        "dirty": 13
       },
       "help": {
         "tables": 9
@@ -124,16 +125,16 @@
           "value": 4
         }
       ],
-      "clients": 20,
+      "clients": 16,
       "covers": 5,
       "dishes": 3,
       "minPatience": 30,
       "imposed": true,
       "pace": {
-        "every": 10.8,
-        "atLeast": 8.5,
+        "every": 13.5,
+        "atLeast": 10,
         "tail": 38,
-        "wave": 3
+        "wave": 2
       },
       "aim": 3.5,
       "plates": {
@@ -159,14 +160,14 @@
           "value": 7
         }
       ],
-      "clients": 24,
+      "clients": 20,
       "covers": 5,
       "dishes": 3,
       "minPatience": 30,
       "imposed": true,
       "pace": {
-        "every": 9.8,
-        "atLeast": 7,
+        "every": 12,
+        "atLeast": 9,
         "tail": 32,
         "wave": 3
       },
@@ -176,12 +177,13 @@
         "dirty": 12
       },
       "help": {
-        "tables": 4,
+        "tables": 9,
         "dishes": 7,
         "garnishes": 5,
-        "orders": 4
+        "orders": 4,
+        "spare": true
       },
-      "start": "Midi ! Vingt-quatre bouches ! Tout le monde sur le pont, et le pont, c'est vous !",
+      "start": "Midi ! Vingt bouches ! Tout le monde sur le pont, et le pont, c'est vous !",
       "batch": true,
       "cook": 4,
       "rush": true
@@ -195,14 +197,14 @@
           "value": 11
         }
       ],
-      "clients": 24,
+      "clients": 21,
       "covers": 5,
       "dishes": 3,
       "minPatience": 30,
       "imposed": true,
       "pace": {
-        "every": 9.8,
-        "atLeast": 7,
+        "every": 11.3,
+        "atLeast": 8,
         "tail": 32,
         "wave": 5
       },
@@ -212,14 +214,16 @@
         "dirty": 12
       },
       "help": {
-        "tables": 4,
+        "tables": 9,
         "dishes": 7,
         "garnishes": 5,
-        "orders": 3
+        "orders": 3,
+        "spare": true
       },
-      "start": "Midi ! Cinq étoiles ! À la locomotive, on n'en avait qu'une: le phare !",
+      "start": "Midi ! Cinq étoiles, la carte du grand jour ! Ça mijote plus longtemps: lancez vos plats tôt !",
+      "card": "Carte du grand jour: les plats mijotent plus longtemps.",
       "batch": true,
-      "cook": 4,
+      "cook": 6.5,
       "rush": true
     }
   ],
@@ -313,6 +317,14 @@
     "bell": [
       "Qu'est-ce qu'il y a sous cette cloche ? Depuis quand ? ... Servez-la à qui n'a rien demandé !",
       "Une assiette oubliée ! Elle a deux services de bouteille. Trouvez-lui quelqu'un !"
+    ],
+    "closing": [
+      "Encore trente secondes ! On ne sert plus, on range: chaque table compte, chaque assiette aussi !",
+      "Dernier appel ! Tables droites, assiettes propres, et je paie la différence !"
+    ],
+    "smaller": [
+      "Hier, la vapeur a manqué. Aujourd'hui, on roule plus petit, et on arrive à l'heure !",
+      "Moins de couverts, plus de sourires ! C'est moi le patron, c'est moi qui rétrécis !"
     ]
   },
   "impose": ["croque-du-terminus", "gratin-de-pommes-de-terre", "tomates-farcies"],

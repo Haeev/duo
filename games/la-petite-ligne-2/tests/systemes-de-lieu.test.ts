@@ -78,7 +78,7 @@ function machine(
   return { content, places, log };
 }
 
-const ARRIVED = ['systèmes foule,tramway, lieu absent', `lieu ${HAUTEFONTE}`];
+const ARRIVED = ['systèmes foule,tramway,service, lieu absent', `lieu ${HAUTEFONTE}`];
 
 describe('systèmes de lieu', () => {
   it('Aubrune ne charge rien de plus: ni système demandé, ni moteur, ni erreur', async () => {

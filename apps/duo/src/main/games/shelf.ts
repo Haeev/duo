@@ -11,6 +11,8 @@ const BROKEN_AFTER = 5;
 /** Réparations locales d'un jeu par lancement, ou par « Réessayer ». */
 const REPAIRS = 3;
 
+export type RepairResult = boolean | 'again' | { readonly version: string };
+
 export interface ShelfDeps {
   readonly scan: () => Promise<Catalog>;
   /** Publie les jeux lus. */
@@ -21,9 +23,9 @@ export interface ShelfDeps {
   readonly unplayed?: () => boolean;
   /**
    * Réinstalle un jeu abîmé depuis son archive locale. Faux: rien ici ne le permet. `again`: disque
-   * plein ou fichier tenu, une autre tentative peut aboutir.
+   * plein ou fichier tenu, une autre tentative peut aboutir. `version`: celle qui vient d'être posée.
    */
-  readonly repair?: (id: string) => Promise<boolean | 'again'>;
+  readonly repair?: (id: string) => Promise<RepairResult>;
   /** Réparé, et relu sain. */
   readonly repaired?: (game: GameEntry) => void;
   /** Un jeu est abîmé, et rien sur cet ordinateur ne permet de le réparer. */
@@ -34,6 +36,13 @@ export interface ShelfDeps {
   readonly settled?: () => void;
   readonly journal: Journal;
   readonly delayMs?: number;
+}
+
+/** Le jeu montré est bien celui qui vient d'être posé, et non une autre version fournie avec Duo. */
+function isRepaired(done: RepairResult, { source, manifest }: GameEntry): boolean {
+  return typeof done === 'object'
+    ? source === 'installed' && manifest.version === done.version
+    : done === true;
 }
 
 export class GameShelf {
@@ -48,7 +57,7 @@ export class GameShelf {
   /** Abîmés dont la réparation locale a échoué pour de bon, ou n'est pas à refaire. */
   private readonly mended = new Set<string>();
   /** Réparations dont la relecture n'a pas encore dit le résultat; `null`: en cours. */
-  private readonly unsettled = new Map<string, boolean | 'again' | null>();
+  private readonly unsettled = new Map<string, RepairResult | null>();
   /** Abîmés pour de bon, déjà dits aux joueurs. */
   private readonly lost = new Set<string>();
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -248,12 +257,14 @@ export class GameShelf {
   private settle(): void {
     for (const [id, done] of [...this.unsettled]) {
       if (done === null) continue;
+      // Tenu juste après sa pose: ce qui se montre à sa place ne prouve rien.
+      if (!this.isBroken(id) && this.mayBeHeld(id)) continue;
       this.unsettled.delete(id);
       const game = this.shown.get(id);
       if (!this.isBroken(id)) {
         // Repris plus tard, il aura droit aux mêmes réparations.
         this.forget(id);
-        if (done === true && game !== undefined) this.deps.repaired?.(game);
+        if (game !== undefined && isRepaired(done, game)) this.deps.repaired?.(game);
       } else if (done !== false && (this.attempts.get(id) ?? 0) < REPAIRS) this.mended.delete(id);
     }
     const lost: string[] = [];

@@ -1,18 +1,29 @@
-// La difficulté de Midi pile, gardée par la simulation: le premier service se réussit même par deux
-// débutants, et cinq étoiles restent tenables par un duo attentif. Les graines comptent les pires des
-// 28 relevées (`simulation/service/README.md`); toutes se jouent dans
+// La difficulté de Midi pile, gardée par la simulation sur ses 80 premières secondes: à une étoile,
+// deux débutants ne perdent aucun client; à cinq, un duo attentif tient l'ouverture. Les services
+// entiers, sur 28 graines, et l'écart entre quatre et cinq étoiles:
 // `tests/longues/service-tenue.longue.ts`.
 import { beforeAll, expect, it } from 'vitest';
 import type { Content } from '../src/donnees/charger';
-import { SERVICE } from '../src/simulation/service/reglages';
+import { serviceOf } from '../src/simulation/service/lecture';
 import { openHautefonte } from './aides-hautefonte';
-import { mean, shareServed } from './aides-tenue';
-import { ATTENTIVE, BEGINNER, HESITANT } from './robots-service';
+import { brasserieAt, STARS_AT, takeAprons, type Stars } from './aides-midi';
+import { playService } from './aides-service';
+import { sliced } from './aides-tenue';
+import { ATTENTIVE, BEGINNER, HESITANT, type RobotSettings } from './robots-service';
 
 let content: Content;
 beforeAll(async () => {
   content = await openHautefonte();
 }, 30_000);
+
+function opening(stars: Stars, seed: number, duo: RobotSettings): { served: number; lost: number } {
+  const sim = brasserieAt(content, 720, { seed, wins: STARS_AT[stars], day: 9 });
+  takeAprons(sim);
+  playService(sim, duo, sliced);
+  const tally = serviceOf(sim)?.state.tally;
+  if (tally === undefined) throw new Error('service fini trop tôt');
+  return { served: tally.served, lost: tally.lost };
+}
 
 it.each([
   ['débutants', 1, BEGINNER],
@@ -20,25 +31,17 @@ it.each([
   ['hésitants', 1, HESITANT],
   ['hésitants', 11, HESITANT],
 ] as const)(
-  'une étoile, %s, graine %i: le premier service est réussi',
+  'une étoile, %s, graine %i: les premiers clients sont servis, aucun n’est perdu',
   (_name, seed, duo) => {
-    expect(shareServed(content, 1, seed, duo)).toBeGreaterThanOrEqual(SERVICE.success);
+    expect(opening(1, seed, duo)).toEqual({ served: 2, lost: 0 });
   },
   20_000,
 );
 
-const five: number[] = [];
 it.each([1, 9, 16, 20])(
-  'cinq étoiles, graine %i: un duo attentif sert au moins sept clients sur dix',
+  'cinq étoiles, graine %i: un duo attentif tient l’ouverture',
   (seed) => {
-    const share = shareServed(content, 5, seed, ATTENTIVE);
-    five.push(share);
-    expect(share).toBeGreaterThanOrEqual(0.7);
+    expect(opening(5, seed, ATTENTIVE).served).toBeGreaterThanOrEqual(3);
   },
   20_000,
 );
-
-it('cinq étoiles: au moins 80 % des clients en moyenne', () => {
-  expect(five).toHaveLength(4);
-  expect(mean(five)).toBeGreaterThanOrEqual(0.8);
-});
