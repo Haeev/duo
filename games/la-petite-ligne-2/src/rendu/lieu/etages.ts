@@ -5,14 +5,16 @@
  */
 import { type BufferGeometry, Color } from 'three';
 import {
-  type AltitudeField,
+  AltitudeField,
   stairMeasures,
   treadsOf,
   WALL_BATTER,
 } from '../../donnees/schemas/altitude';
 import type { StairDef } from '../../donnees/schemas/etages';
+import { FocusRise } from '../hauteur-visee';
 import { inkCode, LAYER } from '../encre/couches';
 import { GeometryBuilder } from './geometrie';
+import { useStoreys } from './porte-etages';
 import { STOREY_LOOK } from './reglages-etages';
 import type { BoxItem, BuildingShape, FacadeQuad } from './terrain-rendu';
 
@@ -443,3 +445,17 @@ export function raiseBuilding(
     windows: shape.windows.map((pane) => ({ ...pane, sill: pane.sill + base })),
   };
 }
+
+// Le rendu prend ses étages dès que ce lot est lu (`porte-etages.ts`).
+useStoreys((map) => {
+  if (map.altitude === undefined) throw new Error('carte sans altitude');
+  const field = new AltitudeField(map.altitude, map);
+  const rise = new FocusRise();
+  return {
+    standAt: (x, y) => field.standAt(x, y),
+    lift: (geometry) => liftGround(geometry, field),
+    parts: (rect) => storeyGeometry(field, rect),
+    raise: (shape) => raiseBuilding(shape, map.buildings?.[shape.id]?.door ?? null, field),
+    focus: (dt, x, y) => rise.update(dt, field.standAt(x, y)),
+  };
+});

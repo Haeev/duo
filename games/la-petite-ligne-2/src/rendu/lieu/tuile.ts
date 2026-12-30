@@ -701,7 +701,7 @@ function waterOf(kit: TileKit, tile: number): BufferGeometry | null {
         continue;
       }
       let end = x + 1;
-      while (end < x1 && covered(end, y) && !near(end, y)) end++;
+      while (end < x1 && (relief?.base ?? null) === null && covered(end, y) && !near(end, y)) end++;
       builder.quad(
         [
           [x, level, y],
@@ -715,7 +715,9 @@ function waterOf(kit: TileKit, tile: number): BufferGeometry | null {
       x = end;
     }
   }
-  return builder.build();
+  const sheet = builder.build();
+  // Un ruisseau descend avec son lit.
+  return sheet === null ? null : (relief?.base?.lift(sheet) ?? sheet);
 }
 
 function instances(
@@ -1304,6 +1306,14 @@ function* tileSteps(kit: TileKit, view: TileView, tile: number): Generator<void,
         view.add(mesh);
         yield* trimGround(kit, mesh, false, true);
       }
+    const parts = relief.base?.parts(tileRect(kit.map, tile)) ?? null;
+    if (parts !== null) {
+      const mesh = new Mesh(view.tracker.track(parts), materials.ground);
+      mesh.name = 'etages';
+      mesh.receiveShadow = true;
+      view.add(mesh);
+      yield* trimGround(kit, mesh, true);
+    }
   }
   yield;
   const water = waterOf(kit, tile);
@@ -1749,7 +1759,7 @@ function* bankStones(
       for (let k = 0; k < tries; k++) {
         const px = x + hash01(x * 3 + k, y, 152);
         const pz = y + hash01(x, y * 3 + k, 153);
-        const h = relief.heightAt(px, pz);
+        const h = relief.fineAt(px, pz);
         // Sur la terre de la berge, ou dans l'eau jusqu'à 5 cm de fond.
         if (h < level - 0.05 || relief.waterDistance(px, pz) > bank.earth - 0.08) continue;
         if (keepOut?.free(px, pz, 0.05) === false) continue;
@@ -1757,7 +1767,7 @@ function* bankStones(
           bank.stoneSize[0] + hash01(x + k, y, 154) ** 2 * (bank.stoneSize[1] - bank.stoneSize[0]);
         out.push({
           x: px,
-          y: h + size * 0.12,
+          y: h + size * 0.12 + (relief.base?.standAt(px, pz) ?? 0),
           z: pz,
           rx: size * (0.8 + hash01(x, y + k, 155) * 0.6),
           ry: size * (0.5 + hash01(x + k, y, 156) * 0.35),

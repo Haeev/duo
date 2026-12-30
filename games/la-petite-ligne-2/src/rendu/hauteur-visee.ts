@@ -20,11 +20,6 @@ export class FocusRise {
   private wanted = 0;
   private placed = false;
 
-  /** Prochaine image: la hauteur se pose d'un coup (arrivée dans un lieu). */
-  detach(): void {
-    this.placed = false;
-  }
-
   /** Avance de `dt` secondes vers l'altitude `base` (m) du point suivi, et rend la hauteur affichée. */
   update(dt: number, base: number): number {
     if (!this.placed || Math.abs(base - this.wanted) > FOCUS_RISE.snap) this.height = base;

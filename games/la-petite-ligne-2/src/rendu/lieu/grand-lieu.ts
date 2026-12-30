@@ -440,7 +440,9 @@ export class TiledPlace {
       for (const [tile, list] of buildings)
         buildings.set(
           tile,
-          list.filter((shape) => shape.doorSide !== null && shape.landmark !== 'quai'),
+          list
+            .filter((shape) => shape.doorSide !== null && shape.landmark !== 'quai')
+            .map((shape) => this.relief?.base?.raise(shape) ?? shape),
         );
     // Tout ce qui se dresse sur ses tuiles: les volumes provisoires, puis les modèles livrés, plus
     // hauts parfois que le volume qu'ils remplacent (un clocher); un quai est du relief.
@@ -1262,7 +1264,8 @@ export class TiledPlace {
     const cy = Math.floor(y);
     if (cx < 0 || cy < 0 || cx >= field.width || cy >= field.height) return null;
     if (field.looks[field.cells[cy * field.width + cx] ?? 0]?.water !== true) return null;
-    return this.relief?.settings.water.level ?? this.settings.ground.waterLevel;
+    const level = this.relief?.settings.water.level ?? this.settings.ground.waterLevel;
+    return level + (this.relief?.base?.standAt(x, y) ?? 0);
   }
 
   /**

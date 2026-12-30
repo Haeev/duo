@@ -16,6 +16,7 @@
  * lissée que la teinte du sol; le décalage est nul dans et contre tout sol rigide.
  */
 import { Hillsides } from './coteau';
+import { storeysOf, type Storeys } from './porte-etages';
 import type { MapDef } from '../../donnees/schemas/lieu';
 import { EdgeField } from './lisieres';
 import {
@@ -42,7 +43,7 @@ export type ReliefMap = Pick<
   MapDef,
   'width' | 'height' | 'buildings' | 'doors' | 'rails' | 'graph'
 > &
-  Partial<Pick<MapDef, 'landmarks' | 'blocked'>>;
+  Partial<Pick<MapDef, 'landmarks' | 'blocked' | 'altitude'>>;
 
 /** Côté d'une case: nord (y moins), sud, ouest (x moins), est. */
 export const SIDES = [
@@ -308,6 +309,8 @@ export class Relief {
   private readonly breach: Uint8Array;
   /** Coteau des ouvrages (`coteau.ts`), `null` si le lieu n'en a pas. */
   readonly hills: Hillsides | null;
+  /** Altitude de base d'un lieu en étages (ADR 0028); `null`: tout part du plan de la simulation. */
+  readonly base: Storeys | null;
   /** Sol de ville (`bords-de-ville.ts`), `null` hors d'une ville. */
   readonly city: CityGround | null;
 
@@ -322,6 +325,7 @@ export class Relief {
     this.height = field.height;
     this.spans = settings.noise;
     this.hills = Hillsides.of(field, map);
+    this.base = storeysOf(map);
     const n = this.width * this.height;
     const names = [...field.names];
     const looks = [...field.looks];
@@ -922,9 +926,14 @@ export class Relief {
 
   /**
    * Hauteur du sol affiché au point (x, y) de la carte (x est, y sud), en mètres au-dessus du plan
-   * de la simulation; 0 hors de la carte.
+   * de la simulation; 0 hors de la carte. Altitude de base d'un lieu en étages comprise.
    */
   heightAt(x: number, y: number): number {
+    return this.fineAt(x, y) + (this.base?.standAt(x, y) ?? 0);
+  }
+
+  /** Le relief fin seul: ce que le maillage du sol a de haut avant de se lever sur les étages. */
+  fineAt(x: number, y: number): number {
     const cx = Math.floor(x);
     const cy = Math.floor(y);
     if (cx < 0 || cy < 0 || cx >= this.width || cy >= this.height) return 0;

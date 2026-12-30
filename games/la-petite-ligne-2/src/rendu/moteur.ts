@@ -102,6 +102,7 @@ import { outdoorExits, type Spot } from './lieu/sorties';
 import { openGroundLocks } from './lieu/verrous';
 import { gameClocks } from './lieu/aiguilles';
 import { cityCodeReady } from './lieu/atlas-facades';
+import { storeysReady } from './lieu/porte-etages';
 import { LockTransitions } from './lieu/verrous-transition';
 import {
   fenceVolumes,
@@ -638,6 +639,8 @@ class Engine implements GameRenderer {
   private readonly projected = new Vector3();
   private readonly screenPoint = { x: 0, y: 0 };
   /** Hauteur du sol affiché sous un point de la carte (relief d'un grand lieu), 0 ailleurs. */
+  /** Altitude de base sous le point visé (m); 0 dans un lieu sans étage. */
+  private rise = 0;
   private readonly groundAt = (x: number, y: number): number => this.tiled?.heightAt(x, y) ?? 0;
   private readonly waterAt = (x: number, y: number): number | null =>
     this.tiled?.waterSurfaceAt(x, y) ?? null;
@@ -665,6 +668,7 @@ class Engine implements GameRenderer {
     focusX: 0,
     focusZ: 0,
     focusY: 0,
+    rise: 0,
     viewRadius: 1,
     shelterRevision: 0,
     toCamera: this.toCamera,
@@ -896,6 +900,7 @@ class Engine implements GameRenderer {
     pose.pitch = (c.pitchDeg * Math.PI) / 180;
     pose.width = frame.cameraWidth;
     this.characters.update({ dt, world: cast.world, place: cast.place, cameraYaw: pose.yaw });
+    this.rise = 0;
     this.poseCamera(pose);
     this.trip.fade(dt, frame.players, this.toCamera);
     // Le bourg se construit derrière, autour du quai où l'on descendra: rien ne fige à l'arrivée.
@@ -1047,6 +1052,7 @@ class Engine implements GameRenderer {
       hidden: [!frame.players[0].visible, !frame.players[1].visible],
       ground: () => floor,
     });
+    this.rise = 0;
     this.poseCamera(pose);
     this.ride.fade(dt, frame.players, this.toCamera);
     this.highlight.update(dt, null, this.resolveAim);
@@ -1561,7 +1567,7 @@ class Engine implements GameRenderer {
   private poseCamera(pose: CameraPose, imposed: ViewOverride | null = null): void {
     const s = this.cameraSettings;
     const dir = towardCamera(pose);
-    const focusHeight = imposed?.focusHeight ?? s.focusHeight;
+    const focusHeight = (imposed?.focusHeight ?? s.focusHeight) + this.rise;
     this.toCamera.x = dir.x;
     this.toCamera.y = dir.y;
     this.toCamera.z = dir.z;
@@ -1645,7 +1651,11 @@ class Engine implements GameRenderer {
     const placeId = world?.common.place ?? null;
     this.retryTrams(dt, placeId);
     const placeMap = this.options.view.content.places[placeId ?? '']?.map;
-    if (placeId !== (this.place?.description.id ?? null) && cityCodeReady(placeMap)) {
+    if (
+      placeId !== (this.place?.description.id ?? null) &&
+      cityCodeReady(placeMap) &&
+      storeysReady(placeMap)
+    ) {
       if (placeId === null) {
         this.gestureFx.release();
         this.street.release();
@@ -1686,7 +1696,7 @@ class Engine implements GameRenderer {
       this.trams?.advance(dt, world);
       if (this.drawRide(dt, world, view.localIndex() ?? 0)) return;
     }
-    // Le lieu voulu attend encore son code (`cityCodeReady`): l'ancien ne se montre pas à sa place.
+    // Le lieu voulu attend encore son code (`cityCodeReady`, `storeysReady`): l'ancien ne se montre pas à sa place.
     const place = this.place?.description.id === placeId ? this.place : null;
     const state = world === null || placeId === null ? undefined : world.places[placeId];
     if (world === null || place === null || state === undefined) {
@@ -1835,6 +1845,9 @@ class Engine implements GameRenderer {
     this.input.dragPixels = 0;
     this.input.wheel = 0;
     const pose = imposed ?? this.decoView(dt, this.rig.pose());
+    // Lieu en étages (ADR 0028): la vue monte avec le sol, jamais avec le relief fin.
+    this.rise =
+      this.tiled?.relief?.base?.focus(imposed === null ? dt : Infinity, pose.x, pose.y) ?? 0;
     this.poseCamera(pose, imposed);
     // Ce qui s'efface se juge depuis un joueur (`occlusionSubject`). Sans sujet, rien ne s'efface:
     // une vue de plan montre les toits et les arbres.
@@ -1983,6 +1996,7 @@ class Engine implements GameRenderer {
     frame.focusX = focusX;
     frame.focusZ = focusZ;
     frame.focusY = this.groundAt(focusX, focusZ);
+    frame.rise = this.rise;
     frame.viewRadius = radius;
     frame.shelterRevision =
       this.ride?.shelterRevision ??
