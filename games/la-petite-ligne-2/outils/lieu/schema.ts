@@ -737,8 +737,10 @@ export interface PlanSource {
   readonly interieurs: Readonly<Record<string, Interieur>>;
 }
 
-/** Le seul fichier facultatif du dehors: les étages d'un lieu en pente. */
+/** Fichier facultatif: les étages d'un lieu en pente. */
 export const FICHIER_ETAGES = { chemin: 'dehors/etages.json', schema: EtagesSchema } as const;
+/** Fichier facultatif: les incohérences voulues du dehors, lues par `pnpm coherence` seule. */
+export const FICHIER_EXCEPTIONS = 'dehors/exceptions.json';
 
 /** Les fichiers du dehors et de l'histoire: clé du plan, chemin dans le dossier, schéma. */
 export const FICHIERS = {

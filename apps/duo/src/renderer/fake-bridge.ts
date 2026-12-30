@@ -2,8 +2,11 @@
 // des scénarios nommés pour les tests d'interface et les captures. Il ne contient
 // aucune règle de la plateforme: juste assez pour parcourir les écrans.
 import type { DuoApi, IntentResult } from '../shared/ipc';
+import type { UpdateFailureReason } from '../shared/updates';
 import type {
   AppState,
+  BlockedInvitationView,
+  BrokenGameView,
   GameSummary,
   MatchView,
   SalonView,
@@ -193,6 +196,30 @@ function withoutRank(note: FoundNote): FoundNote {
   return ranked;
 }
 
+const BROKEN_WHY: Partial<Record<string, NonNullable<BrokenGameView['why']>>> = {
+  'jeu-abime-tenu': 'held',
+  'jeu-abime-repris': 'taken',
+  'jeu-abime-refuse': 'refused',
+  'jeu-abime-duo-ancien': 'unsupported',
+  'jeu-abime-introuvable': 'not-found',
+};
+
+const UPDATE_WHY: Partial<Record<string, UpdateFailureReason>> = {
+  'maj-disque-plein': 'disk-full',
+  'maj-tenue': 'held',
+  'maj-refusee': 'refused',
+  'maj-echec': 'other',
+};
+
+const BLOCKED: Partial<Record<string, NonNullable<BlockedInvitationView['reason']>>> = {
+  'invitation-jeu-abime': 'broken',
+  'invitation-jeu-absent': 'absent',
+  'invitation-jeu-repare': 'mending',
+  'invitation-jeu-en-lecture': 'reading',
+  'invitation-jeu-en-route': 'downloading',
+  'invitation-jeu-indisponible': 'unavailable',
+};
+
 function scenarioState(name: string | null): AppState {
   switch (name) {
     case 'premier-lancement':
@@ -211,6 +238,11 @@ function scenarioState(name: string | null): AppState {
     case 'jeu-abime-disque-plein':
     case 'jeu-abime-hors-ligne':
     case 'jeu-abime-retenu':
+    case 'jeu-abime-tenu':
+    case 'jeu-abime-repris':
+    case 'jeu-abime-refuse':
+    case 'jeu-abime-duo-ancien':
+    case 'jeu-abime-introuvable':
     case 'jeu-abime-telecharge':
       return {
         ...BASE,
@@ -225,9 +257,10 @@ function scenarioState(name: string | null): AppState {
                 ? 'disk-full'
                 : name === 'jeu-abime-hors-ligne'
                   ? 'offline'
-                  : name === 'jeu-abime-retenu'
-                    ? 'failed'
-                    : 'mending',
+                  : name === 'jeu-abime-repare' || name === 'jeu-abime-telecharge'
+                    ? 'mending'
+                    : 'failed',
+            ...(BROKEN_WHY[name] === undefined ? {} : { why: BROKEN_WHY[name] }),
             update:
               name === 'jeu-abime-telecharge'
                 ? { kind: 'downloading', version: GAME.version, progress: 0.4 }
@@ -235,20 +268,60 @@ function scenarioState(name: string | null): AppState {
           },
         ],
       };
+    case 'maj-hors-ligne':
+    case 'maj-coupee':
+    case 'maj-disque-plein':
+    case 'maj-tenue':
+    case 'maj-refusee':
+    case 'maj-echec':
+    case 'recente-abimee':
+    case 'recente-abimee-attente': {
+      const why = UPDATE_WHY[name];
+      const game: GameSummary = name.startsWith('recente')
+        ? { ...GAME, newerBroken: name === 'recente-abimee' ? 'mending' : 'waiting' }
+        : {
+            ...GAME,
+            update: {
+              kind: 'failed',
+              version: '1.1.0',
+              playAnyway: false,
+              cause: why === undefined ? 'download' : 'install',
+              ...(why === undefined ? {} : { why }),
+            },
+          };
+      return {
+        ...BASE,
+        games: [game],
+        updateCheck: { kind: name === 'maj-hors-ligne' ? 'unreachable' : 'ok' },
+      };
+    }
     case 'invitation-jeu-abime':
-    case 'invitation-jeu-absent': {
-      const broken = name === 'invitation-jeu-abime';
+    case 'invitation-jeu-absent':
+    case 'invitation-jeu-repare':
+    case 'invitation-jeu-en-lecture':
+    case 'invitation-jeu-en-route':
+    case 'invitation-jeu-indisponible': {
+      const reason = BLOCKED[name] ?? 'absent';
+      const broken = reason === 'broken' || reason === 'mending';
       return {
         ...BASE,
         games: [],
         brokenGames: broken
-          ? [{ id: GAME.id, name: GAME.name, state: 'failed', update: null }]
+          ? [
+              {
+                id: GAME.id,
+                name: GAME.name,
+                state: reason === 'mending' ? 'mending' : 'failed',
+                update: null,
+              },
+            ]
           : [],
         blockedInvitation: {
           from: { pseudo: 'Sacha', color: 'crescent' },
           gameId: GAME.id,
-          gameName: broken ? GAME.name : null,
+          gameName: broken || reason === 'downloading' ? GAME.name : null,
           broken,
+          reason,
         },
       };
     }
@@ -261,6 +334,27 @@ function scenarioState(name: string | null): AppState {
           saveChoice: 'new',
           save: null,
         },
+      };
+    case 'salon-versions-hote':
+    case 'salon-versions-invite':
+      return {
+        ...BASE,
+        salon: {
+          ...SALON,
+          role: name === 'salon-versions-hote' ? 'host' : 'guest',
+          selfReady: false,
+          peerReady: false,
+          versionGap:
+            name === 'salon-versions-hote'
+              ? { kind: 'peer-older', peerVersion: '1.0.0', selfVersion: '1.1.0' }
+              : { kind: 'self-older', peerVersion: '1.1.0', selfVersion: '1.0.0' },
+        },
+      };
+    case 'versions-refusees':
+      return {
+        ...BASE,
+        salon: SALON,
+        notice: { kind: 'versions-differ', gameName: GAME.name },
       };
     case 'salon-hote':
       return { ...BASE, salon: SALON };
@@ -948,6 +1042,7 @@ export function createFakeBridge(scenario: string | null): DuoApi {
     setTimeout(() => {
       if (state.salon !== null) update({ ...state, salon: { ...state.salon, saveNote: null } });
     }, 2500);
+  let retries = 0;
   return {
     invoke(channel, arg) {
       // Trace lue par les tests d'interface (Chromium seul) pour vérifier les intentions envoyées.
@@ -956,6 +1051,29 @@ export function createFakeBridge(scenario: string | null): DuoApi {
       (globalThis as { __fauxPontArguments?: unknown[] }).__fauxPontArguments ??= [];
       (globalThis as { __fauxPontArguments?: unknown[] }).__fauxPontArguments?.push(arg);
       switch (channel) {
+        case 'update:retry':
+          // Premier essai raté, second réussi: ce qu'un joueur voit défiler sur la carte.
+          if (scenario === 'jeu-abime-retenu' && state.brokenGames?.[0] !== undefined) {
+            const game = state.brokenGames[0];
+            retries += 1;
+            const done = retries > 1;
+            update({ ...state, brokenGames: [{ ...game, state: 'mending' }] });
+            setTimeout(() => {
+              if (!done) update({ ...state, brokenGames: [game] });
+              else
+                update({
+                  ...state,
+                  brokenGames: [],
+                  games: [GAME],
+                  updateCheck: { kind: 'checking' },
+                });
+            }, 400);
+            if (done)
+              setTimeout(() => {
+                update({ ...state, updateCheck: { kind: 'ok' } });
+              }, 800);
+          }
+          break;
         case 'profile:save':
           update({ ...state, profile: arg as AppState['profile'] });
           break;
@@ -1081,7 +1199,6 @@ export function createFakeBridge(scenario: string | null): DuoApi {
         case 'window:toggle-fullscreen':
         case 'library:install-file':
         case 'library:opened':
-        case 'update:retry':
         case 'update:play-anyway':
         case 'app-update:download':
           break;

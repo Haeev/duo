@@ -200,6 +200,9 @@ describe('un plan en pente refusé en clair', () => {
     try {
       cpSync(dossierGabarit(), dir, { recursive: true });
       expect(lirePlan(dir).etages).toBeUndefined();
+      // Les incohérences voulues, que seul `pnpm coherence` lit, ont leur place dans le dossier.
+      writeFileSync(path.join(dir, 'dehors', 'exceptions.json'), '{}');
+      expect(lirePlan(dir).etages).toBeUndefined();
       writeFileSync(path.join(dir, 'dehors', 'etage.json'), '{}');
       expect(() => lirePlan(dir)).toThrow(/dehors\/etage\.json: fichier inconnu/);
     } finally {

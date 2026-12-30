@@ -14,6 +14,7 @@ import {
   cheminInterieur,
   ErreurPlan,
   FICHIER_ETAGES,
+  FICHIER_EXCEPTIONS,
   FICHIERS,
   InterieurSchema,
   validerFichier,
@@ -61,6 +62,7 @@ export function lirePlan(dossier: string): PlanSource {
   // Un nom de fichier mal écrit (`etage.json`) ne se perd pas en silence.
   const connus = new Set<string>([
     FICHIER_ETAGES.chemin,
+    FICHIER_EXCEPTIONS,
     ...Object.values(FICHIERS).map(({ chemin }) => chemin),
   ]);
   const inconnus = fichiersJson(path.join(dossier, 'dehors'))
