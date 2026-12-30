@@ -1846,4 +1846,6 @@ Plus grand vide (distance au meuble, à la voie ou à la lisière la plus proche
 
 Le banc du signal était en (338,5; 75), d'où l'on ne voyait que le bord du ballast; celui du tunnel remplace celui de la Côte (316,5; 75), à 20 m de la voie. L'écart d'hiver accepté pour avancer le premier (55,8 % pour 55) n'a plus lieu d'être depuis que le bord est a reculé.
 
+**La planche du cantonnier** (326,5; 82) est un seul meuble de 3 x 2 m, `planche-de-jardin`: ses bordures et sa terre, pleine jusqu'aux quatre coins. Le rendu rogne une tache de sol d'environ 20 cm et bombe son bord de 3,5 cm: une terre peinte n'atteignait jamais les planches. Le meuble est « sous les autres » (`support: rug`): l'épouvantail, la bêche et la touffe y sont plantés. Le pommier et les ronces ne montrent leurs fruits qu'à la saison où ils en donnent (`tranche23-fruits-de-saison.webp`).
+
 **Le tonneau de la guérite**, ouvert comme les quatre autres tonneaux d'eau (`tonneau-d-eau`), est sous le bec de la gouttière, qui tombe dans son ouverture; le pilier droit de la façade recule de 9 cm pour lui faire place. Sa boîte chevauche celle de la guérite, c'est voulu, les volumes ne se touchent pas.
