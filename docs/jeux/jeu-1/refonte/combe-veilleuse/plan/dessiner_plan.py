@@ -876,6 +876,174 @@ TITRES = {1: 'Acte 1, « Le quai chaud »', 2: 'Acte 2, « Le dernier soir »', 
           4: 'Acte 4, « Le règlement » (hors suites et voyages)', 5: 'Acte 5, « 5 h 12 »'}
 
 
+# ---------------------------------------------------------------------------
+# 8 bis. Densité de la zone du prototype (13-densite.md, sections 1.1 à 1.4)
+# ---------------------------------------------------------------------------
+# On mesure ce qui est vraiment posé (donnees-src, mobilier.json et nature.json), de jour, village
+# abandonné. Mesure sévère: une cueillette qui dépend de la saison ne compte pas comme « à faire »,
+# deux exemplaires au plus d'un même meuble comptent dans un cadre, un élément caché par un volume
+# ou posé à un autre étage que la rue ne compte pas.
+
+DEHORS = os.path.join(JEU, 'donnees-src', 'lieux', 'combe-veilleuse', 'plan', 'dehors')
+FICHES = os.path.join(JEU, 'donnees', 'commun')
+# Planchers de la grille (13-densite 1.2): signes, à voir, interactions, à faire, rayon de vide.
+GRILLE = {
+    'quai': ('Quai et bout de quai', 2, 4, 1, 1, 7),
+    'rue': ('Grand-Rue et placette', 3, 4, 1, 1, 8),
+    'ruelle': ('Ruelle et seuils', 2, 2, 1, 1, 8),
+    'escalier': ('Escalier A', 1, 2, 1, 1, 7),
+    'ruine': ('Ruine (abords)', 3, 3, 2, 2, 6),
+    'cour': ('Cour, route, rampe et chemins du Terminus', 1, 1, 1, 0, 10),
+    'vide': ('Vide voulu: route le long de la friche', 0, 1, 0, 0, 10),
+}
+RUINES = {'gr-ruine-b', 'gr-ruine-d', 'gr-ruine-f', 'gr-annexe'}
+SEUILS = {'gr-fournil', 'gr-oscar', 'gr-trouee', 'gr-aurele', 'gr-souvenirs-zen'}
+# Ce qui se lit comme une marque d'abandon: ce qui pousse et ce qui est tombé.
+SIGNES = {'herbes-hautes', 'buisson', 'ronces', 'rocher', 'rocher-moussu', 'gros-rocher-moussu', 'muret'}
+VERBES = {'sit': "s'asseoir", 'read': 'lire', 'store': 'ouvrir', 'relieve': 'se servir', 'gather': 'prendre'}
+ETATS_ABANDON = {'decor', 'demonter', 'souvenirs', 'ferme'}
+
+
+def type_densite(a, b, c):
+    """Ligne de la grille d'une arête; None hors de la zone du prototype."""
+    if c == 'interieur' or min(N[a][1], N[b][1]) < 140 or {a, b} == {'gr-escB', 'escB-haut'}:
+        return None
+    if {a, b} == {'route-coude', 'pied-rampe'}:
+        return 'vide'
+    if c == 'escalier':
+        return 'escalier'
+    if a in RUINES or b in RUINES:
+        return 'ruine'
+    if a in SEUILS or b in SEUILS:
+        return 'ruelle'
+    if c == 'quai' or {a, b} == {'traversee-sud', 'quai-tete'}:
+        return 'quai'
+    return 'rue' if c in ('rue', 'cour') else 'cour'
+
+
+def altitude_posee(x, y):
+    """Altitude du sol sous un élément: la rampe et l'escalier par leur axe, la rue par sa pente."""
+    pres = []
+    for a, b in (('pied-rampe', 'rampe-mi'), ('rampe-mi', 'rampe-ruisseau'), ('rampe-ruisseau', 'placette-se'),
+                 ('escA-pied', 'escA-haut')):
+        pa, pb = N[a], N[b]
+        dx, dy = pb[0] - pa[0], pb[1] - pa[1]
+        t = max(0.0, min(1.0, ((x - pa[0]) * dx + (y - pa[1]) * dy) / (dx * dx + dy * dy)))
+        pres.append((math.hypot(x - pa[0] - t * dx, y - pa[1] - t * dy), pa[2] + t * (pb[2] - pa[2])))
+    d, alt = min(pres)
+    if 165 < y < 183 or (y < 186 and x > 100 and d < 3):
+        return alt
+    return max(8.0, alt_gr(x)) if y <= 165 else 0.0
+
+
+def elements_poses():
+    """Ce qui est posé dans la zone: [type, (x, y, altitude), classe, verbe]."""
+    def lire(*bouts):
+        with open(os.path.join(*bouts), encoding='utf-8') as f:
+            return json.load(f)
+    out = []
+    poses = lire(DEHORS, 'mobilier.json')['meubles'] + lire(DEHORS, 'nature.json')['arbres']
+    for m in poses:
+        classe, verbe = ('signe' if m['type'] in SIGNES else 'voir'), None
+        for brique in lire(FICHES, 'meubles', m['type'] + '.json')['bricks']:
+            nom = brique['brick']
+            if nom == 'harvest':
+                r = lire(FICHES, 'ressources', brique['resource'] + '.json')
+                saisons = set()
+                for g in r['loot']:
+                    saisons |= set(g['seasons'] or ('spring', 'summer', 'autumn', 'winter'))
+                # Un arbre à abattre ne se compte pas: abattre n'est pas un geste de promenade.
+                if len(saisons) == 4 and r['kind'] in ('pick', 'dig'):
+                    classe, verbe = 'faire', 'fouiller' if r['kind'] == 'dig' else r['verb'].lower()
+            elif nom in VERBES and classe != 'faire':
+                classe, verbe = ('faire' if nom == 'gather' else 'interaction'), VERBES[nom]
+        x, y = m['x'], m['y']
+        out.append((m['type'], (x, y, altitude_posee(x, y)), classe, verbe))
+    return out
+
+
+def volumes_devant(p, h_point):
+    """Codes des bâtiments entre p et la caméra par défaut."""
+    pente = math.sqrt(2) * math.tan(math.radians(PLONGEE))
+    codes, t = set(), 0.25
+    while t < 12:
+        q = (p[0] - t, p[1] + t)
+        codes |= {b['code'] for b in B if dans_rect(q, b['rect']) and b['base'] + b['h'] > p[2] + h_point + t * pente}
+        t += 0.25
+    return codes
+
+
+def mesurer_densite():
+    elements = [(*e, volumes_devant(e[1], 0.4)) for e in elements_poses()]
+    facades = [(b['rect'][0] + b['rect'][2] / 2, b['rect'][1] + b['rect'][3], b['base']) for b in B
+               if b['etat'] in ETATS_ABANDON and b['rect'][1] > 136]
+    lignes = {}
+    for a, b, c in A:
+        sorte = type_densite(a, b, c)
+        if sorte is None:
+            continue
+        pa, pb = N[a], N[b]
+        n = max(1, math.ceil(dist(pa, pb)))
+        suite = 0
+        for t in range(n + 1):
+            p = tuple(pa[i] + (pb[i] - pa[i]) * t / n for i in range(3))
+            # Le jeu efface la maison qui cache le joueur: ce qu'elle seule cachait se voit alors.
+            effaces = volumes_devant(p, 1.2)
+            vus = [e for e in elements if e[4] <= effaces and dans_cadre(e[1], p, LARGEUR_VUE)]
+            compte = {'signe': 0, 'voir': 0, 'interaction': 0, 'faire': 0}
+            par_type = {}
+            for genre, _, classe, _, _ in vus:
+                par_type[genre] = par_type.get(genre, 0) + 1
+                if par_type[genre] <= 2:
+                    compte[classe] += 1
+            pres = [dist(p, e[1]) for e in elements
+                    if e[2] in ('interaction', 'faire') and abs(e[1][2] - p[2]) <= 2]
+            vide = min(pres, default=99.0)
+            suite = suite + 1 if vide > 6 else 0
+            lignes.setdefault(sorte, []).append({
+                'p': p, 'signes': compte['signe'],
+                'facades': sum(1 for f in facades if dans_cadre(f, p, LARGEUR_VUE)),
+                'voir': compte['voir'], 'inter': compte['interaction'] + compte['faire'], 'faire': compte['faire'],
+                'vide': vide, 'suite': suite, 'verbes': {e[3] for e in vus if e[3]},
+                'fouilles': sum(1 for e in vus if e[3] == 'fouiller')})
+    return lignes
+
+
+def defauts_densite(lignes):
+    out = []
+    for sorte, cadres in lignes.items():
+        nom, signes, voir, inter, faire, rayon = GRILLE[sorte]
+        for k in cadres:
+            manque = [t for t, ok in (
+                ('%d signe(s) posé(s) sur %d' % (k['signes'], signes), k['signes'] >= signes),
+                ('%d à voir sur %d' % (k['voir'], voir), k['voir'] >= voir),
+                ('%d interaction(s) sur %d' % (k['inter'], inter), k['inter'] >= inter),
+                ('%d à faire sur %d' % (k['faire'], faire), k['faire'] >= faire),
+                ('interaction à %.1f m, plafond %d' % (k['vide'], rayon), k['vide'] <= rayon),
+                ('%d points de fouille' % k['fouilles'], k['fouilles'] <= 2)) if not ok]
+            if manque:
+                out.append('densité, %s en (%.0f, %.0f): %s' % (nom, k['p'][0], k['p'][1], ', '.join(manque)))
+    return out
+
+
+def tableau_densite(lignes):
+    def cote(cadres, cle):
+        v = sorted(k[cle] for k in cadres)
+        return '%d / %d' % (v[0], v[len(v) // 2])
+    out = ['| Type d\'endroit | Cadres | Signes posés (plancher) | À voir (plancher) | Interactions (plancher) '
+           '| À faire (plancher) | Plus grand vide (plafond) | Où | Plus long trajet au-delà de 6 m | Sous le plancher |',
+           '|---|---|---|---|---|---|---|---|---|---|']
+    for sorte, (nom, *seuils) in GRILLE.items():
+        cadres = lignes[sorte]
+        pire = max(cadres, key=lambda k: k['vide'])
+        out.append('| %s | %d | %s (%d) | %s (%d) | %s (%d) | %s (%d) | %s m (%d m) | (%d, %d) | %d m | %d |' % (
+            nom, len(cadres), cote(cadres, 'signes'), seuils[0], cote(cadres, 'voir'), seuils[1],
+            cote(cadres, 'inter'), seuils[2], cote(cadres, 'faire'), seuils[3], fr(pire['vide']), seuils[4],
+            round(pire['p'][0]), round(pire['p'][1]), max(k['suite'] for k in cadres),
+            len(defauts_densite({sorte: cadres}))))
+    return '\n'.join(out)
+
+
 def mesures():
     m = {}
     # Distances clés.
@@ -1568,6 +1736,7 @@ def tableaux(m):
         lignes.append('| %s | x %d à %d | (%d, %d) | %d m | %s | 40 s (50 et 60 s avec l\'aide) |' % (
             nom, round(vs[0][0]), round(vs[-1][0]), br[0], br[1], round(loin), fmt_s(loin / MARCHE)))
     t['veilleuses'] = '\n'.join(lignes)
+    t['densite'] = m['densite']
     return t
 
 
@@ -1591,7 +1760,11 @@ def injecter(t):
 
 def main():
     erreurs = controler()
+    densite = mesurer_densite()
+    # Dits, pas encore comptés comme erreurs: les poses attendent le rendu du relief (plan.md 8 bis).
+    maigres = defauts_densite(densite)
     m = mesures()
+    m['densite'] = tableau_densite(densite)
     svg1, c1 = dessiner_ensemble(m)
     svg2, c2 = dessiner_prototype(m)
     with open(os.path.join(ICI, 'plan-ensemble.svg'), 'w', encoding='utf-8') as f:
@@ -1607,6 +1780,7 @@ def main():
         print('ÉTIQUETTE (prototype)', c)
     for n2 in manque:
         print('MARQUE ABSENTE dans plan.md:', n2)
+    print('densité: %d cadre(s) sous le plancher (détail: plan.md, 8 bis)' % len(maigres))
     print('%d erreur(s), %d chevauchement(s) d\'étiquettes' % (len(erreurs), len(c1) + len(c2)))
     return 1 if erreurs or c1 or c2 else 0
 

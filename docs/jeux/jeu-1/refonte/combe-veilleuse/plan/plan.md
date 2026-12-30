@@ -267,6 +267,24 @@ Zone: x 0 à 160, y 128 à 224 (5 x 3 tuiles). Contenu demandé: la halte à l'a
 
 V4 est découpé en deux: à 28 m de large, le cadre ne couvre que 20,6 m de fond au sol, alors que la placette est à 50 m au nord du quai et 8 m plus haut. CV/10 section 3 veut qu'on « découvre la pente » entre 15 et 20 s: il faut un travelling de V4a (bout de quai, wagon) à V4b (haut de l'escalier A, placette, façade du fournil), puis un retour vers V5. Les deux cibles sont à 37 m l'une de l'autre: trois secondes à 12 m/s de caméra; à régler en scène.
 
+## 8 bis. Densité mesurée de la zone du prototype
+
+Mesure de `13-densite.md` (sections 1.1 à 1.4), de jour, village abandonné, sur ce qui est vraiment posé dans `donnees-src` (`mobilier.json`, `nature.json`): un cadre de 18 x 13 m par mètre de réseau à pied. Mesure sévère: une cueillette de saison ne compte pas comme « à faire », deux exemplaires au plus d'un même meuble comptent par cadre, un élément caché par une maison ne compte que si le jeu efface cette maison. Chaque case: minimum / médiane (plancher).
+
+<!-- genere:densite:debut -->
+| Type d'endroit | Cadres | Signes posés (plancher) | À voir (plancher) | Interactions (plancher) | À faire (plancher) | Plus grand vide (plafond) | Où | Plus long trajet au-delà de 6 m | Sous le plancher |
+|---|---|---|---|---|---|---|---|---|---|
+| Quai et bout de quai | 90 | 0 / 0 (2) | 0 / 2 (4) | 0 / 0 (1) | 0 / 0 (1) | 99,0 m (7 m) | (52, 209) | 32 m | 90 |
+| Grand-Rue et placette | 146 | 0 / 0 (3) | 0 / 2 (4) | 0 / 0 (1) | 0 / 0 (1) | 25,6 m (8 m) | (74, 153) | 21 m | 146 |
+| Ruelle et seuils | 39 | 0 / 0 (2) | 0 / 1 (2) | 0 / 1 (1) | 0 / 0 (1) | 25,6 m (8 m) | (74, 153) | 9 m | 39 |
+| Escalier A | 18 | 0 / 0 (1) | 0 / 0 (2) | 0 / 0 (1) | 0 / 0 (1) | 99,0 m (7 m) | (42, 183) | 18 m | 18 |
+| Ruine (abords) | 35 | 0 / 0 (3) | 0 / 1 (3) | 0 / 0 (2) | 0 / 0 (2) | 23,7 m (6 m) | (72, 153) | 10 m | 35 |
+| Cour, route, rampe et chemins du Terminus | 370 | 0 / 0 (1) | 0 / 0 (1) | 0 / 0 (1) | 0 / 0 (0) | 99,0 m (10 m) | (2, 221) | 47 m | 370 |
+| Vide voulu: route le long de la friche | 40 | 0 / 0 (0) | 0 / 0 (1) | 0 / 0 (0) | 0 / 0 (0) | 99,0 m (10 m) | (136, 221) | 40 m | 40 |
+<!-- genere:densite:fin -->
+
+**État au 2026-12-30: avant les poses.** 99,0 m veut dire: aucune interaction à cet étage. Un premier jet de 216 poses (chacune avec son « pourquoi ») est dans `poses-preparees.json`, au format de `pnpm atelier appliquer`; il n'est pas dans le plan. Mesuré à part, il ramène le plus grand vide à 13,5 m (pied de l'escalier A), mais laisse encore 528 cadres sur 738 sous le plancher: il reste à compléter, surtout en signes d'abandon. Elles attendent que l'Atelier montre le relief: sans lui, on ne peut pas voir si un objet flotte ou s'enfonce sur la pente.
+
 ## 9. Ce que voit la caméra par défaut
 
 Contrôle du script: un rayon part de chaque point, à 1,2 m au-dessus de son sol, vers la caméra (sud-ouest, 50 degrés); s'il touche un bâtiment plus haut que lui à cet endroit (base plus hauteur, toit compris), le point est caché. Une porte sur une façade nord ou est est « dos à la caméra ».
