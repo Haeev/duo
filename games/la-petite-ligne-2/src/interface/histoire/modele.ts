@@ -84,6 +84,8 @@ export interface SceneRowModel {
   readonly done: boolean;
   readonly state: RowState;
   readonly gesture: GestureModel | null;
+  /** Où se rendre, geste ou simple rendez-vous; `null`: n'importe où. */
+  readonly way: GestureModel['target'];
 }
 
 export interface SceneCardModel {
@@ -177,11 +179,12 @@ function rowsFor(
   return view.beat.hints.map((hint, i) => {
     const def = defs[i]?.gesture ?? null;
     let gesture: GestureModel | null = null;
+    const reach = defs[i]?.reach ?? null;
+    const target =
+      reach === null || run === null
+        ? null
+        : wayTo(content, run.place, reach, world.players[player].body);
     if (hint.gesture !== null) {
-      let target: GestureModel['target'] = null;
-      const reach = defs[i]?.reach ?? null;
-      if (reach !== null && run !== null)
-        target = wayTo(content, run.place, reach, world.players[player].body);
       gesture = {
         type: hint.gesture.type,
         progress: hint.gesture.progress,
@@ -201,6 +204,7 @@ function rowsFor(
       done: hint.done,
       state: hint.done ? 'done' : active ? 'active' : 'idle',
       gesture,
+      way: target,
     };
   });
 }

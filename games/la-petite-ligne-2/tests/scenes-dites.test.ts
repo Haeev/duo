@@ -6,7 +6,11 @@ import { sideWord } from '../src/interface/cote';
 import { otherDirection } from '../src/interface/modeles';
 import { createSceneCards } from '../src/interface/histoire/consignes';
 import * as screens from '../src/interface/histoire/ecrans';
-import { sceneScreenModel, type SceneCardModel } from '../src/interface/histoire/modele';
+import {
+  sceneCardModel,
+  sceneScreenModel,
+  type SceneCardModel,
+} from '../src/interface/histoire/modele';
 import { HISTOIRE_SETTINGS } from '../src/interface/histoire/reglages';
 import { createSceneLine } from '../src/interface/histoire/replique';
 import { createSceneOverlay } from '../src/interface/histoire/scene';
@@ -102,7 +106,10 @@ it('la consigne: quoi faire et avec quelle touche; l’erreur, deux fois; la sc�
   for (const at of [100, 200]) {
     cards.onEvent({ ...wrong, state: 'wrong' }, 0, at);
     expect(zone('consigne-dite')).toBe('');
+    // Une image avec la zone vide: rempli dans la foulée, le même texte ne s'entendrait pas (DK06).
     cards.frame(sim.world, 0, at + 10);
+    expect(zone('consigne-dite')).toBe('');
+    cards.frame(sim.world, 0, at + 20);
     expect(zone('consigne-dite')).toBe('Pas celle-là. Parlez-en à deux.');
   }
   // Le message passé, la consigne se redit.
@@ -182,7 +189,10 @@ it('un geste à tenir dit sa touche', () => {
   for (const at of [100, 200]) {
     cards.onEvent({ ...lost, state: 'lost' }, 0, at);
     expect(zone('consigne-dite')).toBe('');
+    // Une image avec la zone vide: rempli dans la foulée, le même texte ne s'entendrait pas (DK06).
     cards.frame(sim.world, 0, at + 10);
+    expect(zone('consigne-dite')).toBe('');
+    cards.frame(sim.world, 0, at + 20);
     expect(zone('consigne-dite')).toBe('Pas en même temps : on reprend.');
   }
   cards.dispose();
@@ -202,7 +212,18 @@ it('le côté d’un point suit la caméra, dans le cadre ou non, comme au coup 
     ensemble: false,
     allDone: false,
     note: null,
-    rows: [{ who: 'me', player: 0, name: 'Ada', text: 'Va.', done: false, state: 'idle', gesture }],
+    rows: [
+      {
+        who: 'me',
+        player: 0,
+        name: 'Ada',
+        text: 'Va.',
+        done: false,
+        state: 'idle',
+        gesture,
+        way: target,
+      },
+    ],
   } as unknown as SceneCardModel;
   // Le vrai moteur rend toujours le même objet, réécrit à chaque appel.
   const shared = { x: 0, y: 0 };
@@ -269,6 +290,7 @@ it('un point à rejoindre dit son côté et sa distance, puis qu’on y est, pui
             ...gesture,
             target: { x: body.x + distance, y: body.y, radius: 1, distance },
           },
+          way: { x: body.x + distance, y: body.y, radius: 1, distance },
         },
       ],
     }) as unknown as SceneCardModel;
@@ -296,5 +318,28 @@ it('un point à rejoindre dit son côté et sa distance, puis qu’on y est, pui
   shown = model(0.5, true);
   cards.frame(sim.world, 0, 300);
   expect(zone('consigne-dite')).toBe('Fait.');
+  cards.dispose();
+});
+
+it('un simple rendez-vous, sans geste, dit aussi de quel côté aller (DK02)', () => {
+  const sim = quietAubrune(content, 700);
+  both(sim, 'pg0');
+  queueScene(contextOf(sim), 'la-draisine', 0, HOOKS);
+  wait(sim, 0.1);
+  const way = sceneCardModel(sim.world, content, 0)?.rows.find((r) => r.who === 'me');
+  expect(way?.gesture).toBeNull();
+  expect(way?.way?.distance).toBeGreaterThan(0);
+  const cards = createSceneOverlay(
+    {
+      root: page.body as unknown as HTMLElement,
+      content,
+      keyLabel,
+      keyTarget: window,
+      busy: () => false,
+    },
+    lot,
+  );
+  cards.frame(sim.world, 0, 0);
+  expect(zone('consigne-dite')).toMatch(/Le point est (en|à) .*, à \d+ m\.|Tu y es\./u);
   cards.dispose();
 });
