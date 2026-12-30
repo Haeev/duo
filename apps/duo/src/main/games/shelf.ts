@@ -183,13 +183,18 @@ export class GameShelf {
 
   /** Relit tout, sans rien publier. Un jeu tenu garde ce que l'on savait de lui: il ne disparaît pas. */
   async read(counting = false): Promise<Catalog> {
-    const scanned = await this.deps.scan(this.condemned);
+    // Condamné pendant cette lecture, un jeu attend la suivante: celle-ci n'a pas cherché qui le remplace.
+    const condemned = new Set(this.condemned);
+    const scanned = await this.deps.scan(condemned);
+    const games = scanned.games.filter(
+      ({ source, manifest }) => source !== 'installed' || !condemned.has(manifest.id),
+    );
+    // Servi par Duo dans une version aussi récente, il ne manque pas: la lecture ne l'a pas dit abîmé.
+    const lost = [...condemned].filter((id) => !games.some(({ manifest }) => manifest.id === id));
     const catalog: Catalog = {
       ...scanned,
-      games: scanned.games.filter(
-        ({ source, manifest }) => source !== 'installed' || !this.condemned.has(manifest.id),
-      ),
-      broken: [...new Set([...(scanned.broken ?? []), ...this.condemned])],
+      games,
+      broken: [...new Set([...(scanned.broken ?? []), ...lost])],
     };
     const before = this.held.size;
     this.held = new Set(catalog.held);

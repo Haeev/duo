@@ -101,6 +101,12 @@ export interface InkHearth {
 export const INK_SEASONLESS = 'inkSeasonless';
 
 /**
+ * `userData` d'une pièce mobile: hauteur de son pivot au-dessus du pied de son modèle (m). Sans
+ * elle, le liseré noir du pied se tracerait autour du pivot: un collier au cou d'une vache.
+ */
+export const INK_RISE = 'inkRise';
+
+/**
  * Lumière propre d'un objet: x mode (0 celle de l'ambiance, 1 part de la lueur des vitres de
  * l'ambiance, 2 part absolue: une lampe), y part du rez-de-chaussée, z part de l'étage, w hauteur
  * (m, monde) où l'étage commence. Mode 3 (`INNER_SCALED`): l'ambiance, multipliée par une part
@@ -1152,6 +1158,7 @@ ${CROWD_POSE_GLSL}
 ${CROWD_TINT_GLSL}
 #endif
 uniform vec3 uTint;
+uniform float uRise;
 uniform vec4 uOwn;
 out vec3 vWorld;
 out vec3 vLocal;
@@ -1288,7 +1295,7 @@ void main() {
     piece = 0.0;
     part = 0.0;
   }
-  vFoot = world.y - origin.y;
+  vFoot = world.y - origin.y + uRise;
   vLocal = world.xyz - origin;
   #if defined(CHARACTER) || defined(ATLAS)
     // Ancre des hachures du personnage: elles le suivent sans glisser, à pas constant à l'écran.
@@ -2285,6 +2292,7 @@ interface OwnUniforms {
   uFaded: IUniform<number>;
   uGlow: IUniform<Vector4>;
   uOwn: IUniform<Vector4>;
+  uRise: IUniform<number>;
   uInner: IUniform<Vector4>;
   /** Baie d'un foyer (`InkHearth.bay`): milieu (x, z) sur le nu du mur, demi-largeur, appui. */
   uBay: IUniform<Vector4>;
@@ -2331,6 +2339,7 @@ export class InkMaterial extends ShaderMaterial {
       uOpacity: { value: 1 },
       uFaded: { value: 0 },
       uGlow: { value: new Vector4() },
+      uRise: { value: 0 },
       uOwn: { value: new Vector4(inkOptions.piece ?? 0, inkOptions.sleek === true ? 1 : 0, 0, 0) },
       uInner: { value: NO_INNER },
       uBay: { value: new Vector4() },
@@ -2378,6 +2387,8 @@ export class InkMaterial extends ShaderMaterial {
     const own = this.own;
     const inner = object?.userData[INK_INNER];
     own.uInner.value = inner instanceof Vector4 ? inner : NO_INNER;
+    const rise = object?.userData[INK_RISE];
+    own.uRise.value = typeof rise === 'number' ? rise : 0;
     own.uOwn.value.z = object?.userData[INK_SEASONLESS] === true ? 1 : 0;
     const hearth = object?.userData[INK_HEARTH] as Partial<InkHearth> | undefined;
     own.uOwn.value.w = typeof hearth?.value === 'number' ? hearth.value : 0;
