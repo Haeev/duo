@@ -103,7 +103,7 @@ La cause (disque plein, dossier bloqué, partie trop grosse, autre) s'affiche en
 
 - **Une séance compte dès qu'elle a duré 5 minutes**, quelle que soit sa fin: la partie enregistrée a avancé même si la soirée finit par une coupure. « Interrompue » reste une mention sur sa ligne. Le nombre de séances trop courtes est affiché.
 - Un jeu `match` garde la règle de l'ADR 0009: une partie interrompue n'a pas de vainqueur et ne compte pas.
-- L'avancement n'est pas un total: il se dit à côté de la partie proposée, comme son état (proposé par le studio, question 77 au suivi, en attente de la réponse du client).
+- L'avancement n'est pas un total: il se dit à côté de la partie proposée, comme son état (proposé par le studio, question 77 du suivi, décision du client du 30 décembre 2026).
 
 - Si le jeu plante, les nombres de la séance sont ceux de sa dernière sauvegarde (`sessionProgress`): exactement ce que la partie reprise contient, donc rien n'est perdu ni compté deux fois. Même chose si le jeu ne répond pas à l'arrêt, ou si sa sauvegarde de sortie échoue. Un jeu d'avant le pont 1.3 ne donne ses nombres qu'à la fin: s'il plante, ils manquent; si sa seule sauvegarde de sortie échoue, ils sont gardés, à une sauvegarde automatique près.
 
