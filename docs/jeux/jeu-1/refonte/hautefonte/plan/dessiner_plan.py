@@ -4046,7 +4046,9 @@ SEUILS_DENSITE = {
 NOM_ENDROIT = {'place': 'place', 'boulevard': 'boulevard', 'rue-commercante': 'rue commerçante',
                'rue-secondaire': 'rue secondaire', 'cour': "cour d'îlot", 'quai-gare': 'hall et quai de gare',
                'berge': 'berge et halage', 'parc': 'parc'}
-HEURES_DENSITE = [('8 h 15', 495), ('12 h 15', 735), ('15 h', 900), ('18 h', 1080), ('22 h', 1320)]
+# 7 h, 19 h 15 et 20 h 45 (relecture DU02): les bords du jour, quand les commerces ouvrent et ferment. Avant 21 h, les seuils
+# de jour s'appliquent.
+HEURES_DENSITE = [('7 h', 420), ('8 h 15', 495), ('12 h 15', 735), ('15 h', 900), ('18 h', 1080), ('19 h 15', 1155), ('20 h 45', 1245), ('22 h', 1320)]
 NUIT_DES = 1260                    # 21 h: règle de nuit (cahier 1.3)
 CADRE_TRAVERS, CADRE_PROF = 9.0, 6.6
 PORTEE_FAIRE, PORTEE_VOIR = 4.0, 8.0
@@ -4112,14 +4114,16 @@ DENSITE_TYPE = {
 DENSITE_ID = {
     'caisse-tout-a-un-euro': (1, 1, 1, "une fiche de ressource « caisse tout à 1 € » (brique harvest existante, E45)", 'on fouille la caisse'),
     'etal-lampisterie': (1, 0, 1, 'brique browse', 'lampes de table en vente sur le trottoir'),
-    'fleuriste-': (1, 1, 1, 'un commerce de Hautefonte (fleuriste, E18)', 'seaux de fleurs, on achète un bouquet'),
+    # DU04: au boulevard, on ne fait que sentir les pots; les seaux de la Lampisterie se cueillent, leur brique le dit.
+    'fleuriste-': (1, 0, 0, None, 'fleurs du fleuriste, détail lisible'),
 }
 # Points d'intérêt de l'histoire: ce qu'ils apportent et ce qu'ils attendent.
 DENSITE_POINT = {'commerce': (1, 1, 1, 'un commerce de Hautefonte'), 'histoire': (0, 1, 1, "l'étape de quête"),
                  'service': (0, 1, 1, 'la donnée du service')}
-# Heures d'activité (minutes de jeu) des éléments qui en ont une: identifiant ou préfixe d'identifiant.
-HORAIRES_DENSITE = {'kiosque': (330, 1260), 'brasserie': (420, 1380), 'terrasse-': (420, 1380),
-                    'arret-': (300, 1440)}
+# Heures d'activité (minutes de jeu) des éléments qui en ont une: identifiant ou préfixe d'identifiant,
+# puis une ou plusieurs plages. Le guichet des badges: ce que dit l'objectif de quête (`le-bureau-512`), 8 h 30 à 18 h, pause de 12 h à 13 h.
+HORAIRES_DENSITE = {'kiosque': [(330, 1260)], 'brasserie': [(420, 1380)], 'terrasse-': [(420, 1380)],
+                    'arret-': [(300, 1440)], 'guichet-badges': [(510, 720), (780, 1080)]}
 
 
 def _fiches_meubles():
@@ -4200,9 +4204,9 @@ def _actif_a(e, minute):
     """Là et ouvert à cette minute (cahier 1.2, règle 1): son `quand`, les heures de son commerce, ou les siennes."""
     if any(not _vrai_a(c, minute) for c in e.get('quand', ())):
         return False
-    for cle, (h0, h1) in HORAIRES_DENSITE.items():
+    for cle, plages in HORAIRES_DENSITE.items():
         if e['id'] == cle or (cle.endswith('-') and e['id'].startswith(cle)):
-            return h0 <= minute < h1
+            return any(h0 <= minute < h1 for h0, h1 in plages)
     return True
 
 
@@ -4217,8 +4221,9 @@ def _vivant():
 VITRINES_TENUES = {'brasserie': 'brasserie-du-terminus'}
 
 
-def elements_densite(proto):
-    """Les éléments comptés: meubles posés, ressources, points d'intérêt, portes d'intérieur (lieu)."""
+def elements_densite(proto, etape=False):
+    """Les éléments comptés: meubles posés, ressources, points d'intérêt, portes d'intérieur (lieu). `etape`: avec les points
+    de l'histoire, qui n'apportent rien avant ni après leur étape (relecture DU05)."""
     fiches, commerces, heures = _fiches_meubles(), _commerces_des_meubles(), _heures_commerces()
     out = []
     for m_ in proto['poses'] + proto['generes'] + proto['arbres']:
@@ -4231,6 +4236,8 @@ def elements_densite(proto):
         out.append({'id': r_['id'], 'type': 'ressource-' + r_['nature'], 'x': r_['x'], 'y': r_['y'], 'v': 0, 'f': 1, 'i': 1,
                     'etat': 'actif', 'manque': []})
     for p_ in proto['points']:
+        if p_['type'] == 'histoire' and not etape:
+            continue
         v, f, i, manque = DENSITE_POINT[p_['type']]
         out.append({'id': p_['id'], 'type': 'point-' + p_['type'], 'x': p_['x'], 'y': p_['y'], 'v': v, 'f': f, 'i': i,
                     'etat': 'attente', 'manque': [manque]})
@@ -4364,8 +4371,8 @@ def nuit_eclairee(proto):
     return {typ: (t_['ok'], t_['centres']) for typ, t_ in res['heures'][lib][2].items()}
 
 
-def mesurer_densite(proto, seulement_actifs=False, garder=lambda e: True):
-    elems = [e for e in elements_densite(proto) if (e['etat'] == 'actif' or not seulement_actifs) and garder(e)]
+def mesurer_densite(proto, seulement_actifs=False, garder=lambda e: True, etape=False):
+    elems = [e for e in elements_densite(proto, etape) if (e['etat'] == 'actif' or not seulement_actifs) and garder(e)]
     cases = grille_densite(proto)
     couloirs, zones_foule = couloirs_foule(proto['noeuds'])
     # bande de chaque couloir, une fois
@@ -4616,8 +4623,31 @@ def vide_voulu(res, nom, minute):
     return 'aucune case où l\'on marche' if pire is None else '%s m en (%d; %d)' % (nombre(pire[0], 1), pire[1], pire[2])
 
 
-def tableaux_densite(res, res_moteur, deps, eclairee):
-    t = {}
+def variantes_densite(res, proto):
+    """Ce que la mesure devient quand quelque chose change: les véhicules levés au branchement de la circulation (DU03), les
+    points de l'histoire pendant leur étape (DU05). Le tableau principal reste celui d'aujourd'hui."""
+    with open(os.path.join(JEU, 'outils', 'circulation-sim', 'tours.json'), encoding='utf-8') as fh:
+        leves = set(json.load(fh)['aLever'])
+    poses = {m_['id'] for m_ in proto['poses'] + proto['generes']}
+    if leves - poses:
+        raise SystemExit('densité: véhicules à lever absents du plan: %s' % ', '.join(sorted(leves - poses)))
+    lignes = [("aujourd'hui", res),
+              ('après branchement, sans les %d véhicules à lever ni leurs remplaçants' % len(leves), mesurer_densite(proto, garder=lambda e: e['id'] not in leves)),
+              ("pendant l'étape de l'histoire", mesurer_densite(proto, etape=True))]
+    types = [typ for typ in SEUILS_DENSITE if typ in res['heures'][HEURES_DENSITE[0][0]][2]]
+    l = ['| Heure | Mesure | ' + ' | '.join(NOM_ENDROIT[typ] for typ in types) + ' |', '|---|---|' + '---|' * len(types)]
+    for lib in ('12 h 15', '19 h 15', '22 h'):
+        for nom, r_ in lignes:
+            cel = []
+            for typ in types:
+                t_ = r_['heures'][lib][2][typ]
+                cel.append('%d %%, %s m, %d m' % (round(100 * t_['ok'] / max(1, t_['centres'])), nombre(t_['vide'][0], 1), t_.get('trajet', (0,))[0]))
+            l.append('| %s | %s | %s |' % (lib, nom, ' | '.join(cel)))
+    return '\n'.join(l)
+
+
+def tableaux_densite(res, res_moteur, deps, eclairee, variantes):
+    t = {'densite-variantes': variantes}
     l = ['| À 22 h | ' + ' | '.join(NOM_ENDROIT[typ] for typ in SEUILS_DENSITE if typ in eclairee) + ' |', '|---|' + '---|' * sum(typ in eclairee for typ in SEUILS_DENSITE)]
     par_type = res['heures'][HEURES_DENSITE[-1][0]][2]
     for nom, vals in (('règle du cahier', {k: (v['ok'], v['centres']) for k, v in par_type.items()}), ("sans ce qui n'est dans aucune flaque de lumière", eclairee)):
@@ -4719,7 +4749,7 @@ def main():
         f.write(dessiner_chaleur(dens))
     if os.path.exists(os.path.join(ICI, 'plan.md')):
         t_ = tableaux(m)
-        t_.update(tableaux_densite(dens, dens_moteur, deps, nuit_eclairee(proto)))
+        t_.update(tableaux_densite(dens, dens_moteur, deps, nuit_eclairee(proto), variantes_densite(dens, proto)))
         injecter(t_)
     for lib, typ, mes, txt in deps:
         print('DÉPASSEMENT (densité, %s, %s, %s): %s' % (lib, NOM_ENDROIT[typ], mes, txt))
