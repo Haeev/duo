@@ -1,7 +1,7 @@
 // Bibliothèque des jeux: lecture, réparation, recherche en ligne et import, branchés ensemble. Sans
 // Electron, pour que les essais éprouvent ce branchement-ci et non une copie.
 import path from 'node:path';
-import type { TrustedKey } from '@duo/paquet';
+import { compareVersions, type TrustedKey } from '@duo/paquet';
 import type { WriteFailure } from '../data/safe-write';
 import type { Journal } from '../journal';
 import { scanGames, type Catalog, type GameEntry, type GameRoot } from './catalog';
@@ -286,6 +286,14 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     return false;
   };
 
+  /** Versions récentes qu'une plus ancienne remplace en attendant, au choix du joueur. */
+  const owed = new Map<string, string>();
+  const owesNewer = (): boolean =>
+    [...owed].some(([id, version]) => {
+      const current = host().gameVersion(id);
+      return current !== null && compareVersions(current, version) < 0;
+    });
+
   const updater =
     deps.online === null
       ? null
@@ -311,6 +319,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
             if (cause !== 'download' || NETWORK_ONLY.has(localCause(id))) causes.set(id, cause);
           },
           awaitsNetwork: () =>
+            owesNewer() ||
             shelf
               .brokenGames()
               .some(({ id, mending }) => !mending && NETWORK_ONLY.has(localCause(id))),
@@ -321,8 +330,13 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
         });
 
   /** Fichier plus ancien que le jeu abîmé, refusé tant que le joueur ne l'a pas choisi. */
-  let olderFile: string | null = null;
-  const importFile = async (file: string, older = false): Promise<InstallOutcome | null> => {
+  let olderFile: { readonly file: string; readonly broken: string } | null = null;
+  const importFile = async (
+    file: string,
+    /** Version abîmée que ce fichier plus ancien remplace. */
+    broken: string | null = null,
+  ): Promise<InstallOutcome | null> => {
+    const older = broken !== null;
     host().setImporting?.(true);
     try {
       const outcome = await installer.install({ archive: file, move: false, again: true, older });
@@ -333,7 +347,9 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
           ? { id: outcome.id, version: outcome.version }
           : { reason: outcome.reason, ...('detail' in outcome ? { detail: outcome.detail } : {}) }),
       });
-      olderFile = !outcome.ok && outcome.reason === 'not-newer' ? file : null;
+      olderFile =
+        !outcome.ok && outcome.reason === 'not-newer' ? { file, broken: outcome.version } : null;
+      if (outcome.ok && broken !== null) owed.set(outcome.id, broken);
       // Une nouvelle pose vaut une nouvelle chance, et un nouvel avis si l'antivirus la reprend.
       if (outcome.ok) shelf.forget(outcome.id);
       const seen = await afterInstall(outcome);
@@ -401,9 +417,9 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       });
     },
     installOlder: async () => {
-      const file = olderFile;
+      const chosen = olderFile;
       olderFile = null;
-      return file === null ? null : importFile(file, true);
+      return chosen === null ? null : importFile(chosen.file, chosen.broken);
     },
     missing: (id) => {
       const offer = updater?.offer(id) ?? null;
