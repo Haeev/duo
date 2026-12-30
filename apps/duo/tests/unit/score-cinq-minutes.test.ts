@@ -151,7 +151,7 @@ afterEach(() => {
 
 // Même partie, l'échange des séances ralenti: les deux ordinateurs finissent quand même d'accord.
 it.each([150, 400])('échange des séances retardé de %i ms: pareil chez les deux', async (late) => {
-  const announce = Reflect.get(HistorySync.prototype, 'announce') as HistorySync['announce'];
+  const announce = Reflect.get(HistorySync.prototype, 'announce');
   vi.spyOn(HistorySync.prototype, 'announce').mockImplementation(function (
     this: HistorySync,
     entry,
