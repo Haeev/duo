@@ -58,6 +58,11 @@ export function slotKey(service: string, key: string, session: string | null): s
   return serviceKey(service, session === null ? key : `${key}-${session}`);
 }
 
+/** Clé des meilleurs pourboires à ce niveau: une étoile plus chère n'efface pas les autres. */
+export function recordKey(stars: number): string {
+  return `${SERVICE.memory.record}${String(stars)}`;
+}
+
 /** Services menés à leur terme, tous créneaux ensemble. */
 export function servicesPlayed(world: ReadonlyWorld, def: ServiceDef): number {
   const slots = [null, ...(def.sessions ?? []).map((s) => s.id)];
@@ -84,7 +89,8 @@ function count(world: ReadonlyWorld, def: ServiceDef, key: string): number | nul
 
 /**
  * Les étoiles que le patron propose: une de plus que le dernier service réussi, parmi celles qui sont
- * ouvertes (elles ne se perdent jamais); une de moins que le dernier joué après deux ratés de suite.
+ * ouvertes (elles ne se perdent jamais); une de moins que le dernier joué après deux ratés de suite,
+ * et il s'y tient tant que le duo n'y a pas réussi `riseAfter` services de suite.
  */
 export function proposedStars(
   look: ServiceLook,
@@ -97,6 +103,8 @@ export function proposedStars(
     const stars = Math.max(1, Math.min(open, played - 1));
     return { stars, eased: stars < played };
   }
+  const lowered = count(look.world, def, m.lowered) ?? 0;
+  if (lowered > 0) return { stars: Math.min(open, lowered), eased: false };
   const won = count(look.world, def, m.won);
   return { stars: won === null ? open : Math.min(open, won + 1), eased: false };
 }
@@ -166,13 +174,32 @@ export function closedReason(look: ServiceLook, def: ServiceDef): string | null 
   return currentSlot(look, def).reason;
 }
 
-/** Ce que crie le patron à ce niveau et à ce créneau: le créneau, puis le niveau, puis la fiche. */
+/** L'heure du prochain service tenu aujourd'hui et pas encore fait (minutes), `null`: demain. */
+export function laterToday(look: ServiceLook, def: ServiceDef): number | null {
+  const { minutes, common } = look.world;
+  const slots = [
+    { id: null, from: def.from },
+    ...(def.sessions ?? []).filter((s) => isHeld(look, def, s)),
+  ].filter(
+    ({ id, from }) =>
+      from > minutes &&
+      recall(look.world, slotKey(def.id, SERVICE.memory.day, id))?.v !== common.day,
+  );
+  return slots.length === 0 ? null : Math.min(...slots.map((s) => s.from));
+}
+
+/**
+ * Ce que crie le patron à ce niveau et à ce créneau: le créneau, puis la fiche. À l'ouverture, le mot
+ * du créneau puis celui du niveau: le soir aussi, on sait ce qui change.
+ */
 export function linesOf(def: ServiceDef, stars: number, session: string | null): ServiceLines {
-  const start = def.levels.find((l) => l.stars === stars)?.start;
+  const level = def.levels.find((l) => l.stars === stars)?.start;
+  const slot = def.sessions?.find((s) => s.id === session)?.lines;
+  const hello = slot?.start ?? def.lines.hello;
   return {
     ...def.lines,
-    ...(start === undefined ? {} : { start }),
-    ...def.sessions?.find((s) => s.id === session)?.lines,
+    ...slot,
+    ...(level === undefined ? {} : { start: hello === undefined ? level : `${hello} ${level}` }),
   };
 }
 
@@ -412,6 +439,11 @@ function awayOf(state: ReadonlyService, player: PlayerIndex, tick: number): Comm
   return { mine: first.p === player, seconds: Math.max(0, seconds) };
 }
 
+/** L'horloge du service: elle s'arrête tant que l'image d'un joueur est au noir. */
+export function serviceTick(state: ReadonlyService, tick: number): number {
+  return state.heldAt ?? tick;
+}
+
 /** Ce que ce joueur voit du service, d'après son poste; `null`: il n'y est pas. */
 export function serviceView(look: ServiceLook, player: PlayerIndex): ServiceView | null {
   const found = serviceOf(look);
@@ -420,7 +452,7 @@ export function serviceView(look: ServiceLook, player: PlayerIndex): ServiceView
   const post = state.posts[player];
   if (state.phase !== 'open' || post === null) return null;
   const { world, content } = look;
-  const tick = world.tick;
+  const tick = serviceTick(state, world.tick);
   const span = Math.max(1, state.end - state.start);
   const progress = Math.max(0, Math.min(1, (tick - state.start) / span));
   const board = state.menu.flatMap((id) => {
@@ -483,6 +515,7 @@ function salleView(
   pick: number | null,
 ): SalleView {
   const place = world.common.place;
+  const tick = serviceTick(state, world.tick);
   const types = content.places[place]?.clients ?? {};
   const seated = (table: number): SalleClient | null => {
     const client = state.clients.find((c) => c.table === table && c.state !== 'gone');
@@ -507,9 +540,9 @@ function salleView(
       key: client.id,
       name,
       state: at,
-      mood: moodOf(client, world.tick),
-      left: at === 'calling' || at === 'waiting' ? patienceLeft(client, world.tick) : 1,
-      says: clientSays(content, place, client, changed, world.tick),
+      mood: moodOf(client, tick),
+      left: at === 'calling' || at === 'waiting' ? patienceLeft(client, tick) : 1,
+      says: clientSays(content, place, client, changed, tick),
       order: ordered ? order : null,
     };
   };

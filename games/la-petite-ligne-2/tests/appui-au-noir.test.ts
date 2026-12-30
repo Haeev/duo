@@ -138,6 +138,73 @@ function bench(sim = newSim(content), loading = false): Bench {
 }
 
 describe('appui retenu au noir', () => {
+  // « C'est noté » s'écrit sur le noir: jamais pour une touche que la règle oublie.
+  it.each<[string, (game: Bench) => void, boolean]>([
+    ['rien', () => undefined, false],
+    [
+      'Espace sur une cible',
+      (game) => {
+        game.press();
+      },
+      true,
+    ],
+    [
+      'une place de la barre',
+      (game) => {
+        game.press('slot-2');
+      },
+      true,
+    ],
+    [
+      'Espace sans cible ni objet choisi',
+      (game) => {
+        game.state.target = null;
+        game.press();
+      },
+      false,
+    ],
+    [
+      'l’objet puis Espace, sans cible',
+      (game) => {
+        game.state.target = null;
+        game.press('slot-2', 'act');
+      },
+      true,
+    ],
+    [
+      'Espace au lit, où il répondrait au réveil',
+      (game) => {
+        game.state.second = true;
+        game.press();
+      },
+      false,
+    ],
+    [
+      'Espace, puis plus d’une seconde de noir',
+      (game) => {
+        game.press();
+        game.dark(1100);
+      },
+      false,
+    ],
+    [
+      'Espace, puis une pause',
+      (game) => {
+        game.press();
+        game.controls.forget();
+      },
+      false,
+    ],
+  ])('dit que c’est noté si, et seulement si, la touche part à la lumière: %s', (_, act, noted) => {
+    const game = bench();
+    act(game);
+    expect(game.controls.kept()).toBe(noted);
+    const before = game.played.length;
+    game.light();
+    expect(game.played.length > before, 'ce qui part à la lumière').toBe(noted);
+    expect(game.controls.kept(), 'plus rien à dire à la lumière').toBe(false);
+  });
+
   it('attend la pleine lumière, pas la première lueur du fondu', () => {
     const t = bench();
     t.press();

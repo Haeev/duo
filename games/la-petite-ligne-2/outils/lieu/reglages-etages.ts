@@ -10,8 +10,12 @@ export const REGLES_ETAGES = {
   volee: 16,
   /** Écart permis entre un bout de liaison et le sol qu'il rejoint (m). */
   raccord: 0.05,
+  /** Ce que le sol peut dépasser le plancher d'un bâtiment dans son emprise (m): un seuil, pas plus. */
+  seuil: 0.05,
+  /** Écart permis entre un bout de liaison et l'arête du graphe qui la suit (m). */
+  arete: 1,
   /** Sous les marches, le sol passe au-dessous de la rampe des pieds (m): il ne les perce pas. */
   sousMarches: 0.2,
-  /** Tolérance des pentes: un talus s'écrit au centimètre. */
-  tolerance: 0.01,
+  /** Tolérance des pentes (m par m): l'arrondi des altitudes, pas un talus plus raide. */
+  tolerance: 0.001,
 } as const;

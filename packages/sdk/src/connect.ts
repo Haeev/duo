@@ -184,7 +184,15 @@ function createContext<TAction extends string>(
   const emit = <K extends keyof DuoEvents>(event: K, payload: DuoEvents[K]): void => {
     const set = listeners.get(event);
     if (set === undefined) return;
-    for (const listener of set) (listener as (p: DuoEvents[K]) => void)(payload);
+    for (const listener of set) {
+      try {
+        (listener as (p: DuoEvents[K]) => void)(payload);
+      } catch (error) {
+        // Les suivants sont appelés quand même: à `stop`, chacun libère ce qu'il tient.
+        if (event !== 'stop') throw error;
+        log.error('un écouteur de `stop` a échoué', String(error));
+      }
+    }
   };
 
   const hasDom = typeof window !== 'undefined' && typeof document !== 'undefined';
@@ -311,7 +319,13 @@ function createContext<TAction extends string>(
   const noteFailure = (moment: SaveMoment, status: SaveFailure['status'], local: boolean): void => {
     if (local && guarded && (status === 'too-large' || status === 'write-error'))
       send({ type: 'saveFailed', moment, status });
-    for (const listener of failureListeners) listener({ moment, status });
+    for (const listener of failureListeners) {
+      try {
+        listener({ moment, status });
+      } catch (error) {
+        log.error('sauvegarde: un écouteur d’échec a échoué', String(error));
+      }
+    }
   };
   /** Écriture qui n'est même pas partie. */
   const failedHere = (moment: SaveMoment, status: SaveFailure['status']): Promise<SaveStatus> => {
@@ -333,7 +347,12 @@ function createContext<TAction extends string>(
       return failedHere(moment, 'write-error');
     }
     const bytes = new TextEncoder().encode(json);
-    snapshot.weighed?.(bytes.byteLength);
+    try {
+      snapshot.weighed?.(bytes.byteLength);
+    } catch (error) {
+      // Un rappel du jeu ne retient jamais l'écriture, ni la sortie qui l'attend.
+      log.error('sauvegarde: le rappel weighed a échoué', String(error));
+    }
     if (bytes.byteLength > manifest.saves.maxBytes) {
       log.error(
         `sauvegarde: ${bytes.byteLength} octets, plus que maxBytes (${manifest.saves.maxBytes})`,
@@ -382,7 +401,14 @@ function createContext<TAction extends string>(
       return;
     }
     if (snapshot === null) return;
-    const status = await writeSave(moment, snapshot);
+    let status: SaveStatus;
+    try {
+      status = await writeSave(moment, snapshot);
+    } catch (error) {
+      log.error('sauvegarde: instantané invalide', String(error));
+      noteFailure(moment, 'write-error', true);
+      return;
+    }
     if (status !== 'ok') log.warn(`sauvegarde ${moment}: ${status}`);
   };
 
@@ -444,7 +470,8 @@ function createContext<TAction extends string>(
         state = 'stopped';
         loop.stop();
         input.releaseAll();
-        const exitSave = Promise.all([
+        // `allSettled`: quoi qu'il arrive à la sauvegarde ou au carnet, la séance se termine.
+        const exitSave = Promise.allSettled([
           init.role === 'host' && message.save && previous !== 'loading'
             ? withTimeout(saveFromProvider('exit'), EXIT_SAVE_TIMEOUT_MS)
             : Promise.resolve(),

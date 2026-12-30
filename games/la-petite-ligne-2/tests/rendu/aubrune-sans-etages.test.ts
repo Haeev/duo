@@ -1,7 +1,7 @@
 // Garde de l'ADR 0028: Aubrune n'a pas d'étage, le relief en étages ne la change pas.
-// `LPL2_EMPREINTE=<fichier>` écrit l'empreinte de ses tuiles, pour la comparer d'un commit à l'autre.
-import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+// Sa marche et ses maillages se comparent d'une version à l'autre à la demande
+// (`outils/comparer-sans-etages.sh`).
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { fabriquer } from '../../outils/lieu/chaine';
@@ -16,7 +16,7 @@ import { buildAubrune } from './tuiles-aubrune';
 const AUBRUNE = 'aubrune';
 
 /**
- * L'emprise déclarée des coteaux (`slope` du repère, `LANDMARK_LOOKS`): sa crête (m) au point (x, y),
+ * L'emprise déclarée des coteaux (`slope` du repère, `LANDMARK_LOOKS`): leur crête (m) au point (x, y),
  * 0 hors de sa portée, derrière lui, ou sur une nature de sol qu'il ne soulève pas.
  */
 function hillTest(map: MapDef): (x: number, y: number) => number {
@@ -33,13 +33,15 @@ function hillTest(map: MapDef): (x: number, y: number) => number {
       ...hills
         .filter(({ mark, slope }) => {
           const [dx, dy] = [x - mark.x, y - mark.y];
-          return (
-            Math.hypot(dx, dy) < slope.reach &&
-            dx * slope.toward[0] + dy * slope.toward[1] > -slope.behind &&
-            slope.over.includes(nature(x, y))
-          );
+          return Math.hypot(dx, dy) < slope.reach && slope.over.includes(nature(x, y));
         })
-        .map(({ slope }) => slope.height),
+        .map(({ mark, slope }) => {
+          // La crête baisse en s'éloignant de l'ouvrage, et s'éteint derrière lui.
+          const [dx, dy] = [x - mark.x, y - mark.y];
+          const front = dx * slope.toward[0] + dy * slope.toward[1];
+          const side = Math.min(1, Math.max(0, 1 + front / slope.behind));
+          return slope.height * (1 - Math.hypot(dx, dy) / slope.reach) * side;
+        }),
     );
 }
 
@@ -60,9 +62,8 @@ describe('Aubrune sans étage', () => {
   });
 
   it('ses tuiles se construisent toutes au ras du plan de la simulation', async () => {
-    const { place, stats } = await buildAubrune();
-    const made = sceneFingerprint(place.root);
-    expect(made.meshes).toBeGreaterThan(100);
+    const { place } = await buildAubrune();
+    expect(sceneFingerprint(place.root).meshes).toBeGreaterThan(100);
     const { map } = place;
     const isWall = wallTest(map);
     const onHill = hillTest(map);
@@ -87,17 +88,5 @@ describe('Aubrune sans étage', () => {
     // Plus haut, il n'y a que le coteau du tunnel, là où sa fiche le dresse et où l'on ne va pas.
     expect(strays, 'cases à plus de 2 m hors du coteau').toEqual([]);
     expect(crest, 'le coteau est bien là').toBeGreaterThan(0);
-    const file = process.env.LPL2_EMPREINTE;
-    if (file !== undefined && file !== '') {
-      const carte = readFileSync(path.join(dossierLieu(AUBRUNE), 'carte.json'));
-      const { triangles, calls } = stats;
-      const sheet = {
-        carte: createHash('sha256').update(carte).digest('hex'),
-        ...made,
-        triangles,
-        calls,
-      };
-      writeFileSync(file, `${JSON.stringify(sheet, null, 1)}\n`);
-    }
   });
 });

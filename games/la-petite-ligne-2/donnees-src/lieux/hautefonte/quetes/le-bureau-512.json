@@ -97,6 +97,25 @@
         {
           "id": "guichet",
           "objective": "Présente ton ordre de mission au guichet des badges, dans le hall du siège (8 h 30 à 18 h, pause de 12 h à 13 h, samedi 9 h à 12 h, fermé dimanche).",
+          "objectives": [
+            {
+              "when": [
+                {
+                  "type": "weekday_is",
+                  "weekdays": ["monday", "tuesday", "wednesday", "thursday", "friday"]
+                },
+                {
+                  "type": "time_is",
+                  "from": 360,
+                  "to": 510
+                }
+              ],
+              "text": "Le guichet des badges ouvre à 8 h 30. En attendant, si ça te dit : le journal du kiosque, le pain d'Eustache, ou le café de la Lampisterie (dès 7 h).",
+              "target": {
+                "point": "poste-cafetiere"
+              }
+            }
+          ],
           "doneText": "Les badges 511 sont faits. Il faut quatre visas.",
           "target": {
             "villager": "prudence"

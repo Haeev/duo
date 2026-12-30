@@ -100,4 +100,16 @@ describe('train déjà à quai', () => {
     expect(berthed.world.common.travel?.skip).toBeUndefined();
     expect(bubble(leave({ kind: 'at', minute: 480 }, [0, 1]))?.verb).toBe(TEXTS.prompt.skipTrip);
   });
+
+  it('l’autre charge encore: on le dit une seconde après la descente, comme après un trajet', () => {
+    const saidAt = (arrival: TripArrival): number => {
+      const sim = leave(arrival, [0]);
+      for (let tick = 1; tick < 20 * SIM_HZ; tick++)
+        if (run(sim, 1 / SIM_HZ).some((event) => event.type === 'train_waiting'))
+          return tripSeconds(sim);
+      return Infinity;
+    };
+    expect(saidAt(BERTHED)).toBeCloseTo(travel.berthedSeconds + 1, 1);
+    expect(saidAt({ kind: 'at', minute: 480 })).toBeCloseTo(travel.slowLoadSeconds, 1);
+  });
 });
