@@ -50,16 +50,23 @@ function waited(): number {
   return Number(line.toString('latin1', 0, read).split(' ')[1]) / 1e6;
 }
 
+/** Durée d'un travail (ms): `net`, ce que l'essai juge, et `clock`, l'horloge brute. */
+interface Elapsed {
+  readonly net: number;
+  readonly clock: number;
+}
+
 /**
  * Durée (ms) d'un travail, attentes d'un processeur retirées. Les compteurs se lisent à l'intérieur
  * des deux heures: une attente mal placée allonge la durée, jamais ne la raccourcit.
  */
-function stopwatch(): () => number {
+function stopwatch(): () => Elapsed {
   const started = performance.now();
   const before = waited();
   return () => {
     const after = waited();
-    return performance.now() - started - (after - before);
+    const clock = performance.now() - started;
+    return { net: clock - (after - before), clock };
   };
 }
 
@@ -68,7 +75,7 @@ function standard(geometry: BufferGeometry): number {
   for (let i = 0; i < 8; i++) {
     const elapsed = stopwatch();
     drain(boundsSteps(geometry));
-    best = Math.min(best, elapsed());
+    best = Math.min(best, elapsed().net);
   }
   return best;
 }
@@ -78,7 +85,7 @@ export function expectShortSteps(place: TiledPlace, tiles: readonly number[]): v
   const { kit } = place as unknown as { kit: TileKit };
   const work = cloud(200_000);
   let speed = standard(work);
-  const best = new Map(tiles.map((tile) => [tile, [] as number[]]));
+  const best = new Map(tiles.map((tile) => [tile, [] as Elapsed[]]));
   const passes = new Map(tiles.map((tile) => [tile, [] as number[]]));
   for (let pass = 0; pass < PASSES; pass++) {
     for (const tile of tiles) time(kit, tile, best.get(tile) ?? [], passes.get(tile) ?? []);
@@ -92,20 +99,24 @@ export function expectShortSteps(place: TiledPlace, tiles: readonly number[]): v
       passes.get(tile)?.every((count) => count === PASSES),
       `tuile ${String(tile)}: chaque étape à chaque passage`,
     ).toBe(true);
-    best.get(tile)?.forEach((ms, step) => {
-      if (ms > limit) long.push(`tuile ${String(tile)}, étape ${String(step)}: ${ms.toFixed(1)}`);
+    best.get(tile)?.forEach(({ net, clock }, step) => {
+      if (net > limit)
+        long.push(
+          `tuile ${String(tile)}, étape ${String(step)}: ${net.toFixed(1)} net, ${clock.toFixed(1)} à l’horloge`,
+        );
     });
   }
   expect(long, `limite ${limit.toFixed(1)} ms`).toEqual([]);
 }
 
 /** Un passage: la tuile fabriquée une fois, la durée de chaque étape gardée si c'est la meilleure. */
-function time(kit: TileKit, tile: number, best: number[], passes: number[]): void {
+function time(kit: TileKit, tile: number, best: Elapsed[], passes: number[]): void {
   const work = buildTile(anew(kit, tile), tile);
   for (let step = 0; ; step++) {
     const elapsed = stopwatch();
     const result = work.next();
-    best[step] = Math.min(best[step] ?? Infinity, elapsed());
+    const spent = elapsed();
+    if (spent.net < (best[step]?.net ?? Infinity)) best[step] = spent;
     passes[step] = (passes[step] ?? 0) + 1;
     if (result.done !== true) continue;
     result.value.dispose();
