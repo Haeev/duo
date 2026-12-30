@@ -483,6 +483,8 @@ export type NoticeView =
       readonly gameName: string;
       readonly version: string;
       readonly broken: string;
+      /** Version saine en face, `null` si on ne la connaît pas: deux versions ne jouent pas ensemble. */
+      readonly peer: { readonly name: string; readonly version: string } | null;
     }
   /** Jeu trouvé abîmé ici: le salon s'est fermé. */
   | { readonly kind: 'game-broken'; readonly gameName: string };
@@ -523,6 +525,8 @@ export type ToastKind =
 /** Notifications des jeux installés (ADR 0010): téléchargement ou import d'un fichier. */
 export type GameToastKind =
   | 'game-updated'
+  /** Version plus ancienne, choisie à la place d'un jeu abîmé. */
+  | 'game-older'
   | 'game-installed'
   | 'install-invalid'
   | 'install-not-newer'
@@ -631,4 +635,6 @@ export interface AppState {
   readonly updateCheck: UpdateCheckView;
   /** Nouvelle version de Duo publiée (M-35); toujours `null` pendant une partie. */
   readonly appUpdate: AppUpdateView | null;
+  /** Lu en ligne: aucun Duo plus récent n'est publié. */
+  readonly duoIsLatest?: true;
 }

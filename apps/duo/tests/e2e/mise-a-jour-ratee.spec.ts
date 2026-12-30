@@ -212,7 +212,9 @@ test('la récente n’a pas pu revenir: la carte ne dit pas qu’elle revient', 
   const page = await library('recente-abimee-manquee');
   const line = page.getByTestId('recente-abimee-jeu-temoin');
   await expect(line).toContainText(/Duo n.a pas pu la remettre en place/);
-  await expect(line).toContainText(/Choisis «\sJouer quand même\s» pour jouer à la version 1\.0\.0/);
+  await expect(line).toContainText(
+    /Choisis «\sJouer quand même\s» pour jouer à la version 1\.0\.0/,
+  );
   await expect(page.getByTestId('maj-jeu-temoin-jouer')).toBeVisible();
   await expect(line).not.toContainText(/la remet en place/);
   await shoot(page, 'recente-abimee-manquee');
@@ -243,4 +245,29 @@ test('salon qui attend un Duo plus récent: le bouton, ou ce que Duo cherche', a
   const missing = await open('salon-versions-duo');
   await expect(missing.getByTestId('salon-duo-raison')).toContainText(/Duo cherche sa mise à jour/);
   await missing.close();
+});
+
+test('aucun Duo plus récent publié: dit, sans accuser Internet (GY07)', async () => {
+  const page = await open('salon-versions-duo-dernier');
+  const reason = page.getByTestId('salon-duo-raison');
+  await expect(reason).toContainText(/Aucune version plus récente de Duo n.est publiée/);
+  await expect(reason).not.toContainText(/Internet/);
+  await shoot(page, 'salon-versions-duo-dernier');
+  await page.close();
+});
+
+test('invitation remise à plus tard, mise à jour ratée: l’accueil dit pourquoi, et les gestes y sont (GY08)', async () => {
+  const page = await open('invitation-maj-ratee');
+  await expect(page.getByTestId('invitation-raison')).toBeVisible();
+  await expect(page.getByTestId('accueil-rejoindre-raison')).toHaveCount(0);
+  await page.waitForTimeout(350);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('invitation')).toHaveCount(0);
+  const join = page.getByTestId('accueil-rejoindre');
+  await expect(join).toBeDisabled();
+  await expect(join).toHaveAccessibleDescription(/Réessaie la mise à jour/);
+  await expect(page.getByTestId('maj-jeu-temoin')).toContainText(/plus de place sur le disque/);
+  await expect(page.getByTestId('maj-jeu-temoin-jouer')).toBeVisible();
+  await shoot(page, 'accueil-rejoindre-raison');
+  await page.close();
 });

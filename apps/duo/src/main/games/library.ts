@@ -329,6 +329,21 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
           journal,
         });
 
+  const acquit = async (id: string): Promise<void> => {
+    if ((await installer.contentOf(id)) !== 'same') return;
+    shelf.absolve(id);
+    await shelf.refresh();
+  };
+
+  /** Archive plus récente gardée ici après un retour en arrière: une tentative par lancement. */
+  const bringBack = async (): Promise<void> => {
+    for (const { manifest } of shelf.healthy()) {
+      const outcome = await installer.tryRepair(manifest.id, manifest.version);
+      if (outcome?.ok !== true) release(manifest.id);
+      else if (await afterInstall(outcome)) host().announceInstalled(outcome);
+    }
+  };
+
   /** Fichier plus ancien que le jeu abîmé, refusé tant que le joueur ne l'a pas choisi. */
   let olderFile: { readonly file: string; readonly broken: string } | null = null;
   const importFile = async (
@@ -349,7 +364,13 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       });
       olderFile =
         !outcome.ok && outcome.reason === 'not-newer' ? { file, broken: outcome.version } : null;
-      if (outcome.ok && broken !== null) owed.set(outcome.id, broken);
+      if (outcome.ok && broken !== null) {
+        owed.set(outcome.id, broken);
+        updater?.owes(outcome.id, broken);
+      }
+      // Condamné sur ses empreintes: relu juste, il n'a plus à reculer.
+      if (!outcome.ok && outcome.reason === 'not-newer' && shelf.isCondemned(outcome.id))
+        await acquit(outcome.id);
       // Une nouvelle pose vaut une nouvelle chance, et un nouvel avis si l'antivirus la reprend.
       if (outcome.ok) shelf.forget(outcome.id);
       const seen = await afterInstall(outcome);
@@ -381,6 +402,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     start: () => {
       tidy();
       shelf.start();
+      void bringBack();
     },
     stop: () => {
       shelf.stop();
@@ -401,6 +423,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
       causes.clear();
       void seek(updater?.retry());
       shelf.retry();
+      void bringBack();
     },
     recheck: (id, deep = false) => {
       if (id === undefined || !deep) {
@@ -408,8 +431,8 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
         return;
       }
       // Même taille, autre contenu: seule l'empreinte le voit, et elle coûte une lecture entière.
-      void installer.isIntact(id).then((intact) => {
-        if (!intact) {
+      void installer.contentOf(id).then((content) => {
+        if (content === 'altered') {
           journal.write('error', 'games', 'game-files-altered', { id });
           shelf.condemn(id);
         }

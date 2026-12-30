@@ -127,6 +127,10 @@ function PresenceCard({ state, profile }: { state: AppState; profile: Profile })
 
 function Home({ state, profile }: { state: AppState; profile: Profile }): JSX.Element {
   const invitation = state.invitation;
+  const held = invitation === null ? null : joinReason(invitation.game, state.updateCheck);
+  /** Bandeau d'invitation fermé par « Plus tard »: la raison et les gestes se lisent ici. */
+  const later =
+    held !== null && invitation !== null && dismissedInvitation.value === invitationKey(invitation);
   // Focus par défaut: Héberger, ou Rejoindre si une invitation attend (UX 10).
   const hostButton = useInitialFocus<HTMLButtonElement>(
     invitation === null ? 'heberger' : 'rejoindre',
@@ -181,13 +185,26 @@ function Home({ state, profile }: { state: AppState; profile: Profile }): JSX.El
                 class="bouton bouton-principal bouton-grand"
                 ref={hostButton}
                 data-testid="accueil-rejoindre"
-                disabled={joinReason(invitation.game, state.updateCheck) !== null}
+                disabled={held !== null}
+                aria-describedby={later ? 'accueil-rejoindre-raison' : undefined}
                 onClick={() => {
                   void send('salon:join', null);
                 }}
               >
                 {t.accueil.rejoindreBouton}
               </button>
+              {later && (
+                <>
+                  <UpdateBanner game={invitation.game} check={state.updateCheck} />
+                  <p
+                    id="accueil-rejoindre-raison"
+                    class="petit texte-second"
+                    data-testid="accueil-rejoindre-raison"
+                  >
+                    {held}
+                  </p>
+                </>
+              )}
             </>
           )}
         </div>

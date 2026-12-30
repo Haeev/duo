@@ -258,6 +258,13 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
         <p data-testid="ancienne-texte">
           {texts.texte(notice.gameName, notice.broken, notice.version)}
         </p>
+        <p data-testid="ancienne-ensemble">
+          {notice.peer === null
+            ? texts.versionInconnue(notice.version)
+            : notice.peer.version === notice.version
+              ? texts.memeVersion(notice.peer.name, notice.version)
+              : texts.autreVersion(notice.peer.name, notice.peer.version, notice.version)}
+        </p>
         <p class="texte-second">
           {texts.suite} {t.abime.sauvegardes}
         </p>

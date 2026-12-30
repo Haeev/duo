@@ -381,11 +381,24 @@ function scenarioState(name: string | null): AppState {
       };
     }
     case 'invitation':
+    case 'invitation-maj-ratee':
       return {
         ...BASE,
         invitation: {
           from: { pseudo: 'Sacha', color: 'crescent' },
-          game: GAME,
+          game:
+            name === 'invitation'
+              ? GAME
+              : {
+                  ...GAME,
+                  update: {
+                    kind: 'failed',
+                    version: '1.1.0',
+                    playAnyway: false,
+                    cause: 'install',
+                    why: 'disk-full',
+                  },
+                },
           saveChoice: 'new',
           save: null,
         },
@@ -396,6 +409,7 @@ function scenarioState(name: string | null): AppState {
     case 'salon-versions-echec':
     case 'salon-versions-duo':
     case 'salon-versions-duo-trouve':
+    case 'salon-versions-duo-dernier':
     case 'salon-versions-tenue':
     case 'salon-versions-serveur':
     case 'salon-versions-introuvable':
@@ -408,6 +422,7 @@ function scenarioState(name: string | null): AppState {
             ? { kind: 'unreachable', answered: true }
             : { kind: name.endsWith('hors-ligne') ? 'unreachable' : 'ok' },
         ...(name === 'salon-versions-duo-trouve' ? { appUpdate: DUO_UPDATE } : {}),
+        ...(name === 'salon-versions-duo-dernier' ? { duoIsLatest: true } : {}),
         salon: {
           ...SALON,
           ...(name === 'salon-versions-echec' || name.startsWith('salon-versions-refus')
@@ -443,6 +458,8 @@ function scenarioState(name: string | null): AppState {
     case 'import-en-cours':
       return { ...BASE, importing: true };
     case 'fichier-plus-ancien':
+    case 'fichier-plus-ancien-egal':
+    case 'fichier-plus-ancien-autre':
       return {
         ...BASE,
         games: [],
@@ -452,6 +469,10 @@ function scenarioState(name: string | null): AppState {
           gameName: GAME.name,
           version: '1.0.0',
           broken: '1.1.0',
+          peer:
+            name === 'fichier-plus-ancien'
+              ? null
+              : { name: 'Sacha', version: name.endsWith('egal') ? '1.0.0' : '1.1.0' },
         },
       };
     case 'jeu-tombe-abime':

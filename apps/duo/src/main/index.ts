@@ -405,8 +405,8 @@ async function start(shown: () => void): Promise<void> {
             systemVersion: process.getSystemVersion(),
           },
           journal,
-          onChange: (view) => {
-            platform.setAppUpdate(view);
+          onChange: (view, latest) => {
+            platform.setAppUpdate(view, latest);
           },
         });
   const openDownload = (): void => {

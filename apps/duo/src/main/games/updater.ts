@@ -128,7 +128,8 @@ class NotPlaced extends Error {
 
   constructor(error: unknown) {
     super(describe(error));
-    this.failure = writeFailureOf(error);
+    // Reçu à l'instant, et déjà plus là: un autre programme l'a retiré.
+    this.failure = isAbsent(error) ? 'locked' : writeFailureOf(error);
   }
 }
 
@@ -162,6 +163,8 @@ export class GameUpdater {
   private lastCheckAt: number | null = null;
   /** Paquets qui ont déjà servi à réparer leur jeu, ou n'ont pas pu: pas deux fois sans qu'on le demande. */
   private readonly useless = new Set<string>();
+  /** Parmi eux, ceux dont le jeu s'est relu sain. */
+  private readonly proven = new Set<string>();
   /** Dernier catalogue lu. */
   private catalogue: readonly CatalogueEntry[] | null = null;
   private reached = false;
@@ -241,6 +244,12 @@ export class GameUpdater {
           version: entry.version,
           usable: bridgeCovers(entry.manifeste.sdk),
         };
+  }
+
+  /** Une plus ancienne la remplace: si son paquet avait bien réparé le jeu, il peut resservir. */
+  owes(id: string, version: string): void {
+    const known = `${id}@${version}`;
+    if (this.proven.delete(known)) this.useless.delete(known);
   }
 
   /** La dernière recherche finie a lu le catalogue. */
@@ -390,7 +399,8 @@ export class GameUpdater {
       };
       this.reached = false;
       for (const [id, status] of this.statuses) {
-        if (status.kind === 'available') this.statuses.delete(id);
+        // Un accord donné vaut jusqu'à l'installation, catalogue lu ou non.
+        if (status.kind === 'available' && !isAccepted(status)) this.statuses.delete(id);
       }
       this.emit();
       return { kind: 'failed', step: 'catalogue', detail: describe(error) };
@@ -505,6 +515,8 @@ export class GameUpdater {
           previous: outcome.previous,
         });
         await this.deps.onInstalled(outcome);
+        if (this.deps.isBroken?.(entry.id) !== true && this.deps.isHeld?.(entry.id) !== true)
+          this.proven.add(`${entry.id}@${entry.version}`);
         if (this.deps.isBroken?.(entry.id) === true)
           this.setStatus(entry.id, {
             kind: 'failed',
@@ -690,6 +702,9 @@ export class GameUpdater {
         signal: controller.signal,
         ...(kept === 0 ? {} : { headers: { Range: `bytes=${kept}-` } }),
       });
+      // Panne passagère du serveur: ce qui est déjà reçu resservira.
+      if (response.status >= 500 || response.status === 429 || response.status === 408)
+        throw new Error(`HTTP ${response.status}`);
       if (!response.ok || response.body === null) throw new WrongContent(`HTTP ${response.status}`);
       const resumed =
         kept > 0 &&
