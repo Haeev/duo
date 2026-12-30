@@ -474,6 +474,29 @@ describe('relecture de la fournée 76 (RF02, RF04, RF05, RF07, RF08)', () => {
     for (const one of [host, guest]) one.dispose();
   }, 60_000);
 
+  it('le thème attend que l’image soit éclairée, et rien ne joue avant lui (RF01)', async () => {
+    const world = at('train-de-nuit', 361);
+    const { day } = world.common;
+    world.progress.memory[sceneKey('train-de-nuit', 'l-arret')] = { v: day, by: 'duo', day };
+    const screen = { lit: true };
+    const heard = await ears(content, () => world, { lit: () => screen.lit });
+    await heard.frames(3);
+    screen.lit = false;
+    Object.assign(world.common, { place: 'aubrune', phase: 'day' });
+    world.minutes = 480;
+    await heard.frames(6);
+    expect(heard.heard(THEME)).toEqual([]);
+    expect(heard.director.state().track).toBeNull();
+    screen.lit = true;
+    const lit = heard.clock();
+    await heard.frames(2);
+    expect(heard.heard(THEME)).toHaveLength(1);
+    expect((heard.heard(THEME)[0]?.from ?? 0) - lit).toBeLessThan(0.2);
+    await heard.frames(timing.arrivalHoldSeconds + 2);
+    expect(heard.director.state().track).toBe('bourg-matin');
+    heard.dispose();
+  });
+
   it.each([{}, { memoryLagSeconds: 'deux' }, null, [], { ...listening, autre: 1 }])(
     '`ecoute.json` abîmé (%j): dit au journal, le réglage sûr sert (RF08)',
     (raw) => {
@@ -495,6 +518,11 @@ describe('réglages et références', () => {
     const main = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8');
     const made = main.slice(main.indexOf('createGameMusic({'));
     expect(made.slice(0, made.indexOf('});'))).toContain('paused: () => session.paused(),');
+    expect(made.slice(0, made.indexOf('});'))).toContain('lit: () => renderer?.lit() ?? true,');
+    // Reprise en ville: ses sons aussi sont attendus, avant la boucle.
+    const wait = main.indexOf('await sound.readyToOpen()');
+    expect(wait).toBeGreaterThan(0);
+    expect(wait).toBeLessThan(main.indexOf('duo.loop.start('));
   });
 
   it('le freinage attendu dure ce que dure son fichier', () => {

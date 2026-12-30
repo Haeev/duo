@@ -67,7 +67,7 @@ export interface AudioEngine {
     readonly missing: readonly string[];
     readonly voices: number;
   };
-  /** Résolu quand les fichiers de départ sont décodés, ceux des villes déjà là compris. */
+  /** Résolu quand les fichiers de départ sont décodés. */
   ready(): Promise<void>;
   /**
    * À attendre avant la première image: partie reprise en ville, le premier geste n'y est pas muet.
@@ -77,6 +77,7 @@ export interface AudioEngine {
   dispose(): void;
 }
 
+const DONE = Promise.resolve();
 const ZERO_PLACEMENT: Placement = { gain: 1, pan: 0, audible: true };
 
 interface ActiveVoice {
@@ -132,7 +133,7 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
       return ctx.decodeAudioData(await response.arrayBuffer());
     });
   const wanted = new Set<string>();
-  /** Fichiers des sons tardifs, par système (`arrivees.ts`): chargés à son arrivée. */
+  /** Fichiers des sons tardifs, par système (`arrivees.ts`): chargés là où ils servent, rendus au départ. */
   const late = new Map<string, Set<string>>();
   for (const { files, system } of Object.values(tables.sounds)) {
     if (system === undefined) for (const file of files) wanted.add(file);
@@ -159,19 +160,36 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     ).then(() => undefined);
   const loading = fetchAll(wanted);
 
-  /** Les sons tardifs dont le système vient d'arriver. */
-  function fetchLate(): Promise<void> {
+  /** Sons tardifs déjà demandés: en cours de décodage, ou là. */
+  const lateState = new Map<string, 'loading' | 'loaded'>();
+
+  /** Servent-ils là où l'on est, ou là où un joueur monte en train pour aller ? */
+  function lateWanted(system: string): boolean {
+    const common = view.world()?.common;
+    if (common === undefined) return systemHere(system, view.content);
+    const to = common.travel?.to;
+    return (
+      systemAt(system, view.content, common.place) ||
+      (to !== undefined && systemAt(system, view.content, to))
+    );
+  }
+
+  /** Demande les sons tardifs du lieu, rend ceux du lieu quitté (ce qui sonne encore finit seul). */
+  function followPlace(): Promise<void> {
     const coming: Promise<void>[] = [];
     for (const [system, files] of late) {
-      if (!systemHere(system, view.content)) continue;
-      late.delete(system);
-      coming.push(fetchAll(files));
+      const state = lateState.get(system);
+      if (lateWanted(system)) {
+        if (state !== undefined) continue;
+        lateState.set(system, 'loading');
+        coming.push(fetchAll(files).then(() => void lateState.set(system, 'loaded')));
+      } else if (state === 'loaded') {
+        lateState.delete(system);
+        for (const file of files) if (!wanted.has(file)) buffers.delete(file);
+      }
     }
-    return Promise.all(coming).then(() => undefined);
+    return coming.length === 0 ? DONE : Promise.all(coming).then(() => undefined);
   }
-  /** Partie reprise: les lieux déjà là n'attendent pas la première image. */
-  const townSounds = fetchLate();
-  const lateSystems = new Set(Object.values(tables.sounds).flatMap(({ system }) => system ?? []));
 
   // --- Lecture ----------------------------------------------------------------------------
   const pool = new VoicePool(tables.tuning.maxVoices);
@@ -482,7 +500,7 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     if (disposed) return;
     const world = view.world();
     const local = view.localIndex();
-    if (late.size > 0) void fetchLate();
+    void followPlace();
     updateHeld(world);
     if (world === null || local === null) return;
     if (world.common.phase === 'day') {
@@ -530,21 +548,24 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
       keepFields(storage, tables.tuning.storageKey, changed);
     },
     stats: () => ({ loaded: buffers.size, missing, voices: active.size }),
-    ready: () => Promise.all([loading, townSounds]).then(() => undefined),
+    ready: () => loading,
     async readyToOpen() {
       const place = view.world()?.common.place;
       if (place === undefined) return;
-      if (![...lateSystems].some((system) => systemAt(system, view.content, place))) return;
+      if (![...late.keys()].some((system) => systemAt(system, view.content, place))) return;
       const wait = LISTENING.table.townWaitSeconds;
       const first = await Promise.race([
-        townSounds.then(() => true),
+        followPlace().then(() => true),
         new Promise<boolean>((resolve) => {
           setTimeout(() => {
             resolve(false);
           }, wait * 1000);
         }),
       ]);
-      if (!first) warn(`audio: sons de la ville pas prêts après ${String(wait)} s`);
+      if (!first)
+        warn(
+          `audio: sons de la ville pas prêts après ${String(wait)} s, la partie s’ouvre sans eux`,
+        );
     },
     dispose() {
       disposed = true;

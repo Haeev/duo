@@ -50,6 +50,8 @@ export interface MusicOptions {
   readonly sessionNow: () => number;
   /** Duo tient la partie en pause (les images continuent): un thème en attente ne part pas sans l'autre. */
   readonly paused?: () => boolean;
+  /** L'image de cette machine est éclairée: le thème d'arrivée ne sonne pas sur un écran noir. */
+  readonly lit?: () => boolean;
   readonly warn?: (message: string, data?: unknown) => void;
   /** Arrivée dans un lieu (et au début de la partie). */
   readonly onPlace?: (place: string) => void;
@@ -146,6 +148,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   const ctx = host.context;
   const warn = options.warn ?? ((): void => undefined);
   const paused = options.paused ?? ((): boolean => false);
+  const lit = options.lit ?? ((): boolean => true);
   const storage = options.storage ?? null;
   const timing = table.timing;
   let settings = loadMusicSettings(table, storage);
@@ -459,7 +462,13 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       playJingle(id, own);
     }
     // Le thème passe après un petit air commencé: jamais deux mélodies à la fois.
-    if (theme !== null && !paused() && clock >= theme.at && clock >= (recent?.until ?? 0)) {
+    if (
+      theme !== null &&
+      !paused() &&
+      lit() &&
+      clock >= theme.at &&
+      clock >= (recent?.until ?? 0)
+    ) {
       const { id } = theme;
       theme = null;
       // Un thème qui ne part pas (pas encore décodé) ne fait pas attendre la musique.

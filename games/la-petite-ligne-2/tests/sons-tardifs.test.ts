@@ -96,19 +96,25 @@ describe('chargement', () => {
   /** Le moteur du son sur ce contenu, et les fichiers qu'il a demandés. */
   function engineOn(
     shown: Content,
-    place: string | null = null,
+    at: string | null | (() => { readonly place: string; readonly to?: string }) = null,
     decode: Promise<unknown> = Promise.resolve(),
+    warn: (message: string) => void = () => undefined,
   ): {
     asked: string[];
     engine: ReturnType<typeof createAudioEngine>;
   } {
     const asked: string[] = [];
+    const world = (): unknown => {
+      if (at === null) return null;
+      const { place, to } = typeof at === 'string' ? { place: at, to: undefined } : at();
+      return { common: { place, travel: to === undefined ? null : { to } } };
+    };
     const engine = createAudioEngine({
       host: fakeAudio().host,
       view: {
         content: shown,
         localIndex: () => 0,
-        world: () => (place === null ? null : { common: { place } }),
+        world,
         aim: () => null,
         onEvent: () => () => undefined,
       } as unknown as AudioEngineOptions['view'],
@@ -116,6 +122,7 @@ describe('chargement', () => {
       assetUrl: (file) => file,
       random: fakeRandom,
       cameraYaw: () => 0,
+      warn,
       load: (url) => {
         asked.push(url);
         return decode.then(() => ({ duration: 1 }) as AudioBuffer);
@@ -156,9 +163,9 @@ describe('chargement', () => {
     const gate = { open: (): void => undefined };
     const decode = new Promise<void>((resolve) => (gate.open = resolve));
     const { asked, engine } = engineOn(town, 'hautefonte', decode);
-    expect(new Set(asked.filter((file) => street.has(file)))).toEqual(street);
     let open = false;
     const opening = engine.readyToOpen().then(() => (open = true));
+    expect(new Set(asked.filter((file) => street.has(file)))).toEqual(street);
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(open).toBe(false);
     gate.open();
@@ -170,13 +177,18 @@ describe('chargement', () => {
   it('fichiers qui n’arrivent pas: la partie s’ouvre quand même, à la borne', async () => {
     const town = await openHautefonte();
     vi.useFakeTimers();
-    const { engine } = engineOn(town, 'hautefonte', new Promise(() => undefined));
+    const said: string[] = [];
+    const never = new Promise(() => undefined);
+    const { engine } = engineOn(town, 'hautefonte', never, (message) => said.push(message));
     let open = false;
     void engine.readyToOpen().then(() => (open = true));
     await vi.advanceTimersByTimeAsync(LISTENING.table.townWaitSeconds * 1000 - 1);
     expect(open).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
     expect(open).toBe(true);
+    expect(said).toEqual([
+      'audio: sons de la ville pas prêts après 2 s, la partie s’ouvre sans eux',
+    ]);
     vi.useRealTimers();
     engine.dispose();
   }, 60_000);
@@ -187,6 +199,81 @@ describe('chargement', () => {
       await engine.readyToOpen();
       engine.dispose();
     }
+  }, 60_000);
+
+  /** Un duo qui voyage: `go` change le lieu de l'état, comme au départ du train. */
+  async function traveller(from: string): Promise<{
+    asked: string[];
+    engine: ReturnType<typeof createAudioEngine>;
+    go: (place: string, to?: string) => Promise<void>;
+  }> {
+    const state: { place: string; to?: string } = { place: from };
+    const { asked, engine } = engineOn(await openHautefonte(), () => state);
+    const go = async (place: string, to?: string): Promise<void> => {
+      state.place = place;
+      if (to === undefined) delete state.to;
+      else state.to = to;
+      engine.frame(1 / 60);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      engine.frame(1 / 60);
+    };
+    await engine.ready();
+    return { asked, engine, go };
+  }
+  const town = filesOf('service', 'rue', 'tramway');
+  const count = (asked: readonly string[]): number => asked.filter((file) => town.has(file)).length;
+
+  it('ville déjà visitée, soirée à Aubrune: rien de la ville au lancement (RF06)', async () => {
+    const { asked, engine } = await traveller('aubrune');
+    engine.frame(1 / 60);
+    expect(count(asked)).toBe(0);
+    engine.dispose();
+  }, 60_000);
+
+  it('aller, retour, aller: chargés une fois par séjour, rendus au départ, rien ne s’accumule', async () => {
+    const { asked, engine, go } = await traveller('aubrune');
+    const alone = engine.stats().loaded;
+    for (let stay = 1; stay <= 3; stay++) {
+      await go('hautefonte');
+      expect(count(asked)).toBe(stay * town.size);
+      expect(engine.stats().loaded).toBe(alone + town.size);
+      await go('hautefonte');
+      expect(count(asked)).toBe(stay * town.size);
+      await go('aubrune');
+      expect(engine.stats().loaded).toBe(alone);
+    }
+    engine.dispose();
+  }, 60_000);
+
+  it('trajet passé d’un geste: demandés dès que l’un monte, là quand on descend', async () => {
+    const { asked, engine, go } = await traveller('aubrune');
+    const alone = engine.stats().loaded;
+    await go('aubrune', 'hautefonte');
+    expect(count(asked)).toBe(town.size);
+    expect(engine.stats().loaded).toBe(alone + town.size);
+    // Descendu du marchepied: rendus.
+    await go('aubrune');
+    expect(engine.stats().loaded).toBe(alone);
+    engine.dispose();
+  }, 60_000);
+
+  it('reparti avant la fin du décodage: rien ne reste; revenu avant: rien n’est demandé deux fois', async () => {
+    const gate = { open: (): void => undefined };
+    const decode = new Promise<void>((resolve) => (gate.open = resolve));
+    const state = { place: 'hautefonte' };
+    const { asked, engine } = engineOn(await openHautefonte(), () => state, decode);
+    for (const place of ['aubrune', 'hautefonte', 'aubrune']) {
+      state.place = place;
+      engine.frame(1 / 60);
+    }
+    expect(count(asked)).toBe(town.size);
+    gate.open();
+    await engine.ready();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    engine.frame(1 / 60);
+    const launch = new Set(asked.filter((file) => !town.has(file)));
+    expect(engine.stats().loaded).toBe(launch.size);
+    engine.dispose();
   }, 60_000);
 
   it('ce qui quitte le lancement se mesure en octets', () => {
