@@ -264,7 +264,7 @@ describe('le poids de la sauvegarde se voit venir (GB02, GK01, GK02)', () => {
       const host = createSession({ duo: hostGame, content: trial });
       const sim = host.hostSim();
       if (sim === null) throw new Error('hôte sans simulation');
-      for (let i = 0; i < 20; i++)
+      for (let i = 0; i < 33; i++)
         sim.world.progress.memory[`essai-gare.fait-${String(i)}.vu`] = { v: true, by: 0, day: 1 };
       // Rien n'est demandé par Duo ici: seule cette écriture passe la limite.
       expect(await host.saveNow()).toBe('ok');
@@ -302,7 +302,7 @@ describe('le poids de la sauvegarde se voit venir (GB02, GK01, GK02)', () => {
       expect(read).toEqual([]);
       const sim = host.hostSim();
       if (sim === null) throw new Error('hôte sans simulation');
-      for (let i = 0; i < 20; i++)
+      for (let i = 0; i < 80; i++)
         sim.world.progress.memory[`essai-gare.fait-${String(i)}.vu`] = { v: true, by: 0, day: 1 };
       // Ce que Duo demande toutes les 300 s, à la pause et à la sortie.
       const snapshot = provided[0]?.();
