@@ -84,6 +84,8 @@ export interface BlockedInvitationView {
    * `reading`: Duo n'a pas fini de lire ses jeux. `downloading`: il arrive. `absent`: il viendra avec
    * Internet. `unavailable`: Duo ne peut pas le télécharger. `mending`, `broken`: voir sa carte.
    */
+  /** Avec `unavailable`, ce qui empêche de l'installer. */
+  readonly why?: 'disk-full' | 'held' | 'stuck' | 'unsupported';
   readonly reason?: 'reading' | 'downloading' | 'absent' | 'unavailable' | 'mending' | 'broken';
 }
 
@@ -481,6 +483,9 @@ export type ToastKind =
   | 'joined'
   | 'left-salon'
   | 'closed-salon'
+  /** Le même départ, ou la même fermeture, parce que le jeu est abîmé en face. */
+  | 'left-broken'
+  | 'closed-broken'
   | 'asked-wait'
   | 'other-save'
   /** Duo a changé de lui-même la partie proposée: un « C'est parti » est annulé. */
@@ -523,6 +528,8 @@ export type GameToastKind =
   | 'game-repaired'
   /** Jeu abîmé, que rien sur cet ordinateur ne permet de réparer. */
   | 'game-unreadable'
+  /** La récente est abîmée, celle fournie avec Duo se joue. */
+  | 'game-newer-unreadable'
   /** Installé, sans que sa copie de secours ait pu se garder. */
   | 'archive-not-kept'
   /** Réglages du jeu non enregistrés sur cette machine (M-22). */

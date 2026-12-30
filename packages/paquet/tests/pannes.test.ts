@@ -93,8 +93,7 @@ describe('patience et silence, fichier par fichier', () => {
     vi.spyOn(yauzl, 'openPromise').mockImplementation(async (...args) => {
       const zip = await actual(...args);
       const read = zip.openReadStreamPromise.bind(zip);
-      zip.openReadStreamPromise = ((entry: yauzl.Entry) =>
-        open(entry, () => read(entry)));
+      zip.openReadStreamPromise = (entry: yauzl.Entry) => open(entry, () => read(entry));
       return zip;
     });
     return {
@@ -133,6 +132,30 @@ describe('patience et silence, fichier par fichier', () => {
       problem: 'io',
       code: 'ESTALL',
     });
+    vi.restoreAllMocks();
+  });
+
+  it('lecture lente mais vivante: plus longue que le silence toléré, elle aboutit', async () => {
+    const { file: name, keys } = await real(async (entry, read) => {
+      const stream = await read();
+      if (entry.fileName !== 'a.js') return stream;
+      const chunks: Buffer[] = [];
+      for await (const chunk of stream) chunks.push(chunk as Buffer);
+      const bytes = Buffer.concat(chunks);
+      return Readable.from(
+        (async function* () {
+          for (let at = 0; at < bytes.length; at += 1) {
+            await new Promise((resolve) => setTimeout(resolve, 60));
+            yield bytes.subarray(at, at + 1);
+          }
+        })(),
+      );
+    });
+    const from = performance.now();
+    expect(await verifyPackage(name, { trustedKeys: keys, stallMs: 400 })).toMatchObject({
+      ok: true,
+    });
+    expect(performance.now() - from).toBeGreaterThan(600);
     vi.restoreAllMocks();
   });
 

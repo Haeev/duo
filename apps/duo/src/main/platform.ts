@@ -422,6 +422,8 @@ export class Platform {
   private liveTimer: ReturnType<typeof setInterval> | null = null;
   private readonly historyWrites = new Set<Promise<void>>();
   /** Vraies fins qui n'ont pas pu s'inscrire: le marqueur les garde, et elles se redemandent. */
+  /** Jeu que l'autre ordinateur vient de dire abîmé: la raison de son départ, qui suit. */
+  private peerBroken: string | null = null;
   private readonly unwritten = new Map<string, HistoryEntry>();
   /** Résumés de fin qui attendent une écriture. */
   private readonly reports = new Set<Promise<void>>();
@@ -1328,6 +1330,8 @@ export class Platform {
         kind: 'game-broken',
         gameName: this.brokenGame(id)?.name ?? this.games.get(id)?.manifest.name ?? id,
       };
+    if (compareVersions(this.peer?.appVersion ?? '0.0.0', SHARES_SAVES_SINCE) >= 0)
+      this.deps.liaison.sendSave({ k: 'broken', game: id });
     if (active.role === 'host') this.deps.liaison.closeSalon();
     else this.deps.liaison.leaveSalon();
   }
@@ -1400,7 +1404,12 @@ export class Platform {
   }
 
   announceUnreadable(name: string): void {
-    this.gameToast('game-unreadable', name, '');
+    // Une version plus ancienne, fournie avec Duo, se joue à sa place.
+    const played = [...this.games.values()].find(
+      ({ source, manifest }) => source === 'bundled' && manifest.name === name,
+    );
+    if (played === undefined) this.gameToast('game-unreadable', name, '');
+    else this.gameToast('game-newer-unreadable', name, played.manifest.version);
     this.publish();
   }
 
@@ -2369,6 +2378,7 @@ export class Platform {
       gameName: broken?.name ?? missing?.name ?? null,
       broken: broken !== null,
       reason: this.blockedReason(salon.game.id, broken, missing),
+      ...(broken === null && missing?.why !== undefined ? { why: missing.why } : {}),
     };
   }
 
@@ -2579,6 +2589,9 @@ export class Platform {
       case 'h-entries':
         this.historySync.receive(message);
         return;
+      case 'broken':
+        this.peerBroken = message.game;
+        return;
       case 'clock': {
         const before = this.heardAheadMs();
         this.peerClock = {
@@ -2625,13 +2638,17 @@ export class Platform {
       after.own.match === null &&
       before.own.match === null
     ) {
-      if (!ownBefore.guestJoined && ownAfter.guestJoined) this.toast('joined');
+      if (!ownBefore.guestJoined && ownAfter.guestJoined) {
+        this.peerBroken = null;
+        this.toast('joined');
+      }
       if (
         ownBefore.guestJoined &&
         !ownAfter.guestJoined &&
         after.own.lastEnd === before.own.lastEnd
       ) {
-        this.toast('left-salon');
+        this.toast(this.peerBroken === ownBefore.game.id ? 'left-broken' : 'left-salon');
+        this.peerBroken = null;
       }
       // « Jouer sans elle » était convenu avec le joueur présent.
       if (ownBefore.guestJoined && !ownAfter.guestJoined) this.sync.withdraw(ownAfter.game.id);
@@ -2651,7 +2668,8 @@ export class Platform {
     const peerAfter = after.peer?.salon ?? null;
     const peerMatchActive = before.peer?.match !== null && before.peer?.match !== undefined;
     if (peerBefore !== null && peerAfter === null && !peerMatchActive && this.peer !== null) {
-      this.toast('closed-salon');
+      this.toast(this.peerBroken === peerBefore.game.id ? 'closed-broken' : 'closed-salon');
+      this.peerBroken = null;
     }
     if (peerBefore !== null && peerAfter?.guestJoined === true) {
       const [was, is] = [peerBefore.game, peerAfter.game];

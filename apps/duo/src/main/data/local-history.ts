@@ -298,6 +298,10 @@ export class LocalHistory {
    * relire à chaque retour du lien coûterait de plus en plus cher, en pleine partie.
    */
   private readonly loaded = new Map<string, Map<string, Known>>();
+  /** Séances déjà lues d'une lecture incomplète: un seul fichier tenu ne fait pas tout relire. */
+  private readonly readFiles = new Map<string, Known>();
+  /** Fichiers tenus à la dernière lecture: la file des écritures ne patiente pas deux fois pour eux. */
+  private readonly heldFiles = new Set<string>();
   /** Jeux dont un fichier, tenu par un autre programme, manquait à la dernière lecture. */
   private readonly partial = new Set<string>();
   private queue: Promise<unknown> = Promise.resolve();
@@ -340,6 +344,7 @@ export class LocalHistory {
     await writeFileSafe(file, `${JSON.stringify(entryToFile(entry, seenAt), null, 2)}\n`, {
       backup: false,
     });
+    this.readFiles.delete(file);
     (await this.load(entry.gameId)).set(entry.matchId, { entry, file, seenAt });
     return entry;
   }
@@ -419,13 +424,26 @@ export class LocalHistory {
       const reads = await Promise.all(
         batch.map(async (name) => {
           const file = path.join(this.gameDir(gameId), name);
+          const known = this.readFiles.get(file);
+          if (known !== undefined) return { ...known };
           try {
-            const read = await readJsonSafe(file, EntryFileSchema);
+            const patienceMs = this.heldFiles.has(file) ? 0 : undefined;
+            const read = await readJsonSafe(
+              file,
+              EntryFileSchema,
+              new Date(),
+              undefined,
+              patienceMs,
+            );
+            this.heldFiles.delete(file);
             // Listé à l'instant, et déjà plus là: un antivirus le déplace, la prochaine lecture dira.
             if (read.status === 'missing') whole = false;
-            return read.status === 'ok' ? { ...read.value, file } : null;
+            if (read.status !== 'ok') return null;
+            this.readFiles.set(file, { ...read.value, file });
+            return { ...read.value, file };
           } catch {
             // Fichier tenu par un autre programme: la prochaine lecture recommencera.
+            this.heldFiles.add(file);
             whole = false;
             return null;
           }
@@ -440,6 +458,8 @@ export class LocalHistory {
     }
     if (whole) {
       this.loaded.set(gameId, found);
+      for (const file of [...this.readFiles.keys()])
+        if (path.dirname(file) === this.gameDir(gameId)) this.readFiles.delete(file);
       if (this.partial.delete(gameId)) this.onPartial(gameId, false);
     } else {
       this.partial.add(gameId);

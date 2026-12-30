@@ -351,6 +351,11 @@ export const t = {
       fr`Duo télécharge ${game ?? 'ce jeu'} : tu pourras rejoindre ${name} dès que le jeu sera installé.`,
     absent: fr`Tu n'as pas ce jeu sur cet ordinateur. Duo le télécharge dès qu'il a Internet ; sinon, installe-le depuis un fichier dans la bibliothèque.`,
     indisponible: fr`Tu n'as pas ce jeu sur cet ordinateur, et Duo ne peut pas le télécharger. Installe-le depuis un fichier dans la bibliothèque.`,
+    sansPlace: fr`Tu n'as pas ce jeu sur cet ordinateur, et il n'y a plus de place sur le disque pour l'installer. Libère un peu d'espace, puis réessaie.`,
+    absentTenu: fr`Tu n'as pas ce jeu sur cet ordinateur, et un autre programme empêche de l'installer, souvent l'antivirus. Attends un instant, puis réessaie.`,
+    absentMuet: fr`Tu n'as pas ce jeu sur cet ordinateur, et le disque ne répond pas. Redémarre l'ordinateur, puis relance Duo.`,
+    absentDuo: (name: string): string =>
+      fr`Tu n'as pas ce jeu sur cet ordinateur, et il demande une version plus récente de Duo. Mets Duo à jour pour rejoindre ${name}.`,
     voir: 'Voir dans la bibliothèque',
   },
   /** Avis de nouvelle version de Duo (M-35, ADR 0011). */
@@ -995,6 +1000,10 @@ export function toastText(kind: ToastKind, name: string, save?: string | null): 
       return `${name} a rejoint le salon.`;
     case 'left-salon':
       return `${name} a quitté le salon.`;
+    case 'left-broken':
+      return fr`Le jeu est abîmé sur l'ordinateur ${de(name)} : ${name} a quitté le salon, le temps de le réparer.`;
+    case 'closed-broken':
+      return fr`Le jeu est abîmé sur l'ordinateur ${de(name)} : le salon s'est fermé, le temps de le réparer.`;
     case 'closed-salon':
       return `${name} a fermé le salon.`;
     case 'asked-wait':
@@ -1069,6 +1078,8 @@ export function gameToastText(kind: GameToastKind, game: string, version: string
       return game === ''
         ? t.bibliotheque.illisible
         : fr`Le jeu ${game} est abîmé sur cet ordinateur. ${t.abime.sauvegardes} La bibliothèque dit quoi faire.`;
+    case 'game-newer-unreadable':
+      return fr`Une version plus récente ${de(game)} est abîmée sur cet ordinateur. ${t.abime.sauvegardes} En attendant, tu joues à la version ${version}.`;
     case 'game-settings-failed':
       return fr`${game} : tes réglages n'ont pas pu être enregistrés sur cet ordinateur.`;
   }

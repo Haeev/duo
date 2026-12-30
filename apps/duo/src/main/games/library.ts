@@ -39,6 +39,8 @@ export interface MissingGame {
   readonly name: string | null;
   /** Le catalogue, lu, ne permet pas de l'installer. */
   readonly unavailable: boolean;
+  /** Ce qui l'empêche, quand un fichier n'y changerait rien. */
+  readonly why?: 'disk-full' | 'held' | 'stuck' | 'unsupported';
 }
 
 /** Ce que la bibliothèque attend de la plateforme. */
@@ -309,6 +311,16 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
           journal,
         });
 
+  const obstacle = (
+    id: string,
+    offer: ReturnType<GameUpdater['offer']>,
+  ): Pick<MissingGame, 'why'> => {
+    if (offer?.usable === false && offer.name !== null) return { why: 'unsupported' };
+    const cause = causes.get(id);
+    if (cause === 'disk-full' || cause === 'stuck') return { why: cause };
+    return cause === 'locked' || cause === 'taken' ? { why: 'held' } : {};
+  };
+
   return {
     updater,
     first: async (limitMs) => {
@@ -364,6 +376,7 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
         name: known === id ? (offer?.name ?? null) : known,
         unavailable:
           offer !== null && (!offer.usable || (causes.has(id) && causes.get(id) !== 'download')),
+        ...obstacle(id, offer),
       };
     },
     needsNewerDuo: (id) => {

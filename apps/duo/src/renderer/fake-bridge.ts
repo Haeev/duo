@@ -205,6 +205,13 @@ const BROKEN_WHY: Partial<Record<string, NonNullable<BrokenGameView['why']>>> = 
   'jeu-abime-introuvable': 'not-found',
 };
 
+const BLOCKED_WHY: Partial<Record<string, NonNullable<BlockedInvitationView['why']>>> = {
+  'invitation-jeu-sans-place': 'disk-full',
+  'invitation-jeu-tenu': 'held',
+  'invitation-jeu-muet': 'stuck',
+  'invitation-jeu-duo': 'unsupported',
+};
+
 const UPDATE_WHY: Partial<Record<string, UpdateFailureReason>> = {
   'maj-disque-plein': 'disk-full',
   'maj-tenue': 'held',
@@ -219,6 +226,10 @@ const BLOCKED: Partial<Record<string, NonNullable<BlockedInvitationView['reason'
   'invitation-jeu-en-lecture': 'reading',
   'invitation-jeu-en-route': 'downloading',
   'invitation-jeu-indisponible': 'unavailable',
+  'invitation-jeu-sans-place': 'unavailable',
+  'invitation-jeu-tenu': 'unavailable',
+  'invitation-jeu-muet': 'unavailable',
+  'invitation-jeu-duo': 'unavailable',
 };
 
 function scenarioState(name: string | null): AppState {
@@ -314,6 +325,10 @@ function scenarioState(name: string | null): AppState {
     case 'invitation-jeu-repare':
     case 'invitation-jeu-en-lecture':
     case 'invitation-jeu-en-route':
+    case 'invitation-jeu-sans-place':
+    case 'invitation-jeu-tenu':
+    case 'invitation-jeu-muet':
+    case 'invitation-jeu-duo':
     case 'invitation-jeu-indisponible': {
       const reason = BLOCKED[name] ?? 'absent';
       const broken = reason === 'broken' || reason === 'mending';
@@ -336,6 +351,7 @@ function scenarioState(name: string | null): AppState {
           gameName: broken || reason === 'downloading' ? GAME.name : null,
           broken,
           reason,
+          ...(BLOCKED_WHY[name] === undefined ? {} : { why: BLOCKED_WHY[name] }),
         },
       };
     }

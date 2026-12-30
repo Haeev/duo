@@ -343,3 +343,23 @@ test('erreur nommée par le jeu: repliée, lisible au clavier', async () => {
   await fits(page, 'jeu-erreur-nommee');
   await page.close();
 });
+
+for (const [scenario, text, retry] of [
+  ['invitation-jeu-sans-place', /plus de place sur le disque pour l.installer/, true],
+  ['invitation-jeu-tenu', /un autre programme empêche de l.installer/, true],
+  ['invitation-jeu-muet', /le disque ne répond pas\. Redémarre/, false],
+  ['invitation-jeu-duo', /Mets Duo à jour pour rejoindre Sacha/, false],
+] as const)
+  test(`${scenario}: la vraie raison, sans conseiller un fichier qui échouerait aussi`, async () => {
+    const page = await open(scenario);
+    const reason = page.getByTestId('invitation-bloquee-raison');
+    await expect(reason).toContainText(text);
+    await expect(reason).not.toContainText(/depuis un fichier/);
+    await expect(page.getByTestId('invitation-reessayer')).toHaveCount(retry ? 1 : 0);
+    if (retry) {
+      await page.getByTestId('invitation-reessayer').click();
+      expect(await intentions(page)).toContain('update:retry');
+    }
+    await fits(page, scenario);
+    await page.close();
+  });

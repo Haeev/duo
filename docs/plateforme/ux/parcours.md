@@ -752,7 +752,7 @@ La carte garde sa place, porte « Abîmé sur cet ordinateur », la raison, puis
 | pas encore lu | Duo relit tes jeux. Attends un instant. |
 | illisible | Duo n'arrive pas à lire le dossier de tes jeux. Tes sauvegardes ne sont pas touchées. Redémarre l'ordinateur, puis relance Duo. Si cela recommence, regarde si ton antivirus bloque Duo. |
 
-Jeu trouvé abîmé alors qu'un salon est ouvert: le salon se ferme, et une fenêtre dit « Jeu témoin est abîmé sur cet ordinateur, et le salon s'est fermé. La bibliothèque dit quoi faire. Tes sauvegardes ne sont pas touchées. »
+Jeu trouvé abîmé alors qu'un salon est ouvert: le salon se ferme, et une fenêtre dit « Jeu témoin est abîmé sur cet ordinateur, et le salon s'est fermé. La bibliothèque dit quoi faire. Tes sauvegardes ne sont pas touchées. » L'autre joueur lit « Le jeu est abîmé sur l'ordinateur de Sacha : Sacha a quitté le salon, le temps de le réparer. », ou « le salon s'est fermé, le temps de le réparer. » si c'était l'hôte.
 
 | Invitation (E06) | Texte |
 |---|---|
@@ -760,6 +760,10 @@ Jeu trouvé abîmé alors qu'un salon est ouvert: le salon se ferme, et une fen�
 | jeu en téléchargement | Duo télécharge Jeu témoin : tu pourras rejoindre Sacha dès que le jeu sera installé. |
 | jeu absent | Tu n'as pas ce jeu sur cet ordinateur. Duo le télécharge dès qu'il a Internet ; sinon, installe-le depuis un fichier dans la bibliothèque. |
 | absent, et rien à télécharger | Tu n'as pas ce jeu sur cet ordinateur, et Duo ne peut pas le télécharger. Installe-le depuis un fichier dans la bibliothèque. |
+| absent, disque plein | Tu n'as pas ce jeu sur cet ordinateur, et il n'y a plus de place sur le disque pour l'installer. Libère un peu d'espace, puis réessaie. (avec « Réessayer ») |
+| absent, installation empêchée | Tu n'as pas ce jeu sur cet ordinateur, et un autre programme empêche de l'installer, souvent l'antivirus. Attends un instant, puis réessaie. (avec « Réessayer ») |
+| absent, disque muet | Tu n'as pas ce jeu sur cet ordinateur, et le disque ne répond pas. Redémarre l'ordinateur, puis relance Duo. |
+| absent, Duo trop ancien | Tu n'as pas ce jeu sur cet ordinateur, et il demande une version plus récente de Duo. Mets Duo à jour pour rejoindre Sacha. |
 | jeu en réparation | Duo répare Jeu témoin : tu pourras rejoindre Sacha dès que ce sera fini. Tes sauvegardes ne sont pas touchées. |
 | jeu abîmé | Le jeu Jeu témoin est abîmé sur cet ordinateur : répare-le dans la bibliothèque pour rejoindre Sacha. Tes sauvegardes ne sont pas touchées. |
 

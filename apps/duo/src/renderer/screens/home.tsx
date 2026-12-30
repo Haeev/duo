@@ -505,6 +505,19 @@ function BlockedInvitationBanner({
         >
           {t.invitation.rejoindre}
         </button>
+        {(invitation.why === 'disk-full' || invitation.why === 'held') && (
+          <button
+            type="button"
+            class="bouton bouton-secondaire"
+            aria-describedby="invitation-raison"
+            data-testid="invitation-reessayer"
+            onClick={() => {
+              void send('update:retry', null);
+            }}
+          >
+            {t.abime.reessayer}
+          </button>
+        )}
         <button
           type="button"
           class="bouton bouton-secondaire"
@@ -518,7 +531,7 @@ function BlockedInvitationBanner({
   );
 }
 
-function blockedReason({ broken, reason, gameName, from }: BlockedInvitationView): string {
+function blockedReason({ broken, reason, why, gameName, from }: BlockedInvitationView): string {
   if (broken && gameName !== null) {
     const text = reason === 'mending' ? t.abime.invitationRepare : t.abime.invitation;
     return `${text(gameName, from.pseudo)} ${t.abime.sauvegardes}`;
@@ -529,6 +542,18 @@ function blockedReason({ broken, reason, gameName, from }: BlockedInvitationView
     case 'downloading':
       return t.abime.enRoute(gameName, from.pseudo);
     case 'unavailable':
+      switch (why) {
+        case 'disk-full':
+          return t.abime.sansPlace;
+        case 'held':
+          return t.abime.absentTenu;
+        case 'stuck':
+          return t.abime.absentMuet;
+        case 'unsupported':
+          return t.abime.absentDuo(from.pseudo);
+        case undefined:
+          break;
+      }
       return t.abime.indisponible;
     case 'absent':
     case 'broken':
