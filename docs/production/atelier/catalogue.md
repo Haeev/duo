@@ -370,7 +370,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `buisson` | Buisson | nature | 1,16 x 1,12 x 0,78 | 1 x 1 | - | 24 | 0 |
 | `caillou` | Caillou | nature | 0,61 x 0,46 x 0,19 | 1 x 1 | harvest | 11 | 0 |
 | `caniveau` | Caniveau | nature | 0,72 x 0,78 x 0,21 | 1 x 1 | harvest | 0 | 0 |
-| `chene` | Chêne | nature | 4,54 x 4,75 x 4,6 | 1 x 1 | harvest | 8 | 0 |
+| `chene` | Chêne | nature | 4,54 x 4,75 x 4,6 | 1 x 1 | harvest | 11 | 0 |
 | `coquelicots` | Coquelicots | nature | 0,59 x 0,68 x 0,54 | 1 x 1 | harvest | 5 | 0 |
 | `coquilles-de-greve` | Coquilles sur la grève | nature | 0,68 x 0,63 x 0,09 | 1 x 1 | harvest | 3 | 0 |
 | `frene` | Frêne | nature | 3,59 x 3,82 x 6,64 | 1 x 1 | harvest | 0 | 0 |
