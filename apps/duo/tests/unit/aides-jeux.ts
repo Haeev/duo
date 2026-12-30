@@ -1,0 +1,132 @@
+// De vrais paquets signés, une vraie bibliothèque et un catalogue en ligne d'essai, pour une plateforme.
+import { createHash } from 'node:crypto';
+import { cp, readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { createPackage } from '@duo/paquet';
+import type { GameRoot } from '../../src/main/games/catalog';
+import {
+  createGameLibrary,
+  type GameLibrary,
+  type LibraryHost,
+} from '../../src/main/games/library';
+import type { Journal } from '../../src/main/journal';
+import { tempDir } from './aides-plateforme';
+
+const FIXTURE = path.join(import.meta.dirname, '..', 'fixtures', 'jeux', 'essai-pont');
+const KEY_FILE = path.join(
+  import.meta.dirname,
+  '../../../../packages/paquet/cle-test/duo-test.pem',
+);
+const KEY = { id: 'duo-test', publicKey: 'BykDvRBr0nsJcew7Ilc4Dc4KYzGIyXYyLlJPAqBQxfs=' };
+export const REAL_ID = 'essai-pont';
+
+export interface Packages {
+  readonly archive: (version: string) => string;
+  /** Dossier de jeux fournis avec Duo: la première version demandée. */
+  readonly bundled: string;
+}
+
+export async function makePackages(versions: readonly string[]): Promise<Packages> {
+  const work = await tempDir('paquets');
+  const files = new Map<string, string>();
+  const bundled = path.join(work, 'fournis');
+  for (const version of versions) {
+    const site = path.join(work, `site-${version}`);
+    await cp(FIXTURE, site, { recursive: true });
+    const manifestFile = path.join(site, 'duo-game.json');
+    const manifest = JSON.parse(await readFile(manifestFile, 'utf8')) as Record<string, unknown>;
+    await writeFile(manifestFile, JSON.stringify({ ...manifest, version }));
+    if (version === versions[0]) await cp(site, path.join(bundled, REAL_ID), { recursive: true });
+    const made = await createPackage({
+      siteDir: site,
+      manifestFile,
+      outDir: path.join(work, 'sortie'),
+      privateKeyPem: await readFile(KEY_FILE, 'utf8'),
+      keyId: KEY.id,
+    });
+    files.set(version, made.file);
+  }
+  return { archive: (version) => files.get(version) ?? '', bundled };
+}
+
+export interface Online {
+  up: boolean;
+  /** Le catalogue répond, et non le paquet: statut HTTP. */
+  status: number;
+  version: string;
+  downloads: number;
+  searches: number;
+}
+
+export interface Shelf {
+  readonly library: GameLibrary;
+  /** Dossier du jeu installé. */
+  readonly dir: string;
+  readonly online: Online;
+}
+
+export async function makeLibrary(options: {
+  readonly packages: Packages;
+  readonly host: () => LibraryHost;
+  readonly bundled?: boolean;
+  readonly online?: Partial<Online>;
+  readonly onEvent?: (event: string) => void;
+  readonly retryDelaysMs?: readonly number[];
+}): Promise<Shelf> {
+  const { packages } = options;
+  const games = path.join(await tempDir('jeux'), 'games');
+  const online: Online = {
+    up: true,
+    status: 200,
+    version: '1.1.0',
+    downloads: 0,
+    searches: 0,
+    ...options.online,
+  };
+  const journal: Journal = {
+    write: (_level, _scope, event) => {
+      options.onEvent?.(event);
+    },
+    flush: () => Promise.resolve(),
+  };
+  const roots: GameRoot[] = [{ source: 'installed', dir: games }];
+  if (options.bundled === true) roots.push({ source: 'bundled', dir: packages.bundled });
+  const library = createGameLibrary({
+    roots,
+    gamesDir: games,
+    trustedKeys: [KEY],
+    journal,
+    delayMs: 5,
+    patienceMs: 0,
+    host: options.host,
+    online: {
+      catalogueUrl: 'https://exemple.invalid/catalogue.json',
+      allowUrl: () => true,
+      retryDelaysMs: options.retryDelaysMs ?? [],
+      fetch: async (url) => {
+        const catalogue = url.endsWith('.json');
+        if (catalogue) online.searches += 1;
+        else online.downloads += 1;
+        if (!online.up) throw new Error('hors ligne');
+        const bytes = await readFile(packages.archive(online.version));
+        if (!catalogue) return new Response(new Uint8Array(bytes), { status: online.status });
+        const game = {
+          id: REAL_ID,
+          version: online.version,
+          manifeste: {
+            nom: 'Essai du pont',
+            description: 'Essai.',
+            mode: 'coop',
+            duree: [1, 10],
+            sdk: '1.0',
+          },
+          taille: bytes.byteLength,
+          url: `https://exemple.invalid/${REAL_ID}.duogame`,
+          sha256: createHash('sha256').update(bytes).digest('hex'),
+        };
+        return new Response(JSON.stringify({ schema: 1, jeux: [game] }));
+      },
+    },
+  });
+  return { library, dir: path.join(games, REAL_ID), online };
+}

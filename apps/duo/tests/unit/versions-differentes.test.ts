@@ -114,18 +114,21 @@ for (const late of ['a', 'b'] as const)
     const duo = await pair('1.0.0', '1.0.0');
     const { net, a, b } = duo;
     await meet(net, a, b);
-    await until(net, 'décompte', () => (b.state().salon?.countdownEndsAt ?? null) !== null);
+    await until(net, 'décompte', () => (a.state().salon?.countdownEndsAt ?? null) !== null);
+    // Le pire des croisements: l'annonce part, et personne n'a le temps de retirer son « prêt ».
+    for (const { platform } of [a, b])
+      vi.spyOn(platform as unknown as { withdrawReady(): void }, 'withdrawReady').mockReturnValue();
+    const left = (a.state().salon?.countdownEndsAt ?? 0) - net.clock.now();
+    net.clock.advance(Math.max(0, left - 1));
+    expect([a.state().match, b.state().match]).toEqual([null, null]);
     const machine = duo[late];
-    // La bibliothèque change sans que le salon l'apprenne: le pire des croisements.
+    // Comme `setGames`: la bibliothèque change, et l'autre l'apprend.
     const { games } = machine.platform as unknown as { games: Map<string, unknown> };
     games.set(GAME_ID, gameEntry('1.1.0'));
-    vi.spyOn(
-      machine.platform as unknown as { withdrawReady(): void },
-      'withdrawReady',
-    ).mockReturnValue();
-    await until(net, 'refus', () => machine.state().notice !== null);
-    expect(machine.state().notice).toMatchObject({ kind: 'versions-differ' });
     machine.liaison.setGames([{ id: GAME_ID, version: '1.1.0' }]);
+    await until(net, 'dit aux deux', () => [a, b].every((one) => one.state().notice !== null));
+    for (const one of [a, b])
+      expect(one.state().notice, one.name).toMatchObject({ kind: 'versions-differ' });
     await until(net, 'fin chez les deux', () => [a, b].every((one) => one.state().match === null));
     await settle(net, 500);
     for (const one of [a, b]) expect(await one.history.all(GAME_ID)).toEqual([]);

@@ -12,14 +12,13 @@
     "when": [
       {
         "type": "remembered",
-        "key": "hautefonte.acte1.escalier",
-        "equals": "ouvert"
+        "key": "hautefonte.acte1.escalier"
       },
       {
         "type": "reach",
         "point": "palier-cinquieme",
-        "who": "one",
-        "radius": 2.5
+        "who": "both",
+        "radius": 5
       }
     ],
     "repeat": "once"
