@@ -11,6 +11,7 @@ import { decodeTerrain } from '../../donnees/carte';
 import type { Content, PlaceContent } from '../../donnees/charger';
 import type { Brick } from '../../donnees/schemas/briques';
 import { SEASONS } from '../../donnees/schemas/temps';
+import type { ResourceDef } from '../../donnees/schemas/recolte';
 import type { BrickStates } from '../../etat/briques';
 import type { PlaceState } from '../../etat/lieu';
 import type { DeepReadonly } from '../../etat/monde';
@@ -20,6 +21,7 @@ import { isRipe, stageOf } from '../../simulation/cultures/potager';
 import { calendarOf } from '../../simulation/monde/calendrier';
 import { footprintOf } from '../../simulation/noyau/obstacles';
 import { resourceReady } from '../../simulation/outils/ressources';
+import { allows, seasonOf } from '../../simulation/outils/saison';
 import {
   cropModel,
   DECOR_MANIFEST,
@@ -51,6 +53,8 @@ interface Instance {
  *
  * `model`: le modèle du meuble. Prête et pas entamée, sa ressource se montre à l'état du nom de la
  * saison (`spring`...) si ce modèle a les quatre: une planche de jardin montre ce qui s'y cueille.
+ * Hors de sa saison, celle qui laisse un `bare` le montre aussi: pas de pommes à un arbre qui n'en
+ * donne pas aujourd'hui.
  */
 export function objectState(
   look: Look,
@@ -67,11 +71,21 @@ export function objectState(
       if ((states?.harvest?.work ?? 0) > 0) return settings.states.worked;
       const season = model === undefined ? null : seasonState(look, model);
       if (season !== null) return season;
+      if (resource.after === settings.states.empty && outOfSeason(look, resource))
+        return resource.after;
     } else if (brick.brick === 'gather' && brick.stock !== null && states !== undefined) {
       if (gatherLeft(look, brick, states) === 0) return settings.states.empty;
     }
   }
   return null;
+}
+
+/** Rien de ce que donne cette ressource n'est de saison (une table de butin vide n'a pas de saison). */
+function outOfSeason(look: Look, resource: ResourceDef): boolean {
+  if (resource.loot.length === 0 || resource.loot.some((entry) => entry.seasons.length === 0))
+    return false;
+  const season = seasonOf(look.content.settings.clock, look.world.common.day);
+  return !resource.loot.some((entry) => allows(entry.seasons, season));
 }
 
 /**

@@ -27,6 +27,8 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, ICI)
 
 SOURCE = "recoltables-aubrune"
+# Les gabarits de chaque chaîne que ce script contrôle.
+GABARITS = {SOURCE: "recoltables.toml", "reperes-communs": os.path.join("..", "reperes-communs", "reperes.toml")}
 POIDS_MAX = 2_500_000
 # Une case de potager fait 1 m; le feuillage d'un plant mûr peut déborder un peu sur l'allée.
 CASE_MAX = {"parcelle": 1.0, "culture": 1.12}
@@ -71,6 +73,27 @@ def _volumes(travail):
         sol = SOLS.get(famille, 0.01)
         for d in controler(V, T, M, appui_mur=mural, sol=sol, bouts=BOUTS.get(famille)):
             out.append(f"{ident}: {d}")
+    return out
+
+
+def modeles_prevus(gabarits, cultures):
+    """Les modèles que les gabarits de la chaîne disent construire: chaque entrée, ses variantes, ses
+    états, ses bouts et ses angles; un modèle par stade pour une culture."""
+    out = set()
+    for e in gabarits["modeles"]:
+        if e["famille"] == "culture":
+            fiche = cultures.get(e["culture"])
+            stades = len(fiche["stages"]) if fiche else e.get("stades", 0)
+            out |= {f"{e['id']}-{i}" for i in range(stades + 1)} | {f"{e['id']}-{i}-thirsty" for i in range(stades)}
+            continue
+        for forme in [""] + ["-" + v["suffixe"] for v in e.get("variantes", [])]:
+            out.add(e["id"] + forme)
+            # Une seule souche pour toutes les formes d'une essence.
+            out |= {f"{e['id']}{'' if etat == 'stump' else forme}-{etat}" for etat in e.get("etats", [])}
+        # Un verrou a son état ouvert, sauf s'il dit le contraire (`verrous.py`).
+        if e["famille"] == "verrou" and e.get("ouvert", True):
+            out.add(f"{e['id']}-open")
+        out |= {e[cle] for cle in ("bout", "angle", "angle_rentrant") if cle in e}
     return out
 
 
@@ -234,6 +257,15 @@ def main():
         if nom.endswith(".json"):
             fiche = lire_json(os.path.join(donnees, "ressources", nom))
             ressources[fiche["id"]] = fiche
+    # Le manifeste a tout ce que les gabarits construisent, et rien d'autre: un modèle perdu ne
+    # manque sinon qu'à celui qui le cherche.
+    if source in GABARITS:
+        with open(os.path.join(ICI, GABARITS[source]), "rb") as f:
+            prevus = modeles_prevus(tomllib.load(f), cultures)
+        for ident in sorted(prevus - set(miens)):
+            erreurs.append(f"{ident}: décrit dans {os.path.basename(GABARITS[source])}, absent du manifeste (relancer construire.sh)")
+        for ident in sorted(set(miens) - prevus):
+            erreurs.append(f"{ident}: au manifeste, mais plus dans {os.path.basename(GABARITS[source])}")
     recoltables = 0
     with open(os.path.join(ICI, "recoltables.toml"), "rb") as f:
         gabarits = tomllib.load(f)
