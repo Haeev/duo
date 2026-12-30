@@ -212,7 +212,9 @@ function NewerBroken({
       <p id={id} class="petit" role="status" data-testid={id}>
         {playable
           ? t.abime.recente(game.name, game.version, mending)
-          : t.abime.recenteEnRoute(game.name)}{' '}
+          : game.update?.kind === 'failed'
+            ? t.abime.recenteManquee(game.name)
+            : t.abime.recenteEnRoute(game.name)}{' '}
         {t.abime.sauvegardes}
         {game.newerView !== undefined && playable && ` ${explain(game.newerView)}`}
       </p>
@@ -337,6 +339,11 @@ function Library({ state }: { state: AppState }): JSX.Element {
             />
           ))}
         </div>
+      )}
+      {state.gamesFolder && state.games.length + broken.length > 0 && (
+        <p class="petit" role="status" data-testid="dossier-des-jeux">
+          {state.gamesFolder === 'unreadable' ? t.bibliotheque.illisible : t.bibliotheque.enLecture}
+        </p>
       )}
       {state.updateCheck.kind === 'unreachable' && (
         <p class="petit texte-second" data-testid="maj-injoignable">

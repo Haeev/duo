@@ -32,7 +32,14 @@ export const majTextes = {
   /** Internet répond: le téléchargement s'est coupé, ou le fichier n'est pas disponible. */
   echecTelechargement: (game: string, version: string): string =>
     fr`Le téléchargement de la mise à jour ${de(game)} vers ${version} n'a pas abouti. Réessaie dans un moment.`,
-  echecPourquoi: (game: string, version: string, why: UpdateFailureReason): string => {
+  /** Plus rien ne venait depuis trente secondes. */
+  lente: (game: string, version: string): string =>
+    fr`La connexion à Internet est trop lente : le téléchargement de la mise à jour ${de(game)} vers ${version} s'est arrêté. Duo le reprendra où il en est.`,
+  echecPourquoi: (
+    game: string,
+    version: string,
+    why: Exclude<UpdateFailureReason, 'slow'>,
+  ): string => {
     const what = fr`La mise à jour ${de(game)} vers ${version} n'a pas pu se faire`;
     switch (why) {
       case 'disk-full':
@@ -117,7 +124,12 @@ function failureText(
   if (update.cause === 'integrity')
     return majTextes.echecIntegrite(game.name, update.version, game.version);
   if (update.cause === 'install')
-    return majTextes.echecPourquoi(game.name, update.version, update.why ?? 'other');
+    return majTextes.echecPourquoi(
+      game.name,
+      update.version,
+      update.why === undefined || update.why === 'slow' ? 'other' : update.why,
+    );
+  if (update.why === 'slow') return majTextes.lente(game.name, update.version);
   return check !== null && isOffline(check)
     ? majTextes.echec(game.name, update.version)
     : majTextes.echecTelechargement(game.name, update.version);
@@ -229,7 +241,28 @@ export function UpdateBanner({
         </div>
       );
     case 'failed':
-      if (update.playAnyway) return null;
+      if (update.playAnyway)
+        // Il a choisi de jouer: plus d'alerte, mais la cause et le geste restent.
+        return (
+          <div class="bandeau-maj" data-testid={testId} data-etat="accepted">
+            <p id={`${testId}-raison`} class="petit texte-second">
+              {failureText(game, update, check)}
+            </p>
+            <div class="bandeau-maj-actions">
+              <button
+                type="button"
+                class="bouton bouton-secondaire"
+                aria-describedby={`${testId}-raison`}
+                data-testid={`${testId}-reessayer`}
+                onClick={() => {
+                  void send('update:retry', null);
+                }}
+              >
+                {majTextes.reessayer}
+              </button>
+            </div>
+          </div>
+        );
       return (
         <div
           class="bandeau-maj bandeau-maj-echec"

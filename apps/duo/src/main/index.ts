@@ -321,7 +321,8 @@ async function start(shown: () => void): Promise<void> {
         : {
             catalogueUrl: url,
             // `net.fetch`: pile réseau de Chromium, avec le mandataire du système.
-            fetch: (target, init) => net.fetch(target, { signal: init.signal }),
+            fetch: (target, { signal, headers }) =>
+              net.fetch(target, { signal, ...(headers === undefined ? {} : { headers }) }),
             allowUrl: allowPackageUrl,
           },
   });
@@ -472,6 +473,9 @@ async function start(shown: () => void): Promise<void> {
             download: openDownload,
             later: () => {
               versionChecker.later();
+            },
+            recheck: () => {
+              versionChecker.recheck();
             },
           },
     onIdleChange: (idle) => {

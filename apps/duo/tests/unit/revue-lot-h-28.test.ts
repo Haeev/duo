@@ -42,7 +42,7 @@ vi.mock('node:fs/promises', async (original) => {
       return real.mkdir(...args);
     }) as typeof real.mkdir,
     readFile: (async (...args: Parameters<typeof real.readFile>) => {
-      reads.push(path.basename(String(args[0])));
+      reads.push(path.basename(args[0] as string));
       guard(args[0]);
       return real.readFile(...args);
     }) as typeof real.readFile,

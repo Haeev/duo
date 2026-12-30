@@ -93,7 +93,8 @@ describe('patience et silence, fichier par fichier', () => {
     vi.spyOn(yauzl, 'openPromise').mockImplementation(async (...args) => {
       const zip = await actual(...args);
       const read = zip.openReadStreamPromise.bind(zip);
-      zip.openReadStreamPromise = (entry: yauzl.Entry) => open(entry, () => read(entry));
+      zip.openReadStreamPromise = ((entry: yauzl.Entry) =>
+        open(entry, () => read(entry)));
       return zip;
     });
     return {

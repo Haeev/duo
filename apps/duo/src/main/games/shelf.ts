@@ -84,6 +84,11 @@ export class GameShelf {
     return this.mayBeHeld(id) && !this.isBroken(id) && !this.isBroken('*');
   }
 
+  /** Un jeu au moins attend d'être lu, sans que la bibliothèque le montre. */
+  isWaiting(): boolean {
+    return [...this.held].some((id) => id !== '*' && !this.shown.has(id) && !this.isBroken(id));
+  }
+
   /** Relit tout au prochain repos: un fichier a pu disparaître pendant que Duo tournait. */
   recheck(): void {
     if (!this.started) return;
@@ -163,6 +168,9 @@ export class GameShelf {
       );
     });
     for (const [id, game] of kept) read.set(id, game);
+    // Au lancement, rien de mieux n'a encore été montré: l'ancienne ne se joue pas sans le dire.
+    for (const id of catalog.heldNewer ?? [])
+      if (!this.isBroken(id) && read.get(id)?.source === 'bundled') read.delete(id);
     return { ...catalog, games: [...read.values()] };
   }
 
@@ -270,7 +278,9 @@ export class GameShelf {
       this.unsettled.set(id, id !== '*' && ((await this.deps.repair?.(id)) ?? false));
     }
     if (!this.deps.idle()) {
-      this.later();
+      // Un salon s'est ouvert pendant la réparation: la relire libère le jeu, sans attendre sa fermeture.
+      this.doubtful = true;
+      this.later(0);
       return;
     }
     await this.refresh();

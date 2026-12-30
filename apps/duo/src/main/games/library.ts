@@ -385,7 +385,12 @@ export function createGameLibrary(deps: LibraryDeps): GameLibrary {
     },
     offeredVersion: (id) => updater?.offer(id)?.version,
     settlingVersion: (id) => unshown.get(id)?.version ?? null,
-    folder: () => (shelf.isBroken('*') ? 'unreadable' : shelf.isReading('*') ? 'reading' : null),
+    folder: () =>
+      shelf.isBroken('*')
+        ? 'unreadable'
+        : shelf.isReading('*') || shelf.isWaiting()
+          ? 'reading'
+          : null,
     brokenGames: () => shelf.brokenGames(),
     brokenDetails: () =>
       shelf.brokenGames().map(({ id, mending }) => {

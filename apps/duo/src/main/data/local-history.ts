@@ -284,13 +284,7 @@ interface Known {
   readonly seenAt: string | null;
 }
 
-/** La plus récente d'abord, dans l'ordre de `all`; pour des séances réunies hors du disque. */
-export function bySession(entries: readonly HistoryEntry[], now = Date.now()): HistoryEntry[] {
-  return entries
-    .map((entry) => ({ entry, rank: rankOf({ entry, seenAt: null }, now) }))
-    .sort((a, b) => compareText(b.rank, a.rank) || compareText(a.entry.matchId, b.entry.matchId))
-    .map(({ entry }) => entry);
-}
+const PENDING_PREFIX = 'a-inscrire-';
 
 export class LocalHistory {
   /**
@@ -300,6 +294,8 @@ export class LocalHistory {
   private readonly loaded = new Map<string, Map<string, Known>>();
   /** Séances déjà lues d'une lecture incomplète: un seul fichier tenu ne fait pas tout relire. */
   private readonly readFiles = new Map<string, Known>();
+  /** Quand cette machine a inscrit chaque séance: le seul repère d'une séance aux dates impossibles. */
+  private readonly seenDates = new Map<string, string | null>();
   /** Fichiers tenus à la dernière lecture: la file des écritures ne patiente pas deux fois pour eux. */
   private readonly heldFiles = new Set<string>();
   /** Jeux dont un fichier, tenu par un autre programme, manquait à la dernière lecture. */
@@ -345,6 +341,7 @@ export class LocalHistory {
       backup: false,
     });
     this.readFiles.delete(file);
+    this.seenDates.set(entry.matchId, seenAt);
     (await this.load(entry.gameId)).set(entry.matchId, { entry, file, seenAt });
     return entry;
   }
@@ -451,6 +448,7 @@ export class LocalHistory {
       );
       for (const read of reads) {
         if (read?.entry.gameId !== gameId) continue;
+        this.seenDates.set(read.entry.matchId, read.seenAt);
         const same = found.get(read.entry.matchId);
         if (same === undefined) found.set(read.entry.matchId, read);
         else same.entry = mergeEntries(same.entry, read.entry);
@@ -468,6 +466,38 @@ export class LocalHistory {
     return found;
   }
 
+  private pendingFile(matchId: string): string {
+    return path.join(this.dir, 'historique-local', `${PENDING_PREFIX}${matchId}.json`);
+  }
+
+  /** Vraie fin que son fichier refuse: gardée à part, une par partie, jusqu'à son inscription. */
+  async keepPending(entry: HistoryEntry): Promise<void> {
+    // Hors schéma, elle ne se relirait jamais.
+    const checked = v.parse(HistoryEntrySchema, entry);
+    await writeFileSafe(this.pendingFile(checked.matchId), JSON.stringify(entryToFile(checked)), {
+      backup: false,
+    });
+  }
+
+  async dropPending(matchId: string): Promise<void> {
+    await removeFile(this.pendingFile(matchId));
+  }
+
+  /** Au lancement: les fins restées à part s'inscrivent; refusées encore, elles attendent le suivant. */
+  async recoverPending(): Promise<void> {
+    const root = path.join(this.dir, 'historique-local');
+    for (const name of await readdir(root).catch((): string[] => [])) {
+      if (!name.startsWith(PENDING_PREFIX) || !name.endsWith('.json')) continue;
+      const file = path.join(root, name);
+      const read = await readJsonSafe(file, EntryFileSchema).catch(() => null);
+      if (read?.status !== 'ok') continue;
+      await this.record(read.value.entry).then(
+        () => removeFile(file),
+        () => undefined,
+      );
+    }
+  }
+
   /** Le marqueur laissé par le dernier lancement a été lu, ou n'existe pas. */
   private liveRead = false;
 
@@ -482,6 +512,8 @@ export class LocalHistory {
   async keepLive(entry: HistoryEntry | null, settled = false): Promise<void> {
     // Celle d'avant la coupure n'a pas encore pu se lire: elle s'inscrit d'abord, jamais recouverte.
     // Même pour l'effacer: ce serait la perdre sans l'avoir inscrite.
+    // Hors schéma, il ne se relirait pas: celui d'avant vaut mieux.
+    if (entry !== null) v.parse(HistoryEntrySchema, entry);
     if (!this.liveRead) await this.recoverLive();
     await this.writeLive(entry, settled);
   }
@@ -548,6 +580,17 @@ export class LocalHistory {
           entries.push(read.value.entry);
     }
     return entries;
+  }
+
+  /** Dans l'ordre de `all`, pour des séances réunies hors du disque. */
+  order(entries: readonly HistoryEntry[], now = Date.now()): HistoryEntry[] {
+    return entries
+      .map((entry) => {
+        const seenAt = this.seenDates.get(entry.matchId) ?? null;
+        return { entry, rank: rankOf({ entry, seenAt }, now) };
+      })
+      .sort((a, b) => compareText(b.rank, a.rank) || compareText(a.entry.matchId, b.entry.matchId))
+      .map(({ entry }) => entry);
   }
 
   /** Une séance de ce jeu n'a pas pu se lire: `all` ne la rend pas encore. */

@@ -46,7 +46,7 @@ import type { GameStorageFiles } from './data/game-storage';
 import type { BrokenGame, MissingGame } from './games/library';
 import { PLAY_CLOCK, TIMINGS, type Timings } from './config/delais';
 import { HistorySync } from './data/history-sync';
-import { bySession, resultOf, type HistoryEntry, type LocalHistory } from './data/local-history';
+import { resultOf, type HistoryEntry, type LocalHistory } from './data/local-history';
 import {
   isNewer,
   type Card,
@@ -109,6 +109,7 @@ import {
   type MatchEnd,
   type SalonGame,
   type SalonState,
+  seenGame,
 } from './liaison/session-machine';
 import type { MenuPanel, SaveMoment, SaveStatus, StorageEntries } from '@duo/protocol';
 import { PLAYER_APPEARANCES } from '../shared/players';
@@ -124,6 +125,8 @@ const HISTORY_SHOWN = 3;
 /** Entrées de la fenêtre de tout l'historique, au plus. */
 const HISTORY_FULL = 500;
 /** Relectures d'une séance tenue par un autre programme, de plus en plus espacées. */
+const DUO_SEEK_MS = 60_000;
+const UNWRITTEN_RETRY_MS = 30_000;
 const HISTORY_RETRY_MS = 2000;
 const HISTORY_RETRY_MAX_MS = 60_000;
 /** Première version, après la 0.4.0 publiée, qui tient la même partie sur les deux ordinateurs. */
@@ -254,6 +257,8 @@ export interface AppUpdateControls {
   /** Ouvre le lien de l'installateur dans le navigateur par défaut. */
   download(): void;
   later(): void;
+  /** Relit tout de suite la version publiée: un salon l'attend. */
+  recheck?(): void;
 }
 
 export interface UpdateControls {
@@ -425,6 +430,7 @@ export class Platform {
   /** Jeu que l'autre ordinateur vient de dire abîmé: la raison de son départ, qui suit. */
   private peerBroken: string | null = null;
   private readonly unwritten = new Map<string, HistoryEntry>();
+  private unwrittenTimer: ReturnType<typeof setTimeout> | null = null;
   /** Résumés de fin qui attendent une écriture. */
   private readonly reports = new Set<Promise<void>>();
   /** Invité, partie finie: ce qu'on attend de l'hôte, et jusqu'à quand. */
@@ -459,7 +465,14 @@ export class Platform {
   private lastIdle = true;
   private lastFree = true;
   /** « C'est parti » retiré par l'installation de ce jeu: rendu si elle n'a rien changé. */
-  private readyAside: { readonly gameId: string; readonly version: string } | null = null;
+  private readyAside: {
+    readonly gameId: string;
+    readonly version: string;
+    /** Partie que ce « C'est parti » acceptait. */
+    readonly offer: string;
+  } | null = null;
+  /** Un salon attend un Duo plus récent: sa version publiée se relit chaque minute. */
+  private duoTimer: ReturnType<typeof setInterval> | null = null;
   private updates: UpdatesSnapshot = { check: { kind: 'never' }, games: new Map() };
   /** Résultat de la dernière recherche finie: une nouvelle ne dit encore rien. */
   private lastCheck: 'never' | 'ok' | 'unreachable' = 'never';
@@ -1221,7 +1234,11 @@ export class Platform {
       // Déjà dit « C'est parti »: l'arrivée de l'autre lancerait la partie au milieu de l'installation.
       const salon = this.salonView();
       if (salon?.game.id === id && salon.selfReady) {
-        this.readyAside = { gameId: id, version: this.gameVersion(id) ?? '' };
+        this.readyAside = {
+          gameId: id,
+          version: this.gameVersion(id) ?? '',
+          offer: this.offeredNow(),
+        };
         this.deps.liaison.setReady(false);
       }
     } else {
@@ -1241,8 +1258,16 @@ export class Platform {
     if (same && this.blockedByUpdate(id)) return;
     this.readyAside = null;
     if (!same || salon.versionGap !== null) return;
+    // Le oui valait pour la partie montrée alors: une autre se relit d'abord.
+    if (this.offeredNow() !== aside.offer) return;
     if (salon.role === 'host' && this.saveBlocks(salon)) return;
     this.deps.liaison.setReady(true);
+  }
+
+  /** Partie proposée au salon, telle que « C'est parti » l'accepte. */
+  private offeredNow(): string {
+    const game = this.active()?.session.salon?.game;
+    return game === undefined ? '' : JSON.stringify(seenGame(game));
   }
 
   announceNoArchive(name: string): void {
@@ -1458,7 +1483,9 @@ export class Platform {
         const free = this.mayReplaceGames();
         if (free && !this.lastFree) this.deps.onIdleChange(true);
         this.lastFree = free;
-        this.window?.publish(this.snapshot());
+        const state = this.snapshot();
+        this.window?.publish(state);
+        this.seekDuo(state.salon?.versionGap?.needsDuo === true);
         const { salon } = this.sessions.own;
         if (salon !== null) this.sync.saySlot(salon.game.id);
         this.applyLayer();
@@ -1468,6 +1495,19 @@ export class Platform {
         });
       }
     });
+  }
+
+  /** « Mets Duo à jour »: encore faut-il l'avoir trouvé, et la recherche ordinaire attend six heures. */
+  private seekDuo(wanted: boolean): void {
+    if (wanted === (this.duoTimer !== null)) return;
+    if (this.duoTimer !== null) clearInterval(this.duoTimer);
+    this.duoTimer = null;
+    if (!wanted || this.closing !== null) return;
+    this.deps.appUpdate?.recheck?.();
+    this.duoTimer = setInterval(() => {
+      if (this.appUpdate === null) this.deps.appUpdate?.recheck?.();
+    }, DUO_SEEK_MS);
+    this.duoTimer.unref();
   }
 
   async refreshSaveSummaries(): Promise<void> {
@@ -2255,7 +2295,10 @@ export class Platform {
     const missing =
       offered !== undefined &&
       this.lastCheck === 'ok' &&
-      (offered === null || compareVersions(offered, peerVersion) < 0);
+      (offered === null ||
+        compareVersions(offered, peerVersion) < 0 ||
+        // Le catalogue a dépassé la version d'en face: rien ne dit qu'elle, demande un autre Duo.
+        (offered !== peerVersion && this.deps.needsNewerDuo?.(salonGame.id) === true));
     const needsDuo = !missing && this.deps.needsNewerDuo?.(salonGame.id) === true;
     return {
       kind,
@@ -2835,8 +2878,6 @@ export class Platform {
       this.sayClock();
       void this.keepLive();
     }, this.timings.beatMs);
-    // Le marqueur va changer de partie: les fins qu'il gardait s'inscrivent d'abord.
-    for (const entry of this.unwritten.values()) this.writeHistory(entry);
     void this.keepLive();
   }
 
@@ -2858,6 +2899,7 @@ export class Platform {
 
   private async recoverAll(limitMs: number): Promise<void> {
     try {
+      void this.deps.history.recoverPending().catch(() => undefined);
       const known = this.settings.unsavedEnd?.matchId;
       await this.recoverUnsavedEnd();
       const live = await within(
@@ -3279,7 +3321,10 @@ export class Platform {
           const known = this.historyCache.get(gameId)?.entries ?? [];
           const seen = new Set(read.map((entry) => entry.matchId));
           const entries = this.deps.history.isPartial(gameId)
-            ? bySession([...read, ...known.filter((entry) => !seen.has(entry.matchId))])
+            ? this.deps.history.order([
+                ...read,
+                ...known.filter((entry) => !seen.has(entry.matchId)),
+              ])
             : read;
           this.historyCache.set(gameId, this.historyOf(entries));
         },
@@ -3406,20 +3451,38 @@ export class Platform {
     }
   }
 
+  /** Fins refusées par le disque: redemandées tant que Duo est ouvert, puis au lancement suivant. */
+  private retryUnwritten(): void {
+    if (this.unwrittenTimer !== null || this.closing !== null) return;
+    this.unwrittenTimer = setTimeout(() => {
+      this.unwrittenTimer = null;
+      for (const entry of [...this.unwritten.values()]) this.writeHistory(entry);
+    }, UNWRITTEN_RETRY_MS);
+    this.unwrittenTimer.unref();
+  }
+
   private writeHistory(entry: HistoryEntry): void {
     const write = this.deps.history.record(entry).then(
       async (stored) => {
-        this.unwritten.delete(entry.matchId);
+        if (this.unwritten.delete(entry.matchId))
+          await this.deps.history.dropPending(entry.matchId).catch(() => undefined);
         this.historySync.announce(stored);
         this.loadHistory(entry.gameId);
         // La vraie fin est inscrite: le marqueur ne doit plus la raconter autrement. Tant que le
         // résumé manque, il porte encore le dernier connu, au cas où tout s'arrête là.
-        if (this.running === null && this.unwritten.size === 0 && !this.reportPending(entry))
+        if (this.running === null && !this.reportPending(entry))
           await this.deps.history.keepLive(null).catch(() => undefined);
       },
       async (error: unknown) => {
         this.unwritten.set(entry.matchId, entry);
-        if (this.running === null) await this.deps.history.keepLive(entry).catch(() => undefined);
+        // Le marqueur ne garde qu'une partie, et la suivante le prendra: celle-ci a son propre fichier.
+        const kept = await this.deps.history.keepPending(entry).then(
+          () => true,
+          () => false,
+        );
+        if (kept && this.running === null)
+          await this.deps.history.keepLive(null).catch(() => undefined);
+        this.retryUnwritten();
         this.deps.journal.write('error', 'platform', 'history-write-failed', {
           game: entry.gameId,
           error: String(error),

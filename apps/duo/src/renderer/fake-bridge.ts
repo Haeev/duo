@@ -205,6 +205,13 @@ const BROKEN_WHY: Partial<Record<string, NonNullable<BrokenGameView['why']>>> = 
   'jeu-abime-introuvable': 'not-found',
 };
 
+const DUO_UPDATE: NonNullable<AppState['appUpdate']> = {
+  kind: 'download',
+  version: '0.6.0',
+  summary: 'Une version de Duo plus récente.',
+  file: 'Duo-Windows.exe',
+};
+
 const BLOCKED_WHY: Partial<Record<string, NonNullable<BlockedInvitationView['why']>>> = {
   'invitation-jeu-sans-place': 'disk-full',
   'invitation-jeu-tenu': 'held',
@@ -215,6 +222,7 @@ const BLOCKED_WHY: Partial<Record<string, NonNullable<BlockedInvitationView['why
 const UPDATE_WHY: Partial<Record<string, UpdateFailureReason>> = {
   'maj-disque-plein': 'disk-full',
   'maj-tenue': 'held',
+  'maj-lente': 'slow',
   'maj-refusee': 'refused',
   'maj-echec': 'other',
 };
@@ -289,7 +297,11 @@ function scenarioState(name: string | null): AppState {
     case 'maj-echec':
     case 'recente-abimee':
     case 'recente-abimee-attente':
-    case 'recente-abimee-en-route': {
+    case 'recente-abimee-en-route':
+    case 'recente-abimee-manquee':
+    case 'maj-acceptee':
+    case 'maj-acceptee-en-route':
+    case 'maj-lente': {
       const why = UPDATE_WHY[name];
       const game: GameSummary = name.startsWith('recente')
         ? {
@@ -300,19 +312,32 @@ function scenarioState(name: string | null): AppState {
                   newerView: { id: GAME.id, name: GAME.name, state: 'disk-full', update: null },
                 }
               : { newerBroken: 'mending' }),
+            ...(name === 'recente-abimee-manquee'
+              ? {
+                  update: {
+                    kind: 'failed',
+                    version: '1.1.0',
+                    playAnyway: false,
+                    cause: 'download',
+                  },
+                }
+              : {}),
             ...(name === 'recente-abimee-en-route'
               ? { update: { kind: 'downloading', version: '1.1.0', progress: 0.4 } }
               : {}),
           }
         : {
             ...GAME,
-            update: {
-              kind: 'failed',
-              version: '1.1.0',
-              playAnyway: false,
-              cause: why === undefined ? 'download' : 'install',
-              ...(why === undefined ? {} : { why }),
-            },
+            update:
+              name === 'maj-acceptee-en-route'
+                ? { kind: 'downloading', version: '1.1.0', progress: 0.4, playAnyway: true }
+                : {
+                    kind: 'failed',
+                    version: '1.1.0',
+                    playAnyway: name === 'maj-acceptee',
+                    cause: why === undefined || why === 'slow' ? 'download' : 'install',
+                    ...(why === undefined ? {} : { why }),
+                  },
           };
       return {
         ...BASE,
@@ -370,6 +395,7 @@ function scenarioState(name: string | null): AppState {
     case 'salon-versions-hors-ligne':
     case 'salon-versions-echec':
     case 'salon-versions-duo':
+    case 'salon-versions-duo-trouve':
     case 'salon-versions-tenue':
     case 'salon-versions-introuvable':
     case 'salon-versions-refus':
@@ -377,6 +403,7 @@ function scenarioState(name: string | null): AppState {
       return {
         ...BASE,
         updateCheck: { kind: name.endsWith('hors-ligne') ? 'unreachable' : 'ok' },
+        ...(name === 'salon-versions-duo-trouve' ? { appUpdate: DUO_UPDATE } : {}),
         salon: {
           ...SALON,
           ...(name === 'salon-versions-echec' || name.startsWith('salon-versions-refus')
@@ -403,7 +430,7 @@ function scenarioState(name: string | null): AppState {
                   kind: 'self-older',
                   peerVersion: '1.1.0',
                   selfVersion: '1.0.0',
-                  ...(name === 'salon-versions-duo' ? { needsDuo: true } : {}),
+                  ...(name.startsWith('salon-versions-duo') ? { needsDuo: true } : {}),
                   ...(name === 'salon-versions-tenue' ? { settling: true } : {}),
                   ...(name === 'salon-versions-introuvable' ? { notFound: true } : {}),
                 },
@@ -425,10 +452,11 @@ function scenarioState(name: string | null): AppState {
       };
     case 'jeux-illisibles':
     case 'jeux-en-lecture':
+    case 'jeux-illisibles-fourni':
       return {
         ...BASE,
-        games: [],
-        gamesFolder: name === 'jeux-illisibles' ? 'unreadable' : 'reading',
+        games: name === 'jeux-illisibles-fourni' ? [GAME] : [],
+        gamesFolder: name !== 'jeux-en-lecture' ? 'unreadable' : 'reading',
       };
     case 'jeu-trouve-abime':
       return {

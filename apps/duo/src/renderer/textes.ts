@@ -318,6 +318,9 @@ export const t = {
     /** Elle se remet, et le jeu attend: rien ne se joue pour l'instant. */
     recenteEnRoute: (game: string): string =>
       fr`Une version plus récente ${de(game)} est abîmée sur cet ordinateur : Duo la remet en place.`,
+    /** Le téléchargement a échoué: le bandeau dit pourquoi. */
+    recenteManquee: (game: string): string =>
+      fr`Une version plus récente ${de(game)} est abîmée sur cet ordinateur, et Duo n'a pas pu la remettre en place.`,
     repare: (game: string): string => fr`Duo répare ${game}…`,
     /** Dite à chaque état: c'est la première inquiétude. */
     sauvegardes: fr`Tes sauvegardes ne sont pas touchées.`,
@@ -360,6 +363,9 @@ export const t = {
   },
   /** Avis de nouvelle version de Duo (M-35, ADR 0011). */
   versionDuo: {
+    /** Au salon, quand le jeu d'en face demande un Duo plus récent. */
+    mettreAJour: 'Mettre Duo à jour',
+    cherche: fr`Duo cherche sa mise à jour. Il lui faut Internet.`,
     titre: (version: string): string => fr`Duo ${version} est disponible`,
     deuxOrdinateurs: fr`Installe-la par-dessus Duo sur les deux ordinateurs, pour continuer à jouer ensemble. Tes sauvegardes et tes jeux sont gardés.`,
     navigateur: fr`Le téléchargement s'ouvre dans ton navigateur.`,
