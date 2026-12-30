@@ -71,6 +71,24 @@ Merci de venir reposés.
 - Source : 13-densite §2.1 n° 03 ; 10 (« Écrits » : affiche « Réunion publique : le bruit de nuit ») ; 03 §5, L2 (salle des Tilleuls, salle des fêtes) ; 04 §2.8 (docteure Maury).
 - Proposition : le jour et l'heure (le 6 septembre 1991 est bien un vendredi), le lieu, l'avis annoncé de la docteure. Ni le nombre de plaintes ni la conclusion du rapport ne sont dits : ils restent la pièce n° 1 (05, A2.2).
 
+### C2. Affiche du dernier bal
+
+- Lieu : placette, à l'entrée de la rue (49,5 ; 150,5), objet `fete-affiche`.
+- Titre de la carte : « Bal de clôture ».
+
+```
+BAL DE CLÔTURE
+
+Kiosque des Tilleuls, 14 octobre 1987.
+La Lyre de Combe jouera jusqu'à la dernière valse.
+
+Apportez vos chaises.
+```
+
+- Ce que les joueurs apprennent : On dansait le jour même où la ligne a fermé (horaire du quai). La chaise seule de la place attend encore. Que la dernière valse n'a pas eu lieu, ils ne le comprendront qu'aux Tilleuls.
+- Source : 06 §1 (dernier bal de la saison, 14 octobre 1987) ; 04 §2.13 (Amédée Clairet et la Lyre) ; 03 §5, L1 (kiosque).
+- Texte choisi par le manager le 2026-12-30, parmi trois.
+
 ### D1. Panneau de la placette
 
 - Lieu : placette (28,5 ; 155,5), objet `placette-panneau`.
