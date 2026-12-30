@@ -265,7 +265,7 @@ describe('la friche du tunnel', () => {
     // KL02: un coteau boisé ferme le bord est, assez épais pour que la vue la plus
     // large, tournée vers l'est depuis le bord de la friche, n'atteigne pas le bout de la carte (KS01). De
     // biais (lacet de 45 ou 135 degrés), à 28 m, un coin de l'image le dépasse encore: derrière les arbres au sud, à nu
-    // au nord (y 67: pelouse, arête et ciel), en attendant que le rendu y sème le bois.
+    // au nord (y 67): le sol s'y prolonge au-delà de la carte.
     const plein = (x: number, y: number): boolean =>
       map.blocked.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
     for (let y = 62; y < 100; y++)

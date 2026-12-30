@@ -234,7 +234,8 @@ if __name__ == '__main__':
     # La semaine de la tranche 2: sept tournées, et deux tours des champs au printemps et en été (les bancs se remplissent en trois jours), un seul ensuite.
     c, s = soir(1, 1)
     c, s = c + GLANE, s + dehors[1]
-    miel = 2 * 2 * BONUS * PRIX['miel']  # deux bancs, deux pots, les deux joueurs au même banc
+    pots = FICHES['ressources/ruches.json']['loot'][0]['min']
+    miel = 2 * pots * BONUS * PRIX['miel']  # deux bancs, les deux joueurs au même banc
     semaine = {}
     for nom, plus, tours in (('printemps, été', miel, 2), ('automne, hiver', 0, 1)):
         cs, ss = (7 * c + tours * plus + 3 * 70) / 7, (7 * s + tours * dehors[2]) / 7

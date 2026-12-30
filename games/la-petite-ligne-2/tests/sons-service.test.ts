@@ -9,7 +9,7 @@ import type { GameEvent } from '../src/simulation/noyau/evenements';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { HAUTEFONTE, openHautefonte } from './aides-hautefonte';
 import { createBench, FAST } from './aides-machine-lente';
-import { brasserieAt, takeAprons } from './aides-midi';
+import { brasserieAt, brasserieOnly, takeAprons } from './aides-midi';
 import { playService } from './aides-service';
 
 const NOON = 720;
@@ -18,7 +18,7 @@ const { events: table } = loadTables();
 
 let content: Content;
 beforeAll(async () => {
-  content = await openHautefonte();
+  content = brasserieOnly(await openHautefonte());
 }, 30_000);
 
 /** Les sons du service que `player` entend pour ces événements, sans le préfixe de fichier. */

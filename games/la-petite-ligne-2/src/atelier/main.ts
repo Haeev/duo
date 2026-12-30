@@ -147,6 +147,8 @@ const ATELIER = {
     afterReload: 6,
     maxFrames: 240,
     maxMs: 30_000,
+    /** Vue figée: images données à l'horloge une fois tout chargé, toujours le même nombre. */
+    frozenFrames: 24,
     /** On rend la main au navigateur au moins tous les (ms): décodage des textures, messages. */
     yieldMs: 60,
   },
@@ -641,7 +643,7 @@ function witnessReport(scene: Scene, index: 0 | 1): WitnessReport {
 }
 
 /** Stabilise l'image (lieu construit, tuiles de la vue, fondus finis), trace les calques, la garde. */
-async function ready(): Promise<Diagnostic> {
+async function ready(frozen = false): Promise<Diagnostic> {
   working += 1;
   try {
     const started = performance.now();
@@ -656,12 +658,13 @@ async function ready(): Promise<Diagnostic> {
     placeStale = false;
     const alerts = scn.built.alerts.filter((alert) => !alert.startsWith('témoin '));
     const s = ATELIER.settle;
-    const need = reloaded ? s.afterReload : dirty ? s.minFrames : 1;
+    const need = frozen ? s.frozenFrames : reloaded ? s.afterReload : dirty ? s.minFrames : 1;
     let frames = 0;
     let calm = 0;
     let yielded = performance.now();
     for (;;) {
-      r.frame(frames === 0 ? 0 : s.dt);
+      // Figée, l'horloge attend que tout soit chargé: le nombre d'images d'ici là varie.
+      r.frame(frames === 0 || (frozen && calm === 0) ? 0 : s.dt);
       frames += 1;
       // Les fondus (décor devant la cible, lumières) durent moins qu'une image de stabilisation:
       // seuls font attendre le lieu pas encore construit et la mise en route étalée des programmes
@@ -671,7 +674,7 @@ async function ready(): Promise<Diagnostic> {
       const stats = r.stats();
       const busy = r.placeId() !== scn.open.place || !stats.warm || (stats.tiles?.pending ?? 0) > 0;
       calm = busy ? 0 : calm + 1;
-      if (frames >= need && calm >= Math.min(need, s.calmFrames)) break;
+      if (frames >= need && calm >= (frozen ? need : Math.min(need, s.calmFrames))) break;
       const now = performance.now();
       if (frames >= s.maxFrames || now - started > s.maxMs) {
         alerts.push(
@@ -1318,7 +1321,7 @@ async function see(
     interfaceWanted = options.interface === true;
     worldStale = true;
   }
-  const diagnostic = await ready();
+  const diagnostic = await ready(options.fige === true);
   await showInterface(interfaceWanted);
   return { diagnostic, image: capture(format) };
 }

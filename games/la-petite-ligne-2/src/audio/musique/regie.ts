@@ -407,8 +407,8 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     a === null || rankOf(b.id) < rankOf(a.id) ? b : a;
   let clock = 0;
 
-  /** Vrai: il part. */
-  function playJingle(id: string, own = true): boolean {
+  /** Vrai: il part, `late` secondes après son début s'il est pris en marche. */
+  function playJingle(id: string, own = true, late = 0): boolean {
     if (disposed) return false;
     const def = table.jingles[id];
     const buffer = jingles.get(id);
@@ -424,23 +424,27 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     const source = ctx.createBufferSource();
     source.buffer = buffer;
     const gain = ctx.createGain();
-    gain.gain.value = dbToGain(def.volumeDb + (own ? 0 : timing.otherPlayerDb));
+    const level = dbToGain(def.volumeDb + (own ? 0 : timing.otherPlayerDb));
+    gain.gain.value = late > 0 ? 0 : level;
+    // Pris au milieu d'une note, il entre sans claquer.
+    if (late > 0) gain.gain.setTargetAtTime(level, t, timing.resyncFadeSeconds / 3);
     source.connect(gain);
     gain.connect(jingleBus);
     source.onended = (): void => {
       source.disconnect();
       gain.disconnect();
     };
-    source.start(t);
+    source.start(t, late);
+    const left = def.seconds - late;
     // La musique recule sous le jingle (attaque rapide) et revient doucement à sa fin.
     duck.gain.cancelScheduledValues(t);
     duck.gain.setTargetAtTime(dbToGain(def.duckDb), t, 0.08);
-    duck.gain.setTargetAtTime(1, t + def.seconds, 0.6);
+    duck.gain.setTargetAtTime(1, t + left, 0.6);
     recent = {
       id,
       own,
       at: clock,
-      until: clock + def.seconds,
+      until: clock + left,
       fade: (seconds) => {
         const now = ctx.currentTime;
         gain.gain.setTargetAtTime(0, now, seconds / 3);
@@ -490,6 +494,18 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     if (told === 0 || told === staleTheme) return clock >= at + 2 * most;
     return options.sessionNow() / 1000 >= told;
   }
+  /** Heure de session (s) à l'image d'avant. */
+  let seenAt = Number.POSITIVE_INFINITY;
+  /**
+   * De combien (s) l'heure annoncée est passée pendant une image trop longue d'ici: l'autre machine,
+   * elle, était à l'heure. Un thème retenu par autre chose (coups, petit air) n'a rien manqué.
+   */
+  function missed(): number {
+    const told = hostTheme() ?? 0;
+    const late = options.sessionNow() / 1000 - told;
+    const froze = told > 0 && told !== staleTheme && seenAt < told;
+    return froze && late > timing.resyncSeconds ? late : 0;
+  }
   function countDark(dt: number): void {
     if (theme === null || lit() || hostTheme() !== undefined) {
       darkFor = 0;
@@ -528,9 +544,11 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     // Le thème passe après un petit air commencé: jamais deux mélodies à la fois.
     if (theme !== null && !paused() && themeDue(theme) && clock >= (recent?.until ?? 0)) {
       const { id } = theme;
+      const late = missed();
       theme = null;
-      // Un thème qui ne part pas (pas encore décodé) ne fait pas attendre la musique.
-      if (playJingle(id, true)) holdUntil = clock + timing.arrivalHoldSeconds;
+      // Un thème fini chez l'autre, ou pas encore décodé, ne part pas et ne fait pas attendre la musique.
+      if (late < (table.jingles[id]?.seconds ?? 0) && playJingle(id, true, late))
+        holdUntil = clock + Math.max(0, timing.arrivalHoldSeconds - late);
     }
   }
 
@@ -778,11 +796,13 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     tickClock += dt;
     // Les deux machines regardent aux mêmes instants de la session, sauf si son heure n'avance pas.
     const slot = Math.floor(options.sessionNow() / 1000 / timing.tickSeconds);
-    if (slot === tickSlot && tickClock < 2 * timing.tickSeconds) return;
-    tickSlot = slot;
-    const elapsed = tickClock;
-    tickClock = 0;
-    tick(elapsed);
+    if (slot !== tickSlot || tickClock >= 2 * timing.tickSeconds) {
+      tickSlot = slot;
+      const elapsed = tickClock;
+      tickClock = 0;
+      tick(elapsed);
+    }
+    seenAt = options.sessionNow() / 1000;
   }
 
   return {

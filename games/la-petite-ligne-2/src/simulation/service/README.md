@@ -2,18 +2,18 @@
 
 Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3. Deux postes reliés par un passe-plat: la **salle** voit les gens, la **cuisine** voit les papiers, on se parle.
 
-| Fichier                 | Rôle                                                                                                     |
-| ----------------------- | -------------------------------------------------------------------------------------------------------- |
-| `porte.ts`              | la porte (ADR 0031): le moteur se charge avec le lieu qui déclare `"systems": ["service"]`               |
-| `moteur.ts`             | le système de l'hôte: tabliers, arrivées, travaux, pourboires, échange de postes, fermeture              |
-| `lecture.ts`            | pur: heures, humeur, et `serviceView`: ce que CE poste a le droit de voir (rien d'autre ne va à l'écran) |
-| `offres.ts`, `visee.ts` | purs: ce que la touche d'action offre à ce poste devant chaque meuble, et le meuble visé                 |
-| `plats.ts`              | purs: poste, geste raccourci (celui de `cuisine/minijeu.ts`), ticket et vignette d'une recette `service` |
-| `briques.ts`            | brique `apron`: le crochet où l'on prend son poste                                                       |
-| `faits.ts`              | faits écrits: `services.<id>.faits`, `.jour`, `.servis`, `.record`, `.reussis`, `.cloche`, `.don-<don>`  |
-| `arrivees.ts`           | combien de clients viendront, et si le service compterait                                                |
-| `reglages.ts`           | toutes les durées et les parts, communes aux services                                                    |
-| `valider.ts`            | contrôles à l'entrée du lieu, avec le moteur: meubles, plats, clients, créneau, types pour les couverts  |
+| Fichier                 | Rôle                                                                                                                                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `porte.ts`              | la porte (ADR 0031): le moteur se charge avec le lieu qui déclare `"systems": ["service"]`                                                                                                                         |
+| `moteur.ts`             | le système de l'hôte: tabliers, arrivées, travaux, pourboires, échange de postes, fermeture                                                                                                                        |
+| `lecture.ts`            | pur: heures, humeur, et `serviceView`: ce que CE poste a le droit de voir (rien d'autre ne va à l'écran)                                                                                                           |
+| `offres.ts`, `visee.ts` | purs: ce que la touche d'action offre à ce poste devant chaque meuble, et le meuble visé                                                                                                                           |
+| `plats.ts`              | purs: poste, geste raccourci (celui de `cuisine/minijeu.ts`), ticket et vignette d'une recette `service`                                                                                                           |
+| `briques.ts`            | brique `apron`: le crochet où l'on prend son poste                                                                                                                                                                 |
+| `faits.ts`              | faits écrits: `services.<id>.faits`, `.jour`, `.servis`, `.record-<étoiles>`, `.reussis`, `.jouee`, `.reussie`, `.rates`, `.baisse` (proposition abaissée), `.suite` (réussites de suite), `.cloche`, `.don-<don>` |
+| `arrivees.ts`           | combien de clients viendront, et si le service compterait                                                                                                                                                          |
+| `reglages.ts`           | toutes les durées et les parts, communes aux services                                                                                                                                                              |
+| `valider.ts`            | contrôles à l'entrée du lieu, avec le moteur: meubles, plats, clients, créneau, types pour les couverts                                                                                                            |
 
 **Contrôle tardif**: `valider.ts` arrive avec le moteur, donc à l'entrée dans la ville. Sur la machine des joueurs, la partie `service` des plats communs (`commun/recettes`) et les crochets de tablier ne sont plus contrôlés avant; les essais, moteurs donnés d'avance, contrôlent toujours tout. Une fiche fausse ou un moteur absent tient le lieu fermé, avec son message (`tests/service-fiche-fausse.test.ts`).
 
@@ -30,7 +30,7 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 - **Trop tard pour réussir** (`arrivees.ts`, `trainingAt`): quand il viendrait moins de clients que le seuil, le bandeau des tabliers le dit avant. Ce service est un entraînement: ni réussi ni raté, il ne change pas la proposition, et la carte de fin ne reproche rien.
 - **Prime et record par étoile**: `prime` du niveau (centimes) s'ajoute aux pourboires d'un service réussi; `record-<étoiles>` garde le meilleur de chaque niveau.
 - **Ce que dit l'ouverture**: le mot du créneau (`hello` à midi, `lines.start` d'un autre créneau), puis l'annonce du niveau (`start`).
-- **Image au noir** (`voyage/noir.ts`): une partie reprise suspend le service tant qu'un joueur est au noir (12 s au plus). Ses échéances partent d'autant plus tard, l'heure de fermeture aussi (`held`); un appui attend (`service-held`).
+- **Image au noir** (`voyage/noir.ts`): une partie reprise suspend le service tant qu'un joueur est au noir (12 s au plus). Ses échéances partent d'autant plus tard, l'heure de fermeture aussi (`held`); un appui attend (`service-held`). Un travail commencé garde son geste et finit après; une note de cuisine rendue pendant ce temps compte, et le plat cuit quand le service reprend.
 - **Aide partagée**: prise en plein service, elle vaut pour les attentes à venir. Après deux ratés de suite, la carte de fin rappelle qu'elle existe.
 - **Heures**: on prend son tablier de 12 h à 13 h (`lastStart`), le soir de 19 h à 20 h. Pris tard, il reste moins de clients, et la part se compte sur les clients du niveau: voir « Trop tard pour réussir ».
 - **Besoins**: un joueur à bout (faim, sommeil) ne peut pas prendre un tablier, mais un service commencé va au bout. La visée du service passe avant le contrôle des besoins, exprès: personne ne reste bloqué en plein coup de feu.
@@ -84,7 +84,7 @@ Duo attentif, 28 graines par étoile, réflexion de 0,7 s entre deux gestes, mar
 | Étoiles | Clients | Tables | Tickets par minute | Servis (moyenne, pire) | Pourboires (moins, moyenne, plus) | Plus long temps mort (salle, cuisine) |
 | ------- | ------- | ------ | ------------------ | ---------------------- | --------------------------------- | ------------------------------------- |
 | 1       | 8       | 3      | 1,9                | 100 %, 100 %           | 6,00 €, 6,50 €, 7,00 €            | 8 s, 0 s                              |
-| 2       | 12      | 4      | 2,9                | 100 %, 100 %           | 6,95 €, 8,12 €, 9,15 €            | 0 s, 0 s                              |
+| 2       | 12      | 4      | 2,9                | 100 %, 100 %           | 7,15 €, 8,19 €, 9,25 €            | 0 s, 0 s                              |
 | 3       | 16      | 5      | 3,8                | 98 %, 94 %             | 9,40 €, 10,74 €, 12,10 €          | 0 s, 5 s                              |
 | 4       | 20      | 5      | 4,8                | 88 %, 80 %             | 10,25 €, 11,85 €, 13,75 €         | 0 s, 4 s                              |
 | 5       | 21      | 5      | 4,9                | 77 %, 67 %             | 7,05 €, 13,71 €, 17,25 €          | 0 s, 5 s                              |
@@ -94,12 +94,22 @@ Duo attentif, 28 graines par étoile, réflexion de 0,7 s entre deux gestes, mar
 - Mesuré le 2026-12-29: 28 graines à quatre et cinq étoiles, 14 à trois. À quatre et cinq étoiles, le duo note 97 % des commandes lui-même: les serveurs de trop ne sont qu'un filet. L'aide de patience, que les robots n'ont pas, est faite pour les duos plus lents.
 - Duos plus lents, 28 graines, part servie (moyenne, pire) et services réussis (75 % des clients). Le premier service se réussit toujours; les étoiles ne montent qu'avec des services réussis, un duo reste donc au niveau qu'il tient. Gardé en entier par `tests/longues/service-tenue.longue.ts`; `tests/service-tenue.test.ts` n'en joue que les 80 premières secondes.
 
-Deux étoiles est remesuré le 2026-12-30 à 12 clients au lieu de 14. À 14, un duo ordinaire (2 s entre deux gestes, sans aide) y réussissait 9 services sur 28, contre 21 à trois étoiles: la marche était à l'envers. À 12, il en réussit 25, et 28 à une étoile; le duo rapide n'attend toujours jamais. `tests/service-ordre-etoiles.test.ts` garde cet ordre. À trois étoiles, débutants et hésitants datent du 2026-12-29.
+Deux étoiles est remesuré le 2026-12-30 à 12 clients au lieu de 14. À 14, un duo ordinaire (2 s entre deux gestes, sans aide) y réussissait 9 services sur 28, contre 21 à trois étoiles: la marche était à l'envers. À 12, il en réussit 26, et 28 à une étoile; le duo rapide n'attend toujours jamais. `tests/service-ordre-etoiles.test.ts` garde cet ordre. À trois étoiles, débutants et hésitants datent du 2026-12-29.
+
+**L'écart entre deux arrivées à deux étoiles** passe de 16 à 18 s le 2026-12-30: avec 12 clients au lieu de 14, le dernier arrivait trop tôt. À 18 s, la fin calme tient dans la dernière demi-minute, celle où l'on range. Mesuré hors dépôt, 28 graines, sans aide, dans l'ordre duo attentif (0,7 s), lent (1,2 s), ordinaire (2 s):
+
+| Écart | Dernier client | Fin où plus personne n'attend | Services réussis sur 28 | Pourboires moyens      |
+| ----- | -------------- | ----------------------------- | ----------------------- | ---------------------- |
+| 16 s  | 167 s          | 39 s, 28 s, 8 s               | 28, 28, 25              | 8,12 €, 7,25 €, 5,44 € |
+| 18 s  | 187 s          | 25 s, 19 s, 3 s               | 28, 28, 26              | 8,19 €, 7,56 €, 5,72 € |
+| 20 s  | 207 s          | 8 s, 5 s, 0 s                 | 28, 28, 27              | 8,44 €, 7,65 €, 5,55 € |
+
+À 20 s, le duo attentif attend 3 s sans rien à faire.
 
 | Étoiles | Soigneux et lent (1,2 s) | Débutants (1,2 s, oublient des garnitures) | Hésitants (2 s, idem) |
 | ------- | ------------------------ | ------------------------------------------ | --------------------- |
 | 1       | 100 %, 88 %, 28 sur 28   | 91 %, 88 %, 10 sur 10                      | 84 %, 75 %, 14 sur 14 |
-| 2       | 98 %, 92 %, 28 sur 28    | 98 %, 92 %, 28 sur 28                      | 79 %, 58 %, 26 sur 28 |
+| 2       | 99 %, 92 %, 28 sur 28    | 98 %, 92 %, 28 sur 28                      | 80 %, 67 %, 26 sur 28 |
 | 3       | 96 %, 88 %, 28 sur 28    | 72 %, 63 %, 13 sur 28                      | non mesuré            |
 | 4       | 77 %, 70 %, 25 sur 28    | non mesuré                                 | non mesuré            |
 | 5       | 69 %, 52 %, 7 sur 28     | non mesuré                                 | non mesuré            |

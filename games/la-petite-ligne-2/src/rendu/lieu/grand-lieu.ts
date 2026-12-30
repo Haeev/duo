@@ -65,7 +65,7 @@ import {
   type LightSheet,
   type TradingHouse,
 } from './eclairage';
-import { type Footprint, KeepOut } from './emprises';
+import { doorstep, type Footprint, KeepOut } from './emprises';
 import { type LandmarkPose, landmarkPoses, layRuns, sortAvailable } from './files';
 import { layTrackBeds } from './lits-de-voie';
 import { RUN_SORTS } from './reglages-files';
@@ -348,6 +348,8 @@ export class TiledPlace {
   private maxStepMs = 0;
   /** Bascule du chemin de la végétation vue à la dernière image (`vegetationRevision`). */
   private pathSeen = vegetationRevision();
+  /** L'hiver vu à la dernière image: les arbres semés changent de forme avec lui. */
+  private winterSeen: boolean;
   /** Caméra de la vue, posée par le moteur: les maillages fusionnés ne dessinent que ce qu'elle voit. */
   readonly eye: Eye = { camera: null };
   /**
@@ -571,6 +573,7 @@ export class TiledPlace {
             wallTest(map),
           );
     this.plants = ink === null ? null : plants;
+    this.winterSeen = this.plants?.winter?.() === true;
     const kept: Footprint[] = [
       ...(runs?.footprints() ?? []),
       ...(beds?.footprints() ?? []),
@@ -589,7 +592,8 @@ export class TiledPlace {
       runs,
       beds,
       eye: this.eye,
-      // Rien ne se sème dans un meuble (un potager en est un), un repère ou un bâtiment.
+      // Rien ne se sème dans un meuble (un potager en est un), un repère ou un bâtiment, ni au
+      // pas d'une porte.
       keepOut:
         ink === null
           ? null
@@ -604,6 +608,9 @@ export class TiledPlace {
                   x1: rect.x + rect.w,
                   z1: rect.y + rect.h,
                 })),
+                ...Object.values(map.buildings ?? {}).flatMap(({ door }) =>
+                  door === null ? [] : [doorstep(door, settings.semis.doorstep)],
+                ),
               ],
               Math.max(...Object.values(settings.semis.clear)),
             ),
@@ -1271,6 +1278,7 @@ export class TiledPlace {
    */
   prepare(spots: readonly Spot[], viewRadius: number): boolean {
     this.primers.visible = true;
+    this.followPlants();
     const ready = this.readyFor;
     if (this.queue.length === 0 && ready?.spots === spots && ready.viewRadius === viewRadius)
       return false;
@@ -1325,10 +1333,7 @@ export class TiledPlace {
     this.ring.tilt(toCamera);
     const change = this.ring.update(x, y, viewRadius);
     for (const tile of change.unload) this.unload(tile);
-    if (this.pathSeen !== vegetationRevision()) {
-      this.pathSeen = vegetationRevision();
-      this.rebuildPlants();
-    }
+    this.followPlants();
     if (this.prepared.size > 0) this.takePrepared();
     for (const tile of change.load) {
       if (this.views.has(tile) || this.pending.has(tile)) continue;
@@ -1338,9 +1343,12 @@ export class TiledPlace {
     const busy = this.queue.length > 0;
     this.buildMs = 0;
     if (busy) {
-      // Ce que l'écran montre d'abord, d'un bloc (un trou sinon); le reste dans la limite de temps.
+      // Ce que l'écran montre d'abord, d'un bloc (un trou sinon); le reste dans la limite de temps:
+      // une tuile refaite garde l'ancienne à l'écran.
       const seen = new Set(
-        this.queue.filter((tile) => this.ring.sees(tile, x, y, viewRadius + SEEN_MARGIN)),
+        this.queue.filter(
+          (tile) => !this.views.has(tile) && this.ring.sees(tile, x, y, viewRadius + SEEN_MARGIN),
+        ),
       );
       const rank = (tile: number): number =>
         (seen.has(tile) ? 0 : 1e6) + this.ring.distance(tile, x, y);
@@ -1422,10 +1430,23 @@ export class TiledPlace {
   }
 
   /**
-   * Bascule du chemin de la végétation (outil de mesure): chaque tuile qui a de la végétation est
-   * refaite par le nouveau chemin; l'ancienne reste montrée jusqu'à ce que la nouvelle soit prête.
+   * Végétation à refaire: autre chemin (outil de mesure), ou l'hiver qui vient ou s'en va. Chaque
+   * tuile qui en a est refaite; l'ancienne reste montrée jusqu'à ce que la nouvelle soit prête.
    */
+  private followPlants(): void {
+    const winter = this.plants?.winter?.() === true;
+    if (this.pathSeen === vegetationRevision() && this.winterSeen === winter) return;
+    this.pathSeen = vegetationRevision();
+    this.winterSeen = winter;
+    this.rebuildPlants();
+  }
+
   private rebuildPlants(): void {
+    // Commencée avant: sa végétation serait celle d'avant.
+    for (const [tile, work] of this.pending) {
+      work.return(new TileView(tile));
+      this.pending.set(tile, buildTile(this.kit, tile));
+    }
     for (const [tile, view] of this.views) {
       if (view.path === null || this.pending.has(tile)) continue;
       this.pending.set(tile, buildTile(this.kit, tile));

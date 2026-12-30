@@ -3,8 +3,8 @@
 
 Usage: python3 -I ardoise.py     (vingt secondes; code 1 si un tirage n'a pas une solution et une seule)
 Chaque soir, le jeu tire l'ordre des quatre laitières (24), deux indices parmi quatre (6 paires), et la vache que
-désigne chacun (4 x 4): 2 304 soirs. Un ruban au cou, une fleur à l'oreille, de la paille sur le dos se voient; une cloche
-fêlée ne s'entend que du pré. Aucune bête du pré ne porte d'office l'un de ces signes: l'épreuve le refuse. L'ardoise
+désigne chacun (4 x 4): 2 304 soirs. Un ruban au cou, une fleur, de la paille sur le dos se voient; une cloche
+fêlée aussi, par trois traits d'encre à chaque tintement: aucun indice ne passe par le son seul. Aucune bête du pré ne porte d'office l'un de ces signes: l'épreuve le refuse. L'ardoise
 commence par « Des quatre laitières »: Comtesse et le veau n'en sont pas.
 La phrase se choisit parmi des modèles; un modèle n'est gardé que si, ce soir-là:
 - lu avec les deux indices sous les yeux, il ne laisse qu'un ordre possible, le bon;

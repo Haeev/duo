@@ -569,6 +569,12 @@ export const MeubleDehorsSchema = v.strictObject({
   when: v.exactOptional(v.array(Condition)),
   /** Nom court de la fête dont c'est le décor (contrôles et tableau de `plan.md`). */
   fete: v.exactOptional(Texte),
+  /**
+   * Le commerce dont c'est la marchandise ou l'étalage (genre d'une devanture:
+   * `src/rendu/lieu/devantures/<genre>.json`): devant sa vitrine il est à sa place, devant une autre
+   * il gêne (règle `vitrine` de `pnpm coherence`). Hors du jeu: rien n'en est fabriqué.
+   */
+  commerce: v.exactOptional(Id),
   jeu: v.exactOptional(Jeu),
 });
 export type MeubleDehors = v.InferOutput<typeof MeubleDehorsSchema>;

@@ -26,6 +26,9 @@ export async function buildCombe(extra: Record<string, unknown> = {}): Promise<C
   files[`lieux/${COMBE}/lieu.json`] = JSON.parse(
     readFileSync(path.join(dossierPlan(COMBE), '..', 'lieu-du-jeu.json'), 'utf8'),
   ) as unknown;
+  files[`lieux/${COMBE}/climat.json`] = JSON.parse(
+    readFileSync(path.join(dossierPlan(COMBE), '..', 'climat.json'), 'utf8'),
+  ) as unknown;
   Object.assign(files, extra);
   const content = loadContent(files);
   const place = content.places[COMBE];

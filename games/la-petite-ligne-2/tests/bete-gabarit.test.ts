@@ -179,6 +179,16 @@ describe('une bête est une fiche', () => {
     expect(v.safeParse(PropSchema, bete('fausse', { coat: { blanc: FOND } })).success).toBe(false);
   });
 
+  it('une bête que les joueurs pourraient poser est refusée, et la raison est dite (LB03)', () => {
+    const reason = (more: Record<string, unknown>): string | undefined =>
+      v.safeParse(PropSchema, bete('posable', { placeable: true, ...more })).issues?.[0].message;
+    expect(reason({ neverFades: true })).toMatch(/placeable/);
+    expect(reason({ coat: { [FOND]: '#38332F' } })).toMatch(/placeable/);
+    // Un meuble ordinaire se pose toujours; la même bête, non posable, se charge.
+    expect(reason({})).toBeUndefined();
+    expect(reason({ neverFades: true, placeable: false })).toBeUndefined();
+  });
+
   it('chaque robe livrée ne nomme que des teintes de son modèle', async () => {
     const dressed = Object.values(content.props).filter((prop) => prop.coat !== undefined);
     // Une faute de frappe ne se verrait pas: la bête garderait sans bruit la teinte du modèle.
