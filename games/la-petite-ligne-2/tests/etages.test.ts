@@ -1,11 +1,24 @@
 // Relief en étages (ADR 0028): la grille d'altitude tirée de `dehors/etages.json`, ses contrôles de
 // pente et de marches, et ce que le terrain cache à la caméra. Zone: Terminus et Grand-Rue.
-import { readFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
-import { calculerEtages, EtagesSchema, fautesLiaisons, type Etages } from '../outils/lieu/etages';
-import { dossierPlan } from '../outils/lieu/source';
+import {
+  type Assise,
+  assisesDe,
+  calculerEtages,
+  type Etages,
+  EtagesSchema,
+  fautesLiaisons,
+  type ReliefEtages,
+} from '../outils/lieu/etages';
+import { ErreurPlan, type PlanSource } from '../outils/lieu/schema';
+import { chargerContexte, dossierGabarit, dossierPlan, lirePlan } from '../outils/lieu/source';
+import { composer } from '../outils/lieu/composer';
+import { validerPlan } from '../outils/lieu/valider';
+import { planToMap } from '../outils/plan-vers-lieu';
 import { casesCachees } from '../outils/lieu/vue-etages';
 import {
   AltitudeField,
@@ -20,15 +33,13 @@ import { AltitudeSchema } from '../src/donnees/schemas/etages';
 
 const W = 160;
 const H = 224;
-const lire = (): Etages =>
-  v.parse(
-    EtagesSchema,
-    JSON.parse(
-      readFileSync(path.join(dossierPlan('combe-veilleuse'), 'dehors', 'etages.json'), 'utf8'),
-    ),
-  );
-const combe = lire();
-const relief = calculerEtages(combe, W, H);
+const plan = lirePlan(dossierPlan('combe-veilleuse'));
+if (plan.etages === undefined) throw new Error('Combe sans étages');
+const combe: Etages = plan.etages;
+const batiments = assisesDe(plan.batiments.batiments);
+const calculer = (source: Etages, assises: readonly Assise[] = batiments): ReliefEtages =>
+  calculerEtages(source, W, H, H, assises);
+const relief = calculer(combe);
 const field = new AltitudeField(relief.altitude, { width: W, height: H });
 const nature = (x: number, y: number): string | undefined => relief.natures[y * W + x];
 
@@ -53,9 +64,9 @@ describe('altitudes de Combe-Veilleuse', () => {
 
   it('aucun talus ne dépasse 35 degrés; ce qui est plus raide est un mur déclaré, bloqué', () => {
     expect(relief.penteTalus).toBeLessThanOrEqual(35);
-    expect([...relief.murs.keys()]).toEqual(['mur-de-la-grand-rue', 'mur-aval-de-la-rampe']);
+    expect([...relief.murs.keys()]).toEqual(combe.murs.map((m) => m.id));
     for (const height of relief.murs.values()) expect(height).toBeGreaterThan(0.7);
-    const sans = calculerEtages({ ...combe, murs: combe.murs.slice(1) }, W, H);
+    const sans = calculer({ ...combe, murs: combe.murs.slice(1) });
     expect(sans.fautes.join('\n')).toContain('sans mur déclaré');
   });
 
@@ -99,10 +110,113 @@ describe('altitudes de Combe-Veilleuse', () => {
   it('le terrain ne cache jamais un personnage en entier, à aucun des 24 angles et zooms', () => {
     const taille = { largeur: W, hauteur: H };
     const marche = (x: number, y: number): boolean =>
-      !['talus', 'mur'].includes(nature(x, y) ?? '');
+      !['talus', 'mur', 'assise'].includes(nature(x, y) ?? '');
     expect(casesCachees(relief, taille, marche, undefined, 1.6)).toEqual([]);
     // Au buste, trois cases de la rampe, au plus près et la caméra plein aval.
     expect(casesCachees(relief, taille, marche).length).toBeLessThanOrEqual(3);
+  });
+});
+
+describe('un plan en pente refusé en clair', () => {
+  const ctx = chargerContexte('combe-veilleuse');
+  /** Les fautes dites pour ce plan retouché, vide s'il passe. */
+  function fautes(edit: (p: PlanSource) => PlanSource): string {
+    try {
+      validerPlan(edit(plan), ctx);
+    } catch (error) {
+      if (error instanceof ErreurPlan) return error.fautes.join('\n');
+      throw error;
+    }
+    return '';
+  }
+
+  it('un bâtiment garde son sol à plat: la remise n’est plus percée par le talus', () => {
+    expect(fautes((p) => p)).toBe('');
+    for (const [id, { depasse }] of relief.planchers) expect(depasse, id).toBeLessThan(0.05);
+    expect(relief.planchers.size).toBe(batiments.length);
+    // Un étage voisin plus haut mord sur l'emprise: refusé, avec la hauteur.
+    const mordu = calculer(combe, [
+      ...batiments,
+      { id: 'cabane', rect: [38, 163, 6, 8], porte: [38, 165] },
+    ]);
+    expect(mordu.fautes.join('\n')).toMatch(/plus raides|cabane/);
+    const perdue = calculer(combe, [
+      ...batiments,
+      { id: 'grange', rect: [60, 178, 4, 3], porte: [62, 178] },
+    ]);
+    expect(perdue.fautes.join('\n')).toContain('« grange »: sa porte ne donne sur aucun étage');
+  });
+
+  const sansEtages = (p: PlanSource): PlanSource => {
+    const plat: { etages?: Etages } & PlanSource = { ...p };
+    delete plat.etages;
+    return plat;
+  };
+
+  it('un escalier sans arête, une arête sans escalier, une largeur qui diffère', () => {
+    const aretes = (edit: (e: PlanSource['chemins']['aretes'][number]) => object | null) =>
+      fautes((p) => ({
+        ...p,
+        chemins: {
+          ...p.chemins,
+          aretes: p.chemins.aretes.flatMap((e) => {
+            const kept = e.classe === 'escalier' ? edit(e) : e;
+            return kept === null ? [] : [kept as typeof e];
+          }),
+        },
+      }));
+    expect(aretes(() => null)).toContain('aucune arête de classe « escalier »');
+    expect(aretes((e) => ({ ...e, largeur: 3 }))).toContain('largeur 3');
+    expect(fautes(sansEtages)).toContain('sans escalier à ses bouts');
+  });
+
+  it('un arbre ou un meuble plein dans les marches', () => {
+    const arbre = { id: 'intrus', type: 'tilleul', x: 42, y: 175, pourquoi: 'essai' };
+    const dit = fautes((p) => ({
+      ...p,
+      nature: { ...p.nature, arbres: [...p.nature.arbres, arbre] },
+    }));
+    expect(dit).toContain('« intrus » est posé dans les marches de « escalier-a »');
+  });
+
+  it('une limite d’acte ne plante aucune haie dans la pente ni dans les murs', () => {
+    const [bas, haut] = [plan.zones.zones.terminus, plan.zones.zones['grand-rue']];
+    if (bas === undefined || haut === undefined) throw new Error('zones');
+    const zones = { ...plan.zones, zones: { terminus: bas, 'grand-rue': { ...haut, acte: 2 } } };
+    const { map } = planToMap(composer({ ...plan, zones }, ctx), { place: 'essai', annex: 16 });
+    const { legend, runs } = map.terrain as { legend: string[]; runs: number[] };
+    const cells = runs.flatMap((code, k) =>
+      k % 2 === 0 ? new Array<string>(runs[k + 1] ?? 0).fill(legend[code] ?? '') : [],
+    );
+    const haies = cells.flatMap((name, i) => (name === 'lisiere' ? [relief.natures[i]] : []));
+    expect(haies.length).toBeGreaterThan(0);
+    expect(haies.filter((n) => n === 'talus' || n === 'mur')).toEqual([]);
+  });
+
+  it('un nom de fichier mal écrit dans dehors/, une valeur hors bornes', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'duo-etages-'));
+    try {
+      cpSync(dossierGabarit(), dir, { recursive: true });
+      expect(lirePlan(dir).etages).toBeUndefined();
+      writeFileSync(path.join(dir, 'dehors', 'etage.json'), '{}');
+      expect(() => lirePlan(dir)).toThrow(/dehors\/etage\.json: fichier inconnu/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+    const dit = (edit: object): string =>
+      v
+        .safeParse(EtagesSchema, { ...combe, ...edit })
+        .issues?.map((i) => i.message)
+        .join() ?? '';
+    expect(dit({ talus: { ...combe.talus, pente: 2 } })).toBe('2: entre 0.2 et 0.7 attendu');
+    expect(dit({ murs: [{ ...combe.murs[0], pts: [[0, 0]] }] })).toBe('deux points au moins');
+  });
+
+  it('le gabarit commenté passe tel quel', () => {
+    const file = path.join(dossierGabarit(), 'etages.jsonc');
+    const text = readFileSync(file, 'utf8').replace(/^\s*\/\/.*$/gm, '');
+    const gabarit = v.parse(EtagesSchema, JSON.parse(text));
+    expect(calculerEtages(gabarit, 64, 40).fautes).toEqual([]);
   });
 });
 

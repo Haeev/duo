@@ -58,6 +58,20 @@ export function lirePlan(dossier: string): PlanSource {
       fichier.chemin,
     );
   const lieu = lire(FICHIERS.lieu);
+  // Un nom de fichier mal écrit (`etage.json`) ne se perd pas en silence.
+  const connus = new Set<string>([
+    FICHIER_ETAGES.chemin,
+    ...Object.values(FICHIERS).map(({ chemin }) => chemin),
+  ]);
+  const inconnus = fichiersJson(path.join(dossier, 'dehors'))
+    .map((name) => `dehors/${name}`)
+    .filter((chemin) => !connus.has(chemin));
+  if (inconnus.length > 0)
+    throw new ErreurPlan(
+      inconnus.map(
+        (chemin) => `${chemin}: fichier inconnu (attendus: ${[...connus].sort().join(', ')})`,
+      ),
+    );
   const interieurs: Record<string, Interieur> = {};
   for (const id of lieu.interieurs) {
     const chemin = cheminInterieur(id);
