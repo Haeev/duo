@@ -1,10 +1,17 @@
 /**
- * Le contrôle d'un lieu: ni son plan ni ses logements ne citent un meuble ou une ressource réservés
+ * Le contrôle d'un lieu: ni son plan, ni ses logements, ni les autres sources d'un lieu à lots ne citent un meuble ou une ressource réservés
  * au lot d'un autre (la règle: `citations.ts`, la même que celle de la fabrication du jeu).
  */
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { citationsDe, direQuoiFaire, horsDe, lireJson, reservesDuPaquet } from './citations.ts';
+import {
+  citationsDe,
+  direQuoiFaire,
+  horsDe,
+  lireJson,
+  reservesDuPaquet,
+  sourcesHorsPlan,
+} from './citations.ts';
 import { cheminInterieur, FICHIERS, type CleFichier, type PlanSource } from './schema.ts';
 import { PAQUET } from './source.ts';
 
@@ -23,6 +30,10 @@ export function fautesReserves(src: PlanSource, paquet: string = PAQUET): string
     ...(existsSync(logements) ? readdirSync(logements).sort() : [])
       .filter((nom) => nom.endsWith('.json'))
       .map((nom) => [`logements/${nom}`, () => lireJson(path.join(logements, nom))] as const),
+    ...sourcesHorsPlan(paquet, src.lieu.id).map(
+      (nom) =>
+        [nom, () => lireJson(path.join(paquet, 'donnees-src', 'lieux', src.lieu.id, nom))] as const,
+    ),
   ];
   for (const [fichier, lire] of lus)
     try {

@@ -13,6 +13,12 @@ export const IdSchema = v.pipe(
   ),
 );
 export type Id = v.InferOutput<typeof IdSchema>;
+/**
+ * Le même, là où il nomme un objet de sac (`commun/objets`) ou un meuble (`commun/meubles`). Rien ne
+ * change à la lecture; `tests/champs-nommes.test.ts` en tire les champs que lit la règle des réserves.
+ */
+export const ItemIdSchema = v.pipe(IdSchema);
+export const PropIdSchema = v.pipe(IdSchema);
 
 export const FiniteSchema = v.pipe(v.number(), v.finite());
 export const IntSchema = v.pipe(v.number(), v.integer());

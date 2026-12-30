@@ -87,6 +87,7 @@ import {
   standingSpot,
 } from './catalogue';
 import { keepSaved, readSaved, reasonQuestion } from './enregistre';
+import { creerVeille } from './veille';
 import { findPlaces } from './places';
 import { drawLegend, drawTitle, PLANCHE, plancheViews, type Slot } from './planche';
 import {
@@ -1853,9 +1854,6 @@ function replay(
   contentChanged();
   return {
     tombees: result.dropped,
-    oubliees: result.dropped.map(
-      ({ op, why }) => `${op.op} ${op.op === 'poser' ? op.objet.id : op.id} (${why})`,
-    ),
   };
 }
 window.atelierPilote = {
@@ -1974,7 +1972,7 @@ function refreshPanel(): void {
       : `Glisser l’objet: le déplacer (aimanté). R: tourner (Maj + R: dans l’autre sens). Suppr: retirer. Ctrl + Z: annuler. Échap: désélectionner.\n${JSON.stringify(sheet(ensureWorld(), chosen), null, 1)}`;
 
   const pending = document.createElement('p');
-  pending.textContent = `${String(operations.length)} opération(s) en attente. ${saveStatus}`;
+  pending.textContent = `${String(operations.length)} opération(s) en attente. ${saveStatus}${sessionNote === null ? '' : ` ${sessionNote}`}`;
   const editing = block(
     'Édition',
     pending,
@@ -2006,6 +2004,9 @@ function refreshPanel(): void {
   );
 }
 
+/** Ce que la session dit de cette page: branche, opérations gardées, session éteinte. */
+let sessionNote: string | null = null;
+
 /** Ce que le dernier enregistrement a dit (panneau). */
 let saveStatus = readSaved(window.sessionStorage);
 
@@ -2026,7 +2027,7 @@ async function saveFromPage(malgre?: string): Promise<void> {
     const response = await fetch(SAVE_ROUTE, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ operations, ...(malgre === undefined ? {} : { malgre }) }),
+      body: JSON.stringify({ page: PAGE, operations, ...(malgre === undefined ? {} : { malgre }) }),
     });
     if (response.status === 404) {
       saveStatus = 'Enregistrer passe par la session: ouvre la page par « pnpm atelier page ».';
@@ -2062,6 +2063,7 @@ async function saveFromPage(malgre?: string): Promise<void> {
         'lieu',
         space.interior === null ? space.place : `${space.place}/${space.interior}`,
       );
+    operations = [];
     window.location.search = `?${params.toString()}`;
     return;
   } else if (result.raison === 'controle') {
@@ -2074,6 +2076,50 @@ async function saveFromPage(malgre?: string): Promise<void> {
   } else saveStatus = `Refusé: ${(result.fautes ?? []).join(' ; ')}`;
   refreshPanel();
 }
+
+/** Cette page, et celle que l'onglet montrait avant un rechargement: la session garde leurs opérations. */
+const PAGE = crypto.randomUUID();
+
+/** Se signale à la session, lui confie les opérations, et retient l'onglet qu'on fermerait trop tôt. */
+function watchOver(): void {
+  const before = window.sessionStorage.getItem(PAGE_KEY);
+  window.sessionStorage.setItem(PAGE_KEY, PAGE);
+  const veille = creerVeille({
+    page: PAGE,
+    avant: before,
+    async envoyer(corps) {
+      const response = await fetch(PAGE_ROUTE, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(corps),
+      });
+      return response.ok ? ((await response.json()) as unknown) : null;
+    },
+    operations: () => operations,
+    rejouer(list) {
+      replay(list);
+      refreshPanel();
+    },
+    demander: (question) => window.confirm(question),
+    dire(avis) {
+      if (avis === sessionNote) return;
+      sessionNote = avis;
+      refreshPanel();
+    },
+    maintenant: () => performance.now(),
+  });
+  void veille.battre();
+  window.setInterval(() => void veille.battre(), 1000);
+  window.addEventListener('pagehide', () => {
+    const last = veille.adieu();
+    if (last !== null) navigator.sendBeacon(PAGE_ROUTE, JSON.stringify(last));
+  });
+  window.addEventListener('beforeunload', (event) => {
+    if (operations.length > 0) event.preventDefault();
+  });
+}
+const PAGE_KEY = 'atelier-page';
+const PAGE_ROUTE = '/__atelier/page';
 
 /** Adresse de l'enregistrement, servie par la session (`outils/atelier/serveur.ts`). */
 const SAVE_ROUTE = '/__atelier/enregistrer';
@@ -2285,6 +2331,7 @@ if (PILOT) {
         refreshPanel();
       }
     }
+    watchOver();
     requestAnimationFrame(loop);
   });
 }
