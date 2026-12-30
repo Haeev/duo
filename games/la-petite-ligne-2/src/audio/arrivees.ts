@@ -32,6 +32,13 @@ const IN_PLACES: ReadonlyMap<string, (content: Content, place: PlaceContent) => 
 /** Les noms que `system` peut prendre. */
 export const lateSystems = (): readonly string[] => [...PLACE_SYSTEMS.keys(), ...IN_PLACES.keys()];
 
+/** Ses sons servent-ils dans ce lieu-ci ? */
+export function systemAt(id: string, content: Content, place: string): boolean {
+  const here = content.places[place];
+  if (here === undefined) return false;
+  return here.def.systems?.includes(id) === true || IN_PLACES.get(id)?.(content, here) === true;
+}
+
 /** Ce système est-il là ? Un nom inconnu (faute déjà dite) charge son son plutôt que de le taire. */
 export function systemHere(id: string, content: Content): boolean {
   const door = PLACE_SYSTEMS.get(id);

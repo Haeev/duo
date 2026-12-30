@@ -2,9 +2,10 @@
 // jamais muets là où on peut les entendre.
 import { statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { lateSystems, systemHere } from '../src/audio/arrivees';
 import { createAudioEngine, type AudioEngineOptions } from '../src/audio/moteur';
+import { LISTENING } from '../src/audio/musique/contexte';
 import type { EventRule } from '../src/audio/schemas';
 import { crossProblems, loadTables } from '../src/audio/table';
 import type { Content } from '../src/donnees/charger';
@@ -93,7 +94,11 @@ describe('déclaration des sons tardifs', () => {
 
 describe('chargement', () => {
   /** Le moteur du son sur ce contenu, et les fichiers qu'il a demandés. */
-  function engineOn(shown: Content): {
+  function engineOn(
+    shown: Content,
+    place: string | null = null,
+    decode: Promise<unknown> = Promise.resolve(),
+  ): {
     asked: string[];
     engine: ReturnType<typeof createAudioEngine>;
   } {
@@ -103,7 +108,7 @@ describe('chargement', () => {
       view: {
         content: shown,
         localIndex: () => 0,
-        world: () => null,
+        world: () => (place === null ? null : { common: { place } }),
         aim: () => null,
         onEvent: () => () => undefined,
       } as unknown as AudioEngineOptions['view'],
@@ -113,7 +118,7 @@ describe('chargement', () => {
       cameraYaw: () => 0,
       load: (url) => {
         asked.push(url);
-        return Promise.resolve({ duration: 1 } as AudioBuffer);
+        return decode.then(() => ({ duration: 1 }) as AudioBuffer);
       },
     });
     return { asked, engine };
@@ -144,6 +149,44 @@ describe('chargement', () => {
     expect(new Set(late)).toEqual(street);
     expect(late).toHaveLength(street.size);
     engine.dispose();
+  }, 60_000);
+
+  it('partie reprise à Hautefonte: ses sons sont décodés avant la première image', async () => {
+    const town = await openHautefonte();
+    const gate = { open: (): void => undefined };
+    const decode = new Promise<void>((resolve) => (gate.open = resolve));
+    const { asked, engine } = engineOn(town, 'hautefonte', decode);
+    expect(new Set(asked.filter((file) => street.has(file)))).toEqual(street);
+    let open = false;
+    const opening = engine.readyToOpen().then(() => (open = true));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(open).toBe(false);
+    gate.open();
+    await opening;
+    expect(engine.stats().loaded).toBeGreaterThanOrEqual(street.size);
+    engine.dispose();
+  }, 60_000);
+
+  it('fichiers qui n’arrivent pas: la partie s’ouvre quand même, à la borne', async () => {
+    const town = await openHautefonte();
+    vi.useFakeTimers();
+    const { engine } = engineOn(town, 'hautefonte', new Promise(() => undefined));
+    let open = false;
+    void engine.readyToOpen().then(() => (open = true));
+    await vi.advanceTimersByTimeAsync(LISTENING.table.townWaitSeconds * 1000 - 1);
+    expect(open).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(open).toBe(true);
+    vi.useRealTimers();
+    engine.dispose();
+  }, 60_000);
+
+  it('partie à Aubrune, ville déjà visitée ou non: aucune attente de plus', async () => {
+    for (const shown of [content, await openHautefonte()]) {
+      const { engine } = engineOn(shown, 'aubrune', new Promise(() => undefined));
+      await engine.readyToOpen();
+      engine.dispose();
+    }
   }, 60_000);
 
   it('ce qui quitte le lancement se mesure en octets', () => {

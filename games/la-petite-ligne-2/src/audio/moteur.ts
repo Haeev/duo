@@ -13,7 +13,7 @@ import type { RandomSource } from '@duo/sdk/sim';
 import type { GameView } from '../session';
 import type { BabbleInfo } from '../interface/dialogue';
 import type { GameEvent } from '../simulation/noyau/evenements';
-import { systemHere } from './arrivees';
+import { systemAt, systemHere } from './arrivees';
 import { aboardLayer, layerGains, onlyLayer } from './ambiance';
 import { Babbler } from './babil';
 import { dbToGain, place, type Placement } from './espace';
@@ -25,7 +25,7 @@ import { heldPick, heldValue, JointTracker, type JointHit } from './tenus';
 import { CATEGORIES, type Category, type SoundDef } from './schemas';
 import type { AudioTables } from './table';
 import { generalVolumeOf } from './general';
-import { Whereabouts } from './musique/contexte';
+import { LISTENING, Whereabouts } from './musique/contexte';
 import { changedFields, keepFields } from '../plateforme/champs-valides';
 
 /** Ce que le moteur demande à la plateforme audio (le module `audio` du SDK le fournit). */
@@ -67,8 +67,13 @@ export interface AudioEngine {
     readonly missing: readonly string[];
     readonly voices: number;
   };
-  /** Résolu quand les fichiers de départ sont décodés. */
+  /** Résolu quand les fichiers de départ sont décodés, ceux des villes déjà là compris. */
   ready(): Promise<void>;
+  /**
+   * À attendre avant la première image: partie reprise en ville, le premier geste n'y est pas muet.
+   * Borné par `townWaitSeconds` (`donnees/ecoute.json`); ailleurs, résolu tout de suite.
+   */
+  readyToOpen(): Promise<void>;
   dispose(): void;
 }
 
@@ -155,13 +160,18 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
   const loading = fetchAll(wanted);
 
   /** Les sons tardifs dont le système vient d'arriver. */
-  function fetchLate(): void {
+  function fetchLate(): Promise<void> {
+    const coming: Promise<void>[] = [];
     for (const [system, files] of late) {
       if (!systemHere(system, view.content)) continue;
       late.delete(system);
-      void fetchAll(files);
+      coming.push(fetchAll(files));
     }
+    return Promise.all(coming).then(() => undefined);
   }
+  /** Partie reprise: les lieux déjà là n'attendent pas la première image. */
+  const townSounds = fetchLate();
+  const lateSystems = new Set(Object.values(tables.sounds).flatMap(({ system }) => system ?? []));
 
   // --- Lecture ----------------------------------------------------------------------------
   const pool = new VoicePool(tables.tuning.maxVoices);
@@ -472,7 +482,7 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     if (disposed) return;
     const world = view.world();
     const local = view.localIndex();
-    if (late.size > 0) fetchLate();
+    if (late.size > 0) void fetchLate();
     updateHeld(world);
     if (world === null || local === null) return;
     if (world.common.phase === 'day') {
@@ -520,7 +530,22 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
       keepFields(storage, tables.tuning.storageKey, changed);
     },
     stats: () => ({ loaded: buffers.size, missing, voices: active.size }),
-    ready: () => loading,
+    ready: () => Promise.all([loading, townSounds]).then(() => undefined),
+    async readyToOpen() {
+      const place = view.world()?.common.place;
+      if (place === undefined) return;
+      if (![...lateSystems].some((system) => systemAt(system, view.content, place))) return;
+      const wait = LISTENING.table.townWaitSeconds;
+      const first = await Promise.race([
+        townSounds.then(() => true),
+        new Promise<boolean>((resolve) => {
+          setTimeout(() => {
+            resolve(false);
+          }, wait * 1000);
+        }),
+      ]);
+      if (!first) warn(`audio: sons de la ville pas prêts après ${String(wait)} s`);
+    },
     dispose() {
       disposed = true;
       unsubscribe();

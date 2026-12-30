@@ -2,6 +2,8 @@
 // IS01, IS04 à IS06, VE02 à VE06, IQ01).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import listening from '../src/audio/donnees/ecoute.json';
+import { readListening } from '../src/audio/musique/contexte';
 import { loadMusicTable } from '../src/audio/musique/table';
 import { crossProblems, loadTables } from '../src/audio/table';
 import type { WorldState } from '../src/etat/monde';
@@ -356,6 +358,136 @@ describe('le thème d’arrivée sur deux machines (VE02, VE03, VE06)', () => {
     expect(themes(duo.host)).toHaveLength(1);
     for (const heard of [duo.host, duo.guest]) heard.dispose();
   }, 60_000);
+});
+
+describe('relecture de la fournée 76 (RF02, RF04, RF05, RF07, RF08)', () => {
+  /** Une gare d'essai, deux machines, l'histoire emmène le duo à la halte; rend au milieu du trajet. */
+  async function onTheWay(): Promise<Pair> {
+    const sim = newSim(content);
+    const { world } = sim;
+    Object.assign(world.common, { place: 'essai-gare', phase: 'day', weather: 'clear', day: 3 });
+    world.minutes = 10 * 60;
+    world.progress.opened = ['essai-gare', 'essai-halte'];
+    const duo = await pair(sim);
+    await duo.live(8);
+    world.common.story = {
+      tracked: [null, null],
+      scene: null,
+      queue: [],
+      departure: { to: 'essai-halte', since: world.tick, ending: null },
+    };
+    for (let i = 0; i < 100 && world.common.phase !== 'travel'; i++) await duo.live(0.1);
+    const loaded = { type: 'place_loaded', place: 'essai-halte' } as const;
+    await duo.live(0.1, () => ({ host: [loaded], guest: [loaded] }));
+    await duo.live(4);
+    expect(world.common.phase).toBe('travel');
+    return duo;
+  }
+
+  it('invité relancé pendant un vrai trajet: freinage, puis thème, puis musique, comme l’hôte (RF05)', async () => {
+    const duo = await onTheWay();
+    const { sim } = duo.bench;
+    duo.bench.pause();
+    await duo.relaunch();
+    await duo.live(3);
+    duo.bench.back();
+    const loaded = { type: 'place_loaded', place: 'essai-halte' } as const;
+    await duo.live(0.1, () => ({ host: [], guest: [loaded] }));
+    for (let i = 0; i < 200 && sim.world.common.phase === 'travel'; i++) await duo.live(0.1);
+    const { host, guest } = duo;
+    const landed = [host, guest].map((one) => one.clock());
+    await duo.live(5);
+    expect(guest.director.state().track).toBeNull();
+    await duo.live(11);
+    const [a, b] = [host, guest].map(
+      (one, i) => (one.heard(THEME).at(-1)?.from ?? 0) - (landed[i] ?? 0),
+    );
+    expect(guest.heard(THEME)).toHaveLength(1);
+    expect(guest.heard(BRAKE)).toHaveLength(1);
+    expect(b).toBeGreaterThan(timing.trainStopSeconds - 0.6);
+    expect(Math.abs((a ?? 0) - (b ?? 0))).toBeLessThan(1);
+    expect(guest.director.state().track).toBe(host.director.state().track);
+    for (const one of [host, guest]) one.dispose();
+  }, 60_000);
+
+  it('un air écouté au carnet pendant le trajet se tait à la descente (RF07)', async () => {
+    const world = at('aubrune', 600);
+    world.common.phase = 'travel';
+    const heard = await ears(content, () => world);
+    await heard.frames(1);
+    expect(heard.director.listen('air-marche-de-la-halte')).toBe(true);
+    await heard.frames(1);
+    world.common.phase = 'arrival';
+    const landed = heard.clock();
+    await heard.frames(1);
+    expect(heard.director.listening()).toBeNull();
+    const air = heard.parts.filter(({ file }) => file.includes('air-marche-de-la-halte'));
+    expect(air).toHaveLength(2);
+    for (const { to } of air) expect(to ?? Infinity).toBeLessThan(landed + 2);
+    heard.dispose();
+  });
+
+  it('wagon à l’arrêt, le lendemain encore: ni musique ni roulement (RF04)', async () => {
+    const world = at('train-de-nuit', 361);
+    const { day } = world.common;
+    world.progress.memory[sceneKey('train-de-nuit', 'l-arret')] = { v: day, by: 'duo', day };
+    const heard = await ears(content, () => world);
+    await heard.frames(3);
+    expect(heard.director.state().track).toBeNull();
+    world.common.day = day + 1;
+    await heard.frames(8);
+    expect(heard.director.state().track).toBeNull();
+    expect(heard.level(ROLLING)).toBe(0);
+    heard.dispose();
+  });
+
+  it('coupure à la descente: la pause garde l’air du voyage, puis thème et une minute de musique (RF02)', async () => {
+    const duo = await onTheWay();
+    const { bench, host, guest } = duo;
+    const { world } = bench.sim;
+    const since = world.common.travel?.since ?? 0;
+    const left = content.settings.travel.minSeconds * SIM_HZ;
+    while (world.tick - since < left - 5) await duo.live(1 / SIM_HZ);
+    bench.cut();
+    expect(world.common.phase).not.toBe('travel');
+    await duo.live(1);
+    for (let i = 0; i < 400; i += 5) {
+      await duo.live(5);
+      expect([host, guest].map((one) => one.director.state().track)).toEqual(['train', 'train']);
+    }
+    bench.back();
+    const back = host.clock();
+    const themes = host.heard(THEME).length;
+    await duo.live(timing.trainStopSeconds + 2);
+    expect(host.heard(THEME)).toHaveLength(themes + 1);
+    // L'air du voyage s'est éteint avant le thème.
+    const theme = host.heard(THEME).at(-1)?.from ?? 0;
+    expect(theme - back).toBeGreaterThanOrEqual(timing.fadeSeconds - 0.1);
+    await duo.live(timing.arrivalHoldSeconds + 2);
+    for (let i = 0; i < timing.arrivalPlaySeconds - 5; i++) {
+      await duo.live(1);
+      for (const one of [host, guest]) {
+        expect(one.director.state().quiet).toBe(false);
+        expect(one.director.state().track).not.toBeNull();
+      }
+    }
+    for (const one of [host, guest]) one.dispose();
+  }, 60_000);
+
+  it.each([{}, { memoryLagSeconds: 'deux' }, null, [], { ...listening, autre: 1 }])(
+    '`ecoute.json` abîmé (%j): dit au journal, le réglage sûr sert (RF08)',
+    (raw) => {
+      const { table: read, problems } = readListening(raw);
+      expect(read).toEqual({ memoryLagSeconds: 2, townWaitSeconds: 2 });
+      expect(problems.join()).toMatch(/^ecoute\.json: /);
+    },
+  );
+
+  it('`ecoute.json` livré est sans faute, et le jeu dirait les siennes', () => {
+    expect(readListening(listening)).toEqual({ table: listening, problems: [] });
+    const source = readFileSync(new URL('../src/audio/index.ts', import.meta.url), 'utf8');
+    expect(source).toContain('LISTENING.problems');
+  });
 });
 
 describe('réglages et références', () => {
