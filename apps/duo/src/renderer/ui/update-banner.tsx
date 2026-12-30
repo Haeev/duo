@@ -32,7 +32,14 @@ export const majTextes = {
   /** Internet répond: le téléchargement s'est coupé, ou le fichier n'est pas disponible. */
   echecTelechargement: (game: string, version: string): string =>
     fr`Le téléchargement de la mise à jour ${de(game)} vers ${version} n'a pas abouti. Réessaie dans un moment.`,
-  echecPourquoi: (game: string, version: string, why: UpdateFailureReason): string => {
+  /** Plus rien ne venait depuis trente secondes. */
+  lente: (game: string, version: string): string =>
+    fr`La connexion à Internet est trop lente : le téléchargement de la mise à jour ${de(game)} vers ${version} s'est arrêté. Duo le reprendra où il en est.`,
+  echecPourquoi: (
+    game: string,
+    version: string,
+    why: Exclude<UpdateFailureReason, 'slow'>,
+  ): string => {
     const what = fr`La mise à jour ${de(game)} vers ${version} n'a pas pu se faire`;
     switch (why) {
       case 'disk-full':
@@ -56,8 +63,13 @@ export const majTextes = {
   maintenant: 'Mettre à jour maintenant',
   maintenantHorsLigne: (host: boolean): string =>
     host
-      ? fr`Cet ordinateur a besoin d'Internet pour mettre le jeu à jour, ou installe-le depuis un fichier : ferme le salon, puis ouvre la bibliothèque.`
-      : fr`Cet ordinateur a besoin d'Internet pour mettre le jeu à jour, ou installe-le depuis un fichier : quitte le salon, puis ouvre la bibliothèque.`,
+      ? fr`Pour mettre le jeu à jour, il faut Internet. Sinon, installe-le depuis un fichier : ferme le salon, puis ouvre la bibliothèque.`
+      : fr`Pour mettre le jeu à jour, il faut Internet. Sinon, installe-le depuis un fichier : quitte le salon, puis ouvre la bibliothèque.`,
+  /** Le serveur répond, mais mal: Internet marche. */
+  maintenantServeur: (host: boolean): string =>
+    host
+      ? fr`Le serveur des jeux ne répond pas bien. Réessaie dans quelques minutes, ou installe le jeu depuis un fichier : ferme le salon, puis ouvre la bibliothèque.`
+      : fr`Le serveur des jeux ne répond pas bien. Réessaie dans quelques minutes, ou installe le jeu depuis un fichier : quitte le salon, puis ouvre la bibliothèque.`,
   maintenantTenue: (version: string): string =>
     fr`La version ${version} est installée, mais un autre programme retient ses fichiers, souvent l'antivirus. Duo réessaie tout seul : attends un instant.`,
   maintenantIntrouvable: (version: string, host: boolean): string =>
@@ -117,7 +129,12 @@ function failureText(
   if (update.cause === 'integrity')
     return majTextes.echecIntegrite(game.name, update.version, game.version);
   if (update.cause === 'install')
-    return majTextes.echecPourquoi(game.name, update.version, update.why ?? 'other');
+    return majTextes.echecPourquoi(
+      game.name,
+      update.version,
+      update.why === undefined || update.why === 'slow' ? 'other' : update.why,
+    );
+  if (update.why === 'slow') return majTextes.lente(game.name, update.version);
   return check !== null && isOffline(check)
     ? majTextes.echec(game.name, update.version)
     : majTextes.echecTelechargement(game.name, update.version);
@@ -133,6 +150,7 @@ function nowReason(
   if (gap.settling === true) return majTextes.maintenantTenue(gap.peerVersion);
   if (isOffline(check)) return majTextes.maintenantHorsLigne(host);
   if (game.update?.kind === 'failed') return failureText(game, game.update, check);
+  if (check.kind === 'unreachable') return majTextes.maintenantServeur(host);
   if (gap.notFound === true) return majTextes.maintenantIntrouvable(gap.peerVersion, host);
   return null;
 }
@@ -229,7 +247,28 @@ export function UpdateBanner({
         </div>
       );
     case 'failed':
-      if (update.playAnyway) return null;
+      if (update.playAnyway)
+        // Il a choisi de jouer: plus d'alerte, mais la cause et le geste restent.
+        return (
+          <div class="bandeau-maj" data-testid={`${testId}-acceptee`}>
+            <p id={`${testId}-raison`} class="petit texte-second">
+              {failureText(game, update, check)}
+            </p>
+            <div class="bandeau-maj-actions">
+              <button
+                type="button"
+                class="bouton bouton-secondaire"
+                aria-describedby={`${testId}-raison`}
+                data-testid={`${testId}-reessayer`}
+                onClick={() => {
+                  void send('update:retry', null);
+                }}
+              >
+                {majTextes.reessayer}
+              </button>
+            </div>
+          </div>
+        );
       return (
         <div
           class="bandeau-maj bandeau-maj-echec"

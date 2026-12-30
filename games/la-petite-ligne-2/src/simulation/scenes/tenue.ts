@@ -21,6 +21,7 @@ import {
   idleFor,
   isThere,
   someoneWatches,
+  strugglingFor,
   thinkingTogether,
   untriedFor,
 } from './attente';
@@ -69,7 +70,10 @@ export function sceneHolds(look: Pick<SimContext, 'world' | 'content' | 'dt'>): 
   if (run === null || def === undefined) return false;
   if (!someoneWatches(look, def, run)) return false;
   const beat = awaitOf(def, run);
-  if (beat === null || untriedFor(look, run) < SCENE_WAITING.untriedSeconds) return true;
+  if (beat === null) return true;
+  const { untriedSeconds, struggleSeconds } = SCENE_WAITING;
+  if (untriedFor(look, run) < untriedSeconds && strugglingFor(look, run) < struggleSeconds)
+    return true;
   return thinkingTogether(look, run, beat);
 }
 

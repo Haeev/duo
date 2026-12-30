@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "id": "onze-portes-apres",
+  "title": "Le couloir du cinquième",
+  "together": false,
+  "roles": {
+    "a": "Aux portes",
+    "b": "Au plan mural"
+  },
+  "draw": true,
+  "trigger": {
+    "at": null,
+    "when": [
+      {
+        "type": "remembered",
+        "key": "hautefonte.acte1.escalier",
+        "equals": "fait"
+      },
+      {
+        "type": "not",
+        "condition": {
+          "type": "remembered",
+          "key": "hautefonte.acte1.onze-portes"
+        }
+      },
+      {
+        "type": "reach",
+        "point": "palier-cinquieme",
+        "who": "both",
+        "radius": 5
+      }
+    ],
+    "repeat": "once"
+  },
+  "beats": [
+    {
+      "do": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "hautefonte.acte1.onze-portes",
+          "value": "ouvert",
+          "by": "duo"
+        }
+      ]
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Vous repassez devant les portes. Cette fois, vous les comptez.",
+      "emote": null,
+      "sound": "Tic... tac... tic...",
+      "to": "both",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Les numéros se lisent par les portes ouvertes, 501, 502... Va jusqu'au bout du couloir, et dis ton compte à voix haute.",
+      "emote": null,
+      "sound": null,
+      "to": "a",
+      "seconds": null
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Un plan mural montre l'étage, bureau par bureau. Dis à voix haute par quel numéro il finit.",
+      "emote": null,
+      "sound": null,
+      "to": "b",
+      "seconds": null
+    },
+    {
+      "do": "await",
+      "parts": [
+        {
+          "role": "a",
+          "hint": "Compte les portes en allant au bout du couloir. Combien ?",
+          "done": [
+            {
+              "type": "reach",
+              "point": "couloir-511",
+              "who": "one",
+              "radius": 4
+            }
+          ],
+          "gesture": {
+            "type": "choose",
+            "options": [
+              {
+                "label": "Dix portes",
+                "says": {
+                  "a": "Il en manque une, tout au bout. C'est la seule où la lampe est allumée.",
+                  "b": "Au bout du couloir, un doigt recompte depuis la première porte."
+                }
+              },
+              {
+                "label": "Onze portes"
+              },
+              {
+                "label": "Douze portes",
+                "says": {
+                  "a": "Le mur du fond n'est pas une porte. Il a presque l'air de le regretter.",
+                  "b": "Au bout du couloir, on compte un mur avec les portes."
+                }
+              }
+            ],
+            "answer": 1
+          }
+        },
+        {
+          "role": "b",
+          "hint": "Lis le plan, au mur du bureau 501. Quel est son dernier numéro ?",
+          "done": [
+            {
+              "type": "reach",
+              "point": "palier-cinquieme",
+              "who": "one",
+              "radius": 5.5
+            }
+          ],
+          "gesture": {
+            "type": "choose",
+            "options": [
+              {
+                "label": "510",
+                "says": {
+                  "a": "Sur le palier, un doigt s'arrête un carré trop tôt.",
+                  "b": "Il reste un carré après celui-là."
+                }
+              },
+              {
+                "label": "511"
+              },
+              {
+                "label": "512",
+                "says": {
+                  "a": "Sur le palier, on cherche un carré que le plan n'a pas.",
+                  "b": "Après le 511, le dessinateur a tracé un mur."
+                }
+              }
+            ],
+            "answer": 1
+          }
+        }
+      ]
+    },
+    {
+      "do": "say",
+      "who": "narrator",
+      "text": "Onze portes, et le plan s'arrête au 511. Le compte est bon. C'est bien ce qui cloche.",
+      "emote": "question",
+      "sound": null,
+      "to": "both",
+      "seconds": null
+    }
+  ]
+}

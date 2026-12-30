@@ -12,6 +12,7 @@ import {
   FileVersionSchema,
   IdSchema,
   IntSchema,
+  ItemIdSchema,
   LabelSchema,
   TextSchema,
 } from './communs';
@@ -57,7 +58,10 @@ export const RequestRewardSchema = v.strictObject({
   money: v.pipe(CentsSchema, v.minValue(0)),
   items: v.pipe(
     v.array(
-      v.strictObject({ item: IdSchema, count: v.pipe(CountSchema, v.minValue(1), v.maxValue(9)) }),
+      v.strictObject({
+        item: ItemIdSchema,
+        count: v.pipe(CountSchema, v.minValue(1), v.maxValue(9)),
+      }),
     ),
     v.maxLength(2),
   ),
@@ -75,7 +79,7 @@ export const RequestSchema = v.strictObject({
   /** Titre court, pour le carnet et les rapports. */
   title: LabelSchema,
   /** L'objet demandé, remis en main propre, et en quelle quantité. */
-  item: IdSchema,
+  item: ItemIdSchema,
   count: v.pipe(CountSchema, v.minValue(1), v.maxValue(9)),
   /**
    * Quand elle peut sortir (toutes vraies): saison (`season_is`), fait d'histoire. Le validateur

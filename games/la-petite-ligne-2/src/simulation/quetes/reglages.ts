@@ -23,6 +23,8 @@ export interface StorySettings {
   readonly alarmGuardSeconds: number;
   /** Couché après l'heure du réveil: délai (s) pour répondre avant qu'il ne sonne d'office. */
   readonly alarmLateSeconds: number;
+  /** Couchés à deux avec une scène de fête encore à jouer: la nuit laisse ce temps (s) pour le lire. */
+  readonly feastReadSeconds: number;
   /**
    * Une réplique lue par un seul joueur passe d'elle-même ce délai (s) après sa lecture: filet de
    * sécurité si l'autre s'est absenté, assez long pour qu'il finisse de lire à son rythme.
@@ -62,6 +64,7 @@ export const STORY: StorySettings = {
   wakeBeforeMinutes: 12,
   alarmGuardSeconds: 0.6,
   alarmLateSeconds: 5,
+  feastReadSeconds: 7,
   soloReadSeconds: 8,
   maxLineSeconds: 20,
   doneTextMaxChars: 60,

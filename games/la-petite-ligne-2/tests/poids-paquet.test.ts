@@ -3,15 +3,17 @@
 // 2026-11-11, avec la place du contenu d'Aubrune encore attendu (tenues, modèles repris,
 // vignettes); les dépasser demande une décision (compresser, charger à la demande, ou relever
 // le budget en le disant). Le code fabriqué a son propre
-// garde-fou dans `vite.config.ts` (`codeBudget`). Les sons, les décors, les fiches et les
+// garde-fou dans `outils/budget-code.ts` (plafonds: `vite.config.ts`). Les sons, les décors, les fiches et les
 // portraits se comptent par lieu (ADR 0029).
 import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { missingSheets, readLots, staleSheets } from '../outils/lots-lieux';
+import { LATE_DECORS } from '../src/rendu/lieu/decors-manifeste';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const MO = 1024 * 1024;
+const DECORS = 'assets/commun/decors';
 
 interface Family {
   readonly id: string;
@@ -217,6 +219,24 @@ describe('poids du paquet', () => {
   afterAll(() => {
     // Relevé pour les comptes rendus (lu par `vitest run tests/poids-paquet.test.ts`).
     process.stdout.write(`poids par famille: ${JSON.stringify(measured)}\n`);
+    // Rangés au budget d'un lieu, ces modèles se paient pourtant au lancement, même lieu fermé
+    // (FJ01): à lire avec le budget, tant que leur chargement n'attend pas l'arrivée.
+    for (const { id, décors } of PLACES) {
+      const early = readdirSync(path.join(ROOT, DECORS)).filter(
+        (file) =>
+          décors?.prefixes.some((prefix) => `${DECORS}/${file}`.startsWith(prefix)) === true &&
+          file.endsWith('.glb') &&
+          !LATE_DECORS.has(file),
+      );
+      const bytes = early.reduce(
+        (sum, file) => sum + statSync(path.join(ROOT, DECORS, file)).size,
+        0,
+      );
+      if (bytes > 0)
+        process.stdout.write(
+          `décors ${id} chargés au démarrage du jeu, lieu fermé compris: ${String(bytes)} octets (${early.join(', ')})\n`,
+        );
+    }
     // Fabriqué sans ses sources, un lieu paraît léger: le relevé le dit (README du lieu, étape 4).
     for (const place of LOTS.keys()) {
       const missing = missingSheets(ROOT, place);

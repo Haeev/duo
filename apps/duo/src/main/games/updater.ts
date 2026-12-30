@@ -10,8 +10,8 @@
 // de chaque mise à jour (progression, installation, échec) est publié à
 // l'interface, et le téléchargement continue dans un salon (seule une partie
 // l'interrompt) pour que le salon montre la progression.
-import { createHash } from 'node:crypto';
-import { createReadStream, createWriteStream } from 'node:fs';
+import { createHash, type Hash } from 'node:crypto';
+import { createReadStream, createWriteStream, type WriteStream } from 'node:fs';
 import { mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { Readable, Transform } from 'node:stream';
@@ -28,6 +28,7 @@ import type { GameUpdateView, UpdateCheckView, UpdateFailureReason } from '../..
 import {
   HELD_PATIENCE_MS,
   isAbsent,
+  noAnswer,
   watch,
   withRetries,
   writeFailureOf,
@@ -49,7 +50,10 @@ export interface UpdatesSnapshot {
 }
 
 /** Sous-ensemble de `fetch` employé: `net.fetch` d'Electron (mandataire du système) ou celui de Node. */
-export type FetchLike = (url: string, init: { readonly signal: AbortSignal }) => Promise<Response>;
+export type FetchLike = (
+  url: string,
+  init: { readonly signal: AbortSignal; readonly headers?: Readonly<Record<string, string>> },
+) => Promise<Response>;
 
 export interface UpdaterDeps {
   readonly catalogueUrl: string;
@@ -99,6 +103,17 @@ export type CheckResult =
     };
 
 class Busy extends Error {}
+
+/** Plus rien ne venait: ce qui est reçu reste, et le téléchargement reprendra là. */
+class Stalled extends Error {}
+
+/** Ce que le serveur donne n'est pas ce paquet: rien n'en vaut la peine. */
+class WrongContent extends Error {}
+
+/** « Jouer quand même » vaut jusqu'à l'installation, d'un essai automatique à l'autre. */
+function isAccepted(status: GameUpdateView): boolean {
+  return status.kind !== 'installing' && status.kind !== 'done' && status.playAnyway === true;
+}
 
 /** Archive reçue dont l'empreinte SHA-256 diffère de celle du catalogue: jamais installée. */
 /** Le catalogue a répondu, mais mal: Internet n'y est pour rien. */
@@ -408,8 +423,7 @@ export class GameUpdater {
     for (const entry of wanted) {
       const known = this.statuses.get(entry.id);
       // Un échec déjà accepté par « Jouer quand même » le reste jusqu'au succès.
-      const accepted =
-        known?.kind === 'failed' && known.version === entry.version && known.playAnyway;
+      const accepted = known?.version === entry.version && isAccepted(known);
       if (!accepted) this.statuses.set(entry.id, { kind: 'available', version: entry.version });
     }
     this.checkView = { kind: 'ok' };
@@ -419,14 +433,20 @@ export class GameUpdater {
     for (const entry of wanted) {
       if (this.isStopped() || !this.deps.isIdle()) return { kind: 'deferred' };
       const known = this.statuses.get(entry.id);
-      const playAnyway = known?.kind === 'failed' && known.playAnyway;
-      this.setStatus(entry.id, { kind: 'downloading', version: entry.version, progress: 0 });
+      const playAnyway = known !== undefined && isAccepted(known);
+      const accepted = playAnyway ? { playAnyway } : {};
+      this.setStatus(entry.id, {
+        kind: 'downloading',
+        version: entry.version,
+        progress: 0,
+        ...accepted,
+      });
       let archive: string;
       try {
-        archive = await this.download(entry);
+        archive = await this.download(entry, playAnyway);
       } catch (error) {
         if (error instanceof Busy) {
-          this.setStatus(entry.id, { kind: 'available', version: entry.version });
+          this.setStatus(entry.id, { kind: 'available', version: entry.version, ...accepted });
           return { kind: 'deferred' };
         }
         // Les autres jeux continuent: un échec ne laisse pas leurs mises à jour en attente.
@@ -441,6 +461,7 @@ export class GameUpdater {
           version: entry.version,
           playAnyway,
           cause,
+          ...(error instanceof Stalled ? { why: 'slow' as const } : {}),
           ...(reason === 'refused' || reason === 'download' ? {} : { why: reasonOf(reason) }),
         });
         failure ??= {
@@ -452,7 +473,7 @@ export class GameUpdater {
       }
       if (this.isStopped() || !this.deps.isIdle()) {
         // L'archive contrôlée reste dans `.incoming`, pour la recherche suivante.
-        this.setStatus(entry.id, { kind: 'available', version: entry.version });
+        this.setStatus(entry.id, { kind: 'available', version: entry.version, ...accepted });
         return { kind: 'deferred' };
       }
       this.setStatus(entry.id, { kind: 'installing', version: entry.version });
@@ -464,7 +485,7 @@ export class GameUpdater {
         ...(entry.sha256 === undefined ? {} : { sha256: entry.sha256 }),
       });
       if (!outcome.ok && outcome.reason === 'busy') {
-        this.setStatus(entry.id, { kind: 'available', version: entry.version });
+        this.setStatus(entry.id, { kind: 'available', version: entry.version, ...accepted });
         return { kind: 'deferred' };
       }
       // Fichier tenu ou disque plein un instant: le paquet, bon, resservira au prochain essai.
@@ -580,8 +601,25 @@ export class GameUpdater {
     }
   }
 
+  /** Octets déjà reçus d'un téléchargement coupé, comptés dans `hash`; 0: tout est à prendre. */
+  private async resumable(entry: CatalogueEntry, partial: string, hash: Hash): Promise<number> {
+    if (entry.sha256 === undefined) return 0;
+    try {
+      const { size } = await stat(partial);
+      if (size === 0 || size >= entry.taille) return 0;
+      let read = 0;
+      for await (const chunk of createReadStream(partial)) {
+        read += (chunk as Buffer).length;
+        hash.update(chunk as Buffer);
+      }
+      return read === size ? size : 0;
+    } catch {
+      return 0;
+    }
+  }
+
   /** Télécharge un paquet dans `.incoming`, contrôle sa taille et son empreinte. */
-  private async download(entry: CatalogueEntry): Promise<string> {
+  private async download(entry: CatalogueEntry, playAnyway: boolean): Promise<string> {
     await mkdir(this.deps.incomingDir, { recursive: true });
     const target = path.join(this.deps.incomingDir, packageFileName(entry.id, entry.version));
     if (await watch(this.received(entry, target))) return target;
@@ -592,19 +630,33 @@ export class GameUpdater {
     const controller = new AbortController();
     this.abort = controller;
     // Une connexion muette ne finit pas d'elle-même: le jeu attendrait sans fin.
-    const stall = new Error('téléchargement figé: plus rien ne vient');
+    const stall = new Stalled('téléchargement figé: plus rien ne vient');
+    let sink: WriteStream | null = null;
     const timer = setTimeout(() => {
-      controller.abort(stall);
+      // Le disque ne prend plus rien: la connexion n'y est pour rien.
+      controller.abort(sink?.writableNeedDrain === true ? noAnswer() : stall);
     }, this.deps.downloadStallMs ?? UPDATE_CONFIG.downloadStallMs);
     try {
-      const response = await this.deps.fetch(entry.url, { signal: controller.signal });
-      if (!response.ok || response.body === null) throw new Error(`HTTP ${response.status}`);
-      const declared = Number(response.headers.get('content-length') ?? Number.NaN);
-      if (Number.isFinite(declared) && declared !== entry.taille) {
-        throw new Error(`taille annoncée ${declared}, ${entry.taille} attendus`);
-      }
       const hash = createHash('sha256');
-      let received = 0;
+      const kept = await this.resumable(entry, partial, hash);
+      const response = await this.deps.fetch(entry.url, {
+        signal: controller.signal,
+        ...(kept === 0 ? {} : { headers: { Range: `bytes=${kept}-` } }),
+      });
+      if (!response.ok || response.body === null) throw new WrongContent(`HTTP ${response.status}`);
+      const resumed =
+        kept > 0 &&
+        response.status === 206 &&
+        response.headers.get('content-range')?.startsWith(`bytes ${kept}-`) === true;
+      if (response.status === 206 && !resumed) throw new WrongContent('reprise ailleurs que prévu');
+      const start = resumed ? kept : 0;
+      const declared = Number(response.headers.get('content-length') ?? Number.NaN);
+      if (Number.isFinite(declared) && declared !== entry.taille - start) {
+        throw new WrongContent(`taille annoncée ${declared}, ${entry.taille - start} attendus`);
+      }
+      // Le serveur reprend du début: ce que l'on gardait ne sert plus.
+      const digestOf = resumed ? hash : createHash('sha256');
+      let received = start;
       let shown = 0;
       const progress = (fraction: number): void => {
         // Une publication par point de pourcentage, pas une par paquet réseau.
@@ -615,6 +667,7 @@ export class GameUpdater {
           kind: 'downloading',
           version: entry.version,
           progress: Math.min(1, fraction),
+          ...(playAnyway ? { playAnyway } : {}),
         });
       };
       const meter = new Transform({
@@ -623,26 +676,24 @@ export class GameUpdater {
           timer.refresh();
           progress(received / entry.taille);
           if (received > entry.taille) {
-            callback(new Error(`plus de ${entry.taille} octets reçus`));
+            callback(new WrongContent(`plus de ${entry.taille} octets reçus`));
             return;
           }
-          hash.update(chunk);
+          digestOf.update(chunk);
           callback(null, chunk);
         },
       });
+      sink = createWriteStream(partial, { flags: resumed ? 'a' : 'w' });
       await watch(
-        pipeline(
-          Readable.fromWeb(response.body as WebReadableStream<Uint8Array>),
-          meter,
-          createWriteStream(partial),
-          { signal: controller.signal },
-        ),
+        pipeline(Readable.fromWeb(response.body as WebReadableStream<Uint8Array>), meter, sink, {
+          signal: controller.signal,
+        }),
       );
       if (received !== entry.taille)
         throw new Error(`${received} octets reçus, ${entry.taille} attendus`);
       // Fichier abîmé ou remplacé: supprimé, la recherche suivante recommence (UX 7.3).
       // Catalogue ancien sans empreinte: seule la signature du paquet, contrôlée à l'installation, protège.
-      const digest = hash.digest('hex');
+      const digest = digestOf.digest('hex');
       if (entry.sha256 === undefined) {
         this.deps.journal.write('warn', 'games', 'catalogue-entry-without-sha256', {
           id: entry.id,
@@ -654,9 +705,15 @@ export class GameUpdater {
       return await this.place(partial, target);
     } catch (error) {
       if (error instanceof NotPlaced) throw error;
+      // Coupé en route, il reprendra où il en est; son empreinte entière jugera le tout.
+      const cut =
+        controller.signal.aborted ||
+        (failureOf(error) === 'download' && !(error instanceof WrongContent));
       // Tenu, il s'effacera une autre fois: ce qui compte est la cause de l'échec.
-      await rm(partial, { force: true }).catch(() => undefined);
-      if (controller.signal.reason === stall) throw stall;
+      if (!cut || entry.sha256 === undefined)
+        await rm(partial, { force: true }).catch(() => undefined);
+      const { reason } = controller.signal as { reason: unknown };
+      if (reason === stall || writeFailureOf(reason) === 'stuck') throw reason;
       if (controller.signal.aborted) throw new Busy('téléchargement interrompu');
       throw error;
     } finally {

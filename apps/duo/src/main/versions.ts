@@ -254,6 +254,15 @@ export class AppVersionChecker {
     this.deps.onChange(null);
   }
 
+  /** Un salon attend cette mise à jour: « Plus tard » ne la cache plus, et elle se relit. */
+  recheck(): void {
+    if (this.dismissed !== null) {
+      this.dismissed = null;
+      this.deps.onChange(this.notice?.view ?? null);
+    }
+    void this.check();
+  }
+
   private visible(): AppUpdateNotice | null {
     if (this.notice === null || this.notice.view.version === this.dismissed) return null;
     return this.notice;

@@ -62,6 +62,11 @@ export interface SceneWaitingSettings {
    */
   readonly untriedSeconds: number;
   /**
+   * Des essais, mais aucun geste réussi depuis ce délai (s): l'heure et les besoins repartent aussi.
+   * Rater exprès ne les fige pas sans fin. Deux joueurs à leur poste devant un choix gardent leur temps.
+   */
+  readonly struggleSeconds: number;
+  /**
    * L'heure d'une scène passée, un joueur resté dans le secteur de son déclencheur (sans être sur
    * place) la garde encore ce temps, en minutes de jeu: il lisait la consigne, il n'est pas parti.
    */
@@ -98,6 +103,7 @@ export interface SceneWaitingSettings {
 export const SCENE_WAITING: SceneWaitingSettings = {
   idleSeconds: 60,
   untriedSeconds: 90,
+  struggleSeconds: 300,
   nearbyMinutes: 60,
   nearbyRadius: 25,
   onStageMinutes: 120,

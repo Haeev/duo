@@ -321,7 +321,8 @@ async function start(shown: () => void): Promise<void> {
         : {
             catalogueUrl: url,
             // `net.fetch`: pile réseau de Chromium, avec le mandataire du système.
-            fetch: (target, init) => net.fetch(target, { signal: init.signal }),
+            fetch: (target, { signal, headers }) =>
+              net.fetch(target, { signal, ...(headers === undefined ? {} : { headers }) }),
             allowUrl: allowPackageUrl,
           },
   });
@@ -450,12 +451,16 @@ async function start(shown: () => void): Promise<void> {
     offeredVersion: (id) => library.offeredVersion(id),
     settlingVersion: (id) => library.settlingVersion(id),
     gamesFolder: () => library.folder(),
-    recheckGames: () => {
-      library.recheck();
+    recheckGames: (id, deep) => {
+      library.recheck(id, deep);
     },
+    installOlder: () => library.installOlder(),
     updates: {
       checkIfStale: () => {
         updater?.checkIfStale();
+      },
+      search: () => {
+        void updater?.check();
       },
       // Sans recherche en ligne, la réparation locale marche encore.
       retry: () => {
@@ -472,6 +477,9 @@ async function start(shown: () => void): Promise<void> {
             download: openDownload,
             later: () => {
               versionChecker.later();
+            },
+            recheck: () => {
+              versionChecker.recheck();
             },
           },
     onIdleChange: (idle) => {
