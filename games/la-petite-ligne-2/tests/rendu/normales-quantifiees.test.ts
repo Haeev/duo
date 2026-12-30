@@ -1,8 +1,9 @@
-// L'outil qui range teintes et normales des décors en entiers de 16 bits et n'écrit qu'une fois deux
-// tableaux identiques (`assets-src/decors/quantifier_couleurs.py`): passé sur une copie des décors
-// livrés, le jeu en tire les mêmes modèles, et un second passage n'y touche plus.
+// Teintes et normales des décors d'Aubrune en entiers de 16 bits, tableaux identiques écrits une seule
+// fois (`assets-src/decors/quantifier_couleurs.py`): les fichiers livrés y sont passés, et l'outil,
+// rejoué sur une copie remise dans l'encodage de Blender (normales en flottants, un tableau par
+// morceau), rend au jeu les mêmes modèles.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { Vector3, type BufferGeometry } from 'three';
@@ -31,6 +32,7 @@ interface Gltf {
   }[];
   bufferViews: { byteOffset?: number; byteLength: number; byteStride?: number; target?: number }[];
   meshes: { primitives: { attributes: Record<string, number>; indices: number }[] }[];
+  buffers: { byteLength: number }[];
   extensionsRequired?: string[];
 }
 
@@ -41,6 +43,64 @@ function lire(fichier: string): { gltf: Gltf; binaire: Buffer } {
     gltf: JSON.parse(data.subarray(20, fin).toString('utf8')) as Gltf,
     binaire: data.subarray(fin + 8),
   };
+}
+
+/** Le fichier livré tel que Blender l'écrit: normales en flottants, un tableau par accesseur. */
+function deplier(nom: string): Buffer {
+  const { gltf, binaire } = lire(path.join(DECORS, nom));
+  const normales = new Set(
+    gltf.meshes.flatMap((mesh) => mesh.primitives.map((p) => p.attributes.NORMAL)),
+  );
+  const morceaux: Buffer[] = [];
+  let fin = 0;
+  const vues: Gltf['bufferViews'] = [];
+  gltf.accessors.forEach((acc, rang) => {
+    const { byteStride, target, ...vue } = gltf.bufferViews[acc.bufferView] ?? { byteLength: 0 };
+    const debut = (vue.byteOffset ?? 0) + (acc.byteOffset ?? 0);
+    let octets = Buffer.from(binaire.subarray(debut, debut + vue.byteLength));
+    let pas = byteStride;
+    if (normales.has(rang)) {
+      const flottants = Buffer.alloc(acc.count * 12);
+      for (let i = 0; i < acc.count; i++)
+        for (let c = 0; c < 3; c++)
+          flottants.writeFloatLE(
+            octets.readInt16LE(i * (byteStride ?? 6) + c * 2) / 32767,
+            (i * 3 + c) * 4,
+          );
+      octets = flottants;
+      pas = undefined;
+      acc.componentType = 5126;
+      delete acc.normalized;
+    }
+    const bourrage = Buffer.alloc(-octets.length & 3);
+    vues.push({
+      byteOffset: fin,
+      byteLength: octets.length,
+      ...(pas === undefined ? {} : { byteStride: pas }),
+      ...(target === undefined ? {} : { target }),
+    });
+    acc.bufferView = rang;
+    delete acc.byteOffset;
+    morceaux.push(octets, bourrage);
+    fin += octets.length + bourrage.length;
+  });
+  delete gltf.extensionsRequired;
+  const json = Buffer.from(
+    JSON.stringify({
+      ...gltf,
+      extensionsUsed: [],
+      bufferViews: vues.map((vue) => ({ buffer: 0, ...vue })),
+      buffers: [{ byteLength: fin }],
+    }),
+  );
+  const texte = Buffer.concat([json, Buffer.alloc(-json.length & 3, 0x20)]);
+  const entier = (...n: number[]): Buffer => Buffer.from(new Uint32Array(n).buffer);
+  return Buffer.concat([
+    entier(0x46546c67, 2, 28 + texte.length + fin, texte.length, 0x4e4f534a),
+    texte,
+    entier(fin, 0x004e4942),
+    ...morceaux,
+  ]);
 }
 
 /** Octets écrits pour les places, les teintes et les index d'un fichier, morceau par morceau. */
@@ -92,14 +152,11 @@ const pareils = (a: Nombres, b: Nombres): boolean =>
 const lancer = (): string =>
   spawnSync('python3', ['-B', OUTIL, copie], { encoding: 'utf8' }).stdout;
 
-// En CI (variable `CI`), un numpy absent fait échouer l'essai au lieu de le sauter en silence.
-describe.skipIf(!numpy && process.env.CI === undefined)('décors aux normales en 16 bits', () => {
-  it('une copie passée à l’outil: normales en entiers, aucun tableau écrit deux fois', () => {
+describe('décors livrés aux normales en 16 bits', () => {
+  it('normales en entiers, places en flottants, aucun tableau écrit deux fois', () => {
     expect(FICHIERS.length).toBeGreaterThan(10);
-    for (const nom of FICHIERS) copyFileSync(path.join(DECORS, nom), path.join(copie, nom));
-    expect(lancer()).toContain('ENTIERS');
     for (const nom of FICHIERS) {
-      const { gltf, binaire } = lire(path.join(copie, nom));
+      const { gltf, binaire } = lire(path.join(DECORS, nom));
       expect(gltf.extensionsRequired, nom).toContain('KHR_mesh_quantization');
       for (const { attributes } of gltf.meshes.flatMap((mesh) => mesh.primitives)) {
         const normale = gltf.accessors[attributes.NORMAL ?? -1];
@@ -114,8 +171,22 @@ describe.skipIf(!numpy && process.env.CI === undefined)('décors aux normales en
           return `${String(vue.byteStride)}:${String(vue.target)}:${octets}`;
         }),
       );
-      expect(vus.size, `${nom}: tableaux distincts`).toBe(gltf.bufferViews.length);
+      expect(vus.size, `${nom}: tableaux distincts (passer l'outil)`).toBe(gltf.bufferViews.length);
     }
+  });
+});
+
+// En CI (variable `CI`), un numpy absent fait échouer l'essai au lieu de le sauter en silence.
+describe.skipIf(!numpy && process.env.CI === undefined)('l’outil des normales en 16 bits', () => {
+  it('ramène un export de Blender au poids livré', () => {
+    for (const nom of FICHIERS) writeFileSync(path.join(copie, nom), deplier(nom));
+    const avant = FICHIERS.map((nom) => readFileSync(path.join(copie, nom)).length);
+    expect(lancer()).toContain('ENTIERS');
+    FICHIERS.forEach((nom, i) => {
+      const apres = readFileSync(path.join(copie, nom)).length;
+      expect(apres, nom).toBeLessThan(avant[i] ?? 0);
+      expect(apres, nom).toBeLessThan(readFileSync(path.join(DECORS, nom)).length + 100);
+    });
   });
 
   it('le jeu en tire les mêmes modèles: places, teintes et index égaux, normales à 0,01 degré', async () => {
