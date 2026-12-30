@@ -150,3 +150,79 @@ it('elle s’y tient d’une consigne à l’autre, et choisit de nouveau à la 
   measure.mockRestore();
   overlay.dispose();
 });
+
+describe('la carte grandit, ou la fenêtre change', () => {
+  /** L'écran du premier joueur devant les leviers; sa tête à (`x`, `y`), la carte haute de `height`. */
+  function drawn() {
+    const at = { x: 500, y: 200, height: 200, inner: 1000 };
+    const sim = quietAubrune(content, 700, 3);
+    both(sim, 'portail');
+    // Seuls les deux joueurs, au même endroit: les habitants marchent, la carte ne les suit pas.
+    for (const v of Object.values(sim.world.places.aubrune?.villagers ?? {}))
+      if (v.life !== undefined) v.life.presence = 'away';
+    queueScene(contextOf(sim), 'les-leviers', 0, HOOKS);
+    const project = (_x: number, _y: number, height = 0) => ({ x: at.x, y: at.y - height * 10 });
+    const overlay = createSceneOverlay(
+      {
+        root: page.body as unknown as HTMLElement,
+        content,
+        keyLabel: () => 'Espace',
+        keyTarget: window,
+        busy: () => false,
+        projectToScreen: project,
+      },
+      { get: () => screens, load: () => undefined, lost: () => false },
+    );
+    const proto = Object.getPrototypeOf(page.body) as HTMLElement;
+    const measure = vi.spyOn(proto, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const { left, right, bottom, width } = boxOf(this);
+      const { height } = at;
+      return { left, right, bottom, width, top: 500 - height, height } as DOMRect;
+    });
+    let now = 0;
+    return {
+      at,
+      frame: (ms = 100): string | undefined => {
+        for (let t = 0; t < ms; t += 100) overlay.frame(sim.world, 0, (now += 100));
+        return (page.body.querySelector('.scene-card') as unknown as HTMLElement).dataset.side;
+      },
+      end: () => {
+        measure.mockRestore();
+        overlay.dispose();
+      },
+    };
+  }
+
+  it('petite, elle ne cache personne au centre; grandie sur le joueur, elle se range', () => {
+    const { at, frame, end } = drawn();
+    expect(frame()).toBe('centre');
+    at.height = 250;
+    expect(frame(), 'grandie sans couvrir personne').toBe('centre');
+    at.height = 400;
+    expect(frame()).toBe('gauche');
+    at.height = 200;
+    expect(frame(), 'rapetissée: elle ne revient pas').toBe('gauche');
+    end();
+  });
+
+  it('sans grandir, elle ne suit pas le joueur qui passe derrière', () => {
+    const { at, frame, end } = drawn();
+    frame();
+    at.y = 400;
+    expect(frame(1000)).toBe('centre');
+    end();
+  });
+
+  it('plein écran pendant la scène: elle choisit de nouveau, une fois l’image recadrée', () => {
+    const { at, frame, end } = drawn();
+    frame();
+    const before = window.innerWidth;
+    Object.assign(window, { innerWidth: 1920 });
+    at.y = 400;
+    expect(frame(1000)).toBe('gauche');
+    Object.assign(window, { innerWidth: before });
+    end();
+  });
+});

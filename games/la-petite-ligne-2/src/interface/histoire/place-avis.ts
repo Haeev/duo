@@ -37,19 +37,24 @@ interface Box {
 const crosses = (a: Box, b: Box): boolean =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
-/** Les têtes à l'écran, en pixels de la page. */
-export function headsOf(world: ReadonlyWorld, project: ProjectToScreen): Box[] {
+/** Les têtes à l'écran, en pixels de la page: des deux joueurs, puis des habitants. */
+export interface Heads {
+  readonly players: readonly Box[];
+  readonly others: readonly Box[];
+}
+
+export function headsOf(world: ReadonlyWorld, project: ProjectToScreen): Heads {
   const villagers = Object.values(world.places[world.common.place]?.villagers ?? {});
-  const bodies = [
-    ...world.players.map((p) => p.body),
-    ...villagers.filter((v) => !isOffstage(v.life?.presence)).map((v) => v.body),
-  ];
-  return bodies.flatMap(({ x, y }) => {
+  const head = ({ x, y }: { readonly x: number; readonly y: number }): Box[] => {
     const [low, high] = [project(x, y, HEAD.low), project(x, y, HEAD.high)];
     if (low === null || high === null) return [];
     const half = ((low.y - high.y) * HEAD.half) / (HEAD.high - HEAD.low);
     return [{ left: high.x - half, right: high.x + half, top: high.y, bottom: low.y }];
-  });
+  };
+  return {
+    players: world.players.flatMap((p) => head(p.body)),
+    others: villagers.filter((v) => !isOffstage(v.life?.presence)).flatMap((v) => head(v.body)),
+  };
 }
 
 /** Les places de la carte des consignes, en bas, dans l'ordre de préférence. */
@@ -57,7 +62,8 @@ const SIDES = ['centre', 'gauche', 'droite'] as const;
 
 /**
  * Pose la carte des consignes: au centre si elle n'y cache aucune tête, sinon contre le bord qui en cache
- * le moins. À appeler une fois par scène, carte affichée: elle ne saute pas d'une consigne à l'autre.
+ * le moins. À appeler carte affichée, quand il le faut seulement (`createSeat`): elle ne saute pas d'une
+ * consigne à l'autre.
  */
 export function placeCard(card: HTMLElement, heads: readonly Box[]): void {
   // Mesurée posée, pas dans son mouvement d'entrée.
@@ -72,6 +78,47 @@ export function placeCard(card: HTMLElement, heads: readonly Box[]): void {
   }
   card.dataset.side = best.side;
   card.style.animation = '';
+}
+
+/** La fenêtre vient de changer: le temps (ms) que l'image se recadre, avant de choisir une place. */
+const RESEAT_MS = 300;
+
+/**
+ * Quand la carte choisit sa place: au début de la scène; quand la fenêtre change (plein écran); et quand
+ * elle a grandi (des options, une note) jusqu'à couvrir la tête d'un des deux joueurs. Sinon elle s'y
+ * tient, même si quelqu'un passe derrière.
+ */
+export function createSeat(card: HTMLElement): {
+  frame(scene: string, zoom: number, now: number, heads: () => Heads): void;
+  leave(): void;
+} {
+  let seated: { scene: string; size: string; height: number } | null = null;
+  let changedAt: number | null = null;
+  return {
+    frame(scene, zoom, now, heads) {
+      const size = `${String(window.innerWidth)}x${String(window.innerHeight)}x${String(zoom)}`;
+      const box = card.getBoundingClientRect();
+      if (seated?.scene === scene) {
+        if (seated.size !== size) {
+          seated.size = size;
+          changedAt = now;
+        }
+        if (changedAt === null) {
+          if (box.height <= seated.height + 1) return;
+          seated.height = box.height;
+          if (!heads().players.some((h) => crosses(box, h))) return;
+        } else if (now - changedAt < RESEAT_MS) return;
+      }
+      changedAt = null;
+      const { players, others } = heads();
+      placeCard(card, [...players, ...others]);
+      seated = { scene, size, height: card.getBoundingClientRect().height };
+    },
+    leave() {
+      seated = null;
+      changedAt = null;
+    },
+  };
 }
 
 /** La bulle peut mordre d'autant (px) sur la carte: sa bordure et sa marge, jamais ses mots. */
