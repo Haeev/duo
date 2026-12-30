@@ -305,6 +305,8 @@ export interface GameRenderer {
    * marcher, ni agir, ni lire (`main.ts`). Propre à chaque machine.
    */
   veiled(): boolean;
+  /** Le lot du tram n'a pas pu être lu: un voyageur ne verra pas sa rame tant qu'il ne se lit pas. */
+  rideFailed(): boolean;
   /**
    * Le joueur ne voit pas ce que ses touches viseraient: au noir (`veiled`), ou pendant qu'une porte
    * ou la nuit change la vue (`passing`). L'interface, elle, ne se ferme que sur `veiled`.
@@ -512,6 +514,7 @@ class Engine implements GameRenderer {
   /** Tramway du lieu (`tramway/`, lot chargé à l'entrée), et la scène du voyage de ce joueur. */
   private trams: TramLayer | null = null;
   private tramsLoading = false;
+  private tramsFailed = false;
   /** Secondes avant de redemander un lot qui ne s'est pas lu. */
   private tramsRetry = Infinity;
   private tramKit: TramRender | null = null;
@@ -952,6 +955,7 @@ class Engine implements GameRenderer {
       ([kit]) => {
         this.tramsLoading = false;
         this.tramsRetry = Infinity;
+        this.tramsFailed = false;
         this.tramKit = kit;
         if (this.disposed || this.place?.description.id !== id || this.trams !== null) return;
         this.placeTrams(kit, place);
@@ -961,6 +965,7 @@ class Engine implements GameRenderer {
         // Le lot ne s'est pas lu: la partie continue sans ses rames, et on le redemande.
         this.tramsLoading = false;
         this.tramsRetry = TRAM_RETRY_SECONDS;
+        this.tramsFailed = true;
       },
     );
   }
@@ -1617,6 +1622,10 @@ class Engine implements GameRenderer {
    */
   private warm(): boolean {
     return (this.ink?.warm() ?? true) && !this.tramsLoading;
+  }
+
+  rideFailed(): boolean {
+    return this.tramsFailed;
   }
 
   lit(): boolean {
