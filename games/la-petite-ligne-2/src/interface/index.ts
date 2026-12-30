@@ -1046,6 +1046,7 @@ export function createInterface(options: InterfaceOptions): GameInterface {
     content: view.content,
     keyLabel,
     keyTarget: playKeys,
+    cameraYaw: options.cameraYaw,
     busy: () =>
       editor.isOpen() ||
       gameMenu?.isOpen() === true ||

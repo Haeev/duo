@@ -367,6 +367,13 @@
 /* Plus étroit encore, le plus long score passe à la ligne devant l'avis: la réplique descend. */
 @container quilles (max-width: 860px) {
   .lpl-quilles-replique {
+<<<<<<< HEAD
     top: 280px;
+=======
+    top: 264px;
+    max-width: 370px;
+    padding: 6px 12px;
+    font-size: 14px;
+>>>>>>> cae90e7b935fd027f33f64f8c8c0020a831e8747
   }
 }

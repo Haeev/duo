@@ -33,6 +33,7 @@ export const WORKSHOP_TEXTS = {
   fromChest: 'dont {n} au coffre',
   wear: 'Usure',
   /** Pour un lecteur d'écran. */
+  progressSaid: 'Ouvrage à {n} %',
   placeSaid: '{objet}. {i} sur {n}',
   provisional: 'Image provisoire',
 } as const;

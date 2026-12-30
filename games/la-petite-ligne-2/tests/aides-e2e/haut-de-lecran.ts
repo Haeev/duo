@@ -17,6 +17,8 @@ export const PARTS = {
   'titre de scène': '.scene-say > .scene-title',
   tronc: '.lpl-quilles .lpl-quilles-tronc',
   réplique: '.lpl-quilles .lpl-quilles-replique',
+  consigne: '.lpl-quilles .lpl-quilles-consigne',
+  jauge: '.lpl-quilles .lpl-quilles-jauge',
 } as const;
 export type Part = keyof typeof PARTS | 'personnage';
 

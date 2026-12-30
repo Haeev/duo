@@ -2,6 +2,9 @@
  * Le garde-fou de poids du code fabriqué (plafonds: `vite.config.ts`, ADR 0029). Il pèse les
  * fichiers ÉCRITS: Vite complète encore les lots après `generateBundle` (adresses des lots tardifs),
  * et les peser là en compterait moins que ce que lit la machine du joueur.
+ *
+ * Le refus tombe donc APRÈS l'écriture: `dist/` existe alors, mais la commande sort en erreur. Ne
+ * jamais publier le `dist/` d'une fabrication en erreur.
  */
 import type { Plugin } from 'vite';
 
