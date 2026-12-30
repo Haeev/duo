@@ -7,6 +7,6 @@ PAQUET="$(cd "$ICI/../../.." && pwd)"
 source "$ICI/../../construire-ou-arreter.sh"
 SORTIE="$PAQUET/assets/commun/decors"
 CHAINE="$ICI/../recoltables-aubrune"
-construire_ou_arreter reperes-communs "^RECOLTABLE|^FICHIER|^CONSTRUCTION" \
+SORTIES="$PAQUET/assets/commun/decors" construire_ou_arreter reperes-communs "^RECOLTABLE|^FICHIER|^CONSTRUCTION" \
   duo-python "$CHAINE/construire.py" --gabarits "$ICI/reperes.toml" --sortie "$SORTIE" --cultures "$PAQUET/donnees/commun/cultures"
 python3 "$CHAINE/verifier.py" "$SORTIE" "$PAQUET/donnees/commun" --source reperes-communs

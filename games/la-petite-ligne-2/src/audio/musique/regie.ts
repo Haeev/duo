@@ -50,6 +50,8 @@ export interface MusicOptions {
   readonly sessionNow: () => number;
   /** Duo tient la partie en pause (les images continuent): un thème en attente ne part pas sans l'autre. */
   readonly paused?: () => boolean;
+  /** L'image de cette machine est éclairée: le thème d'arrivée ne sonne pas sur un écran noir. */
+  readonly lit?: () => boolean;
   readonly warn?: (message: string, data?: unknown) => void;
   /** Arrivée dans un lieu (et au début de la partie). */
   readonly onPlace?: (place: string) => void;
@@ -146,6 +148,7 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   const ctx = host.context;
   const warn = options.warn ?? ((): void => undefined);
   const paused = options.paused ?? ((): boolean => false);
+  const lit = options.lit ?? ((): boolean => true);
   const storage = options.storage ?? null;
   const timing = table.timing;
   let settings = loadMusicSettings(table, storage);
@@ -459,7 +462,13 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       playJingle(id, own);
     }
     // Le thème passe après un petit air commencé: jamais deux mélodies à la fois.
-    if (theme !== null && !paused() && clock >= theme.at && clock >= (recent?.until ?? 0)) {
+    if (
+      theme !== null &&
+      !paused() &&
+      lit() &&
+      clock >= theme.at &&
+      clock >= (recent?.until ?? 0)
+    ) {
       const { id } = theme;
       theme = null;
       // Un thème qui ne part pas (pas encore décodé) ne fait pas attendre la musique.
@@ -499,6 +508,8 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
   /** Dernier lieu où le duo a posé le pied: au départ du train, `place` est déjà celui d'arrivée. */
   let arrivedPlace: string | null = null;
   let riding = false;
+  /** L'air du trajet, tant qu'une pause retient le thème: l'autre machine peut rouler encore. */
+  let rideTrack: string | null = null;
   /** Partie rejointe en cours (jeu relancé): on y entre en pause, avant d'avoir le moindre état. */
   let joining = false;
   let holdUntil = 0;
@@ -556,6 +567,8 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     }
     const rode = riding;
     riding = isAboard(now.phase);
+    // Rejoint en route: on descendra avec l'autre, le thème est pour les deux.
+    if (now.phase === 'travel') joining = false;
     if (now.place !== arrivedPlace && !riding) {
       // On y descend: le train s'arrête, son thème court sonne, puis la musique reprend.
       arrivedPlace = now.place;
@@ -563,6 +576,9 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       joining = false;
       if (id !== undefined)
         theme = { id, own: true, at: clock + (rode ? timing.trainStopSeconds : 0) };
+      if (!rode) rideTrack = null;
+      // Un air écouté pendant le trajet ne couvre ni le freinage ni le thème.
+      if (rode || id !== undefined) stopListening(false);
     }
     heard = now;
     const before = lastChoice.rule;
@@ -572,8 +588,9 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
       if (lastChoice.clearSeconds !== null) clearAir(lastChoice.clearSeconds);
     }
     playQueued();
+    if (riding) rideTrack = lastChoice.track;
     const held = welcoming();
-    const wanted = held ? null : lastChoice.track;
+    const wanted = held ? waitingTrack() : lastChoice.track;
     quiet = !held && silent(now.place, lastChoice);
     if (active !== null && drifted(active, dt)) {
       release(active, timing.resyncFadeSeconds);
@@ -641,8 +658,14 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     });
   }
 
+  /** Pendant une pause, le thème attend la reprise: l'air du trajet continue plutôt qu'un long vide. */
+  function waitingTrack(): string | null {
+    return theme !== null && paused() ? rideTrack : null;
+  }
+
   function pacerTrackNow(): string | null {
-    return quiet || welcoming() || listened !== null || hushed ? null : lastChoice.track;
+    if (quiet || listened !== null || hushed) return null;
+    return welcoming() ? waitingTrack() : lastChoice.track;
   }
 
   function listen(trackId: string): boolean {
@@ -682,7 +705,12 @@ export function createMusicDirector(options: MusicOptions): MusicDirector {
     clock += dt;
     if (paused()) {
       if (view.world() === null) joining = true;
-      if (theme !== null) theme = { ...theme, at: theme.at + dt };
+      // À la reprise, l'air du trajet a le temps de s'éteindre avant lui.
+      if (theme !== null)
+        theme = {
+          ...theme,
+          at: Math.max(theme.at + dt, active === null ? 0 : clock + timing.fadeSeconds),
+        };
     }
     playQueued();
     if (listened !== null && clock >= listened.endsAt) stopListening();
