@@ -142,7 +142,9 @@ export const ServiceLevelSchema = v.strictObject({
       spare: v.exactOptional(v.literal(true)),
     }),
   ),
-  /** Ce que crie le patron à l'ouverture de ce niveau (à la place de `lines.start`). */
+  /** Prime du patron (centimes) quand le service est réussi à ce niveau. */
+  prime: v.exactOptional(CentsSchema),
+  /** Ce que crie le patron à l'ouverture de ce niveau, après le mot du créneau. */
   start: v.exactOptional(Shout),
   /** Écrit sous l'ardoise des deux postes: pourquoi ce niveau n'est pas comme les autres. */
   card: v.exactOptional(Shout),
@@ -152,6 +154,8 @@ export type ServiceLevelDef = v.InferOutput<typeof ServiceLevelSchema>;
 /** Ce que crie le patron, par moment. */
 export const ServiceLinesSchema = v.strictObject({
   start: Shout,
+  /** Le mot du créneau de la fiche (« Midi ! »), dit avant l'annonce d'un niveau. */
+  hello: v.exactOptional(Shout),
   order: Shouts,
   ready: Shouts,
   half: Shout,
@@ -261,6 +265,10 @@ export const ServiceSchema = v.strictObject({
       success: v.pipe(IntSchema, v.minValue(0), v.maxValue(50)),
     }),
   ),
+  /** Étoiles à partir desquelles la consigne dit les tours de main plutôt que les bases. */
+  tricks: Stars,
+  /** Patience d'un client dont le type a disparu des fiches (s). */
+  patience: Seconds,
   /** Pourboire d'une table servie (centimes): du plus petit au plus grand. */
   tip: v.strictObject({ min: CentsSchema, max: CentsSchema }),
   /** Petit bonus par tranche de clients servis sans attente. */

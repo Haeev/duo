@@ -41,7 +41,10 @@ it.each([
 it.each([1, 9, 16, 20])(
   'cinq étoiles, graine %i: un duo attentif tient l’ouverture',
   (seed) => {
-    expect(opening(5, seed, ATTENTIVE).served).toBeGreaterThanOrEqual(3);
+    const { served, lost } = opening(5, seed, ATTENTIVE);
+    expect(served).toBeGreaterThanOrEqual(3);
+    // Relevé sur 28 graines: 0 à 2 perdus.
+    expect(lost).toBeLessThanOrEqual(2);
   },
   20_000,
 );

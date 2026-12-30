@@ -4,7 +4,7 @@ import type { Content } from '../../src/donnees/charger';
 import { SERVICE } from '../../src/simulation/service/reglages';
 import { openHautefonte } from '../aides-hautefonte';
 import { mean, shareServed } from '../aides-tenue';
-import { ATTENTIVE, BEGINNER, HESITANT, SLOW } from '../robots-service';
+import { ATTENTIVE, BEGINNER, HESITANT, ORDINARY, SLOW } from '../robots-service';
 
 const SEEDS = Array.from({ length: 28 }, (_, i) => i + 1);
 
@@ -23,6 +23,21 @@ it.each([
   const shares = SEEDS.map((seed) => shareServed(content, stars, seed, duo));
   expect(Math.min(...shares)).toBeGreaterThanOrEqual(worst);
   expect(mean(shares)).toBeGreaterThanOrEqual(average);
+});
+
+// Plancher et plafond: un niveau devenu trop facile se voit autant qu'un niveau trop dur. Relevé du
+// 2026-12-30, sans aide: 92 %, 70 % et 76 % de clients servis, 28, 9 et 21 services réussis.
+it.each([
+  { stars: 1, average: [0.86, 0.97], won: [26, 28] },
+  { stars: 2, average: [0.64, 0.9], won: [5, 28] },
+  { stars: 3, average: [0.7, 0.83], won: [14, 26] },
+] as const)('$stars étoile(s), duo ordinaire: ni trop dur ni trop facile', (band) => {
+  const shares = SEEDS.map((seed) => shareServed(content, band.stars, seed, ORDINARY));
+  const won = shares.filter((share) => share >= SERVICE.success).length;
+  expect(mean(shares)).toBeGreaterThanOrEqual(band.average[0]);
+  expect(mean(shares)).toBeLessThanOrEqual(band.average[1]);
+  expect(won).toBeGreaterThanOrEqual(band.won[0]);
+  expect(won).toBeLessThanOrEqual(band.won[1]);
 });
 
 // Cinq étoiles nettement plus dures que quatre, sans être fermées à un duo lent (décision du

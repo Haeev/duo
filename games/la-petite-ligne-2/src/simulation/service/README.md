@@ -11,6 +11,7 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 | `plats.ts`              | purs: poste, geste raccourci (celui de `cuisine/minijeu.ts`), ticket et vignette d'une recette `service` |
 | `briques.ts`            | brique `apron`: le crochet où l'on prend son poste                                                       |
 | `faits.ts`              | faits écrits: `services.<id>.faits`, `.jour`, `.servis`, `.record`, `.reussis`, `.cloche`, `.don-<don>`  |
+| `arrivees.ts`           | combien de clients viendront, et si le service compterait                                                |
 | `reglages.ts`           | toutes les durées et les parts, communes aux services                                                    |
 | `valider.ts`            | contrôles à l'entrée du lieu, avec le moteur: meubles, plats, clients, créneau, types pour les couverts  |
 
@@ -25,8 +26,13 @@ Contrat: `docs/jeux/jeu-1/refonte/hautefonte/02-gameplay-exclusif.md`, section 3
 - **Choisir** (`service_pick`, flèches gauche et droite): en cuisine le ticket à cuire, en salle l'assiette à prendre, au crochet l'étoile à jouer. Sans choix, le plus ancien. `ticketsToStart`, `platesToTake` et `chosenOf` (`lecture.ts`) disent quoi et lequel; `state.pick` retient le choix de chacun.
 - **Numéros**: un paquet mélangé par la graine de la partie (`SERVICE.tickets`), sans ceux des tables. Rien à l'écran de la salle ne donne le numéro d'une table.
 - **Assiette orpheline** (`isWanted`): son client est parti et personne d'autre n'attend ce plat. Barrée chez les deux, elle passe après les autres, ne compte pas dans la place du passe-plat, et se retire au passe-plat, sur le feu ou à la plonge.
-- **Étoile gagnée, étoile jouée**: les étoiles ouvertes (`levelOf`) ne se perdent jamais. Seul un service réussi à la plus haute étoile ouverte compte pour la suivante (`reussis`): rejouer plus bas entraîne, et ne débloque rien. `proposedStars` propose la dernière réussie plus une, ou une de moins après `SERVICE.easeAfter` ratés de suite. Un service pris trop tard pour réussir ne compte pas comme raté.
-- **Heures**: on prend son tablier de 12 h à 13 h (`lastStart`), le soir de 19 h à 20 h. Pris tard, il reste moins de clients, donc le service ne compte pas toujours comme réussi: la part se compte sur les clients du niveau.
+- **Étoile gagnée, étoile jouée**: les étoiles ouvertes (`levelOf`) ne se perdent jamais. Seul un service réussi à la plus haute étoile ouverte compte pour la suivante (`reussis`): rejouer plus bas entraîne, et ne débloque rien. `proposedStars` propose la dernière réussie plus une, ou une de moins après `SERVICE.easeAfter` ratés de suite; elle reste alors abaissée (`baisse`) jusqu'à `SERVICE.riseAfter` réussites de suite à ce niveau (`suite`), ou une réussite plus haut, choisie aux flèches.
+- **Trop tard pour réussir** (`arrivees.ts`, `trainingAt`): quand il viendrait moins de clients que le seuil, le bandeau des tabliers le dit avant. Ce service est un entraînement: ni réussi ni raté, il ne change pas la proposition, et la carte de fin ne reproche rien.
+- **Prime et record par étoile**: `prime` du niveau (centimes) s'ajoute aux pourboires d'un service réussi; `record-<étoiles>` garde le meilleur de chaque niveau.
+- **Ce que dit l'ouverture**: le mot du créneau (`hello` à midi, `lines.start` d'un autre créneau), puis l'annonce du niveau (`start`).
+- **Image au noir** (`voyage/noir.ts`): une partie reprise suspend le service tant qu'un joueur est au noir (12 s au plus). Ses échéances partent d'autant plus tard, l'heure de fermeture aussi (`held`); un appui attend (`service-held`).
+- **Aide partagée**: prise en plein service, elle vaut pour les attentes à venir. Après deux ratés de suite, la carte de fin rappelle qu'elle existe.
+- **Heures**: on prend son tablier de 12 h à 13 h (`lastStart`), le soir de 19 h à 20 h. Pris tard, il reste moins de clients, et la part se compte sur les clients du niveau: voir « Trop tard pour réussir ».
 - **Besoins**: un joueur à bout (faim, sommeil) ne peut pas prendre un tablier, mais un service commencé va au bout. La visée du service passe avant le contrôle des besoins, exprès: personne ne reste bloqué en plein coup de feu.
 - **Serviettes** (`SERVICE.napkin`): tant qu'il en reste une, une table se dresse en `set` s; la suivante à commander en consomme une et patiente `patience` s de plus.
 - **Dernière demi-minute** (`SERVICE.closing`): le patron l'annonce, et chaque table dressée ou assiette lavée rapporte quelques centimes.
@@ -77,13 +83,14 @@ Duo attentif, 28 graines par étoile, réflexion de 0,7 s entre deux gestes, mar
 
 | Étoiles | Clients | Tables | Tickets par minute | Servis (moyenne, pire) | Pourboires (moins, moyenne, plus) | Plus long temps mort (salle, cuisine) |
 | ------- | ------- | ------ | ------------------ | ---------------------- | --------------------------------- | ------------------------------------- |
-| 1       | 8       | 3      | 1,9                | 100 %, 100 %           | 6,15 €, 6,54 €, 6,90 €            | 8 s, 0 s                              |
-| 2       | 14      | 4      | 3,4                | 99 %, 93 %             | 8,45 €, 9,15 €, 9,95 €            | 0 s, 0 s                              |
-| 3       | 16      | 5      | 3,8                | 99 %, 94 %             | 9,80 €, 10,65 €, 11,80 €          | 0 s, 5 s                              |
-| 4       | 20      | 5      | 4,8                | 88 %, 80 %             | 9,25 €, 10,85 €, 12,75 €          | 0 s, 4 s                              |
-| 5       | 21      | 5      | 4,9                | 77 %, 67 %             | 7,05 €, 9,39 €, 11,75 €           | 0 s, 5 s                              |
+| 1       | 8       | 3      | 1,9                | 100 %, 100 %           | 6,00 €, 6,50 €, 7,00 €            | 8 s, 0 s                              |
+| 2       | 14      | 4      | 3,4                | 99 %, 93 %             | 7,30 €, 9,04 €, 9,95 €            | 0 s, 0 s                              |
+| 3       | 16      | 5      | 3,8                | 98 %, 94 %             | 9,40 €, 10,74 €, 12,10 €          | 0 s, 5 s                              |
+| 4       | 20      | 5      | 4,8                | 88 %, 80 %             | 10,25 €, 11,85 €, 13,75 €         | 0 s, 4 s                              |
+| 5       | 21      | 5      | 4,9                | 77 %, 67 %             | 7,05 €, 13,71 €, 17,25 €          | 0 s, 5 s                              |
 
 - À une étoile, le duo du tutoriel (5 graines) sert aussi tout le monde, pour 3,90 € à 4,55 €.
+- Pourboires mesurés le 2026-12-30, 28 graines par étoile, primes comprises (1 € à quatre, 5,50 € à cinq, si le service est réussi). Sans prime, cinq étoiles rapportait moins que quatre: 9,39 € contre 10,85 €. Le duo lent (1,2 s) gagne 9,48 € à quatre et 9,27 € à cinq, où il ne réussit que 7 services sur 28.
 - Mesuré le 2026-12-29: 28 graines à quatre et cinq étoiles, 14 à trois. À quatre et cinq étoiles, le duo note 97 % des commandes lui-même: les serveurs de trop ne sont qu'un filet. L'aide de patience, que les robots n'ont pas, est faite pour les duos plus lents.
 - Duos plus lents, 28 graines, part servie (moyenne, pire) et services réussis (75 % des clients). Le premier service se réussit toujours; les étoiles ne montent qu'avec des services réussis, un duo reste donc au niveau qu'il tient. Gardé en entier par `tests/longues/service-tenue.longue.ts`; `tests/service-tenue.test.ts` n'en joue que les 80 premières secondes.
 
