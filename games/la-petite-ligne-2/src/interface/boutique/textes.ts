@@ -19,6 +19,7 @@ export const SHOP_TEXTS = {
   tooExpensive: ', il te manque {montant}',
   outOfStock: ', plus en rayon aujourd’hui',
   shareTaken: ', ta part du jour est prise',
+  pocketsFull: ', tes poches sont pleines',
   stock: 'En rayon : {n}',
   owned: 'Dans ton sac : {n}',
   hunger: 'Faim : plus {n}',

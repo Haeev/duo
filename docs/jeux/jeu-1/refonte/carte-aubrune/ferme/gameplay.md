@@ -1,4 +1,4 @@
-# Ce qu'on fait à la ferme (version 8)
+# Ce qu'on fait à la ferme (version 8, complétée)
 
 Nourrir, traire, cuisiner, et tenir la ferme. Rien n'est obligatoire et rien ne meurt. Trois journées racontées ouvrent `plan.md`.
 
@@ -27,11 +27,11 @@ Une gourmandise donne **un crémeux de plus** le soir. Le jeu ne la dit pas: « 
 
 | Recette | Tranche | Ce qu'il faut | Prix | Vendu tel quel | Fournée ordinaire: 2 plats | Parfaite: 3 plats | En moyenne | Qui la donne |
 |---|---|---|---|---|---|---|---|---|
-| **Caillé aux mûres** | 1 | 3 crémeux, 2 mûres | 4,50 € | 8,20 € | 9,00 € | 13,50 € | **+3,05 €** | Margot, quand Réglisse a mangé 3 jours |
-| **Crème aux noisettes** | 1 | 3 crémeux, 3 noisettes | 4,30 € | 7,80 € | 8,60 € | 12,90 € | **+2,95 €** | Léon, quand Lune a mangé 3 jours |
-| **Goûter de la ferme** | 2 | 2 crémeux, 1 miel, 1 farine | 4,90 € | 8,60 € | 9,80 € | 14,70 € | **+3,65 €** | Paulin, quand Duchesse a mangé 3 jours |
+| **Caillé aux mûres** | 1 | 3 crémeux, 2 mûres | 4,90 € | 8,80 € | 9,80 € | 14,70 € | **+3,45 €** | Margot, quand Réglisse a mangé 3 jours |
+| **Crème aux noisettes** | 1 | 3 crémeux, 3 noisettes | 4,70 € | 8,40 € | 9,40 € | 14,10 € | **+3,35 €** | Léon, quand Lune a mangé 3 jours |
+| **Goûter de la ferme** | 2 | 2 crémeux, 1 miel, 1 farine | 5,20 € | 9,00 € | 10,40 € | 15,60 € | **+4,00 €** | Paulin, quand Duchesse a mangé 3 jours |
 
-« Vendu tel quel »: le crémeux à 2,40 €, et les autres ingrédients à leur meilleur prix. Même une fournée ordinaire vaut mieux que la vente. Une fournée parfaite donne un plat de plus, comme les autres plats du jeu. Au premier printemps, il n'y a ni mûres ni noisettes: on vend le crémeux les quatre premiers jours. Le calcul ci-dessous, lui, compte une fournée dès le premier jour: il avantage la ferme de quelques euros au départ. Ensuite, le coffre fait le lien d'une saison à l'autre.
+« Vendu tel quel »: le crémeux à 2,60 €, et les autres ingrédients à leur meilleur prix. Même une fournée ordinaire vaut mieux que la vente. Une fournée parfaite donne un plat de plus, comme les autres plats du jeu. Au premier printemps, il n'y a ni mûres ni noisettes: on vend le crémeux les quatre premiers jours. Le calcul ci-dessous, lui, compte une fournée dès le premier jour: il avantage la ferme de quelques euros au départ. Ensuite, le coffre fait le lien d'une saison à l'autre.
 
 ### Le panier de la semaine
 
@@ -66,11 +66,32 @@ Chaque soir, le jeu tire une des quatre laitières: elle ne tient pas en place.
 
 #### Le cadre de miel, tous les trois jours (tranche 2)
 
-1. **L'un enfume, à l'entrée de la ruche.** Lui seul entend le ronron: bas, elles sont calmes; aigu, elles s'énervent. L'enfumoir est dans la cabane du rucher.
-2. **L'autre lève le cadre,** doucement. Il ne voit que le cadre et les abeilles dessus.
-3. **Ils se parlent.** « Doucement. ... Encore un peu. ... Stop, elles montent. ... Vas-y. » Trois cadres par banc.
-4. **Un raté:** les abeilles se fâchent, on repose le cadre, on attend un souffle. Personne n'est piqué. Après deux ratés, un pot de moins.
-5. **L'hiver,** on n'ouvre pas: on écoute, l'oreille contre la planche.
+Une seule ruche s'ouvre par banc et par visite, chacune son tour: ce n'est jamais la même deux fois de suite.
+
+| Temps | Qui enfume | Qui lève |
+|---|---|---|
+| **La place** | derrière le banc, à l'ouest, un pas au nord de la ruche ouverte. Les abeilles sortent au sud-est: personne n'est dans leur vol | derrière la même ruche, face à elle |
+| **1. Le toit** | l'enfumoir dans la **main droite**, bras tendu vers la ruche; la gauche ne tient rien | prend **le toit à deux mains,** le soulève, l'appuie contre le pied du banc, à sa droite |
+| **2. La fumée** | trois bouffées sur le dessus ouvert. **Lui seul entend le ronron:** bas, elles sont calmes; aigu, elles s'énervent | attend, mains vides |
+| **3. Le cadre** | dit « doucement », « stop », « vas-y »; une bouffée si ça monte | tire **un cadre à deux mains,** droit, jusqu'à la poitrine. Il ne voit que le cadre et les abeilles dessus |
+| **4. Refermer** | range l'enfumoir | repose le cadre, puis le toit; les pots sont dans les sacs |
+
+- **Trois cadres,** l'un après l'autre, puis le toit. Une quinzaine de secondes.
+- **Un raté:** les abeilles se fâchent, on repose le cadre, on attend un souffle. Personne n'est piqué. Après deux ratés, un pot de moins.
+- **Seul,** on récolte comme aujourd'hui, le toit fermé.
+- **L'hiver,** on n'ouvre pas: on écoute, l'oreille contre la planche.
+- **L'enfumoir** se prend à la cabane du rucher, au nord des ruches, et y retourne.
+
+**Ce que l'artiste prévoit dès maintenant:**
+
+| Pièce | Ce qu'il faut |
+|---|---|
+| `beehives-toit-1`, `-2`, `-3` | chaque toit est une pièce à part, son origine au milieu de son dessous. Aucun triangle de plus |
+| le dessus de chaque ruche, toit enlevé | un creux sombre et trois têtes de cadre: 12 triangles par ruche, 36 en tout; les ruches passent de 188 à 224, pour un budget de 240 |
+| `hive-frame` | un cadre de 42 cm sur 25, bois et cire, environ 24 triangles; tenu par les deux bouts de sa barre du haut |
+| `bee-smoker` | son origine dans la poignée, le bec vers l'avant; la fumée part du bec |
+
+Si le geste n'est pas retenu, les toits à part ne coûtent rien: ils restent posés.
 
 **Mon avis: oui aussi,** et dans cet ordre: la vache d'abord, elle paie la brique. Le client a demandé du miel au rucher; sans ce geste, le rucher reste une récolte.
 
@@ -91,31 +112,31 @@ Chaque soir, le jeu tire une des quatre laitières: elle ne tient pas en place.
 | La tournée | Par jour | Temps, à deux | Rapport, médian | Tranquille: pièce, étage | Médian | Appliqué |
 |---|---|---|---|---|---|---|
 | **sans la ferme** | | | | 24 et 41 | 19 et 32 | 19 et 30 |
-| **une gourmandise, une fournée (le cas normal)** | 23,45 € | 143 s | 96 % | 25 et 42 | 19 et 32 | 19 et 30 |
-| les quatre premiers jours: ni recette ni gourmandise | 17,00 € | 133 s | 84 % | 25 et 43 | 19 et 32 | 19 et 30 |
-| partis une demi-heure trop tôt | 23,45 € | 206 s | 78 % | 27 et 46 | 20 et 33 | 19 et 30 |
-| aucune gourmandise | 21,05 € | 143 s | 90 % | 25 et 43 | 19 et 32 | 19 et 30 |
-| quatre gourmandises | 30,65 € | 143 s | 104 % | 24 et 40 | 19 et 31 | 19 et 30 |
-| aucune fournée | 19,40 € | 133 s | 90 % | 25 et 42 | 19 et 32 | 19 et 30 |
-| deux fournées | 27,50 € | 153 s | 99 % | 24 et 41 | 19 et 32 | 19 et 30 |
-| crème aux noisettes | 22,95 € | 143 s | 95 % | 25 et 42 | 19 et 32 | 19 et 30 |
-| goûter (tranche 2) | 26,85 € | 144 s | 101 % | 24 et 41 | 19 et 32 | 19 et 30 |
-| chacun de son côté, sans traire à deux | 18,65 € | 143 s | 85 % | 25 et 43 | 19 et 32 | 19 et 30 |
-| en deux voyages | 23,45 € | 178 s | 85 % | 26 et 44 | 20 et 32 | 19 et 30 |
-| sans nourrir | 6,20 € | 130 s | 43 % | 27 et 47 | 20 et 33 | 19 et 30 |
-| tranche 2, une semaine: printemps, été | 28,89 € | 175 s | 96 % | 25 et 42 | 19 et 32 | 19 et 30 |
-| tranche 2, une semaine: automne, hiver | 23,75 € | 159 s | 91 % | 25 et 42 | 19 et 32 | 19 et 30 |
-| tranche 3: la file réussie | 33,05 € | 178 s | 100 % | 24 et 41 | 19 et 32 | 19 et 30 |
+| **une gourmandise, une fournée (le cas normal)** | 25,25 € | 154 s | 96 % | 25 et 42 | 19 et 32 | 19 et 30 |
+| les quatre premiers jours: ni recette ni gourmandise | 18,20 € | 144 s | 84 % | 25 et 44 | 19 et 32 | 19 et 30 |
+| partis une demi-heure trop tôt | 25,25 € | 216 s | 79 % | 27 et 47 | 20 et 33 | 19 et 30 |
+| aucune gourmandise | 22,65 € | 154 s | 91 % | 25 et 43 | 19 et 32 | 19 et 30 |
+| quatre gourmandises | 33,05 € | 154 s | 104 % | 24 et 39 | 19 et 31 | 19 et 30 |
+| aucune fournée | 20,80 € | 144 s | 90 % | 25 et 43 | 19 et 32 | 19 et 30 |
+| deux fournées | 29,70 € | 164 s | 100 % | 24 et 41 | 19 et 32 | 19 et 30 |
+| crème aux noisettes | 24,75 € | 154 s | 95 % | 25 et 42 | 19 et 32 | 19 et 30 |
+| goûter (tranche 2) | 28,60 € | 154 s | 100 % | 24 et 41 | 19 et 32 | 19 et 30 |
+| chacun de son côté, sans traire à deux | 20,05 € | 154 s | 85 % | 25 et 44 | 19 et 32 | 19 et 30 |
+| en deux voyages | 25,25 € | 189 s | 86 % | 26 et 44 | 20 et 32 | 19 et 30 |
+| sans nourrir | 6,20 € | 140 s | 40 % | 28 et 48 | 20 et 33 | 19 et 30 |
+| tranche 2, une semaine: printemps, été | 30,69 € | 185 s | 96 % | 25 et 42 | 19 et 32 | 19 et 30 |
+| tranche 2, une semaine: automne, hiver | 25,55 € | 170 s | 92 % | 25 et 42 | 19 et 32 | 19 et 30 |
+| tranche 3: la file réussie | 35,65 € | 192 s | 100 % | 24 et 41 | 19 et 32 | 19 et 30 |
 | glanée en passant, ni nourrie ni traite avec soin | | | | 24 et 40 | 19 et 32 | 18 et 29 |
 
 **Lecture.**
-- **Les quatre premiers jours** (du 11e au 14e jour de la partie), il n'y a ni recette, ni gourmandise connue, ni mûres: 17,00 €, soit 84 % pour le duo médian et 70 % pour le tranquille. Le premier soir, sans avoir nourri, 43 %.
-- **Quitter la maison vers 17 h 39.** Il faut 38 et 44 s pour nourrir avant 18 h. Les vaches marchent ensuite 50,0 s; vos soins en prennent 40 et 36, il reste 10 et 14 s d'attente, comptées dans la tournée. Partis une demi-heure trop tôt: 78 %.
+- **Les quatre premiers jours** (du 11e au 14e jour de la partie), il n'y a ni recette, ni gourmandise connue, ni mûres: 18,20 €, soit 84 % pour le duo médian et 69 % pour le tranquille. Le premier soir, sans avoir nourri, 40 %.
+- **Quitter la maison vers 17 h 39.** Il faut 38 et 44 s pour nourrir avant 18 h. Les vaches marchent ensuite 60,4 s; vos soins en prennent 40 et 36, il reste 20 et 25 s d'attente, comptées dans la tournée. Partis une demi-heure trop tôt: 79 %.
 - **La bûche et la pierre** prises en chemin (2,00 €) sont comptées: elles se vendent en ville, pas au café; les compter dans sa caisse défavorise la ferme.
 - **La cible est tenue** pour le duo médian: entre 90 et 110 % dans chaque tranche. La pêche rapporte 9,2 centimes par seconde de joueur, vente comprise; la tournée normale, 8,2.
-- **Aucun prix existant n'a bougé.** Les leviers sont le lait crémeux (2,40 € au lieu de 0,90), les trois plats et la portion de plus d'une fournée parfaite. Aucune durée de geste n'a été raccourcie.
-- **Ce qui ne paie pas:** traire sans avoir nourri (43 %, et la maison attend un jour chez le médian, trois à six chez le tranquille). C'est voulu: le jeu l'enseigne dès le premier soir. Deux voyages au lieu d'un non plus (85 %).
-- **Le duo tranquille** perd un jour sur chaque pièce s'il fait la tournée tous les jours. Avec les quatre gourmandises, il en gagne un sur l'étage.
+- **Aucun prix existant n'a bougé.** Les leviers sont le lait crémeux (2,60 € au lieu de 0,90), les trois plats et la portion de plus d'une fournée parfaite. Aucune durée de geste n'a été raccourcie.
+- **Ce qui ne paie pas:** traire sans avoir nourri (40 %, et la maison attend un jour chez le médian, quatre à sept chez le tranquille). C'est voulu: le jeu l'enseigne dès le premier soir. Deux voyages au lieu d'un non plus (86 %).
+- **Le duo tranquille** perd un jour sur chaque pièce s'il fait la tournée tous les jours. Avec les quatre gourmandises, il en gagne deux sur l'étage.
 - **Le duo appliqué** gagne un jour en glanant ce qui se ramasse (pierres, bois, pommes, coquelicots).
 - **Le carré prêté** prend 4,2 s par jour à deux, donne trois betteraves par jour et ne se revend pas: il ne peut plus servir de second potager.
 
@@ -131,7 +152,7 @@ Chaque soir, le jeu tire une des quatre laitières: elle ne tient pas en place.
 
 ### La rentrée des vaches, à deux
 
-De 15 h 30 à 17 h 45, soit 4 min 41 réelles. La file elle-même demande 34,9 s, et les vaches 44,2 s de plus jusqu'à leur stalle.
+De 15 h 30 à 17 h 45, soit 4 min 41 réelles. La file elle-même demande 38,6 s, et les vaches 53,6 s de plus jusqu'à leur stalle.
 
 1. **L'un tient le vantail ouvert,** à son bout, côté chemin. L'ardoise est à un pas. Lâché, le vantail retombe. De là, il ne voit aucune laitière au pré, à aucun zoom.
 2. **L'autre est au pré.** Il voit les vaches et entend leurs cloches; l'ardoise ne lui est pas lisible.

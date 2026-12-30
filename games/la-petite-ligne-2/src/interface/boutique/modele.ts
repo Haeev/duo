@@ -47,7 +47,10 @@ export interface ShopTile {
   /** Encore en rayon (`null`: sans limite), onglet Acheter. */
   readonly stock: number | null;
   /** Pourquoi ce n'est pas possible: grisé, barré ou en pointillé; `owned`: pièce déjà à toi. */
-  readonly state: 'ok' | 'too-expensive' | 'out-of-stock' | 'share-taken' | 'refused' | 'owned';
+  readonly state:
+    'ok' | 'too-expensive' | 'pockets-full' | 'out-of-stock' | 'share-taken' | 'refused' | 'owned';
+  /** Ce qui manque pour en payer un (centimes), part du coffre commun comprise; 0: rien. */
+  readonly missing: number;
   readonly need: boolean;
   /** Article du rayon tournant (onglet Acheter): le nom du rayon, sinon `null`. */
   readonly daily: string | null;
@@ -171,14 +174,17 @@ function buyTiles(
       const canChest =
         (line.payment ?? 'purse') === 'household' || (line.payment === 'purse-or-chest' && chest);
       const wallet = purse + (canChest ? world.common.chest : 0);
+      // L'ordre des refus de la simulation (`commerces/index.ts`): une seule raison, la même partout.
       const state: ShopTile['state'] =
         left <= 0
           ? 'out-of-stock'
           : shareLeft(look, shop, line, me) <= 0
             ? 'share-taken'
-            : wallet < line.price
-              ? 'too-expensive'
-              : 'ok';
+            : room(content, world, me, line.item) <= 0
+              ? 'pockets-full'
+              : wallet < line.price
+                ? 'too-expensive'
+                : 'ok';
       return {
         kind: 'item',
         item: line.item,
@@ -189,6 +195,7 @@ function buyTiles(
         owned: pockets(world, me).get(line.item) ?? 0,
         stock: Number.isFinite(left) ? left : null,
         state,
+        missing: Math.max(0, line.price - wallet),
         need: false,
         daily: index < today.length ? shelf : null,
       };
@@ -207,6 +214,7 @@ function buyTiles(
       owned: mine ? 1 : 0,
       stock: null,
       state: mine ? 'owned' : purse < line.price ? 'too-expensive' : 'ok',
+      missing: mine ? 0 : Math.max(0, line.price - purse),
       need: false,
       daily: null,
     };
@@ -235,6 +243,7 @@ function sellTiles(
       owned,
       stock: null,
       state: offer === null ? 'refused' : 'ok',
+      missing: 0,
       need: offer?.need ?? false,
       daily: null,
     };
@@ -309,22 +318,20 @@ export function shopModel(
     const useChest = chest === 'always' || (chest === 'optional' && ui.chest);
     const unit = tile.unit ?? 0;
     let max = 0;
-    // L'ordre des refus de la simulation (`commerces/index.ts`): le rayon, la part, les poches, l'argent.
-    let blocked =
+    // La raison de la case, telle quelle.
+    const blocked =
       tile.state === 'refused'
         ? 'not-wanted'
-        : tile.state === 'out-of-stock'
-          ? 'out-of-stock'
-          : tab === 'sell'
+        : tile.state === 'ok' || tile.state === 'too-expensive'
+          ? tab === 'sell'
             ? 'shop-cap-reached'
-            : 'not-enough-money';
+            : 'not-enough-money'
+          : tile.state;
     if (tile.state !== 'refused' && unit > 0) {
       if (tab === 'buy') {
         const wallet = world.players[me].money + (useChest ? world.common.chest : 0);
         const free = room(content, world, me, tile.item);
         const share = line === undefined ? 0 : shareLeft({ content, world }, shop, line, me);
-        if (tile.state !== 'out-of-stock' && share <= 0) blocked = 'share-taken';
-        else if (tile.state !== 'out-of-stock' && free <= 0) blocked = 'pockets-full';
         max = Math.min(tile.stock ?? SHOP_TUNING.maxCount, free, share, Math.floor(wallet / unit));
       } else {
         const cap = capLeft({ content, world }, shop);

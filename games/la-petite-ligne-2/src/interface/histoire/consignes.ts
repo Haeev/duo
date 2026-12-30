@@ -492,7 +492,8 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     const mate = m.rows.find((r) => r.who === 'other')?.name ?? '';
     const together =
       m.together !== null && m.hasGesture ? closed(fill(T.togetherWait, { nom: mate })) : '';
-    if (gesture !== null && (forcedDone || row?.done === true))
+    // Sa part est acquise, geste ou simple rendez-vous: on ne l'y renvoie pas.
+    if (row?.done === true || (gesture !== null && forcedDone))
       return `${closed(T.done)} ${together}`.trim();
     const does =
       gesture === null
@@ -525,8 +526,10 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   function wayText(m: SceneCardModel): string {
     const target = m.rows.find((r) => r.who === 'me')?.way ?? null;
     if (target === null || latest === null) return '';
-    const key = `${m.scene}:${String(m.beat)}`;
-    if (target.distance <= target.radius) {
+    // Une porte passée, le but suivant se redit: la porte visée fait partie de la clé.
+    const key = `${m.scene}:${String(m.beat)}:${target.door ?? ''}`;
+    // Devant une porte à prendre, on n'y est pas encore.
+    if (target.door === undefined && target.distance <= target.radius) {
       way = { key, text: '' };
       return T.there;
     }

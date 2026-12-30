@@ -75,12 +75,13 @@ def element(e):
     trait = 'stroke="%s" stroke-width="0.12"' % ENCRE
     pave = '<rect x="%g" y="%g" width="%g" height="%g" rx="0.1" fill="%s" %s/>'
     if ty in BETES:
-        s = ''
+        s, l = '', 2.64 if h == 3 else 2.0 if ty != 'veau' else 1.5
         if e.get('piquet'):
             a = math.radians(90 * e['rotation'])
-            nez = (e['x'] - math.cos(a) * w * 0.42, e['y'] + math.sin(a) * w * 0.42)
+            nez = (e['x'] + math.sin(a) * l * 0.45, e['y'] + math.cos(a) * l * 0.45)
             s = '<path d="M%g,%g L%g,%g" stroke="#8A5A33" stroke-width="0.12"/><circle cx="%g" cy="%g" r="0.2" fill="#8A5A33"/>' % (*nez, *e['piquet'], *e['piquet'])
-        return s + tourne(e, bete(2.5 if w == 3 else 1.9, c, FICHES[ty]['tache'], FICHES[ty].get('couchee'), FICHES[ty].get('motif')))
+        # `bete` se dessine la tête à l'ouest: un quart de tour la met au sud.
+        return s + tourne(dict(e, rotation=e['rotation'] + 1), bete(l, c, FICHES[ty]['tache'], FICHES[ty].get('couchee'), FICHES[ty].get('motif')))
     if ty == 'banc-de-ruches':
         s = pave % (-1.3, -0.3, 2.6, 0.6, '#8A5A33', trait)
         for x in (-0.9, 0, 0.9):
@@ -241,13 +242,13 @@ def milliers(n):
 
 def legende(x, y, T):
     o, exemples = [], [('duchesse', 'Duchesse'), ('reglisse', 'Réglisse'), ('biscotte', 'Biscotte'), ('lune', 'Lune'), ('comtesse', 'Comtesse'),
-                       ('noisette', 'génisse, 1,9 m'), ('banc-de-ruches', 'banc de trois ruches'), ('meule-a-foin', 'meule: prendre du foin'), ('trefle', 'trèfle à cueillir'), ('noisetier', 'noisetier'),
+                       ('noisette', 'génisse, 2 m'), ('banc-de-ruches', 'banc de trois ruches'), ('meule-a-foin', 'meule: prendre du foin'), ('trefle', 'trèfle à cueillir'), ('noisetier', 'noisetier'),
                        ('ronces-de-la-ferme', 'ronces'), ('saule-tetard', 'saule'), ('rang-de-poireaux', 'poireaux'), ('feuilles-mortes', 'feuilles à fouiller'), ('nichoir-des-champs', 'nichoir à garnir'),
                        ('tas-de-fumier', 'tas de fumier'), ('orniere', 'ornière à combler'), ('quai-aux-bidons', 'quai aux bidons'), ('piquet-a-ruban', 'piquet au ruban'), ('banc-de-ferme', "banc et ce qu'il regarde")]
     la = {e['type'] for e in MF.elements(T)}
     for i, (ty, nom) in enumerate(x_ for x_ in exemples if x_[0] in la):
         cx, cy = x + (i % 5) * 232, y + (i // 5) * 36
-        o.append('<g transform="translate(%g %g) scale(%g)">%s</g>' % (cx, cy, 11, element(dict(type=ty, x=0, y=0, rotation=0))))
+        o.append('<g transform="translate(%g %g) scale(%g)">%s</g>' % (cx, cy, 11, element(dict(type=ty, x=0, y=0, rotation=3 if ty in BETES else 0))))
         o.append(t(cx + 24, cy + 5, nom, 14.5, ancre='start', halo=False))
     return o
 
@@ -261,7 +262,7 @@ TITRES = {1: "La ferme d'Aubrune, tranche 1 « le lait »: un midi d'été", 3: 
 def planche(T, garde={}):
     mes = [garde.setdefault((v, m), MF.mesurer(v, m)) for v, m, _ in VIGNETTES[T]]
     hp = VH * E
-    o = ['<rect width="100%" height="100%" fill="#FFFDF5"/>', t(20, 36, TITRES[T] + ' (plan, version 8)', 27, gras=True, ancre='start', halo=False),
+    o = ['<rect width="100%" height="100%" fill="#FFFDF5"/>', t(20, 36, TITRES[T] + ' (plan, version 8, complétée)', 27, gras=True, ancre='start', halo=False),
          '<path d="M2270,42 L2270,12 M2270,6 l-7,13 h14 Z" stroke="%s" stroke-width="2.5" fill="%s"/>' % (ENCRE, ENCRE), t(2284, 36, 'N', 16, gras=True, ancre='start', halo=False),
          '<rect x="1980" y="28" width="%g" height="8" fill="%s"/>' % (20 * E, ENCRE) + t(1970, 38, '20 m', 15, ancre='end', halo=False),
          '<svg x="20" y="52" width="%g" height="%g" viewBox="%d %d %d %d">' % (W - 40, hp, VX, VY, VW, VH)] + principal(T) + ['</svg>']
