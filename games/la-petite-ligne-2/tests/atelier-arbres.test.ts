@@ -161,7 +161,12 @@ describe('l’Atelier et un arbre du plan', () => {
     const plan = 'donnees-src/lieux/essai/plan/dehors/exceptions.json';
     ecrire(plan, {
       schema: 1,
-      exceptions: [{ regle: 'arbre', sujet: CHENE.id, raison: 'un vieux chêne sur la route' }],
+      exceptions: [
+        {
+          ...{ regle: 'arbre', sujet: CHENE.id, place: [42.5, 10.5] },
+          ...{ faute: 'tronc sur la chaussée (route)', raison: 'un vieux chêne sur la route' },
+        },
+      ],
     });
     const voulu = await enregistrerOperations([vers(42.5, 10.5)], { paquet });
     expect(voulu).toMatchObject({ enregistre: true, controle: [] });
