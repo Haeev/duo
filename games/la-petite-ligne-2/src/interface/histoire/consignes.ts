@@ -29,7 +29,16 @@ import { closed, createSpokenZone } from '../zone-dite';
 import { sideWord } from '../cote';
 import type { SceneCardModel, RowState, SceneRowModel } from './modele';
 import { createNotices } from './annonces';
-import { headsOf, liftPrompt, placeCard, placeNotice } from './place-avis';
+import { headBox } from '../bulle-action';
+import {
+  allHeads,
+  createSeat,
+  headsOf,
+  liftPrompt,
+  NO_HEADS,
+  placeNotice,
+  type Heads,
+} from './place-avis';
 import { answers, shownProgress, shownState } from './echo';
 import {
   bedText,
@@ -81,9 +90,9 @@ export type ReadCard = (world: ReadonlyWorld, me: PlayerIndex) => SceneCardModel
 /** L'essai se voit un peu après l'hôte, ou finit un peu après avoir commencé (s). */
 const CLOCK_SLACK = 5;
 
-/** Ce qui ne se coupe pas en bout de ligne: un titre de scène, une date, le numéro du jour, une heure. */
+/** Ce qui ne se coupe pas en bout de ligne: un titre de scène, une date, une heure. */
 const UNBROKEN =
-  /(«\s[^»]{1,40}\s»|l’an prochain|le\s\d+ (?:du |de l’)\p{L}+|\(jour\s\d+\)|à\s\d+\sh(?:\s\d+)?)/u;
+  /(«\s[^»]{1,40}\s»|l’an prochain|le\s\d+(?:er)? (?:du |de l’)\p{L}+|à\s\d+\sh(?:\s\d+)?)/u;
 
 function unbroken(text: string): (string | HTMLElement)[] {
   return text
@@ -170,8 +179,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   let inBed = 0;
   const doneBy = new Set<PlayerIndex>();
   let visible = false;
-  /** La scène dont la carte a déjà sa place (`placeCard`), `null`: à choisir. */
-  let seated: string | null = null;
+  const seat = createSeat(card);
   /** L'heure du jeu, et depuis quand elle ne bouge pas, chacun à son geste; `null`: pas ce cas. */
   let stood: { readonly minutes: number; readonly at: number } | null = null;
   /** L'heure repart: ce qui est à dire dès qu'aucun écran ne couvre la carte; `null`: rien. */
@@ -183,8 +191,8 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   /** Le chemin dit au début de ce temps. */
   let way = { key: '', text: '' };
 
-  function heads(world: ReadonlyWorld): ReturnType<typeof headsOf> {
-    return projectToScreen === undefined ? [] : headsOf(world, projectToScreen);
+  function heads(world: ReadonlyWorld, me: PlayerIndex): Heads {
+    return projectToScreen === undefined ? NO_HEADS : headsOf(world, projectToScreen, me);
   }
 
   function showNotice(now: number): void {
@@ -193,7 +201,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     missed.hidden = text === null;
     if (text !== null && missed.textContent !== text) missed.replaceChildren(...unbroken(text));
     if (fresh && latest !== null) {
-      placeNotice(missed, root, heads(latest.world), playing() !== null);
+      placeNotice(missed, root, allHeads(heads(latest.world, latest.me)), playing() !== null);
     }
     missedSaid.say(text ?? '');
   }
@@ -624,7 +632,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       watchClock(world, now);
       showNotice(now);
       model = read(world, me);
-      if (playing() === null) seated = null;
+      if (playing() === null) seat.leave();
       const holding = model === null && frozen !== null && now < successUntil;
       if (model === null && !holding) {
         if (visible) {
@@ -684,11 +692,10 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       visible = true;
       layer.hidden = false;
       update(shown, now, model === null);
-      if (seated !== shown.scene) {
-        seated = shown.scene;
-        placeCard(card, heads(world));
-      }
-      liftPrompt(root, card, uiZoom());
+      seat.frame(shown.scene, uiZoom(), now, () => heads(world, me));
+      const { body } = world.players[me];
+      const own = projectToScreen === undefined ? null : headBox(projectToScreen, body);
+      liftPrompt(root, card, uiZoom(), own);
       hush = false;
       placePin(shown, model === null);
     },

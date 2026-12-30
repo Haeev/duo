@@ -285,7 +285,7 @@ describe('une scène de lieu oubliée, son heure passée pendant qu’on est ail
     expect(missedText(content, AUBRUNE, c.scene)).toMatch(
       c.feast === undefined
         ? /Rendez-vous à\s\d/
-        : /rendez-vous le\s13 (de l’été \(jour\s27\)|de l’automne \(jour\s41\)), à\s10\sh/i,
+        : /rendez-vous le\s13 (de l’été|de l’automne), à\s10\sh/i,
     );
     expect(seen(sim, c.scene)).toBe(false);
     if (c.quest !== null) expect(passed(sim, c.quest)).not.toContain(c.step);

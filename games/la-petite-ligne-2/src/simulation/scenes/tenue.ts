@@ -21,9 +21,8 @@ import {
   idleFor,
   isThere,
   someoneWatches,
-  strugglingFor,
+  stillTrying,
   thinkingTogether,
-  untriedFor,
 } from './attente';
 import { SCENE_WAITING } from './reglages';
 import { playerOfRole } from './roles';
@@ -60,7 +59,7 @@ export function calledTrainMoves(look: Pick<SimContext, 'world' | 'content'>): b
  * Cette scène retient-elle les joueurs à ce pas (besoins figés, cahier 4.3) ? Écarts au mot « figés »
  * validés par le client (question 70, 2026-12-29): non quand personne n'est devant elle (une scène
  * partie toute seule), ni quand personne n'essaie le geste demandé depuis `untriedSeconds`, même sur
- * place. La nuit ne viendrait plus, et la scène qui a passé son heure ne s'abandonnerait jamais.
+ * place (compté chacun à son poste, et cinq minutes d'essais ratés au plus: `stillTrying`, question 75). La nuit ne viendrait plus, et la scène qui a passé son heure ne s'abandonnerait jamais.
  * Un choix affiché fait exception: à leur poste tous les deux, ils cherchent en se parlant.
  */
 export function sceneHolds(look: Pick<SimContext, 'world' | 'content' | 'dt'>): boolean {
@@ -71,10 +70,7 @@ export function sceneHolds(look: Pick<SimContext, 'world' | 'content' | 'dt'>): 
   if (!someoneWatches(look, def, run)) return false;
   const beat = awaitOf(def, run);
   if (beat === null) return true;
-  const { untriedSeconds, struggleSeconds } = SCENE_WAITING;
-  if (untriedFor(look, run) < untriedSeconds && strugglingFor(look, run) < struggleSeconds)
-    return true;
-  return thinkingTogether(look, run, beat);
+  return stillTrying(look, run) || thinkingTogether(look, run, beat);
 }
 
 /**

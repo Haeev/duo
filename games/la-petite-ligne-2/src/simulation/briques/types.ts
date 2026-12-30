@@ -101,6 +101,8 @@ export interface Aim {
   readonly key?: string;
   /** Seconde réponse, à la touche de validation (« Dormir sans réveil »); absente: une seule action. */
   readonly second?: string;
+  /** Ce qu'il faut savoir avant d'appuyer (durée, prix), sous le verbe; absent: le verbe suffit. */
+  readonly detail?: string;
   /** Le verbe se fait à la touche de validation, et non d'action (« Couper le réveil »). */
   readonly byConfirm?: true;
   /** Clé de texte de ce qui manque; `null`: l'appui agit. */

@@ -130,7 +130,7 @@ describe('le carnet garde la clôture d’une fête tant qu’elle attend (AQ01)
 });
 
 describe('une seule formule pour dire quand elle revient (AQ02 à AQ05, QA06)', () => {
-  /** « rendez-vous l'an prochain, le 13 de l'hiver (jour 111), à 10 h », sans la majuscule ni les espaces insécables. */
+  /** « rendez-vous l'an prochain, le 13 de l'hiver, à 10 h », sans la majuscule ni les espaces insécables. */
   const formula = (text: string): string | undefined =>
     /rendez-vous[^.]*?à \d+ h( \d+)?/i.exec(text.replaceAll('\u00a0', ' '))?.[0].toLowerCase();
 
@@ -141,7 +141,7 @@ describe('une seule formule pour dire quand elle revient (AQ02 à AQ05, QA06)', 
       'l-appel-du-registre',
       5,
       1140,
-      'l’an prochain, le 13 de l’hiver (jour 111), à 10 h',
+      'l’an prochain, le 13 de l’hiver, à 10 h',
     ],
     [
       'la-veillee-d-hiver',
@@ -149,7 +149,7 @@ describe('une seule formule pour dire quand elle revient (AQ02 à AQ05, QA06)', 
       'la-lanterne-et-la-cloche',
       3,
       1320,
-      'l’an prochain, le 13 de l’hiver (jour 111), à 10 h',
+      'l’an prochain, le 13 de l’hiver, à 10 h',
     ],
     [
       'la-nuit-des-lumignons',
@@ -157,7 +157,7 @@ describe('une seule formule pour dire quand elle revient (AQ02 à AQ05, QA06)', 
       'la-cire-et-la-meche',
       4,
       1230,
-      'l’an prochain, le 13 de l’été (jour 83), à 10 h',
+      'l’an prochain, le 13 de l’été, à 10 h',
     ],
     [
       'la-nuit-des-lumignons',
@@ -165,7 +165,7 @@ describe('une seule formule pour dire quand elle revient (AQ02 à AQ05, QA06)', 
       'le-lumignon-de-la-barriere',
       4,
       120,
-      'l’an prochain, le 13 de l’été (jour 83), à 10 h',
+      'l’an prochain, le 13 de l’été, à 10 h',
     ],
   ] as const)(
     '%s, jour %i, %s: carte, avis rangé, arrêt et carnet disent la même date',
@@ -218,13 +218,11 @@ describe('une seule formule pour dire quand elle revient (AQ02 à AQ05, QA06)', 
     const at = (c: typeof content, scene: string, day: number) =>
       formula(missedText(c, AUBRUNE, scene, 'late', day));
     expect(at(moved, 'la-lanterne-et-la-cloche', 51)).toBe(
-      'rendez-vous l’an prochain, le 9 de l’hiver (jour 107), à 10 h',
+      'rendez-vous l’an prochain, le 9 de l’hiver, à 10 h',
     );
-    expect(at(content, 'le-banc-du-samedi', 6)).toBe(
-      'rendez-vous le 6 de l’été (jour 20), à 18 h 30',
-    );
+    expect(at(content, 'le-banc-du-samedi', 6)).toBe('rendez-vous le 6 de l’été, à 18 h 30');
     expect(at(content, 'le-banc-du-samedi', 48)).toBe(
-      'rendez-vous l’an prochain, le 6 du printemps (jour 62), à 18 h 30',
+      'rendez-vous l’an prochain, le 6 du printemps, à 18 h 30',
     );
     expect(at(content, 'l-autorail-creme', 3)).toBe('rendez-vous à 5 h 12');
   });

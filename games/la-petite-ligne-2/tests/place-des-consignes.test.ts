@@ -55,7 +55,13 @@ describe('la place choisie', () => {
 
 describe('la bulle d’action', () => {
   /** Une bulle de 200 points sur 36 là où le HUD la pose; où elle est après `liftPrompt`. */
-  function moved(x: number, bottom: number, side: string, zoom: number): number[] {
+  function moved(
+    x: number,
+    bottom: number,
+    side: string,
+    zoom: number,
+    seen: ReturnType<typeof head> | null = null,
+  ): number[] {
     const root = document.createElement('div');
     const prompt = document.createElement('div');
     prompt.className = 'prompt';
@@ -73,7 +79,7 @@ describe('la bulle d’action', () => {
       return { left, right: left + 200, top: low - 36, bottom: low, width: 200 } as DOMRect;
     };
     // Plusieurs images: elle ne tremble pas.
-    for (let i = 0; i < 3; i++) liftPrompt(root, card, zoom);
+    for (let i = 0; i < 3; i++) liftPrompt(root, card, zoom, seen);
     return shift();
   }
 
@@ -92,6 +98,12 @@ describe('la bulle d’action', () => {
     const [dx = NaN, dy = NaN] = moved(x, bottom, side, zoom);
     expect(Math.abs(dx - (expected[0] ?? NaN))).toBeLessThan(1);
     expect(Math.abs(dy - (expected[1] ?? NaN))).toBeLessThan(1);
+  });
+
+  it('la tête du joueur au-dessus: plutôt un pas de côté, même plus long', () => {
+    expect(moved(440, 330, 'droite', 1)[0], 'sans tête').toBe(0);
+    const [dx = NaN, dy = NaN] = moved(440, 330, 'droite', 1, head(630, 290));
+    expect([Math.round(dx), Math.round(dy)]).toEqual([-30, 0]);
   });
 
   it('la carte partie, elle retrouve sa place', () => {
@@ -149,4 +161,97 @@ it('elle s’y tient d’une consigne à l’autre, et choisit de nouveau à la 
   expect(side(), 'une autre scène').toBe('centre');
   measure.mockRestore();
   overlay.dispose();
+});
+
+describe('la carte grandit, ou la fenêtre change', () => {
+  /** L'écran du premier joueur devant les leviers; sa tête à (`x`, `y`), la carte haute de `height`. */
+  function drawn() {
+    const at = { x: 500, y: 200, mate: 200, height: 200 };
+    const sim = quietAubrune(content, 700, 3);
+    both(sim, 'portail');
+    // Seuls les deux joueurs, au même endroit: les habitants marchent, la carte ne les suit pas.
+    for (const v of Object.values(sim.world.places.aubrune?.villagers ?? {}))
+      if (v.life !== undefined) v.life.presence = 'away';
+    queueScene(contextOf(sim), 'les-leviers', 0, HOOKS);
+    const mine = sim.world.players[0].body;
+    const project = (x: number, _y: number, height = 0) => ({
+      x: at.x,
+      y: (x === mine.x ? at.y : at.mate) - height * 10,
+    });
+    const overlay = createSceneOverlay(
+      {
+        root: page.body as unknown as HTMLElement,
+        content,
+        keyLabel: () => 'Espace',
+        keyTarget: window,
+        busy: () => false,
+        projectToScreen: project,
+      },
+      { get: () => screens, load: () => undefined, lost: () => false },
+    );
+    const proto = Object.getPrototypeOf(page.body) as HTMLElement;
+    const measure = vi.spyOn(proto, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const { left, right, bottom, width } = boxOf(this);
+      const { height } = at;
+      return { left, right, bottom, width, top: 500 - height, height } as DOMRect;
+    });
+    let now = 0;
+    return {
+      at,
+      frame: (ms = 100): string | undefined => {
+        for (let t = 0; t < ms; t += 100) overlay.frame(sim.world, 0, (now += 100));
+        return (page.body.querySelector('.scene-card') as unknown as HTMLElement).dataset.side;
+      },
+      end: () => {
+        measure.mockRestore();
+        overlay.dispose();
+      },
+    };
+  }
+
+  it('petite, elle ne cache personne au centre; grandie sur le joueur, elle se range', () => {
+    const { at, frame, end } = drawn();
+    expect(frame()).toBe('centre');
+    at.height = 250;
+    expect(frame(), 'grandie sans couvrir personne').toBe('centre');
+    at.height = 400;
+    expect(frame()).toBe('gauche');
+    at.height = 200;
+    expect(frame(), 'rapetissée: elle ne revient pas').toBe('gauche');
+    end();
+  });
+
+  it('sans grandir, elle laisse passer le joueur; s’il reste dessous, elle se range', () => {
+    const { at, frame, end } = drawn();
+    frame();
+    at.y = 400;
+    expect(frame(600), 'il passe').toBe('centre');
+    at.y = 200;
+    expect(frame(1000), 'il est passé').toBe('centre');
+    // L'image se recadre après une porte ou un plan de caméra: il était hors du cadre, il y reste.
+    at.y = 400;
+    expect(frame(1500)).toBe('gauche');
+    end();
+  });
+
+  it('elle ne suit pas l’autre joueur, ni un habitant: seulement qui regarde cet écran', () => {
+    const { at, frame, end } = drawn();
+    frame();
+    at.mate = 400;
+    expect(frame(3000)).toBe('centre');
+    end();
+  });
+
+  it('plein écran pendant la scène: elle choisit de nouveau, une fois l’image recadrée', () => {
+    const { at, frame, end } = drawn();
+    frame();
+    const before = window.innerWidth;
+    Object.assign(window, { innerWidth: 1920 });
+    at.y = 400;
+    expect(frame(1000)).toBe('gauche');
+    Object.assign(window, { innerWidth: before });
+    end();
+  });
 });

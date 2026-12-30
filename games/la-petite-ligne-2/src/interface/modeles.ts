@@ -208,6 +208,10 @@ export type PromptModel =
       readonly verb: string;
       /** Qui ou quoi, pour un lecteur d'écran: la bulle est posée dessus. */
       readonly target?: string;
+      /** L'habitant visé: la bulle se pose au-dessus de sa tête, pas sur son visage. */
+      readonly villager?: string;
+      /** Ce qu'il faut savoir avant d'appuyer (durée, prix), sur une seconde ligne plus petite. */
+      readonly detail?: string;
       /** Seconde réponse possible, avec sa touche. */
       readonly second?: { readonly key: string; readonly verb: string };
       readonly refusal: string | null;
@@ -282,6 +286,8 @@ export function promptModel(
       key: aim.byConfirm === true ? (keys.confirm ?? '') : keys.act,
       verb: aim.verb,
       ...(target === null ? {} : { target }),
+      ...(aim.kind === 'villager' ? { villager: aim.id } : {}),
+      ...(aim.detail === undefined ? {} : { detail: aim.detail }),
       ...(aim.second === undefined
         ? {}
         : { second: { key: keys.confirm ?? '', verb: aim.second } }),

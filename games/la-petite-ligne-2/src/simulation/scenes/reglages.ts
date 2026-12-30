@@ -57,13 +57,15 @@ export interface SceneWaitingSettings {
   readonly idleSeconds: number;
   /**
    * Sans que personne essaie le geste demandé depuis ce délai (s), l'heure et les besoins repartent,
-   * même si les joueurs sont là (décision du client, question 70, 29 décembre 2026). Une scène très en
+   * même si les joueurs sont là (décision du client, question 70, 29 décembre 2026). Compté du moment où
+   * chacun est à son poste, une fois par attente (question 75, 30 décembre 2026). Une scène très en
    * retard ne s'abandonne pas avant, devant des joueurs présents: l'heure serait encore arrêtée.
    */
   readonly untriedSeconds: number;
   /**
-   * Des essais, mais aucun geste réussi depuis ce délai (s): l'heure et les besoins repartent aussi.
-   * Rater exprès ne les fige pas sans fin. Deux joueurs à leur poste devant un choix gardent leur temps.
+   * L'arrêt le plus long que des essais ratés entretiennent (s): l'heure et les besoins repartent, puis
+   * chaque nouvel essai les arrête `untriedSeconds`, sans que d'autres prolongent (question 75). Rater
+   * exprès ne les fige pas sans fin. Deux joueurs à leur poste devant un choix gardent leur temps.
    */
   readonly struggleSeconds: number;
   /**

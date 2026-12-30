@@ -39,9 +39,13 @@ describe('rater exprès ne fige pas l’heure sans fin (EL08)', () => {
   it('des essais toutes les 80 s: figé jusqu’à cinq minutes, puis l’heure repart', () => {
     expect(SCENE_WAITING.struggleSeconds).toBe(300);
     const sim = trying();
+    const { minutes } = sim.world;
     for (let s = 0; s < 360; s += 80) {
+      // Question 75: passé cinq minutes, l'heure est repartie, et cet essai l'arrête de nouveau.
+      if (s < 300) expect(sim.world.minutes, `${String(s)} s`).toBe(minutes);
+      else expect(sim.world.minutes, `${String(s)} s`).toBeGreaterThan(minutes + 5);
       for (let i = 0; i < 6; i++) stepHeld(sim, [0]);
-      expect(still(sim), `${String(s)} s`).toEqual(s < 300 ? [true, true] : [false, false]);
+      expect(still(sim), `${String(s)} s`).toEqual([true, true]);
       wait(sim, 79.8);
     }
   });

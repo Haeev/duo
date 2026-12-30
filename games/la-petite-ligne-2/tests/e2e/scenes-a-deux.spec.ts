@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import type { BeatDef, SceneDef } from '../../src/donnees/schemas/scene';
 import { startDuo, type Duo, type Side } from '../aides-e2e/duo';
+import { hiddenBy } from '../aides-e2e/haut-de-lecran';
 
 const ROOT = join(import.meta.dirname, '../..');
 const PLACE = join(ROOT, 'donnees/lieux/aubrune');
@@ -111,6 +112,16 @@ async function expectSpeaker(duo: Duo, who: string): Promise<void> {
   expect(Math.min(...gaps), `${who} est là`).toBeLessThan(12);
 }
 
+/** Chacun se voit: la carte des consignes, grandie depuis le début de la scène, ne couvre pas sa tête. */
+async function expectSelfSeen(duo: Duo): Promise<void> {
+  for (const side of [duo.host, duo.guest]) {
+    const card = '.lpl-ui > .scene-layer > .scene-card';
+    if (!(await side.game().locator(card).isVisible())) continue;
+    const me = `tête de joueur ${String(await side.local())}`;
+    expect(await hiddenBy(side, card, []), 'se voit derrière la carte').not.toContain(me);
+  }
+}
+
 function matches(beat: BeatDef, when: string): boolean {
   if (beat.do === 'say') return beat.text.includes(when);
   if (beat.do === 'await') return beat.parts.some((p) => p.hint.includes(when));
@@ -152,6 +163,7 @@ async function play(duo: Duo, id: string, shots: readonly Shot[]): Promise<numbe
         await duo.host.page.waitForTimeout(shot.delayMs ?? 1200);
         if (shot.train !== undefined) await expectTrain(duo, shot.train);
         if (beat.do === 'say') await expectSpeaker(duo, beat.who);
+        if (beat.do === 'await') await expectSelfSeen(duo);
         if (shot.side !== 'guest') await duo.host.shot(`${shot.name}-hote`);
         if (shot.side === 'guest' || shot.side === 'both')
           await duo.guest.shot(`${shot.name}-invite`);

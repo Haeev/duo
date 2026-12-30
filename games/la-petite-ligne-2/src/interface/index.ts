@@ -3,6 +3,7 @@
  * (`GameView`) et envoie des intentions; touches lues par position (`KeyboardEvent.code`),
  * libellés selon le clavier réel (`keyLabel`, du SDK).
  */
+import { saidBy } from './bulle-action';
 import { createAssistSync } from './carnet/memoire';
 import type { PlayerIndex } from '../donnees/schemas/communs';
 import type { ReadonlyWorld } from '../etat/monde';
@@ -532,11 +533,9 @@ export function createInterface(options: InterfaceOptions): GameInterface {
       : { x: target.target.x, y: target.target.y, label: target.objective };
   }
 
-  /** La cible, avec la bulle du tram devant une portière (ligne, destination, prix). */
+  /** La cible, avec la bulle du tram devant une portière (ligne, puis destination, durée et prix). */
   function aimShown(world: ReadonlyWorld, me: PlayerIndex): ReturnType<GameView['aim']> {
-    const aim = view.aim(me);
-    const verb = aim === null ? null : tram.verb(aim.id, aim.refusal, world, me);
-    return aim === null || verb === null ? aim : { ...aim, verb };
+    return saidBy(view.aim(me), tram, world, me);
   }
 
   /** Ce que dit la fiche d'une ligne ou d'un arrêt fermés; `null`: le texte générique. */
