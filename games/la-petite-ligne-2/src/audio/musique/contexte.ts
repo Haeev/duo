@@ -43,6 +43,8 @@ const ListeningSchema = v.strictObject({
   memoryLagSeconds: v.pipe(v.number(), v.minValue(0), v.maxValue(10)),
   /** Partie reprise en ville: ce qu'on attend au plus de ses sons avant la première image (s). */
   townWaitSeconds: v.pipe(v.number(), v.minValue(0), v.maxValue(10)),
+  /** Image restée noire: le thème d'arrivée l'attend au plus ce temps, puis sonne quand même (s). */
+  darkWaitSeconds: v.pipe(v.number(), v.minValue(0), v.maxValue(60)),
 });
 
 /** Lit `donnees/ecoute.json`; une faute coûte le réglage qu'elle touche, jamais le lancement. */
@@ -52,7 +54,7 @@ export function readListening(raw: unknown): {
 } {
   return readRepaired(ListeningSchema, 'ecoute.json', raw, {
     entries: {},
-    safe: { memoryLagSeconds: 2, townWaitSeconds: 2 },
+    safe: { memoryLagSeconds: 2, townWaitSeconds: 2, darkWaitSeconds: 10 },
   });
 }
 
