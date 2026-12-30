@@ -38,9 +38,17 @@ Pourquoi une liste et pas une règle (relevé du 2026-12-29): la 0.24.0 numérot
 Un ordre alphabétique aurait changé le numéro de 263 modèles sur 388, dont 67 des 89 du mobilier.
 La liste fige l'image que le client connaît.
 
-## Teintes en 16 bits (`quantifier_couleurs.py`)
+## Teintes et normales en 16 bits (`quantifier_couleurs.py`)
 
-Blender écrit les teintes des sommets (`COLOR_0`) en flottants 32 bits. `exporter` (`recoltables-aubrune/construire.py`, repris par `mobilier-ville/`) les range aussitôt en entiers de 16 bits normalisés: 4 octets de moins par sommet (environ 840 Ko sur la famille des décors), écart inférieur à 0,002 pas de 1/255, image inchangée. Pas en 8 bits: les teintes sont linéaires, des sombres bougeraient jusqu'à 3 pas sRGB. Le jeu ramène tout en flottants à l'arrivée (`floatAttributes`, `src/rendu/lieu/decors.ts`). Sur des GLB déjà écrits: `python3 games/la-petite-ligne-2/assets-src/decors/quantifier_couleurs.py games/la-petite-ligne-2/assets/commun/decors` (relançable, un fichier déjà quantifié reste tel quel).
+Blender écrit teintes (`COLOR_0`) et normales (`NORMAL`) des sommets en flottants 32 bits. `exporter` (`recoltables-aubrune/construire.py`, repris par `mobilier-ville/`) passe aussitôt l'outil, qui fait trois gestes sans changer l'image:
+
+- **teintes** en entiers de 16 bits normalisés: 4 octets de moins par sommet, écart inférieur à 0,02 pas sRGB. Pas en 8 bits: les teintes sont linéaires, des sombres bougeraient jusqu'à 3 pas sRGB;
+- **normales** en entiers de 16 bits normalisés (`KHR_mesh_quantization`, lue sans décodeur): 4 octets de moins par sommet, écart inférieur à 0,003 degré;
+- **doublons**: des tableaux identiques (un plant et son plant assoiffé ont les mêmes positions) ne sont écrits qu'une fois.
+
+Les positions et les index gardent leurs valeurs. Le jeu ramène tout en flottants à l'arrivée (`floatAttributes`, `src/rendu/lieu/decors.ts`): l'outil allège le paquet, pas la mémoire graphique. Sur des GLB déjà écrits: `duo-python games/la-petite-ligne-2/assets-src/decors/quantifier_couleurs.py games/la-petite-ligne-2/assets/commun/decors` (relançable, un fichier déjà passé reste tel quel). `tests/rendu/normales-quantifiees.test.ts` compare les modèles que le jeu tire des deux versions.
+
+Le tramway et le chantier de la ville passent ensuite par `tramway-ville/compacter.py`, qui va plus loin (normales en 8 bits, positions en 16 bits).
 
 ## L'ancienne chaîne arrondie (retirée le 2026-11-11)
 

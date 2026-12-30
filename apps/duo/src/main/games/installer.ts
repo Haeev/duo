@@ -519,7 +519,17 @@ export class GameInstaller {
         await patiently(`texte ${file}`, () => readFile(file, 'utf8'), HELD_PATIENCE_MS),
       );
       const list = v.safeParse(v.looseObject({ files: v.array(ListedFile) }), raw);
-      return list.success ? await sameContent(dir, list.output.files, this.stallMs) : 'unknown';
+      if (!list.success) return 'unknown';
+      const from = performance.now();
+      const result = await sameContent(dir, list.output.files, this.stallMs);
+      // Une lecture entière du jeu: le studio doit savoir ce qu'elle coûte sur les vraies machines.
+      this.deps.journal?.write('info', 'games', 'game-files-checked', {
+        id,
+        version: pointer.version,
+        result,
+        ms: Math.round(performance.now() - from),
+      });
+      return result;
     } catch {
       // Tenu ou déjà absent: la lecture ordinaire le dira.
       return 'unknown';

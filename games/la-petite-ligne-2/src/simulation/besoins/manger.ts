@@ -13,6 +13,7 @@ import { awaitedByQuest } from '../quetes/attendus';
 import { RULES } from '../regles/reglages';
 import type { SlotRef } from '../sac/cases';
 import { stackAt, takeOne } from '../sac/inventaire';
+import { gestureInReach } from '../scenes/portee';
 import { postOf } from '../service/lecture';
 import { isAboard } from '../tramway/places';
 import { applyFoodStamina, staminaCapacity } from './endurance';
@@ -65,13 +66,13 @@ export function eatRefusal(
   return refill !== undefined && missing > staminaGap ? null : 'not-hungry';
 }
 
-/** Une scène demande un geste ou se raconte: la touche d'action est à elle. */
-function sceneHasKey(look: Look): boolean {
+/** Une scène se raconte, ou demande un geste à ce joueur là où il est: la touche d'action est à elle. */
+function sceneHasKey(look: Look, player: PlayerIndex): boolean {
   const run = look.world.common.story?.scene;
   if (run === null || run === undefined) return false;
   const beat = look.content.places[run.place]?.scenes[run.id]?.beats[run.beat];
   if (beat === undefined) return false;
-  return beat.do !== 'await' || beat.parts.some((part) => part.gesture !== undefined);
+  return beat.do !== 'await' || gestureInReach(look, player);
 }
 
 /** Gardé pour l'histoire: la touche d'action ne le mange pas, le sac si. */
@@ -98,7 +99,7 @@ export function heldMeal(
   const place = world.places[world.common.place];
   if (place === undefined || world.common.travel?.boarded[player] === true) return null;
   if (postureOf(place, player) !== null || isAboard(place, player)) return null;
-  if (postOf(look, player) !== null || sceneHasKey(look)) return null;
+  if (postOf(look, player) !== null || sceneHasKey(look, player)) return null;
   // Le ventre plein d'abord: le sac refuserait aussi, inutile d'y renvoyer.
   const full = eatRefusal(look, player, stack.item);
   return {

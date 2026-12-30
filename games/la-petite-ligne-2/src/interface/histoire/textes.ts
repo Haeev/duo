@@ -47,6 +47,8 @@ export const HISTOIRE_TEXTS = {
       expiredMe: 'Trop tôt : attends {nom}',
       expiredOther: '{nom} a appuyé trop tôt',
       wrongMe: 'Pas celle-là. Parlez-en à deux.',
+      /** Personne n'essaie le geste depuis un moment (question 75, mots validés par le client). */
+      clockRuns: 'L’heure repart. Prenez votre temps, elle s’arrêtera dès que vous essaierez.',
       wrongOther: '{nom} vient d’essayer : regarde ce que ça fait',
     },
     /**
@@ -151,6 +153,11 @@ export const HISTOIRE_TEXTS = {
       '{nom} : ce n’est pas fini. La clôture commence à {debut}. Dormir à deux, c’est la manquer.',
     closing:
       '{nom} : ce n’est pas fini. La clôture se joue avant {fin}. Dormir à deux, c’est la manquer.',
+    /** Sa scène est commencée, en cours ou rangée: son heure limite ne compte plus. */
+    begun:
+      '{nom} : ce n’est pas fini. « {titre} » a commencé. Dormir à deux, c’est en manquer la fin.',
+    /** La clôture est vue, mais une étape de la fête reste ouverte. */
+    step: '{nom} : il reste une étape au carnet, avant {fin}. Dormir à deux, c’est manquer la récompense cette fois.',
   },
   /** Répliques des scènes (bandeau bas, même habillage que le dialogue). */
   line: {

@@ -5,6 +5,7 @@ import { eatPrompt } from '../src/interface/manger';
 import { refusalText, TEXTS } from '../src/interface/textes';
 import { aimOf } from '../src/simulation/briques/visee';
 import { eatRefusal } from '../src/simulation/besoins/manger';
+import { gestureSpot } from '../src/simulation/scenes/attente';
 import { RULES } from '../src/simulation/regles/reglages';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { gameContent, newSim } from './aides';
@@ -119,6 +120,10 @@ describe('C21: la touche d’action mange le plat en main', () => {
           fade: 'clear',
         },
       };
+      const { scene } = sim.world.common.story;
+      const spot = scene === null ? null : gestureSpot(sim, scene, 'a', 0);
+      const at = place.map.points[spot?.point ?? ''];
+      if (gesture && at !== undefined) put(sim, 0, at.x, at.y, SOUTH);
       expect(eatPrompt(content, sim.world, 0, 'Espace') === null, String(gesture)).toBe(gesture);
     }
   });
