@@ -274,16 +274,40 @@ Mesure de `13-densite.md` (sections 1.1 à 1.4), de jour, village abandonné, su
 <!-- genere:densite:debut -->
 | Type d'endroit | Cadres | Signes posés (plancher) | À voir (plancher) | Interactions (plancher) | À faire (plancher) | Plus grand vide (plafond) | Où | Plus long trajet au-delà de 6 m | Sous le plancher |
 |---|---|---|---|---|---|---|---|---|---|
-| Quai et bout de quai | 90 | 0 / 0 (2) | 0 / 2 (4) | 0 / 0 (1) | 0 / 0 (1) | 99,0 m (7 m) | (52, 209) | 32 m | 90 |
-| Grand-Rue et placette | 146 | 0 / 0 (3) | 0 / 2 (4) | 0 / 0 (1) | 0 / 0 (1) | 25,6 m (8 m) | (74, 153) | 21 m | 146 |
-| Ruelle et seuils | 39 | 0 / 0 (2) | 0 / 1 (2) | 0 / 1 (1) | 0 / 0 (1) | 25,6 m (8 m) | (74, 153) | 9 m | 39 |
-| Escalier A | 18 | 0 / 0 (1) | 0 / 0 (2) | 0 / 0 (1) | 0 / 0 (1) | 99,0 m (7 m) | (42, 183) | 18 m | 18 |
-| Ruine (abords) | 35 | 0 / 0 (3) | 0 / 1 (3) | 0 / 0 (2) | 0 / 0 (2) | 23,7 m (6 m) | (72, 153) | 10 m | 35 |
-| Cour, route, rampe et chemins du Terminus | 370 | 0 / 0 (1) | 0 / 0 (1) | 0 / 0 (1) | 0 / 0 (0) | 99,0 m (10 m) | (2, 221) | 47 m | 370 |
-| Vide voulu: route le long de la friche | 40 | 0 / 0 (0) | 0 / 0 (1) | 0 / 0 (0) | 0 / 0 (0) | 99,0 m (10 m) | (136, 221) | 40 m | 40 |
+| Quai et bout de quai | 90 | 2 / 4 (2) | 4 / 5 (4) | 1 / 3 (1) | 1 / 2 (1) | 5,7 m (7 m) | (54, 206) | 0 m | 0 |
+| Grand-Rue et placette | 146 | 3 / 4 (3) | 4 / 5 (4) | 1 / 4 (1) | 1 / 2 (1) | 7,1 m (8 m) | (56, 153) | 4 m | 0 |
+| Ruelle et seuils | 39 | 2 / 3 (2) | 2 / 5 (2) | 1 / 4 (1) | 1 / 2 (1) | 6,5 m (8 m) | (74, 155) | 2 m | 0 |
+| Escalier A | 18 | 2 / 4 (1) | 2 / 3 (2) | 1 / 2 (1) | 1 / 2 (1) | 4,9 m (7 m) | (42, 167) | 0 m | 0 |
+| Ruine (abords) | 35 | 3 / 4 (3) | 3 / 5 (3) | 3 / 4 (2) | 2 / 3 (2) | 5,4 m (6 m) | (130, 156) | 0 m | 0 |
+| Cour, route, rampe et chemins du Terminus | 370 | 1 / 2 (1) | 1 / 2 (1) | 1 / 2 (1) | 0 / 1 (0) | 9,6 m (10 m) | (54, 201) | 8 m | 0 |
+| Vide voulu: route le long de la friche | 40 | 0 / 2 (0) | 1 / 3 (1) | 1 / 2 (0) | 1 / 2 (0) | 5,7 m (10 m) | (136, 199) | 0 m | 0 |
 <!-- genere:densite:fin -->
 
-**État au 2026-12-30: avant les poses.** 99,0 m veut dire: aucune interaction à cet étage. Un premier jet de 214 poses (chacune avec son « pourquoi ») est dans `poses-preparees.json`, au format de `pnpm atelier appliquer`; il n'est pas dans le plan. Mesuré à part, il ramène le plus grand vide à 13,5 m (pied de l'escalier A), mais laisse encore 528 cadres sur 738 sous le plancher: il reste à compléter, surtout en signes d'abandon. Rien de solide sur l'escalier A, la rampe ni les murs. Ces poses attendent que l'Atelier montre le relief: sans lui, on ne peut pas voir si un objet flotte ou s'enfonce sur la pente.
+Lecture: aucun cadre n'est sous le plancher de son type; avant les poses, les 738 l'étaient. Le « plus grand vide » est la distance à l'interaction la plus proche, au même étage. `python3 -I dessiner_plan.py` refuse maintenant (erreur) tout cadre sous le plancher et plus de deux points de fouille dans un cadre. `tests/combe-rayon-de-vide.test.ts` prouve le rayon sur la carte fabriquée, avec ce qui s'atteint à pied, et que chacun des deux joueurs a son geste à deux rayons de marche.
+
+Planches: `captures/2026-12-30-combe-contenu/` (quai, escalier A, placette, Grand-Rue ouest et est, trouée). Leur nom dit « rendu non entré »: elles viennent d'une copie où le rendu du relief était fusionné pour regarder; elles sont à refaire quand il sera entré.
+
+**Limites, dites.** Les façades comptent dans la grille comme signes d'abandon; ici elles ne comptent pas, parce qu'en jeu les maisons ont encore l'air intactes (modèles à faire). La règle des trois verbes différents dans deux cadres voisins (13-densite 5.4) n'est pas tenue partout: il manque des choses à lire. Certains cadres montrent trois herbes, buissons, pierres ou branches du même modèle, toujours des plantes et des débris, jamais trois meubles, sauf la clôture du chef de gare, qui est une seule clôture.
+
+**Vide voulu: la friche du heurtoir** (x 112 à 160, y 182 à 218). La route la longe avec, à ses bords, l'abri du cantonnier, un lorry et des blocs d'ardoise; l'intérieur reste nu pour que la file des lanternes de la voie de brume se lise d'un trait (section 4.1). Un geste reste toujours à moins de 6 m sur la route.
+
+Ce qui a été posé (387 éléments, chacun avec son « pourquoi » dans `mobilier.json` et `nature.json`), par groupe:
+
+| Groupe (début des identifiants) | Ce qu'on y trouve | Qui l'a laissé, pourquoi ici |
+|---|---|---|
+| Quai (`quai-`, `entrevoie-`) | deux bancs, malle, caisses, bois, seau, tabouret, plate-bande | Émile entretient le quai: tout y est rangé dos aux lanternes, le passage et le rang des esprits restent libres. L'abandon commence au pied du quai et entre les voies |
+| Bout de quai (`potager-`) | deux planches envahies, bordures de bacs, bêche, arrosoir, banc | l'ancien potager de la gare (T11): on lit la rangée de bacs au sol; le devant de la porte du wagon (T7) reste libre |
+| Heurtoir et château d'eau (`heurtoir-`, `chateau-`) | heurtoir, pompe, seau, pierre plate | la ligne finit là; on se débarbouille à la pompe en descendant du train |
+| Traversée, escalier A, cabine, remise (`traversee-`, `esca-`, `cabine-`, `signal-`, `plaque-`, `remise-`) | traverses, essieu, carré fermé, jardinet de l'aiguilleur, une chose à ramasser par palier | ce que les métiers du rail ont posé en partant; l'aire de la plaque tournante reste libre. Rien de solide sur l'escalier |
+| Porte basse et cour (`porte-`, `chef-`, `cour-`, `lavoir-`) | borne, tableau des habitants, jardin du chef, banc, bois, poteaux du télégraphe, abreuvoir, baquet | on entrait par là et l'on y chargeait à la main; les poteaux suivent la route, un tous les trente mètres |
+| Coude et friche (`coude-`, `friche-`) | abri du cantonnier, sa pelle, ses pierres, lorry, blocs d'ardoise | il entretenait la route du col là où elle commence à monter |
+| Rampe (`rampe-`) | pierres, branches, laisse de crue, seaux, pelle | tombé du talus ou d'une charrette; rien de solide sur la chaussée ni sur les murs |
+| Placette (`placette-`, `demenagement-`) | deux bancs au puits, table du bal, brasero éteint, un déménagement laissé en plan | la place des bals et des veillées, puis des départs: ce qui ne tenait pas dans la camionnette est resté en haut de la rampe |
+| Grand-Rue (`zen-`, `ruine-`, `ruelle-`, `auberge-`, `tabac-`, `poste-`, `jardin-poste-`, `dispensaire-`, `fruitiere-`, `rue-abandon-`) | devant chaque porte, le métier de la maison; entre elles, ce qui pousse et ce qui tombe | côté amont surtout: côté aval, le toit des maisons basses cacherait tout |
+| Passages des ruines (`ruine-d-`, `ruine-f-`, `annexe-`, `oscar-`, `aurele-`) | jardinet, panier, lattes, pierres | les familles parties (Vernet, Rouvière); on ne les voit que lorsque le jeu efface la maison devant le joueur |
+| Trouée (`trouee-`) | chaise, banc, caisse, pierres | la maison tombée; quelqu'un y regardait la combe chaque soir |
+| Haut de la rue (`haut-`, `lacet-`) | bancs du feu, poteau indicateur, rochers | la rue finit, la route des Écailles commence |
+| Arbres (`talus-`, `bouleau-`, `saule-`, `pommier-`) | bouleaux et frênes sur le talus, saule au ruisseau, pommier de la gare | la forêt redescend; aucun tronc sur un pavé, aucun ne cache l'escalier A ni la file des lanternes |
 
 ## 9. Ce que voit la caméra par défaut
 

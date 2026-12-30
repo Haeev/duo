@@ -1349,6 +1349,14 @@ def dessiner_fond(o, K, ox, oy, w, h, et, prototype=False):
     for p in POTAGER:
         o.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="#6B7556" stroke="%s" stroke-width="0.5"/>' % (
             (p[0] - 1 - ox) * K, (p[1] - 0.6 - oy) * K, 2 * K, 1.2 * K, ENCRE))
+    if prototype:
+        # Ce qui est posé (donnees-src): vert, un signe d'abandon; blanc, à voir; rouge, une interaction.
+        dessines = {'lanterne-de-quai', 'reverbere', 'brasero', 'puits', 'tilleul'}
+        for genre, p, classe, _ in elements_poses():
+            if genre not in dessines:
+                coul = {'signe': '#5E8C4A', 'voir': '#FFFDF5'}.get(classe, '#B3402E')
+                o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" stroke="%s" stroke-width="0.5"/>' % (
+                    (p[0] - ox) * K, (p[1] - oy) * K, 0.32 * K, coul, ENCRE))
     o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" stroke="%s" stroke-width="1"/>' % (
         (SAMOVAR[0] - ox) * K, (SAMOVAR[1] - oy) * K, 0.9 * K, '#C8642A', ENCRE))
 
@@ -1607,7 +1615,7 @@ def dessiner_prototype(m):
            'à 28 m de large); elle se découvre par un travelling (plan.md, section 8).',
            'Pointillé rouge: trajet du premier matin (A1.1 à A1.3) puis A1.7.',
            'Veilleuses (points crème) côté amont seulement: côté aval, le toit',
-           'des maisons basses les cacherait (contrôle de caméra, plan.md, section 9).']
+           'des maisons basses les cacherait (contrôle de caméra, plan.md, section 9).', 'Petits points: posé en jeu (vert, signe d\'abandon; blanc, à voir; rouge, un geste).']
     y = legende_bloc(o, x0, y, 'Lecture', rap, et, 10)
     # Intérieur de l'auberge (rez-de-chaussée), 17 x 10 m, 1 m = 18 px.
     k = 18.0
@@ -1761,8 +1769,9 @@ def injecter(t):
 def main():
     erreurs = controler()
     densite = mesurer_densite()
-    # Dits, pas encore comptés comme erreurs: les poses attendent le rendu du relief (plan.md 8 bis).
+    # Un cadre sous le plancher de son type est une erreur du plan (CA-C15).
     maigres = defauts_densite(densite)
+    erreurs += maigres
     m = mesures()
     m['densite'] = tableau_densite(densite)
     svg1, c1 = dessiner_ensemble(m)

@@ -282,3 +282,12 @@ Apprentissages durables (pièges, conventions, astuces vérifiées). Pas d'avanc
 - Le cadre de jeu (18 m de large, 50 degrés) fait 13,2 m de fond au sol, 20,6 m à 28 m: deux étages ne tiennent jamais dans un cadre. Toute « vue sur la pente » d'un dossier est une scène ou un travelling: la calculer par projection orthographique (hauteurs comprises) avant de la promettre.
 - Le rendu des lieux n'a pas d'altitude du sol (aucune trace dans `src/rendu/lieu/` le 2026-12-05): un lieu en étages est d'abord une question à l'architecte.
 - Dans un script de plan, un graphe à pied avec altitude par nœud suffit pour contrôler pentes (route 12 %, rue 10 %, sentier 20 %) et marches (17 cm, 27 à 33 cm de giron, palier toutes les 16); un escalier est une arête dont la longueur est la volée.
+
+## Remplir un lieu en pente et fermé (Combe-Veilleuse, 2026-12-30)
+
+- Regarder un lieu fermé: `pnpm lieu <lieu>`, copier `lieu-du-jeu.json` en `donnees/lieux/<lieu>/lieu.json`, ouvrir l'Atelier; retirer ce dossier avant tout commit. Vérifier d'abord en vue libre que les marches et les talus se voient: une tête sans le rendu du relief montre le lieu à plat, sans aucune alerte.
+- Poser en lot: un fichier d'opérations (`op: poser`) et `pnpm atelier appliquer`, puis `enregistrer`. 390 poses: 25 à 60 s. Le premier refus d'`enregistrer` nomme la faute; `deplacer` suffit ensuite.
+- Le jeu efface la maison qui cache le joueur: ce qui est dans un passage derrière une maison d'aval ne se voit que lorsqu'on y est. La mesure (`dessiner_plan.py`, `volumes_devant`) en tient compte; un objet caché depuis la rue ne remplit pas la rue.
+- À l'ouest et au sud d'un escalier vu du sud-ouest, un arbre cache les marches; à l'est, non.
+- Un `levier-d-aiguille` n'est admis sur une voie que si elle s'appelle `garage`; un `heurtoir`, au bout de n'importe quelle voie.
+- Modèles qui trahissent un village abandonné: `corde-a-linge` (draps), `table-de-banquet` (nappe blanche), `panneau-de-gare` (« AUBRUNE »).
