@@ -152,7 +152,7 @@ export function within<T>(work: Promise<T>, ms: number): Promise<T> {
   });
 }
 
-/** Travaux que plus personne n'attend, et qui n'ont pas répondu. */
+/** Travaux suivis ou abandonnés, qui n'ont pas encore répondu. */
 const abandoned = new Set<Promise<unknown>>();
 
 export function abandon(work: Promise<unknown>): void {
@@ -163,15 +163,9 @@ export function abandon(work: Promise<unknown>): void {
   work.then(done, done);
 }
 
-/** Compte `work` parmi les travaux abandonnés s'il n'a pas répondu au bout de `ms`. */
-export function watch<T>(work: Promise<T>, ms = RETRY_WINDOW_MS): Promise<T> {
-  const timer = setTimeout(() => {
-    abandon(work);
-  }, ms);
-  const done = (): void => {
-    clearTimeout(timer);
-  };
-  work.then(done, done);
+/** Suit `work` jusqu'à sa réponse: s'il manque encore à la sortie, il retiendrait le processus. */
+export function watch<T>(work: Promise<T>): Promise<T> {
+  abandon(work);
   return work;
 }
 
