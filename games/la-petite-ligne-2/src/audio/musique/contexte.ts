@@ -10,6 +10,7 @@ import type { ReadonlyWorld } from '../../etat/monde';
 import { calendarOf, occursOn } from '../../simulation/monde/calendrier';
 import { sceneSeenOn } from '../../simulation/quetes/faits';
 import { evaluate } from '../../simulation/regles/conditions';
+import { readRepaired } from '../reparation';
 import { stillTolling, type MusicContext } from './choix';
 import type { MusicTable } from './schemas';
 
@@ -37,14 +38,27 @@ function eventsNow(
   };
 }
 
-/** `donnees/ecoute.json`: ce que la musique et les ambiances lisent de la même façon. */
-const { memoryLagSeconds } = v.parse(
-  v.strictObject({
-    /** Le souvenir d'une scène finie peut arriver après sa fin (deux tranches): tenu pour acquis (s). */
-    memoryLagSeconds: v.pipe(v.number(), v.minValue(0), v.maxValue(10)),
-  }),
-  listening,
-);
+const ListeningSchema = v.strictObject({
+  /** Le souvenir d'une scène finie peut arriver après sa fin (deux tranches): tenu pour acquis (s). */
+  memoryLagSeconds: v.pipe(v.number(), v.minValue(0), v.maxValue(10)),
+  /** Partie reprise en ville: ce qu'on attend au plus de ses sons avant la première image (s). */
+  townWaitSeconds: v.pipe(v.number(), v.minValue(0), v.maxValue(10)),
+});
+
+/** Lit `donnees/ecoute.json`; une faute coûte le réglage qu'elle touche, jamais le lancement. */
+export function readListening(raw: unknown): {
+  readonly table: v.InferOutput<typeof ListeningSchema>;
+  readonly problems: readonly string[];
+} {
+  return readRepaired(ListeningSchema, 'ecoute.json', raw, {
+    entries: {},
+    safe: { memoryLagSeconds: 2, townWaitSeconds: 2 },
+  });
+}
+
+/** Ce que la musique et les ambiances lisent de la même façon; `../index.ts` en dit les fautes. */
+export const LISTENING = readListening(listening);
+const { memoryLagSeconds } = LISTENING.table;
 
 /** Où est le duo pour l'oreille. */
 export interface Around {
@@ -115,7 +129,9 @@ export class ContextReader {
     private readonly table: MusicTable,
     private readonly content: Content,
   ) {
-    this.seenNames = [...new Set(table.rules.flatMap(({ when }) => when.seen ?? []))];
+    this.seenNames = [
+      ...new Set(table.rules.flatMap(({ when }) => [...(when.seen ?? []), ...(when.past ?? [])])),
+    ];
   }
 
   /** `now`: une horloge en secondes, toujours la même d'un appel à l'autre. */
@@ -135,7 +151,7 @@ export class ContextReader {
       phase,
       ...scene,
       ending: story?.departure !== undefined || story?.ending !== undefined,
-      seen: this.seenToday(around, day),
+      ...this.lived(around, day),
       ...eventsNow(world, content, place),
       own: content.places[place]?.def.music ?? null,
     };
@@ -177,9 +193,10 @@ export class ContextReader {
     return run === null ? { scene: null } : heard({ scene: run.id, beatStarts });
   }
 
-  /** Scènes nommées par la table que ce lieu a vécues aujourd'hui, lues dans l'état. */
-  private seenToday({ place, seenOn }: Around, day: number): readonly string[] {
+  /** Scènes nommées par la table que ce lieu a vécues, un jour (`past`) et aujourd'hui (`seen`). */
+  private lived({ place, seenOn }: Around, day: number): Pick<MusicContext, 'seen' | 'past'> {
     const scenes = this.content.places[place]?.scenes ?? {};
-    return this.seenNames.filter((id) => id in scenes && seenOn(id) === day);
+    const past = this.seenNames.filter((id) => id in scenes && seenOn(id) !== null);
+    return { past, seen: past.filter((id) => seenOn(id) === day) };
   }
 }

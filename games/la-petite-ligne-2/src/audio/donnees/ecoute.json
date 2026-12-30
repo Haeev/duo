@@ -1,1 +1,1 @@
-{ "memoryLagSeconds": 2 }
+{ "memoryLagSeconds": 2, "townWaitSeconds": 2 }
