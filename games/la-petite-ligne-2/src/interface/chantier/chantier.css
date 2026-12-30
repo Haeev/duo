@@ -1,20 +1,24 @@
 /*
  * Écran de chantier: un panneau centré, les besoins de la pièce en lignes, trois gestes côte à
  * côte. Jetons de l'interface seulement (`--paper`, `--ink`, `--brass`, `--primary`, `--stamp`):
- * le thème sombre s'applique sans règle à lui. Le panneau garde sa mise en page de 36 x 31 rem et
+ * le thème sombre s'applique sans règle à lui. Le panneau garde sa mise en page de 36 x 33 rem et
  * rapetisse d'un même facteur dans une petite fenêtre (960 x 540), sans jamais grandir.
  * Seuls transform et opacity s'animent.
  */
 .lpl-ui .site-layer {
   position: absolute;
   inset: 0;
+  /* `cqw`, `cqh`: la place vraie en grande taille d'interface, que `vw` ignore. */
+  container-type: size;
   z-index: 45;
   display: grid;
   place-items: center;
+  /* Plus haut que la fenêtre avant d'être réduit: il déborde autant en haut qu'en bas. */
+  align-content: center;
   pointer-events: auto;
 }
 .lpl-ui .site-panel {
-  --site-k: min(1, tan(atan2(100vw - 1.5rem, 36rem)), tan(atan2(100vh - 1rem, 31rem)));
+  --site-k: min(1, tan(atan2(100cqw - 1.5rem, 36rem)), tan(atan2(100cqh - 1rem, 33rem)));
   width: 36rem;
   padding: 1.25rem 1.5rem 1rem;
   border: 0.1875rem solid var(--ink);
@@ -66,6 +70,8 @@
   padding: 0;
   list-style: none;
   display: grid;
+  /* Une ligne longue se serre: elle n'élargit pas les autres hors du cadre. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.375rem;
 }
 .lpl-ui .site-row {
@@ -79,7 +85,7 @@
   background: var(--paper-raised);
 }
 .lpl-ui .site-row--work {
-  grid-template-columns: 2.5rem 8.5rem minmax(6rem, 1fr) auto auto;
+  grid-template-columns: 2.5rem 8.5rem minmax(4rem, 1fr) auto auto;
 }
 .lpl-ui .site-row--work .site-count,
 .lpl-ui .site-row--work .site-note {

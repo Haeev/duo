@@ -3044,7 +3044,7 @@ POSES_DENSITE = [
      "l'ardoise de la marchande des quatre-saisons, au bord du trottoir, à cinq pas de ses cagettes: on lit les prix du jour de la rue"),
     ('fontaine-place-o', 'fontaine-de-ville', 102, 344.5, 0,
      "borne-fontaine de fonte au coin nord-ouest de la place, entre la boîte jaune et la station de fiacres: cochers et "
-     "voyageurs y boivent (la soif se soulage); à 2 m du chemin des fiacres: qui boit n'est pas dans la file"),
+     "voyageurs s'y débarbouillent; à 2 m du chemin des fiacres: qui s'y arrête n'est pas dans la file"),
     # Le parvis: le kiosque, la colonne de la sortie et les bancs y sont déjà; on ajoute ce qui attend les voyageurs.
     ('colonne-parvis-e', 'colonne-d-affiches', 150.5, 337.5, 0,
      "colonne d'affiches au bout est du parvis, au pied de la tour de l'Horloge, à l'entrée de la rue de l'Horloge: la "
@@ -3119,14 +3119,14 @@ POSES_DENSITE += [
     ('gateaux-cagette', 'caisse-de-legumes', 130.5, 332.5, 0, "les pommes de la marchande du parvis, à côté de son étal"),
     ('gateaux-ardoise', 'ardoise-de-boutique', 131.5, 332.5, 0, "l'ardoise de la marchande du parvis: la part de tourte et la pomme"),
     ('grille-tilleul-parvis', 'grille-d-arbre', 139.5, 341, 0, "grille de fonte au pied du tilleul du parvis: on marche dessus"),
-    ('banc-parvis-tilleul', 'banc-de-ville', 141, 342.5, 2,
+    ('banc-parvis-tilleul', 'banc-de-ville', 140.5, 342.5, 2,
      "banc à l'ombre du tilleul du parvis, tourné vers la gare (nord): les portes des guichets, l'horloge, ceux qui sortent avec leurs malles et les deux voitures de la dépose; l'autre banc de l'îlot regarde la fontaine"),
     ('banc-parvis-fontaine', 'banc-de-ville', 134.5, 343, 1,
      "banc du parvis est, tourné vers la borne-fontaine (est): on y attend quelqu'un qui descend du train, à l'écart du flot"),
     ('departs-porche', 'panneau-d-affichage', 114.5, 330.5, 0,
      "tableau des départs du jour contre l'aile ouest, à gauche du porche, hors du flot: on y vérifie son quai avant d'entrer"),
-    ('direction-porche', 'poteau-indicateur', 127.5, 338.5, 0,
-     "poteau de direction à droite du porche, hors du flot: tram, place, rue de la Lampisterie; qui sort de la gare cherche d'abord son chemin"),
+    ('direction-porche', 'poteau-indicateur', 133.5, 341.5, 0,
+     "poteau à trois flèches au coin de l'îlot du parvis, à l'abri de sa bordure: le tram (est), la place (sud), la rue de la Lampisterie (sud); qui sort du porche vers la droite passe devant, et l'îlot l'empêche d'être planté seul au milieu du flot"),
     # La place: les meubles à actions à côté de ce qu'ils servent (le reste de la place ne bouge pas).
     ('etal-marchande', 'etal-des-quatre-saisons', 104, 373.5, 0,
      "l'étal de la marchande des quatre-saisons, au bout de ses cagettes et de son ardoise: on regarde ce qu'elle a du jour (E40)"),
@@ -3151,7 +3151,9 @@ POSES_DENSITE += [
     ('manchette-kiosque', 'manchette-du-kiosque', 139.5, 370.5, 0,
      "la manchette du jour, tournée vers le passant (sud), au coin sud-est du kiosque de Nanou, à côté du guichet: on la lit en achetant son journal (E24)"),
     ('pigeons-place', 'poste-a-pigeons', 117, 366.5, 0,
-     "pigeons de la place, au pied de la borne-fontaine du terre-plein, devant le banc: on leur émiette du pain assis à deux pas (E34)"),
+     "pigeons de la place, au pied de la borne-fontaine du terre-plein, là où l'eau goutte: on leur émiette du pain en remplissant sa gourde (E34)"),
+    ('ardoise-terrasse', 'ardoise-de-boutique', 137.5, 361.5, 3,
+     "ardoise de la terrasse de la brasserie, devant ses jardinières, tournée vers la place (ouest): le plat du jour; elle rentre avec les chaises, à 23 h"),
     ('avis-objets-trouves', 'panneau-d-affichage', 155.5, 334.5, 3,
      "avis des objets trouvés contre la face ouest de la tour de l'Horloge (vue): le guichet est derrière, sur le quai 9"),
     ('direction-place-so', 'poteau-indicateur', 117.5, 377.5, 0,
@@ -3199,6 +3201,7 @@ POSES_DENSITE += [
     ('sud-candelabre', 'candelabre', 199.5, 428.5, 0, "candélabre du terre-plein, au sud de la rue du Terminus"),
     ('sud-voiture', 'fiacre', 196, 437, 2, "voiture du chantier Belair, le long du terre-plein, tournée vers la ville (nord): elle a livré les sacs et attend de repartir"),
     ('station-banc-1', 'banc-de-ville', 199.5, 401.5, 3, "banc du terre-plein, tourné vers les tilleuls (ouest), au bout de la traversée du dépôt: on y attend sa voiture"),
+    ('station-banc-2', 'banc-de-ville', 199.5, 407, 3, "second banc du terre-plein, entre la grille du tilleul et la borne-fontaine, tourné vers la station (ouest)"),
     ('sud-banc', 'banc-de-ville', 199.5, 431, 3, "banc du terre-plein sud, tourné vers les tilleuls (ouest)"),
     ('sud-sacs-1', 'sacs-de-farine', 199.5, 439.5, 0, "sacs de plâtre du chantier Belair, déchargés au bout du boulevard barré par la palissade"),
     ('sud-sacs-2', 'sacs-de-farine', 200.5, 439.5, 0, "seconde pile de sacs de plâtre du chantier"),
@@ -3336,7 +3339,7 @@ POSES_DENSITE += [
     ('lamp-charrette', 'charrette-de-livraison', 124.4, 409.5, 1, "charrette du livreur au carrefour, au bord du trottoir est, celui que la caméra montre: il monte la commande du tabac; il reste 6,8 m de chaussée libre", 'livraisons'),
     ('buffet-charrette', 'charrette-de-livraison', 184.4, 410, 1, "charrette arrêtée derrière la voiture du Buffet, le long des tilleuls: les tonneaux du soir; la contre-allée garde 4,8 m", 'livraisons'),
     ('aiguilleurs-charrette', 'charrette-de-livraison', 50.4, 378.5, 1, "charrette du charbonnier et du tonnelier, entre deux voitures à l'arrêt: une rue de logements se fait livrer à la main", 'livraisons'),
-    ('buffet-cireur', 'poste-de-cireur', 187.5, 398.8, 3, "poste du cireur sous les tilleuls, entre le passage du dépôt et le Buffet, tourné vers la contre-allée: on s'y assoit avant de prendre son train", 'cireur-installe'),
+    ('buffet-cireur', 'poste-de-cireur', 187.5, 401.5, 3, "poste du cireur entre deux tilleuls, un mètre derrière la grille du premier, entre le passage du dépôt et le Buffet, tourné vers la contre-allée: on s'y assoit avant de prendre son train", 'cireur-installe'),
     ('compagnie-horaires', 'panneau-d-affichage', 64.5, 320.5, 0, "horaires de l'autorail d'Aubrune au nord du trottoir, dos au quai 9 bis: l'employé qui rentre au pays les lit sans entrer dans la gare"),
     ('compagnie-s-chariot', 'chariot-a-bagages', 97, 341.5, 0, "chariot du porteur, au bord de la place, à hauteur de la voiture qui charge pour un voyageur de l'aile des bagages"),
     ('boulangerie-terminus', 'etal-de-la-boulangerie', 70.5, 413.5, 1, "l'étal de la boulangerie du Terminus contre sa vitrine: Eustache se tient à l'ouest, le client devant ou côté rue; le seul pain de la ville, et les pigeons n'aiment que lui", 'boulangerie-ouverte'),
@@ -3357,7 +3360,7 @@ POSES_DENSITE += [
 # Chacun brûle aux heures où quelqu'un le garde (figures-de-nuit.md), pas plus.
 FEUX_DE_NUIT = [
     ('parvis', 129.5, 332.5, 'feu-des-porteurs', "brasero des porteurs, à la place de l'étal de tourtes: ils attendent les derniers trains devant le porche"),
-    ('marche', 199.5, 383.5, 'feu-de-garde', "brasero du veilleur du marché, entre les deux étals bâchés: il garde la marchandise jusqu'à l'aube"),
+    ('marche', 199.5, 383.5, 'feu-du-marche', "brasero du veilleur du marché, entre les deux étals bâchés: il garde la marchandise jusqu'à l'aube"),
     ('cochers', 199.5, 338.5, 'feu-des-cochers', "brasero des cochers, à côté de l'abreuvoir et de leurs voitures: après le dernier tram, on rentre en fiacre"),
     ('boulevard-s', 199.5, 434, 'feu-de-garde', "brasero du gardien du chantier, à côté du banc et de ses sacs: Belair a peur pour ses planches"),
     ('compagnie', 36.5, 320.5, 'feu-de-garde', "brasero du veilleur du siège, à trois pas de la porte: dix étages de dossiers, un seul homme la nuit"),
@@ -3407,19 +3410,34 @@ POSES_DENSITE += [('carrefour-' + i, 'candelabre', x, y, 0, 'candélabre ' + pq)
 # Présences selon l'heure (dehors/conditions.json): un étal ne reste pas garni quand sa marchande est partie (S39).
 _MARCHE = {'type': 'any', 'conditions': [{'type': 'all', 'conditions': [{'type': 'weekday_is', 'weekdays': ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']}, {'type': 'time_is', 'from': 420, 'to': 1140}]},
                                           {'type': 'all', 'conditions': [{'type': 'weekday_is', 'weekdays': ['sunday']}, {'type': 'time_is', 'from': 420, 'to': 780}]}]}
+
+
+def _avec_nanou(debut):
+    """Ce que Nanou sort et rentre: 21 h en semaine, 13 h le dimanche, quand elle ferme (habitants/nanou.json)."""
+    semaine = {'type': 'weekday_is', 'weekdays': ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']}
+    return {'type': 'any', 'conditions': [{'type': 'all', 'conditions': [semaine, {'type': 'time_is', 'from': debut, 'to': 1260}]},
+                                          {'type': 'all', 'conditions': [{'type': 'weekday_is', 'weekdays': ['sunday']}, {'type': 'time_is', 'from': 360, 'to': 780}]}]}
+
+
 CONDITIONS = {
     'etals-ouverts': {'pourquoi': "l'étal de tourtes du parvis est là de 11 h à 18 h 15, comme Paulette, dimanche compris: une gare a toujours des voyageurs; puis elle suit ses clients rue de la Lampisterie",
                       'when': [{'type': 'time_is', 'from': 650, 'to': 1095}]},
-    'boulangerie-ouverte': {'pourquoi': "la boulangerie du Terminus vend de 6 h 30 à 19 h: Eustache sort son étal avec la première fournée",
-                            'when': [{'type': 'time_is', 'from': 380, 'to': 1140}]},
+    'boulangerie-ouverte': {'pourquoi': "la boulangerie du Terminus vend de 6 h 30 à 20 h: Eustache sort son étal avec la première fournée et le garde pour ceux qui rentrent dîner",
+                            'when': [{'type': 'time_is', 'from': 380, 'to': 1200}]},
     'buvette-ouverte': {'pourquoi': "la buvette du quai 9 est là quand Raoul la tient, aux deux pointes: de 5 h à 10 h et de 17 h à 20 h",
                         'when': [{'type': 'any', 'conditions': [{'type': 'time_is', 'from': 285, 'to': 600}, {'type': 'time_is', 'from': 1005, 'to': 1200}]}]},
     'quatre-saisons-garnie': {'pourquoi': "les porteurs des Halles laissent la charrette garnie à 6 h 15; la marchande des quatre-saisons y vend de 7 h à 19 h",
                               'when': [{'type': 'time_is', 'from': 375, 'to': 1140}]},
     'quatre-saisons-pliee': {'pourquoi': "à 19 h la marchande a tout rentré: sa charrette reste bâchée jusqu'à la livraison des Halles, à 6 h 15",
                              'when': [{'type': 'time_is', 'from': 1140, 'to': 375}]},
-    'feu-de-garde': {'pourquoi': "les feux de garde (marché, chantier, siège, rue) brûlent toute la nuit, de 19 h à 5 h: le veilleur arrive quand le marché plie",
+    'feu-de-garde': {'pourquoi': "les feux de garde (chantier, siège) brûlent toute la nuit, de 19 h à 5 h: le gardien arrive quand les derniers employés partent",
         'when': [{'type': 'time_is', 'from': 1140, 'to': 300}]},
+    'marrons-chauds': {'pourquoi': "le marchand de marrons tient son feu de 8 h à 20 h (cahier 1.2): avant, personne n'a faim de marrons; après, il pousse sa braise et rentre",
+        'when': [{'type': 'time_is', 'from': 480, 'to': 1200}]},
+    'feu-de-la-ronde': {'pourquoi': "Honoré garde d'abord la rue: son feu de la Lampisterie brûle de 19 h à 21 h 10, tant qu'il est là, puis il l'étouffe et part au marché",
+        'when': [{'type': 'time_is', 'from': 1140, 'to': 1270}]},
+    'feu-du-marche': {'pourquoi': "le feu du marché brûle de 21 h 55, quand Honoré y arrive, à 5 h: jamais seul",
+        'when': [{'type': 'time_is', 'from': 1315, 'to': 300}]},
     'feu-des-porteurs': {'pourquoi': "les porteurs se chauffent de 19 h à 23 h 30: la pointe est passée, les voyageurs s'espacent jusqu'au dernier train",
         'when': [{'type': 'time_is', 'from': 1140, 'to': 1410}]},
     'feu-des-cochers': {'pourquoi': "les cochers attendent de 21 h à 3 h ceux qui n'ont plus de tram",
@@ -3446,26 +3464,28 @@ CONDITIONS = {
                    'when': [{'type': 'time_is', 'from': 360, 'to': 1140}, {'type': 'weekday_is', 'weekdays': ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']}]},
     'etal-du-soir': {'pourquoi': "l'étal des invendus s'installe à 14 h et remballe à 19 h, du lundi au vendredi: il couvre la sortie des bureaux, sur le chemin de ceux qui ne passent pas par la place",
                      'when': [{'type': 'time_is', 'from': 840, 'to': 1140}, {'type': 'weekday_is', 'weekdays': ['monday', 'tuesday', 'wednesday', 'thursday', 'friday']}]},
-    'depot-de-presse-ouvert': {'pourquoi': "la table de Nanou sort avec le jour nouveau, à 6 h: plus tôt, on y lirait la une de la veille; on la rentre à 21 h",
-                               'when': [{'type': 'time_is', 'from': 360, 'to': 1260}]},
-    'depot-de-pain-ouvert': {'pourquoi': "la table d'Eustache sort garnie à 6 h 30, avec la première fournée, et rentre à 19 h: posée, elle vend",
-                             'when': [{'type': 'time_is', 'from': 390, 'to': 1140}]},
-    'a-qui-veut': {'pourquoi': "ce qui se vend rentre à 19 h; ce qui se donne reste dehors de 6 h 30 à minuit, pour ceux du premier train, puis de la brasserie et du dernier tram: les fleurs d'hier, la ficelle que le chiffonnier n'a pas prise",
+    'depot-de-presse-ouvert': {'pourquoi': "la table de Nanou sort avec le jour nouveau, à 6 h: plus tôt, on y lirait la une de la veille; on la rentre à 21 h, et à 13 h le dimanche, avec le kiosque",
+                               'when': [_avec_nanou(360)]},
+    'depot-de-pain-ouvert': {'pourquoi': "la table d'Eustache sort garnie à 6 h 30, avec la première fournée, et rentre à 20 h avec la boulangerie: posée, elle vend",
+                             'when': [{'type': 'time_is', 'from': 390, 'to': 1200}]},
+    'a-qui-veut': {'pourquoi': "ce qui se vend rentre le soir avec sa boutique; ce qui se donne reste dehors de 6 h 30 à minuit, pour ceux du premier train, puis de la brasserie et du dernier tram: les fleurs d'hier, la ficelle que le chiffonnier n'a pas prise",
                    'when': [{'type': 'time_is', 'from': 390, 'to': 0}]},
     'feu-du-chasseur': {'pourquoi': "le chasseur de la brasserie se tient dehors de 19 h à 23 h 30: il appelle les fiacres pour ceux qui sortent de table",
                         'when': [{'type': 'time_is', 'from': 1140, 'to': 1410}]},
     'feu-du-dernier-tram': {'pourquoi': "les tramways laissent un feu à l'arrêt de 20 h à 23 h 30: les rames s'espacent, on attend plus longtemps",
                             'when': [{'type': 'time_is', 'from': 1200, 'to': 1410}]},
-    'kiosque-ouvert': {'pourquoi': "Nanou sort son ardoise en ouvrant le kiosque, à 5 h 30, et la rentre à 21 h",
-                       'when': [{'type': 'time_is', 'from': 330, 'to': 1260}]},
+    'kiosque-ouvert': {'pourquoi': "Nanou sort son ardoise en ouvrant le kiosque, à 5 h 30, et la rentre à 21 h; le dimanche, de 6 h à 13 h: l'ardoise ne reste pas dehors sans elle",
+                       'when': [_avec_nanou(330)]},
     'terrasses-servies': {'pourquoi': "l'ardoise d'un café sort et rentre avec ses chaises: de 7 h à 23 h, comme toutes les terrasses de la ville",
                           'when': [{'type': 'time_is', 'from': 420, 'to': 1380}]},
-    'tabac-ouvert': {'pourquoi': "le tabac ouvre à 6 h 30, avec les premiers journaux, et ferme à 20 h 30, quand le dernier employé est rentré: c'est le premier et le dernier rideau de la rue",
+    'tabac-ouvert': {'pourquoi': "le tabac ouvre à 6 h 30, avec les premiers journaux, et ferme à 20 h 30, quand le dernier employé est rentré: après lui, seuls le café et l'étal de Paulette tiennent la rue",
                      'when': [{'type': 'time_is', 'from': 390, 'to': 1230}]},
     'cremerie-ouverte': {'pourquoi': "le crémier sort ses bidons à 6 h 30, à l'heure du lait, et les rentre à 19 h",
                          'when': [{'type': 'time_is', 'from': 390, 'to': 1140}]},
-    'lampisterie-ouverte': {'pourquoi': "Isidore Quinquet sort ses lampes à 8 h 50 et les rentre à 20 h 30: une lampe se vend quand le jour baisse",
-                            'when': [{'type': 'time_is', 'from': 530, 'to': 1230}]},
+    'lampisterie-ouverte': {'pourquoi': "Isidore Quinquet sort ses lampes à 8 h 50 et les rentre à 19 h 45: une lampe se vend quand le jour baisse",
+                            'when': [{'type': 'time_is', 'from': 530, 'to': 1185}]},
+    'boutiques-du-soir': {'pourquoi': "la librairie, le bazar et le fleuriste rentrent leur trottoir à 19 h 30, une demi-heure après les autres: on y passe en sortant du bureau",
+                          'when': [{'type': 'time_is', 'from': 480, 'to': 1170}]},
     'boutiques-ouvertes': {'pourquoi': "ce qu'un commerçant sort sur le trottoir, il le rentre: de 8 h à 19 h",
                            'when': [{'type': 'time_is', 'from': 480, 'to': 1140}]},
 }
@@ -3478,7 +3498,7 @@ A_LIRE = {
     'avis-palissade-compagnie': 'avis-de-belair', 'aiguilleurs-avis': 'avis-de-belair', 'bd-n-avis': 'avis-de-la-compagnie',
     'avis-bout-quai': 'avis-de-la-compagnie', 'depot-service': 'avis-des-tramways', 'tramways-tarifs': 'avis-des-tramways',
     'tramways-avis': 'avis-des-tramways', 'avis-remise': 'avis-de-la-cour', 'ardoise-lessive': 'ardoise-de-lessive',
-    'buffet-ardoise': 'ardoise-de-cafe', 'kiosque-ardoise': 'ardoise-de-magasin',
+    'ardoise-terrasse': 'ardoise-de-cafe', 'buffet-ardoise': 'ardoise-de-cafe', 'kiosque-ardoise': 'ardoise-de-magasin',
     'ardoise-marchande': 'ardoise-de-marche', 'gateaux-ardoise': 'ardoise-de-marche', 'marche-ardoise-1': 'ardoise-de-marche',
     'marche-ardoise-2': 'ardoise-de-marche', 'ardoise-buvette': 'ardoise-de-marche', 'compagnie-ardoise-soir': 'ardoise-de-marche',
     'direction-porche': 'poteau-de-rue', 'direction-place-so': 'poteau-de-rue', 'direction-lampisterie': 'poteau-de-rue',
@@ -3492,7 +3512,7 @@ QUAND |= {pid: 'etals-ouverts' for pid in (
 QUAND |= {pid: 'buvette-ouverte' for pid in ('buvette-quai-9', 'cagette-buvette', 'ardoise-buvette')}
 QUAND['caisse-bd'] = 'boutiques-ouvertes'
 QUAND['kiosque-ardoise'] = 'kiosque-ouvert'
-QUAND['buffet-ardoise'] = 'terrasses-servies'
+QUAND |= {pid: 'terrasses-servies' for pid in ('buffet-ardoise', 'ardoise-terrasse')}
 QUAND |= {pid: 'marche-ouvert' for pid in (
     'marche-tonneau', 'marche-caisse', 'marche-etal-1', 'marche-cagette-1', 'marche-cagette-2', 'marche-cagette-5',
     'marche-sacs-1', 'marche-ardoise-1', 'marche-cagette-3', 'marche-etal-2', 'marche-cagette-4', 'marche-cagette-6', 'marche-ardoise-2')}
@@ -3586,7 +3606,7 @@ def mobilier_densite(bats, noeuds, occupes_lieu):
                         lieu, rot_banc = _DENS_SANS_MUR[rid]
                         txt = {'banc': "banc de la %s, " + lieu % '' + ": on s'y assoit, on y joue un air; le trottoir garde 2 m libres",
                                'colonne-d-affiches': "colonne d'affiches de la %s, " + lieu % 'e' + ": programme du cabaret, fêtes, avis de la Compagnie, petites annonces (E21); on la lit en passant",
-                               'fontaine-de-ville': "borne-fontaine de fonte de la %s, " + lieu % 'e' + ": on y boit (la soif se soulage), une par rue, comme dans une vraie ville"}[typ] % r['nom']
+                               'fontaine-de-ville': "borne-fontaine de fonte de la %s, " + lieu % 'e' + ": on s'y débarbouille en passant, une par rue, comme dans une vraie ville"}[typ] % r['nom']
                         out.append({'id': 'ville-%s-%s-%d-%d' % (rid, typ.split('-')[0], int(trouve[0]), y_du_nom(trouve[1])),
                                     'type': typ, 'x': trouve[0], 'y': round(trouve[1] - LIEU_DY, 2), 'rotation': rot_banc if typ == 'banc' else 0,
                                     'pourquoi': '%s (%s)' % (txt, raison), 'acte': 1})
@@ -4183,6 +4203,7 @@ def apport_element(typ, briques, ident=''):
 
 
 JOUR_DENSITE = 'tuesday'            # la mesure se fait un mardi: un jour de semaine ordinaire
+_JOUR = [JOUR_DENSITE]              # le jour en cours de mesure: `lectures_densite` le met au dimanche, puis le rend
 
 
 def _vrai_a(condition, minute):
@@ -4192,7 +4213,7 @@ def _vrai_a(condition, minute):
         a, b = condition['from'], condition['to']
         return a <= minute < b if a < b else (minute >= a or minute < b)
     if k == 'weekday_is':
-        return JOUR_DENSITE in condition['weekdays']
+        return _JOUR[0] in condition['weekdays']
     if k == 'not':
         return not _vrai_a(condition['condition'], minute)
     if k in ('any', 'all'):
@@ -4265,7 +4286,7 @@ def elements_densite(proto, etape=False):
         out.append({'id': 'vitrine-' + w['id'], 'type': 'devanture', 'x': w['x'], 'y': w['y'], 'v': 1, 'f': 0, 'i': 0,
                     'etat': 'actif', 'manque': [], 'quand': quand})
     # Clients des terrasses, assis à l'heure mesurée (question 68).
-    for minute, assis in vivant['clients'].items():
+    for minute, assis in vivant['dimanche' if _JOUR[0] == 'sunday' else 'clients'].items():
         for k, c in enumerate(assis):
             out.append({'id': 'client-%s-%d' % (minute, k), 'type': 'client-de-terrasse', 'x': c['x'], 'y': c['y'], 'v': 1, 'f': 0,
                         'i': 0, 'etat': 'actif', 'manque': [], 'quand': [{'type': 'time_is', 'from': int(minute), 'to': int(minute) + 1}]})
@@ -4381,10 +4402,10 @@ def nuit_eclairee(proto):
     return {typ: (t_['ok'], t_['centres']) for typ, t_ in res['heures'][lib][2].items()}
 
 
-def mesurer_densite(proto, seulement_actifs=False, garder=lambda e: True, etape=False):
-    elems = [e for e in elements_densite(proto, etape) if (e['etat'] == 'actif' or not seulement_actifs) and garder(e)]
+def mesurer_densite(proto, seulement_actifs=False, garder=lambda e: True, etape=False, heures=None, avec_foule=True, change=lambda e: e):
+    elems = [change(e) for e in elements_densite(proto, etape) if (e['etat'] == 'actif' or not seulement_actifs) and garder(e)]
     cases = grille_densite(proto)
-    couloirs, zones_foule = couloirs_foule(proto['noeuds'])
+    couloirs, zones_foule = couloirs_foule(proto['noeuds']) if avec_foule else ([], {})
     # bande de chaque couloir, une fois
     bande = {}
     for c in couloirs:
@@ -4414,7 +4435,7 @@ def mesurer_densite(proto, seulement_actifs=False, garder=lambda e: True, etape=
     res = {'heures': {}, 'cases': cases, 'elements': elems}
     graphe_ = proto['aretes']
     noeuds = proto['noeuds']
-    for lib, minute in HEURES_DENSITE:
+    for lib, minute in heures or HEURES_DENSITE:
         nuit = minute >= NUIT_DES
         actifs = [c for c in couloirs if c['zone'] in zones_foule and _densite_foule(zones_foule[c['zone']], minute) >= FOULE_ACTIVE]
         foule = set()
@@ -4656,8 +4677,38 @@ def variantes_densite(res, proto):
     return '\n'.join(l)
 
 
-def tableaux_densite(res, res_moteur, deps, eclairee, variantes):
-    t = {'densite-variantes': variantes}
+# Ce que l'on ne prend qu'une fois par jour (un pour deux, ou un chacun): après une journée de jeu, il n'y a plus rien à y faire.
+BRIQUES_DU_JOUR = {'harvest', 'gather'}
+
+
+def lectures_densite(proto):
+    """D'autres moments que le tableau principal ne montre pas, sans seuil changé: le dimanche, la nuit sans sa foule (réglée à 0,324
+    à 22 h pour un seuil de 0,3), 22 h 30, et la ville quand les ressources du jour sont prises."""
+    fiches = _fiches_meubles()
+
+    def vide_du_jour(e):
+        briques = fiches.get(e['type'], [])
+        if not (e['type'].startswith('ressource-') or set(briques) & BRIQUES_DU_JOUR):
+            return e
+        autres = [b for b in briques if b not in BRIQUES_DU_JOUR]
+        _, f, i, _, _ = apport_element(e['type'], autres)
+        return {**e, 'f': f, 'i': i}
+    jour = [h for h in HEURES_DENSITE if h[0] in ('12 h 15', '18 h', '22 h')]
+    lignes = [('mardi', mesurer_densite(proto, heures=jour)), ('mardi, après une journée de jeu', mesurer_densite(proto, heures=jour, change=vide_du_jour)),
+              ('mardi, sans la foule', mesurer_densite(proto, heures=[('22 h', 1320)], avec_foule=False)), ('mardi', mesurer_densite(proto, heures=[('22 h 30', 1350)]))]
+    _JOUR[0] = 'sunday'
+    lignes.append(('dimanche', mesurer_densite(proto, heures=[('10 h', 600), ('15 h', 900), ('19 h 15', 1155)])))
+    _JOUR[0] = JOUR_DENSITE
+    types = [typ for typ in SEUILS_DENSITE if typ in lignes[0][1]['heures']['22 h'][2]]
+    l = ['| Moment | ' + ' | '.join(NOM_ENDROIT[typ] for typ in types) + ' |', '|---|' + '---|' * len(types)]
+    for nom, r_ in lignes:
+        for lib, h in r_['heures'].items():
+            l.append('| %s, %s | ' % (nom, lib) + ' | '.join('%d %%, %s m' % (round(100 * h[2][typ]['ok'] / max(1, h[2][typ]['centres'])), nombre(h[2][typ]['vide'][0], 1)) for typ in types) + ' |')
+    return '\n'.join(l)
+
+
+def tableaux_densite(res, res_moteur, deps, eclairee, variantes, lectures):
+    t = {'densite-variantes': variantes, 'densite-lectures': lectures}
     l = ['| À 22 h | ' + ' | '.join(NOM_ENDROIT[typ] for typ in SEUILS_DENSITE if typ in eclairee) + ' |', '|---|' + '---|' * sum(typ in eclairee for typ in SEUILS_DENSITE)]
     par_type = res['heures'][HEURES_DENSITE[-1][0]][2]
     for nom, vals in (('règle du cahier', {k: (v['ok'], v['centres']) for k, v in par_type.items()}), ("sans ce qui n'est dans aucune flaque de lumière", eclairee)):
@@ -4759,7 +4810,7 @@ def main():
         f.write(dessiner_chaleur(dens))
     if os.path.exists(os.path.join(ICI, 'plan.md')):
         t_ = tableaux(m)
-        t_.update(tableaux_densite(dens, dens_moteur, deps, nuit_eclairee(proto), variantes_densite(dens, proto)))
+        t_.update(tableaux_densite(dens, dens_moteur, deps, nuit_eclairee(proto), variantes_densite(dens, proto), lectures_densite(proto)))
         injecter(t_)
     for lib, typ, mes, txt in deps:
         print('DÉPASSEMENT (densité, %s, %s, %s): %s' % (lib, NOM_ENDROIT[typ], mes, txt))
