@@ -24,6 +24,7 @@ import { createKeyReader, type KeysOf } from './touches';
 import { lineOf } from '../simulation/vehicules/voie';
 import { el, setText, show, toggle } from './dom';
 import { fill, TEXTS } from './textes';
+import { closed, createSpokenZone } from './zone-dite';
 import './vehicule.css';
 
 /** Réglages de l'indicateur. */
@@ -199,9 +200,10 @@ export function createVehicleGauge(
   });
   const race = el('div', { class: 'rail__race' }, [clock, raceNow, rule, times]);
   const keys = el('div', { class: 'rail__keys' }, [pump, brake, turn, leave, raceButton]);
-  const node = el('div', { class: 'rail', role: 'status' }, [race, lever, line, keys]);
+  const node = el('div', { class: 'rail', role: 'group' }, [race, lever, line, keys]);
   node.hidden = true;
-  root.append(node);
+  const said = createSpokenZone('draisine-dite');
+  root.append(node, said.node);
   /** Dernier coup vu (événement), en temps de l'interface. */
   let strokeAt = Number.NEGATIVE_INFINITY;
   let aloneAt = Number.NEGATIVE_INFINITY;
@@ -246,6 +248,17 @@ export function createVehicleGauge(
         : `${proposed ? 'offre' : view.phase}|${String(Math.floor(view.time / 10))}|${view.race.id}|${view.next}|${view.finish ? 1 : 0}|${String(view.best)}`;
     if (key === raceDrawn) return;
     raceDrawn = key;
+    // Pour un lecteur d'écran: la règle, le départ, le passage visé; le chrono défile sans un mot, et
+    // les temps se disent par les avis.
+    said.say(
+      view === null
+        ? ''
+        : proposed
+          ? `${closed(capital(view.race.name))} ${closed(view.race.lines.rule)} ${raceKey.textContent}\u00a0: ${closed(view.race.lines.ready)}`
+          : view.phase === 'ready'
+            ? closed(view.race.lines.set)
+            : closed(raceLines(view).now),
+    );
     const lines = view === null ? null : raceLines(view);
     show(race, view !== null);
     show(raceButton, view !== null && view.phase === 'ready');
@@ -269,7 +282,11 @@ export function createVehicleGauge(
     frame(now, world, local, hidden) {
       const view = hidden ? null : vehicleView(content, world, local);
       show(node, view !== null);
-      if (view === null) return;
+      if (view === null) {
+        said.say('');
+        raceDrawn = '';
+        return;
+      }
       for (const cap of labelled) setText(cap.node, cap.text());
       drawRace(world, local);
       const since = (now - strokeAt) / 1000;
@@ -332,6 +349,7 @@ export function createVehicleGauge(
     },
     dispose() {
       node.remove();
+      said.node.remove();
     },
   };
 }

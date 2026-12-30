@@ -6,6 +6,14 @@ ICI="$(cd "$(dirname "$0")" && pwd)"
 PAQUET="$(cd "$ICI/../../.." && pwd)"
 SORTIE="$PAQUET/assets/commun/decors"
 CHAINE="$ICI/../recoltables-aubrune"
-duo-python "$CHAINE/construire.py" --gabarits "$ICI/reperes.toml" --sortie "$SORTIE" --cultures "$PAQUET/donnees/commun/cultures" 2>&1 \
-  | grep -E "^RECOLTABLE|^FICHIER|^CONSTRUCTION|Error|Traceback|^  File" || true
+JOURNAL="$(mktemp)"
+trap 'rm -f "$JOURNAL"' EXIT
+# Une construction qui échoue s'arrête là et montre tout ce qu'elle a dit: sinon le contrôle relirait
+# les anciens fichiers et finirait par « 0 erreur(s) ».
+if ! duo-python "$CHAINE/construire.py" --gabarits "$ICI/reperes.toml" --sortie "$SORTIE" --cultures "$PAQUET/donnees/commun/cultures" >"$JOURNAL" 2>&1; then
+  cat "$JOURNAL" >&2
+  echo "CONSTRUCTION reperes-communs: échec, rien n'est contrôlé" >&2
+  exit 1
+fi
+grep -E "^RECOLTABLE|^FICHIER|^CONSTRUCTION" "$JOURNAL" || true
 python3 "$CHAINE/verifier.py" "$SORTIE" "$PAQUET/donnees/commun" --source reperes-communs

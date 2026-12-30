@@ -16,7 +16,7 @@ Les changements de l'application Duo, version par version, écrits pour les deux
 - Si l'un des ordinateurs a été remplacé, le salon dit où se trouve votre ancienne partie et qui doit héberger pour la continuer, avant que vous n'en commenciez une autre.
 - Si Duo ne reconnaît pas l'ordinateur d'en face (réinstallé, ou un autre), il vous montre le même code sur les deux écrans: rien ne passe entre eux avant que vous ayez dit tous les deux que c'est bien lui.
 - Dans le salon, « Reprendre une autre sauvegarde »: les précédentes et les parties mises de côté, même anciennes, avec leur date et leur avancement. Duo demande confirmation avant d'en reprendre une.
-- Dans le salon, « Toutes vos séances réunies »: vos séances, votre temps de jeu ensemble et le total de ce que vous avez fait. « Voir les séances » ouvre tout l'historique, le même sur les deux ordinateurs.
+- Dans le salon, « Toutes vos séances réunies »: vos séances, votre temps de jeu ensemble et le total de ce que vous avez fait. Une séance compte dès 5 minutes de jeu, même si elle finit par une coupure ou en quittant Duo. « Voir les séances » ouvre tout l'historique, le même sur les deux ordinateurs.
 - Les jeux peuvent garder tes réglages (volume, qualité graphique) d'une séance à l'autre.
 
 ### Modifié
@@ -36,7 +36,8 @@ Les changements de l'application Duo, version par version, écrits pour les deux
 - Si l'ordinateur de l'hôte s'éteint d'un coup, vous lisez tous les deux de quelle sauvegarde vous repartirez.
 - Si tes réglages d'un jeu ne peuvent pas être lus au lancement, Duo te le dit et les garde pour la prochaine partie.
 - Si un antivirus retient les fichiers de Duo au lancement, Duo patiente et le dit à l'écran; s'il ne peut pas démarrer, il explique pourquoi au lieu de ne rien afficher. Un jeu retenu de la même façon revient de lui-même dans la bibliothèque, sans se retélécharger.
-- Un jeu abîmé sur ton ordinateur se répare tout seul, même sans Internet quand c'est possible.
+- Un jeu abîmé sur ton ordinateur se répare tout seul, même sans Internet quand c'est possible. Tu peux aussi réinstaller la même version depuis un fichier.
+- Une mise à jour de jeu réussie n'est plus annoncée en échec quand l'antivirus tient encore l'ancienne version.
 - Pendant une coupure, l'invité peut arrêter la partie et rentrer à l'accueil, même si l'ordinateur de l'hôte est éteint. L'accueil ne dit plus « est là » d'un ordinateur éteint pendant la coupure.
 - Si vos deux ordinateurs ne sont pas à la même heure, Duo vous dit lequel paraît faux et où le corriger.
 - Un disque qui ne répond plus ne fige plus le chargement: Duo revient au salon et dit pourquoi.

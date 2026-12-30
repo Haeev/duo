@@ -25,7 +25,7 @@
   {"id": "forge-tonnelet", "type": "tonnelet", "x": 0.5, "y": 0.5, "rotation": 0, "pourquoi": "la réserve d'eau dans le coin nord-ouest, sous l'étagère des fers, à côté du seau de trempe qu'elle remplit"},
   {"id": "forge-balai", "type": "balai", "x": 1.5, "y": 4.5, "rotation": 0, "pourquoi": "à côté de la porte, côté ouest, contre le mur sud"},
   {"id": "forge-fers-neufs", "type": "caisse", "x": 4.5, "y": 0.5, "rotation": 0, "pourquoi": "la caisse des fers neufs dans le coin nord-est, sous l'étagère des pinces, à côté du râtelier où ils se vendent"},
-  {"id": "forge-tonneau", "type": "tonneau", "x": 0.5, "y": 4.5, "rotation": 0, "pourquoi": "l'eau de pluie où l'on remplit le seau de trempe, dans le coin sud-ouest près de la porte: le seau se remplit en deux pas"},
+  {"id": "forge-tonneau", "type": "tonneau-d-eau", "x": 0.5, "y": 4.5, "rotation": 0, "pourquoi": "l'eau de pluie, portée au seau, où l'on remplit celui de trempe, dans le coin sud-ouest près de la porte: le seau se remplit en deux pas"},
   {"id": "forge-lampe", "type": "lampe-a-petrole", "x": 0.5, "y": 3.25, "rotation": 1, "on": "forge-coffre", "pourquoi": "la lampe de Mado sur le coffre: la forge est sombre hors du foyer"},
   {"id": "forge-etabli", "type": "etabli", "x": 0.5, "y": 2, "rotation": 1, "pourquoi": "l'établi sous la fenêtre ouest: la lumière du jour tombe sur l'étau et la lime; à 1,5 m du foyer et du seau de trempe, dos au mur derrière lequel est l'enclume, hors de l'allée de la porte au foyer"},
   {"id": "forge-soufflet", "type": "soufflet-de-forge", "x": 1.5, "y": 0.5, "rotation": 2, "pourquoi": "le soufflet à l'ouest du foyer, contre le mur nord, buse (tournée vers l'est) braquée sur la tuyère: le forgeron l'actionne d'une main sans quitter le feu"},

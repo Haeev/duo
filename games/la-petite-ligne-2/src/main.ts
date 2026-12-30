@@ -152,6 +152,7 @@ const sound = createGameAudio({
 const music = createGameMusic({
   storage,
   sessionNow: () => duo.net.sessionTimeMs(),
+  paused: () => session.paused(),
   audio: duo.audio,
   view: session.view,
   random: duo.random('musique'),

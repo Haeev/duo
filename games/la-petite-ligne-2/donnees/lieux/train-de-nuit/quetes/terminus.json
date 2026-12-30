@@ -139,7 +139,8 @@
               "arrival": {
                 "kind": "night",
                 "minute": 480,
-                "wakeAt": 85
+                "wakeAt": 85,
+                "berthed": true
               }
             }
           ]

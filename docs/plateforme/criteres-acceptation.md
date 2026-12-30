@@ -84,7 +84,7 @@ Le cahier v0.2 laisse ces points ouverts, ou les tranche autrement que l'archite
 | H-08 | Salon | L'hôte seul choisit le jeu et la sauvegarde; tout changement remet les deux joueurs à « Pas encore » et prévient l'autre. Démarrage après « La partie commence dans 3 », annulé par « Pas encore » ou Échap sur l'un ou l'autre ordinateur (UX 2.2, 0.6). | F03 | 024, 025, 026 |
 | H-09 | Pause et reprise | Échap met la partie en pause sur les deux machines et affiche qui l'a demandée. La reprise attend « Reprendre » sur les deux ordinateurs, puis « Reprise dans 3 » (UX 3.1), après une pause comme après une reconnexion. | F05, F06 | 035, 036, 046 |
 | H-10 | Fin de partie | « Rejouer » relance quand les deux l'ont choisi; « Retour au salon » n'y emmène que celui qui le choisit, l'autre voit qu'il l'attend (UX 4.1). | F05 | 037 |
-| H-11 | Partie interrompue | Une partie arrêtée avant la fin, par un joueur ou par un plantage, est inscrite à l'historique comme « interrompue », avec sa durée, sans compter dans les scores (question Q5 du cahier, recommandation de l'architecture et de l'UX). | F05, F08, F09 | 038, 047, 062, 067 |
+| H-11 | Partie interrompue | Une partie arrêtée avant la fin, par un joueur ou par un plantage, est inscrite à l'historique comme « interrompue », avec sa durée, sans compter dans les scores d'un jeu avec fin de partie; une séance d'un jeu sans fin de partie compte dès 5 minutes, quelle que soit sa fin (question Q5 du cahier, recommandation de l'architecture et de l'UX). | F05, F08, F09 | 038, 047, 062, 067 |
 | H-12 | Fenêtre réduite | Réduire la fenêtre ne met pas la partie en pause (comme une perte du focus: les touches sont relâchées), et la simulation de l'hôte garde son rythme (architecture 7.5, UX 0.5). | F05 | 041 |
 | H-13 | Fermer Duo en pleine partie | Confirmation « Quitter Duo ? », sauvegarde de sortie, puis l'autre machine est prévenue et revient au salon sans attendre de reconnexion (UX 3.5). | F05, F06 | 042 |
 | H-14 | Coupure du réseau | Pause en moins de 3 s (perte déclarée après 3 s sans battement, architecture 7.5); aucune pause pour une interruption de 500 ms ou moins; attente sans limite de durée, « Arrêter la partie » toujours possible; reconnexion sans action, puis pause ordinaire et reprise selon H-09 (UX 3.2). | F06 | 044, 045, 046, 047 |
@@ -588,7 +588,7 @@ Chaque message attendu par un critère a un identifiant. Son texte exact est cel
 **CA-PF-062. Parties interrompues**
 - Étant donné une partie arrêtée avant la fin et une partie arrêtée par un plantage,
 - quand on ouvre l'historique,
-- alors les deux figurent avec le résultat « interrompue » et leur durée jouée, et ne changent pas le score cumulé.
+- alors les deux figurent avec le résultat « interrompue » et leur durée jouée. Pour un jeu avec fin de partie, elles ne changent pas le score cumulé; pour un jeu sans fin de partie, chacune y compte si elle a duré au moins 5 minutes.
 - Vérification: EL. Jalon: alpha. Hypothèse: H-11.
 
 **CA-PF-063. Rattrapage sans doublon**

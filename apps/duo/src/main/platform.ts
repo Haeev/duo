@@ -558,6 +558,10 @@ export class Platform {
       else this.dropToasts('memory-held');
       this.publish();
     });
+    deps.liaison.onJoinLost?.(() => {
+      this.toast('join-late');
+      this.publish();
+    });
     deps.liaison.onMemoryRemade?.(() => {
       this.dropToasts('memory-held');
       this.toast('memory-remade');
@@ -1210,6 +1214,11 @@ export class Platform {
 
   /** Notification d'un jeu téléchargé et installé. */
   announceInstalled(outcome: InstallSuccess): void {
+    // La même version remise en place: ce n'est ni un jeu neuf ni une mise à jour.
+    if (outcome.previous === outcome.version) {
+      this.announceRepaired(outcome.name, outcome.version);
+      return;
+    }
     this.gameToast(
       outcome.previous === null ? 'game-installed' : 'game-updated',
       outcome.name,

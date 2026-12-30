@@ -1,5 +1,5 @@
 /**
- * Rappel « depuis le sac », une seule fois par machine: au premier refus d'un plat gardé pour
+ * Rappel « depuis le carnet », une seule fois par machine: au premier refus d'un plat gardé pour
  * l'histoire, le refus dit pourquoi en quatre mots, et cet avis dit comment le manger quand même.
  * Le souvenir passe par le même stockage que le rappel de course (`astuce-course.ts`).
  */
