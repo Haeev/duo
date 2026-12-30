@@ -50,6 +50,10 @@ const VUES: Readonly<Record<string, ReliefShot>> = {
   'jeu-grand-rue': jeu(100, 153),
   'jeu-rampe': jeu(96, 176),
   'jeu-quai': jeu(73, 209),
+  // Critère 7 de l'ADR 0028: l'ombre à +14 m, à 8 h, 12 h 15 et 18 h.
+  'ombre-8h': jeu(135, 153, { minute: 480 }),
+  'ombre-12h15': jeu(135, 153),
+  'ombre-18h': jeu(135, 153, { minute: 1080 }),
   'nuit-placette': jeu(40, 156, { minute: NUIT }),
   'nuit-grand-rue': jeu(100, 153, { minute: NUIT }),
   'nuit-quai': jeu(73, 209, { minute: NUIT }),
