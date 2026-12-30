@@ -300,7 +300,7 @@
       "play": null,
       "pacing": "steady"
     },
-    { "id": "prologue-arret", "when": { "seen": ["l-arret"] }, "play": null, "pacing": "steady" },
+    { "id": "prologue-arret", "when": { "past": ["l-arret"] }, "play": null, "pacing": "steady" },
     {
       "id": "prologue",
       "when": { "places": ["train-de-nuit"] },
