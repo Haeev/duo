@@ -207,12 +207,6 @@
           ],
           "onDone": [
             {
-              "type": "give_item",
-              "item": "tasse-de-the",
-              "count": 1,
-              "to": "duo"
-            },
-            {
               "type": "remember",
               "key": "hautefonte.acte1.escalier",
               "value": "fait",

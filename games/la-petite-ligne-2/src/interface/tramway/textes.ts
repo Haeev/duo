@@ -49,14 +49,22 @@ export const TRAM_TEXTS = {
     /** Dits au lecteur d'écran: la touche et ce qu'elle fait, le vœu retombé, la descente (même d'office). */
     keySaid: '{touche}: {action}',
     slowed: 'L’heure a repris son allure',
+    tooLate: 'Trop près de l’arrêt pour faire filer l’heure',
     landed: 'Tu es sur le quai, arrêt « {arret} »',
     nextSaid: '{arret}, à {heure}',
-    waitOther: 'On attend {nom}: sous l’abri du tram, ou à bord et d’accord avec toi',
+    /** Le vœu de l'un attend l'autre: ce qu'il lui manque (`hurryNeed`), dit à celui qui a appuyé. */
+    needs: {
+      press: '{nom} n’a plus qu’à appuyer aussi',
+      roll: '{nom} pourra appuyer quand sa rame roulera',
+      shelter: '{nom} n’a plus qu’à attendre sous l’abri du tram',
+    },
+    /** Et à l'autre, à bord: la touche est dite à côté. */
+    yourTurn: '{nom} veut faire filer l’heure: il ne manque que ton appui',
     opening: 'Les portes s’ouvrent',
     closing: 'Les portes se ferment',
     together: '{nom} est à bord',
     alone: '{nom} n’est pas à bord: la rame part à l’heure, sans attendre',
-    left: '{nom} est à quai. De retour à {heure}',
+    left: '{nom} n’est pas à bord. Tu descends à {heure}',
     elsewhere: '{nom} est dans une autre rame',
   },
   notices: {
@@ -68,11 +76,16 @@ export const TRAM_TEXTS = {
     otherLeft: '{nom} est [[partie|parti]] en tram, de retour à {heure}',
     otherStayed: '{nom} est [[restée|resté]] à quai',
     /** Seul devant une scène que l'autre, à bord, ferait attendre. */
-    sceneKept: '« {titre} » attend que {nom} descende du tram, à {heure}',
+    sceneKept: 'L’histoire attend {nom} pour continuer ici: son tram arrive à {heure}',
+    /** À deux sur place: l'heure du tram n'est qu'un repère. */
+    sceneKeptBoth:
+      'L’histoire continue ici à deux: {nom} doit te rejoindre, son tram arrive à {heure}',
     /** Le lieu sera fermé à cette heure-là: pas d'heure, ce que dit sa porte. */
-    sceneKeptShut: '« {titre} » attend que {nom} descende du tram. {porte}',
+    sceneKeptShut: 'L’histoire attend {nom} pour continuer ici. {porte}',
     otherHurry: '{nom} aimerait que l’heure file',
-    otherHurryAshore: '{nom} veut faire filer l’heure: va attendre sous l’abri du tram',
+    otherHurryAshore: '{nom} veut faire filer l’heure: il ne manque que toi, sous l’abri du tram',
+    otherHurryKept:
+      '{nom} veut faire filer l’heure: il ne manque que toi, sous l’abri du tram. L’histoire d’ici t’attendra',
     sight: 'Vu par la vitre: {vus} sur {n}, noté au carnet (Carte, l’Indicateur)',
     /** Le cadeau de la Compagnie, dans la phrase de la fiche: ce que le sac a pu prendre. */
     giftTickets: ['un ticket', 'deux tickets', 'trois tickets', 'quatre tickets', 'cinq tickets'],

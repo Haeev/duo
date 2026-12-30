@@ -87,7 +87,7 @@ describe('chacun sait où est l’autre', () => {
     run(seats, sim, h(10, 13));
     expect(seats[0].notices.at(-1)).toBe('Zoé est partie en tram, de retour à 10 h 52');
     expect(seats[1].notices.at(-1)).toBe('Ada est restée à quai');
-    expect(strips()[1]).toContain('Ada est à quai. De retour à 10 h 52');
+    expect(strips()[1]).toContain('Ada n’est pas à bord. Tu descends à 10 h 52');
   });
 
   it('chez l’invité, le prix se dit même quand l’état du trajet arrive après l’événement', () => {
@@ -151,13 +151,33 @@ describe('chacun sait où est l’autre', () => {
     const { sim, seats } = alone(h(10, 5));
     const notice = seats[1].screen.frame(sim.world, 1, false);
     expect(plain(notice?.text() ?? '')).toBe(
-      '« Onze portes » attend que Ada descende du tram, à 10 h 52',
+      'L’histoire attend Ada pour continuer ici : son tram arrive à 10 h 52',
     );
     expect(seats[1].screen.frame(sim.world, 1, false)).toBeNull();
     expect(seats[0].screen.frame(sim.world, 0, false)).toBeNull();
     // Il attendait son tour, et la scène a été vue: il ne paraît plus (RD02).
     remember(contextOf(sim), 'scenes.hautefonte.onze-portes', sim.world.common.day, 'duo');
     expect(notice?.text()).toBe('');
+  });
+
+  it('une scène à deux sur place: on dit qu’il doit te rejoindre, l’heure du tram n’est qu’un repère (AF01)', () => {
+    const { sim, seats } = alone(h(10, 5));
+    const at = content.places[HAUTEFONTE]?.map.points['salle-brasserie'];
+    if (at === undefined) throw new Error('salle');
+    remember(contextOf(sim), 'hautefonte.acte1.visa-brasserie', 'ouvert', 'duo');
+    remember(contextOf(sim), 'hautefonte.acte1.leonce-variante', 'demande', 'duo');
+    put(sim, 1, at.x, at.y, 0);
+    expect(plain(seats[1].screen.frame(sim.world, 1, false)?.text() ?? '')).toBe(
+      'L’histoire continue ici à deux : Ada doit te rejoindre, son tram arrive à 10 h 52',
+    );
+    // Et c'est vrai: descendu, l'autre est sur le quai, rien ne commence; arrivé dans la salle, si.
+    until(sim, h(10, 54));
+    expect(sim.world.places[HAUTEFONTE]?.tramway?.rides[0]).toBeNull();
+    wait(sim, 2);
+    expect(sim.world.common.story?.scene ?? null).toBeNull();
+    put(sim, 0, at.x - 2, at.y, 0);
+    wait(sim, 1.2);
+    expect(sim.world.common.story?.scene?.id).toBe('leonce-sans-vous');
   });
 
   it('l’heure dite est celle où la scène commence: dès que l’autre descend (RC06)', () => {
@@ -200,17 +220,18 @@ describe('chacun sait où est l’autre', () => {
     const { sim, seats } = alone(h(10, 5));
     const said = (): string =>
       plain(seats[1].screen.onEvent({ type: 'tram_hurry', player: 0, on: true }, 1, 0)?.text ?? '');
-    expect(said()).toBe('Ada aimerait que l’heure file');
+    // Une seule consigne, et l'histoire n'est pas perdue pour autant.
+    expect(said()).toBe(
+      'Ada veut faire filer l’heure : il ne manque que toi, sous l’abri du tram. L’histoire d’ici t’attendra',
+    );
     putByStop(sim, 1, 4, 4, 0);
-    expect(said()).toContain('sous l’abri du tram');
+    expect(said()).toBe('Ada veut faire filer l’heure : il ne manque que toi, sous l’abri du tram');
   });
 
   it('le siège fermé à l’heure du retour: pas d’heure, mais ce que dit sa porte (RD03)', () => {
     const { sim, seats } = alone(h(17, 29));
     const text = plain(seats[1].screen.frame(sim.world, 1, false)?.text() ?? '');
-    expect(text).toMatch(
-      /^« Onze portes » attend que Ada descende du tram\. Le siège ouvre de 8 h 30/,
-    );
+    expect(text).toMatch(/^L’histoire attend Ada pour continuer ici\. Le siège ouvre de 8 h 30/);
   });
 
   it('en vue de l’arrêt, « faire filer l’heure » ne se propose plus, et l’appui ne promet rien (RC07)', () => {
@@ -277,11 +298,37 @@ describe('chacun sait où est l’autre', () => {
     run(seats, sim, h(10, 14));
     play(seats, sim, act(sim, 0, { type: 'act' }));
     expect(seats[1].notices.at(-1)).toBe(
-      'Ada veut faire filer l’heure : va attendre sous l’abri du tram',
+      'Ada veut faire filer l’heure : il ne manque que toi, sous l’abri du tram',
     );
     const mine = strips()[0] ?? '';
     expect(mine).toContain('ne plus faire filer l’heure');
-    expect(mine).toContain('On attend Zoé : sous l’abri du tram');
+    expect(mine).toContain('Zoé n’a plus qu’à attendre sous l’abri du tram');
+  });
+
+  it('le même vœu lu sur les deux écrans au même instant: chacun dit ce qu’il manque (AF02, AF03)', () => {
+    const sim = inTown(content, h(10, 5));
+    const seats = screens(sim);
+    for (const p of [0, 1] as const) {
+      atDoor(sim, p, p);
+      wait(sim, 0.1);
+      play(seats, sim, act(sim, p, { type: 'act' }));
+    }
+    run(seats, sim, h(10, 14));
+    play(seats, sim, act(sim, 0, { type: 'act' }));
+    expect(strips()[0]).toContain('Zoé n’a plus qu’à appuyer aussi');
+    expect(strips()[1]).toContain('Ada veut faire filer l’heure : il ne manque que ton appui');
+    // L'autre appuie: les deux le savent.
+    wait(sim, 0.6);
+    play(seats, sim, act(sim, 1, { type: 'act' }));
+    for (const strip of strips()) expect(strip).toContain('L’heure file');
+    // L'un est descendu, devant une scène: ce que lit l'un répond encore à ce que lit l'autre.
+    const { sim: apart, seats: both } = alone(h(10, 5));
+    until(apart, h(10, 24));
+    play(both, apart, act(apart, 0, { type: 'act' }));
+    expect(plain(root.querySelectorAll('.lpl-tram-strip').at(-2)?.textContent ?? '')).toContain(
+      'Zoé n’a plus qu’à attendre sous l’abri du tram',
+    );
+    expect(both[1].notices.at(-1)).toMatch(/il ne manque que toi, sous l’abri du tram/);
   });
 
   it('au coup d’œil, chacun lit le tram de SON arrêt', async () => {
@@ -584,9 +631,9 @@ describe('au lecteur d’écran', () => {
       'Space : descendre. Zoé n’est pas à bord : la rame part à l’heure, sans attendre',
     ]);
     play(h(10, 11.8));
-    expect(heard[1]).toMatch(/^Les portes se ferment\. Zoé n’est pas à bord/);
+    expect(heard[1]).toBe('Les portes se ferment');
     play(h(10, 14));
-    expect(heard[2]).toBe('Space : faire filer l’heure. Zoé est à quai. De retour à 10 h 52');
+    expect(heard[2]).toBe('Space : faire filer l’heure');
     expect(heard).toHaveLength(3);
   });
 
@@ -596,19 +643,42 @@ describe('au lecteur d’écran', () => {
     heard.length = 0;
     press();
     expect(heard).toEqual([
-      'Space : ne plus faire filer l’heure. On attend Zoé : sous l’abri du tram, ou à bord et d’accord avec toi',
+      'Space : ne plus faire filer l’heure. Zoé n’a plus qu’à attendre sous l’abri du tram',
     ]);
     // Un second appui trop proche ne compterait pas.
     play(h(10, 14.5));
     press();
-    expect(heard.at(-1)).toBe('Space : faire filer l’heure. Zoé est à quai. De retour à 10 h 52');
-    // Vers la Gare, le vœu tenu jusqu'en vue de l'arrêt retombe tout seul.
+    expect(heard.at(-1)).toBe('Space : faire filer l’heure');
+    // Vers la Gare, le vœu resté seul retombe en vue de l'arrêt: l'heure n'a jamais filé (AF04).
     play(h(10, 43));
     press();
     heard.length = 0;
     play(h(10, 50));
     expect(sim.world.places[HAUTEFONTE]?.tramway?.rides[0]?.hurry).toBe(false);
-    expect(heard).toEqual(['L’heure a repris son allure. Zoé est à quai. De retour à 10 h 52']);
+    expect(heard).toEqual(['Trop près de l’arrêt pour faire filer l’heure']);
+  });
+
+  it('l’heure a vraiment filé, puis reprend son allure en vue de l’arrêt', () => {
+    const { heard, play, press, sim } = listen();
+    play(h(10, 14));
+    press();
+    // L'autre va s'asseoir sous l'abri.
+    const bench = content.places[HAUTEFONTE]?.map.objects.find((o) => o.id === 'ville-abri-arret');
+    const objects = sim.world.places[HAUTEFONTE]?.objects;
+    if (bench === undefined || objects === undefined) throw new Error('abri');
+    put(sim, 1, bench.x, bench.y, 0);
+    objects[bench.id] = { ...objects[bench.id], wait: [null, h(10, 52)] };
+    heard.length = 0;
+    play(h(10, 18.8));
+    expect(heard).toEqual(['L’heure file', 'L’heure a repris son allure']);
+  });
+
+  it('où est l’autre se dit une fois, pas à chaque tronçon ni dans deux zones (AF06)', () => {
+    const { heard, play } = listen();
+    play(h(10, 51.9));
+    expect(heard.filter((text) => text.includes('Zoé'))).toHaveLength(1);
+    for (const name of ['tram-arret-dit', 'tram-replique-dite'])
+      expect(root.querySelector(`.${name}`)?.textContent).not.toContain('Zoé');
   });
 
   it('au terminus: les portes, la touche, puis la descente d’office (RE06)', () => {
