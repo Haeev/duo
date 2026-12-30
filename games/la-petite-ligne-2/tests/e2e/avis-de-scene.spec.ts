@@ -167,6 +167,12 @@ test('les plus longs avis tiennent à toutes les places d’une scène', async (
             const parts: Part[] = ['avis de scène', 'horloge', 'besoins', 'endurance', 'consignes'];
             for (const pair of await crossings(guest, gi, parts))
               if (pair.includes('avis de scène')) all.push(`${at}: ${pair}`);
+            // La barre reste à l'écran pendant une scène, au-dessus de l'avis: rangé sur elle, il l'efface.
+            const bar = await guest.game().evaluate(() => {
+              const node = document.querySelector('.lpl-ui > .toolbar');
+              return node === null ? 'absente' : getComputedStyle(node).opacity;
+            });
+            if ((bar === '0') !== (place !== 'haut')) all.push(`${at}: barre à ${bar}`);
           }
       await guest.shot(`places-${String(width)}-${String(zoom)}`);
     }

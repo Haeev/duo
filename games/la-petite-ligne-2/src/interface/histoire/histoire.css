@@ -756,6 +756,11 @@
   opacity: 0.45;
   transition: opacity var(--d-slow) var(--ease);
 }
+/* L'avis rangé tout en bas se lit à la place de la barre, qui passerait devant ses mots. */
+.lpl-ui:has(.scene-missed:is([data-place='sous'], [data-place='sous-gauche']):not([hidden]))
+  > .toolbar {
+  opacity: 0;
+}
 .lpl-ui:has(.scene-line:not([hidden])) .scene-card {
   bottom: 13.5rem;
 }
