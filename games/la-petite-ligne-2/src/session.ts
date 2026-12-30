@@ -8,6 +8,7 @@ import type { Content } from './donnees/charger';
 import type { PlaceLoader } from './donnees/lieux-a-la-demande';
 import type { PlayerIndex } from './donnees/schemas/communs';
 import type { ReadonlyWorld, WorldState } from './etat/monde';
+import { fill } from './elision';
 import {
   compatText,
   COMPAT_TEXTS,
@@ -139,13 +140,13 @@ export function createSession(options: SessionOptions): Session {
   };
   const net = guardNet(duo.net, (rejection) => {
     if (rejection.count === 1) duo.log.warn('réseau: message refusé par son schéma', rejection);
-    raise({ kind: 'rejected', text: COMPAT_TEXTS.rejected.replaceAll('{nom}', peerName) });
+    raise({ kind: 'rejected', text: fill(COMPAT_TEXTS.rejected, { nom: peerName }) });
   });
   const saveNotice = createSaveNotice(net, (message) => {
     if (message.kind === 'failed') {
       // Les deux Duo se parlent des sauvegardes: leur bandeau l'a déjà dit.
       if (message.guarded && duo.role === 'guest' && duo.savesGuarded) return;
-      raise({ kind: 'save', text: SAVE_TEXTS.failedAtHost.replaceAll('{nom}', peerName) });
+      raise({ kind: 'save', text: fill(SAVE_TEXTS.failedAtHost, { nom: peerName }) });
       return;
     }
     raise({

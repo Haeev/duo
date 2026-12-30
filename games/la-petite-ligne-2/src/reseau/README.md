@@ -90,11 +90,11 @@ Préférer un dictionnaire par identifiant à un grand tableau sans `id`: il par
 | État au pire                                    | Octets  | Voyage en   | À savoir                                 |
 | ----------------------------------------------- | ------- | ----------- | ---------------------------------------- |
 | progression, tout fait en trente jours, Aubrune | 280 710 | 29 morceaux | 4 075 faits écrits, 75 oubliés           |
-| la même, avec Hautefonte                        | 296 582 | 31 morceaux | 4 741 faits écrits, 478 oubliés          |
+| la même, avec Hautefonte                        | 297 032 | 31 morceaux | 4 746 faits écrits, 477 oubliés          |
 | lieu, Aubrune                                   | 148 692 | 15 morceaux | dont 101 770 de meubles                  |
-| lieu, Hautefonte montée                         | 67 659  | 8 morceaux  | service, tramway et archives compris     |
+| lieu, Hautefonte montée                         | 68 084  | 8 morceaux  | service, tramway et archives compris     |
 | sauvegarde, lieux livrés, au jour 999           | 430 322 |             | budget d'essai 524 288                   |
-| la même, avec Hautefonte                        | 498 463 |             | même budget; mur du manifeste: 1 048 576 |
+| la même, avec Hautefonte                        | 499 336 |             | même budget; mur du manifeste: 1 048 576 |
 
 Mur des 64 morceaux (`MAX_PARTS`): la progression l'atteindrait vers 8 900 faits, près du double du pire d'aujourd'hui. Au-delà, l'invité refuse la révision et garde son dernier état; s'il relance son jeu, il n'est jamais prêt. Il lit une fois l'alerte générale d'un message refusé (`session.ts`), qui n'en dit pas la cause. L'hôte le journalise dès 58 morceaux, puis en erreur au-delà de 64, une fois par séance pour la progression et pour chaque lieu (`tests/reseau-murs.test.ts`). Rien ne le dit encore au joueur qui héberge.
 

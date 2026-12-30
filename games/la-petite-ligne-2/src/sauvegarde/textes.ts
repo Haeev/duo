@@ -1,3 +1,5 @@
+export { fill as fillText } from '../elision';
+
 /** Textes de la sauvegarde et de la reprise (français, impersonnels: ils s'adressent aux deux joueurs). */
 export const SAVE_TEXTS = {
   /** Fiche du salon (40 caractères au plus): `{place}`, `{day}`, `{hours}`, `{minutes}`, `{players}`. */
@@ -41,13 +43,3 @@ export const SAVE_TEXTS = {
   replacedGuest:
     '{name} prend la place de {previous}. Le personnage est à recréer, le reste est repris.',
 } as const;
-
-export function fillText(
-  template: string,
-  values: Readonly<Record<string, string | number>>,
-): string {
-  return template.replace(/\{(\w+)\}/g, (whole, key: string) => {
-    const value = values[key];
-    return value === undefined ? whole : String(value);
-  });
-}
