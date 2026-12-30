@@ -18,6 +18,12 @@ import { GestureFeedbackOverrideSchema } from './retour-geste';
 import { ClockPaceSchema } from './horloge';
 import { PlacementSchema } from './placement';
 
+const Tint = v.pipe(v.string(), v.regex(/^#[0-9a-fA-F]{6}$/));
+
+/** Robe d'une bête: chaque teinte du modèle à remplacer, et celle qui prend sa place. */
+export const CoatSchema = v.record(Tint, Tint);
+export type Coat = v.InferOutput<typeof CoatSchema>;
+
 const Cells = v.pipe(IntSchema, v.minValue(1), v.maxValue(8));
 
 export const PropSchema = v.strictObject({
@@ -54,6 +60,13 @@ export const PropSchema = v.strictObject({
       height: v.pipe(FiniteSchema, v.minValue(0.3), v.maxValue(6)),
     }),
   ),
+  /**
+   * Un être vivant (vache, chèvre, cheval): il ne s'efface jamais entre la caméra et un joueur.
+   * Absent: un décor plus haut que les épaules s'efface.
+   */
+  neverFades: v.exactOptional(v.literal(true)),
+  /** Sa robe, sur un modèle partagé entre plusieurs bêtes; absente: les teintes du modèle. */
+  coat: v.exactOptional(CoatSchema),
   /** Ce qu'il sait faire, dans l'ordre de priorité de la touche d'action; une brique de chaque sorte au plus. */
   bricks: v.pipe(v.array(BrickSchema), v.maxLength(4)),
   /** Mode déco: couche, surface, dedans ou dehors, confort (`logement.ts`); absent: au sol, dedans, confort 1. */

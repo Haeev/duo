@@ -8,7 +8,7 @@ import type { CalendarEventDef } from '../../donnees/schemas/temps';
 import type { ReadonlyWorld } from '../../etat/monde';
 import { minutesSinceDawn } from '../monde/calendrier';
 import { sceneSeenOn } from './faits';
-import { feastOpenToDuo, sceneStillToday } from './lecture';
+import { feastOpenToDuo, sceneStillToday, stepsToday } from './lecture';
 import { closingOf, openingOf } from './retour';
 
 export interface FeastScene {
@@ -43,6 +43,26 @@ export function feastAtStake(world: ReadonlyWorld, content: Content): FeastScene
     if (left !== null) return left;
   }
   return null;
+}
+
+/** La fête dont la clôture est vue et dont une étape (bouquet, vote) reste à faire; `null`: aucune. */
+export function feastStepLeft(world: ReadonlyWorld, content: Content): CalendarEventDef | null {
+  const { place, day } = world.common;
+  for (const event of content.time.events[place] ?? []) {
+    const opening = openingOf(content, place, event);
+    const closing = opening === null ? null : closingOf(content, place, opening);
+    if (closing === null || sceneSeenOn(world, place, closing.id) !== day) continue;
+    const line = Object.values(content.places[place]?.quests ?? {}).find((q) =>
+      q.requires.some((c) => c.type === 'event_is' && c.events.includes(event.id)),
+    );
+    if (line !== undefined && stepsToday(world, content, line.id).length > 0) return event;
+  }
+  return null;
+}
+
+/** Dormir maintenant coûterait-il au duo une scène ou la récompense de la fête ? */
+export function feastUnfinished(world: ReadonlyWorld, content: Content): boolean {
+  return feastAtStake(world, content) !== null || feastStepLeft(world, content) !== null;
 }
 
 /** La fête dont cette scène est l'ouverture ou la clôture, `null`: une scène ordinaire. */

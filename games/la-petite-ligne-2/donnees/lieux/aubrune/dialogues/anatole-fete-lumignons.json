@@ -72,7 +72,7 @@
               "type": "not",
               "condition": {
                 "type": "days_since",
-                "key": "scenes.aubrune.la-cire-et-la-meche",
+                "key": "scenes.aubrune.le-lumignon-de-la-barriere",
                 "atMost": 0
               }
             }

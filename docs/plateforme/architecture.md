@@ -434,7 +434,7 @@ sequenceDiagram
 
 ### 8.7 Scores
 
-Fonction pure de l'historique, recalculée à l'affichage: victoires et égalités par jeu et au total pour les jeux en affrontement; nombre de parties pour les jeux en coopération. La progression se dit au salon, à côté de la partie proposée, hors du score: proposé par le studio, question 77 au suivi, en attente de la réponse du client. Les parties interrompues d'un jeu avec fin de partie ne comptent pour rien dans le score; une séance compte dès 5 minutes, quelle que soit sa fin; l'historique les affiche.
+Fonction pure de l'historique, recalculée à l'affichage: victoires et égalités par jeu et au total pour les jeux en affrontement; nombre de parties pour les jeux en coopération. La progression se dit au salon, à côté de la partie proposée, hors du score: proposé par le studio, question 77 du suivi, décision du client du 30 décembre 2026. Les parties interrompues d'un jeu avec fin de partie ne comptent pour rien dans le score; une séance compte dès 5 minutes, quelle que soit sa fin; l'historique les affiche.
 
 ## 9. Distribution des jeux
 

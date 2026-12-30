@@ -56,6 +56,7 @@ const kinds = (machine: Machine): string[] => machine.state().toasts.map(({ kind
 /** Les deux jouent; le jeu de Sacha tombe en pleine partie. */
 async function crash(
   prepare: (shelf: Shelf, file: string) => Promise<void>,
+  onEvent: (event: string, data?: Readonly<Record<string, unknown>>) => void = () => undefined,
 ): Promise<{ net: SimNetwork; a: Machine; b: Machine; shelf: Shelf; file: string }> {
   const net = new SimNetwork({ seed: 9 });
   let library: GameLibrary | null = null;
@@ -73,6 +74,7 @@ async function crash(
     host: () => b.platform,
     online: { up: false },
     stallMs: 300,
+    onEvent,
   });
   ({ library } = shelf);
   libraries.push(host.library, shelf.library);
@@ -126,6 +128,23 @@ describe('GP01: le jeu tombe en pleine partie', () => {
     expect(b.state().brokenGames).toEqual([]);
     expect(b.state().salon).not.toBeNull();
     expect(a.state().salon?.peerSeat).toBe('joined');
+  });
+
+  it('la durée du contrôle va au journal, sans chemin ni nom d’utilisateur', async () => {
+    const entries: Readonly<Record<string, unknown>>[] = [];
+    const { shelf } = await crash(
+      () => Promise.resolve(),
+      (event, data) => {
+        if (event === 'game-files-checked') entries.push(data ?? {});
+      },
+    );
+    await eventually(() => {
+      expect(entries).toEqual([
+        { id: REAL_ID, version: '1.1.0', result: 'same', ms: expect.any(Number) as number },
+      ]);
+    });
+    expect(entries[0]?.ms).toBeGreaterThanOrEqual(0);
+    expect(JSON.stringify(entries)).not.toContain(path.dirname(shelf.dir));
   });
 
   it('contrôle muet: rien n’est condamné, et la file des installations se libère', async () => {

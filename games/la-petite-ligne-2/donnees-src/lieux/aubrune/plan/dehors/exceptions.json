@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "exceptions": [
+    {
+      "regle": "porte-batiment",
+      "sujet": "moulin-friche-1",
+      "place": [137.5, 117.5],
+      "faute": "(herbes-hautes, présent sous condition) sur le seuil de « moulin », à 0,71 m de sa porte (138; 118)",
+      "raison": "l’herbe monte au pied de la porte tant que la vanne est fermée; elle part quand le moulin tourne"
+    }
+  ]
+}

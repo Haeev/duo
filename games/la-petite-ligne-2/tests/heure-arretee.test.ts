@@ -236,7 +236,7 @@ describe('les écarts', () => {
         trigger: { at: null, when: [{ type: 'time_is', from: 600, to: 660 }], repeat: 'daily' },
       });
     });
-    const sim = quietAubrune(late, 700, 3);
+    const sim = quietAubrune(stationOnly(late, 'po'), 700, 3);
     both(sim, 'po');
     queueScene(contextOf(sim), 'les-leviers', 0, HOOKS);
     playThrough(sim, 'les-leviers', { until: 4 });
@@ -369,7 +369,7 @@ describe('les écarts', () => {
   });
 
   it('un geste que personne n’essaie plus laisse repartir l’heure et les besoins', () => {
-    const sim = quietAubrune(content, 600, 3);
+    const sim = quietAubrune(stationOnly(content), 600, 3);
     both(sim, 'quai');
     queueScene(contextOf(sim), 'la-repetition', 0, HOOKS);
     for (let i = 0; i < 200 && sceneNow(sim)?.beat !== 1; i++) {

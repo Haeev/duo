@@ -4,6 +4,14 @@
  "appui": {"tolerance": 0.05, "couverture": 0.5, "ecart_centre": 1, "alertes": ["against", "centre"]},
  "portes": {"degagement": 1, "passage": 2},
  "portes_dehors": {"active": true, "gravite": "alerte", "dit": "la case d'arrivée d'une porte de bâtiment et le mètre devant elle sont libres de tout ce qui est posé au sol"},
+ "abords_dehors": {
+  "fleur": 0.1,
+  "marge": 0.5,
+  "vitrine": {"active": true, "gravite": "alerte", "dit": "rien de plus haut que l'appui d'une vitrine ou d'une fenêtre du rez-de-chaussée n'est posé devant elle"},
+  "devanture": {"appui": 0.42, "commerce": ["comptoir", "etal", "panneau", "siege", "table"]},
+  "debouche": {"active": true, "gravite": "alerte", "dit": "la case où débouche un passage piéton et le mètre d'après sont libres"},
+  "axe-de-chemin": {"active": true, "gravite": "alerte", "dit": "l'axe d'un chemin est libre là où il entre sur une place"}
+ },
  "points": {"sur_meuble": {"siege": ["sit"]}},
  "tourne": {"loin": 1.5},
  "fenetres": {"profondeur": 0.75, "marge": 0.05, "largeur": 0.95},
