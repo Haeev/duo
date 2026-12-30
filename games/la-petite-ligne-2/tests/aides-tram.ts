@@ -11,6 +11,13 @@ import { HAUTEFONTE, openHautefonte, QUEST } from './aides-hautefonte';
 type Json = Record<string, unknown>;
 
 /** Le jeu qui commence directement à Hautefonte. */
+/** Sans les fiches de foule: leur contrôle coûte 3 s par chargement. Pour qui ne la regarde pas. */
+export function sansFoule(files: Record<string, unknown>): void {
+  for (const file of Object.keys(files))
+    // eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- fichiers indexés par chemin
+    if (file.endsWith('/foule.json')) delete files[file];
+}
+
 export function tramContent(
   edit: (files: Record<string, Json>) => void = () => undefined,
 ): Promise<Content> {

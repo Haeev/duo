@@ -11,7 +11,6 @@
 //      machine), anciennes versions supprimées si rien ne les tient.
 // L'appelant garantit qu'aucun salon ni aucune partie n'utilise le jeu.
 import { createHash } from 'node:crypto';
-import { createReadStream } from 'node:fs';
 import {
   chmod,
   copyFile,
@@ -24,7 +23,6 @@ import {
   stat,
 } from 'node:fs/promises';
 import path from 'node:path';
-import { pipeline } from 'node:stream/promises';
 import * as v from 'valibot';
 import {
   FILE_LIST_NAME,
@@ -43,6 +41,7 @@ import {
   forgetPending,
   isAbsent,
   patiently,
+  readWhole,
   watch,
   withRetries,
   writeFailureOf,
@@ -245,12 +244,15 @@ export type Content = 'same' | 'altered' | 'unknown';
 async function sameContent(
   dir: string,
   files: readonly { readonly path: string; readonly sha256: string }[],
+  stallMs: number,
 ): Promise<Content> {
   try {
     for (const file of files) {
       const digest = await withRetries(async () => {
         const hash = createHash('sha256');
-        await pipeline(createReadStream(path.join(dir, ...file.path.split('/'))), hash);
+        await readWhole(path.join(dir, ...file.path.split('/')), stallMs, (chunk) =>
+          hash.update(chunk),
+        );
         return hash.digest('hex');
       }, HELD_PATIENCE_MS);
       if (digest !== file.sha256) return 'altered';
@@ -281,6 +283,10 @@ export class GameInstaller {
     this.closed = true;
   }
 
+  private get stallMs(): number {
+    return this.deps.stallMs ?? STALL_MS;
+  }
+
   private mayStart(): boolean {
     return !this.closed && this.deps.mayReplace?.() !== false;
   }
@@ -293,7 +299,7 @@ export class GameInstaller {
         checkManifest: fullManifestCheck,
         // Par fichier: compté du début, un gros jeu l'épuiserait avant le premier fichier tenu.
         patienceMs: HELD_PATIENCE_MS,
-        stallMs: this.deps.stallMs ?? STALL_MS,
+        stallMs: this.stallMs,
         ...(extractTo === undefined ? {} : { extractTo }),
       });
       if (!result.ok && result.problem === 'io')
@@ -359,8 +365,9 @@ export class GameInstaller {
     const damaged = async (): Promise<boolean> =>
       request.again === true &&
       installed === version &&
-      (await watch(sameContent(path.join(this.deps.gamesDir, id, version), checked.files))) !==
-        'same';
+      (await watch(
+        sameContent(path.join(this.deps.gamesDir, id, version), checked.files, this.stallMs),
+      )) !== 'same';
     const accepted = order < 0 && broken && request.older === true;
     if (
       previous !== null &&
@@ -491,16 +498,28 @@ export class GameInstaller {
     await watch(flush(kept));
   }
 
-  /** Les fichiers de la version installée sont-ils encore ceux du paquet ? Sans leur liste: on ne sait pas. */
-  async contentOf(id: string): Promise<Content> {
+  /**
+   * Les fichiers de la version installée sont-ils encore ceux du paquet ? Sans leur liste: on ne sait
+   * pas. À son tour dans la file: une réparation en cours les change sous la lecture.
+   */
+  contentOf(id: string): Promise<Content> {
+    const run = this.queue.then(() => this.compare(id));
+    this.queue = run.catch(() => undefined);
+    return run;
+  }
+
+  private async compare(id: string): Promise<Content> {
     const gameDir = path.join(this.deps.gamesDir, id);
     try {
       const pointer = await readCurrentPointer(gameDir);
       if (pointer === null) return 'unknown';
       const dir = path.join(gameDir, pointer.version);
-      const raw: unknown = JSON.parse(await readFile(path.join(dir, FILE_LIST_NAME), 'utf8'));
+      const file = path.join(dir, FILE_LIST_NAME);
+      const raw: unknown = JSON.parse(
+        await patiently(`texte ${file}`, () => readFile(file, 'utf8'), HELD_PATIENCE_MS),
+      );
       const list = v.safeParse(v.looseObject({ files: v.array(ListedFile) }), raw);
-      return list.success ? await watch(sameContent(dir, list.output.files)) : 'unknown';
+      return list.success ? await sameContent(dir, list.output.files, this.stallMs) : 'unknown';
     } catch {
       // Tenu ou déjà absent: la lecture ordinaire le dira.
       return 'unknown';

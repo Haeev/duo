@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import { createServer } from 'vite';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { loadContent } from '../src/donnees/charger';
 import { hautefonteFiles } from './aides-hautefonte';
 import { wait } from './aides-l3';
@@ -18,10 +18,15 @@ const available = executablePath !== undefined || existsSync(chromium.executable
 if (!available) process.stderr.write('ecran-rapprochements: aucun Chromium, écran réel sauté.\n');
 
 describe.skipIf(!available)('écran des Rapprochements', () => {
-  it('la fin d’un dossier se lit quand l’état l’a déjà retiré, sans billet resté dessous', async () => {
-    const files = Object.fromEntries(
+  let files: Awaited<ReturnType<typeof hautefonteFiles>>;
+  // La fabrication du lieu (4 s) se prépare hors du cas.
+  beforeAll(async () => {
+    files = Object.fromEntries(
       Object.entries(await hautefonteFiles()).filter(([file]) => !file.endsWith('/foule.json')),
     );
+  });
+
+  it('la fin d’un dossier se lit quand l’état l’a déjà retiré, sans billet resté dessous', async () => {
     const content = loadContent(files);
     const sim = bothSeated(content);
     const { links, question } = caseDef(content, CASE);
