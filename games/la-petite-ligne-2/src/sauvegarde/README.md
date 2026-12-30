@@ -7,6 +7,7 @@ L'état complet (tous les lieux) en JSON, un seul emplacement, écrit par l'hôt
 | `sauvegarde.ts`  | `snapshotOf` (instantané + fiche du salon), `restoreWorld` (relecture complète, ne lève jamais), `summaryOf`/`labelOf`                                                              |
 | `format.ts`      | `STAGE_FLOOR`, table `MIGRATIONS`, `readSave` (version, migrations, schéma)                                                                                                         |
 | `reprise.ts`     | `matchMembers`/`seatMembers` (règle de l'invité différent), `settleForResume` (remise d'aplomb)                                                                                     |
+| `faits.ts`       | la mémoire des faits, compacte dans le fichier (`packFacts`, `unpackFacts`)                                                                                                         |
 | `poids.ts`       | `createWeightWatch`: une ligne au journal de l'hôte à 90 % du budget du studio (524 288), puis une autre et un mot aux deux joueurs à 90 % de `saves.maxBytes`, une fois par séance |
 | `declencheur.ts` | écriture au coucher, à l'aube et à chaque arrivée en train, sur demande; hors du pas, une à la fois                                                                                 |
 | `textes.ts`      | textes français de la fiche du salon et des messages de reprise                                                                                                                     |
@@ -44,6 +45,10 @@ L'hôte relit, remet d'aplomb (`settleForResume`: gestes, dialogues et cible oub
 - Un service de restaurant en cours (`place.service`) que le schéma ne reconnaît plus, ou que sa fiche ne permet plus de finir (créneau, étoile, table, feu, plat ou client disparu), est retiré seul (`service-perdu.ts`): ses pourboires vont aux deux bourses, les joueurs le lisent (`SAVE_TEXTS.lostService`) et l'hôte le journalise (`tests/service-illisible.test.ts`).
 - Partie arrêtée pour versions incompatibles (`blocked()`): plus rien ne s'écrit, ni par le jeu ni à la demande de Duo (`tests/compatibilite.test.ts`).
 
+## Mémoire des faits compacte
+
+Dans le fichier, `progress.memory` devient `progress.facts` (`faits.ts`): les deux premiers segments d'une clé s'écrivent une seule fois, et un fait tient en une liste `[auteur, jour, écart, valeur]`, sans valeur si elle est `true`. `auteur`: 0, 1 ou 2 (le duo), plus 3 ou 6 si `who` vaut 0 ou 1. `écart`: le rang d'entrée moins celui du fait d'avant sous le même début; l'ordre se garde, car le carnet départage par lui deux conversations du même jour (`quetes/recits.ts`). La partie en mémoire et le réseau ne changent pas. `readSave` relit aussi une sauvegarde qui porte `memory`: toutes celles d'avant, et les premières du format 3, jamais publiées; c'est pourquoi le numéro reste à 3. L'inverse n'est pas vrai: une version de travail au format 3 d'avant cette forme (avant le 30 décembre 2026) dit « abîmée » d'une partie écrite après, sans y toucher; le jeu publié 0.24.0 (format 2), lui, dit « version plus récente ». À la publication, les deux ordinateurs se mettent donc à jour avant de jouer: Duo tient la même partie sur les deux, et celui qui resterait en arrière ne pourrait pas la reprendre. Sans contenu (essais), `snapshotOf` écrit `memory` telle quelle. Tests: `tests/memoire-compacte.test.ts`.
+
 ## Meubles omis
 
 `snapshotOf(world, content)` n'écrit pas les meubles de la carte dont l'état est vide (`{}`): un réverbère, une clôture, une ardoise. `completeMapObjects` (`reprise.ts`) les refait depuis la carte, comme il le faisait déjà pour un meuble ajouté au lieu depuis la sauvegarde. Le format ne change donc pas. Restent toujours écrits: un meuble qui a un état (un coffre vidé garde ses cases vides: son ancien contenu ne revient pas), un meuble posé par les joueurs, un meuble que la carte ou les fiches ne connaissent pas, et tous ceux d'un lieu dont les fiches ne sont pas chargées. Tests: `tests/sauvegarde-allegee.test.ts` (les 16 parties de la 0.24.0 rouvertes puis réécrites rendent le même monde).
@@ -52,11 +57,12 @@ L'hôte relit, remet d'aplomb (`settleForResume`: gestes, dialogues et cible oub
 
 Budget d'essai: 524 288 octets. Mur: 1 048 576 (`saves.maxBytes`); au-delà, Duo refuse d'écrire et la suite se perd en quittant. L'hôte journalise à 90 % du budget, puis à 90 % du mur, où les deux joueurs le lisent aussi (`SAVE_TEXTS.heavy`). Le SDK donne les octets de chaque écriture (`weighed`), celles des 300 secondes et de la sortie comprises: rien n'est sérialisé deux fois.
 
-Ce qui pèse au pire, avec Hautefonte: la mémoire des faits (287 711 octets, 58 % du total), le contenu des rangements (68 814), les objets au sol (29 283). Les joueurs ne peuvent alléger que les deux derniers, soit un cinquième. La mémoire est une dette de conception, portée au suivi: la règle d'oubli existe (`src/simulation/regles/oubli.ts`), son seuil ne bouge pas sans le manager.
+Ce qui pèse au pire, avec Hautefonte: la mémoire des faits (environ 153 000 octets, 42 % du total), le contenu des rangements (68 814), les objets au sol (29 283). Les joueurs ne peuvent alléger que les deux derniers, soit un quart. La mémoire reste une dette de conception, portée au suivi: la règle d'oubli existe (`src/simulation/regles/oubli.ts`), son seuil ne bouge pas sans le manager.
 
-| Partie (`tests/tailles-reelles.test.ts`)                           | Octets  | Sans l'omission |
-| ------------------------------------------------------------------ | ------- | --------------- |
-| tout fait en trente jours, chaque lieu au plus lourd, lieux livrés | 430 316 | 448 527         |
-| la même, avec Hautefonte montée                                    | 499 098 | 535 380         |
+| Au jour 999, tout fait en trente jours, chaque lieu au plus lourd (`tests/tailles-reelles.test.ts`) | Avant la forme compacte | Octets  |
+| --------------------------------------------------------------------------------------------------- | ----------------------- | ------- |
+| lieux livrés                                                                                        | 430 350                 | 304 452 |
+| avec Hautefonte montée                                                                              | 500 653                 | 364 579 |
+| avec Hautefonte à 400 meubles à état                                                                | 511 593                 | 375 519 |
 
-Une vraie partie de la 0.24.0 pèse 36 à 60 Ko écrite en entier; l'omission lui ôte 17 à 18 Ko. Durée d'une écriture (fabriquer, sérialiser, encoder; médiane de 300, machine de développement): 0,2 à 0,4 ms pour une vraie partie, 2,1 à 2,3 ms au pire. Relecture et contrôle d'une partie fabriquée de 10 lieux: environ 26 ms.
+Une vraie partie de la 0.24.0 pèse 36 à 60 Ko écrite en entier; l'omission lui ôte 17 à 18 Ko. Durée d'une écriture (fabriquer, sérialiser, encoder; médiane de 60, machine de développement): environ 0,6 ms pour une vraie partie (0,4 avant la forme compacte), 5,7 ms au pire avec Hautefonte (environ 3 avant). Reprise complète: 1 ms pour une vraie partie, 22 ms au pire (12 avant), une fois au chargement.

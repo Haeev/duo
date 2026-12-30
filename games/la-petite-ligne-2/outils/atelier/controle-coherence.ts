@@ -2,7 +2,7 @@
  * L'adaptateur entre l'Atelier et le contrôle de cohérence du plan (`outils/lieu/coherence.ts`,
  * outil C1): `comparer` et `enregistrer` jugent chaque intérieur touché, et les zones du dehors
  * où un meuble a bougé, avec les mêmes règles que `pnpm coherence`. Celles des arbres du dehors
- * (`controlerArbres`) lisent la carte: `controleArbres` la fabrique en mémoire et rend ce qui cite
+ * (`controlerArbres`) et des portes de bâtiment (`controlerPortes`) lisent la carte: `controleArbres` la fabrique en mémoire et rend ce qui cite
  * un arbre ou un meuble touché.
  *
  * Les logements comptent: les pièces où le joueur pose ses meubles et le mobilier posé d'office
@@ -14,6 +14,7 @@ import path from 'node:path';
 import {
   accepter,
   controlerArbres,
+  largeursDesPortes,
   lireEssences,
   lireExceptions,
   lireTailles,
@@ -22,6 +23,7 @@ import {
   type FicheArbre,
 } from '../coherence.ts';
 import { fabriquer } from '../lieu/chaine.ts';
+import { controlerPortes } from '../lieu/coherence-portes.ts';
 import { controlerDehors, controlerInterieur, type Diagnostic } from '../lieu/coherence.ts';
 import { calculerEtages } from '../lieu/etages.ts';
 import { dans as dansPolygone } from '../lieu/geometrie.ts';
@@ -31,6 +33,7 @@ import {
   chargerDonneesPose,
   chargerLogements,
   complementsLogements,
+  dossierPose,
   lireLogement,
   type LogementLu,
 } from '../lieu/source-pose.ts';
@@ -114,7 +117,7 @@ export function typesDArbres(paquet: string): ReadonlySet<string> {
   );
 }
 
-/** Les diagnostics de la règle des arbres pour ce plan, exceptions du lieu ôtées. */
+/** Les diagnostics des arbres et des portes de bâtiment pour ce plan, exceptions du lieu ôtées. */
 async function arbresDuPlan(
   plan: PlanSource,
   lieu: string,
@@ -139,11 +142,15 @@ async function arbresDuPlan(
     lireEssences(paquet),
     lireTailles(paquet),
   );
-  return accepter(trouves, lireExceptions(lieu, paquet)).diagnostics;
+  // Un paquet d'essai peut n'avoir aucune règle de pose: il n'a pas non plus celle des portes.
+  const portes = existsSync(path.join(dossierPose(paquet), 'regles.json'))
+    ? controlerPortes(carte, chargerDonneesPose(paquet), largeursDesPortes(lieu, paquet))
+    : [];
+  return accepter([...trouves, ...portes], lireExceptions(lieu, paquet)).diagnostics;
 }
 
 /**
- * La règle des arbres après des opérations du dehors: ce qui cite un objet touché. Un arbre qui n'a
+ * Les règles des arbres et des portes de bâtiment après des opérations du dehors: ce qui cite un objet touché. Un arbre qui n'a
  * pas bougé garde son défaut d'avant (`ancien`); d'une place interdite à une autre, il est refusé.
  */
 export async function controleArbres(
