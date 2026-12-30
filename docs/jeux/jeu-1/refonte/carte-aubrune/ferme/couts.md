@@ -1,30 +1,30 @@
-# Ce que la ferme coûterait (version 8.2)
+# Ce que la ferme coûterait (version 8.3)
 
 ## Tous les plafonds, tranche par tranche
 
-Mesuré par `peser_ferme.py` **sur un clone où quatre branches prêtes mais pas encore entrées sont réunies:** le poids par lieu (`8a6889c6a`, données à 3,5 Mo et décors en 16 bits), la sauvegarde compacte (`reseau-tailles-1`), les bêtes (`aubrune-lot-k-1`) et le lot B. Sans elles, les marges sont celles de la version 8. Méthode: chaque tranche est posée sur une copie, la vraie chaîne refabrique Aubrune, le jeu est compilé, ses essais de taille tournent. En gras, ce qui dépasse ou frôle. Les chiffres sont cumulés. **Estimés, et non mesurés:** le code à écrire (ligne « démarrage »), les modèles que l'artiste n'a pas pesés (80 octets par triangle) et les sons (3 500 octets par fichier et 8 000 par seconde).
+Mesuré par `peser_ferme.py` sur la tête `93b9e135b`, où le plafond des données à 3,5 Mo, les normales en 16 bits, la sauvegarde compacte et le lot B sont entrés. Les bêtes du lot K ne le sont pas encore. Chaque tranche est posée sur une copie, la vraie chaîne refabrique Aubrune, le jeu est compilé, ses essais de taille tournent. En gras, ce qui dépasse ou frôle. Les chiffres sont cumulés. **Estimés, et non mesurés:** le code à écrire (ligne « démarrage ») et les modèles que l'artiste n'a pas pesés (80 octets par triangle).
 
-| Plafond | Valeur | Marge, branches réunies | Tranche 1 | 1 et 2 | 1 à 3 | Si la place manque |
+| Plafond | Valeur | Marge aujourd'hui | Tranche 1 | 1 et 2 | 1 à 3 | Si la place manque |
 |---|---|---|---|---|---|---|
-| Données | 3 670 016 (3,5 Mo) | 333 287 | +78 727, reste **254 560** | +148 100, reste **185 187** | +158 233, reste **175 054** | tient. Compte 700 octets pour la fiche du trajet, à l'estime |
+| Données | 3 670 016 (3,5 Mo) | 333 287 | +78 814, reste **254 473** | +148 218, reste **185 069** | +158 351, reste **174 936** | tient. Compte 700 octets pour la fiche du trajet, à l'estime |
 | Lot « fichiers » | 1 840 000 | 322 682 | +31 645 | +56 990 | +62 960 | tient |
-| Démarrage | 2 700 000 | 18 202 | +4 581, reste 13 621 | +5 060, reste 13 142 | +6 160, reste 12 042 | tient: le code arrive avec le lieu, à l'estime 28 520 octets de plus dans son lot |
+| Démarrage | 2 700 000 | 88 294 | +5 251, reste 83 043 | +5 730, reste 82 564 | +6 830, reste 81 464 | tient: le code arrive avec le lieu, à l'estime 28 820 octets de plus dans son lot |
 | Décors (modèles neufs) | 8 912 896 | 1 560 488 | +154 730, reste 1 405 758 | +178 913, reste 1 381 575 | +0 de plus | tient largement: les décors d'Aubrune sont passés aux normales en 16 bits. Rien à alléger |
-| **Sons** | 1 887 436 | 12 279, et 12 fichiers sur 150 | **+44 100** | **+71 600** | +0 de plus | reste le lait dans le seau (11 500). Meuglement et ronron sortent; la cloche fêlée du jeu sert à la cour et, à quatre vitesses, aux vaches |
+| Sons | 1 887 436 | 795, et 10 fichiers sur 150 | +0 | +0 | +0 | aucun son neuf (décidé): la cloche fêlée et le jet de la pompe, déjà dans le jeu, servent aux vaches et au lait |
 | Sauvegarde, lieux livrés | 524 288 | 219 836 | +1 602 | +12 349 | +12 303 | tient |
-| Sauvegarde avec Hautefonte | 524 288 aux essais, 1 048 576 dans `duo-game.json` | 159 709 | +3 934 | +15 699 | +16 446 | tient, reste 143 263 |
-| Sauvegarde, Hautefonte meublée jusqu'au plafond (essai de prévision) | 524 288 | 148 769 | +3 934, reste 144 835 | +15 699, reste 133 070 | +16 446, reste 132 323 | tient depuis la sauvegarde compacte; **la tranche 2 attend donc son entrée** |
+| Sauvegarde avec Hautefonte | 524 288 aux essais, 1 048 576 dans `duo-game.json` | 159 416 | +3 934 | +15 699 | +16 446 | tient, reste 142 970 |
+| Sauvegarde, Hautefonte meublée jusqu'au plafond (essai de prévision) | 524 288 | 148 876 | +3 934, reste 144 942 | +15 699, reste 133 177 | +16 446, reste 132 430 | tient, depuis la sauvegarde compacte |
 | Progression: qui a mis la main (garde d'essai) | 2 560 | 38 | +0 | +0 | +36, reste 2 | la quête a maigri: deux étapes au lieu de quatre. La garde ne bouge pas |
 | Réseau, état du lieu | 32 768 par morceau | 148 759 en 15 morceaux | +2 578, 16 morceaux | +14 281, 17 morceaux | +14 329, 17 morceaux | tient: envoyé par morceaux |
 | Réseau, message commun | 1 024, dont 15 % gardés libres | 818 | 818 | 818 | 818 | inchangé; « rentrées » est un fait, pas un champ du message |
 | Meubles à briques (limite de 400) | 400 | 306 | 338 | 390 | 392 | tient, de peu; ta décision (ne compter que les meubles à état) n'est pas codée |
 | dont à état | 400 | 173 | 204 | 254 | 254 | tient largement |
 
-**Tout tient, sauf les sons,** à une condition: que le poids par lieu entre avant la tranche 1 (sans les normales en 16 bits, elle se construit quand même, moins deux objets), et la sauvegarde compacte avant la tranche 2.
+**Tout tient, et sans son neuf.**
 
-**Ce que cela veut dire:** la tranche 1 peut se construire dès l'entrée du poids par lieu. Des sons, seul le lait dans le seau entre: ni meuglement, ni ronron.
+**Ce que cela veut dire:** la tranche 1 peut se construire dès l'entrée des bêtes du lot K.
 
-**Les décors.** La vache (33 299 octets), le veau (26 231) et les ruches (14 583) sont pesés pour de vrai, normales en 16 bits et en-têtes compris; le reste est à 80 octets par triangle. Les trois tranches demandent 178 913 octets sur 1 560 488. Le tas de fumier et les pigeons reviennent donc à la tranche 1. **Si les normales n'entrent pas,** le tas de fumier et le quai attendent, le veau reste: les deux hypothèses sont en tête de `tranche-1.md`. **Quatre emprunts restent,** parce qu'ils suffisent: le noisetier prend le buisson à baies nu, le trèfle les herbes fleuries, le saule et les poireaux leurs modèles du jeu.
+**Les décors.** La vache (33 299 octets), le veau (26 231) et les ruches (14 583) sont pesés pour de vrai, normales en 16 bits et en-têtes compris; le reste est à 80 octets par triangle. Les trois tranches demandent 178 913 octets sur 1 560 488. Le tas de fumier et les pigeons reviennent donc à la tranche 1. **Quatre emprunts restent,** parce qu'ils suffisent: le noisetier prend le buisson à baies nu, le trèfle les herbes fleuries, le saule et les poireaux leurs modèles du jeu.
 
 **Le reste:** quatorze vignettes de sac à dessiner, 7 Ko pièce en moyenne aujourd'hui. **Selon les saisons,** le trèfle, le noisetier et le saule gardent une seule allure. La place existe désormais pour une seconde version de chacun; ce n'est pas compté.
 
@@ -80,8 +80,8 @@ Lait 0,60 €, crémeux 3,00 €, miel 3,80 €, caillé 5,70 €, crème 5,50 �
 | Tranche | Code | Pour quoi | Avec le lieu | Au démarrage | Sans lui |
 |---|---|---|---|---|---|
 | 1 | **La porte du système « ferme »** | la recette de l'ADR 0031: Aubrune déclare `ferme`, son code arrive avec elle | 0 | 300 | tout le reste pèse au démarrage |
-| 1 | **Robe par bête** | cinq vaches et un veau tirés de deux modèles. **Écrite** (`robes.ts`, 666 octets, déjà comptés dans la marge; `coat` et `neverFades` dans la fiche) | 0 | 0 | des vaches pareilles: ne pas livrer |
-| 1 | **La vache vit et répond** | tête et queue. **Écrites** (`betes.ts`, 1 575 octets mesurés); reste à les brancher | 1 900 | 0 | on trait une statue: ne pas livrer |
+| 1 | **Robe par bête** | cinq vaches et un veau tirés de deux modèles. **Écrite** (`robes.ts`, 666 octets mesurés; `coat` et `neverFades` dans la fiche) | 0 | 670 | des vaches pareilles: ne pas livrer |
+| 1 | **La vache vit et répond** | tête et queue. **Écrites** (`betes.ts`, 1 575 octets mesurés); reste à les brancher, et l'agitation: secouer la tête, piétiner sur place, fouetter de la queue (300) | 2 200 | 0 | on trait une statue: ne pas livrer |
 | 1 | **La marche du pré à l'étable** | la simulation donne la place de chaque bête à chaque heure (1 800); `betes.ts` les y dessine (1 000) avec `allure.ts` (2 220, mesurés); un joueur sur leur route est poussé de côté (300), ou la vache attend (300) | 5 620 | 0 | elles sautent d'un coup: prendre alors le repli |
 | 1 | **Le lait crémeux et la gourmandise** | la traite lit le repas du jour, donne l'autre lait et un de plus | 700 | 200 | nourrir ne sert à rien: ne pas livrer |
 | 1 | **Nourrir une bête** | sans pigeons ni « Il te reconnaît », avec ses textes | 900 | 300 | des phrases fausses: ne pas livrer |
@@ -94,7 +94,7 @@ Lait 0,60 €, crémeux 3,00 €, miel 3,80 €, caillé 5,70 €, crème 5,50 �
 | 2 | **Les abeilles, la fumée** | un rucher vivant; la fumée part du bec de l'enfumoir | 1 900 | 0 | un rucher mort |
 | 3 | **La brique « sonner »** | un son placé, entendu à 70 m, que la quête attend | 1 200 | 300 | une cloche muette: ne pas livrer |
 | 3 | **La rentrée** | barrière tenue, lecture réservée, tirage du soir, quatre indices, file, état « rentrées » | 9 700 | 800 | la tranche n'existe pas |
-| | **Total** | tranche 1: 15 120 et 3 200; tranche 2: 2 500 et 50; tranche 3: 10 900 et 1 100 | **28 520** | **4 350** | |
+| | **Total** | tranche 1: 15 420 et 3 870; tranche 2: 2 500 et 50; tranche 3: 10 900 et 1 100 | **28 820** | **5 020** | |
 
 ### La brique « soigner »
 
@@ -123,8 +123,8 @@ Un soin a un état, « fait aujourd'hui », remis à zéro à 6 h; deux apparenc
 |---|---|---|---|---|
 | **Le petit panier** (linge, auge, ornière) | 4 271 octets, trois textes | 700 octets, le compte des soins | aucun | deux faits de plus |
 | **La brique « chacun son rôle »** (tranche 1) | une fiche par geste, `gestes-a-deux/` | 3 200 octets, dont 600 au démarrage | | un état d'une vingtaine d'octets, le temps du geste |
-| avec elle, **la vache agitée** (tranche 1) | 755 octets | compris | les oreilles, deux pièces à part dans le modèle de vache; 4 appels de dessin | |
-| avec elle, **le cadre de miel** (tranche 2) | 875 octets | 400 octets, la fumée | l'enfumoir (108 triangles, 8 840 octets) et un cadre (24, environ 2 000), famille des objets, où il reste plus d'un million d'octets; les trois toits à part, et 36 triangles pour le dessus ouvert | |
+| avec elle, **la vache agitée** (tranche 1) | 866 octets | compris | aucun: la tête et la queue sont déjà des pièces à part, le piétinement plie les jambes sans avancer. Aucun appel de dessin de plus | |
+| avec elle, **le cadre de miel** (tranche 2) | 918 octets | 400 octets, la fumée | l'enfumoir (108 triangles, 8 840 octets) et un cadre (24, environ 2 000), famille des objets, où il reste plus d'un million d'octets; les trois toits à part, et 36 triangles pour le dessus ouvert | |
 
 **Décidé: une brique, deux moments.** Tout est compté dans les tableaux de cette page et dans l'économie: dix secondes pour la vache agitée au lieu de 3,6, quinze par ruche au lieu de 4,8.
 
@@ -143,21 +143,25 @@ Un soin a un état, « fait aujourd'hui », remis à zéro à 6 h; deux apparenc
 ## L'ordre de livraison
 
 1. **Une vache d'essai,** regardée à la caméra du jeu. Rien n'est livré.
-2. **Tranche 1,** en onze étapes et quatre lots: `tranche-1.md`. Le poids par lieu entre avant.
-3. **Tranche 2.** La sauvegarde compacte entre avant.
+2. **Tranche 1,** en onze étapes et quatre lots: `tranche-1.md`. Les bêtes du lot K entrent avant.
+3. **Tranche 2.** Elle comble l'est.
 4. **Tranche 3,** dont le code arrive avec le lieu, comme le reste.
 
 **Les trois tranches sont nécessaires.** À la caméra du jeu, la tranche 1 seule laisse 50,2 % des écrans sans rien à voir ni à faire. La deuxième descend à 10,6 %. La troisième n'y change rien: elle apporte le soir, à deux.
 
 ## Les sons
 
-| Son | Tranche | Poids prévu | Tient ? |
+**Aucun son neuf** (décidé le 30 décembre 2026): il reste 795 octets et dix fichiers.
+
+| Ce qu'on entend | Tranche | D'où il vient | Ce qu'on voit en même temps |
 |---|---|---|---|
-| le lait dans le seau, 1 s | 1 | 11 500 | oui, il reste 779 octets |
-| un meuglement, deux variantes | 1 | 32 600 | non |
-| le ronron des ruches, en boucle | 2 | 27 500 | non |
-| la cloche de la cour | 3 | 0 | oui: `cloche-felee.ogg` est dans le jeu |
-| quatre cloches de vache | 3 | 0 | la même, jouée à quatre vitesses; à écouter avant de promettre |
+| une cloche au cou, une fois que la vache a fait un pas, jamais avant | 1 | `cloche-felee.ogg`, bas | la tête secoue, elle piétine, la queue fouette |
+| le lait dans le seau | 1 | `eau-pompe.ogg`, plus aigu et plus bas; à écouter avant de promettre | le jet, et le seau qui monte |
+| rien au rucher | 2 | | les abeilles montent |
+| la cloche de la cour | 3 | `cloche-felee.ogg` | la cloche balance; dans la brume, ce sont les rubans qui guident |
+| les cloches des vaches, à la file | 3 | la même, à quatre vitesses | trois traits d'encre au-dessus de celle qui est fêlée |
+
+Meuglement et ronron: pas de place, et rien n'en dépend.
 
 ## Les modèles
 
@@ -191,7 +195,7 @@ Les quatorze postes les plus lourds, les trois tranches posées. Le détail comp
 |---|---|
 | plan.json (objets) | 42 565 |
 | carte.json (objets) | 32 154 |
-| briques à coder: écart des fiches | 3 595 |
+| briques à coder: écart des fiches | 3 713 |
 | manifeste des modèles | 3 096 |
 | `lieux/aubrune/quetes/la-brume.json` | 2 369 |
 | horaires (Léon, Margot, Paulin) | 1 700 |
@@ -203,4 +207,4 @@ Les quatorze postes les plus lourds, les trois tranches posées. Le détail comp
 | `lieux/aubrune/dialogues/margot-panier-cageot.json` | 1 401 |
 | `lieux/aubrune/dialogues/margot-panier-ruban.json` | 1 392 |
 | `lieux/aubrune/dialogues/paulin-panier-cloture.json` | 1 391 |
-| **Total des trois tranches** | **157 533** |
+| **Total des trois tranches** | **157 651** |

@@ -1,4 +1,4 @@
-# Ce qu'on fait à la ferme (version 8.2)
+# Ce qu'on fait à la ferme (version 8.3)
 
 Nourrir, traire, cuisiner, et tenir la ferme. Rien n'est obligatoire et rien ne meurt. Trois journées racontées ouvrent `plan.md`.
 
@@ -60,13 +60,13 @@ Une gourmandise donne **un crémeux de plus** le soir. Le jeu ne la dit pas: « 
 
 ### Chacun son rôle: deux moments vraiment à deux
 
-Décidé le 30 décembre 2026. Une seule brique neuve sert les deux: l'un tient et reçoit un signe que l'autre n'a pas, l'autre agit.
+Décidé le 30 décembre 2026. Une seule brique neuve sert les deux: l'un tient et reçoit un signe que l'autre n'a pas, l'autre agit. **Le signe se voit, sur l'écran de celui qui tient et sur le sien seul;** le son l'accompagne et ne dit rien de plus, car l'autre l'entend aussi.
 
 #### La vache agitée, chaque soir (tranche 1)
 
 Chaque soir, le jeu tire une des quatre laitières: elle ne tient pas en place.
 
-1. **L'un la calme, à la tête.** Lui seul voit ses oreilles: le jeu ne les fait bouger que sur son écran. En avant, elle est tranquille; en arrière, elle va bouger.
+1. **L'un la calme, à la tête.** Lui seul voit qu'elle va bouger: **elle secoue la tête, piétine sur place, la queue fouette.** Calme, elle a la tête basse et la queue lente. Sur l'écran de l'autre, elle reste tranquille. Une cloche tinte tout bas, chez les deux, quand elle a bougé, jamais avant. Les oreilles ne sont qu'un détail, de près.
 2. **L'autre trait.** Il ne voit que son seau.
 3. **Ils se parlent.** « Vas-y. ... Attends, attends. ... Vas-y. » Trois temps calmes, et le seau est plein.
 4. **Un raté** ne casse rien: elle fait un pas, et l'on reprend. Après deux ratés, elle donne un seul bol, sans la moitié en plus de la traite à deux.
@@ -82,14 +82,14 @@ Une seule ruche s'ouvre par banc et par visite, chacune son tour: ce n'est jamai
 |---|---|---|
 | **La place** | derrière le banc, à l'ouest, un pas au nord de la ruche ouverte. Les abeilles sortent au sud-est: personne n'est dans leur vol | derrière la même ruche, face à elle |
 | **1. Le toit** | l'enfumoir dans la **main droite**, bras tendu vers la ruche; la gauche ne tient rien | prend **le toit à deux mains,** le soulève, l'appuie contre le pied du banc, à sa droite |
-| **2. La fumée** | trois bouffées sur le dessus ouvert. **Lui seul entend le ronron:** bas, elles sont calmes; aigu, elles s'énervent | attend, mains vides |
+| **2. La fumée** | trois bouffées sur le dessus ouvert. **Lui seul voit les abeilles monter** au-dessus du toit ouvert: posées sur les cadres, elles sont calmes; en colonne, elles s'énervent | attend, mains vides |
 | **3. Le cadre** | dit « doucement », « stop », « vas-y »; une bouffée si ça monte | tire **un cadre à deux mains,** droit, jusqu'à la poitrine. Il ne voit que le cadre et les abeilles dessus |
 | **4. Refermer** | range l'enfumoir | repose le cadre, puis le toit; les pots sont dans les sacs |
 
 - **Trois cadres,** l'un après l'autre, puis le toit. Une quinzaine de secondes.
 - **Un raté:** les abeilles se fâchent, on repose le cadre, on attend un souffle. Personne n'est piqué. Après deux ratés, un pot de moins.
 - **Seul,** on récolte comme aujourd'hui, le toit fermé.
-- **L'hiver,** on n'ouvre pas: on écoute, l'oreille contre la planche.
+- **L'hiver,** on n'ouvre pas: on s'arrête, et l'on lit ce que l'on entend, l'oreille contre la planche.
 - **L'enfumoir** se prend à la cabane du rucher, au nord des ruches, et y retourne.
 
 **Ce que l'artiste prévoit dès maintenant:**
@@ -161,8 +161,8 @@ Une seule ruche s'ouvre par banc et par visite, chacune son tour: ce n'est jamai
 De 15 h 30 à 17 h 45, soit 4 min 41 réelles. La file elle-même demande 38,6 s, et les vaches 53,6 s de plus jusqu'à leur stalle.
 
 1. **L'un tient le vantail ouvert,** à son bout, côté chemin. L'ardoise est à un pas. Lâché, le vantail retombe. De là, il ne voit aucune laitière au pré, à aucun zoom.
-2. **L'autre est au pré.** Il voit les vaches et entend leurs cloches; l'ardoise ne lui est pas lisible.
-3. **Deux indices sur quatre, tirés chaque soir:** un ruban au cou, une fleur à l'oreille, de la paille sur le dos, une cloche fêlée. Aucune bête ne porte l'un d'eux d'office. « Des quatre laitières. La première: celle à la fleur. Réglisse avant Duchesse. Celle à la cloche fêlée juste avant Biscotte. »
+2. **L'autre est au pré.** Il voit les vaches et leurs signes; l'ardoise ne lui est pas lisible.
+3. **Deux indices sur quatre, tirés chaque soir:** un ruban au cou, une fleur derrière la corne, de la paille sur le dos, une cloche fêlée au cou. **Les quatre se voient:** la cloche fait paraître trois traits d'encre à chaque tintement. Aucune bête ne porte l'un d'eux d'office. « Des quatre laitières. La première: celle à la fleur. Réglisse avant Duchesse. Celle à la cloche fêlée juste avant Biscotte. »
 4. **Aucun des deux n'a la réponse.** `ardoise.py` essaie les 2 304 soirs possibles: une solution, une seule.
 5. **La vache appelée se range près de la barrière,** dans l'écran de celui qui tient. Mauvaise file: la première mal placée retourne brouter.
 6. **Bonne file:** la traite s'ouvre tout de suite, et chaque vache nourrie donne **un crémeux de plus.** À jeun, la file n'ouvre que la traite: elle ne remplace pas le repas.
@@ -172,7 +172,7 @@ De 15 h 30 à 17 h 45, soit 4 min 41 réelles. La file elle-même demande 38,6 s
 Quand Paulin a dit « Je me perds » (200 points d'amitié), un jour de brume, entre 15 h et 16 h 30.
 
 1. Margot, à son étal: « Paulin n'est pas rentré. Avec cette brume. ... Il ne faut pas dire que je te l'ai dit. »
-2. **L'un sonne la cloche, l'autre part de ruban en ruban,** sans repère à l'écran.
+2. **L'un sonne la cloche, l'autre part de ruban en ruban,** sans repère à l'écran. Ce sont les rubans qui le guident; la cloche accompagne, et les deux l'entendent.
 3. Paulin est au dernier: « Je ne suis pas perdu. Je regarde le champ. ... On ne le voit pas, non. »
 4. Tous à la cloche. Margot: « La soupe est chaude. Vous restez, tous les deux ? Il restait justement cinq assiettes. »
 

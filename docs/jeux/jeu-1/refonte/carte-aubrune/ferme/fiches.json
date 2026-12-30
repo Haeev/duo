@@ -4998,7 +4998,12 @@
      "item": "seau"
     },
     "sign": {
-     "kind": "ears",
+     "see": [
+      "head-shake",
+      "stamp",
+      "tail-lash"
+     ],
+     "hear": "cloche-felee",
      "calm": [
       1.2,
       3.2
@@ -5010,7 +5015,7 @@
      "for": "hold"
     },
     "texts": {
-     "hold": "Tu lui grattes le front. Regarde ses oreilles.",
+     "hold": "Tu lui grattes le front. Regarde-la: dès qu'elle secoue la tête, dis stop.",
      "act": "Tu ne vois que ton seau. Écoute l'autre.",
      "miss": "Elle fait un pas. On reprend.",
      "done": "Le seau est plein. Elle n'a presque pas bougé."
@@ -5049,7 +5054,10 @@
      "pick": "day"
     },
     "sign": {
-     "kind": "hum",
+     "see": [
+      "bees-rise"
+     ],
+     "hear": null,
      "calm": [
       1.5,
       3.5
@@ -5061,9 +5069,9 @@
      "for": "hold"
     },
     "texts": {
-     "hold": "Trois bouffées. Tends l'oreille: basses, elles sont calmes.",
+     "hold": "Trois bouffées. Regarde-les: dès qu'elles montent, dis stop.",
      "act": "Doucement. Tu ne vois que le cadre.",
-     "miss": "Elles montent. Repose le cadre, attends un souffle.",
+     "miss": "Elles se fâchent. Repose le cadre, attends un souffle.",
      "done": "Le toit est remis. Elles n'ont rien dit."
     }
    }
