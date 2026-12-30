@@ -845,7 +845,7 @@ Les deux ordinateurs comparent leurs versions dès qu'ils se voient (et pas seul
 | jeu qui demande un Duo plus récent | bibliothèque | Exemple duel demande Duo 1.1 ou plus récent (ici 1.0.2). | | Comment mettre Duo à jour |
 | sauvegarde venue d'une version plus récente du jeu | salon | Cette sauvegarde vient d'une version plus récente d'Exemple coop. Mets le jeu à jour pour la reprendre. | | Mettre à jour (2 Mo) |
 
-État en 0.5.0, tant que la copie d'un ordinateur à l'autre n'existe pas: chacun lit au salon « Tu as la version 1.1.0, Sacha a la version 1.0.0. » puis qui doit mettre son jeu à jour; « C'est parti » reste inactif chez les deux. Si une version change au dernier instant, la partie est refusée: « Vous n'avez pas la même version du jeu : la partie n'a pas commencé. »
+État en 0.5.0, tant que la copie d'un ordinateur à l'autre n'existe pas: chacun lit au salon « Tu as la version 1.1.0, Sacha a la version 1.0.0. » puis qui doit mettre son jeu à jour; « C'est parti » reste inactif chez les deux. Chez celui qui est en retard, « Mettre à jour maintenant » est toujours là, avec la dernière cause d'échec si elle est connue; hors ligne: « Cet ordinateur a besoin d'Internet pour mettre le jeu à jour, ou installe-le depuis un fichier. » Si une version change au dernier instant, la partie est refusée: « Vous n'avez pas la même version du jeu : la partie n'a pas commencé. »
 
 ## 10. Liste des écrans
 

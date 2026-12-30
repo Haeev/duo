@@ -708,6 +708,19 @@ export async function changeKeys(
 /** Dernier lacet de caméra déduit, par machine: il survit d'une marche à l'autre. */
 const YAW = new WeakMap<Side, number>();
 
+/** Déjà engagé vers le point suivant: au-delà du premier (à un pas près), à moins de 0,9 m du chemin qui les relie. */
+function isPassed(path: readonly Point[], here: Point): boolean {
+  const [a, b] = path;
+  if (a === undefined || b === undefined) return false;
+  const length = Math.hypot(b.x - a.x, b.y - a.y);
+  if (length < 1e-6) return true;
+  const ux = (b.x - a.x) / length;
+  const uy = (b.y - a.y) / length;
+  const along = (here.x - a.x) * ux + (here.y - a.y) * uy;
+  const aside = Math.abs((here.x - a.x) * uy - (here.y - a.y) * ux);
+  return along > -0.3 && aside < 0.9;
+}
+
 /**
  * Marche des deux joueurs, chacun au clavier de sa machine. Le déplacement est relatif à la
  * caméra: le lacet se déduit du dernier déplacement observé et de la commande donnée.
@@ -727,6 +740,11 @@ export async function walkBoth(
     readonly avoid?: readonly Point[];
     /** Les points à contourner sont des cases de porte: parti de l'une d'elles, on la quitte d'abord (`planPath`). */
     readonly leaveAvoided?: boolean;
+    /**
+     * Un point de passage dépassé compte comme franchi. Sans cela, sur une machine lente, le retard des
+     * touches fait manquer le point de peu, revenir, et tourner autour (relevé: quarante secondes).
+     */
+    readonly passed?: boolean;
     /** La marche n'a plus lieu d'être (étape franchie, lieu quitté): on s'arrête, arrivés. */
     readonly stop?: (w: ProbeWorld) => boolean;
   },
@@ -807,7 +825,8 @@ export async function walkBoth(
         const path = paths[i] ?? [];
         while (
           path.length > 1 &&
-          Math.hypot((path[0]?.x ?? 0) - here.x, (path[0]?.y ?? 0) - here.y) < 0.4
+          (Math.hypot((path[0]?.x ?? 0) - here.x, (path[0]?.y ?? 0) - here.y) < 0.4 ||
+            (options.passed === true && isPassed(path, here)))
         )
           path.shift();
         const remaining = Math.hypot(target.x - here.x, target.y - here.y);

@@ -22,7 +22,7 @@ import { playerInterior } from '../lieux/portes';
 import { SIM_DT, SIM_HZ } from '../noyau/constantes';
 import type { Intent } from '../noyau/entrees';
 import { startGesture } from '../noyau/gestes';
-import type { SimContext } from '../noyau/systemes';
+import type { GameSystem, SimContext } from '../noyau/systemes';
 import { evaluateAll } from '../regles/conditions';
 import { applyEffects } from '../regles/effets';
 import { bump, forget, recall, remember } from '../regles/memoire';
@@ -30,11 +30,17 @@ import { earn } from '../sac/argent';
 import {
   admittedTypes,
   closedReason,
+  halfTick,
   currentSlot,
   levelOf,
   linesOf,
   moodOf,
+  chosenOf,
+  nextStar,
   patienceLeft,
+  platesToTake,
+  proposedStars,
+  ticketsToStart,
   quirksOf,
   serviceKey,
   servicesPlayed,
@@ -45,9 +51,20 @@ import { approach } from './approche';
 import { offerAt, type Offer } from './offres';
 import { stepSeconds } from '../cuisine/recettes';
 import { dishSeconds, dishStation, cookSeconds, gestureAim, knownDishes, MISE } from './plats';
+import type { Feat } from './evenements';
 import { SERVICE } from './reglages';
+import { serviceAim } from './visee';
+
+export { validateServices } from './valider';
 
 const PLAYERS = [0, 1] as const;
+/** Entrés, ni servis ni partis: ceux qu'on n'a pas encore vus n'attendent rien. */
+const STILL_WAITING: ReadonlySet<ServiceClient['state']> = new Set([
+  'door',
+  'reading',
+  'calling',
+  'waiting',
+]);
 
 interface Running {
   readonly place: PlaceState;
@@ -119,11 +136,20 @@ export function takeApron(sim: SimContext, player: PlayerIndex, service: string,
     return;
   }
   const state = current ?? emptyState(def, currentSlot(sim, def).session?.id ?? null);
+  if (current === undefined) {
+    const { stars, eased } = proposedStars(sim, def);
+    state.stars = stars;
+    if (eased) shout(sim, { state, def }, 'smaller');
+  }
   state.posts[player] = post;
   place.service = state;
   sim.touch('place');
   sim.emit({ type: 'service_apron', service, player, post });
   if (state.posts[0] !== null && state.posts[1] !== null) open(sim, state, def);
+}
+
+function noFeats(): ServiceState['tally']['by'][number] {
+  return { orders: 0, served: 0, smiles: 0, dishes: 0, perfect: 0, washed: 0 };
 }
 
 function emptyState(def: ServiceDef, session: string | null): ServiceState {
@@ -133,9 +159,12 @@ function emptyState(def: ServiceDef, session: string | null): ServiceState {
     phase: 'gathering',
     posts: [null, null],
     stars: 1,
+    ranked: true,
     start: 0,
     end: 0,
     halfTold: false,
+    closing: false,
+    tidied: 0,
     toasted: false,
     menu: [],
     imposed: null,
@@ -143,6 +172,8 @@ function emptyState(def: ServiceDef, session: string | null): ServiceState {
     clients: [],
     tickets: [],
     nextTicket: 1,
+    deck: [],
+    pick: [null, null],
     plates: { ...SERVICE.plates },
     garnishes: SERVICE.garnish.start,
     napkins: 0,
@@ -150,9 +181,9 @@ function emptyState(def: ServiceDef, session: string | null): ServiceState {
     work: [null, null],
     swap: null,
     outSince: [null, null],
-    tally: { served: 0, lost: 0, calm: 0, tips: 0, swaps: 0 },
+    tally: { served: 0, lost: 0, calm: 0, tips: 0, swaps: 0, by: [noFeats(), noFeats()] },
     bell: null,
-    help: { tables: 0, dishes: 0, garnishes: 0 },
+    help: { tables: 0, dishes: 0, garnishes: 0, orders: 0 },
     review: null,
     patience: 1,
   };
@@ -206,12 +237,13 @@ export function arrivalPlan(
 
 function open(sim: SimContext, state: ServiceState, def: ServiceDef): void {
   const { world, content } = sim;
-  const level = levelOf(sim, def);
+  const level = def.levels.find((l) => l.stars === state.stars) ?? levelOf(sim, def);
   const secondsPerMinute = content.settings.clock.secondsPerHour / 60;
   const session = sessionOf({ state, def });
   const seconds = Math.max(0, ((session ?? def).to - world.minutes) * secondsPerMinute);
   state.phase = 'open';
   state.stars = level.stars;
+  state.ranked = level.stars >= levelOf(sim, def).stars;
   state.start = world.tick;
   state.end = world.tick + ticks(seconds);
   state.patience = Math.max(assistFactor(world, 0), assistFactor(world, 1));
@@ -223,7 +255,10 @@ function open(sim: SimContext, state: ServiceState, def: ServiceDef): void {
   state.tables = def.room.tables
     .slice(0, level.covers)
     .map((_, index) => ({ id: index + 1, state: 'bare' as const }));
-  state.nextTicket = sim.random.int(SERVICE.firstTicket.from, SERVICE.firstTicket.to + 1);
+  const { from, to } = SERVICE.tickets;
+  const numbers = Array.from({ length: to - from + 1 }, (_, i) => from + i);
+  state.deck = sim.random.shuffle(numbers.filter((n) => !state.tables.some((t) => t.id === n)));
+  state.nextTicket = state.deck.pop() ?? from;
   state.clients = drawClients(sim, state, level, session, seconds);
   sim.touch('place');
   sim.emit({ type: 'service_opened', service: def.id });
@@ -242,10 +277,15 @@ function drawClients(
   const types = content.places[world.common.place]?.clients ?? {};
   // Le même tour de types tout le service: « le gourmand » désigne un seul client à la fois.
   const cast = random.shuffle(admittedTypes(types, level, session?.guests));
+  // Qui écrit sur le service ne vient qu'une fois: un seul avis, celui qui s'imprime.
+  const others = cast.filter((id) => types[id]?.review === undefined);
   const plan = arrivalPlan(level.clients, seconds, level.pace);
   const out: ServiceClient[] = [];
   for (let i = 0; i < plan.count; i++) {
-    const type = cast[i % Math.max(1, cast.length)];
+    const type =
+      i < cast.length || others.length === 0
+        ? cast[i % Math.max(1, cast.length)]
+        : others[(i - cast.length) % others.length];
     const def = type === undefined ? undefined : types[type];
     if (type === undefined || def === undefined) continue;
     const edible = state.menu.filter((dish) => !def.dislikes.includes(dish));
@@ -332,14 +372,19 @@ function lose(sim: SimContext, run: Running, client: ServiceClient): void {
   if (client.table !== null) setTable(run, client.table, 'set');
   client.state = 'gone';
   state.tally.lost += 1;
+  // Parti sans manger, il écrit quand même.
+  const type = sim.content.places[sim.world.common.place]?.clients[client.type];
+  if (type?.review !== undefined) state.review = { type: type.id, good: false };
   for (const other of state.clients)
     if (other !== client && (other.state === 'calling' || other.state === 'waiting'))
       other.until += ticks(SERVICE.client.solace);
   shout(sim, run, 'lost');
   const ticket = state.tickets.find((t) => t.client === client.id);
   if (ticket === undefined) return;
+  const started = ticket.state !== 'todo';
+  sim.emit({ type: 'service_orphan', ticket: ticket.id, started });
   // Pas encore commencé: la cuisine raie le ticket. Sinon l'assiette finit, orpheline.
-  if (ticket.state === 'todo') state.tickets = state.tickets.filter((t) => t !== ticket);
+  if (!started) state.tickets = state.tickets.filter((t) => t !== ticket);
   else ticket.orphan = true;
 }
 
@@ -374,7 +419,10 @@ function stepClients(sim: SimContext, run: Running): boolean {
   for (const client of state.clients) {
     if (client.state === 'gone') continue;
     if (client.state === 'door') {
-      const table = state.tables.find((t) => t.state === 'set');
+      const table = state.tables.find(
+        (t) =>
+          t.state === 'set' && !state.clients.some((c) => c.table === t.id && c.state !== 'gone'),
+      );
       if (table === undefined || tick < client.until) continue;
       // Jamais deux « gourmands » à table: la vignette ne désignerait plus personne.
       if (
@@ -395,14 +443,21 @@ function stepClients(sim: SimContext, run: Running): boolean {
         clientEvent(sim, run, 'fidgets', client);
       continue;
     }
+    // On est en train de prendre sa commande, ou de lui poser du pain: il ne se lève pas au nez du serveur.
+    const tended = state.work.find(
+      (w) =>
+        (w?.kind === 'order' || w?.kind === 'bread') &&
+        client.table !== null &&
+        w.target === tableObject(run.def, client.table),
+    );
+    if (tended && (client.state === 'calling' || client.state === 'waiting')) {
+      client.until = Math.max(tick, tended.until) + 1;
+      continue;
+    }
     changed = true;
     if (client.state === 'expected') enter(client, 'door', tick, ticks(SERVICE.client.door));
     else if (client.state === 'reading') {
       enter(client, 'calling', tick, patienceTicks(sim, run, client));
-      if (state.napkins > 0) {
-        state.napkins -= 1;
-        client.until += ticks(SERVICE.napkin.patience);
-      }
     } else if (client.state === 'eating') {
       if (client.table !== null) setTable(run, client.table, 'dirty');
       client.state = 'gone';
@@ -413,6 +468,16 @@ function stepClients(sim: SimContext, run: Running): boolean {
 
 // ---------- Travaux et actions
 
+/** Une serviette pliée d'avance, et la table se dresse plus vite. */
+function workSeconds(state: ServiceState, kind: Exclude<ServiceWork['kind'], 'gesture'>): number {
+  return kind === 'set' && state.napkins > 0 ? SERVICE.napkin.set : SERVICE.work[kind].seconds;
+}
+
+/** Ce qu'on range dans la dernière demi-minute compte. */
+function tidy(state: ServiceState): void {
+  if (state.closing) state.tidied = Math.min(SERVICE.closing.max, state.tidied + 1);
+}
+
 function work(
   sim: SimContext,
   run: Running,
@@ -420,7 +485,8 @@ function work(
   kind: Exclude<ServiceWork['kind'], 'gesture'>,
   offer: Offer,
 ): void {
-  const { seconds, clip, long } = SERVICE.work[kind];
+  const { clip, long } = SERVICE.work[kind];
+  const seconds = workSeconds(run.state, kind);
   const until = sim.world.tick + ticks(seconds);
   run.state.work[player] = {
     kind,
@@ -505,6 +571,7 @@ function finishGesture(sim: SimContext, run: Running, player: PlayerIndex, grade
   if (ticket !== undefined && recipe !== undefined) {
     const note = Math.max(1, Math.min(3, Math.round(grade)));
     ticket.grade = note;
+    if (note === 3) state.tally.by[player].perfect += 1;
     if (dishStation(recipe) === 'cook') {
       // Deux tickets du même plat partis ensemble: la même note, le même feu.
       for (const t of state.tickets)
@@ -542,7 +609,10 @@ function finishWork(sim: SimContext, run: Running, player: PlayerIndex): void {
   switch (current.kind) {
     case 'order': {
       const client = state.clients.find((c) => c.table === table && c.state === 'calling');
-      if (client !== undefined) takeOrder(sim, run, client);
+      if (client !== undefined) {
+        takeOrder(sim, run, client);
+        state.tally.by[player].orders += 1;
+      }
       break;
     }
     case 'bread': {
@@ -558,6 +628,7 @@ function finishWork(sim: SimContext, run: Running, player: PlayerIndex): void {
       state.carry[player] = { what: 'dirty', table };
       break;
     case 'set':
+      tidy(state);
       setTable(run, table, 'set');
       break;
     case 'fold':
@@ -575,6 +646,8 @@ function finishWork(sim: SimContext, run: Running, player: PlayerIndex): void {
       if (state.plates.dirty > 0) {
         state.plates.dirty -= 1;
         state.plates.clean += 1;
+        state.tally.by[player].washed += 1;
+        tidy(state);
       }
       break;
   }
@@ -622,13 +695,12 @@ function makeDistinct(sim: SimContext, run: Running, client: ServiceClient): voi
   if (free.length > 0) Object.assign(client, sim.random.pick(free));
 }
 
-/** La commande part en cuisine sous un numéro qui n'est jamais celui de la table. */
+/** La commande part en cuisine sous un numéro tiré au paquet, jamais celui d'une table. */
 function takeOrder(sim: SimContext, run: Running, client: ServiceClient): void {
   const { state } = run;
   if (!copyNeighbour(sim, run, client)) makeDistinct(sim, run, client);
-  if (state.nextTicket === client.table) state.nextTicket += 1;
   const id = state.nextTicket;
-  state.nextTicket += 1;
+  state.nextTicket = state.deck.pop() ?? id + 1;
   state.tickets.push({
     id,
     client: client.id,
@@ -644,6 +716,10 @@ function takeOrder(sim: SimContext, run: Running, client: ServiceClient): void {
     rushed: quirksOf(sim, client.type).loud === true,
   });
   enter(client, 'waiting', sim.world.tick, patienceTicks(sim, run, client));
+  if (state.napkins > 0) {
+    state.napkins -= 1;
+    client.until += ticks(SERVICE.napkin.patience);
+  }
   sim.emit({ type: 'service_ticket', ticket: id, to: holder(run, 'cuisine') });
   shout(sim, run, 'order');
 }
@@ -757,7 +833,11 @@ function serve(sim: SimContext, run: Running, player: PlayerIndex, offer: Offer)
   state.carry[player] = null;
   state.tally.served += 1;
   state.tally.tips += tip;
-  if (patience >= SERVICE.client.mood.calm) state.tally.calm += 1;
+  state.tally.by[player].served += 1;
+  if (patience >= SERVICE.client.mood.calm) {
+    state.tally.calm += 1;
+    state.tally.by[player].smiles += 1;
+  }
   eat(sim, client);
   sim.emit({
     type: 'service_served',
@@ -796,8 +876,13 @@ function swap(sim: SimContext, run: Running, player: PlayerIndex, object: string
     return;
   }
   state.posts = [state.posts[1], state.posts[0]];
+  state.pick = [null, null];
   state.swap = null;
   state.tally.swaps += 1;
+  // Nouvelle équipe: ceux qui attendent se laissent faire.
+  for (const client of state.clients)
+    if (client.state === 'calling' || client.state === 'waiting')
+      client.until += ticks(SERVICE.swap.fresh);
   sim.emit({ type: 'service_swap', what: 'done', by: player });
 }
 
@@ -830,7 +915,12 @@ export function useService(sim: SimContext, player: PlayerIndex, object: string)
       const ticket = state.tickets.find((t) => t.id === offer.ticket);
       if (ticket === undefined) break;
       ticket.rushed = true;
-      sim.emit({ type: 'service_rushed', ticket: ticket.id, to: holder(run, 'cuisine') });
+      sim.emit({
+        type: 'service_rushed',
+        ticket: ticket.id,
+        table: offer.table ?? 1,
+        to: holder(run, 'cuisine'),
+      });
       break;
     }
     case 'serve':
@@ -839,6 +929,17 @@ export function useService(sim: SimContext, player: PlayerIndex, object: string)
     case 'pick-plate':
       setTicket(state, offer.ticket, 'plated');
       state.carry[player] = { what: 'plate', ticket: offer.ticket ?? 1 };
+      break;
+    case 'toss':
+      state.tickets = state.tickets.filter((t) => t.id !== offer.ticket);
+      if (state.carry[player]?.what === 'plate') state.carry[player] = null;
+      // Sur le feu, rien n'est encore dans une assiette.
+      if (object === run.def.room.pass || object === run.def.room.sink) state.plates.dirty += 1;
+      break;
+    case 'put-back':
+      if (state.carry[player]?.what === 'bell' && state.bell !== null) state.bell.state = 'pass';
+      setTicket(state, offer.ticket, 'pass');
+      state.carry[player] = null;
       break;
     case 'pick-bell':
       if (state.bell !== null) state.bell.state = 'carried';
@@ -860,12 +961,44 @@ export function useService(sim: SimContext, player: PlayerIndex, object: string)
       break;
     case 'put-plate':
       setTicket(state, offer.ticket, 'pass');
+      state.tally.by[player].dishes += 1;
       state.carry[player] = null;
       if (offer.ticket !== undefined) sim.emit({ type: 'service_ready', ticket: offer.ticket });
       shout(sim, run, 'ready');
       break;
   }
   sim.touch('place');
+}
+
+/** Les flèches: avant l'ouverture, l'étoile à jouer; ensuite, le ticket à cuire ou l'assiette à prendre. */
+function pick(sim: SimContext, run: Running, player: PlayerIndex, by: -1 | 1): void {
+  const { state, def } = run;
+  if (state.phase === 'gathering') {
+    if (playerInterior(sim, player) !== def.interior) return;
+    const open = levelOf(sim, def).stars;
+    const stars = Math.max(1, Math.min(open, state.stars + by));
+    if (stars === state.stars) return;
+    state.stars = stars;
+    sim.touch('place');
+    return;
+  }
+  const ids = choices(sim, run, player);
+  if (ids.length < 2) return;
+  const at = ids.indexOf(chosenOf(ids, state.pick[player]) ?? 0);
+  state.pick[player] = ids[(at + by + ids.length) % ids.length] ?? null;
+  sim.touch('place');
+}
+
+/** Ce que ce joueur peut choisir là où il est: devant un feu, ce qui cuit; ailleurs, tout ce qui attend. */
+function choices(sim: SimContext, run: Running, player: PlayerIndex): number[] {
+  const { state, def } = run;
+  if (state.posts[player] === 'salle') return platesToTake(state);
+  const aimed = serviceAim(sim, player)?.id ?? '';
+  const cook = ticketsToStart(sim.content, state, 'cook');
+  const prep = ticketsToStart(sim.content, state, 'prep');
+  if (def.room.cook.includes(aimed)) return cook;
+  if (def.room.prep.includes(aimed)) return prep;
+  return state.tickets.map((t) => t.id).filter((id) => cook.includes(id) || prep.includes(id));
 }
 
 function setTicket(
@@ -886,8 +1019,12 @@ function drop(sim: SimContext, run: Running, player: PlayerIndex): void {
   if (carry.what === 'bell') {
     // Elle a attendu deux services, elle attendra bien encore un peu.
     if (state.bell !== null) state.bell.state = 'pass';
-  } else if (carry.what === 'dirty') setTable(run, carry.table, 'dirty');
-  else {
+  } else if (carry.what === 'dirty') {
+    // Redressée ou occupée entre-temps, la table ne se resalit pas: la vaisselle part à la plonge.
+    if (state.tables.find((t) => t.id === carry.table)?.state === 'bare')
+      setTable(run, carry.table, 'dirty');
+    else state.plates.dirty += 1;
+  } else {
     const ticket = state.tickets.find((t) => t.id === carry.ticket);
     state.plates.dirty += 1;
     if (ticket !== undefined) {
@@ -897,6 +1034,7 @@ function drop(sim: SimContext, run: Running, player: PlayerIndex): void {
         ticket.station = null;
         ticket.garnished = false;
         ticket.grade = 0;
+        sim.emit({ type: 'service_dropped', ticket: ticket.id });
       }
     }
   }
@@ -905,16 +1043,38 @@ function drop(sim: SimContext, run: Running, player: PlayerIndex): void {
 
 // ---------- Fermeture
 
-function close(sim: SimContext, run: Running, finished: boolean): void {
+/** Ce que chacun a le mieux fait: jamais un classement, et jamais deux fois la même ligne si possible. */
+function featsOf(state: ServiceState): [Feat, Feat] {
+  const best = (player: PlayerIndex, but: Feat['what'] | null): Feat => {
+    const by = state.tally.by[player];
+    const ranked = (Object.keys(SERVICE.feats) as (keyof typeof SERVICE.feats)[])
+      .filter((what) => what !== but && by[what] > 0)
+      .sort((a, b) => by[b] * SERVICE.feats[b] - by[a] * SERVICE.feats[a]);
+    const what = ranked[0];
+    return what === undefined ? { what: 'steady', n: 0 } : { what, n: by[what] };
+  };
+  const first = best(0, null);
+  return [first, best(1, first.what)];
+}
+
+function close(
+  sim: SimContext,
+  run: Running,
+  finished: boolean,
+  leaver: PlayerIndex | null = null,
+): void {
   const { state, def, place } = run;
   const { world } = sim;
   for (const p of PLAYERS) if (state.work[p] !== null) release(sim, run, p);
-  const success =
-    finished &&
-    state.tally.served >=
-      SERVICE.success *
-        (def.levels.find((l) => l.stars === state.stars)?.clients ?? state.clients.length);
-  const bonus = Math.floor(state.tally.calm / def.calm.every) * def.calm.cents;
+  const planned = def.levels.find((l) => l.stars === state.stars)?.clients ?? state.clients.length;
+  const needed = Math.ceil(SERVICE.success * planned);
+  const success = finished && state.tally.served >= needed;
+  const before = levelOf(sim, def).stars;
+  const calm = Math.floor(state.tally.calm / def.calm.every) * def.calm.cents;
+  const tidyCents = state.tidied * SERVICE.closing.cents;
+  const both = state.tally.by.every((b) => b.served > 0 && b.dishes > 0);
+  const hands = both ? SERVICE.swap.hands : 0;
+  const bonus = calm + tidyCents + hands;
   const tips = state.tally.tips + bonus;
   const half = Math.floor(tips / 2);
   const shares: [number, number] = [tips - half, half];
@@ -928,7 +1088,14 @@ function close(sim: SimContext, run: Running, finished: boolean): void {
     bump(sim, slotKey(def.id, m.done, state.session), 'duo');
     remember(sim, slotKey(def.id, m.day, state.session), world.common.day, 'duo');
     remember(sim, key(m.served), state.tally.served, 'duo');
-    if (success) bump(sim, key(m.success), 'duo');
+    remember(sim, key(m.played), state.stars, 'duo');
+    if (success) {
+      // Une étoile se gagne à son niveau: rejouer plus bas entraîne, et ne débloque rien.
+      if (state.ranked) bump(sim, key(m.success), 'duo');
+      remember(sim, key(m.won), state.stars, 'duo');
+      remember(sim, key(m.failed), 0, 'duo');
+      // Pris trop tard, il ne pouvait pas réussir: il ne compte pas comme raté.
+    } else if (state.clients.length >= needed) bump(sim, key(m.failed), 'duo');
     const forgotten = state.tickets.find((t) => t.state === 'pass');
     if (forgotten !== undefined && recall(world, key(m.bell)) === null) {
       remember(sim, key(m.bell), forgotten.dish, 'duo');
@@ -945,8 +1112,9 @@ function close(sim: SimContext, run: Running, finished: boolean): void {
     remember(sim, once, true, 'duo');
     applyEffects(sim, 0, reward.effects);
   }
-  shout(sim, run, 'end');
-  const next = levelOf(sim, def).stars;
+  // Interrompu à midi vingt, on ne crie pas « quatorze heures ».
+  if (finished) shout(sim, run, 'end');
+  const open = levelOf(sim, def).stars;
   sim.emit({
     type: 'service_ended',
     service: def.id,
@@ -956,18 +1124,27 @@ function close(sim: SimContext, run: Running, finished: boolean): void {
     expected: state.clients.length,
     tips,
     bonus,
+    tidy: tidyCents,
+    hands,
     shares,
     record,
     stars: state.stars,
-    rise: next > state.stars ? next : null,
+    rise: open > before ? open : null,
     review: state.review === null ? null : { ...state.review },
+    success,
+    needed,
+    left: state.clients.filter((c) => STILL_WAITING.has(c.state)).length,
+    next: nextStar(sim, def),
+    feats: featsOf(state),
+    leaver,
+    again: closedReason(sim, def) === null,
   });
   delete place.service;
   sim.touch('place');
 }
 
 /** Sortir de la salle: un court retard est permis, puis le service s'arrête sur ce qui est gagné. */
-function watchDoor(sim: SimContext, run: Running): boolean {
+function watchDoor(sim: SimContext, run: Running): PlayerIndex | null {
   const { state, def } = run;
   for (const p of PLAYERS) {
     const inside = playerInterior(sim, p) === def.interior;
@@ -979,9 +1156,9 @@ function watchDoor(sim: SimContext, run: Running): boolean {
       state.outSince[p] = sim.world.tick;
       sim.touch('place');
     } else if (!inside && since !== null && sim.world.tick - since >= ticks(SERVICE.leaveSeconds))
-      return true;
+      return p;
   }
-  return false;
+  return null;
 }
 
 function gather(sim: SimContext, run: Running): void {
@@ -1051,12 +1228,19 @@ function stepHelp(sim: SimContext, run: Running): void {
   )
     state.garnishes += 1;
   if (pace.orders === undefined) return;
+  const { tick } = sim.world;
+  if (tick < state.help.orders) return;
   const patient = ticks(pace.orders);
   const late = state.clients.find(
-    (c) => c.state === 'calling' && sim.world.tick >= c.since + patient && !taken(c.table),
+    (c) =>
+      c.state === 'calling' &&
+      tick >= c.since + patient &&
+      (pace.spare !== true || patienceLeft(c, tick) < SERVICE.notes.mood) &&
+      !taken(c.table),
   );
   if (late === undefined) return;
   takeOrder(sim, run, late);
+  if (pace.spare === true) state.help.orders = tick + ticks(SERVICE.notes.gap);
   sim.touch('place');
 }
 
@@ -1077,13 +1261,16 @@ function stepSurprises(sim: SimContext, run: Running): boolean {
   if (!toast || tick < state.start + span * SERVICE.toastAt) return false;
   state.toasted = true;
   for (const client of state.clients)
-    if (client.state === 'calling' || client.state === 'waiting')
-      enter(client, client.state, tick, patienceTicks(sim, run, client));
+    if (client.state === 'calling' || client.state === 'waiting') {
+      // Jamais moins que ce qu'il avait: le pain ou un verre offert peuvent valoir mieux.
+      const left = client.until - tick;
+      enter(client, client.state, tick, Math.max(left, patienceTicks(sim, run, client)));
+    }
   shout(sim, run, 'toast');
   return true;
 }
 
-export function step(sim: SimContext): void {
+function step(sim: SimContext): void {
   if (sim.world.common.phase !== 'day') return;
   const run = running(sim);
   if (run === null) return;
@@ -1109,28 +1296,39 @@ export function step(sim: SimContext): void {
   }
   stepHelp(sim, run);
   if (stepSurprises(sim, run)) sim.touch('place');
-  if (!state.halfTold && tick >= (state.start + state.end) / 2) {
+  if (!state.closing && tick >= state.end - ticks(SERVICE.closing.seconds)) {
+    state.closing = true;
+    shout(sim, run, 'closing');
+    sim.touch('place');
+  }
+  if (!state.halfTold && tick >= halfTick(state, def)) {
     state.halfTold = true;
     shout(sim, run, 'half');
     sim.touch('place');
   }
-  if (watchDoor(sim, run)) close(sim, run, false);
+  const leaver = watchDoor(sim, run);
+  if (leaver !== null) close(sim, run, false, leaver);
   else {
     const slot = sessionOf(run) ?? def;
     if (tick >= state.end || minutes >= slot.to || minutes < slot.from) close(sim, run, true);
   }
 }
 
-export function onIntent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
+function onIntent(sim: SimContext, player: PlayerIndex, intent: Intent): void {
   if (
     intent.type !== 'service_gesture' &&
     intent.type !== 'service_gesture_cancel' &&
+    intent.type !== 'service_pick' &&
     intent.type !== 'service_drop'
   )
     return;
   const run = running(sim);
-  if (run?.state.phase !== 'open') return;
+  if (run === null) return;
+  if (intent.type === 'service_pick') pick(sim, run, player, intent.step);
+  if (run.state.phase !== 'open' || intent.type === 'service_pick') return;
   if (intent.type === 'service_gesture') finishGesture(sim, run, player, intent.grade);
   else if (intent.type === 'service_drop') drop(sim, run, player);
   else if (run.state.work[player]?.kind === 'gesture') abandonWork(sim, run, player);
 }
+
+export const system: GameSystem = { id: 'service', step, intent: onIntent };
