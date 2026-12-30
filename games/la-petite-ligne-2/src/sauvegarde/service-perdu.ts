@@ -1,7 +1,7 @@
 /**
  * Un service de restaurant qui ne peut plus reprendre: illisible (`format.ts`), ou lisible mais dont
- * la fiche a changé depuis. Lui seul est perdu; ses pourboires vont aux deux bourses, comme à sa
- * fermeture, et les joueurs le lisent.
+ * la fiche a changé depuis. Lui seul est perdu; ses pourboires vont aux deux bourses, et les joueurs
+ * le lisent. Lisible et sa fiche encore là, ses primes aussi, comme à un service interrompu en jeu.
  */
 import type { Content } from '../donnees/charger';
 import type { ServiceDef } from '../donnees/schemas/service';
@@ -9,6 +9,7 @@ import type { WorldState } from '../etat/monde';
 import type { ServiceState } from '../etat/service';
 import { hourText } from '../simulation/quetes/retour';
 import { closedReason, laterToday } from '../simulation/service/lecture';
+import { halves, primesOf } from '../simulation/service/primes';
 import { RULES } from '../simulation/regles/reglages';
 import type { LostService } from './format';
 import { fillText, SAVE_TEXTS } from './textes';
@@ -52,7 +53,8 @@ export function dropOutdatedServices(content: Content, world: WorldState): LostS
     const def = here.services[service.id];
     if (def !== undefined && stillFits(content, world, id, def, service)) continue;
     delete place.service;
-    lost.push({ place: id, service: service.id, tips: service.tally.tips });
+    const bonus = def === undefined ? 0 : primesOf(def, service).bonus;
+    lost.push({ place: id, service: service.id, tips: service.tally.tips + bonus });
   }
   return lost;
 }
@@ -69,7 +71,7 @@ function nextChance(content: Content, world: WorldState, def: ServiceDef | undef
   return ` ${fillText(SAVE_TEXTS.nextToday, { heure: hourText(later) })}`;
 }
 
-/** Verse les pourboires des services perdus, moitié chacun, et dit ce qui s'est passé. */
+/** Verse ce que les services perdus avaient rapporté, moitié chacun, et dit ce qui s'est passé. */
 export function settleLostServices(
   content: Content,
   world: WorldState,
@@ -78,12 +80,11 @@ export function settleLostServices(
   const [first] = lost;
   if (first === undefined) return null;
   const tips = lost.reduce((sum, one) => sum + one.tips, 0);
-  const half = Math.floor(tips / 2);
-  for (const [player, share] of [
-    [world.players[0], tips - half],
-    [world.players[1], half],
-  ] as const)
-    player.money = Math.min(RULES.money.max, player.money + share);
+  const shares = halves(tips);
+  for (const player of [0, 1] as const) {
+    const purse = world.players[player];
+    purse.money = Math.min(RULES.money.max, purse.money + shares[player]);
+  }
   const def = content.places[first.place]?.services[first.service ?? ''];
   const where = def?.where;
   return fillText(SAVE_TEXTS.lostService, {
