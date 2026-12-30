@@ -39,4 +39,9 @@
   // Facultatif, lieu clos: lumière des lampes la nuit et teinte du dehors (donnée seulement: le
   // rendu ne la lit pas encore). Exemple: lieux/train-de-nuit/lieu.json.
   // "ambience": { "indoor": true, "lamps": "#ffc27a", "outside": "#05070d" },
+  // Facultatif, lieu noir la nuit: le falot que chaque joueur porte à la ceinture. "radius": flaque (m);
+  // "gain": force (1: un réverbère); "color": sa teinte, sinon celle des lampes; "dims": pour une scène,
+  // la part qui reste (0: éteint) quand un fait est vrai. Absent: pas de falot.
+  // "lantern": { "radius": 2, "gain": 0.33,
+  //              "dims": [{ "when": [{ "type": "remembered", "key": "exemple-lieu.silence" }], "share": 0 }] },
 }

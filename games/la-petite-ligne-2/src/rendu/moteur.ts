@@ -27,6 +27,7 @@ import type { Body } from '../etat/joueur';
 import type { PlaceState } from '../etat/lieu';
 import type { DeepReadonly, ReadonlyWorld } from '../etat/monde';
 import type { GameView } from '../session';
+import { evaluateAll } from '../simulation/regles/conditions';
 import { SIM_HZ } from '../simulation/noyau/constantes';
 import { seasonOf } from '../simulation/outils/saison';
 import { tripLength, tripSeconds } from '../simulation/voyage/index';
@@ -64,6 +65,7 @@ import {
   type RenderStyle,
 } from './encre/index';
 import { type LampHost, placeLights } from './encre/lumieres';
+import { Falots } from './falots';
 import { beyondVolumes } from './lieu/hors-carte';
 import { passageDaylight } from './lieu/jour-des-passages';
 import {
@@ -723,6 +725,8 @@ class Engine implements GameRenderer {
   /** Temps de la scène affiché (s): suit celui de l'état, sans à-coups chez l'invité. */
   private tripClock = 0;
   private readonly tripFrame = createTripFrame();
+  /** Lanternes que portent les joueurs, dans un lieu qui en déclare. */
+  private readonly falots = new Falots();
   private readonly tripLights: { lamps: InkLights['lamps']; windows: InkLights['windows'] } = {
     lamps: [],
     windows: [],
@@ -1169,6 +1173,13 @@ class Engine implements GameRenderer {
     if (outdoor && this.trams !== null && this.trams.lamps.length > 0)
       this.lights = {
         lamps: [...this.lights.lamps, ...this.trams.lamps],
+        windows: this.lights.windows,
+      };
+    // Falots des joueurs, dans un lieu qui en déclare: ils suivent leur porteur (`falots.ts`).
+    this.falots.setPlace(this.options.view.content.places[place.description.id]?.def.lantern);
+    if (outdoor && this.falots.lamps.length > 0)
+      this.lights = {
+        lamps: [...this.lights.lamps, ...this.falots.lamps],
         windows: this.lights.windows,
       };
   }
@@ -1929,6 +1940,12 @@ class Engine implements GameRenderer {
       );
       if (busy !== true) place.regroup();
       this.lightBuildings(dt, world, placeContent);
+      this.falots.update(
+        imposed === null ? dt : Infinity,
+        (player) => this.characters.playerPosition(player),
+        this.groundAt,
+        (actor, when) => evaluateAll({ world, content: view.content, actor }, when),
+      );
     }
     if (this.trains !== null) {
       // Dehors seulement: dans une pièce, rien du dehors n'est dessiné.

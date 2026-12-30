@@ -136,6 +136,36 @@ export const PlaceSchema = v.strictObject({
       outside: v.pipe(v.string(), v.regex(/^#[0-9a-f]{6}$/)),
     }),
   ),
+  /**
+   * Falot des gardes (`rendu/falots.ts`): la lanterne que chaque joueur porte à la ceinture, dehors,
+   * la nuit. Absent: aucune (un lieu éclairé n'en a pas besoin).
+   */
+  lantern: v.exactOptional(
+    v.strictObject({
+      /** Rayon de la flaque (m), court: on voit où l'on marche, pas la rue. */
+      radius: v.pipe(FiniteSchema, v.minValue(0.5), v.maxValue(4)),
+      /** Force (1: celle d'un réverbère). */
+      gain: v.pipe(FiniteSchema, v.minValue(0.05), v.maxValue(1)),
+      /** Teinte ajoutée au sol; absente: celle des lampes de l'ambiance. */
+      color: v.exactOptional(v.pipe(v.string(), v.regex(/^#[0-9a-f]{6}$/))),
+      /**
+       * Pour une scène: la part du falot (0: éteint, 1: plein) quand ces conditions sont vraies; la
+       * première qui l'est l'emporte.
+       */
+      dims: v.exactOptional(
+        v.pipe(
+          v.array(
+            v.strictObject({
+              when: v.pipe(v.array(ConditionSchema), v.minLength(1), v.maxLength(8)),
+              share: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(1)),
+            }),
+          ),
+          v.minLength(1),
+          v.maxLength(8),
+        ),
+      ),
+    }),
+  ),
 });
 export type PlaceDef = v.InferOutput<typeof PlaceSchema>;
 

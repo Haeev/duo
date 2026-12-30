@@ -301,33 +301,44 @@ Refusée sur un bâtiment à fiche: ses lumières suivent sa fiche. Rendu: `src/
 - **Ce n'est pas une exception**: CA-C05 ne bouge pas.
 - **À solder avant l'ouverture du lieu**, par le falot (section 13) et par une décision sur la mesure elle-même.
 
-## 13. Le falot des gardes (décidé, non codé)
+## 13. Le falot des gardes (tranche 1 codée le 2026-12-30, déclarée nulle part)
 
 **La raison.** Les deux joueurs sont gardes de la ligne: chacun porte un **falot**, une lanterne à main. Il éclaire court, la nuit seulement, et seulement dans un lieu qui le déclare. À ne pas confondre avec la **Veilleuse** d'Émile, objet unique de l'histoire, qui éclaire à 6 m.
 
-**La déclaration**, dans la fiche du lieu, facultative (noms à confirmer): rayon, force, couleur, et une liste de parts selon des conditions, pour qu'une scène puisse le baisser ou l'éteindre par un fait. Aucune scène n'est branchée. Absente: aucun falot, comme aujourd'hui à Aubrune et à Hautefonte.
+**État.** La lumière est codée et prouvée sur un lieu factice. **Combe ne la déclare pas encore**: sans la lanterne visible à la ceinture, ce serait un halo sans cause.
 
-| Fichier | Changement |
-|---|---|
-| `src/donnees/schemas/lieu.ts` | le champ facultatif de la fiche du lieu |
-| `src/rendu/falots.ts` (neuf) | fonction pure: les deux lampes, d'après la fiche, les places affichées des joueurs et les faits |
-| `src/rendu/moteur.ts` | les ajouter aux lampes de l'image (près de `refreshLights`), et les faire suivre les joueurs à chaque image |
-| `src/rendu/personnages/couche.ts`, `outils-en-main.ts` | montrer le modèle, une fois livré: aujourd'hui, un seul objet tenu par personnage |
-| `donnees/_gabarits/lieu/lieu.jsonc`, `donnees/README.md` | gabarit commenté et recette |
-| `donnees-src/lieux/combe-veilleuse/lieu-du-jeu.json` | la déclaration de Combe |
+**La déclaration**: champ facultatif `lantern` de `lieu.json` (rayon, force, couleur, et `dims`: la part qui reste quand un fait est vrai, pour une scène; aucune n'est branchée). Absent: aucun falot, comme à Aubrune et à Hautefonte. Recette: `donnees/README.md`; exemple commenté: `donnees/_gabarits/lieu/lieu.jsonc`. Code: `src/rendu/falots.ts`; essai: `tests/rendu/falots.test.ts`.
 
-`grand-lieu.ts`, `terrain-rendu.ts` et le nuanceur ne sont pas touchés.
+**Valeurs à déclarer à Combe avec le modèle**: `{ "radius": 2, "gain": 0.45 }`.
 
-**Le modèle: une tâche d'artiste.** Aucun modèle livré ne convient (`oil-lamp` est une lampe de table). Il faut une petite lanterne de cheminot, 25 à 30 cm, anse, verre en matériau `flamme`, 200 triangles environ, dans `en-main.glb`. **Port à la ceinture, et non au poing**: les gestes du jeu occupent les mains, et un personnage ne montre qu'un objet à la fois.
+### Mesures (planche `falots.webp`, 23 h, veilleuses éteintes)
 
-**Coût, lu dans le code** (`matiere.ts:803`, `places-de-lampes.ts`):
+| Clarté L* | Grand-Rue sans | Grand-Rue avec | Placette sans | Placette avec |
+|---|---|---|---|---|
+| Sol à 1,5 m autour du joueur | 12,6 | **24,1** | 21,3 | 30,7 |
+| Image entière | 13,0 | 13,7 | 20,8 | 21,3 |
 
-- lectures de texture par pixel: **0 de plus**. La boucle des lampes ne lit aucune texture à elle;
-- calcul par pixel: deux tours de boucle de plus au pire, sur les six déjà prévus;
-- emplacements: **2 sur 6**. Les falots sont toujours les plus proches du point visé: ils passent devant, et il en reste 4 au décor. À vérifier sur le quai, où les lanternes sont serrées;
-- côte à côte: le nuanceur garde **le plus fort** des deux tons, il ne les additionne pas. Pas de tache brûlée, à montrer sur planche;
-- à mesurer au F9 sur le PC.
+- Le reste de la rue reste noir; deux joueurs côte à côte font une seule flaque, sans tache brûlée.
+- **Le corps ne se détache pas du sol par sa clarté moyenne**: 19 de médiane sur un sol à 24. C'est le liseré clair (98) qui le détache, à 74 points du sol.
+- **Au quai**, les falots prennent deux des six places de lumière: les deux lanternes au bord de l'image perdent leur flaque. À régler avant de déclarer le falot, par exemple en ne demandant pas de place quand une lampe plus forte éclaire déjà le joueur.
+- **Coût**: aucune lecture de texture de plus par pixel, deux tours de plus dans la boucle des lampes au pire. Pas de mesure sur le PC (F9).
 
-**CA-C05 restera en écart.** Deux flaques de 2 m couvrent environ un dixième du cadre de jeu: la moyenne de l'image monterait de quelques points, pas de sept (estimé, à mesurer). Et c'est voulu: le reste de la rue doit rester noir.
+### Proposition datée pour le cahier (2026-12-30, décidée par la maître, non inscrite)
 
-**Proposition pour le cahier**: garder la moyenne de 20 pour un lieu habité; pour un lieu déclaré noir, mesurer plutôt **le sol dans un rayon de 1,5 m autour de chaque joueur, 20 de clarté moyenne au moins**, et un écart de 20 points entre le joueur et ce sol. C'est ce dont les joueurs ont besoin pour marcher.
+« Nuit noire » et « moyenne de 20 » se contredisent: une rue noire ne peut pas avoir une image moyenne à 20. Proposition: dans un lieu déclaré noir, **le sol à 1,5 m autour de chaque joueur est à 20 au moins, et le liseré du joueur s'en détache d'au moins 20 points**; ailleurs, la moyenne de 20 reste. La maître l'inscrira au cahier une fois le falot mesuré en place. D'ici là, CA-C05 reste en dette (section 12).
+
+Précision apportée par la mesure: l'écart se compte sur **les points clairs du joueur** (98e centile), car son corps reste plus sombre que le sol éclairé.
+
+### Tranche 2: la lanterne visible
+
+- Fichiers: `src/rendu/personnages/couche.ts` et `outils-en-main.ts`, qui ne savent montrer qu'un objet, dans une main.
+- **Pour l'artiste**: un nœud `held-lantern` dans `en-main.glb`, d'un seul maillage, en mètres, échelle 1. Origine au crochet, en haut de l'anse: le corps pend dessous. +Y vers le haut, +Z vers l'avant du personnage.
+- Couleurs portées par les sommets: les matériaux du fichier ne sont pas lus sur ce chemin. Le verre est donc **un morceau séparé, d'un seul tenant, à la teinte `verre_lampe`**, que la tranche 2 fera luire.
+
+## 14. Les lanternes du quai, dont le verre paraît éteint
+
+Le verre est allumé (L* 87). Vu d'en haut, l'abat-jour d'émail le cache presque tout, et la dalle éclairée derrière était presque aussi claire (81).
+
+- **Fait**: la teinte des lampes de la fiche de nuit de Combe baisse de 28 % environ. La dalle s'assombrit, le verre ressort mieux. Toutes les veilleuses en profitent; les braseros gardent leur couleur.
+- **Reste**: l'abat-jour gris. Il faut une variante du modèle, plus sombre et plus courte (`platform-lantern` sert aussi à Aubrune).
+- **« Éteintes le premier soir » n'est pas branché**: les douze lanternes n'ont aucune condition, et Combe n'a pas encore de quête. Il manque un fait, une condition et un modèle de lanterne de quai éteinte.

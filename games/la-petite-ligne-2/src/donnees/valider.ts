@@ -512,6 +512,8 @@ function checkPlace(content: Content, place: PlaceContent, problems: string[]): 
     map.blocked.some((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) ||
     solids.some((f) => f !== null && x >= f.x && x < f.x + f.w && y >= f.y && y < f.y + f.h);
   for (const c of def.map?.when ?? []) checkCondition(content, c, `${at}, carte`, problems);
+  for (const dim of def.lantern?.dims ?? [])
+    for (const c of dim.when) checkCondition(content, c, `${at}, falot`, problems);
   for (const key of ['arrival', 'platform'] as const) {
     if (!(def.station[key] in map.points))
       problems.push(`${at}: point de gare « ${def.station[key]} » absent de la carte`);
