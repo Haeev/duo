@@ -14,7 +14,7 @@ import { remember } from '../src/simulation/regles/memoire';
 import { hurryNeed, rideNow, sceneKept } from '../src/simulation/tramway/lecture';
 import { rideOf } from '../src/simulation/tramway/places';
 import { installDom, type FakeElement } from './aides-dom';
-import { HAUTEFONTE, QUEST } from './aides-hautefonte';
+import { HAUTEFONTE, QUEST, resumed } from './aides-hautefonte';
 import { act, contextOf, wait } from './aides-l3';
 import { put } from './aides-noyau';
 import { atDoor, atStep, inTown, landingForOne, putByStop, tramContent, until } from './aides-tram';
@@ -627,8 +627,14 @@ describe('avant de monter', () => {
 });
 
 describe('vu par la vitre', () => {
-  /** Le cadeau du dernier détail, avec tant de places libres pour les tickets. */
-  const gift = (room: number): { notices: readonly string[]; money: number; tickets: number } => {
+  /** Rien de ce que l'un voit par la vitre, à bord, ne s'annonce à l'autre, resté en ville. */
+  const quiet = ([, ashore]: readonly [Seat, Seat]): void => {
+    expect(ashore.notices.filter((n) => /vitre|Compagnie/.test(n))).toEqual([]);
+  };
+  /** Le tour jusqu'aux Hauteurs, avant le dernier détail: joué une fois, puis repris de sa sauvegarde. */
+  let tour: Sim | null = null;
+  const toHauteurs = (): Sim => {
+    if (tour !== null) return tour;
     const sim = inTown(content, h(10, 5));
     const seats = screens(sim);
     for (const stop of ['port', 'arcades', 'hauteurs'])
@@ -636,6 +642,15 @@ describe('vu par la vitre', () => {
     atDoor(sim, 0);
     wait(sim, 0.1);
     play(seats, sim, act(sim, 0, { type: 'act' }));
+    run(seats, sim, h(10, 40));
+    quiet(seats);
+    tour = sim;
+    return sim;
+  };
+  /** Le cadeau du dernier détail, avec tant de places libres pour les tickets. */
+  const gift = (room: number): { notices: readonly string[]; money: number; tickets: number } => {
+    const sim = resumed(toHauteurs());
+    const seats = screens(sim);
     const me = sim.world.players[0];
     const slots = [me.toolbar, me.bag?.slots ?? []];
     for (const list of slots) list.forEach((_, i) => (list[i] = { item: 'filet', count: 1 }));
@@ -643,8 +658,7 @@ describe('vu par la vitre', () => {
     if (room > 0) me.toolbar[0] = { item: 'ticket-de-tramway', count: pile - room };
     const before = me.money;
     run(seats, sim, h(10, 53));
-    // L'autre n'était pas à bord: rien ne lui est annoncé.
-    expect(seats[1].notices.filter((n) => /vitre|Compagnie/.test(n))).toEqual([]);
+    quiet(seats);
     const tickets = me.toolbar[0]?.item === 'ticket-de-tramway' ? me.toolbar[0].count : 0;
     return {
       notices: seats[0].notices,

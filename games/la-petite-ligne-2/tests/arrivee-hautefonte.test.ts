@@ -144,8 +144,8 @@ describe('l’arrivée à Hautefonte et le kiosque, à deux', () => {
   }, 20_000);
 
   it('un joueur seul franchit les deux étapes (CA-31)', () => {
-    // L'absent tient chaque réplique 8 s (`tests/quetes.test.ts`): deux suffisent ici, sinon la scène
-    // d'arrivée se simule près de trois minutes.
+    // L'absent tient chaque réplique 8 s, éprouvées dans `quetes`, `scene-repliques` et `scene-au-noir`:
+    // deux suffisent ici, sinon la scène d'arrivée se simule près de trois minutes. Remis même en échec.
     const tuning = STORY as { soloReadSeconds: number };
     const patience = tuning.soloReadSeconds;
     tuning.soloReadSeconds = 2;
