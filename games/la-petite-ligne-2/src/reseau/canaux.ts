@@ -133,12 +133,16 @@ export const SLICE_SCHEMAS = {
 } as const;
 const StoryEntries = v.omit(StoryStateSchema, ['queue']).entries;
 const RankSchema = v.pipe(IntSchema, v.minValue(0));
+/** Deux « oui ou non » en un chiffre: 1 pour le premier, 2 pour le second (13 octets en booléens). */
+const PairSchema = v.picklist([0, 1, 2, 3]);
 /**
  * « commun » tel qu'il voyage (`packCommon`, `tranches.ts`). Les annonces de demain y sont le rang
  * de leur fiche dans le calendrier du lieu, le même des deux côtés, comme les habitants du canal
  * rapide: en toutes lettres, elles prenaient à elles seules le quart du budget. Une annonce sans
  * fiche garde son nom. La scène en cours aussi est un rang, au lieu courant; ailleurs, ou sans fiche,
- * elle garde son nom. La file, toujours vide pour l'invité, ne voyage pas. La scène et la rame ne disent leur lieu que s'il n'est pas le lieu courant.
+ * elle garde son nom. La file, toujours vide pour l'invité, ne voyage pas. Ce que
+ * la scène a de lu et de fait tient en deux chiffres: la place des scènes rangées (QF01) est prise
+ * là. La scène et la rame ne disent leur lieu que s'il n'est pas le lieu courant.
  */
 export const CommonWireSchema = v.strictObject({
   tick: TickSchema,
@@ -159,17 +163,14 @@ export const CommonWireSchema = v.strictObject({
             ...SceneRunSchema.entries,
             id: v.union([RankSchema, IdSchema]),
             place: v.exactOptional(IdSchema),
+            read: PairSchema,
+            parts: PairSchema,
           }),
         ),
-        /** La scène rangée dont le dernier appel court: rang au lieu courant, temps, rôle `a`, parties faites. */
-        paused: v.exactOptional(
-          v.tuple([
-            RankSchema,
-            SceneRunSchema.entries.beat,
-            SceneRunSchema.entries.roleA,
-            v.picklist([0, 1, 2, 3]),
-          ]),
-        ),
+        /** Les scènes rangées de ce lieu, un nombre chacune (`shelvedCode`, `tranches.ts`). */
+        paused: v.exactOptional(v.pipe(v.array(RankSchema), v.maxLength(8))),
+        /** Sans sa fin de chapitre: l'hôte seul la pose. */
+        departure: v.exactOptional(v.omit(StoryEntries.departure.wrapped, ['ending', 'arrival'])),
         train: v.exactOptional(
           v.strictObject({
             ...StoryEntries.train.wrapped.entries,
