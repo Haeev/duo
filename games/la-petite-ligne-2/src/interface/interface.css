@@ -310,8 +310,8 @@
   width: 3.375rem;
   height: 3.375rem;
   margin: -0.1875rem;
-  /* Déjà grossi: il bat moins fort, sans toucher ses voisins. */
-  --battement: 1.025;
+  /* Le plus urgent bat le plus fort: déjà grossi, il se serre au lieu d'enfler vers ses voisins. */
+  --battement: 0.86;
 }
 .lpl-ui .need--zero::after {
   content: '';
