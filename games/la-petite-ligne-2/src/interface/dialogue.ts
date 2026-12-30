@@ -13,7 +13,7 @@ import { paginate, Typewriter } from './modeles';
 import { moodOfEmote, portraitMarkup } from './portrait';
 import { UI_TUNING } from './reglages';
 import { blockedText, fill, TEXTS } from './textes';
-import { createSpokenZone } from './zone-dite';
+import { closed, createSpokenZone } from './zone-dite';
 import { createKeyReader, type KeysOf } from './touches';
 
 export interface BabbleInfo {
@@ -36,9 +36,6 @@ export interface DialogueWindow {
   unlock(): void;
   dispose(): void;
 }
-
-/** Une phrase dite se ferme par un point. */
-const closed = (text: string): string => (/[.!?…»]$/u.test(text) ? text : `${text}.`);
 
 /** Ce qui, dans les options, change l'affichage sans changer de nœud. */
 function optionsKey(view: TalkView): string {
@@ -104,6 +101,11 @@ export function createDialogue(
     onBabble({ villager, char });
   });
 
+  const nameOf = (id: string): string =>
+    Object.values(content.places)
+      .flatMap((p) => p.villagers)
+      .find((v) => v.id === id)?.name ?? id;
+
   function startPage(): void {
     writer.start(pages[page] ?? '', reduced());
     // Qui parle, quand cela change, puis sa réplique.
@@ -111,7 +113,7 @@ export function createDialogue(
     const lead =
       who === speaker
         ? ''
-        : `${who === villager ? name.textContent : TEXTS.dialogue.speakerPlayer}\u00a0: `;
+        : `${who === 'player' ? TEXTS.dialogue.speakerPlayer : nameOf(who)}\u00a0: `;
     speaker = who;
     said.say(`${lead}${pages[page] ?? ''}`);
     setText(text, writer.visible);
@@ -122,10 +124,12 @@ export function createDialogue(
   let triedId = '';
   let clock = 0;
 
-  /** Pourquoi cette option échouerait, `null`: elle est possible. */
-  function reasonOf(option: TalkView['options'][number]): string | null {
-    if (option.blocked !== null) return blockedText(option.blocked, otherName());
-    return option.fails === null ? null : TEXTS.dialogue.fails;
+  /** Pourquoi cette option échouerait, une raison par picto; aucune: elle est possible. */
+  function reasonsOf(option: TalkView['options'][number]): string[] {
+    return [
+      ...(option.blocked === null ? [] : [blockedText(option.blocked, otherName())]),
+      ...(option.fails === null ? [] : [TEXTS.dialogue.fails]),
+    ];
   }
 
   function drawChoices(): void {
@@ -133,14 +137,14 @@ export function createDialogue(
     const options = current?.options ?? [];
     options.forEach((option, i) => {
       const blocked = option.blocked;
-      const why = reasonOf(option);
+      const why = reasonsOf(option);
       const classes = [
         'choice',
         i === focus ? 'focus' : '',
         // Une option impossible prend l'habillage des options qui échoueront (tirets, texte atténué).
         option.fails !== null || blocked !== null ? 'choice--fails' : '',
         blocked !== null ? 'choice--blocked' : '',
-        why !== null && option.id === triedId && clock < triedUntil ? 'choice--tried' : '',
+        why.length > 0 && option.id === triedId && clock < triedUntil ? 'choice--tried' : '',
       ];
       const button = el(
         'button',
@@ -150,20 +154,19 @@ export function createDialogue(
           'aria-selected': i === focus ? 'true' : 'false',
           'aria-disabled': blocked === null ? null : 'true',
           'aria-label':
-            why === null ? null : `${option.text}. ${TEXTS.dialogue.blockedLabel}\u00a0: ${why}`,
+            why.length === 0
+              ? null
+              : `${closed(option.text)} ${TEXTS.dialogue.blockedLabel}\u00a0: ${why.join(', ')}`,
           tabindex: '-1',
         },
         [
           option.fails !== null ? el('span', { class: 'barre' }, [icon('goutte')]) : null,
           blocked !== null ? el('span', { class: 'barre' }, [icon('refus')]) : null,
-          why === null
+          why.length === 0
             ? option.text
             : el('span', { class: 'choice__body' }, [
                 el('span', { class: 'choice__text', text: option.text }),
-                el('span', {
-                  class: 'choice__why',
-                  text: why,
-                }),
+                ...why.map((text) => el('span', { class: 'choice__why', text })),
               ]),
         ],
       );
@@ -198,12 +201,12 @@ export function createDialogue(
       choiceSaid.say('');
       return;
     }
-    const why = reasonOf(option);
+    const why = reasonsOf(option);
     const n = current?.options.length ?? 0;
     const texts = TEXTS.dialogue;
     const one = [
       fill(texts.choiceSaid, { i: focus + 1, n, choix: option.text }),
-      ...(why === null ? [] : [`${texts.blockedLabel}\u00a0: ${why}`]),
+      ...(why.length === 0 ? [] : [`${texts.blockedLabel}\u00a0: ${why.map(closed).join(' ')}`]),
     ]
       .map(closed)
       .join(' ');
@@ -214,11 +217,10 @@ export function createDialogue(
       return;
     }
     introduced = true;
-    const title = decision ? texts.choicesDecision : texts.choices;
     const key = decision
       ? ''
       : ` ${fill(texts.choiceKey, { touche: pad.label('act'), verbe: texts.choose })}`;
-    choiceSaid.say(`${fill(texts.choicesSaid, { titre: title, n })} ${one}${key}`);
+    choiceSaid.say(`${fill(texts.choicesSaid, { titre: choicesTitle(), n })} ${one}${key}`);
   }
 
   /** La touche qui valide, sous les choix: Entrée pour une décision à deux, sinon Espace. */
@@ -232,6 +234,13 @@ export function createDialogue(
     ]);
   }
 
+  /** Le nom des choix, avec la vraie touche d'une décision à deux. */
+  function choicesTitle(): string {
+    return decision
+      ? fill(TEXTS.dialogue.choicesDecision, { touche: pad.label('confirm') })
+      : TEXTS.dialogue.choices;
+  }
+
   /** États visibles de la garde: inactifs (atténués), prêts, décision, rappel de la touche. */
   function markChoices(): void {
     toggle(choices, 'choices--garde', !armed);
@@ -239,10 +248,7 @@ export function createDialogue(
     toggle(choices, 'choices--decision', decision);
     toggle(choices, 'choices--rappel', clock < remindUntil);
     choices.style.setProperty('--garde', `${String(UI_TUNING.choiceGuardMs)}ms`);
-    choices.setAttribute(
-      'aria-label',
-      decision ? TEXTS.dialogue.choicesDecision : TEXTS.dialogue.choices,
-    );
+    choices.setAttribute('aria-label', choicesTitle());
   }
 
   /** Espace ou Entrée sur les choix affichés, selon la garde (`garde-choix.ts`). */
@@ -285,10 +291,7 @@ export function createDialogue(
         openedAt = now;
         layer.hidden = false;
         bust.innerHTML = portraitMarkup(view.villager);
-        const def = Object.values(content.places)
-          .flatMap((p) => p.villagers)
-          .find((v) => v.id === view.villager);
-        setText(name, def?.name ?? view.villager);
+        setText(name, nameOf(view.villager));
       }
       focus = 0;
       // Nœud nouveau: ses choix repartent cachés, donc avec une garde neuve.
@@ -375,15 +378,15 @@ export function createDialogue(
     choose(index) {
       const option = current?.options[index];
       if (option === undefined || pending || !writer.done) return;
-      const why = reasonOf(option);
-      if (why !== null) {
+      const why = reasonsOf(option);
+      if (why.length > 0) {
         // L'échange échouerait: la raison déjà écrite ressort un instant.
         triedId = option.id;
         triedUntil = clock + 1400;
         drawChoices();
         // Vidée d'abord: la même raison, deux fois, s'entend deux fois.
         choiceSaid.say('');
-        reasonToSay = closed(`${TEXTS.dialogue.blockedLabel}\u00a0: ${why}`);
+        reasonToSay = closed(`${TEXTS.dialogue.blockedLabel}\u00a0: ${why.map(closed).join(' ')}`);
       }
       // Impossible: on n'envoie rien. Trop sale: l'hôte tranche, la toilette a pu se finir.
       if (option.blocked !== null) return;

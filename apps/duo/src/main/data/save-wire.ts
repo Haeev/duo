@@ -21,6 +21,13 @@ export type MissCause = (typeof MISS_CAUSES)[number];
 const Game = v.pipe(v.string(), v.regex(/^[a-z][a-z0-9-]{1,31}$/));
 const Sha = v.pipe(v.string(), v.regex(/^[0-9a-f]{64}$/));
 const Count = v.pipe(v.number(), v.safeInteger(), v.minValue(0));
+/** Date réelle, écrite sur quatre chiffres d'année: au-delà, la tête enregistrée avec elle serait refusée. */
+const Moment = v.pipe(
+  v.number(),
+  v.safeInteger(),
+  v.minValue(Date.UTC(1000, 0)),
+  v.maxValue(Date.UTC(9000, 0)),
+);
 const Trouble = {
   cause: v.nullable(v.picklist(['disk-full', 'locked', 'stuck', 'too-large', 'other'])),
   /** Temps écoulé depuis la dernière sauvegarde réussie, sans passer par une horloge. */
@@ -28,7 +35,7 @@ const Trouble = {
 };
 const Described = {
   label: v.pipe(v.string(), v.maxLength(40)),
-  writtenAt: v.nullable(v.pipe(v.number(), v.safeInteger())),
+  writtenAt: v.nullable(Moment),
   progress: v.nullable(v.pipe(v.number(), v.minValue(0), v.maxValue(1))),
 };
 const Offset = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(64 * 1024 * 1024));
@@ -43,7 +50,7 @@ export const SaveMessageSchema = v.variant('k', [
   /** Cette machine a une sauvegarde de ce jeu, mais n'arrive pas à la lire (fichier tenu). */
   v.object({ k: v.literal('unread'), game: Game }),
   /** Heure de cette machine, au retour du lien puis pendant la partie: une horloge fausse se voit. */
-  v.object({ k: v.literal('clock'), at: Count }),
+  v.object({ k: v.literal('clock'), at: Moment }),
   /** Travail long en cours (rangement, lecture lente): ne pas conclure du silence. */
   v.object({ k: v.literal('busy') }),
   /**

@@ -4,7 +4,14 @@
 // Un manifeste invalide rend le jeu illisible sans toucher aux autres (M-12).
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { compareVersions } from '@duo/paquet';
+import * as v from 'valibot';
+import {
+  FILE_LIST_NAME,
+  FileListSchema,
+  compareVersions,
+  isSafePackagePath,
+  type FileList,
+} from '@duo/paquet';
 import { isAbsent, patiently, sharedPatience } from '../data/safe-write';
 import { InvalidPointer, presentVersion, readCurrentPointer } from './installer';
 import { bridgeCovers, checkManifest, type GameManifest } from './manifest';
@@ -113,6 +120,45 @@ async function locate(
   return { manifestFile, served: (await isDirectory(dist)) ? dist : base };
 }
 
+/**
+ * Liste des fichiers écrite à l'installation; `null` si elle manque (jeu installé par un Duo plus
+ * ancien): rien ne permet alors de le juger. Illisible, elle a souffert avec le reste.
+ */
+async function installedFiles(served: string, patience: Patience): Promise<FileList | null> {
+  const file = path.join(served, FILE_LIST_NAME);
+  let text: string;
+  try {
+    text = await patiently(`texte ${file}`, () => readFile(file, 'utf8'), patience());
+  } catch (error) {
+    if (isAbsent(error)) return null;
+    throw error;
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new InvalidPointer(`${FILE_LIST_NAME} illisible`);
+  }
+  const parsed = v.safeParse(FileListSchema, raw);
+  if (!parsed.success || !parsed.output.files.every((record) => isSafePackagePath(record.path)))
+    throw new InvalidPointer(`${FILE_LIST_NAME} invalide`);
+  return parsed.output;
+}
+
+/** Premier fichier absent, vidé ou tronqué. L'un après l'autre: un seul fil du disque à la fois. */
+async function firstDamaged(served: string, files: FileList['files']): Promise<string | null> {
+  for (const record of files) {
+    try {
+      const about = await stat(path.join(served, ...record.path.split('/')));
+      if (!about.isFile() || about.size !== record.size) return record.path;
+    } catch (error) {
+      if (isAbsent(error)) return record.path;
+      throw error;
+    }
+  }
+  return null;
+}
+
 /** Chemin relatif au paquet, sans sortie du dossier servi. */
 function insidePackage(relative: string): boolean {
   const segments = relative.split('/');
@@ -160,6 +206,15 @@ async function readEntry(
       folder: label,
       problems: [`page d'entrée absente: ${manifest.entry} (jeu construit ?)`],
     };
+  }
+  if (root.source === 'installed') {
+    const { served } = located;
+    const list = await installedFiles(served, patience);
+    const damaged =
+      list === null
+        ? null
+        : await patiently(`fichiers ${served}`, () => firstDamaged(served, list.files), patience());
+    if (damaged !== null) return { folder: label, problems: [`fichier abîmé: ${damaged}`] };
   }
   return {
     manifest,

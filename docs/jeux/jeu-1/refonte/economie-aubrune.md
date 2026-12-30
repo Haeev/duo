@@ -189,6 +189,8 @@ Chaque pièce restaurée compte pour le confort (bonus de sommeil) et retient le
 
 Jours pour payer chaque étape, la moitié du revenu net allant au coffre commun (hypothèse du cahier), planches comprises:
 
+**Depuis le 29 décembre 2026** (question 71 du client, `cahier-des-charges.md` 4.6, D56): les jours qui font foi comptent la cueillette, troisième pièce au jour 19 et étage au jour 32 pour le duo médian (`economie-aubrune-cueillette.md`). Les jours ci-dessous sont ceux du calcul sans cueillette.
+
 | Étape | Prix | Planches achetées | Duo tranquille | Duo médian | Duo appliqué | Cahier (médian) |
 |---|---|---|---|---|---|---|
 | Cuisine | 150 € | 6,40 € | jour 6 | jour 6 | jour 6 | jour 7 |
@@ -408,6 +410,8 @@ Lecture: les deux pièces à vivre (salle, chambre) coûtent trois jours de bour
 
 Modèle du script: la moitié des bourses va aux meubles (le reste: outils, sacs, vêtements, graines); une pièce se meuble dès qu'elle est restaurée, meuble par meuble, et un article encore verrouillé attend sans bloquer les autres; une fois l'étage payé, le coffre commun aide. Hypothèses (`DEBLOCAGES` du script): retour du train au jour 8, repas de l'acte 3 au jour 11, second train au jour 16; ordre des pièces: cuisine, salle d'eau, chambre, troisième pièce, étage. Chaque case: jour où la pièce est restaurée, puis jour où elle est meublée.
 
+**Depuis le 29 décembre 2026** (question 71 du client, `cahier-des-charges.md` 4.6, D56): les jours qui font foi comptent la cueillette, troisième pièce au jour 19 et étage au jour 32 pour le duo médian (`economie-aubrune-cueillette.md`). Les jours ci-dessous sont ceux du calcul sans cueillette.
+
 | Pièce | Duo tranquille | Duo médian | Duo appliqué |
 |---|---|---|---|
 | Salle commune | 1, puis 13 | 1, puis 11 | 1, puis 11 |
@@ -429,6 +433,8 @@ Aujourd'hui tout le rayon de Basile reste en vente; les grandes pièces revienne
 2. Le test « chaque commerce vend chaque article » (`tests/commerces-aubrune.test.ts`) achète chaque ligne dans une partie au printemps, sans amitié: une ligne de saison ou d'amitié y serait refusée (`locked`). Le test doit d'abord rendre vraie la condition de la ligne.
 
 Proposition, à poser une fois ces deux points réglés (champ `unlock` des lignes de Basile):
+
+**Depuis le 29 décembre 2026** (question 71 du client, `cahier-des-charges.md` 4.6, D56): les jours qui font foi comptent la cueillette, troisième pièce au jour 19 et étage au jour 32 pour le duo médian (`economie-aubrune-cueillette.md`). Les jours ci-dessous sont ceux du calcul sans cueillette.
 
 | Quand | Pièces | Raison |
 |---|---|---|

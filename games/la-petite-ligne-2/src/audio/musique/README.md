@@ -12,7 +12,7 @@ La musique ne joue pas en continu et ne se choisit pas dans le code: une **table
 | `lancement.ts` | la table chez le joueur: l'entrée fautive est écartée et dite au journal, le jeu démarre toujours |
 | `rythme.ts` | `Silences`: calendrier des silences voulus, déduit de l'heure de session et de la graine; passage d'un rythme à l'autre sans sortir des bornes |
 | `calme.ts` | `SharedQuiet`: se taire ensemble. Les silences suivent la règle qui vaut hors de toute zone, la même sur les deux machines |
-| `contexte.ts` | `ContextReader`: ce que l'état du jeu dit à la musique (fêtes, scène et ses temps); lu aussi par l'hôte (`simulation/ambiance/`, calcul des silences pour les deux machines) |
+| `contexte.ts` | `Whereabouts`: où est le duo pour l'oreille (un train déjà à quai ne roule pas, `berthed`; une scène finie compte tout de suite, `../donnees/ecoute.json`), lu aussi par les ambiances. `ContextReader`: ce que l'état du jeu dit à la musique (fêtes, scène et ses temps); lu aussi par l'hôte (`simulation/ambiance/`, calcul des silences pour les deux machines) |
 | `zones.ts` | intérieur ou zone de la carte sous le joueur, et sa tenue (`timing.zoneHoldSeconds`, `doorHoldSeconds`) |
 | `regie.ts`, `index.ts` | Web Audio: tiges synchrones, fondu enchaîné, passe-bas, recul sous les jingles; `createGameMusic` |
 | `reglages.ts` | le volume de la musique, séparé de ceux de `../reglages.ts` (clé de stockage propre); le volume général du carnet s'applique par-dessus (`../general.ts`) |

@@ -694,6 +694,9 @@
     },
     {
       "on": "train_arrived",
+      "where": {
+        "berthed": false
+      },
       "sound": "train-arrive",
       "audience": "both",
       "placed": false

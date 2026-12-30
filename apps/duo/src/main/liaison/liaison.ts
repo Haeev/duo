@@ -87,6 +87,8 @@ export interface Liaison {
   onMemoryRemade?(listener: () => void): void;
   /** Ce fichier est tenu ou muet; puis il se lit. */
   onMemoryHeld?(listener: (held: boolean) => void): void;
+  /** « Rejoindre » parti juste avant une coupure: oublié, l'hôte ne l'a pas confirmé. */
+  onJoinLost?(listener: () => void): void;
   /** Écrit une clé encore en attente: demandé avant tout le reste quand Duo se ferme. */
   saveMemory?(): Promise<void>;
   /** Prévient l'autre (fermeture propre), puis ferme tout. */

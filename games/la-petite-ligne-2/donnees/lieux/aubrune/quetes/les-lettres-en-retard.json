@@ -437,7 +437,7 @@
         {
           "id": "sixieme",
           "objective": "Cinq lettres rendues. Lucie garde la sixième: va la lui réclamer.",
-          "doneText": "La sixième lettre est pour les deux nouveaux gardes.",
+          "doneText": "La sixième lettre est pour les nouveaux gardes.",
           "target": {
             "villager": "lucie"
           },
