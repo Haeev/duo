@@ -1,6 +1,9 @@
 // Le garde-fou du démarrage (`outils/budget-code.ts`), sur une vraie petite fabrication: il pèse ce
 // qui est écrit sur le disque, pas ce que Vite avait avant de compléter les lots.
+import { spawnSync } from 'node:child_process';
+import { generateKeyPairSync } from 'node:crypto';
 import {
+  copyFileSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -11,6 +14,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { codeBudget, type CodeBudgets } from '../outils/budget-code';
@@ -89,6 +93,55 @@ describe('budget du démarrage', () => {
       `Démarrage: ${String(ecrit)} octets`,
     );
     await expect(fabriquer({ other: 100 })).rejects.toThrow(/Lot « .* »: \d+ octets, budget 100/);
+  });
+
+  it('GW04: un dist/ refusé perd sa page d’entrée, Duo ne l’emballe pas; la fabrication suivante la remet', async () => {
+    const dist = path.join(racine, 'dist');
+    const pages = (): string[] => readdirSync(dist).filter((nom) => nom.endsWith('.html'));
+    copyFileSync(new URL('../duo-game.json', import.meta.url), path.join(racine, 'duo-game.json'));
+    const cle = generateKeyPairSync('ed25519').privateKey.export({ type: 'pkcs8', format: 'pem' });
+    const emballer = (): { status: number | null; stderr: string } =>
+      spawnSync(
+        process.execPath,
+        [
+          fileURLToPath(new URL('../../../outils/paquet-jeu.mjs', import.meta.url)),
+          ...[racine, '--sortie', path.join(racine, 'paquets')],
+        ],
+        { encoding: 'utf8', env: { ...process.env, DUO_CLE_PAQUETS: cle.toString() } },
+      );
+    for (const trop of [{ startup: 10 }, { other: 10 }]) {
+      await expect(fabriquer(trop)).rejects.toThrow(/ne se publie pas/);
+      expect(pages()).toEqual(['index.refuse.html']);
+      const refus = emballer();
+      expect(refus.status).toBe(1);
+      expect(refus.stderr).toMatch(/page d'entrée index\.html absente/);
+    }
+    await fabriquer();
+    expect(pages()).toEqual(['index.html']);
+    expect(emballer(), 'le même dossier, accepté').toMatchObject({ status: 0 });
+  }, 30_000);
+
+  it('GW05, GW06: dit ce qui se lit avant la première image et le poids des styles, sans rien refuser', async () => {
+    const poids = (motif: RegExp): number =>
+      readdirSync(path.join(racine, 'dist', 'assets'))
+        .filter((nom) => motif.test(nom))
+        .reduce((n, nom) => n + statSync(path.join(racine, 'dist', 'assets', nom)).size, 0);
+    dits.length = 0;
+    const demarrage = await fabriquer();
+    const style = poids(/\.css$/);
+    expect(style).toBeGreaterThan(0);
+    expect(dits.join('\n')).toContain(`avant la première image: ${String(demarrage)} octets`);
+    expect(dits.join('\n')).toContain(`0 octets avant la première image, ${String(style)} en tout`);
+    // Le lot tardif, si le jeu l'attend: son code et son style comptent, le plafond ne bouge pas.
+    dits.length = 0;
+    await fabriquer({ awaited: ['tardif'], startup: demarrage });
+    expect(dits.join('\n')).toContain(`avant la première image: ${String(poids(/\.js$/))} octets`);
+    expect(dits.join('\n')).toContain(
+      `${String(style)} octets avant la première image, ${String(style)} en tout`,
+    );
+    dits.length = 0;
+    await fabriquer({ awaited: ['renomme'] });
+    expect(dits.join('\n')).toMatch(/INCOMPLET, lot attendu introuvable: renomme/);
   });
 
   it('le jeu le branche, avec le plafond décidé', () => {

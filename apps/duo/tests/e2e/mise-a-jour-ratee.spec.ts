@@ -286,3 +286,52 @@ test('la récente s’abîme à chaque retour: la carte le dit, et « Réessayer
   ).toContain('update:retry');
   await page.close();
 });
+
+test('Réglages: le numéro de version de Duo se lit sur chaque ordinateur', async () => {
+  const page = await open('accueil');
+  await page.getByTestId('onglet-reglages').click();
+  await expect(page.getByTestId('version-duo')).toHaveText(
+    /^Tu as Duo 0\.1\.0 sur cet ordinateur\.$/,
+  );
+  await shoot(page, 'reglages-version');
+  await page.close();
+});
+
+test('version en attente, redemandée sans Internet: la carte dit ce qui manque, et le geste reste (LC06)', async () => {
+  const page = await library('recente-en-attente-redemandee');
+  const retry = page.getByTestId('recente-en-attente-jeu-temoin-reessayer');
+  await expect(retry).toHaveAccessibleDescription(/1\.1\.0.*dès qu.il aura Internet.*fichier/);
+  await shoot(page, 'recente-en-attente-redemandee');
+  await page.close();
+});
+
+test('« Réessayer » d’une version en attente, au clavier: le focus reste, puis va au jeu (LC11)', async () => {
+  const page = await library('recente-en-attente');
+  const retry = page.getByTestId('recente-en-attente-jeu-temoin-reessayer');
+  await retry.focus();
+  await page.waitForTimeout(350);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('progressbar')).toBeVisible();
+  await expect(retry).toBeFocused();
+  await expect(retry).toHaveCount(0);
+  await expect(page.getByTestId('jeu-jeu-temoin')).toBeFocused();
+  await page.close();
+});
+
+for (const [where, join, dismiss] of [
+  ['accueil', 'accueil-rejoindre', true],
+  ['bandeau d’invitation', 'invitation-rejoindre', false],
+] as const)
+  for (const gesture of ['jouer', 'reessayer'])
+    test(`${where}, au clavier: « ${gesture} » rend le focus à « Rejoindre » (LC12)`, async () => {
+      const page = await open('invitation-maj-ratee');
+      await page.waitForTimeout(350);
+      if (dismiss) await page.keyboard.press('Escape');
+      await page.getByTestId(`maj-jeu-temoin-${gesture}`).focus();
+      await page.waitForTimeout(350);
+      await page.keyboard.press('Enter');
+      await expect(page.getByTestId(join)).toBeFocused();
+      await expect(page.getByTestId(join)).toBeEnabled();
+      await expect(page.getByTestId(join)).toBeFocused();
+      await page.close();
+    });

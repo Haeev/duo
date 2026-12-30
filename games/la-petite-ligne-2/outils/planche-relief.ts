@@ -83,6 +83,9 @@ const files: Record<string, unknown> = {
     readFileSync(path.join(plan, '..', 'lieu-du-jeu.json'), 'utf8'),
   ) as unknown,
 };
+const climat = path.join(plan, '..', 'climat.json');
+if (existsSync(climat))
+  files[`lieux/${LIEU}/climat.json`] = JSON.parse(readFileSync(climat, 'utf8')) as unknown;
 for (const [nom, texte] of fichiers) files[`lieux/${LIEU}/${nom}`] = JSON.parse(texte) as unknown;
 
 mkdirSync(dossier, { recursive: true });
@@ -108,11 +111,6 @@ try {
   );
   await page.goto(`${adresse}src/rendu/demo-relief/index.html`);
   await page.waitForFunction(() => 'demoRelief' in window, null, { timeout: 180_000 });
-  // Les personnages se chargent après le lieu: sans cela, on photographie leurs mannequins.
-  const premiere = Object.values(VUES)[0];
-  if (premiere !== undefined)
-    await page.evaluate((shot) => void window.demoRelief.shoot(shot), premiere);
-  await page.waitForLoadState('networkidle', { timeout: 180_000 });
   for (const [nom, vue] of Object.entries(VUES)) {
     if (noms.length > 0 && !noms.includes(nom)) continue;
     const { png, stats } = await page.evaluate((shot) => window.demoRelief.shoot(shot), vue);

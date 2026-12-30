@@ -51,8 +51,12 @@ export interface GameSummary {
   readonly newerBroken?: 'mending' | 'waiting';
   /** Version plus récente, abîmée plusieurs fois ici: elle attend « Réessayer ». */
   readonly parkedVersion?: string;
+  /** Le joueur l'a redemandée, et elle n'est pas encore revenue. */
+  readonly returnAsked?: true;
   /** Pourquoi elle ne se répare pas, avec `waiting`. */
   readonly newerView?: BrokenGameView;
+  /** Elle est seulement retenue par un autre programme. */
+  readonly newerHeld?: true;
 }
 
 /**
@@ -73,6 +77,8 @@ export interface BrokenGameView {
    */
   readonly why?: 'held' | 'stuck' | 'taken' | 'refused' | 'unsupported' | 'not-found';
   readonly update: GameUpdateView | null;
+  /** Retenu par un autre programme, et non abîmé. */
+  readonly held?: true;
 }
 
 /** L'autre joueur a ouvert un salon que cet ordinateur ne peut pas rejoindre. */
@@ -89,6 +95,8 @@ export interface BlockedInvitationView {
   /** Avec `unavailable`, ce qui empêche de l'installer. */
   readonly why?: 'disk-full' | 'held' | 'stuck' | 'unsupported';
   readonly reason?: 'reading' | 'downloading' | 'absent' | 'unavailable' | 'mending' | 'broken';
+  /** Avec `mending` ou `broken`: retenu par un autre programme, et non abîmé. */
+  readonly held?: true;
 }
 
 export type PeerView =
@@ -424,6 +432,8 @@ export type NoticeView =
       readonly where: 'self' | 'peer';
       /** Ses fichiers se sont révélés abîmés: le salon s'est fermé derrière cette fenêtre. */
       readonly salonClosed?: true;
+      /** Avec `salonClosed`: retenus par un autre programme, et non abîmés. */
+      readonly held?: true;
       /** Erreur que le jeu a transmise en se fermant, telle quelle. */
       readonly detail?: string;
     } & SaveFateView)
@@ -487,9 +497,11 @@ export type NoticeView =
       readonly broken: string;
       /** Version saine en face, `null` si on ne la connaît pas: deux versions ne jouent pas ensemble. */
       readonly peer: { readonly name: string; readonly version: string } | null;
+      /** Version qui se joue ici en ce moment, fournie avec Duo; `null`: aucune. */
+      readonly playing: string | null;
     }
   /** Jeu trouvé abîmé ici: le salon s'est fermé. */
-  | { readonly kind: 'game-broken'; readonly gameName: string };
+  | { readonly kind: 'game-broken'; readonly gameName: string; readonly held?: true };
 
 /** Notification: le texte est choisi par l'interface (fichier de textes unique, ADR 0012). */
 export type ToastKind =
@@ -499,6 +511,9 @@ export type ToastKind =
   /** Le même départ, ou la même fermeture, parce que le jeu est abîmé en face. */
   | 'left-broken'
   | 'closed-broken'
+  /** De même, parce qu'un autre programme retient le jeu en face. */
+  | 'left-held'
+  | 'closed-held'
   | 'asked-wait'
   | 'other-save'
   /** Duo a changé de lui-même la partie proposée: un « C'est parti » est annulé. */
@@ -547,6 +562,11 @@ export type GameToastKind =
   | 'game-repaired'
   /** Jeu abîmé, que rien sur cet ordinateur ne permet de réparer. */
   | 'game-unreadable'
+  /** Un autre programme retient le jeu, ou sa version récente; puis il s'ouvre de nouveau. */
+  | 'game-held'
+  | 'game-newer-held'
+  | 'game-released'
+  | 'game-released-join'
   /** La récente est abîmée, celle fournie avec Duo se joue. */
   | 'game-newer-unreadable'
   /** Installé, sans que sa copie de secours ait pu se garder. */

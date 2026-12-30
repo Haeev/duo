@@ -162,7 +162,7 @@ export function createGuest(
   const switchListeners = new Set<(change: { from: string; to: string }) => void>();
   const intents: Intent[] = [];
   const snapshots = createSnapshotBuffer(settings.interpolation);
-  const progress = createProgressAssembler();
+  const progress = createProgressAssembler(content);
   const placeParts = createPlaceAssembler();
   let common: CommonWire | null = null;
   let players: SliceMessage<'players'> | null = null;
@@ -284,7 +284,9 @@ export function createGuest(
     net
       .channel(PROGRESS_PART_CHANNEL, { mode: 'reliable', schema: ProgressPartSchema })
       .onMessage((message) => {
-        if (progress.receive(message) !== null) stale = true;
+        // Même sans rien rendre: elle attend peut-être les fiches d'un lieu, demandées à l'assemblage.
+        progress.receive(message);
+        stale = true;
       }),
     net
       .channel(PLACE_PART_CHANNEL, { mode: 'reliable', schema: PlacePartSchema })
@@ -299,17 +301,19 @@ export function createGuest(
   ];
 
   function assemble(): WorldState | null {
-    const known = progress.current();
-    if (common === null || players === null || known === null || place === null || fast === null)
+    const opened = progress.opened();
+    if (common === null || players === null || opened === null || place === null || fast === null)
       return null;
     // Pendant une bascule, on garde l'ancien état entier tant que le nouveau lieu n'est pas complet.
     if (place.id !== common.common.place || fast.place !== place.id || fast.tick < placeSince)
       return assembled;
     // Ses fiches arrivent encore: rien ne s'affiche à moitié (ni habitant, ni portrait manquant).
-    if (needPlaces([...known.opened, place.id])) {
+    if (needPlaces([...opened, place.id])) {
       waitsForPlaces = true;
       return assembled;
     }
+    const known = progress.current();
+    if (known === null) return assembled;
     if (status.kind !== 'settled' || status.place !== place.id)
       status = { kind: 'settled', place: place.id };
     return {

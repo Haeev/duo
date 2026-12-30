@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "combe-affiche-du-bal",
+  "name": "Affiche du dernier bal",
+  "model": "chalk-board",
+  "pourquoi": "Le dernier bal de la saison, annoncé à l'entrée de la rue; il a eu lieu le soir de la fermeture de la ligne.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "combe",
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'affiche",
+      "title": "Bal de clôture",
+      "rotation": "season",
+      "texts": [
+        "BAL DE CLÔTURE\n\nKiosque des Tilleuls, 14 octobre 1987.\nLa Lyre de Combe jouera jusqu'à la dernière valse.\n\nApportez vos chaises."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "avis"
+  }
+}

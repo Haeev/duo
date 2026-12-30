@@ -286,6 +286,8 @@ export async function scanGames(
   roots: readonly GameRoot[],
   patienceMs = SCAN_PATIENCE_MS,
   trustedKeys: readonly TrustedKey[] = [],
+  /** Jeux installés dont les empreintes sont fausses: une version fournie avec Duo peut les remplacer. */
+  condemned: ReadonlySet<string> = new Set(),
 ): Promise<Catalog> {
   const patience = sharedPatience(patienceMs);
   const held: string[] = [];
@@ -311,6 +313,11 @@ export async function scanGames(
         },
       );
       if (entry === null) continue;
+      if (root.source === 'installed' && condemned.has(folder) && 'manifest' in entry) {
+        broken.push(folder);
+        names.set(folder, entry.manifest.name);
+        continue;
+      }
       if (!('manifest' in entry)) {
         problems.push(entry);
         if (root.source === 'installed') broken.push(folder);

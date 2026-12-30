@@ -158,6 +158,15 @@ export function brancheDe(paquet: string): string {
   return git('branch', '--show-current') || git('rev-parse', '--short', 'HEAD') || 'inconnue';
 }
 
+/** Cette branche existe encore dans l'arbre (le commit d'un arbre détaché n'en est pas une). */
+export function brancheExiste(paquet: string, branche: string): boolean {
+  const done = spawnSync('git', ['show-ref', '--verify', '--quiet', `refs/heads/${branche}`], {
+    cwd: paquet,
+  });
+  // Sans réponse de git (pas installé, pas un dépôt), on ne déclare aucune branche perdue.
+  return done.status !== 1;
+}
+
 const messageDe = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 

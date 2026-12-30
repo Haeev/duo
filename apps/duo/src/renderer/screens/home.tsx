@@ -1,6 +1,6 @@
 // Accueil (E05), bibliothèque (E07) et bandeau d'invitation (E06), UX section 2.
 import { signal } from '@preact/signals';
-import type { JSX, Ref } from 'preact';
+import type { JSX, Ref, RefObject } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import type {
   AppState,
@@ -9,7 +9,7 @@ import type {
   InvitationView,
   Profile,
 } from '../../shared/state';
-import type { UpdateCheckView } from '../../shared/updates';
+import { isOffline, type UpdateCheckView } from '../../shared/updates';
 import { send } from '../bridge';
 import { durationRange, t, when } from '../textes';
 import { Icon, Logo, PlayerName, PlayerSymbol, Sky } from '../ui/components';
@@ -125,16 +125,29 @@ function PresenceCard({ state, profile }: { state: AppState; profile: Profile })
   );
 }
 
+/** « Réessayer » ou « Jouer quand même » a disparu avec sa raison: le focus va au bouton qu'il retenait. */
+function useFocusBack(
+  target: RefObject<HTMLElement | null>,
+  reason: string | null,
+  active = true,
+): void {
+  useEffect(() => {
+    if (active && document.activeElement === document.body) target.current?.focus();
+  }, [reason]);
+}
+
 function Home({ state, profile }: { state: AppState; profile: Profile }): JSX.Element {
   const invitation = state.invitation;
   const held = invitation === null ? null : joinReason(invitation.game, state.updateCheck);
+  const dismissed = invitation !== null && dismissedInvitation.value === invitationKey(invitation);
   /** Bandeau d'invitation fermé par « Plus tard »: la raison et les gestes se lisent ici. */
-  const later =
-    held !== null && invitation !== null && dismissedInvitation.value === invitationKey(invitation);
+  const later = held !== null && dismissed;
   // Focus par défaut: Héberger, ou Rejoindre si une invitation attend (UX 10).
   const hostButton = useInitialFocus<HTMLButtonElement>(
     invitation === null ? 'heberger' : 'rejoindre',
   );
+  // Bandeau ouvert, c'est lui qui garde le focus.
+  useFocusBack(hostButton, held, dismissed);
   const name = peerName(state);
   return (
     <section class="accueil" data-testid="ecran-accueil">
@@ -185,10 +198,10 @@ function Home({ state, profile }: { state: AppState; profile: Profile }): JSX.El
                 class="bouton bouton-principal bouton-grand"
                 ref={hostButton}
                 data-testid="accueil-rejoindre"
-                disabled={held !== null}
+                aria-disabled={held !== null}
                 aria-describedby={later ? 'accueil-rejoindre-raison' : undefined}
                 onClick={() => {
-                  void send('salon:join', null);
+                  if (held === null) void send('salon:join', null);
                 }}
               >
                 {t.accueil.rejoindreBouton}
@@ -213,6 +226,19 @@ function Home({ state, profile }: { state: AppState; profile: Profile }): JSX.El
   );
 }
 
+function newerText(game: GameSummary, playable: boolean, mending: boolean): string {
+  const failed = game.update?.kind === 'failed';
+  if (game.newerHeld === true) {
+    const held = t.abime.recenteTenue(game.name);
+    if (playable) return `${held} ${t.abime.enAttendant(game.version)}`;
+    return failed ? `${held} ${t.abime.malgreTout(game.version)}` : held;
+  }
+  if (playable) return t.abime.recente(game.name, game.version, mending);
+  return failed
+    ? t.abime.recenteManquee(game.name, game.version)
+    : t.abime.recenteEnRoute(game.name);
+}
+
 /** La récente est abîmée: ce que Duo fait, pourquoi il n'y arrive pas, et le geste qui reste. */
 function NewerBroken({
   game,
@@ -227,13 +253,11 @@ function NewerBroken({
   return (
     <>
       <p id={id} class="petit" role="status" data-testid={id}>
-        {playable
-          ? t.abime.recente(game.name, game.version, mending)
-          : game.update?.kind === 'failed'
-            ? t.abime.recenteManquee(game.name, game.version)
-            : t.abime.recenteEnRoute(game.name)}{' '}
-        {t.abime.sauvegardes}
-        {game.newerView !== undefined && playable && ` ${explain(game.newerView)}`}
+        {newerText(game, playable, mending)} {t.abime.sauvegardes}
+        {game.newerView !== undefined &&
+          game.newerHeld !== true &&
+          playable &&
+          ` ${explain(game.newerView)}`}
       </p>
       {!mending && game.update === null && (
         <div class="bandeau-maj-actions">
@@ -255,13 +279,21 @@ function NewerBroken({
 }
 
 /** La récente s'est abîmée à chaque retour: elle ne revient plus que si le joueur la redemande. */
-function NewerParked({ game }: { game: GameSummary }): JSX.Element | null {
+function NewerParked({
+  game,
+  check,
+}: {
+  game: GameSummary;
+  check: UpdateCheckView;
+}): JSX.Element | null {
   if (game.parkedVersion === undefined) return null;
   const id = `recente-en-attente-${game.id}`;
   return (
     <>
       <p id={id} class="petit" role="status" data-testid={id}>
-        {t.abime.recenteEnAttente(game.name, game.parkedVersion)}
+        {game.returnAsked === true && isOffline(check)
+          ? t.abime.recenteRedemandee(game.name, game.parkedVersion)
+          : t.abime.recenteEnAttente(game.name, game.parkedVersion)}
       </p>
       <div class="bandeau-maj-actions">
         <button
@@ -286,7 +318,7 @@ function Library({ state }: { state: AppState }): JSX.Element {
     void send('library:opened', null);
   }, []);
   const grid = useRef<HTMLDivElement>(null);
-  /** Carte abîmée qui a le focus: réparée, elle le passe à la carte saine du même jeu. */
+  /** Carte d'un jeu dont un bouton a le focus: s'il disparaît, le jeu lui-même le reprend. */
   const watched = useRef<string | null>(null);
   useEffect(() => {
     if (watched.current === null || document.activeElement !== document.body) return;
@@ -340,14 +372,14 @@ function Library({ state }: { state: AppState }): JSX.Element {
           ref={grid}
           onKeyDown={onArrow}
           onFocusIn={(event) => {
-            const card = (event.target as HTMLElement).closest<HTMLElement>('[data-abime]');
-            watched.current = card?.dataset.abime ?? null;
+            const card = (event.target as HTMLElement).closest<HTMLElement>('[data-carte]');
+            watched.current = card?.dataset.carte ?? null;
           }}
         >
           {state.games.map((game, index) => {
             const reason = gateReason(gateFor(game, state.updateCheck));
             return (
-              <div key={game.id} class="vignette-cadre">
+              <div key={game.id} class="vignette-cadre" data-carte={game.id}>
                 <button
                   type="button"
                   class="vignette"
@@ -366,7 +398,7 @@ function Library({ state }: { state: AppState }): JSX.Element {
                 </button>
                 <UpdateBanner game={game} check={state.updateCheck} />
                 <NewerBroken game={game} playable={reason === null} />
-                <NewerParked game={game} />
+                <NewerParked game={game} check={state.updateCheck} />
                 {reason !== null && (
                   <p class="petit texte-second" data-testid={`raison-${game.id}`}>
                     {reason}
@@ -433,6 +465,10 @@ function SettingsScreen({ state }: { state: AppState }): JSX.Element {
         <h2 class="surtitre">{t.reglages.affichage}</h2>
         <FullscreenSetting state={state} inputRef={box} />
       </div>
+      <div class="carte">
+        <h2 class="surtitre">{t.reglages.aPropos}</h2>
+        <p data-testid="version-duo">{t.reglages.version(state.appVersion)}</p>
+      </div>
     </section>
   );
 }
@@ -447,6 +483,7 @@ export function InvitationBanner({
   const reason = joinReason(invitation.game, check);
   const key = invitationKey(invitation);
   const join = useInitialFocus<HTMLButtonElement>(key);
+  useFocusBack(join, reason);
   useEscape(
     dismissedInvitation.value === key
       ? null
@@ -488,9 +525,9 @@ export function InvitationBanner({
           class="bouton bouton-principal"
           ref={join}
           data-testid="invitation-rejoindre"
-          disabled={reason !== null}
+          aria-disabled={reason !== null}
           onClick={() => {
-            void send('salon:join', null);
+            if (reason === null) void send('salon:join', null);
           }}
         >
           {t.invitation.rejoindre}
@@ -589,7 +626,16 @@ function BlockedInvitationBanner({
   );
 }
 
-function blockedReason({ broken, reason, why, gameName, from }: BlockedInvitationView): string {
+function blockedReason({
+  broken,
+  held,
+  reason,
+  why,
+  gameName,
+  from,
+}: BlockedInvitationView): string {
+  if (broken && held === true && gameName !== null)
+    return `${t.abime.invitationTenu(gameName, from.pseudo)} ${t.abime.sauvegardes}`;
   if (broken && gameName !== null) {
     const text = reason === 'mending' ? t.abime.invitationRepare : t.abime.invitation;
     return `${text(gameName, from.pseudo)} ${t.abime.sauvegardes}`;

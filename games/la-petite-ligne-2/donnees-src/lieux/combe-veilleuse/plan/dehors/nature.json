@@ -4,7 +4,21 @@
   {"zone": "grand-rue", "densite": 1, "essences": ["sapin", "hêtre"], "sous_etage": ["ronce"], "modeles": ["tree-fir", "bush-round"], "recul_chemins": 3, "pourquoi": "la montagne derrière les maisons: sapins serrés, rien d'entretenu"}
  ],
  "arbres": [
-  {"id": "tilleul-de-la-placette", "type": "tilleul", "x": 32.5, "y": 147.5, "pourquoi": "l'arbre des bals d'été, au coin de la placette que le soleil atteint le matin; mourant, il tient encore dans son carré de terre défoncé (trois mètres, dehors/sols.json: le tronc et ses racines ne touchent aucun pavé), sans grille neuve: plus personne ne l'entretient"}
+  {"id": "tilleul-de-la-placette", "type": "tilleul", "x": 32.5, "y": 147.5, "pourquoi": "l'arbre des bals d'été, au coin de la placette que le soleil atteint le matin; mourant, il tient encore dans son carré de terre défoncé (trois mètres, dehors/sols.json: le tronc et ses racines ne touchent aucun pavé), sans grille neuve: plus personne ne l'entretient"},
+  {"id": "pommier-de-la-gare", "type": "pommier-d-automne", "x": 106.5, "y": 188.5, "pourquoi": "ce qui reste du verger de la gare, au bord du ruisseau; il donne encore à l'automne"},
+  {"id": "bouleau-friche-1", "type": "bouleau", "x": 142.5, "y": 192.5, "pourquoi": "premier arbre à revenir sur une cour abandonnée; à l'est de la route, il ne cache pas la file des lanternes"},
+  {"id": "bouleau-friche-2", "type": "bouleau", "x": 149.5, "y": 209.5, "pourquoi": "premier arbre à revenir sur une cour abandonnée"},
+  {"id": "bouleau-du-haut", "type": "bouleau", "x": 154.5, "y": 158.5, "pourquoi": "la forêt revient par le bout de la rue"},
+  {"id": "talus-bouleau-1", "type": "bouleau", "x": 46.5, "y": 173.5, "pourquoi": "la forêt redescend le talus, à côté de l'escalier; à l'est des marches, il ne les cache pas"},
+  {"id": "talus-bouleau-2", "type": "bouleau", "x": 45.5, "y": 180.5, "pourquoi": "la forêt redescend le talus, à côté de l'escalier"},
+  {"id": "talus-bouleau-3", "type": "bouleau", "x": 82.5, "y": 167.5, "pourquoi": "le talus sous la Grand-Rue n'est plus fauché: les bouleaux y montent"},
+  {"id": "talus-bouleau-4", "type": "bouleau", "x": 106.5, "y": 172.5, "pourquoi": "le talus sous la Grand-Rue n'est plus fauché: les bouleaux y montent"},
+  {"id": "talus-bouleau-5", "type": "bouleau", "x": 131.5, "y": 174.5, "pourquoi": "la forêt revient au pied de la montée"},
+  {"id": "talus-frene-1", "type": "frene", "x": 57.5, "y": 176.5, "pourquoi": "le premier frêne revenu sur le talus de la gare"},
+  {"id": "talus-frene-2", "type": "frene", "x": 93.5, "y": 170.5, "pourquoi": "le talus sous la Grand-Rue n'est plus fauché: les frênes y montent"},
+  {"id": "talus-frene-3", "type": "frene", "x": 119.5, "y": 172.5, "pourquoi": "le talus sous la Grand-Rue n'est plus fauché: les frênes y montent"},
+  {"id": "talus-frene-4", "type": "frene", "x": 46.5, "y": 169.5, "pourquoi": "un frêne a pris sur le talus, à l'est des marches: il ne les cache pas"},
+  {"id": "saule-du-ruisseau", "type": "saule", "x": 78.5, "y": 186.5, "pourquoi": "il boit au ruisseau, derrière le bout de quai; au nord du potager, il ne cache aucun bac"}
  ],
  "ressources": [],
  "type_ressource": {},

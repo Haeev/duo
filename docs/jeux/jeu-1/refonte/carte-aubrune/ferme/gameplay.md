@@ -1,4 +1,4 @@
-# Ce qu'on fait à la ferme (version 8.2)
+# Ce qu'on fait à la ferme (version 8.3)
 
 Nourrir, traire, cuisiner, et tenir la ferme. Rien n'est obligatoire et rien ne meurt. Trois journées racontées ouvrent `plan.md`.
 
@@ -60,13 +60,13 @@ Une gourmandise donne **un crémeux de plus** le soir. Le jeu ne la dit pas: « 
 
 ### Chacun son rôle: deux moments vraiment à deux
 
-Décidé le 30 décembre 2026. Une seule brique neuve sert les deux: l'un tient et reçoit un signe que l'autre n'a pas, l'autre agit.
+Décidé le 30 décembre 2026. Une seule brique neuve sert les deux: l'un tient et reçoit un signe que l'autre n'a pas, l'autre agit. **Le signe se voit, sur l'écran de celui qui tient et sur le sien seul;** le son l'accompagne et ne dit rien de plus, car l'autre l'entend aussi.
 
 #### La vache agitée, chaque soir (tranche 1)
 
 Chaque soir, le jeu tire une des quatre laitières: elle ne tient pas en place.
 
-1. **L'un la calme, à la tête.** Lui seul voit ses oreilles: le jeu ne les fait bouger que sur son écran. En avant, elle est tranquille; en arrière, elle va bouger.
+1. **L'un la calme, à la tête.** Lui seul voit qu'elle va bouger: **elle secoue la tête, piétine sur place, la queue fouette.** Calme, elle a la tête basse et la queue lente. Sur l'écran de l'autre, elle reste tranquille. Une cloche tinte tout bas, chez les deux, quand elle a bougé, jamais avant. Les oreilles ne sont qu'un détail, de près.
 2. **L'autre trait.** Il ne voit que son seau.
 3. **Ils se parlent.** « Vas-y. ... Attends, attends. ... Vas-y. » Trois temps calmes, et le seau est plein.
 4. **Un raté** ne casse rien: elle fait un pas, et l'on reprend. Après deux ratés, elle donne un seul bol, sans la moitié en plus de la traite à deux.
@@ -82,14 +82,14 @@ Une seule ruche s'ouvre par banc et par visite, chacune son tour: ce n'est jamai
 |---|---|---|
 | **La place** | derrière le banc, à l'ouest, un pas au nord de la ruche ouverte. Les abeilles sortent au sud-est: personne n'est dans leur vol | derrière la même ruche, face à elle |
 | **1. Le toit** | l'enfumoir dans la **main droite**, bras tendu vers la ruche; la gauche ne tient rien | prend **le toit à deux mains,** le soulève, l'appuie contre le pied du banc, à sa droite |
-| **2. La fumée** | trois bouffées sur le dessus ouvert. **Lui seul entend le ronron:** bas, elles sont calmes; aigu, elles s'énervent | attend, mains vides |
+| **2. La fumée** | trois bouffées sur le dessus ouvert. **Lui seul voit les abeilles monter** au-dessus du toit ouvert: posées sur les cadres, elles sont calmes; en colonne, elles s'énervent | attend, mains vides |
 | **3. Le cadre** | dit « doucement », « stop », « vas-y »; une bouffée si ça monte | tire **un cadre à deux mains,** droit, jusqu'à la poitrine. Il ne voit que le cadre et les abeilles dessus |
 | **4. Refermer** | range l'enfumoir | repose le cadre, puis le toit; les pots sont dans les sacs |
 
 - **Trois cadres,** l'un après l'autre, puis le toit. Une quinzaine de secondes.
 - **Un raté:** les abeilles se fâchent, on repose le cadre, on attend un souffle. Personne n'est piqué. Après deux ratés, un pot de moins.
 - **Seul,** on récolte comme aujourd'hui, le toit fermé.
-- **L'hiver,** on n'ouvre pas: on écoute, l'oreille contre la planche.
+- **L'hiver,** on n'ouvre pas: on s'arrête, et l'on lit ce que l'on entend, l'oreille contre la planche.
 - **L'enfumoir** se prend à la cabane du rucher, au nord des ruches, et y retourne.
 
 **Ce que l'artiste prévoit dès maintenant:**
@@ -117,23 +117,23 @@ Une seule ruche s'ouvre par banc et par visite, chacune son tour: ce n'est jamai
 
 | La tournée | Par jour | Temps, à deux | Rapport, médian | Tranquille: pièce, étage | Médian | Appliqué |
 |---|---|---|---|---|---|---|
-| **sans la ferme** | | | | 24 et 41 | 19 et 32 | 19 et 30 |
-| **une gourmandise, une fournée (le cas normal)** | 28,85 € | 164 s | 98 % | 24 et 41 | 19 et 32 | 19 et 30 |
-| les quatre premiers jours: ni recette ni gourmandise | 20,60 € | 154 s | 86 % | 25 et 43 | 19 et 32 | 19 et 30 |
-| partis une demi-heure trop tôt | 28,85 € | 227 s | 83 % | 27 et 46 | 20 et 33 | 19 et 30 |
-| aucune gourmandise | 25,85 € | 164 s | 93 % | 25 et 42 | 19 et 32 | 19 et 30 |
-| quatre gourmandises | 37,85 € | 164 s | 105 % | 23 et 39 | 19 et 31 | 19 et 30 |
-| aucune fournée | 23,60 € | 154 s | 92 % | 25 et 42 | 19 et 32 | 19 et 30 |
-| deux fournées | 34,10 € | 174 s | 102 % | 24 et 40 | 19 et 32 | 19 et 30 |
-| crème aux noisettes | 28,35 € | 164 s | 98 % | 24 et 41 | 19 et 32 | 19 et 30 |
-| goûter (tranche 2) | 32,60 € | 166 s | 102 % | 24 et 40 | 19 et 32 | 19 et 30 |
-| chacun de son côté, sans traire à deux | 22,85 € | 164 s | 88 % | 25 et 43 | 19 et 32 | 19 et 30 |
-| en deux voyages | 28,85 € | 200 s | 89 % | 25 et 44 | 19 et 32 | 19 et 30 |
-| sans nourrir | 6,20 € | 152 s | 37 % | 28 et 49 | 20 et 33 | 19 et 30 |
-| tranche 2, une semaine: printemps, été | 35,66 € | 202 s | 99 % | 24 et 42 | 19 et 32 | 19 et 30 |
-| tranche 2, une semaine: automne, hiver | 29,15 € | 184 s | 94 % | 24 et 42 | 19 et 32 | 19 et 30 |
-| tranche 3: la file réussie | 40,85 € | 204 s | 102 % | 24 et 40 | 19 et 31 | 19 et 30 |
-| glanée en passant, ni nourrie ni traite avec soin | | | | 24 et 40 | 19 et 32 | 18 et 29 |
+| **sans la ferme** | | | | 25 et 41 | 20 et 32 | 19 et 30 |
+| **une gourmandise, une fournée (le cas normal)** | 28,85 € | 164 s | 98 % | 25 et 42 | 20 et 32 | 19 et 30 |
+| les quatre premiers jours: ni recette ni gourmandise | 20,60 € | 154 s | 86 % | 26 et 44 | 20 et 33 | 19 et 30 |
+| partis une demi-heure trop tôt | 28,85 € | 227 s | 83 % | 27 et 47 | 20 et 33 | 19 et 31 |
+| aucune gourmandise | 25,85 € | 164 s | 93 % | 25 et 43 | 20 et 33 | 19 et 30 |
+| quatre gourmandises | 37,85 € | 164 s | 105 % | 24 et 39 | 20 et 32 | 19 et 30 |
+| aucune fournée | 23,60 € | 154 s | 92 % | 26 et 43 | 20 et 33 | 19 et 30 |
+| deux fournées | 34,10 € | 174 s | 102 % | 24 et 41 | 20 et 32 | 19 et 30 |
+| crème aux noisettes | 28,35 € | 164 s | 98 % | 25 et 42 | 20 et 32 | 19 et 30 |
+| goûter (tranche 2) | 32,60 € | 166 s | 102 % | 24 et 41 | 20 et 32 | 19 et 30 |
+| chacun de son côté, sans traire à deux | 22,85 € | 164 s | 88 % | 26 et 44 | 20 et 33 | 19 et 30 |
+| en deux voyages | 28,85 € | 200 s | 89 % | 26 et 44 | 20 et 33 | 19 et 30 |
+| sans nourrir | 6,20 € | 152 s | 37 % | 29 et 50 | 21 et 34 | 19 et 31 |
+| tranche 2, une semaine: printemps, été | 38,92 € | 202 s | 101 % | 25 et 42 | 20 et 32 | 19 et 30 |
+| tranche 2, une semaine: automne, hiver | 29,15 € | 184 s | 94 % | 25 et 42 | 20 et 32 | 19 et 30 |
+| tranche 3: la file réussie | 40,85 € | 204 s | 102 % | 24 et 41 | 20 et 32 | 19 et 30 |
+| glanée en passant, ni nourrie ni traite avec soin | | | | 24 et 40 | 20 et 32 | 19 et 30 |
 
 **Lecture.**
 - **Les quatre premiers jours** (du 11e au 14e jour de la partie), il n'y a ni recette, ni gourmandise connue, ni mûres: 20,60 €, soit 86 % pour le duo médian et 73 % pour le tranquille. Le premier soir, sans avoir nourri, 37 %.
@@ -141,14 +141,14 @@ Une seule ruche s'ouvre par banc et par visite, chacune son tour: ce n'est jamai
 - **La bûche et la pierre** prises en chemin (2,00 €) sont comptées: elles se vendent en ville, pas au café; les compter dans sa caisse défavorise la ferme.
 - **La cible est tenue** pour le duo médian: entre 90 et 110 % dans chaque tranche. La pêche rapporte 9,2 centimes par seconde de joueur, vente comprise; la tournée normale, 8,8.
 - **Aucun prix existant n'a bougé.** Les leviers sont le lait crémeux (3,00 € au lieu de 0,90), les trois plats et la portion de plus d'une fournée parfaite. Aucune durée de geste n'a été raccourcie.
-- **Ce qui ne paie pas:** traire sans avoir nourri (37 %, et la maison attend un jour chez le médian, quatre à huit chez le tranquille). C'est voulu: le jeu l'enseigne dès le premier soir. Deux voyages au lieu d'un non plus (89 %).
-- **Le duo tranquille** garde ses dates avec la tournée de tous les jours. Avec les quatre gourmandises, il gagne un jour sur la pièce et deux sur l'étage.
-- **Le duo appliqué** gagne un jour en glanant ce qui se ramasse (pierres, bois, pommes, coquelicots).
+- **Ce qui ne paie pas:** traire sans avoir nourri (37 %, et la maison attend un ou deux jours chez le médian, quatre à neuf chez le tranquille). C'est voulu: le jeu l'enseigne dès le premier soir. Deux voyages au lieu d'un non plus (89 %).
+- **Le duo tranquille** paie l'étage un jour plus tard avec la tournée de tous les jours, à la tranche 1 comme à la tranche 2. Avec les quatre gourmandises, il gagne un jour sur la pièce et deux sur l'étage.
+- **Le duo appliqué** garde ses dates, même en glanant ce qui se ramasse; l'étage n'attend un jour que s'il part trop tôt ou ne nourrit pas.
 - **Le carré prêté** prend 4,2 s par jour à deux, donne trois betteraves par jour et ne se revend pas: il ne peut plus servir de second potager.
 
 ## Tranche 2: le rucher et les champs
 
-- **Le miel:** deux bancs, tous les trois jours, au printemps et en été; deux visites par semaine, les deux joueurs au même banc. 3,80 € le pot, ou le goûter.
+- **Le miel:** deux bancs, trois pots chacun, tous les trois jours, au printemps et en été; deux visites par semaine, les deux joueurs au même banc. 3,80 € le pot, ou le goûter.
 - **Quatre bêtes sans lait** au pré bas: Noisette, Pâquerette, Marquise, Grisette.
 - **Le carré prêté:** de la betterave, pour les bêtes. Paulin donne la graine.
 - **L'osier,** l'hiver, aux saules: huit brins et un établi font un panier à poser chez soi.
@@ -161,8 +161,8 @@ Une seule ruche s'ouvre par banc et par visite, chacune son tour: ce n'est jamai
 De 15 h 30 à 17 h 45, soit 4 min 41 réelles. La file elle-même demande 38,6 s, et les vaches 53,6 s de plus jusqu'à leur stalle.
 
 1. **L'un tient le vantail ouvert,** à son bout, côté chemin. L'ardoise est à un pas. Lâché, le vantail retombe. De là, il ne voit aucune laitière au pré, à aucun zoom.
-2. **L'autre est au pré.** Il voit les vaches et entend leurs cloches; l'ardoise ne lui est pas lisible.
-3. **Deux indices sur quatre, tirés chaque soir:** un ruban au cou, une fleur à l'oreille, de la paille sur le dos, une cloche fêlée. Aucune bête ne porte l'un d'eux d'office. « Des quatre laitières. La première: celle à la fleur. Réglisse avant Duchesse. Celle à la cloche fêlée juste avant Biscotte. »
+2. **L'autre est au pré.** Il voit les vaches et leurs signes; l'ardoise ne lui est pas lisible.
+3. **Deux indices sur quatre, tirés chaque soir:** un ruban au cou, une fleur derrière la corne, de la paille sur le dos, une cloche fêlée au cou. **Les quatre se voient:** la cloche fait paraître trois traits d'encre à chaque tintement. Aucune bête ne porte l'un d'eux d'office. « Des quatre laitières. La première: celle à la fleur. Réglisse avant Duchesse. Celle à la cloche fêlée juste avant Biscotte. »
 4. **Aucun des deux n'a la réponse.** `ardoise.py` essaie les 2 304 soirs possibles: une solution, une seule.
 5. **La vache appelée se range près de la barrière,** dans l'écran de celui qui tient. Mauvaise file: la première mal placée retourne brouter.
 6. **Bonne file:** la traite s'ouvre tout de suite, et chaque vache nourrie donne **un crémeux de plus.** À jeun, la file n'ouvre que la traite: elle ne remplace pas le repas.
@@ -172,7 +172,7 @@ De 15 h 30 à 17 h 45, soit 4 min 41 réelles. La file elle-même demande 38,6 s
 Quand Paulin a dit « Je me perds » (200 points d'amitié), un jour de brume, entre 15 h et 16 h 30.
 
 1. Margot, à son étal: « Paulin n'est pas rentré. Avec cette brume. ... Il ne faut pas dire que je te l'ai dit. »
-2. **L'un sonne la cloche, l'autre part de ruban en ruban,** sans repère à l'écran.
+2. **L'un sonne la cloche, l'autre part de ruban en ruban,** sans repère à l'écran. Ce sont les rubans qui le guident; la cloche accompagne, et les deux l'entendent.
 3. Paulin est au dernier: « Je ne suis pas perdu. Je regarde le champ. ... On ne le voit pas, non. »
 4. Tous à la cloche. Margot: « La soupe est chaude. Vous restez, tous les deux ? Il restait justement cinq assiettes. »
 

@@ -1,6 +1,7 @@
 // Le haut de l'écran mesuré dans la page: qui y est, avec quelle taille, et qui croise qui. Un élément
 // absent ou sans taille est une erreur, jamais un croisement de moins.
 import { probeCall } from './contenu';
+import { TEXTS } from '../../src/interface/textes';
 import type { Side } from './duo';
 
 /** Ce qu'on mesure en haut de l'écran; chacun doit être là, avec une taille, quand on l'attend. */
@@ -60,6 +61,21 @@ export async function scaleTo(side: Side, zoom: number): Promise<void> {
       configurable: true,
     });
   }, zoom);
+}
+
+/** La plus longue date de l'horloge, tenue: le HUD écrit la sienne dans un dernier élément caché. */
+export async function longestDate(side: Side): Promise<void> {
+  const days = Object.values(TEXTS.clock.seasons).map((season) => `14 ${season}`);
+  const said = days.reduce((a, b) => (b.length > a.length ? b : a));
+  await side.game().evaluate((text) => {
+    const day = document.querySelector('.lpl-ui .hud-clock__day');
+    const shown = day?.lastElementChild;
+    if (day === null || shown === null || shown === undefined) throw new Error('date');
+    const spare = document.createElement('span');
+    spare.hidden = true;
+    day.append(spare);
+    shown.textContent = text;
+  }, said);
 }
 
 /** Les paires qui se croisent parmi ces éléments, et ceux qui sortent de l'écran. */

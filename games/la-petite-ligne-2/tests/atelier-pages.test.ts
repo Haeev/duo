@@ -82,7 +82,9 @@ describe('pages ouvertes à la main', () => {
     une.avantDEnregistrer('un', deux);
     // Fermée, elle attend sa branche au lieu d'être rejouée ici.
     const ici = session().signe(signe('deux', null));
-    expect(ici.aReprendre).toEqual([]);
+    expect(ici.aReprendre).toEqual([
+      expect.objectContaining({ page: 'un', operations: [retirer('b')] }),
+    ]);
     expect(ici.avis).toMatch(/attendent la branche lot-a/);
   });
 

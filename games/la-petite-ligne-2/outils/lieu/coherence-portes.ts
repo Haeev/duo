@@ -14,8 +14,8 @@
  * sur un autre meuble (`on`: son porteur est jugé). Un cas voulu s'accepte par une exception
  * écrite, avec sa raison, dans `dehors/exceptions.json` du lieu.
  *
- * Limites: la carte ne connaît qu'une porte par bâtiment (ni « porte-service » des fiches de
- * bâtiment, ni devantures peintes des immeubles).
+ * Les portes peintes des immeubles de ville (`travees.ts`) se jugent comme celle du plan. Limites:
+ * ni les « porte-service » des fiches de bâtiment, ni la porte vitrée d'une boutique, dans sa vitrine.
  *
  * Module pur: ni fichier ni horloge.
  */
@@ -35,6 +35,14 @@ const HORS_SOL: readonly string[] = ['wall', 'ceiling', 'rug', 'surface'];
 
 function fr(n: number): string {
   return String(Math.round(n * 100) / 100).replace('.', ',');
+}
+
+/** Une porte que le rendu peint sur la façade d'un immeuble de ville: son milieu, sa largeur (m). */
+export interface PortePeinte {
+  readonly batiment: string;
+  readonly x: number;
+  readonly y: number;
+  readonly largeur: number;
 }
 
 interface Point {
@@ -88,12 +96,14 @@ export function estAuSol(o: CarteArbres['objects'][number], donnees: DonneesPose
 
 /**
  * Les objets posés devant la porte d'un bâtiment. `largeurs`: la largeur des portes plus larges
- * qu'une case, par bâtiment (`porte.largeur` de sa fiche).
+ * qu'une case, par bâtiment (`porte.largeur` de sa fiche). `peintes`: les portes d'immeuble que le
+ * rendu peint en plus de celle du plan (`travees.ts`).
  */
 export function controlerPortes(
   carte: CarteArbres,
   donnees: DonneesPose,
   largeurs: ReadonlyMap<string, number> = new Map(),
+  peintes: readonly PortePeinte[] = [],
 ): DiagnosticArbre[] {
   const { portes, portes_dehors: reglage } = donnees.regles;
   if (!reglage.active) return [];
@@ -104,14 +114,30 @@ export function controlerPortes(
     return [{ o, emprise: boite(o.x, o.y, fiche.w, fiche.h, rotation) }];
   });
   return Object.entries(carte.buildings ?? {}).flatMap(([id, { rect, door }]) => {
-    if (!estPoint(door)) return [];
-    const largeur = largeurs.get(id) ?? UNE_CASE;
-    const { arrivee, devant } = seuilDehors(rect, door, largeur, portes.degagement);
+    const siennes = peintes.filter((p) => p.batiment === id);
+    // La porte du plan est peinte elle aussi: une seule porte, à la plus grande des deux largeurs.
+    const memes = siennes.filter(
+      (p) => estPoint(door) && Math.hypot(p.x - door.x, p.y - door.y) < p.largeur / 2,
+    );
+    const autres = siennes.filter((p) => !memes.includes(p));
+    const largeur = Math.max(largeurs.get(id) ?? UNE_CASE, ...memes.map((p) => p.largeur));
+    return [
+      ...(estPoint(door) ? [{ x: door.x, y: door.y, largeur, dit: 'sa porte' }] : []),
+      ...autres.map((p) => ({ x: p.x, y: p.y, largeur: p.largeur, dit: 'sa porte peinte' })),
+    ].flatMap((porte) => devantPorte(id, rect, porte));
+  });
+
+  function devantPorte(
+    id: string,
+    rect: { readonly x: number; readonly y: number; readonly w: number; readonly h: number },
+    porte: Point & { readonly largeur: number; readonly dit: string },
+  ): DiagnosticArbre[] {
+    const { arrivee, devant } = seuilDehors(rect, porte, porte.largeur, portes.degagement);
     return auSol.flatMap(({ o, emprise }): DiagnosticArbre[] => {
       const surSeuil = chevauche(emprise, arrivee);
       if (!surSeuil && !chevauche(emprise, devant)) return [];
       const condition = o.when === undefined ? '' : ', présent sous condition';
-      const distance = fr(Math.hypot(o.x - door.x, o.y - door.y));
+      const distance = fr(Math.hypot(o.x - porte.x, o.y - porte.y));
       return [
         {
           regle: REGLE_PORTE,
@@ -119,9 +145,9 @@ export function controlerPortes(
           x: o.x,
           y: o.y,
           gravite: reglage.gravite,
-          raison: `(${o.type}${condition}) ${surSeuil ? 'sur le seuil' : 'devant la porte'} de « ${id} », à ${distance} m de sa porte (${fr(door.x)}; ${fr(door.y)})`,
+          raison: `(${o.type}${condition}) ${surSeuil ? 'sur le seuil' : 'devant la porte'} de « ${id} », à ${distance} m de ${porte.dit} (${fr(porte.x)}; ${fr(porte.y)})`,
         },
       ];
     });
-  });
+  }
 }

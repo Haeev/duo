@@ -94,16 +94,16 @@ Coordonnées en mètres (x, y), coin nord-ouest. Les codes sont ceux de CV/03 et
 | Placette de la Fontaine (G1) | x 28 à 52, y 144 à 166; puits (en attendant une fontaine de village, section 4.6), tilleul mourant dans son carré de terre défoncé (3 m, planches de bordure en partie arrachées, pas de grille), bancs, brasero bas | Le bas de la rue, au débouché de l'escalier A et de la rampe: le premier lieu du village qu'on atteint |
 | Grand-Rue | axe y 153, 7 m, de x 52 (+8) à x 146 (+14,4): pente de 6,8 % | La route qui traverse le village, en pente douce le long de la courbe de niveau |
 | Côté amont (nord), portes au sud | G8a, G8b, auberge G2 (x 75 à 92), tabac G5, ruine D1, poste G3, dispensaire G4, fruitière G6 | Les commerces sont du côté amont, face à la caméra et au soleil. L'auberge ferme le tronçon bas, la poste le tronçon du milieu, l'escalier B le haut (08 section 6). La fruitière, au haut, garde sa cave d'affinage creusée dans la pente (fraîche toute l'année) et touche l'étage des Écailles (CV/03 l.177) |
-| Côté aval (sud) | fournil G7, D2, G8c, G8d, trouée, G8e, D3, G8f, G7b | Maisons basses qui descendent vers la gare. La trouée (x 94 à 104) est une maison tombée il y a longtemps: un banc y regarde la combe, le brasero du milieu y est posé |
+| Côté aval (sud) | fournil G7, D2, G8c, G8d, trouée, G8e, D3, G8f, G7b | Maisons basses qui descendent vers la gare. La trouée (x 94 à 104) est une maison tombée il y a longtemps: un banc et une chaise y regardent la combe, le brasero du milieu, froid (03, G9), entre les deux |
 | Ruelle du ruisseau | x 70 à 74 | Le ruisseau passe sous la rue entre deux maisons; on l'entend avant de le voir |
 | 24 veilleuses (G10), 3 braseros (G9) | côté amont, x 54 à 144, une tous les 3,9 m | Huit par tronçon (08 section 6). La veilleuse la plus loin de son brasero est à 34 m (tronçon bas, brasero de la placette): 22 s de marche, dans les 40 s de flamme de l'allumoir (tableau ci-dessous) |
 
 <!-- genere:veilleuses:debut -->
 | Tronçon | Veilleuses | Brasero | Veilleuse la plus loin | Aller à la marche | Flamme de l'allumoir |
 |---|---|---|---|---|---|
-| bas (placette à auberge) | x 54 à 81 | (49, 160) | 34 m | 22 s | 40 s (50 et 60 s avec l'aide) |
-| milieu (auberge à poste) | x 85 à 112 | (99, 159) | 17 m | 11 s | 40 s (50 et 60 s avec l'aide) |
-| haut (poste à escalier B) | x 116 à 144 | (139, 158) | 25 m | 16 s | 40 s (50 et 60 s avec l'aide) |
+| bas (placette à auberge) | x 54 à 78 | (49, 160) | 31 m | 21 s | 40 s (50 et 60 s avec l'aide) |
+| milieu (auberge à poste) | x 85 à 114 | (98, 163) | 20 m | 13 s | 40 s (50 et 60 s avec l'aide) |
+| haut (poste à escalier B) | x 116 à 146 | (139, 158) | 25 m | 16 s | 40 s (50 et 60 s avec l'aide) |
 <!-- genere:veilleuses:fin -->
 
 ### 4.3 Les Écailles (étage 2, +19 à +26 m)
@@ -267,6 +267,73 @@ Zone: x 0 à 160, y 128 à 224 (5 x 3 tuiles). Contenu demandé: la halte à l'a
 
 V4 est découpé en deux: à 28 m de large, le cadre ne couvre que 20,6 m de fond au sol, alors que la placette est à 50 m au nord du quai et 8 m plus haut. CV/10 section 3 veut qu'on « découvre la pente » entre 15 et 20 s: il faut un travelling de V4a (bout de quai, wagon) à V4b (haut de l'escalier A, placette, façade du fournil), puis un retour vers V5. Les deux cibles sont à 37 m l'une de l'autre: trois secondes à 12 m/s de caméra; à régler en scène.
 
+## 8 bis. Densité mesurée de la zone du prototype
+
+Mesure de `13-densite.md` (sections 1.1 à 1.4), de jour, village abandonné, sur ce qui est vraiment posé dans `donnees-src` (`mobilier.json`, `nature.json`): un cadre de 18 x 13 m par mètre de réseau à pied. Mesure sévère: une cueillette de saison ne compte pas comme « à faire », deux exemplaires au plus d'un même meuble comptent par cadre, un élément caché par une maison ne compte que si le jeu efface cette maison. Chaque case: minimum / médiane (plancher).
+
+<!-- genere:densite:debut -->
+| Type d'endroit | Cadres | Signes posés (plancher) | À voir (plancher) | Interactions (plancher) | À faire (plancher) | Plus grand vide (plafond) | Où | Plus long trajet au-delà de 6 m | Sous le plancher |
+|---|---|---|---|---|---|---|---|---|---|
+| Quai et bout de quai | 90 | 2 / 3 (2) | 4 / 5 (4) | 1 / 3 (1) | 1 / 2 (1) | 5,1 m (7 m) | (69, 192) | 0 m | 0 |
+| Grand-Rue et placette | 146 | 3 / 4 (3) | 4 / 6 (4) | 2 / 4 (1) | 1 / 2 (1) | 6,5 m (8 m) | (57, 153) | 1 m | 0 |
+| Ruelle et seuils | 39 | 2 / 4 (2) | 2 / 5 (2) | 1 / 5 (1) | 1 / 2 (1) | 6,5 m (8 m) | (74, 155) | 2 m | 0 |
+| Escalier A | 18 | 2 / 4 (1) | 2 / 2 (2) | 1 / 2 (1) | 1 / 2 (1) | 4,9 m (7 m) | (42, 167) | 0 m | 0 |
+| Ruine (abords) | 35 | 3 / 5 (3) | 3 / 5 (3) | 3 / 4 (2) | 2 / 3 (2) | 5,5 m (6 m) | (121, 153) | 0 m | 0 |
+| Cour, route, rampe et chemins du Terminus | 370 | 1 / 2 (1) | 1 / 2 (1) | 1 / 2 (1) | 0 / 1 (0) | 8,2 m (10 m) | (55, 167) | 5 m | 0 |
+| Vide voulu: route le long de la friche | 40 | 0 / 2 (0) | 1 / 3 (1) | 1 / 2 (0) | 1 / 2 (0) | 5,7 m (10 m) | (136, 199) | 0 m | 0 |
+<!-- genere:densite:fin -->
+
+Lecture: aucun cadre n'est sous le plancher de son type; avant les poses, les 738 l'étaient. Le « plus grand vide » est la distance à l'interaction la plus proche, au même étage. `python3 -I dessiner_plan.py` refuse maintenant (erreur) tout cadre sous le plancher et plus de deux points de fouille dans un cadre. `tests/combe-rayon-de-vide.test.ts` prouve le rayon sur la carte fabriquée, avec ce qui s'atteint à pied, et que chacun des deux joueurs a son geste à deux rayons de marche.
+
+Planches: `captures/2026-12-30-combe-contenu/`, sur le sol en étages: quai, escalier A, placette, Grand-Rue ouest et est, trouée, rampe; auberge, tabac et fruitière (et `enseignes-jour-et-23h`); les lieux à 20 h 30; la rue porte par porte, de jour et à 23 h; le haut de la rue; la placette à midi et à 23 h (`placette-midi-et-23h`, `placette-ensemble`); dix vues à ras du sol pour juger les hauteurs.
+
+**Limites, dites.** Les façades comptent dans la grille comme signes d'abandon; ici elles ne comptent pas, parce qu'en jeu les maisons ont encore l'air intactes (modèles à faire). La règle des trois verbes différents dans deux cadres voisins (13-densite 5.4) n'est pas tenue partout: sept choses se lisent maintenant (horaire, tableau des habitants, affiche, avis, deux boîtes, borne), il en faudrait encore. Certains cadres montrent trois herbes, buissons, pierres ou branches du même modèle, toujours des plantes et des débris, jamais trois meubles, sauf la clôture du chef de gare, qui est une seule clôture.
+
+**Vide voulu: la friche du heurtoir** (x 112 à 160, y 182 à 218). La route la longe avec, à ses bords, l'abri du cantonnier, un lorry et des blocs d'ardoise; l'intérieur reste nu pour que la file des lanternes de la voie de brume se lise d'un trait (section 4.1). Un geste reste toujours à moins de 6 m sur la route.
+
+**Ce qu'il y a autour** (défaut vu par le client le 2026-12-30: des veilleuses plantées sur les seuils). Le script refuse maintenant: rien devant une porte (2 m de profondeur, 0,4 m de chaque côté du vantail), rien de plus haut que l'appui devant une fenêtre, rien de haut devant une enseigne à venir, aucun meuble plein à moins de 0,75 m de l'axe d'un chemin. Il contrôle aussi les façades à venir (maisons abandonnées à l'étude), dont les portes, les fenêtres et les vitrines ne sont pas au même endroit: chaque pose convient aux deux. Pour la place des portes, ce plan fait foi (fruitière x 142, tabac x 97), pas l'étude des maisons; le contrôle sur l'étude reste une marge. Les 12 veilleuses gardent le bord amont, à un angle de maison ou entre deux façades quand il y en a un, sinon entre deux ouvertures (auberge, poste); 5 à 12 m entre deux poteaux au lieu de 8 partout. Le brasero de la trouée brûlait seul dans l'herbe, en plein jour: il est maintenant froid, entre la chaise et le banc, ses bûches à côté; celui du haut de la rue est froid aussi (03, G9); l'activité des veilleuses devra pouvoir rallumer ces deux-là (type `brasero-eteint` aujourd'hui). Seul brûle celui de la placette: c'est la braise que Barthélemy montre pour prendre la première flamme (D-12). Chaque porte a été regardée (`rue-portes-jour` et `rue-portes-nuit`).
+
+**Carte postale de la boîte de la gare (LA08).** Aujourd'hui elle se voit et ne se prend pas: le texte et le jeu disent la même chose. Le jour où elle se prend, sans code du moteur: une ressource qui ne revient jamais (`respawnDays: null`), puis deux boîtes à la même place, l'une avant, l'autre après (condition `harvested`), la seconde avec un texte sans carte. À prévoir alors: la fiche de l'objet, la seconde fiche de lecture, et un modèle de boîte sans lettre, qui servirait dès maintenant à la poste.
+
+**Places réservées.** Elles attendent des modèles en préparation. Elles ne comptent dans aucune mesure ci-dessus, et le script refuse qu'on y pose autre chose.
+
+<!-- genere:reserves:debut -->
+| Réservé | Place (x, y, largeur, profondeur) | Pourquoi là |
+|---|---|---|
+| charrette à bras sans roue | (68, 217) 2 x 1 m | le dernier déménagement fait à la main, au bord de la cour où l'on chargeait; à réparer à deux |
+| panneaux de gare au nom de Combe-Veilleuse | (59, 210) 1 x 1 m; (87, 210) 1 x 1 m | un par moitié de quai, dos aux lanternes, lisible du train |
+| samovar et ses deux tasses | (89, 208) 2 x 1 m | la seule chaleur de l'arrivée, au bout du quai |
+| tablier du pont-bascule | (126, 220) 3 x 2 m | dans la chaussée: on pesait l'ardoise à l'entrée de l'ancienne cour |
+| guérite de pesée | (130, 215) 2 x 2 m | à côté du tablier: l'un monte dessus, l'autre lit le cadran |
+| lavoir et sa vanne | (118, 212) 3 x 3 m | au plus bas du village, là où le ruisseau sort vers la vallée; geste à deux |
+| chèvre Cabriole | (126, 199) 2 x 2 m | elle broute la friche, à l'écart de la route et de la file des lanternes |
+| bas de l'escalier B | (134, 145) 3 x 5 m | l'escalier s'ouvre à l'acte 3: son pied reste libre |
+| entrée du jardin de la poste | (119, 148) 3 x 2 m | entre les deux clôtures: on y passe |
+| étal renversé | (43, 150) 2 x 1 m | le dernier marché: ses caisses et son ardoise attendent autour |
+| chatte du fournil | (52, 163) 1 x 1 m | devant le four froid, l'endroit le plus abrité de la rue |
+| enseigne « AUBERGE DU REL » | au mur, au-dessus de la porte (83, 149) | le métier de la maison, à demi effacé |
+| enseigne « TAB » | au mur, au-dessus de la vitrine à venir (98,2, 149); rien devant l'une ni l'autre | le métier de la maison, à demi effacé |
+| enseigne « FRUITI » | au mur, au-dessus de la vitrine à venir (143,3, 149); rien devant l'une ni l'autre | le métier de la maison, à demi effacé |
+<!-- genere:reserves:fin -->
+
+Ce qui a été posé (403 éléments, chacun avec son « pourquoi » dans `mobilier.json` et `nature.json`), par groupe:
+
+| Groupe (début des identifiants) | Ce qu'on y trouve | Qui l'a laissé, pourquoi ici |
+|---|---|---|
+| Quai (`quai-`, `entrevoie-`) | deux bancs, malle, caisses, bois, seau, tabouret, plate-bande | Émile entretient le quai: tout y est rangé dos aux lanternes, le passage et le rang des esprits restent libres. L'abandon commence au pied du quai et entre les voies |
+| Bout de quai (`potager-`) | deux planches envahies, bordures de bacs, bêche, arrosoir, banc | l'ancien potager de la gare (T11): on lit la rangée de bacs au sol; le devant de la porte du wagon (T7) reste libre |
+| Heurtoir et château d'eau (`heurtoir-`, `chateau-`) | heurtoir, pompe, seau, pierre plate | la ligne finit là; on se débarbouille à la pompe en descendant du train |
+| Traversée, escalier A, cabine, remise (`traversee-`, `esca-`, `cabine-`, `signal-`, `plaque-`, `remise-`) | traverses, essieu, carré fermé, jardinet de l'aiguilleur, une chose à ramasser par palier | ce que les métiers du rail ont posé en partant; l'aire de la plaque tournante reste libre. Rien de solide sur l'escalier |
+| Porte basse et cour (`porte-`, `chef-`, `cour-`, `lavoir-`) | borne, tableau des habitants, jardin du chef, banc, bois, poteaux du télégraphe, abreuvoir, baquet | on entrait par là et l'on y chargeait à la main; les poteaux suivent la route, un tous les trente mètres |
+| Coude et friche (`coude-`, `friche-`) | abri du cantonnier, sa pelle, ses pierres, lorry, blocs d'ardoise | il entretenait la route du col là où elle commence à monter |
+| Rampe (`rampe-`) | pierres, branches, laisse de crue, seaux, pelle | tombé du talus ou d'une charrette; rien de solide sur la chaussée ni sur les murs |
+| Placette (`placette-`, `demenagement-`) | cinq scènes (`placette-proposition.md`): le feu tenu, la fontaine et sa lessive, le dernier marché, les cartes et les quilles, l'affiche et la chaise du bal; plus un déménagement laissé en plan | la place des bals et des veillées, puis des départs: ce qui ne tenait pas dans la camionnette est resté en haut de la rampe |
+| Grand-Rue (`zen-`, `ruine-`, `ruelle-`, `auberge-`, `tabac-`, `poste-`, `jardin-poste-`, `dispensaire-`, `fruitiere-`, `rue-abandon-`) | devant chaque porte, le métier de la maison; entre elles, ce qui pousse et ce qui tombe | côté amont surtout: côté aval, le toit des maisons basses cacherait tout |
+| Passages des ruines (`ruine-d-`, `ruine-f-`, `annexe-`, `oscar-`, `aurele-`) | jardinet, panier, lattes, pierres | les familles parties (Vernet, Rouvière); on ne les voit que lorsque le jeu efface la maison devant le joueur |
+| Trouée (`trouee-`) | chaise, banc, brasero froid et ses bûches, caisse, pierres | la maison tombée; quelqu'un y regardait la combe chaque soir, près du feu |
+| Haut de la rue (`haut-`, `lacet-`) | bancs du feu, poteau indicateur, rochers | la rue finit, la route des Écailles commence |
+| Arbres (`talus-`, `bouleau-`, `saule-`, `pommier-`) | bouleaux et frênes sur le talus, saule au ruisseau, pommier de la gare | la forêt redescend; aucun tronc sur un pavé, aucun ne cache l'escalier A ni la file des lanternes |
+
 ## 9. Ce que voit la caméra par défaut
 
 Contrôle du script: un rayon part de chaque point, à 1,2 m au-dessus de son sol, vers la caméra (sud-ouest, 50 degrés); s'il touche un bâtiment plus haut que lui à cet endroit (base plus hauteur, toit compris), le point est caché. Une porte sur une façade nord ou est est « dos à la caméra ».
@@ -329,7 +396,7 @@ Trois points cachés, acceptés: la tête du quai et la porte de la halle sur le
 | Les Bains | 5984 m² | 150 m² | 3 % |
 | Les Tilleuls | 4368 m² | 638 m² | 15 % |
 | Les Écailles | 4160 m² | 717 m² | 17 % |
-| La Grand-Rue | 3696 m² | 1096 m² | 30 % |
+| La Grand-Rue | 3696 m² | 1099 m² | 30 % |
 | Le Terminus | 6720 m² | 982 m² | 15 % |
 <!-- genere:vides:fin -->
 
@@ -342,7 +409,7 @@ Trois points cachés, acceptés: la tête du quai et la porte de la halle sur le
 |---|---|---|---|
 | arrivée, jour (samovar seul) | 1 | 20 % | 89 m |
 | acte 1, jour (samovar, fumée du wagon) | 1 | 29 % | 77 m |
-| acte 1, nuit (lanternes, wagon, 8 veilleuses) | 1 | 71 % | 51 m |
+| acte 1, nuit (lanternes, wagon, 8 veilleuses) | 1 | 69 % | 51 m |
 | acte 2, nuit (Grand-Rue allumée) | 2 | 80 % | 51 m |
 | acte 3, jour (samovar, wagon, bureau) | 3 | 22 % | 152 m |
 | acte 3, nuit, avec les 24 lanternes de jalon (proposition) | 3 | 77 % | 67 m |

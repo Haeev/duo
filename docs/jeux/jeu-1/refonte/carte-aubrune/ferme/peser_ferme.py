@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Pèse chaque tranche de la ferme: ce qu'elle ajouterait à TOUS les plafonds que le jeu sait mesurer.
 
-Usage: python3 -I peser_ferme.py [--garder] [--json]     (écrit poids.json avec --json; deux minutes)
+Usage: python3 -I peser_ferme.py [--garder] [--json]     (écrit poids.json avec --json; quatre minutes)
 Travaille sur une COPIE des données dans un dossier temporaire: rien ne change dans le dépôt. On y ajoute les
 fiches de `fiches.json` et les éléments de `ferme.json`, la vraie chaîne du jeu (`outils/lieu.ts`) y refabrique
 Aubrune, puis on relève:
