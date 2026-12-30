@@ -263,7 +263,7 @@ Second tour, **réponse croisée** (jugée ensemble: Jeanne ne dit pas lequel de
 | B | « Et ça a changé quoi, une minute ? » | « Rien: c'est une minute. » / « Firmin a raté le train. » / « Quelqu'un a raté le train. » ✓ / « Le train est arrivé en retard. » |
 
 - JEANNE (erreur): Non. Y a un morceau qui colle pas. Je dis pas lequel: ça vaudrait deux caramels.
-- JEANNE (troisième erreur): Bon. Racontez-vous tout depuis le début. Avec les articles. Moi, je bouche mes oreilles. Presque.
+- JEANNE (après une minute): Bon. Racontez-vous tout depuis le début. Avec les articles. Moi, je bouche mes oreilles. Presque.
 
 Trouvé:
 
@@ -335,7 +335,7 @@ Réponse croisée:
 | A | « Combien de nuits, après ? » | « Six. » / « Trente et une. » / « Quarante-deux. » ✓ / « Cent. » |
 
 - BASILE (erreur): Non. Relisez. À deux.
-- BASILE (troisième erreur): Les sept. Regardez les sept.
+- BASILE (après une minute): Les sept. Regardez les sept.
 - BASILE: Oui.
 - NARRATION: Quarante-deux nuits. Dans le wagon de la voie de garage, il y avait quarante et un bâtons à la craie.
 - BASILE: On fait quoi ? On lui porte. Ou on repose la lame.
@@ -710,6 +710,7 @@ Six restent des objets, celles qui font sortir selon la saison ou pêcher: girol
 |---|---|
 | question sur ce que l'autre voit, deux questions à la fois | geste `choose`, une partie par rôle dans la même attente |
 | répliques et textes par joueur | `to: a` ou `b`; faits par joueur (`of: actor`, `other`); `readHint: false` |
+| attendre dans une scène autre chose qu'un lieu | une attente accepte toute condition de quête; les scènes actuelles n'emploient que « être à tel endroit ». Ici: assis tous les deux à la table d'Odette (`posture`), côte à côte pour l'échange des lettres (`together`), version entendue (`remembered`) |
 | décision à deux hors scène, rappel au carnet | `decision`, `choose`, `decision_is` (la Baronne, les fêtes) |
 | trace dans le décor | meuble conditionné par un fait (`quand` dans le plan); modèle `ardoise-a-craie` |
 | rendez-vous des habitants | lignes d'emploi du temps avec jour, heure, fait et commerce |
@@ -720,18 +721,27 @@ J'ai écarté l'écran des Rapprochements, déjà codé et tentant pour la minut
 
 ### 6.2 Ce qui est neuf
 
-Taille: petite (quelques dizaines de lignes et un test), moyenne (une brique, son affichage chez les deux, ses tests), grosse (plusieurs systèmes). À confirmer par l'architecte.
+Trois classes. **Données seules**: rien à coder. **Petit code**: une retouche locale et son test. **Moteur**: une brique neuve, visible chez les deux joueurs. À confirmer par l'équipe du moteur.
 
-| Id | Brique | Pour | Taille |
-|---|---|---|---|
-| M0 | rôle A donné au joueur qui porte un fait (« a entendu Firmin ») | la minute | petite |
-| M1 | **réponse croisée**: deux `choose` jugés ensemble, erreur commune, ordre des options rebattu, coup de pouce à la troisième erreur; variante **vote**: pas de bonne réponse, il faut la même, écrite comme une décision | la minute, le registre, dos à dos | moyenne |
-| M2 | **signal**: une suite d'images de texte chez l'un, un appui de l'autre jugé contre l'image du moment; résultats tôt, juste, tard; second essai facultatif | la nuit, la coulée, la cloche, une demande | moyenne |
-| M3 | **tenir et lâcher**: durée mesurée entre appui et relâchement, montre visible chez l'autre pendant un temps donné | la pose longue | moyenne |
-| M4 | **`when` sur un temps de scène**, lu au moment de le jouer: les scènes deviennent capables de variantes | toutes les fins variables | petite |
-| M5 | demande du jour de type « situation »: au lieu d'un objet, une petite scène ou un aller-retour, même tirage, même récompense | section 5 | moyenne |
-| M6 | relire sa version à l'écran pendant une réponse croisée; et ne pas montrer au carnet de l'autre une version tant que la déduction n'est pas faite | la minute, le registre | petite |
-| M7 | reprise d'une scène dont le contenu a changé: elle repart du début | sauvegardes | petite |
+**Contrainte dure: l'état partagé des scènes est presque plein** (855 octets au pire pour un plafond de 870, chiffres de l'équipe du moteur). Aucune brique ci-dessous ne doit donc y ajouter de champ. Chacune se calcule depuis ce qui s'y trouve déjà (début du temps en cours, début du geste, option essayée), et tout résultat s'écrit comme un fait dans la mémoire de l'histoire, hors de cet état.
+
+| Id | Brique | Pour | Classe | État partagé des scènes |
+|---|---|---|---|---|
+| M0 | rôle A donné au joueur qui porte un fait (« a entendu Firmin ») | la minute | petit code | rien de plus: `roleA` existe |
+| M1 | **réponse croisée**: deux `choose` jugés ensemble, erreur commune qui ne dit pas qui se trompe | la minute, le registre | moteur | rien de plus: l'option essayée de chacun y est déjà. Pas de compteur d'erreurs: le coup de pouce vient au bout d'une minute, et non à la troisième erreur |
+| M1 bis | **vote** en scène: même geste, sans bonne réponse, il faut la même | dos à dos | petit code, une fois M1 fait | rien de plus; le résultat est un fait |
+| M2 | **signal**: une suite de textes minutés chez l'un, un appui de l'autre jugé contre le texte du moment (tôt, juste, tard) | la nuit, la coulée, la cloche, une demande | moteur | rien de plus: le texte du moment se déduit du début du temps en cours. Le second essai est un second temps, joué si le fait `hesite` est écrit |
+| M3 | **lâcher au top**: durée mesurée entre appui et relâchement, montre chez l'autre | la pose longue | petit code (une à deux heures selon l'équipe du moteur) | rien de plus: le début du geste y est déjà, la montre s'en déduit |
+| M4 | **`when` sur un temps de scène**: sauté si la condition est fausse. Aujourd'hui une scène va toujours tout droit | toutes les fins variables | petit code | rien de plus: la condition se lit quand le temps commence |
+| M5 | demande du jour de type « situation » | section 5 | moteur | hors des scènes |
+| M6 | relire sa version pendant la question; la cacher au carnet de l'autre jusqu'à la déduction | la minute, le registre | petit code | rien, si la relecture reste locale à l'écran |
+| M7 | une scène dont le contenu a changé repart du début à la reprise | sauvegardes | petit code | rien, si la liste des scènes changées est dans le code de reprise |
+
+**Si une brique devait malgré tout demander un champ**, on la simplifie plutôt que de toucher au plafond.
+
+**Le vote du registre sans code (à essayer).** L'étape `trappe` peut porter une décision ordinaire: chacun répond à Basile en lui parlant, et la scène attend l'accord (`decision_is`). À vérifier: qu'on puisse parler à un habitant tenu par une scène. Si oui, ce choix passe en tranche 1.
+
+**La marge de la pose.** L'équipe du moteur conseille 0,7 s de chaque côté, et un seul geste de ce type par scène au début. Je garde 1,5 s, parce qu'on compte huit secondes sans montre, avec un hoquet dans l'oreille; c'est une valeur de données, à régler en séance. Si un seul geste est permis, l'essai à blanc saute et Lucie donne la consigne seule.
 
 **Réseau et équité.** M2 et M3 jugent chez l'hôte des gestes de quelques secondes; la fenêtre la plus courte (3 s) est large devant le délai d'un réseau local. M3 doit mesurer la durée sur les pas de la commande de A et non à l'arrivée du message, sinon l'invité serait désavantagé. L'aide réglable élargit M2 et M3 comme les autres mini-jeux.
 
@@ -791,7 +801,7 @@ Le pourcentage d'avancement affiché au salon peut bouger de quelques points, ca
 
 Le plus fort rapport. Contenu: les étapes coupées et fusionnées; le billet; « Deux couverts »; la lanterne absente; la première nuit à deux regards; l'ardoise; la minute partagée et sa déduction; Honorine et les aveux réécrits; le registre et la main de Firmin; la barrière qui se bloque, les lettres échangées et les trois répliques de logique; l'autorail qui vient de l'est; la décision de la feuille; les sept rendez-vous d'habitants; la dalle, Jeanne au tunnel, la leçon de Léon.
 
-Moteur: M0, M7 et les déclencheurs de 6.4. Les réponses croisées s'y jouent d'abord avec le geste « choisir » actuel, deux questions à la fois: on peut encore tâtonner, mais quatre options et une erreur qui n'aide pas valent déjà bien mieux qu'un dialogue. Le registre s'y joue sans vote (on le porte à Firmin). **À faire essayer au client avant la suite**: une partie neuve, premier soir et acte 2.
+Moteur: M0, M7 et les déclencheurs de 6.4. Les réponses croisées s'y jouent d'abord avec le geste « choisir » actuel, deux questions à la fois: on peut encore tâtonner, mais quatre options et une erreur qui n'aide pas valent déjà bien mieux qu'un dialogue. Le registre s'y joue avec son vote si l'essai de 6.2 réussit, sinon sans (on le porte à Firmin). **À faire essayer au client avant la suite**: une partie neuve, premier soir et acte 2.
 
 ### Tranche 2: « Une nuit qui peut hésiter »
 
@@ -835,7 +845,7 @@ CA-36 (aucun train montré sans explication avant le dénouement) reste respect�
 3. **Une suite forte plus tôt.** « Les lettres en retard » pourrait s'ouvrir dès l'arrivée de Lucie, à la fin de l'acte 2; seule la sixième lettre attendrait la cave, puisqu'elle en cite l'écriture. *Recommandation*: oui, en tranche 3, après contrôle des dialogues de Firmin dans les deux ordres.
 4. **Les deux joueurs n'ont pas d'histoire à eux.** Odette pourrait demander à chacun, au premier souper, ce qu'il a laissé pour venir (trois réponses), puis le répéter **à l'autre** quelques jours plus tard. *Recommandation*: oui, en tranche 3, si le client aime l'idée: elle touche à leurs personnages, pas à l'intrigue.
 5. **Voir Firmin sur le quai dès la première nuit.** Cela dit tôt qu'il ment, et change le suspense: on ne se demande plus s'il sait, mais pourquoi il se tait. *Recommandation*: garder; c'est la question la plus intéressante des deux, et il nie.
-6. **La sanction du tâtonnement.** Trois erreurs donnent un coup de pouce, jamais la réponse. *Recommandation*: commencer ainsi, et regarder si le duo se parle ou s'agace.
+6. **La sanction du tâtonnement.** Une minute de recherche donne un coup de pouce, jamais la réponse. *Recommandation*: commencer ainsi, et regarder si le duo se parle ou s'agace.
 7. **Le train et la draisine.** Une rame qui vient de l'est croise le parcours de la draisine vers le tunnel. *Recommandation*: vérifier la règle de voie libre avant d'inverser le sens. Si cela coûte, garder l'ouest à l'écran et retirer les mots « vers l'ouest » et « repart »: les trois répliques de logique tiennent encore.
 8. **Le nombre d'étapes à deux.** Seize, c'est beaucoup pour un cahier qui en promettait une. *Recommandation*: l'assumer. Le jeu ne se lance qu'à deux, dans la même pièce, et chaque étape garde son « Plus tard »; mais c'est au client de le dire, car il a validé l'autre règle.
 9. **Hors de cette passe**: le moule unique des quatre fêtes, les tics de voix (« Enfin », « Ta moitié a... Toi, pas encore »), les aller-retours de « Faire connaissance », les achats de la cuisine et de la salle d'eau présentés comme des quêtes. *Recommandation*: une passe d'écriture séparée, plus tard, sans moteur.
