@@ -22,6 +22,8 @@ export interface GameMusicOptions {
   readonly sessionNow: () => number;
   /** Duo tient la partie en pause (`session.paused`): un thème d'arrivée en attente l'attend. Absent: jamais. */
   readonly paused?: () => boolean;
+  /** L'image est éclairée (`renderer.lit`): le thème d'arrivée l'attend. Absent: toujours. */
+  readonly lit?: () => boolean;
   /**
    * Réglages de cette machine (`plateforme/reglages-machine.ts`). `null`: rien n'est gardé (essais,
    * pages de démonstration); le jeu donne toujours le sien, sans repli muet sur la page.
@@ -54,6 +56,7 @@ export function createGameMusic(options: GameMusicOptions): MusicDirector {
     },
     storage: options.storage,
     ...(options.paused === undefined ? {} : { paused: options.paused }),
+    ...(options.lit === undefined ? {} : { lit: options.lit }),
     ...(options.warn === undefined ? {} : { warn: options.warn }),
   });
 }

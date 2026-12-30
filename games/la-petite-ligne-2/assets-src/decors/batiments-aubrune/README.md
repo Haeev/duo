@@ -7,7 +7,7 @@ bash games/la-petite-ligne-2/assets-src/decors/batiments-aubrune/construire.sh  
 bash games/la-petite-ligne-2/assets-src/decors/batiments-aubrune/construire.sh firmin (une fiche)
 ```
 
-Sorties, dans `assets/lieux/aubrune/batiments/` (convention de `assets/README.md`: le décor d'un lieu est chargé à l'arrivée): `<id>.glb` par fiche, `batiments.json` (manifeste), `pieces/pieces-aubrune.glb` et `.json` (les pièces seules). Le script finit par `VERIFICATION batiments: ... 0 erreur(s)`.
+Sorties, dans `assets/lieux/aubrune/batiments/` (convention de `assets/README.md`: le décor d'un lieu est chargé à l'arrivée): `<id>.glb` par fiche, `batiments.json` (manifeste), `pieces/pieces-aubrune.glb` et `.json` (les pièces seules). Le script finit par `VERIFICATION batiments: ... 0 erreur(s)`. `empreintes.json`, à côté du script, note de quelle fiche chaque modèle est sorti: une fiche changée depuis est une erreur jusqu'à ce qu'on la reconstruise, même si l'on construit une autre fiche entre-temps.
 
 ## Ajouter un bâtiment (aucun code)
 

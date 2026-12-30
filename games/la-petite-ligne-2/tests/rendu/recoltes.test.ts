@@ -103,21 +103,38 @@ describe('état montré d’un meuble', () => {
     expect(new Set(prints).size).toBe(4);
   });
 
-  it('KL06: aucun autre récoltable ne change avec la saison, l’arbre qui a un hiver compris', () => {
+  it('QJ05: hors de sa saison, un récoltable qui a un état « bare » le montre; aucun autre ne change', () => {
     const { seasonDays } = content.settings.clock;
     const others = Object.values(content.props).filter(
       (p) => p.id !== 'planche-du-cantonnier' && p.bricks.some((b) => b.brick === 'harvest'),
     );
+    // L'arbre qui a un hiver compris.
     expect(others.some((p) => stateModel(p.model, 'winter') !== null)).toBe(true);
+    const nus = new Map<string, string[]>();
     for (let i = 0; i < SEASONS.length; i++) {
       const then = structuredClone(world);
       then.common.day = i * seasonDays + 1;
-      for (const p of others)
-        expect(
-          objectState({ content, world: then }, p.bricks, undefined, undefined, p.model),
-          p.id,
-        ).toBeNull();
+      const { season } = calendarOf(content, then.common.day);
+      for (const p of others) {
+        const brick = p.bricks.find((b) => b.brick === 'harvest');
+        const resource = content.resources[brick?.resource ?? ''];
+        if (resource === undefined) throw new Error(p.id);
+        const donne =
+          resource.loot.length === 0 ||
+          resource.loot.some((l) => l.seasons.length === 0 || l.seasons.includes(season));
+        const attendu = resource.after === 'bare' && !donne ? 'bare' : null;
+        const vu = objectState({ content, world: then }, p.bricks, undefined, undefined, p.model);
+        expect(vu, `${p.id}, ${season}`).toBe(attendu);
+        if (vu !== null) {
+          expect(stateModel(p.model, vu), p.id).not.toBeNull();
+          nus.set(p.id, [...(nus.get(p.id) ?? []), season]);
+        }
+      }
     }
+    expect(Object.fromEntries(nus)).toEqual({
+      'pommier-d-automne': ['spring', 'summer', 'winter'],
+      ronces: ['spring', 'winter'],
+    });
   });
 
   it('montre un pommier sans pommes tant que son stock n’est pas revenu', () => {
