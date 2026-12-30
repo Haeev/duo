@@ -492,8 +492,8 @@ describe('l’invité, et le salon', () => {
     await until(net, 'sorti', () => a.state().salon?.peerSeat !== 'joined');
     await eventually(() => {
       expect(b.state().games.map(({ id }) => id)).toEqual([ID]);
+      expect(b.state().toasts.map(({ kind }) => kind)).toContain('game-repaired');
     });
-    expect(b.state().toasts.map(({ kind }) => kind)).toContain('game-repaired');
   });
 
   it('FP08: un fichier plus ancien que le jeu abîmé est refusé pour ce qu’il est', async () => {

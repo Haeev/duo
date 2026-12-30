@@ -1,6 +1,6 @@
 /**
  * Aspect du relief en étages (ADR 0028): marches, garde-corps, murs de soutènement. Rien ici ne
- * change une altitude: elles viennent de la carte (`donnees/schemas/altitude.ts`).
+ * change une altitude: elles viennent de la carte (`donnees/schemas/altitude-champ.ts`).
  */
 export const STOREY_LOOK = {
   /** Écart (m) des points où se lit la pente du sol: les facettes d'un talus se fondent. */
