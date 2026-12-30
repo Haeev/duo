@@ -491,6 +491,16 @@ export const ReperesSchema = v.strictObject({
 
 // ---- dehors/nature.json
 
+/** Un arbre singulier du dehors. */
+export const ArbreSchema = v.strictObject({
+  id: Id,
+  type: Id,
+  x: Num,
+  y: Num,
+  pourquoi: Pourquoi,
+});
+export type Arbre = v.InferOutput<typeof ArbreSchema>;
+
 export const NatureSchema = v.strictObject({
   schema: Version,
   vegetation: v.array(
@@ -505,7 +515,7 @@ export const NatureSchema = v.strictObject({
     }),
   ),
   /** Arbres singuliers (repères, arbres à abattre): un meuble du jeu chacun. */
-  arbres: v.array(v.strictObject({ id: Id, type: Id, x: Num, y: Num, pourquoi: Pourquoi })),
+  arbres: v.array(ArbreSchema),
   ressources: v.array(
     v.strictObject({
       id: Id,
@@ -737,8 +747,10 @@ export interface PlanSource {
   readonly interieurs: Readonly<Record<string, Interieur>>;
 }
 
-/** Le seul fichier facultatif du dehors: les étages d'un lieu en pente. */
+/** Fichier facultatif: les étages d'un lieu en pente. */
 export const FICHIER_ETAGES = { chemin: 'dehors/etages.json', schema: EtagesSchema } as const;
+/** Fichier facultatif: les incohérences voulues du dehors, lues par `pnpm coherence` seule. */
+export const FICHIER_EXCEPTIONS = 'dehors/exceptions.json';
 
 /** Les fichiers du dehors et de l'histoire: clé du plan, chemin dans le dossier, schéma. */
 export const FICHIERS = {

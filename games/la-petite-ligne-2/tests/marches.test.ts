@@ -3,11 +3,12 @@
 import { describe, expect, it } from 'vitest';
 import { encodeRuns } from '../src/donnees/carte';
 import type { MapDef } from '../src/donnees/schemas/lieu';
+import { createRunHint, RUN_HINT } from '../src/interface/astuce-course';
 import { type Blockers, bodyCollides } from '../src/simulation/noyau/grille';
 import { walkStep } from '../src/simulation/noyau/deplacement';
 import { onStairs, stairFactor } from '../src/simulation/noyau/marches';
 import { STAIRS } from '../src/simulation/noyau/reglages-marches';
-import { gameContent } from './aides';
+import { gameContent, newSim } from './aides';
 
 const W = 80;
 const H = 40;
@@ -65,5 +66,29 @@ describe('marches', () => {
     if (aubrune === undefined) throw new Error('Aubrune absente');
     for (let k = 0; k < 500; k++)
       expect(stairFactor(aubrune.map, (k * 37) % 320, (k * 53) % 200)).toBe(1);
+  });
+
+  it('le rappel de la course ne compte pas les secondes passées dans des marches', () => {
+    const content = gameContent();
+    const sim = newSim(content);
+    const id = sim.world.common.place;
+    const place = content.places[id];
+    if (place === undefined) throw new Error('lieu absent');
+    const stepped = { ...place, map: { ...place.map, ...map } };
+    const hint = createRunHint({ ...content, places: { ...content.places, [id]: stepped } }, null);
+    const { body } = sim.world.players[0];
+    /** Marche `seconds` à la ligne `y`; vrai si le rappel est venu. */
+    const walk = (y: number, seconds: number): boolean => {
+      Object.assign(body, { x: 42, y, speed: movement.walkSpeed });
+      let shown = false;
+      for (let k = 0; k < seconds * 60; k++)
+        shown = hint.frame(1 / 60, sim.world, 0, false) || shown;
+      return shown;
+    };
+    expect(walk(FOOT + 2, RUN_HINT.walkSeconds - 2)).toBe(false);
+    // Un long escalier: rien ne s'ajoute, rien ne s'efface.
+    expect(walk((TOP + FOOT) / 2, RUN_HINT.walkSeconds * 2)).toBe(false);
+    expect(walk(TOP - 2, 1)).toBe(false);
+    expect(walk(TOP - 2, 1.1)).toBe(true);
   });
 });

@@ -10,6 +10,10 @@
  *   {"op": "retirer", "dans": "halte", "id": "halte-tonneau"}
  *   {"op": "poser-ensemble", "dans": "marthe", "ensemble": "coin-cuisine", "prefixe": "marthe-cuisine", "mur": "nord", "le_long": 3.5, "pourquoi": "..."}
  *
+ * Dehors, `deplacer` et `retirer` trouvent aussi un arbre du plan (`dehors/nature.json`, `arbres`).
+ * Un arbre n'a ni rotation ni condition de présence. Un arbre neuf se pose par `planter`:
+ *   {"op": "planter", "dans": "dehors", "arbre": {"id": "chene-pre", "type": "chene", "x": 12.5, "y": 8, "pourquoi": "..."}}
+ *
  * `dans` vaut `dehors` ou l'identifiant d'un intérieur. Le meuble posé a les champs de son fichier
  * (`dehors/mobilier.json` ou `interieurs/<id>.json`): son « pourquoi » est donc obligatoire.
  * `poser-ensemble` déplie un ensemble (`donnees-src/ensembles/<id>.json`, `ensembles.ts`) en
@@ -20,10 +24,12 @@ import * as v from 'valibot';
 import { deplierEnsemble, fautesEnsemble, MURS, poseContreMur } from './ensembles.ts';
 import { arrondi } from './geometrie.ts';
 import {
+  ArbreSchema,
   ErreurPlan,
   MeubleDehorsSchema,
   MeubleInterieurSchema,
   validerFichier,
+  type Arbre,
   type MeubleDehors,
   type MeubleInterieur,
   type PlanSource,
@@ -44,6 +50,14 @@ const OperationSchema = v.variant('op', [
     /** Le meuble entier, tel qu'il s'écrit dans son fichier (validé selon `dans`). */
     meuble: v.record(v.string(), v.unknown()),
     /** Identifiant du meuble après lequel l'insérer; à la fin de la liste sinon. */
+    apres: v.exactOptional(v.string()),
+  }),
+  v.strictObject({
+    op: v.literal('planter'),
+    dans: v.literal(DEHORS),
+    /** L'arbre entier, tel qu'il s'écrit dans `dehors/nature.json`. */
+    arbre: v.record(v.string(), v.unknown()),
+    /** Identifiant de l'arbre après lequel l'insérer; à la fin de la liste sinon. */
     apres: v.exactOptional(v.string()),
   }),
   v.strictObject({
@@ -178,6 +192,8 @@ function appliquerUne<T extends Meuble>(
       const m = trouver(op.id);
       return bouger(meubles, op.id, { x: m.x, y: m.y, rotation: op.rotation });
     }
+    case 'planter':
+      return refuser('un arbre s’écrit avec les arbres du plan');
     case 'poser-ensemble':
       // Déplié en « poser » avant d'arriver ici (`appliquerOperations`).
       return refuser('ensemble non déplié');
@@ -191,6 +207,32 @@ function appliquerUne<T extends Meuble>(
       return meubles.filter((m) => m.id !== op.id);
     }
   }
+}
+
+/** Ce qu'un arbre du plan ne sait pas porter, ou `null` si l'opération peut s'écrire. */
+export function refusArbre(op: {
+  readonly op: string;
+  readonly quand?: string | undefined;
+}): string | null {
+  if (op.op === 'tourner') return 'c’est un arbre: il ne se tourne pas (le plan n’a pas ce champ)';
+  if (op.quand !== undefined)
+    return 'c’est un arbre: il n’a pas de condition de présence (« quand »)';
+  return null;
+}
+
+/** La même opération sur un arbre du plan. */
+function appliquerArbre(
+  arbres: readonly Arbre[],
+  op: Extract<Operation, { op: 'deplacer' | 'tourner' | 'retirer' }>,
+  refuser: (faute: string) => never,
+): Arbre[] {
+  const refus = refusArbre(op);
+  if (refus !== null) return refuser(`« ${op.id} »: ${refus}`);
+  if (op.op !== 'deplacer') return arbres.filter((a) => a.id !== op.id);
+  const { x, y, pourquoi } = op;
+  return arbres.map((a) =>
+    a.id === op.id ? { ...a, x, y, ...(pourquoi === undefined ? {} : { pourquoi }) } : a,
+  );
 }
 
 type PoserEnsemble = Extract<Operation, { op: 'poser-ensemble' }>;
@@ -258,6 +300,25 @@ export function appliquerOperations(
       throw new ErreurPlan([`${titre}: ${faute}`]);
     };
     if (op.dans === DEHORS) {
+      const { arbres } = next.nature;
+      if (op.op === 'planter') {
+        const arbre = validerFichier(ArbreSchema, op.arbre, titre);
+        const pris = [...arbres, ...next.mobilier.meubles].some((o) => o.id === arbre.id);
+        if (pris) refuser(`« ${arbre.id} » existe déjà dehors`);
+        const rang = arbres.findIndex((a) => a.id === op.apres);
+        if (op.apres !== undefined && rang < 0) refuser(`aucun arbre « ${op.apres} »`);
+        const suite = arbres.toSpliced(rang < 0 ? arbres.length : rang + 1, 0, arbre);
+        next = { ...next, nature: { ...next.nature, arbres: suite } };
+        return;
+      }
+      if (
+        (op.op === 'deplacer' || op.op === 'tourner' || op.op === 'retirer') &&
+        arbres.some((a) => a.id === op.id)
+      ) {
+        const suite = appliquerArbre(arbres, op, refuser);
+        next = { ...next, nature: { ...next.nature, arbres: suite } };
+        return;
+      }
       const meuble =
         op.op === 'poser' ? validerFichier(MeubleDehorsSchema, op.meuble, titre) : undefined;
       const meubles = appliquerUne(next.mobilier.meubles, op, meuble, refuser);

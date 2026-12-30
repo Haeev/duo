@@ -15,7 +15,7 @@ import {
   TextSchema,
 } from './communs';
 import { ITEM_FAMILIES } from './objets';
-import { ConditionSchema } from './regles';
+import { ConditionSchema, FactKeySchema } from './regles';
 import { SeasonSchema, WeekdaySchema } from './temps';
 
 /** Prix en centimes, multiple de 10 centimes, 0,10 € au moins. */
@@ -151,6 +151,21 @@ export const ShopSchema = v.strictObject({
   dailyBuyCap: v.exactOptional(v.pipe(CentsSchema, v.minValue(10))),
   /** Candidats au besoin du jour (payé plus cher, cahier 4.6). Absent: les objets de `buys`. */
   dailyNeeds: v.exactOptional(v.pipe(v.array(ItemIdSchema), v.minLength(1))),
+  /**
+   * Précisions par candidat de `dailyNeeds`: ses saisons (absent: toutes), le fait qui le fait entrer
+   * au tour le lendemain (`after`), et ce que le commerçant en dit à la fin d'une conversation.
+   */
+  needRules: v.exactOptional(
+    v.record(
+      // Pas `ItemIdSchema`: la règle des réserves lit déjà ces objets dans `dailyNeeds`, exigé au chargement.
+      IdSchema,
+      v.strictObject({
+        seasons: v.exactOptional(v.pipe(v.array(SeasonSchema), v.minLength(1), v.maxLength(4))),
+        after: v.exactOptional(FactKeySchema),
+        says: v.exactOptional(TextSchema),
+      }),
+    ),
+  ),
   /** Bonus d'amitié sur les rachats: à partir de `hearts` cœurs du joueur, prix multiplié par `factor`. */
   friendship: v.exactOptional(
     v.array(

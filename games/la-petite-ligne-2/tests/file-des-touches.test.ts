@@ -261,3 +261,11 @@ it('JG04: le journal des touches est branché dans le jeu', () => {
   const call = /createControls\(\{([\s\S]*?)\n\}\);/.exec(main)?.[1] ?? '';
   expect(call).toMatch(/^\s*journal: createPressJournal\(duo\.input,/m);
 });
+
+it('JK03: le jeu dit au journal quand une porte ou la nuit change la vue', () => {
+  // Facultatif aussi: sans lui, une action tapée dans le fondu se rejouerait à la lumière.
+  const main = readFileSync(new URL('../src/main.ts', import.meta.url), 'utf8');
+  const call = /createPressJournal\(([\s\S]*?)\),\n/.exec(main)?.[1] ?? '';
+  expect(call).toMatch(/passing: \(\) => renderer\?\.passing\(\) \?\? false/);
+  expect(main).toMatch(/veiled: \(\) => renderer\?\.blind\(\) \?\? false/);
+});

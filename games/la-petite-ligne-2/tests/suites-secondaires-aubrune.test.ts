@@ -473,6 +473,37 @@ describe('écriture des suites secondaires d’Aubrune', () => {
     expect(passed(sim, Q)).toContain('truite');
   });
 
+  it('« La guerre de la soupe » en hiver: Achille donne la truite dès le premier jour', () => {
+    const Q = 'la-guerre-de-la-soupe';
+    const sim = aubrune(Q);
+    talk(sim, 0, 'odette', 'colette');
+    talk(sim, 1, 'colette', 'meres');
+    carry(sim, 0, {});
+    carry(sim, 1, {});
+    // Le premier hiver, le jour même où l'étape s'ouvre: la truite n'y mord jamais.
+    sim.world.common.day = 45;
+    remember(contextOf(sim), 'aubrune.soupe.truite', 'ouvert', 'duo');
+    expect(talk(sim, 1, 'colette')[0]).toBe('colette-truite-patience#n1-hiver');
+    const later = talk(sim, 0, 'achille', 'plus-tard');
+    expect(later[0]).toBe('achille-truite-secours#n1-hiver');
+    expect(later).toContain('achille-truite-secours#plus-tard-1');
+    expect(talk(sim, 0, 'achille', 'prendre')).toContain('achille-truite-secours#merci');
+    expect(held(sim, 0, 'truite')).toBe(true);
+    // Ni soleil, ni pluie, ni ciel gris dans ce qu'on y lit l'hiver.
+    for (const [id, nodes] of [
+      ['colette-truite-patience', ['n1-hiver', 'n2']],
+      ['achille-truite-secours', ['n1-hiver', 'choix', 'plus-tard-1', 'merci']],
+    ] as const) {
+      const dialogue = sim.content.places.aubrune?.dialogues.find((d) => d.id === id);
+      for (const node of nodes)
+        expect(JSON.stringify(dialogue?.nodes[node]), `${id}#${node}`).not.toMatch(
+          /soleil|pluie|ciel/,
+        );
+    }
+    expect(talk(sim, 0, 'colette')[0]).toBe('colette-truite-merci#a1');
+    expect(passed(sim, Q)).toContain('truite');
+  });
+
   it('« La Baronne »: l’heure, l’appât, la touche à deux, la décision', () => {
     const Q = 'la-baronne';
     const sim = aubrune(Q);

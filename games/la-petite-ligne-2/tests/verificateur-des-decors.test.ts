@@ -1,6 +1,6 @@
 // P02: le vérificateur des décors ne dit « 0 erreur » que s'il a lu des modèles, et une culture ne cite
 // que ceux de sa chaîne. On lance le vrai script, sans les volumes (moins d'une seconde), sur une copie du manifeste.
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import {
   copyFileSync,
   existsSync,
@@ -400,6 +400,82 @@ exec /bin/cp "$@"
     expect(lance('objets/construire.sh', essai).stderr).toContain('CONSTRUCTION objets: échec');
     expect(existsSync(verrou)).toBe(false);
   });
+
+  const verrouDe = (essai: { paquet: string }): string =>
+    path.join(essai.paquet, 'assets-src', '.construction-en-cours');
+
+  it('GN07: tuée net, la construction suivante remet d’abord les fichiers, même d’une autre chaîne', () => {
+    // Le script lui-même est tué (SIGKILL) quand ses sorties sont à moitié écrites.
+    const essai = atelierQuiEchoue('kill -KILL $PPID; sleep 0.1');
+    const avant = fichiers(essai.paquet);
+    lance('decors/tramway-ville/construire.sh', essai);
+    expect(fichiers(essai.paquet)).not.toEqual(avant);
+    expect(existsSync(verrouDe(essai))).toBe(true);
+    // Une autre chaîne, dont la construction réussit sans rien écrire.
+    const bin = path.join(path.dirname(path.dirname(essai.paquet)), 'bin', 'duo-python');
+    writeFileSync(bin, '#!/bin/bash\necho "OBJETS faits"\n', { mode: 0o755 });
+    const suite = lance('objets/construire.sh', essai);
+    expect(suite.stderr).toMatch(/tramway-ville.*tuée net.*fichiers d'avant sont remis/);
+    expect(fichiers(essai.paquet)).toEqual(avant);
+    expect(existsSync(verrouDe(essai))).toBe(false);
+  });
+
+  it('GN07: tuée net et sa sauvegarde perdue: toute construction refuse, chaque fois, en disant quoi faire', () => {
+    const essai = atelierQuiEchoue('kill -KILL $PPID; sleep 0.1');
+    lance('decors/tramway-ville/construire.sh', essai);
+    const atelier = readFileSync(path.join(verrouDe(essai), 'atelier'), 'utf8').trim();
+    rmSync(atelier, { recursive: true });
+    for (const script of ['objets/construire.sh', 'decors/tramway-ville/construire.sh']) {
+      const refus = lance(script, essai);
+      expect(refus.status, script).toBe(1);
+      expect(refus.stderr, script).toMatch(/à moitié écrits.*git status.*efface/s);
+    }
+  });
+
+  it('GN07: deux constructions reprennent un verrou mort ensemble: une seule passe', async () => {
+    const essai = atelierQuiEchoue('echo passée >> "$(dirname "$0")/passees"; sleep 0.6; exit 1');
+    mkdirSync(verrouDe(essai));
+    writeFileSync(path.join(verrouDe(essai), 'pid'), '999999999 personnages\n');
+    const script = path.join(essai.paquet, 'assets-src', 'objets/construire.sh');
+    const codes = await Promise.all(
+      Array.from(
+        { length: 6 },
+        () =>
+          new Promise<string>((fini) => {
+            const enfant = spawn('bash', [script], { env: essai.env });
+            let dit = '';
+            enfant.stderr.on('data', (morceau: Buffer) => (dit += morceau.toString()));
+            enfant.on('close', () => {
+              fini(dit);
+            });
+          }),
+      ),
+    );
+    expect(codes.filter((dit) => dit.includes('échec'))).toHaveLength(1);
+    expect(codes.filter((dit) => dit.includes('autre construction'))).toHaveLength(5);
+    const passees = path.join(path.dirname(path.dirname(essai.paquet)), 'bin', 'passees');
+    expect(readFileSync(passees, 'utf8')).toBe('passée\n');
+  });
+
+  it.each(['INT', 'TERM'])(
+    'GN07: interrompue par %s pendant la mise en forme, elle remet aussi les fichiers et le dit',
+    (signal) => {
+      const essai = atelierQuiEchoue('echo "CATALOGUE fait"; exit 0');
+      const bin = path.join(path.dirname(path.dirname(essai.paquet)), 'bin', 'pnpm');
+      // `pnpm` est lancé dans un sous-shell: le script est le parent de son parent.
+      const parent = '$(ps -o ppid= -p $PPID | tr -d " ")';
+      writeFileSync(
+        bin,
+        `#!/bin/bash\nfor p in $PPID ${parent}; do case "$(ps -o args= -p $p)" in *construire.sh*) kill -${signal} $p ;; esac; done\nsleep 0.1\n`,
+        { mode: 0o755 },
+      );
+      const avant = fichiers(essai.paquet);
+      const { status, stderr } = lance('personnages/construire.sh', essai);
+      expect(status).toBe(130);
+      expect(fichiers(essai.paquet)).toEqual(avant);
+      expect(stderr).toMatch(/interrompue.*fichiers d'avant sont remis/);
+    },
+  );
 
   it('un contrôle qui échoue après une construction réussie: les fichiers neufs restent, et il le dit', () => {
     const essai = atelierQuiEchoue('echo "OBJETS faits"; exit 0');

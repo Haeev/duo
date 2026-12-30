@@ -41,7 +41,8 @@
   // Niveaux (étoiles): le dernier dont "when" est vrai se joue; le premier est sans condition.
   // "minPatience": seuls viennent les clients au moins aussi patients (s): 45, personne de
   // difficile; 30, tout le monde. Il faut au moins autant de types admis que de couverts.
-  // Facultatif, pour un niveau plus chargé: "start" (ce que crie le patron à l'ouverture), "card"
+  // Facultatif, pour un niveau plus chargé: "prime" (centimes, quand il est réussi), "start" (ce que
+  // crie le patron à l'ouverture, après "hello" ou le mot du créneau), "card"
   // (une ligne sous l'ardoise: pourquoi ce niveau est différent, une cuisson plus longue par exemple), "imposed"
   // (un plat de "impose" en plus à l'ardoise), "pace" { "every", "atLeast", "tail", "wave" } (écart
   // entre deux arrivées, le plus court, la fin sans arrivée, combien poussent la porte d'entrée de
@@ -49,6 +50,10 @@
   // du même plat d'un geste), "rush" (la salle relance un ticket), "help" { "tables", "dishes",
   // "garnishes", "orders" } (un coup de main du patron toutes les tant de secondes).
   "levels": [{ "stars": 1, "when": [], "clients": 8, "covers": 1, "dishes": 2, "minPatience": 45 }],
+  // À partir de combien d'étoiles la consigne dit les tours de main ("batch", "rush"), et patience
+  // d'un client dont le type a disparu des fiches (s).
+  "tricks": 3,
+  "patience": 45,
   // Pourboire d'une table servie (centimes), et petit bonus par tranche de clients sans attente.
   "tip": { "min": 20, "max": 100 },
   "calm": { "every": 5, "cents": 50 },
@@ -68,6 +73,6 @@
     "ready": ["C'est prêt !"],
     "half": "On change de poste !",
     "end": "On ferme !",
-    // Facultatif: "imposed", "lost", "bell" (l'assiette oubliée), "toast", chacun une liste.
+    // Facultatif: "hello" (« Midi ! », devant l'annonce d'un niveau), "imposed", "lost", "bell" (l'assiette oubliée), "toast", chacun une liste.
   },
 }

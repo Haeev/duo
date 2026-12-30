@@ -34,7 +34,7 @@ export const majTextes = {
     fr`Le téléchargement de la mise à jour ${de(game)} vers ${version} n'a pas abouti. Réessaie dans un moment.`,
   /** Plus rien ne venait depuis trente secondes. */
   lente: (game: string, version: string): string =>
-    fr`La connexion à Internet est trop lente : le téléchargement de la mise à jour ${de(game)} vers ${version} s'est arrêté. Duo le reprendra où il en est.`,
+    fr`La connexion à Internet est trop lente : le téléchargement de la mise à jour ${de(game)} vers ${version} s'est arrêté. Duo réessaiera.`,
   echecPourquoi: (
     game: string,
     version: string,

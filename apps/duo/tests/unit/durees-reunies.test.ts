@@ -106,26 +106,36 @@ describe('en face d’un Duo 0.4.0, dans les deux places', () => {
   });
 });
 
-it('20 000 paires au hasard: ni l’ordre ni une fusion de plus ne changent rien', () => {
-  let seed = 7;
-  const next = (max: number): number => {
-    seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
-    return Math.floor((seed / 2_147_483_648) * max);
-  };
-  const pick = <T>(items: readonly T[]): T => items[next(items.length)] as T;
-  const random = (): HistoryEntry => {
-    const make = next(3) === 0 ? old : entry;
-    return make({
-      durationMs: at(3) + next(150) * SECOND,
-      reason: pick(['stopped', 'disconnect-stop', 'guest-gone', 'crash', 'end']),
-      endedAt: `2026-12-29T20:0${String(next(10))}:00.000Z`,
-      progress: pick([null, 0.3, 0.4]),
-      outcome: pick([null, 'success', 'failure']),
-      stats: Array.from({ length: next(3) }, () => ({
-        label: 'Jours vécus',
-        value: String(next(12)),
-      })),
-    });
-  };
-  for (let turn = 0; turn < 20_000; turn += 1) together(random(), random());
-});
+/** Une seule suite de 20 000 paires, en quatre parts: chacune finit sur la graine de la suivante. */
+it.each([
+  [7, 541_670_912],
+  [541_670_912, 1_915_486_208],
+  [1_915_486_208, 626_448_128],
+  [626_448_128, 1_708_383_488],
+])(
+  '5 000 paires au hasard, graine %i: ni l’ordre ni une fusion de plus ne changent rien',
+  (from, to) => {
+    let seed = from;
+    const next = (max: number): number => {
+      seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+      return Math.floor((seed / 2_147_483_648) * max);
+    };
+    const pick = <T>(items: readonly T[]): T => items[next(items.length)] as T;
+    const random = (): HistoryEntry => {
+      const make = next(3) === 0 ? old : entry;
+      return make({
+        durationMs: at(3) + next(150) * SECOND,
+        reason: pick(['stopped', 'disconnect-stop', 'guest-gone', 'crash', 'end']),
+        endedAt: `2026-12-29T20:0${String(next(10))}:00.000Z`,
+        progress: pick([null, 0.3, 0.4]),
+        outcome: pick([null, 'success', 'failure']),
+        stats: Array.from({ length: next(3) }, () => ({
+          label: 'Jours vécus',
+          value: String(next(12)),
+        })),
+      });
+    };
+    for (let turn = 0; turn < 5000; turn += 1) together(random(), random());
+    expect(seed).toBe(to);
+  },
+);
