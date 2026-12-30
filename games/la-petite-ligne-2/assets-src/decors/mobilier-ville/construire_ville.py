@@ -2,7 +2,8 @@
 
     duo-python construire_ville.py --sortie <assets/commun/decors> --meubles <donnees/commun/meubles>
 
-Un GLB (`ville-mobilier.glb`): un nœud racine par modèle, nommé par son identifiant, une primitive
+Un GLB (`ville-mobilier.glb`, lu à l'arrivée en ville), et un par `fichier` donné à un modèle
+(`commun-voie.glb`: ce qu'Aubrune pose aussi, donc lu au lancement): un nœud racine par modèle, nommé par son identifiant, une primitive
 par matériau (noms de la table `materials` du manifeste, jamais de nouveau nom ici), teinte dans
 `COLOR_0`, normales imposées. Le manifeste commun `decors.json` reçoit les entrées de cette chaîne
 (`source: "mobilier-ville"`); celles des autres chaînes, la table `materials` et les cultures
@@ -54,7 +55,7 @@ def main():
     teintes = Teintes(gabarits["teintes"])
     bpy.context.preferences.filepaths.save_version = 0
     vider()
-    objets, fiches, erreurs = [], {}, 0
+    par_fichier, fiches, erreurs = {}, {}, 0
     for e in gabarits["modeles"]:
         if e["sorte"] not in SORTES:
             raise SystemExit(f"{e['id']}: sorte inconnue « {e['sorte']} »")
@@ -77,9 +78,10 @@ def main():
         erreurs += bool(fautes)
         taille = {"w": round(float(haut[0] - bas[0]), 3), "d": round(float(haut[2] - bas[2]), 3), "h": round(float(haut[1]), 3)}
         print(f"VILLE {e['id']:<22} {s.triangles:>5} tri (budget {e['budget']})  {taille}  {etat}")
-        objets.append(objet(s, e["id"]))
+        fichier = e.get("fichier", FICHIER)
+        par_fichier.setdefault(fichier, []).append(objet(s, e["id"]))
         fiche = {
-            "file": f"{FICHIER}.glb",
+            "file": f"{fichier}.glb",
             "family": "mobilier",
             "source": SOURCE,
             "triangles": s.triangles,
@@ -91,8 +93,10 @@ def main():
             **notice,
         }
         fiches[e["id"]] = fiche
-    exporter(objets, os.path.join(sortie, f"{FICHIER}.glb"))
-    print(f"FICHIER {FICHIER}.glb: {len(objets)} modèles, {os.path.getsize(os.path.join(sortie, FICHIER + '.glb')) // 1024} Ko")
+    for fichier, objets in par_fichier.items():
+        glb = os.path.join(sortie, f"{fichier}.glb")
+        exporter(objets, glb)
+        print(f"FICHIER {fichier}.glb: {len(objets)} modèles, {os.path.getsize(glb) // 1024} Ko")
     for ident in [i for i, m in manifeste["models"].items() if m.get("source") == SOURCE]:
         del manifeste["models"][ident]
     for ident, fiche in fiches.items():

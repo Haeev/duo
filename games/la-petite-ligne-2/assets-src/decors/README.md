@@ -25,6 +25,10 @@ Toutes les constructions passent par `assets-src/construire-ou-arreter.sh`: si l
 
 Un modèle ne passe ici que si deux lieux au moins le montrent. Un modèle d'un seul lieu reste dans la chaîne de ce lieu.
 
+### Un modèle qu'un seul lieu montre, ou plusieurs
+
+Les fichiers `ville-*` ne se lisent qu'à l'arrivée à Hautefonte (`decors` de `donnees-src/lieux/hautefonte/lot.json`, ADR 0029). Un seul de leurs modèles montré ailleurs arrête la fabrication, qui nomme le modèle et la fiche. À faire alors: donner au modèle un fichier commun, sans changer sa forme (`fichier = "commun-voie"` dans `mobilier-ville/mobilier-ville.toml`, comme le heurtoir et les traverses). Un fichier commun se lit au lancement: n'y mettre que ce qui sert à plusieurs lieux.
+
 ### Numéro de pièce: rien à faire
 
 Le trait entre deux décors voisins et la teinte d'un buisson viennent d'un numéro propre à chaque **modèle** (`pieceOf`, `src/rendu/lieu/numeros-de-piece.ts`):
