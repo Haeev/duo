@@ -5,13 +5,22 @@ import { fileURLToPath } from 'node:url';
 import { createRandom } from '@duo/sdk/sim';
 import { describe, expect, it } from 'vitest';
 import { loadContent } from '../src/donnees/charger';
-import { DATA_SCHEMA, type WorldState } from '../src/etat/monde';
+import { DATA_SCHEMA, type ReadonlyWorld, type WorldState } from '../src/etat/monde';
 import type { Fact } from '../src/etat/progression';
+import { createHost } from '../src/reseau/hote';
+import { createGuest } from '../src/reseau/invite';
 import { byteLength } from '../src/reseau/tranches';
 import { packFacts, unpackFacts } from '../src/sauvegarde/faits';
 import { restoreWorld, snapshotOf } from '../src/sauvegarde/sauvegarde';
+import { heardKey, onceKey } from '../src/simulation/dialogues/conversation';
+import { createSim, type Sim } from '../src/simulation/noyau/pas';
+import { concludingStory, type ToldStory } from '../src/simulation/quetes/recits';
+import { remember } from '../src/simulation/regles/memoire';
 import { gameContent, gameDataFiles, MEMBERS } from './aides';
+import { AUBRUNE, afterStory, aubruneContent, placeOf } from './aides-fetes';
+import { contextOf } from './aides-l3';
 import { playedPlaces, worstProgress } from './aides-progression';
+import { createVirtualLink, memoryLog } from './aides-reseau';
 import { livedWorld, referenceSave } from './aides-sauvegarde';
 
 const content = loadContent(gameDataFiles());
@@ -143,10 +152,79 @@ describe('les vieilles parties, rouvertes puis réécrites', () => {
     expect(byteLength(data)).toBeLessThan(byteLength(longForm(world, content)));
   });
 
+  it.each(saves)(
+    '%s: écrite compacte, rouverte et réécrite, le même fichier',
+    (_, version, read) => {
+      const written = (world: WorldState): string =>
+        JSON.stringify(snapshotOf(world, content).data);
+      const first = written(reopen(content, version, read()));
+      expect(first).toContain('"facts":');
+      // Deux allers et retours: rien ne dérive, au caractère près.
+      const second = written(reopen(content, DATA_SCHEMA, JSON.parse(first)));
+      const third = written(reopen(content, DATA_SCHEMA, JSON.parse(second)));
+      expect(second).toBe(first);
+      expect(third).toBe(first);
+    },
+  );
+
   it.each([1, 2, 3])('la référence de la version %s: même monde, à l’octet près', (version) => {
     const trial = gameContent();
     const world = reopen(trial, version, referenceSave(version).data);
     const back = reopen(trial, DATA_SCHEMA, viaJson(snapshotOf(world, trial).data));
     expect(canonical(back)).toBe(canonical(world));
+  });
+});
+
+describe('deux conversations du même jour, dans leur ordre', () => {
+  const town = aubruneContent();
+  const dialogues = placeOf(town).dialogues;
+  const talk = (id: string): ToldStory => ({
+    ...{ kind: 'talk', id, place: AUBRUNE, quest: 'la-minute-d-ecart', step: 'confidence' },
+    ...{ title: '', heard: [true, false] },
+  });
+  // L'une se dit une seule fois, l'autre se répète: leurs faits n'ont pas le même début de clé.
+  const once = dialogues.find((d) => d.once !== null && d.villager === 'colette');
+  const often = dialogues.find((d) => d.once === null && d.villager === 'firmin');
+
+  it.each([
+    ['l’une puis l’autre', false],
+    ['l’autre puis l’une', true],
+  ])('%s: l’hôte, l’invité et la partie reprise en disent autant', (_, swapped) => {
+    if (once === undefined || often === undefined) throw new Error('conversations absentes');
+    const pair = swapped ? [often, once] : [once, often];
+    const sim = afterStory(town, []);
+    const keyOf = (d: typeof once): string =>
+      d.once === null ? heardKey(AUBRUNE, d, 0) : onceKey(AUBRUNE, d, 0);
+    for (const d of pair) Reflect.deleteProperty(sim.world.progress.memory, keyOf(d));
+    for (const d of pair) remember(contextOf(sim), keyOf(d), true, 0);
+    const step = Object.values(placeOf(town).quests)
+      .flatMap((q) => q.chapters.flatMap((c) => c.steps))
+      .find((one) => one.id === 'confidence');
+    if (step === undefined) throw new Error('étape');
+    const last = (world: ReadonlyWorld): string | undefined =>
+      concludingStory(world, town, step, [talk(once.id), talk(often.id)])?.id;
+    const order = (world: ReadonlyWorld | null): string[] =>
+      Object.keys(world?.progress.memory ?? {});
+    /** Ce que l'invité tient, une fois l'état complet reçu. */
+    const guestOf = (host: Sim): ReadonlyWorld => {
+      let now = 0;
+      const link = createVirtualLink({ latencyMs: 20, jitterMs: 0, lossPercent: 0 }, 3, () => now);
+      const sender = createHost(host, link.host, memoryLog(), 0);
+      const guest = createGuest(town, link.guest, MEMBERS[1].id, { now: () => now });
+      sender.sendAll();
+      now += 100;
+      link.deliver(now);
+      const world = guest.world();
+      if (world === null) throw new Error('invité sans état');
+      return world;
+    };
+    expect(last(sim.world)).toBe(pair[1]?.id);
+    expect(last(guestOf(sim))).toBe(pair[1]?.id);
+    const world = reopen(town, DATA_SCHEMA, viaJson(snapshotOf(sim.world, town).data));
+    expect(order(world)).toEqual(order(sim.world));
+    expect(last(world)).toBe(pair[1]?.id);
+    const resumed = guestOf(createSim(town, world));
+    expect(order(resumed)).toEqual(order(world));
+    expect(last(resumed)).toBe(pair[1]?.id);
   });
 });
