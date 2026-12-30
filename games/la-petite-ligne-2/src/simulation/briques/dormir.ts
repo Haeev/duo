@@ -12,7 +12,7 @@ import type { SimContext } from '../noyau/systemes';
 import { recall } from '../regles/memoire';
 import { alarmPending } from '../scenes/reveil';
 import { freeSeat, nearestFreeSeat, postureOf, settle } from './postures';
-import { noteLying, sayNightWaits } from './reveil';
+import { feastStillRead, noteLying, sayNightWaits } from './reveil';
 import { heldInDeco } from './tenu';
 import type { BrickBehaviour } from './types';
 
@@ -66,6 +66,8 @@ export function sleepThroughNight(sim: SimContext): void {
   if (second === null) return;
   // Un réveil se propose et personne n'a répondu: la nuit attend la réponse (brique `alarm`).
   if (alarmPending(sim)) return;
+  // Une fête n'est pas finie: l'avis se lit d'abord. Rien n'interdit de dormir.
+  if (feastStillRead(sim)) return;
   // Sommeil du lit, faim et hygiène en baisse (cahier 4.4, lot L3). Une fois par nuit: qui se recouche
   // après le réveil d'une scène de 5 h 12 ne paie pas la nuit deux fois.
   const paid =

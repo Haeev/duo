@@ -174,6 +174,9 @@ interface Presence {
   nearby: number;
   /** Dernier pas où quelqu'un faisait le geste demandé. */
   gesture: number;
+  /** Dernier pas où une partie de l'attente a été gagnée ou perdue, et combien l'étaient. */
+  progress: number;
+  done: number;
   /** L'attente (`run.since`) où une arrivée au point a déjà compté; `null`: aucune. */
   arrived: number | null;
   /** Temps de retour (s) laissé en plus à qui revient d'une autre scène (`walkBack`). */
@@ -188,6 +191,8 @@ function presenceOf(look: Look, run: SceneRun): Presence {
     here: look.world.tick,
     nearby: look.world.tick,
     gesture: look.world.tick,
+    progress: look.world.tick,
+    done: run.parts.filter(Boolean).length,
     arrived: null,
     walk: 0,
   };
@@ -237,6 +242,8 @@ export function notePresence(look: Look, def: SceneDef, run: SceneRun): void {
     peopleThere(look, run, beat) > 0 ||
     ([0, 1] as const).some((p) => onStage(look, def, run, p));
   const seen = presenceOf(look, run);
+  const done = run.parts.filter(Boolean).length;
+  if (done !== seen.done) Object.assign(seen, { done, progress: look.world.tick });
   if (here) Object.assign(seen, { here: look.world.tick, walk: 0 });
   if (here || ([0, 1] as const).some((p) => whereItBegan(look, def, p)))
     seen.nearby = look.world.tick;
@@ -254,6 +261,11 @@ export function idleFor(look: Look, run: SceneRun): number {
 /** Depuis combien de temps (s) personne n'essaie le geste demandé, même sur place. */
 export function untriedFor(look: Look, run: SceneRun): number {
   return since(look, run, presenceOf(look, run).gesture);
+}
+
+/** Depuis combien de temps (s) cette attente demande ses gestes sans qu'aucun n'aboutisse. */
+export function strugglingFor(look: Look, run: SceneRun): number {
+  return since(look, run, presenceOf(look, run).progress);
 }
 
 /**
@@ -364,10 +376,26 @@ function ready(look: Place, run: Called, parts: readonly Part[], player: PlayerI
   );
 }
 
+/** Ses heures sont-elles finies depuis plus de `onStageMinutes`, la borne de toute attente ? */
+export function sceneIsStale(look: Place, def: SceneDef): boolean {
+  return minutesPast(look, def) > SCENE_WAITING.onStageMinutes;
+}
+
+/**
+ * Rangée, et son attente finie (`waitsUntil`), souvent d'un coup: la nuit dormie. Elle ne reprendra
+ * plus: l'appeler donnerait une heure de la veille.
+ */
+function waitedTooLong(look: Place, def: SceneDef, run: Pick<Called, 'id' | 'place'>): boolean {
+  const shelved = look.world.common.story?.paused?.some(
+    (r) => r.id === run.id && r.place === run.place,
+  );
+  return shelved === true && sceneIsStale(look, def);
+}
+
 /** Le dernier appel de cette attente court-il ? Le même pour les deux: qui est sur place la retient. */
 export function lastCallRuns(look: Place, def: SceneDef, run: Called): boolean {
   const beat = awaitOf(def, run);
-  if (beat === null || !canMiss(def, run)) return false;
+  if (beat === null || !canMiss(def, run) || waitedTooLong(look, def, run)) return false;
   const { onStageMinutes, nearbyMinutes, warningMinutes } = SCENE_WAITING;
   const here =
     peopleThere(look, run, beat) > 0 || ([0, 1] as const).some((p) => onStage(look, def, run, p));
@@ -529,7 +557,10 @@ export function castStays(look: Place, def: SceneDef, run: SceneRun, villager: s
   return v !== undefined && v.life?.pose !== 'walk' && nearStage(look, def, run, v.body);
 }
 
-/** Scènes rangées dont le dernier appel court. Chez l'hôte seul: l'invité ne reçoit que celles-là. */
+/**
+ * Scènes rangées dont le dernier appel court. Chez l'hôte seul : son début renvoie la tranche
+ * « commun ». L'invité reçoit toutes les scènes rangées et calcule l'appel lui-même.
+ */
 const calling = new WeakSet<SceneRun>();
 
 export function isCalling(run: SceneRun): boolean {
@@ -571,6 +602,9 @@ export function missedItsHour(
   if (!canMiss(def, run)) return null;
   const late = minutesLate(look, def);
   if (late === 0 || inGesture(def, run)) return null;
+  // La nuit dormie a sauté la fin de son attente: rien à attendre de plus.
+  const early = minutesSinceDawn(look.content, look.world.minutes) < SCENE_WAITING.onStageMinutes;
+  if (early && waitedTooLong(look, def, run)) return 'away';
   const seen = presenceOf(look, run);
   // À l'horloge seule: la fête s'arrête parfois avec l'heure, l'attente ne fait que commencer.
   const past = minutesPast(look, def);

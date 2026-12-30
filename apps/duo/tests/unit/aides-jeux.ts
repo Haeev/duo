@@ -62,6 +62,8 @@ export interface Online {
   /** Contenu du paquet, empreinte du catalogue accordée. */
   bytes: Buffer | null;
   version: string;
+  /** Réponse au paquet, à la place de l'ordinaire: `range` est l'en-tête de reprise. */
+  respond: ((bytes: Buffer, range: string | null) => Response) | null;
   downloads: number;
   searches: number;
 }
@@ -93,6 +95,7 @@ export async function makeLibrary(options: {
     sdk: '1.0',
     body: null,
     bytes: null,
+    respond: null,
     version: '1.1.0',
     downloads: 0,
     searches: 0,
@@ -121,12 +124,14 @@ export async function makeLibrary(options: {
       ...(options.downloadStallMs === undefined
         ? {}
         : { downloadStallMs: options.downloadStallMs }),
-      fetch: async (url) => {
+      fetch: async (url, { headers }) => {
         const catalogue = url.endsWith('.json');
         if (catalogue) online.searches += 1;
         else online.downloads += 1;
         if (!online.up) throw new Error('hors ligne');
         const bytes = online.bytes ?? (await readFile(packages.archive(online.version)));
+        if (!catalogue && online.respond !== null)
+          return online.respond(bytes, headers?.Range ?? null);
         if (!catalogue)
           return new Response(online.body?.() ?? new Uint8Array(bytes), { status: online.status });
         const game = {

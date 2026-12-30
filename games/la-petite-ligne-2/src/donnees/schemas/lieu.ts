@@ -25,8 +25,10 @@ import {
   FiniteSchema,
   IdSchema,
   IntSchema,
+  ItemIdSchema,
   LabelSchema,
   PointSchema,
+  PropIdSchema,
   RectSchema,
   TextSchema,
 } from './communs';
@@ -146,7 +148,7 @@ const QuarterSchema = v.picklist([0, 1, 2, 3]);
  */
 export const MapObjectSchema = v.strictObject({
   id: IdSchema,
-  type: IdSchema,
+  type: PropIdSchema,
   /** Centre de l'emprise (m). */
   x: FiniteSchema,
   y: FiniteSchema,
@@ -200,7 +202,7 @@ export type MapObject = v.InferOutput<typeof MapObjectSchema>;
 export const MapGroundSchema = v.strictObject({
   id: IdSchema,
   /** Objet (`commun/objets/<id>.json`); un sac se trouve ainsi. */
-  item: IdSchema,
+  item: ItemIdSchema,
   count: v.pipe(IntSchema, v.minValue(1), v.maxValue(99)),
   x: FiniteSchema,
   y: FiniteSchema,
