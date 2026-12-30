@@ -149,6 +149,10 @@ interface RameView {
   readonly handle: Object3D;
   /** Liseré du marchepied de la portière visée: il sort et rentre avec lui. */
   readonly rim: Mesh;
+  /** La caisse de chaque portière, dans l'ordre d'`eachDoor`. */
+  readonly doorCars: readonly Car[];
+  /** La caisse de cette portière, `null`: aucune rame à quai. */
+  rimCar: Car | null;
 }
 
 type WirePath = readonly (readonly [number, number, number])[];
@@ -402,6 +406,8 @@ export class TramLayer {
       phase: 'stopped',
       handle,
       rim,
+      doorCars: cars.flatMap((car, i) => (line.consist[i]?.doors ?? []).map(() => car)),
+      rimCar: null,
     };
   }
 
@@ -548,6 +554,10 @@ export class TramLayer {
       for (const view of this.views)
         for (const car of view.cars)
           if (car.key === id) car.fadable.apply(this.opacityOf(car, view), 0);
+    // À travers une caisse même à peine effacée, le liseré est un cadre vide: on ne le montre que devant
+    // une caisse pleine. L'effacement a déjà sa marge: le liseré ne clignote pas plus que lui.
+    for (const { rim, rimCar, shown } of this.views)
+      rim.visible = shown && rimCar !== null && this.occlusion.opacity(rimCar.key) >= 1;
   }
 
   /** Il ne pleut pas dans une caisse dont on voit l'intérieur; son toit suit la rame, par petits pas. */
@@ -595,8 +605,8 @@ export class TramLayer {
   private poseRim(view: RameView, pose: RamePose, player: Vec3 | undefined): void {
     const line = this.content.time.trams[this.place.def.id]?.lines[pose.line];
     const { rim } = view;
-    rim.visible = pose.phase === 'stopped';
-    if (line === undefined || !rim.visible) return;
+    view.rimCar = null;
+    if (line === undefined || pose.phase !== 'stopped') return;
     // À demi rentré, le marchepied garde son liseré au bord.
     const { doors } = pose.quay;
     const node = doors === 'left' ? 'marchepied-gauche' : 'marchepied-droite';
@@ -605,10 +615,11 @@ export class TramLayer {
     const back = course - Math.abs(view.cars[0]?.steps[doors]?.position.x ?? course);
     const { doorSide } = TRAMWAY;
     let best = Number.POSITIVE_INFINITY;
-    eachDoor(line, pose, doorSide, ({ x, y, nx, ny }) => {
+    eachDoor(line, pose, doorSide, ({ x, y, nx, ny }, index) => {
       const far = player === undefined ? 0 : Math.hypot(x - player.x, y - player.z);
       if (far >= best) return;
       best = far;
+      view.rimCar = view.doorCars[index] ?? null;
       const [ax, ay] = [x - nx * doorSide, y - ny * doorSide];
       rim.position.set(ax - nx * back, this.heightAt(ax, ay), ay - ny * back);
       rim.rotation.y = Math.atan2(-ny, nx);
