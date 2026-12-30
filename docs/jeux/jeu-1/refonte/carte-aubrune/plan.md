@@ -1819,7 +1819,7 @@ Mesuré case par case sur la friche marchable, avec un cadre de jeu de 14 m cent
 
 « Après »: trois raisons d'aller à l'ouest toute l'année, le banc, le bois mort sous le premier arbre de la lisière (323,5; 66,5) et une pierre descendue de la Côte, dans l'herbe (314,5; 76,5). Le rendu sème les arbres en évitant les meubles: un meuble posé au pied d'un arbre semé le fait disparaître, il faut regarder l'image après la pose. Pas une fouille: elle avançait la troisième pièce de la maison d'un jour (20 au lieu des 21 du cahier 4.6).
 
-**Aux trois lacets, dans une vue de 14 m (celle du départ) et de 18 m, et après ramassage** (pire saison, lacets 45, 90 et 135 degrés; mesuré le 2026-12-29). « Ramassé »: il ne reste que ce qui est permanent (s'asseoir, lire).
+**Aux trois lacets, dans une vue de 14 m et de 18 m (celle du départ, `INK_SETTINGS.camera.defaultWidth`), et après ramassage** (pire saison, lacets 45, 90 et 135 degrés; mesuré le 2026-12-29). « Ramassé »: il ne reste que ce qui est permanent (s'asseoir, lire).
 
 | Pire des trois lacets | 14 m | 18 m | 14 m, ramassé | 18 m, ramassé |
 |---|---|---|---|---|
@@ -1840,7 +1840,7 @@ Plus grand vide (distance au meuble, à la voie ou à la lisière la plus proche
 |---|---|
 | guérite (323; 88,5) | la voie, au sud, à 6 m |
 | halte des poseurs (351,5; 84,5) | la voie, à l'ouest, le brasero à côté |
-| ouest (326; 75,5) | le jardin du cantonnier, au sud, à 6 m, le dos aux arbres: assis, on le voit aux trois lacets |
+| ouest (326; 75,5) | le jardin du cantonnier, au sud, à 6 m, le dos aux arbres: assis à l'une ou l'autre place, au zoom de départ, on en voit au moins 91 % aux trois lacets; au zoom le plus serré (6 m) il est hors de l'image |
 | signal (342,5; 76) | la voie, à l'est, à 6 m: on voit les rails |
 | tunnel (365,5; 64) | la voie, à l'ouest, à 7 m, en contrebas du portail: on y regardait passer les trains sortis du tunnel |
 

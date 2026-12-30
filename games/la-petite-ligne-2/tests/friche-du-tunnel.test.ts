@@ -2,12 +2,17 @@
 // contour libre se peint sans déborder.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { CameraRig } from '../src/rendu/camera';
+import { INK_SETTINGS } from '../src/rendu/encre/reglages';
+import { RENDER_SETTINGS } from '../src/rendu/reglages';
 import { aimOf } from '../src/simulation/briques/visee';
 import { trianglesDe, type Sommet } from './aides-glb';
 import { act, wait } from './aides-l3';
 import { put } from './aides-noyau';
 import { aubruneAt, aubruneContent } from './aides-suites-aubrune';
 
+/** La caméra du jeu (style encré), telle que `gameCameraSettings` la donne au moteur. */
+const CAMERA = { ...RENDER_SETTINGS.camera, ...INK_SETTINGS.camera };
 const content = aubruneContent();
 const place = content.places.aubrune;
 if (place === undefined) throw new Error('Aubrune absente');
@@ -386,13 +391,13 @@ describe('la friche du tunnel', () => {
   }
 
   it.each([45, 90, 135])(
-    'PN02: tout ramassé, dans une vue de 18 m, le nord-ouest garde une raison d’y aller (lacet %i)',
+    'PN02: tout ramassé, au zoom de départ, le nord-ouest garde une raison d’y aller (lacet %i)',
     (lacet) => {
       // Ce qui reste une fois tout pris: s'asseoir, lire.
       const permanents = map.objects.filter((o) =>
         content.props[o.type]?.bricks.some((b) => b.brick !== 'harvest'),
       );
-      const parts = vides(permanents, 18, lacet);
+      const parts = vides(permanents, CAMERA.defaultWidth, lacet);
       // Cible à part de QC01. Le sud-est (58 % au pire) est une limite écrite au plan, section 21.
       expect(parts['nord-ouest']).toBeLessThanOrEqual(0.45);
     },
@@ -406,18 +411,36 @@ describe('la friche du tunnel', () => {
     expect(Math.abs(jardin.x - banc.x)).toBeLessThan(1);
   });
 
-  it.each([45, 90, 135])('QJ04: assis sur ce banc, on voit le jardin (lacet %i)', (lacet) => {
-    const banc = objet('ouest-banc');
-    const [cos, sin] = [Math.cos((lacet * Math.PI) / 180), Math.sin((lacet * Math.PI) / 180)];
-    // La vue de départ (14 m), centrée sur le joueur: plus de la moitié de la planche de 3 x 2 m.
-    let vus = 0;
-    for (let i = 0; i <= 12; i++)
-      for (let j = 0; j <= 8; j++) {
-        const [dx, dy] = [325 + i / 4 - banc.x, 81 + j / 4 - banc.y];
-        if (Math.abs(dx * cos + dy * sin) <= 7 && Math.abs(dx * sin - dy * cos) <= 5.14) vus++;
+  it.each([45, 90, 135])(
+    'QJ04: assis à chaque place de ce banc, au zoom de départ, on voit le jardin (lacet %i)',
+    (lacet) => {
+      const banc = objet('ouest-banc');
+      const fiche = content.props[banc.type];
+      const places = fiche?.bricks.find((b) => b.brick === 'sit')?.seats ?? 0;
+      expect(places).toBe(2);
+      // La vraie caméra: sa plongée, et le point visé à hauteur de poitrine.
+      const rig = new CameraRig(CAMERA);
+      rig.set(lacet, CAMERA.defaultWidth);
+      const { yaw, pitch, width } = rig.pose();
+      const jardin = objet('jardin-planche');
+      const { w, h } = content.props[jardin.type]?.size ?? { w: 0, h: 0 };
+      for (let place = 0; place < places; place++) {
+        const x = banc.x + ((place + 0.5) / places - 0.5) * (fiche?.size.w ?? 0);
+        let vus = 0;
+        for (let i = 0; i <= 12; i++)
+          for (let j = 0; j <= 8; j++) {
+            const dx = jardin.x + (i / 12 - 0.5) * w - x;
+            const dy = jardin.y + (j / 8 - 0.5) * h - banc.y;
+            const cote = dx * Math.cos(yaw) + dy * Math.sin(yaw);
+            const loin = dx * Math.sin(yaw) - dy * Math.cos(yaw);
+            const haut = loin * Math.sin(pitch) - CAMERA.focusHeight * Math.cos(pitch);
+            // L'écran du PC de référence: 16/9.
+            if (Math.abs(cote) <= width / 2 && Math.abs(haut) <= (width / 2) * (9 / 16)) vus++;
+          }
+        expect(vus / (13 * 9), `place ${String(place)}`).toBeGreaterThan(0.85);
       }
-    expect(vus / (13 * 9)).toBeGreaterThan(0.5);
-  });
+    },
+  );
 
   it('KS08: au sud-est, il y a de quoi faire à chaque saison', () => {
     const donne = (type: string, saison: string): boolean =>
