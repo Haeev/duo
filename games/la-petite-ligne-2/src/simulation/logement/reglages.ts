@@ -1,4 +1,5 @@
-import reglesPose from '../../../donnees-src/pose/regles.json';
+// Par son nom: seul ce champ entre dans le jeu, les règles du studio restent dehors (ADR 0029).
+import { portes } from '../../../donnees-src/pose/regles.json';
 
 /**
  * Réglages du logement et du mode déco, typés et réunis ici pour le game designer. Ils migreront
@@ -90,7 +91,7 @@ export interface HousingTuning {
 
 export const HOUSING_TUNING: HousingTuning = {
   gridStep: 0.5,
-  doorClearance: reglesPose.portes.degagement,
+  doorClearance: portes.degagement,
   reach: 2,
   pathStep: 0.25,
   duoWorkRate: 2.5,

@@ -35,6 +35,12 @@ export const NOTES: readonly Notes[] = [
     table: 'batiments',
     fields: ['trianglesParMateriau'],
   },
+  {
+    // Ce que réunit chaque famille de pose, en une phrase: pour qui range une fiche (Atelier).
+    file: /\/donnees-src\/pose\/familles\.json$/,
+    table: 'familles',
+    fields: ['dit'],
+  },
 ];
 
 /** Carte et intérieurs d'un lieu: le « pourquoi » de chaque élément, à toute profondeur. */
