@@ -10,6 +10,7 @@ import * as v from 'valibot';
 import type { Plugin } from 'vite';
 import { PlanSchema } from '../src/interface/carnet/plan.ts';
 import { emberSheet } from '../src/rendu/lieu/braises.ts';
+import { stripShaderNotes } from './notes-de-nuanceur.ts';
 
 interface Notes {
   readonly file: RegExp;
@@ -74,14 +75,26 @@ export function stripNotes(file: string, text: string): unknown {
 }
 
 /** À la fabrication seulement: le serveur de développement et l'Atelier gardent tout. */
-export function withoutProductionNotes(): Plugin {
-  return {
-    name: 'lpl-notes-de-production',
-    apply: 'build',
-    enforce: 'pre',
-    transform(code, id) {
-      const manifest = stripNotes(id, code);
-      return manifest === null ? null : { code: JSON.stringify(manifest), map: null };
+export function withoutProductionNotes(): Plugin[] {
+  return [
+    {
+      name: 'lpl-notes-de-production',
+      apply: 'build',
+      enforce: 'pre',
+      transform(code, id) {
+        const manifest = stripNotes(id, code);
+        return manifest === null ? null : { code: JSON.stringify(manifest), map: null };
+      },
     },
-  };
+    {
+      // Après la traduction du TypeScript: l'analyse ne lit que du JavaScript.
+      name: 'lpl-notes-de-nuanceur',
+      apply: 'build',
+      transform(code, id) {
+        if (!/\/src\/.*\.ts$/.test(id)) return null;
+        const light = stripShaderNotes(code);
+        return light === null ? null : { code: light, map: null };
+      },
+    },
+  ];
 }

@@ -357,7 +357,7 @@ describe('ses autres répliques suivent la fête (BE06, BE07)', () => {
       expect(read(sim, 'prendre'), String(minutes)).toContain(`rosalie-confiture#${node}`);
     }
     const said = texts('rosalie-confiture');
-    for (const node of ['merci-soir', 'refus-soir'])
+    for (const node of ['merci-soir', 'refus', 'poches'])
       expect(said[node]).not.toMatch(/Georgette|quai/);
   });
 

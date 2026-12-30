@@ -48,6 +48,27 @@ function normalAt(
   return [nx * k, k, nz * k];
 }
 
+/** Cette case porte-t-elle la terre nue d'un talus (`coteau.ts`) ? */
+function bareCell(relief: Relief, cx: number, cy: number): boolean {
+  const { hills } = relief;
+  if (hills === null) return false;
+  for (const [dx, dy] of [
+    [0, 0],
+    [1, 0],
+    [0, 1],
+    [1, 1],
+    [0.5, 0.5],
+  ] as const)
+    if (hills.bareAt(cx + dx, cy + dy) > 0) return true;
+  return false;
+}
+
+/** Distance à la terre nue (m): celle de l'eau pour une berge, 0 sur la face d'un talus. */
+function earthAt(relief: Relief, x: number, y: number, wet: boolean): number {
+  const water = wet ? relief.waterDistance(x, y) : 2;
+  return Math.min(water, 2 * (1 - (relief.hills?.bareAt(x, y) ?? 0)));
+}
+
 /** Case souple serrée: grille de `n` x `n`, hauteurs relevées une fois (bord d'un cran compris). */
 function fineCell(
   builder: GeometryBuilder,
@@ -66,11 +87,12 @@ function fineCell(
   const normals: number[] = [];
   const indices: number[] = [];
   // Case de berge: chaque sommet porte sa distance à l'eau (la terre paraît près d'elle).
-  const shores: number[] | undefined = relief.besideWater(cx, cy) ? [] : undefined;
+  const wet = relief.besideWater(cx, cy);
+  const shores: number[] | undefined = wet || bareCell(relief, cx, cy) ? [] : undefined;
   for (let j = 0; j <= n; j++)
     for (let i = 0; i <= n; i++) {
       positions.push(cx + i / n, h(i, j), cy + j / n);
-      shores?.push(relief.waterDistance(cx + i / n, cy + j / n));
+      shores?.push(earthAt(relief, cx + i / n, cy + j / n, wet));
       const nx = (-(h(i + 1, j) - h(i - 1, j)) * n) / 2;
       const nz = (-(h(i, j + 1) - h(i, j - 1)) * n) / 2;
       const k = 1 / Math.hypot(nx, 1, nz);
@@ -96,8 +118,10 @@ function coarseCell(
   const positions: number[] = [];
   const normals: number[] = [];
   const indices: number[] = [];
+  const shores: number[] | undefined = bareCell(relief, cx, cy) ? [] : undefined;
   const put = (x: number, y: number): void => {
     positions.push(x, relief.softSample(cx, cy, x, y), y);
+    shores?.push(earthAt(relief, x, y, false));
     normals.push(...normalAt(relief, cx, cy, x, y, e));
   };
   // Le tour, dans le sens trigonométrique vu du dessus: ouest vers le sud, sud vers l'est, est
@@ -123,7 +147,7 @@ function coarseCell(
     put(cx + 0.5, cy + 0.5);
     for (let k = 0; k < ring; k++) indices.push(ring, k, (k + 1) % ring);
   }
-  builder.sheet(positions, normals, indices, white);
+  builder.sheet(positions, normals, indices, white, shores);
 }
 
 /**

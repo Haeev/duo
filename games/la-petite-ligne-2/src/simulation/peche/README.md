@@ -31,7 +31,7 @@ Elle ne mord qu'avec son appât et l'autre joueur à moins de `FISHING.pair.radi
 
 ## Pour se brancher
 
-- **Rendu (L4, L6)**: `fishingView(content, world, secondes)` donne les ombres (position, cap, taille, `biting`) et les lignes (bouchon, `pose`: `waiting` ou `fighting`); `secondes` = `world.tick * SIM_DT` interpolé. Posture « montrer la prise » sur `fish_caught` (`big`: vibration d'écran 0,15 s). La canne pliée sur `fish_hooked`.
+- **Rendu (L4, L6)**: `fishingView(content, world, secondes)` donne les ombres (position, cap, taille, `biting`) et les lignes (bouchon, `pose`: `waiting` ou `fighting`); `secondes` = `swimSeconds(world)` (les pas de l'hôte: une scène fige l'heure, pas la rivière), lissé entre deux pas. Posture « montrer la prise » sur `fish_caught` (`big`: vibration d'écran 0,15 s). La canne pliée sur `fish_hooked`.
 - **Son (L9)**: `fish_cast` (plouf), `fish_hooked`, `fish_caught` (`isNew`: jingle), `fish_lost`.
 - **Carnet (L7)**: `fishCollectionView` (espèces vues, record de chaque joueur en mm). Les records sont des faits de mémoire `fish.record-j<joueur>.<espèce>`, la collection est `progress.collections.fish`: rien de neuf à transmettre.
 - **Entrées**: pendant la partie, `capturing()` de l'interface est vrai, la boucle n'envoie ni marche ni action.
