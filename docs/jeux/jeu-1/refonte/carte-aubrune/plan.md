@@ -475,7 +475,7 @@ Une entrée de `assets-src/decors/gabarits.toml` par bâtiment, façades dans le
 | cafe-terrasse-chaise-o | chaise | `chair-farm` | 257.5, 111.5 | ouest | la terrasse du café: une chaise à l'est du tonneau qui sert de table, tournée vers lui; hors de la piste de quilles et de la ligne de lancer, sur l'herbe, sans toucher la route |
 | cafe-terrasse-chaise-s | chaise | `chair-farm` | 256.5, 112.5 | nord | la terrasse du café: une seconde chaise au sud du tonneau, face à lui et à la porte du café, à la lisière des jardins de la Rive; hors de la piste (qui s'arrête à x 256) et de ses rigoles, le panneau du carrefour fermant l'est |
 | banc-ponton | banc | `bench-platform` | 201.5, 128.2 | sud | au pied du ponton, face à la rivière et au pigeonnier de l'autre rive |
-| banc-berge | banc | `bench-platform` | 248, 124.4 | sud | face à la rivière, à l'ombre des saules |
+| banc-berge | banc | `bench-platform` | 248, 124.4 | sud | face à la rivière, le saule de la berge sur sa gauche |
 | pompe-jardin | pompe | `water-pump` | 179.5, 121.5 | sud | la pompe du jardin: l'eau de l'arrosoir à deux pas du potager |
 | bois-maison | tas-de-bois | `woodpile` | 167.4, 116.5 | sud | bois de chauffage contre le pignon ouest, à l'abri du vent de pluie |
 | bois-atelier | tas-de-bois | `woodpile` | 171, 93 | sud | les grumes refendues de Basile, au sud de l'atelier |
@@ -668,7 +668,7 @@ Une entrée de `assets-src/decors/gabarits.toml` par bâtiment, façades dans le
 | berge-galets-gue | galets-veines | `veined-pebbles` | 192.5, 129.5 | sud | bout aval de la grève: les galets veinés de quartz roulés depuis la Côte s'y arrêtent, avec les pierres plates |
 | berge-laisse-joncs | laisse-de-crue | `dead-branches-b` | 197.5, 129.5 | sud | au pied des joncs, à côté du bois flotté qui sèche: les joncs retiennent ce que la rivière charrie |
 | berge-tessons-lavoir | tessons-du-lavoir | `laundry-shards` | 225.5, 119.5 | sud | au pied du lavoir, côté bassin, sur la rive ouest de la rigole: les assiettes rincées au bassin y laissent leurs éclats |
-| berge-tessons-rigole | tessons-du-lavoir | `laundry-shards` | 226.5, 128.5 | sud | à la bouche de la rigole, où elle rend à l'Aubrune ce qu'on a lavé: les tessons roulés s'arrêtent dans l'angle, sous le saule |
+| berge-tessons-rigole | tessons-du-lavoir | `laundry-shards` | 226.5, 128.5 | sud | à la bouche de la rigole, où elle rend à l'Aubrune ce qu'on a lavé: les tessons roulés s'arrêtent dans l'angle |
 | berge-plumes-aval | plumes-de-heron | `heron-feathers` | 264.5, 130.5 | sud | sous le saule têtard de l'aval, au sud-est du tronc (vu de la caméra): le héron y pêche à l'aube et y laisse ses plumes |
 | berge-laisse-aval | laisse-de-crue | `dead-branches-b` | 272.5, 130.5 | sud | là où la rive s'avance dans le courant: la crue y dépose son bois avant le coude |
 | berge-coquilles-ile | coquilles-de-greve | `shore-shells` | 37.5, 146.5 | sud | grève de l'Île, au pied de la vanne: l'eau qui tombe du déversoir y roule les coquilles |
