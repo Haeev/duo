@@ -131,6 +131,10 @@ export const ReglesSchema = v.strictObject({
     devanture: v.strictObject({
       /** Pied de la vitre (m): celui que peint `paintShop` (`devantures-peintes.ts`). */
       appui: Metres,
+      /** Porte d'immeuble peinte (`entryCell`, `facades-peintes.ts`): sa largeur au plus, et ce que
+       * ses piédroits prennent à une travée plus étroite (m). */
+      porte: Metres,
+      piedroits: Metres,
       /** Familles de pose du mobilier d'un commerce, à sa place devant sa vitrine. */
       commerce: v.array(Nom),
     }),

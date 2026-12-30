@@ -20,10 +20,12 @@ const carte = JSON.parse(readFileSync(0, 'utf8'));
 process.stdout.write(JSON.stringify((await devanturesDeLaCarte(carte)).pans));
 `;
 
-it('le pied de la vitre réglé pour l’outil est celui que le rendu peint', () => {
+it('le pied de la vitre et la porte réglés pour l’outil sont ceux que le rendu peint', () => {
   const peinture = readFileSync(path.join(PAQUET, 'src/rendu/lieu/devantures-peintes.ts'), 'utf8');
-  const { appui } = chargerDonneesPose().regles.abords_dehors.devanture;
+  const { appui, porte, piedroits } = chargerDonneesPose().regles.abords_dehors.devanture;
   expect(peinture).toContain(`const sill = ${String(appui)};`);
+  const facades = readFileSync(path.join(PAQUET, 'src/rendu/lieu/facades-peintes.ts'), 'utf8');
+  expect(facades).toContain(`const w = Math.min(${String(porte)}, width - ${String(piedroits)});`);
 });
 
 let place: PlaceContent;

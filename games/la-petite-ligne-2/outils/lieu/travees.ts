@@ -33,6 +33,12 @@ export interface Devantures {
   readonly pans: readonly Pan[];
   /** Pied du bandeau de l'enseigne, en part de la hauteur du rez-de-chaussée. */
   readonly bandeau: number;
+  /** Façades d'immeubles et de repères (tour, kiosque) que le rendu dessine sans travées de commerce. */
+  readonly sansTravees: readonly { readonly batiment: string; readonly cote: string }[];
+}
+
+function coteDe(nx: number, ny: number): string {
+  return ny > 0.5 ? 'sud' : ny < -0.5 ? 'nord' : nx > 0.5 ? 'est' : 'ouest';
 }
 
 /** Les devantures d'une carte; aucune (et rien de chargé) si elle n'a pas d'immeuble de ville. */
@@ -42,7 +48,7 @@ export async function devanturesDeLaCarte(
   const ville = Object.values<NonNullable<MapDef['buildings']>[string]>(carte.buildings ?? {}).some(
     (b) => b.form !== undefined,
   );
-  if (!ville) return { pans: [], bandeau: 1 };
+  if (!ville) return { pans: [], bandeau: 1, sansTravees: [] };
   // Vite lit déjà le code du jeu dans les essais; sous Node, ce sont les crochets.
   if (process.env.VITEST === undefined) installerCrochets();
   // Importer les formes de ville les déclare au rendu des tuiles (`useCityForms`).
@@ -64,7 +70,16 @@ export async function devanturesDeLaCarte(
       return { genre, milieu: bord - largeur / 2, largeur };
     });
   };
-  const pans = [...ranger(carte).values()].flat().flatMap(({ id, facades }) =>
+  const formes = [...ranger(carte).values()].flat();
+  const sansTravees = formes.flatMap(({ id, facades, doorSide }) => {
+    if (doorSide === null) return [];
+    const muettes = (facades ?? []).filter((f) => f.edifice === true);
+    const cotes = new Set(muettes.map((f) => coteDe(f.nx, f.nz)));
+    if (cotes.size === 0 && !(facades ?? []).some((f) => f.bays !== undefined))
+      return [{ batiment: id, cote: 'tous les côtés' }];
+    return [...cotes].map((cote) => ({ batiment: id, cote }));
+  });
+  const pans = formes.flatMap(({ id, facades }) =>
     (facades ?? []).flatMap((f): Pan[] =>
       f.bays === undefined
         ? []
@@ -83,5 +98,5 @@ export async function devanturesDeLaCarte(
           ],
     ),
   );
-  return { pans, bandeau: SHOP_SIGN[0] };
+  return { pans, bandeau: SHOP_SIGN[0], sansTravees };
 }

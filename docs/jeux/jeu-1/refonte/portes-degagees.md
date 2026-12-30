@@ -6,11 +6,11 @@ Trois règles voisines, elles aussi en alerte (`outils/lieu/coherence-abords.ts`
 
 Aucune pose n'a été corrigée ici: chaque lieu a son équipe. Un cas « voulu » se déclare dans `plan/dehors/exceptions.json` du lieu, avec sa raison. Distances: du centre de l'objet au milieu de la porte.
 
-| Lieu            | Portes contrôlées | `porte-batiment` | `vitrine`                | `debouche`           | `axe-de-chemin`        | Planche                                                                               |
-| --------------- | ----------------- | ---------------- | ------------------------ | -------------------- | ---------------------- | ------------------------------------------------------------------------------------- |
-| Aubrune         | 27                | 2                | 1                        | aucun passage piéton | 0 (2 entrées)          | [portes-aubrune.webp](captures/2026-12-30-portes/portes-aubrune.webp)                 |
-| Hautefonte      | 65                | 1                | 59                       | 8, pour 7 objets     | 0 (3 entrées)          | [portes-hautefonte.webp](captures/2026-12-30-portes/portes-hautefonte.webp)           |
-| Combe-Veilleuse | 21                | 6                | à l'œil (donnée absente) | aucun passage piéton | aucune entrée de place | [portes-combe-veilleuse.webp](captures/2026-12-30-portes/portes-combe-veilleuse.webp) |
+| Lieu            | Portes contrôlées       | `porte-batiment` | `vitrine`                | `debouche`           | `axe-de-chemin`        | Planche                                                                               |
+| --------------- | ----------------------- | ---------------- | ------------------------ | -------------------- | ---------------------- | ------------------------------------------------------------------------------------- |
+| Aubrune         | 27                      | 2                | 1                        | aucun passage piéton | 0 (2 entrées)          | [portes-aubrune.webp](captures/2026-12-30-portes/portes-aubrune.webp)                 |
+| Hautefonte      | 65 + les portes peintes | 14               | 59                       | 8, pour 7 objets     | 0 (3 entrées)          | [portes-hautefonte.webp](captures/2026-12-30-portes/portes-hautefonte.webp)           |
+| Combe-Veilleuse | 21                      | 6                | à l'œil (donnée absente) | aucun passage piéton | aucune entrée de place | [portes-combe-veilleuse.webp](captures/2026-12-30-portes/portes-combe-veilleuse.webp) |
 
 Lire une planche: une vignette par porte à la caméra du jeu, l'identifiant du bâtiment en titre, un cercle sur la porte, titre rouge s'il y a un cas. Une porte au nord ou à l'est est cachée par son propre bâtiment: le jeu l'efface, on voit alors le sol devant la porte, pas la porte. Moment des planches: jour 1, printemps, midi, acte 1.
 
@@ -34,6 +34,11 @@ Au bord, hors de la règle des portes: `veilleuse-24` (`g6`) et `veilleuse-8` (`
 | Bâtiment                        | Porte      | Objet                    | Distance | Avis                                                                                                                                |
 | ------------------------------- | ---------- | ------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `kiosque` (le kiosque de Nanou) | (136; 370) | `ville-tablette-kiosque` | 1,5 m    | à regarder: la « porte » est le guichet d'après le plan, donc sans doute voulu à déclarer; mais la tablette est détachée du kiosque |
+
+Les **portes peintes** des immeubles de ville, que le plan ne connaît pas, se jugent aussi (relecture LB04): treize cas de plus. Ils viennent des mêmes habitudes de pose que les vitrines, à corriger ensemble.
+
+- Mobilier de rue sur un seuil, défauts: `banc-terminus-est` (la porte du plan de `cite-e`, peinte plus large qu'une case), `ville-terminus-banc-73-133`, `fontaine-carrefour-terminus`, `ville-carrefour-lampisterie-no` et `candelabre-lampisterie-o` (`g-lampisterie-o-e`), `ville-feu-terminus`.
+- Commerces dont l'étalage déborde sur la porte de l'immeuble, défauts: `depot-presse-lampisterie`, `chaise-rempailleur-2`, `ville-rempailleur-paille`, `ardoise-cafe-employes`, `cagette-brasserie`, `ville-compagnie-s-caisse-95-109`, `ville-terminus-caisse-38-133`.
 
 ### Aubrune
 
@@ -128,7 +133,9 @@ Planche refaite avec le relief en étages. Rien n'est posé en haut ni au pied d
 
 ## Limites
 
-- Une seule porte par bâtiment, celle du plan. Les portes de service d'Aubrune ont été contrôlées à part pour ce relevé (un cas, ci-dessus); les portes peintes des boutiques d'Hautefonte comptent avec leur vitrine, pas comme des portes.
+- **Combe-Veilleuse: vitrines non jugées**, faute de manifeste des bâtiments. `pnpm coherence` le dit (« NON JUGÉ ») et `--strict` échoue tant que c'est le cas.
+- **Façades d'Hautefonte sans travée de commerce** (gare, siège, dépôt, rampe, tour, kiosque, faces sur cour): la règle `vitrine` ne les juge pas, et la commande les nomme.
+- Les portes jugées sont celle du plan et, en ville, celles que le rendu peint. Les portes de service d'Aubrune ont été contrôlées à part pour ce relevé (un cas, ci-dessus); les portes peintes des boutiques d'Hautefonte comptent avec leur vitrine, pas comme des portes.
 - Largeur d'une porte: celle de la fiche du bâtiment, sinon une case. Les porches et les halles d'Hautefonte sont dessinés plus larges, et aucune donnée du plan ne le dit.
 - Les objets qui n'existent que sous condition sont jugés par la règle, mais la planche ne montre que ceux de son moment. `fete-lumignon-barnabe` n'a pas été vu en image.
 - La végétation semée par le rendu (touffes, cailloux) et les passants ne sont pas jugés.
