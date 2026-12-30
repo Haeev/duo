@@ -7,7 +7,7 @@ import type { Content, PlaceContent } from '../src/donnees/charger';
 import type { ShopDef } from '../src/donnees/schemas/commerce';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { nearShop } from '../src/simulation/commerces';
-import { basePrice, isOpen, offerFor } from '../src/simulation/commerces/prix';
+import { basePrice, dailyNeed, isOpen, offerFor } from '../src/simulation/commerces/prix';
 import { SHOP_TUNING } from '../src/simulation/commerces/reglages';
 import type { Sim } from '../src/simulation/noyau/pas';
 import { applyEffect } from '../src/simulation/regles/effets';
@@ -247,9 +247,50 @@ describe('commerces d’Aubrune', () => {
       act(sim, 0, { type: 'shop_sell', shop: basile.id, item: 'buche', count: 1 });
     expect(me.money).toBeGreaterThan(0);
     expect(me.money).toBeLessThanOrEqual(cap);
+    // Au prix d'un jour ordinaire, les 25 bûches font le plafond tout juste: il lui en faut une de plus.
+    expect(addItem(content, me, 'buche', 1)).toBe(0);
     expect(
       refusals(act(sim, 0, { type: 'shop_sell', shop: basile.id, item: 'buche', count: 1 })),
     ).toEqual([`shop-cap-reached (${basile.id})`]);
+  });
+});
+
+describe('besoin du jour', () => {
+  it('un commerce qui en a plusieurs n’écrit jamais le même deux jours de suite, et les écrit tous', () => {
+    const several = Object.values(aubrune().shops).filter((s) => (s.dailyNeeds?.length ?? 0) > 1);
+    expect(several.map((s) => s.id)).toContain('menuiserie-cornu');
+    for (const seed of [1, 7, 42, 2026]) {
+      const sim = newSim(content, seed);
+      for (const shop of several) {
+        const needs = Array.from({ length: 120 }, (_, i) => {
+          sim.world.common.day = i + 1;
+          return dailyNeed(sim, shop);
+        });
+        const again = needs.slice(0, 30).filter((n, i) => i > 0 && n === needs[i - 1]);
+        expect(again, `${shop.id}, graine ${String(seed)}`).toEqual([]);
+        expect(new Set(needs), shop.id).toEqual(new Set(shop.dailyNeeds));
+      }
+    }
+  });
+
+  it('Basile paie la bûche 1,40 € un jour ordinaire, 2,10 € le jour où il l’écrit (GA01, GA02)', () => {
+    const basile = aubrune().shops['menuiserie-cornu'];
+    if (basile === undefined) throw new Error('menuiserie-cornu');
+    const sim = newSim(content, 7);
+    const paid = new Set<string>();
+    for (let day = 1; day <= 30; day++) {
+      sim.world.common.day = day;
+      const offer = offerFor(sim, basile, 'buche', 0);
+      const written = dailyNeed(sim, basile) === 'buche';
+      expect(offer?.need).toBe(written);
+      expect(offer?.unit, `jour ${String(day)}`).toBe(written ? 210 : 140);
+      paid.add(String(offer?.unit));
+    }
+    expect([...paid].sort()).toEqual(['140', '210']);
+    const said = Object.values(
+      aubrune().dialogues.find((d) => d.id === 'basile-boutique')?.nodes ?? {},
+    );
+    expect(JSON.stringify(said)).toContain('Un euro quarante');
   });
 });
 
