@@ -200,7 +200,7 @@
       "id": "rue",
       "titre": "Effets: dans la rue",
       "sorte": "effets",
-      "sons": ["rue-lire", "rue-ecouter", "rue-nourrir", "rue-attendre", "rue-chiner"]
+      "sons": ["rue-lire", "rue-ecouter", "rue-nourrir", "rue-attendre", "rue-chiner", "rue-rumeur"]
     },
     {
       "id": "gestes",
@@ -351,6 +351,9 @@
     "ambiance-jour": "Ambiance de jour",
     "ambiance-nuit": "Ambiance de nuit",
     "ambiance-trajet": "Dans le train",
+    "ambiance-ville-jour": "Rumeur d'Hautefonte, de jour",
+    "ambiance-ville-nuit": "Rumeur d'Hautefonte, la nuit",
+    "effet-rue-rumeur": "Rumeur d'Hautefonte (le fichier seul)",
     "voix-flute": "Voix à la flûte",
     "voix-clarinette": "Voix à la clarinette",
     "voix-marimba": "Voix au marimba",
@@ -428,6 +431,8 @@
     "ambiance-jour": "Vent, feuillage et oiseaux, en boucle de 32 s.",
     "ambiance-nuit": "Vent grave et grillons, en boucle de 32 s.",
     "ambiance-trajet": "Les rails sous le wagon, en boucle de 8 s.",
+    "ambiance-ville-jour": "La ville au loin: deux trams, une charrette, un marteau d'atelier, en boucle de 32 s.",
+    "ambiance-ville-nuit": "La même ville au loin, plus basse, en boucle de 32 s.",
     "voix": "Une seule note de l'instrument. En jeu, elle est rejouée à plusieurs hauteurs, une par lettre écrite: voyelle plus longue, consonne plus brève, la phrase monte à la question."
   },
   "audience": {
@@ -595,6 +600,14 @@
     }
   },
   "branchementsDirects": {
+    "rue-rumeur": {
+      "phrase": "à Hautefonte, en fond continu, plus bas la nuit",
+      "audience": "both",
+      "preuve": {
+        "fichier": "src/audio/donnees/ambiances.json",
+        "motif": "effets/rue-rumeur.ogg"
+      }
+    },
     "cible": {
       "phrase": "quand l'objet ou l'habitant visé change",
       "audience": "signal",

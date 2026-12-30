@@ -78,6 +78,8 @@ Les plages se fondent entre elles en 10 minutes de jeu. La sortie du cabaret à 
 | `couche-arcades` | terrasses: vaisselle, verres, couverts, murmure de babil près de l'oreille | 39 s | numpy | -24 | P1 |
 | `couche-hauteurs` | vent sur le zinc, moineaux, pigeons, l'antenne qui chantonne (une note tenue de do et sol, très basse, que le vent fait bouger) | 47 s | numpy | -26 | P1 |
 
+**Livré le 30 décembre 2026**: `fond-ville` seul, sous le nom `rue-rumeur` (32 s, 183 461 octets), à -22 dB le jour et -28 dB la nuit. Pas -27 constant: tant que la foule n'est pas là, elle porte seule le fond de la ville. À redescendre à -27 le jour quand `foule-babil` arrivera.
+
 - Durées **premières entre elles ou presque** (32, 37, 39, 41, 43, 47 s): l'ensemble ne revient identique qu'après des dizaines de minutes, ce qui répond au défaut relevé à Aubrune (boucle de 32 s repérable en une soirée).
 - Niveau de sortie estimé = -16 LUFS de fichier + niveau de jeu. Somme à `d = 1`: -17,0; à `d = 0,45`: -22,5 (comme le jour d'Aubrune); à `d = 0,10`: -24,8. Pointe à 5 dB au-dessus de l'ambiance de jour d'Aubrune, nuit à 7,8 dB sous la pointe: **cible C5b tenue (4 à 6 dB, et 8 à 10 dB visés pour la nuit; l'écart de 0,2 dB se rattrape en descendant `fond-ville` à -28 la nuit)**.
 - Le raccord de quartier (tram, passage) fond la couche de quartier en 4 s.

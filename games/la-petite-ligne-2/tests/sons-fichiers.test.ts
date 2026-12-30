@@ -90,6 +90,9 @@ const ffmpeg = spawnSync('ffmpeg', ['-version'], { encoding: 'utf8' }).status ==
 
 describe('fichiers sonores des tables', () => {
   const files = manifestFiles();
+  const loops = new Set(Object.values(tables.ambience.layers).map(({ file }) => file));
+  /** Durée (s) qu'un fichier ne doit pas atteindre: 40 pour une couche d'ambiance, 10 sinon. */
+  const limit = (file: string): number => (loops.has(file) ? 40 : 10);
 
   it('existent, ont des pages Ogg intactes et une durée plausible', () => {
     expect(files.length).toBeGreaterThan(50);
@@ -98,8 +101,38 @@ describe('fichiers sonores des tables', () => {
       expect(info.codec, file).toBe('vorbis');
       expect(info.rate, file).toBe(48000);
       expect(info.seconds, file).toBeGreaterThan(0.05);
-      expect(info.seconds, file).toBeLessThan(file.startsWith('ambiances/') ? 40 : 10);
+      expect(info.seconds, file).toBeLessThan(limit(file));
     }
+  });
+
+  it.skipIf(!ffmpeg)('un effet de 11 s qui n’est pas une couche d’ambiance reste refusé', () => {
+    const made = spawnSync(
+      'ffmpeg',
+      [
+        '-v',
+        'error',
+        '-f',
+        'lavfi',
+        '-i',
+        'sine=d=11:r=48000',
+        '-c:a',
+        'libvorbis',
+        '-f',
+        'ogg',
+        '-',
+      ],
+      { maxBuffer: 4 * 1024 * 1024 },
+    );
+    const { seconds } = readOgg(new Uint8Array(made.stdout));
+    expect(seconds).toBeCloseTo(11, 1);
+    // Le nom et le dossier n'y changent rien: seule la table des ambiances ouvre les 40 s.
+    for (const file of [
+      'effets/trop-long.ogg',
+      'effets/rue-trop-long.ogg',
+      'ambiances/trop-long.ogg',
+    ])
+      expect(seconds < limit(file), file).toBe(false);
+    expect(seconds < limit('effets/rue-rumeur.ogg')).toBe(true);
   });
 
   it.skipIf(!ffmpeg)('se décodent en entier sans erreur (ffmpeg, un seul processus)', () => {

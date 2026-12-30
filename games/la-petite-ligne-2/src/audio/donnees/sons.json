@@ -824,6 +824,11 @@
     "priority": 3,
     "minIntervalMs": 300
   },
+  "rue-rumeur": {
+    "files": ["effets/rue-rumeur.ogg"],
+    "volumeDb": -22,
+    "system": "rue"
+  },
   "rue-ecouter": {
     "system": "rue",
     "files": ["effets/rue-ecouter.ogg"],

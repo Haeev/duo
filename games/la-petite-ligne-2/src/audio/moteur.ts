@@ -146,7 +146,10 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
     else late.set(system, new Set([...(late.get(system) ?? []), ...files]));
   }
   for (const timbre of Object.values(tables.voices.timbres)) wanted.add(timbre.file);
-  for (const layer of Object.values(tables.ambience.layers)) wanted.add(layer.file);
+  // Le fond d'une ville est aussi un son tardif (`rue-rumeur`): il arrive et repart avec elle.
+  const away = new Set([...late.values()].flatMap((files) => [...files]));
+  for (const { file } of Object.values(tables.ambience.layers))
+    if (!away.has(file)) wanted.add(file);
   const reader = createSoundReader({
     family: 'audio',
     assetUrl: options.assetUrl,
@@ -505,6 +508,11 @@ export function createAudioEngine(options: AudioEngineOptions): AudioEngine {
         source.connect(layer.gain);
         source.start();
         layer.source = source;
+      }
+      if (layer.source !== null && buffer === undefined) {
+        // Le lieu est quitté, son fichier rendu: la boucle finit son fondu, puis lâche la mémoire.
+        layer.source.stop(t + 2 * fadeSeconds);
+        layer.source = null;
       }
       const target = silent ? 0 : (gains[id] ?? 0) * dbToGain(layer.baseDb);
       layer.gain.gain.setTargetAtTime(target, t, fade / 3);
