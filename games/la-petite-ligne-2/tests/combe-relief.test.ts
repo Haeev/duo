@@ -2,7 +2,7 @@
 // son plan: altitudes (critère 2), montée (3), habitants (4), même grille des deux côtés (8).
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { PlaceContent } from '../src/donnees/charger';
-import { type AltitudeField, altitudeOf } from '../src/donnees/schemas/altitude';
+import { type AltitudeField, altitudeOf } from '../src/donnees/schemas/altitude-champ';
 import { VILLAGERS } from '../src/simulation/habitants/reglages';
 import { SIM_DT } from '../src/simulation/noyau/constantes';
 import { idleInput } from '../src/simulation/noyau/entrees';

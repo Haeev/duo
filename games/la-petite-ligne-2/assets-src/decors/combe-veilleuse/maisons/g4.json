@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "g4",
+  "nom": "le dispensaire",
+  "detail": "les grandes fenêtres du bas clouées de planches: on y laissait encore des armoires vitrées",
+  "emprise": {
+    "largeur": 9,
+    "profondeur": 10
+  },
+  "budget": 4800,
+  "niveaux": 2,
+  "finition": "crepi",
+  "couleurs": {
+    "murs": "enduit_gris",
+    "toit": "tuile_eteinte",
+    "volets": "vert_passe",
+    "porte": "vert_passe"
+  },
+  "toit": {
+    "forme": "deux-pans",
+    "pente": 33,
+    "faitage": "est-ouest"
+  },
+  "porte": {
+    "facade": "sud",
+    "position": 0.556,
+    "modele": "condamnee"
+  },
+  "facades": {
+    "sud": {
+      "rdc": [
+        "fenetre-clouee",
+        "porte",
+        "fenetre-clouee"
+      ],
+      "etage": [
+        "fenetre-close",
+        "fenetre-pendue",
+        "fenetre-close"
+      ]
+    },
+    "est": {
+      "rdc": [
+        "fenetre-close"
+      ]
+    },
+    "nord": {
+      "rdc": [
+        "fenetre-close"
+      ]
+    },
+    "ouest": {
+      "rdc": [
+        "fenetre-clouee",
+        "fenetre-etoile"
+      ],
+      "etage": [
+        "fenetre-close",
+        "fenetre-close"
+      ]
+    }
+  },
+  "options": [
+    {
+      "piece": "cheminee",
+      "forme": "souche",
+      "position": 0.86
+    }
+  ],
+  "abandon": {
+    "manque": 0.025,
+    "glisse": 0.07,
+    "creux": 0.08
+  }
+}
