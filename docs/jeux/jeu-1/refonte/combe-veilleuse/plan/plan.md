@@ -154,6 +154,7 @@ Règle: un talus fait 35 degrés au plus (sinon la caméra au plus près ne voit
 | Marches dans deux venelles | aucune | x 92 (auberge, tabac) et x 64 (fournil, D2), 1 m | deux planchers à plat dans une rue en pente laissent une marche entre eux |
 | Muret aval de la rampe | aucun | de x 72 à 138, 1,9 m au plus haut | la rampe serre le ruisseau |
 | Fontaine de la placette | fontaine | puits | le seul modèle de fontaine est une fontaine de ville, réservée à Hautefonte; la placette garde son nom, la fontaine de village reste à faire |
+| Tilleul de la placette | sur le pavé | dans un carré de terre de 3 m, 7 planches de bordure sur 12 | un arbre ne pousse pas dans un pavé nu, et personne n'a posé de grille dans un village vide. Limite: en jeu, il a encore le feuillage d'un tilleul sain et une bordure de bois; le tilleul mourant et la bordure de pierre descellée restent à modéliser |
 | Wagon (T7) | posé | dessiné, pas encore posé en jeu | la règle des voies refuse un bâtiment sur une voie: à poser quand elle saura un wagon garé |
 
 **À revoir par le level designer, hors prototype**: les Écailles (+19 à +26 m) dominent la Grand-Rue (+8 à +14,4 m) de 5 à 16 m sur une bande de talus de 6 m seulement (y 132 à 138). À 35 degrés, 6 m de large n'en montent que 4: ce serait une falaise presque partout. Rien n'est tranché ici.

@@ -14,6 +14,8 @@ import { type Blockers, reachableCells } from '../src/simulation/noyau/grille';
 import { walkStep } from '../src/simulation/noyau/deplacement';
 import { stairFactor } from '../src/simulation/noyau/marches';
 import { STAIRS } from '../src/simulation/noyau/reglages-marches';
+import { carteDuLieu, controlerArbres } from '../outils/coherence';
+import { assisesDe, calculerEtages, type Assise } from '../outils/lieu/etages';
 import { newSim } from './aides';
 import { buildCombe, COMBE, type Combe } from './aides-combe';
 import { put } from './aides-noyau';
@@ -201,5 +203,35 @@ describe('marcher dans la pente', () => {
     expect(ramp.some((p) => p.x === 42 && p.y === 165.5)).toBe(false);
     expect(long(stairs)).toBeLessThan(100);
     expect(long(ramp)).toBeGreaterThan(200);
+  });
+
+  it('la règle des arbres voit les murs que portent les assises des bâtiments', async () => {
+    const { plan, carte, fiches } = await carteDuLieu(COMBE);
+    const { etages, lieu, batiments } = plan;
+    if (etages === undefined) throw new Error('lieu sans étages');
+    const wallsWith = (seats: readonly Assise[]): number[] =>
+      calculerEtages(etages, carte.width, carte.height, lieu.taille.hauteur, seats).natures.flatMap(
+        (n, i) => (n === 'mur' ? [i] : []),
+      );
+    const walls = wallsWith(assisesDe(batiments.batiments));
+    expect([...(carte.soutenements ?? [])]).toEqual(walls);
+    // Sans les assises, ces murs-là manqueraient, et un tronc y passerait sans un mot.
+    const bare = new Set(wallsWith([]));
+    const missed = walls.filter((i) => !bare.has(i));
+    expect(missed.length).toBeGreaterThan(0);
+    const [type] = [...fiches].find(([, f]) => f.model === 'linden-tree') ?? [];
+    if (type === undefined) throw new Error('aucun tilleul au catalogue');
+    for (const i of missed) {
+      const [x, y] = [(i % carte.width) + 0.5, Math.floor(i / carte.width) + 0.5];
+      const trunk = { id: 'essai', type, x, y, rotation: 0 };
+      const said = controlerArbres({ ...carte, objects: [trunk] }, fiches);
+      expect(said.map((d) => d.gravite)).toContain('erreur');
+    }
+  });
+
+  it('le tilleul de la placette tient dans son îlot de terre, sans alerte', async () => {
+    const { carte, fiches } = await carteDuLieu(COMBE);
+    expect(carte.objects.some((o) => o.id === 'tilleul-de-la-placette')).toBe(true);
+    expect(controlerArbres(carte, fiches)).toEqual([]);
   });
 });
