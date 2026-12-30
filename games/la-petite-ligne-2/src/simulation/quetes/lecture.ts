@@ -21,10 +21,11 @@ import { eventsOn } from '../monde/agenda';
 import { eventDayKey, minutesSinceDawn } from '../monde/calendrier';
 import { recall } from '../regles/memoire';
 import { formatEuros } from '../sac/argent';
+import { lastCallRuns } from '../scenes/attente';
 import { evaluateStepAll } from './conditions';
 import { choiceOf, decisionState } from './decisions';
 import { sceneSeenOn } from './faits';
-import { returnOf, returnText } from './retour';
+import { dateText, openingOf, returnOf, returnText } from './retour';
 import { activeSteps, currentChapter, findQuest } from './moteur';
 import { STORY } from './reglages';
 
@@ -213,6 +214,11 @@ function checklistOf(
 
 /** Texte d'une suite au repos; `{nom}`: le nom de la fête dans l'agenda. */
 const RESTING_TEXT = '{nom}\u00a0: c’est fini pour cette fois. {retour}.';
+/** Le matin de la fête, avant qu'elle commence. */
+const TODAY_TEXT = '{nom}\u00a0: c’est aujourd’hui, {date}. {retour}.';
+/** Le dernier appel de l'ouverture court: son heure limite est passée. */
+const OVERTIME_TEXT =
+  '«\u00a0{titre}\u00a0»\u00a0: l’heure est passée, finissez vite ce qui est commencé.';
 
 /** L'événement daté qui ouvre cette suite (`requires`, `event_is`), `null`: suite ordinaire. */
 function feastOf(content: Content, line: QuestLineDef, place: string): CalendarEventDef | null {
@@ -245,21 +251,70 @@ function feastIsOn(
   );
 }
 
-/** Cette scène se joue en ce moment, ou attend, rangée derrière une autre. */
-function sceneIsOpen(world: ReadonlyWorld, scene: SceneDef | undefined): boolean {
-  const { story } = world.common;
+/** La fête a lieu aujourd'hui et n'a pas encore commencé. */
+function startsLater(
+  world: ReadonlyWorld,
+  content: Content,
+  event: CalendarEventDef,
+  place: string,
+): boolean {
+  const { from, to } = event.hours;
   return (
-    scene !== undefined &&
-    [story?.scene, ...(story?.paused ?? [])].some((run) => run?.id === scene.id)
+    from !== to &&
+    minutesSinceDawn(content, world.minutes) < minutesSinceDawn(content, from) &&
+    eventsOn({ world, content }, place, world.common.day).some((e) => e.id === event.id)
+  );
+}
+
+/** Cette scène se joue en ce moment, ou attend, rangée derrière une autre. */
+function openRun(world: ReadonlyWorld, scene: SceneDef) {
+  const { story } = world.common;
+  return [story?.scene, ...(story?.paused ?? [])].find((run) => run?.id === scene.id) ?? undefined;
+}
+
+export function sceneIsOpen(world: ReadonlyWorld, scene: SceneDef | undefined): boolean {
+  return scene !== undefined && openRun(world, scene) !== undefined;
+}
+
+/** Une fête à ouverture a-t-elle commencé aujourd'hui au lieu courant ? */
+export function feastBegun(world: ReadonlyWorld, content: Content): boolean {
+  const { place, day } = world.common;
+  return (content.time.events[place] ?? []).some(
+    (e) =>
+      recall(world, eventDayKey(place, e.id))?.v === day && openingOf(content, place, e) !== null,
+  );
+}
+
+/**
+ * Le duo a-t-il manqué la fête du jour ? Son ouverture n'est ni vue, ni commencée, et son heure est
+ * passée: plus rien ne peut s'y faire avant la prochaine. Lu pareil sur les deux machines.
+ */
+export function feastMissed(
+  world: ReadonlyWorld,
+  content: Content,
+  event: CalendarEventDef,
+  place: string,
+): boolean {
+  const { day } = world.common;
+  const opening = openingOf(content, place, event);
+  if (opening === null || sceneSeenOn(world, place, opening.id) === day) return false;
+  if (sceneStillToday(world, content, opening)) return false;
+  return (
+    recall(world, eventDayKey(place, event.id))?.v === day ||
+    eventsOn({ world, content }, place, day).some((e) => e.id === event.id)
   );
 }
 
 /** La scène qu'attend cette étape peut encore se jouer aujourd'hui, ou se joue en ce moment. */
 function sceneStillToday(world: ReadonlyWorld, content: Content, scene: SceneDef): boolean {
-  if (sceneIsOpen(world, scene)) return true;
+  return sceneIsOpen(world, scene) || !hoursOver(world, content, scene);
+}
+
+/** L'heure limite de cette scène est-elle passée pour aujourd'hui ? */
+function hoursOver(world: ReadonlyWorld, content: Content, scene: SceneDef): boolean {
   const now = minutesSinceDawn(content, world.minutes);
-  return (scene.trigger?.when ?? []).every(
-    (c) => c.type !== 'time_is' || now < minutesSinceDawn(content, c.to),
+  return (scene.trigger?.when ?? []).some(
+    (c) => c.type === 'time_is' && now >= minutesSinceDawn(content, c.to),
   );
 }
 
@@ -271,8 +326,15 @@ type FeastSteps =
       readonly event: CalendarEventDef;
       /** Sa scène d'ouverture, le rendez-vous de la prochaine fois. */
       readonly opening: string | null;
+      /** Elle a lieu aujourd'hui et n'a pas commencé: la minute où elle ouvre. */
+      readonly later: number | null;
     }
-  | { readonly kind: 'open'; readonly steps: readonly QuestStepDef[] };
+  | {
+      readonly kind: 'open';
+      readonly steps: readonly QuestStepDef[];
+      /** Le dernier appel de son ouverture court: l'objectif écrit donne une limite déjà passée. */
+      readonly overtime?: { readonly step: string; readonly scene: SceneDef };
+    };
 
 /**
  * Ce qu'une suite de fête demande en ce moment. Elle ne se joue que le jour dit; le vote attend la
@@ -296,11 +358,27 @@ function feastSteps(
   const passed = world.progress.quests[line.id]?.passed ?? [];
   const opening = line.chapters[0]?.steps[0];
   const scene = opening === undefined ? undefined : awaited(opening);
-  const resting = { kind: 'resting', event, opening: scene?.id ?? null } as const;
+  const resting = {
+    kind: 'resting',
+    event,
+    opening: scene?.id ?? null,
+    later: startsLater(world, content, event, place) ? event.hours.from : null,
+  } as const;
+  const run = scene === undefined ? undefined : openRun(world, scene);
+  const overtime =
+    opening !== undefined &&
+    scene !== undefined &&
+    run !== undefined &&
+    lastCallRuns({ world, content }, scene, run)
+      ? { overtime: { step: opening.id, scene } }
+      : {};
   if (!feastIsOn(world, content, event, place)) {
-    // La fête est finie, mais une scène lancée à temps attend encore: revenir suffit.
-    const late = activeSteps(line, passed).filter((step) => sceneIsOpen(world, awaited(step)));
-    return late.length === 0 ? resting : { kind: 'open', steps: late };
+    // La fête est finie, mais une scène lancée à temps attend encore: revenir suffit, même si une
+    // étape d'avant elle manque.
+    const late = line.chapters
+      .flatMap((c) => c.steps)
+      .filter((step) => !passed.includes(step.id) && sceneIsOpen(world, awaited(step)));
+    return late.length === 0 ? resting : { kind: 'open', steps: late, ...overtime };
   }
   // Une clôture veut l'ouverture du même jour: manquée, elle ne se lancera plus cette année.
   const lost = (step: QuestStepDef): boolean => {
@@ -321,7 +399,7 @@ function feastSteps(
     !steps.includes(opening) &&
     sceneStillToday(world, content, scene);
   const list = again ? [opening, ...steps] : steps;
-  return list.length === 0 ? resting : { kind: 'open', steps: list };
+  return list.length === 0 ? resting : { kind: 'open', steps: list, ...overtime };
 }
 
 /** Ce qu'une suite en cours demande aujourd'hui; une suite de fête au repos ne demande rien. */
@@ -341,16 +419,20 @@ export function stepsToday(
 function restingText(
   world: ReadonlyWorld,
   content: Content,
-  { event, opening }: Extract<FeastSteps, { kind: 'resting' }>,
+  { event, opening, later }: Extract<FeastSteps, { kind: 'resting' }>,
   place: string,
 ): string {
-  const back = opening === null ? null : returnOf(content, place, opening, world.common.day);
+  if (later !== null)
+    return TODAY_TEXT.replace('{nom}', event.name)
+      .replace('{date}', dateText(content, world.common.day))
+      .replace('{retour}', capital(returnText({ date: null, minute: later, opens: true })));
+  const back = opening === null ? null : returnOf(content, place, opening, world.common.day, world);
   if (back === null) return event.name;
-  const text = returnText(back);
-  return RESTING_TEXT.replace('{nom}', event.name).replace(
-    '{retour}',
-    text.charAt(0).toUpperCase() + text.slice(1),
-  );
+  return RESTING_TEXT.replace('{nom}', event.name).replace('{retour}', capital(returnText(back)));
+}
+
+function capital(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** Le carnet du joueur: suites ouvertes, la principale d'abord, les finies à la fin. */
@@ -389,13 +471,16 @@ export function journal(
             ]
           : (feast.kind === 'open' ? feast.steps : activeSteps(line, passed)).map((s) => ({
               id: s.id,
-              objective: objectiveText(
-                world,
-                content,
-                player,
-                currentObjective(world, content, player, s),
-                place,
-              ),
+              objective:
+                feast.kind === 'open' && feast.overtime?.step === s.id
+                  ? OVERTIME_TEXT.replace('{titre}', feast.overtime.scene.title)
+                  : objectiveText(
+                      world,
+                      content,
+                      player,
+                      currentObjective(world, content, player, s),
+                      place,
+                    ),
               together: s.together,
             })),
       passed: passed.length,
