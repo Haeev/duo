@@ -144,7 +144,7 @@ Index produit par `pnpm atelier catalogue --index` (dans `games/la-petite-ligne-
 | `horloge-qui-hesite` | Horloge qui hésite | mural | 0,36 x 0,13 x 2,25 | 1 x 1 | - | 0 | 0 |
 | `hotte-de-forge` | Hotte de forge | mural | 1,5 x 0,8 x 2,55 | 3 x 1 | - | 1 | 0 |
 | `jardiniere-de-fenetre` | Jardinière de fenêtre | mural | 0,9 x 0,26 x 1,46 | 1 x 1 | - | 4 | 0 |
-| `lanterne-de-porte` | Lanterne de porte | mural | 0,38 x 0,53 x 2,62 | 1 x 1 | - | 3 | 0 |
+| `lanterne-de-porte` | Lanterne de porte | mural | 0,38 x 0,53 x 2,62 | 1 x 1 | - | 4 | 0 |
 | `patere` | Patère et manteaux | mural | 0,94 x 0,32 x 1,75 | 1 x 1 | - | 13 | 0 |
 | `pateres-de-salle` | Patères de salle | mural | 0,94 x 0,25 x 1,83 | 1 x 1 | - | 0 | 0 |
 | `pilastre-de-marbre` | Pilastre de marbre | mural | 0,62 x 0,18 x 3,6 | 1 x 1 | - | 0 | 0 |
