@@ -80,6 +80,35 @@ describe('l’heure des passants', () => {
     for (let i = 0; i < 3; i++) expect(shown(ahead, 10, 100)).toBe(100);
   });
 
+  // Limite connue (`src/simulation/foule/README.md`): l'état ne garde pas la durée des scènes. Si ce cas change,
+  // c'est qu'elle est levée, ou qu'elle s'aggrave.
+  it('une machine qui recharge après une scène montre d’autres passants, le temps du rattrapage', () => {
+    const { plan } = stage;
+    const spm = plan.secondsPerMinute;
+    const stayed = new CrowdAhead(spm);
+    const reloaded = new CrowdAhead(spm);
+    const scene = 60;
+    let game = DAY + h(17, 50);
+    let apart = 0;
+    let most = 0;
+    for (let tick = 0; tick * SIM_DT < scene + 400; tick++) {
+      const after = tick * SIM_DT - scene;
+      if (after > 0) {
+        game += SIM_DT / spm;
+        reloaded.follow(tick, game);
+      }
+      stayed.follow(tick, game);
+      const gap = stayed.minutesAhead - reloaded.minutesAhead;
+      if (after <= 0) continue;
+      most = Math.max(most, gap);
+      if (gap > 0.01) apart = after;
+    }
+    // Une scène de 60 s: 29 minutes de jeu d'écart au retour, cinq minutes réelles pour l'effacer.
+    expect(most).toBeCloseTo(scene / spm, 0);
+    expect(apart).toBeGreaterThan(290);
+    expect(apart).toBeLessThan(301);
+  });
+
   it('revient à l’heure du jeu après une nuit', () => {
     const ahead = new CrowdAhead(2);
     shown(ahead, 0, 100);
