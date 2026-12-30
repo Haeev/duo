@@ -550,6 +550,45 @@ function scenarioState(name: string | null): AppState {
         games: name === 'jeux-illisibles-fourni' ? [GAME] : [],
         gamesFolder: name !== 'jeux-en-lecture' ? 'unreadable' : 'reading',
       };
+    case 'jeu-retenu':
+    case 'jeu-retenu-plante':
+      return {
+        ...BASE,
+        games: [],
+        brokenGames: [{ id: GAME.id, name: GAME.name, state: 'mending', update: null, held: true }],
+        notice:
+          name === 'jeu-retenu'
+            ? { kind: 'game-broken', gameName: GAME.name, held: true }
+            : {
+                kind: 'game-crashed',
+                gameName: GAME.name,
+                where: 'self',
+                salonClosed: true,
+                held: true,
+                fate: 'lost',
+                saveTrouble: null,
+                lastSavedAt: TROUBLE.lastSavedAt,
+              },
+      };
+    case 'recente-retenue':
+      return {
+        ...BASE,
+        games: [{ ...GAME, newerBroken: 'mending', newerHeld: true }],
+      };
+    case 'invitation-jeu-retenu':
+      return {
+        ...BASE,
+        games: [],
+        brokenGames: [{ id: GAME.id, name: GAME.name, state: 'mending', update: null, held: true }],
+        blockedInvitation: {
+          from: { pseudo: 'Sacha', color: 'crescent' },
+          gameId: GAME.id,
+          gameName: GAME.name,
+          broken: true,
+          reason: 'mending',
+          held: true,
+        },
+      };
     case 'jeu-trouve-abime':
       return {
         ...BASE,
