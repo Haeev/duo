@@ -46,10 +46,11 @@ describe('Hautefonte: étapes de fabrication d’une tuile', () => {
 
 describe('Hautefonte: budget par vue', () => {
   it.each([
+    // Une largeur par cas: en changer refait les tuiles.
+    ['jour, de près', [[18, 735]]],
     [
-      'jour',
+      'jour, au plus large',
       [
-        [18, 735],
         [28, 450],
         [28, 735],
       ],
@@ -76,7 +77,7 @@ describe('Hautefonte: budget par vue', () => {
           if (calls > DECOR_CALLS) over.push(`${at}: ${String(calls)} appels`);
         }
       expect(over).toEqual([]);
-      // Le même plafond que les vues d'Aubrune (`budget-vues.test.ts`), tenu par chaque moitié.
+      // Le même plafond que les vues d'Aubrune (`budget-vues.test.ts`), tenu par chaque cas.
       expect(screens.reduce((a, b) => a + b, 0) / screens.length).toBeLessThan(1.7);
     },
   );
