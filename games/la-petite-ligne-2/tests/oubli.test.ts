@@ -21,11 +21,10 @@ import { RULES } from '../src/simulation/regles/reglages';
 import { MEMBERS, newSim } from './aides';
 import { HAUTEFONTE, openHautefonte } from './aides-hautefonte';
 import { contextOf } from './aides-l3';
+import { playedPlaces, worstProgress } from './aides-progression';
 import { createVirtualLink, memoryLog } from './aides-reseau';
 
 const SAVE_BUDGET = 512 * 1024;
-/** Aubrune finie, puis Hautefonte finie: le pire compté depuis le contenu (mission de réseau). */
-const WORST = 4494;
 const PLACES = ['aubrune', HAUTEFONTE];
 const TODAY = 90;
 const BOTH = [0, 1] as const;
@@ -252,11 +251,14 @@ describe('mémoire des faits au-delà de son seuil', () => {
     expect(remember(again, 'hautefonte.essai.apres-reprise', true, 'duo')).toBe(true);
   });
 
-  it(`${String(WORST)} faits: la sauvegarde tient, l’invité reçoit tout, l’hôte le journalise une fois`, () => {
-    const sim = full([...told, ...story], WORST);
-    expect(facts(sim.world)).toBe(WORST);
+  it('au pire du contenu: la sauvegarde tient, l’invité reçoit tout, l’hôte le journalise une fois', () => {
+    // Aubrune finie, puis Hautefonte finie.
+    const worst = Object.keys(worstProgress(playedPlaces(content)).memory).length;
+    expect(worst).toBeGreaterThan(RULES.memory.maxFacts);
+    const sim = full([...told, ...story], worst);
+    expect(facts(sim.world)).toBe(worst);
     const bytes = byteLength(snapshotOf(sim.world).data);
-    process.stdout.write(`sauvegarde à ${String(WORST)} faits: ${String(bytes)} octets\n`);
+    process.stdout.write(`sauvegarde à ${String(worst)} faits: ${String(bytes)} octets\n`);
     expect(bytes).toBeLessThanOrEqual(SAVE_BUDGET);
     let now = 0;
     const link = createVirtualLink({ latencyMs: 20, jitterMs: 5, lossPercent: 0 }, 11, () => now);
@@ -273,7 +275,7 @@ describe('mémoire des faits au-delà de son seuil', () => {
     }
     const seen = guest.world()?.progress;
     expect(seen).toEqual(v.parse(ProgressSchema, JSON.parse(JSON.stringify(sim.world.progress))));
-    expect(facts(sim.world)).toBeGreaterThanOrEqual(WORST);
+    expect(facts(sim.world)).toBeGreaterThanOrEqual(worst);
     expect(log.entries.filter((e) => e.message.startsWith('mémoire des faits'))).toEqual([
       { level: 'warn', message: 'mémoire des faits au-delà de son seuil' },
     ]);

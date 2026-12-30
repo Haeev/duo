@@ -87,15 +87,16 @@ Préférer un dictionnaire par identifiant à un grand tableau sans `id`: il par
 
 `tests/tailles-reelles.test.ts` (CE03, AA05, IP04) lit les fiches et les schémas, sans liste écrite à la main: un dialogue ou un champ de plus compte de lui-même. Des faits qui s'excluent y sont ensemble: ce sont des bornes hautes, sauf les rangements posés, qui suivent les règles du mode déco (51 armoires dans la maison restaurée et vidée: un cas atteignable, pas un maximum prouvé).
 
-| État au pire                                    | Octets  | Voyage en   | À savoir                                                              |
-| ----------------------------------------------- | ------- | ----------- | --------------------------------------------------------------------- |
-| progression, tout fait en trente jours, Aubrune | 280 667 | 29 morceaux | 4 043 faits écrits, 43 oubliés                                        |
-| la même, avec Hautefonte                        | 288 035 | 30 morceaux | 4 676 faits écrits, 544 oubliés                                       |
-| lieu, Aubrune                                   | 148 872 | 15 morceaux | dont 101 950 de meubles                                               |
-| sauvegarde, lieux livrés, au jour 999           | 448 636 |             | budget d'essai 524 288                                                |
-| la même, avec Hautefonte                        | 525 205 |             | 917 au-dessus du budget d'essai, sous le mur du manifeste (1 048 576) |
+| État au pire                                    | Octets  | Voyage en   | À savoir                                 |
+| ----------------------------------------------- | ------- | ----------- | ---------------------------------------- |
+| progression, tout fait en trente jours, Aubrune | 280 710 | 29 morceaux | 4 075 faits écrits, 75 oubliés           |
+| la même, avec Hautefonte                        | 296 582 | 31 morceaux | 4 741 faits écrits, 478 oubliés          |
+| lieu, Aubrune                                   | 148 692 | 15 morceaux | dont 101 770 de meubles                  |
+| lieu, Hautefonte montée                         | 67 659  | 8 morceaux  | service, tramway et archives compris     |
+| sauvegarde, lieux livrés, au jour 999           | 430 322 |             | budget d'essai 524 288                   |
+| la même, avec Hautefonte                        | 498 463 |             | même budget; mur du manifeste: 1 048 576 |
 
-Mur des 64 morceaux (`MAX_PARTS`): la progression l'atteindrait vers 8 900 faits, près du double du pire d'aujourd'hui. Au-delà, l'invité refuse la révision et garde son dernier état; s'il relance son jeu, il n'est jamais prêt. Il lit une fois l'alerte générale d'un message refusé (`session.ts`), qui n'en dit pas la cause. L'hôte le journalise dès 58 morceaux, puis en erreur au-delà de 64, une fois par séance (`tests/reseau-murs.test.ts`). Rien ne le dit encore au joueur qui héberge.
+Mur des 64 morceaux (`MAX_PARTS`): la progression l'atteindrait vers 8 900 faits, près du double du pire d'aujourd'hui. Au-delà, l'invité refuse la révision et garde son dernier état; s'il relance son jeu, il n'est jamais prêt. Il lit une fois l'alerte générale d'un message refusé (`session.ts`), qui n'en dit pas la cause. L'hôte le journalise dès 58 morceaux, puis en erreur au-delà de 64, une fois par séance pour la progression et pour chaque lieu (`tests/reseau-murs.test.ts`). Rien ne le dit encore au joueur qui héberge.
 
 Le nombre de clés possibles est fini: passé trente jours où tout se fait, la progression ne grossit plus que des chiffres du jour. Les 32 768 octets de `BUDGET_BYTES.progress` et `BUDGET_BYTES.place`, et les 65 536 de `PLACE_OBJECTS_STATE_BYTES`, ne gardent donc que les états fabriqués de `tailles.test.ts` et de `grands-lieux.test.ts`, pas une vraie fin de partie; aucun message n'a cette taille.
 
