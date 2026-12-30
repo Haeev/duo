@@ -97,7 +97,7 @@
         {
           "id": "guichet",
           "objective": "Présente ton ordre de mission au guichet des badges, dans le hall du siège (8 h 30 à 18 h, pause de 12 h à 13 h, samedi 9 h à 12 h, fermé dimanche).",
-          "doneText": "Prudence a fait les badges 511. Il faut quatre visas.",
+          "doneText": "Les badges 511 sont faits. Il faut quatre visas.",
           "target": {
             "villager": "prudence"
           },
