@@ -456,7 +456,7 @@
           "characterLift": 1,
           "characterRimColor": "#C8DCF0",
           "characterRimTint": 1,
-          "lampColor": [0.72, 0.45, 0.13],
+          "lampColor": [1, 0.64, 0.2],
           "windowAmount": 0,
           "spill": 0,
           "mist": 1,

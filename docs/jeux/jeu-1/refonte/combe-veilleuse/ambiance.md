@@ -309,9 +309,11 @@ Refusée sur un bâtiment à fiche: ses lumières suivent sa fiche. Rendu: `src/
 
 **La déclaration**: champ facultatif `lantern` de `lieu.json` (rayon, force, couleur, et `dims`: la part qui reste quand un fait est vrai, pour une scène; aucune n'est branchée). Absent: aucun falot, comme à Aubrune et à Hautefonte. Recette: `donnees/README.md`; exemple commenté: `donnees/_gabarits/lieu/lieu.jsonc`. Code: `src/rendu/falots.ts`; essai: `tests/rendu/falots.test.ts`.
 
-**Valeurs à déclarer à Combe avec le modèle**: `{ "radius": 2, "gain": 0.45 }`.
+**Valeurs à déclarer à Combe avec le modèle**: `{ "radius": 2, "gain": 0.33 }` avec la teinte de lampe actuelle, ou 0,45 si la teinte est baissée (section 14).
 
 ### Mesures (planche `falots.webp`, 23 h, veilleuses éteintes)
+
+Planche prise avec la teinte de lampe baissée et une force de 0,45. Avec la teinte actuelle et 0,33, le sol de la Grand-Rue est à 24,5, soit le même résultat.
 
 | Clarté L* | Grand-Rue sans | Grand-Rue avec | Placette sans | Placette avec |
 |---|---|---|---|---|
@@ -335,10 +337,18 @@ Précision apportée par la mesure: l'écart se compte sur **les points clairs d
 - **Pour l'artiste**: un nœud `held-lantern` dans `en-main.glb`, d'un seul maillage, en mètres, échelle 1. Origine au crochet, en haut de l'anse: le corps pend dessous. +Y vers le haut, +Z vers l'avant du personnage.
 - Couleurs portées par les sommets: les matériaux du fichier ne sont pas lus sur ce chemin. Le verre est donc **un morceau séparé, d'un seul tenant, à la teinte `verre_lampe`**, que la tranche 2 fera luire.
 
+### À la reprise, dans cet ordre
+
+1. Teinte des lampes de nuit de Combe: valeurs et effet en section 14, une ligne à changer dans `ambiances.json`.
+2. Au quai, empêcher les falots de prendre la place de deux lanternes (`places-de-lampes.ts` ou `falots.ts`).
+3. Le modèle `held-lantern` livré, coder la tranche 2: la lanterne à la ceinture, son verre qui luit.
+4. Déclarer `lantern` dans `lieu-du-jeu.json` de Combe, refaire la planche et la mesure, puis demander l'inscription au cahier et solder la dette CA-C05.
+5. Avec les quêtes de l'acte 1: lanternes du quai éteintes le premier soir. Ensuite seulement, les tranches D2 et D5 (sections 7, 8 et 11).
+
 ## 14. Les lanternes du quai, dont le verre paraît éteint
 
 Le verre est allumé (L* 87). Vu d'en haut, l'abat-jour d'émail le cache presque tout, et la dalle éclairée derrière était presque aussi claire (81).
 
-- **Fait**: la teinte des lampes de la fiche de nuit de Combe baisse de 28 % environ. La dalle s'assombrit, le verre ressort mieux. Toutes les veilleuses en profitent; les braseros gardent leur couleur.
+- **Essayé, non livré**: baisser de 28 % environ la teinte des lampes de nuit de Combe (`[0.72, 0.45, 0.13]` au lieu de `[1, 0.64, 0.2]`). La dalle s'assombrit, le verre ressort un peu mieux; toutes les veilleuses en profitent, les braseros gardent leur couleur. À reprendre.
 - **Reste**: l'abat-jour gris. Il faut une variante du modèle, plus sombre et plus courte (`platform-lantern` sert aussi à Aubrune).
 - **« Éteintes le premier soir » n'est pas branché**: les douze lanternes n'ont aucune condition, et Combe n'a pas encore de quête. Il manque un fait, une condition et un modèle de lanterne de quai éteinte.
