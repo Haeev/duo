@@ -458,8 +458,9 @@ export function awayOf(
 /** Une scène qui attend, là où est ce joueur, que l'autre descende du tram. */
 export interface SceneKept {
   readonly scene: string;
-  readonly title: string;
-  /** L'heure de son retour. */
+  /** Elle demande les deux sur place: elle ne part que quand l'autre a rejoint celui-ci. */
+  readonly both: boolean;
+  /** L'heure où l'autre descend du tram: celle où elle part, si elle n'en demande qu'un (`both`). */
   readonly at: number;
   /** Ce que dit une porte d'ici fermée à cette heure-là; `null`: tout est ouvert. */
   readonly shut: string | null;
@@ -498,7 +499,7 @@ export function sceneKept(look: Look, player: PlayerIndex): SceneKept | null {
   if (back === null) return null;
   const { story } = world.common;
   const begun = [story?.scene, ...(story?.paused ?? [])].map((run) => run?.id);
-  for (const { id: scene, title, trigger } of Object.values(content.places[id]?.scenes ?? {})) {
+  for (const { id: scene, trigger, together } of Object.values(content.places[id]?.scenes ?? {})) {
     if (!trigger?.when.some((c) => c.type === 'reach')) continue;
     if (begun.includes(scene)) continue;
     const seen = sceneSeenOn(world, id, scene);
@@ -507,9 +508,30 @@ export function sceneKept(look: Look, player: PlayerIndex): SceneKept | null {
     // Un rendez-vous à deux: lui y est déjà, l'autre y manque.
     const when = trigger.when.map((c) => (c.type === 'reach' ? { ...c, who: 'one' as const } : c));
     if (evaluateStepAll({ world, content, actor: player }, when))
-      return { scene, title, at: back.at, shut: shutAt(look, player, other, back.at) };
+      return {
+        scene,
+        both: together || trigger.when.some((c) => c.type === 'reach' && c.who === 'both'),
+        at: back.at,
+        shut: shutAt(look, player, other, back.at),
+      };
   }
   return null;
+}
+
+/**
+ * Ce qu'il manque à ce joueur pour que l'heure file, l'autre le voulant: son appui (`press`), sa rame qui
+ * roule (`roll`), ou attendre sous un abri (`shelter`); `null`: rien. Les deux écrans le lisent ici.
+ */
+export function hurryNeed(look: Look, player: PlayerIndex): 'press' | 'roll' | 'shelter' | null {
+  const now = rideNow(look, player);
+  if (now !== null) {
+    if (now.ride.hurry) return null;
+    const { ride, view } = now;
+    return view.phase === 'rolling' && hurryLeft(look, ride, view) > 0 ? 'press' : 'roll';
+  }
+  const objects = look.world.places[look.world.common.place]?.objects ?? {};
+  for (const id in objects) if ((objects[id]?.wait?.[player] ?? null) !== null) return null;
+  return 'shelter';
 }
 
 /**

@@ -46,7 +46,7 @@ export const ClientQuirksSchema = v.strictObject({
   copies: v.exactOptional(IdSchema),
   /** Tout ou rien: le plus gros pourboire si tout est parfait, le plus petit sinon. */
   strict: v.exactOptional(v.literal(true)),
-  /** Il parle si fort que la cuisine l'entend: son ticket passe en tête sans qu'on le relance. */
+  /** Il parle si fort que la cuisine l'entend: son ticket est marqué pressé sans qu'on le relance. */
   loud: v.exactOptional(v.literal(true)),
 });
 
@@ -114,10 +114,12 @@ export const ServiceLevelSchema = v.strictObject({
   cook: v.exactOptional(v.pipe(FiniteSchema, v.minValue(2), v.maxValue(12))),
   /** Deux tickets du même plat à cuire partent ensemble sur un feu, d'un seul geste. */
   batch: v.exactOptional(v.literal(true)),
-  /** La salle peut relancer la cuisine depuis une table: son ticket passe en tête. */
+  /** La salle peut relancer la cuisine depuis une table: son ticket est marqué, la cuisine décide. */
   rush: v.exactOptional(v.literal(true)),
   /** Durée visée d'un geste de cuisine (s). */
   aim: v.exactOptional(v.pipe(FiniteSchema, v.minValue(3), v.maxValue(6))),
+  /** Part du service où le patron annonce l'échange de postes (la moitié sans ce champ). */
+  half: v.exactOptional(v.pipe(FiniteSchema, v.minValue(0.2), v.maxValue(0.8))),
   /** Vaisselle au départ. */
   plates: v.exactOptional(
     v.strictObject({
@@ -128,7 +130,8 @@ export const ServiceLevelSchema = v.strictObject({
   /**
    * Les serveurs de trop du patron: l'un refait une table, l'autre lave une assiette, et le patron
    * coupe une garniture, toutes les tant de secondes. Les joueurs vont plus vite s'ils s'y mettent.
-   * `orders`: qui appelle depuis tant de secondes voit un serveur de trop noter sa commande.
+   * `orders`: qui appelle depuis tant de secondes voit un serveur de trop noter sa commande. `spare`:
+   * un filet seulement, pour qui a perdu la moitié de sa patience, une commande à la fois.
    */
   help: v.exactOptional(
     v.strictObject({
@@ -136,10 +139,13 @@ export const ServiceLevelSchema = v.strictObject({
       dishes: v.exactOptional(Seconds),
       garnishes: v.exactOptional(Seconds),
       orders: v.exactOptional(Seconds),
+      spare: v.exactOptional(v.literal(true)),
     }),
   ),
   /** Ce que crie le patron à l'ouverture de ce niveau (à la place de `lines.start`). */
   start: v.exactOptional(Shout),
+  /** Écrit sous l'ardoise des deux postes: pourquoi ce niveau n'est pas comme les autres. */
+  card: v.exactOptional(Shout),
 });
 export type ServiceLevelDef = v.InferOutput<typeof ServiceLevelSchema>;
 
@@ -155,6 +161,10 @@ export const ServiceLinesSchema = v.strictObject({
   lost: v.exactOptional(Shouts),
   bell: v.exactOptional(Shouts),
   toast: v.exactOptional(Shouts),
+  /** La dernière demi-minute: on range. */
+  closing: v.exactOptional(Shouts),
+  /** Il propose plus petit, après deux services ratés de suite. */
+  smaller: v.exactOptional(Shouts),
 });
 export type ServiceLines = v.InferOutput<typeof ServiceLinesSchema>;
 

@@ -270,3 +270,29 @@ test('partie refusée entre deux versions: la raison, sans parler d’un jeu en 
   await fits(page, 'versions-refusees');
   await page.close();
 });
+
+for (const [scenario, reason] of [
+  ['salon-versions-invite', null],
+  ['salon-versions-hors-ligne', /a besoin d.Internet pour mettre le jeu à jour, ou installe-le/],
+  ['salon-versions-echec', /plus de place sur le disque/],
+] as const)
+  test(`${scenario}: « Mettre à jour maintenant » est là, même après « Jouer quand même »`, async () => {
+    const page = await open(scenario);
+    const button = page.getByTestId('salon-maj-maintenant');
+    await expect(button).toBeVisible();
+    if (reason === null) await expect(page.getByTestId('salon-maj-raison')).toHaveCount(0);
+    else await expect(button).toHaveAccessibleDescription(reason);
+    await fits(page, `${scenario}-bouton`);
+    await button.focus();
+    await page.waitForTimeout(350);
+    await page.keyboard.press('Enter');
+    expect(await intentions(page)).toContain('update:retry');
+    await page.close();
+  });
+
+test('salon-versions-hote: rien à mettre à jour ici', async () => {
+  const page = await open('salon-versions-hote');
+  await expect(page.getByTestId('salon-versions')).toBeVisible();
+  await expect(page.getByTestId('salon-maj')).toHaveCount(0);
+  await page.close();
+});
