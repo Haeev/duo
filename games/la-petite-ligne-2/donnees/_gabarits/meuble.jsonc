@@ -23,7 +23,8 @@
   // Hauteur du plateau en m, facultative: ce qu'on y pose (champ "on" d'un objet de carte, voir
   // lieu/carte.jsonc) se dessine à cette hauteur. Table 0,75, comptoir 0,98, étagère 1,5. Absent: rien ne s'y pose.
   "top": 0.75,
-  // Une bête (vache, chèvre, cheval) est un meuble; deux champs facultatifs, à n'écrire que pour elle:
+  // Une bête (vache, chèvre, cheval) est un meuble; deux champs facultatifs, à n'écrire que pour elle, et
+  // "placeable": false (sinon la fiche est refusée: un joueur ne pose pas une bête chez lui):
   //   "neverFades": true    un être vivant ne devient pas transparent devant un joueur
   //   "coat": { "#EFE8DA": "#38332F" }    sa robe: teinte du modèle, puis celle qui la remplace
   //     (recette: README des meubles, « Une bête »)

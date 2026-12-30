@@ -24,7 +24,7 @@ duo-python assets-src/decors/ferme-aubrune/etude_ferme.py --sortie <dossier> --l
 | `bee-smoker` | 108       | 120    | 108           | 8 840  | 7 816                       | tenu en main                                                                                   |
 | `hive-frame` | 24        | 40     | 24            | 1 680  | 1 488                       | tenu à deux mains                                                                              |
 
-Octets des données de sommets et d'index; le fichier des cinq pèse 99 908 octets, en-têtes compris (12 228 de JSON), ou 89 748 avec les normales en 16 bits. Chaque pièce mobile ajoute environ 750 octets d'en-tête. Une vache coûte 84 octets par triangle: ses facettes ont chacune leurs sommets.
+Octets des données de sommets et d'index; le fichier des cinq pèse 89 212 octets, en-têtes compris, normales en 16 bits (99 908 avant). Chaque pièce mobile ajoute environ 750 octets d'en-tête. Une vache coûte 84 octets par triangle: ses facettes ont chacune leurs sommets.
 
 Le veau à part coûte 26 928 octets. Sans lui, la vache réduite à 57 % est gratuite, mais elle se lit comme une vache lointaine: tête petite, pattes courtes, cornes et pis.
 
