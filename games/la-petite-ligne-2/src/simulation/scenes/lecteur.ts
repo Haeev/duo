@@ -1,10 +1,11 @@
 /**
  * Lecteur de scènes (technique 3.3). L'hôte joue la scène temps par temps; son état
- * (`common.story.scene`) part chez l'invité, qui l'affiche en même temps. Rien n'est figé: les
- * joueurs gardent la main, une réplique ne retient jamais plus que `maxLineSeconds`, et une
- * reconnexion reprend au temps en cours (il est dans l'état et dans la sauvegarde). Une scène
- * quittée (changement de lieu) est abandonnée sans être comptée vue si son déclencheur peut la
- * rejouer; sinon elle attend le retour. Une scène qui attend une venue cède la place (`attente.ts`).
+ * (`common.story.scene`) part chez l'invité, qui l'affiche en même temps. Les joueurs gardent la
+ * main, l'heure et les besoins attendent (`tenue.ts`), une réplique ne retient jamais plus que
+ * `maxLineSeconds`, et une reconnexion reprend au temps en cours (il est dans l'état et dans la
+ * sauvegarde). Une scène quittée (changement de lieu) est abandonnée sans être comptée vue si son
+ * déclencheur peut la rejouer; sinon, en cours comme en file, elle attend le retour. Une scène qui
+ * attend une venue cède la place (`attente.ts`).
  */
 import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type {
@@ -42,6 +43,7 @@ import {
   notePresence,
   peopleThere,
   returningScene,
+  whereItBegan,
 } from './attente';
 import { SCENE_STAGING, SCENE_WAITING } from './reglages';
 import { mendTrains } from './reprise';
@@ -57,19 +59,24 @@ function sceneDef(sim: SimContext, run: SceneRun): SceneDef | null {
   return sim.content.places[run.place]?.scenes[run.id] ?? null;
 }
 
-function start(sim: SimContext, scene: SceneDef, by: PlayerIndex, hooks: StoryHooks): void {
-  const story = storyOf(sim.world);
-  story.scene = {
-    id: scene.id,
-    place: sim.world.common.place,
+/** Une scène à son premier temps. */
+function freshRun(id: string, place: string, roleA: PlayerIndex, since: number): SceneRun {
+  return {
+    id,
+    place,
     beat: 0,
-    since: sim.world.tick,
-    roleA: by,
+    since,
+    roleA,
     read: [false, false],
     parts: [false, false],
     camera: null,
     fade: 'clear',
   };
+}
+
+function start(sim: SimContext, scene: SceneDef, by: PlayerIndex, hooks: StoryHooks): void {
+  const story = storyOf(sim.world);
+  story.scene = freshRun(scene.id, sim.world.common.place, by, sim.world.tick);
   sim.touch('common');
   sim.emit({ type: 'scene_started', scene: scene.id, roleA: by });
   sim.emit({ type: 'scene_beat', scene: scene.id, beat: 0 });
@@ -160,6 +167,7 @@ export function queueScene(
     takeStage(sim, def, by, hooks)
   )
     return true;
+  settleQueue(sim);
   if (story.queue.length >= QUEUE_MAX && !makeRoom(sim)) return false;
   story.queue.push(scene);
   sim.touch('common');
@@ -691,8 +699,9 @@ function fittingRoleA(sim: SimContext, scene: SceneDef): PlayerIndex {
 /**
  * Une scène en file a-t-elle encore sa raison ? Celle d'un lieu l'introduit. Elle attend qu'on y soit
  * (`wait`) et s'oublie si l'histoire est passée à la suite (`past`), ou si son heure passe pendant qu'on
- * est ailleurs (`missed`): son déclencheur la rejouera, et les joueurs le lisent. Une scène sans lieu se
- * joue où l'on est, même si son déclencheur ne vaut plus.
+ * est ailleurs (`missed`): son déclencheur la rejouera, et les joueurs le lisent. Tant que l'un des deux
+ * est resté dans le secteur, son heure passée ne l'efface pas: elle se joue à la suite. Une scène sans
+ * lieu se joue où l'on est, même si son déclencheur ne vaut plus.
  */
 function queuedState(sim: SimContext, scene: SceneDef): 'ready' | 'wait' | 'past' | 'missed' {
   const there = atTrigger(sim, scene, null);
@@ -706,7 +715,8 @@ function queuedState(sim: SimContext, scene: SceneDef): 'ready' | 'wait' | 'past
     if (!there) {
       const rest = when.filter((c) => !ofStory(c) && c.type !== 'reach');
       const inTime = at === null || inWindow(sim.world.minutes, at);
-      return inTime && evaluateStepAll(either, rest) ? 'wait' : 'missed';
+      if (inTime && evaluateStepAll(either, rest)) return 'wait';
+      if (!([0, 1] as const).some((p) => whereItBegan(sim, scene, p))) return 'missed';
     }
   }
   return !scene.together || playersTogether(sim.world) ? 'ready' : 'wait';
@@ -715,6 +725,40 @@ function queuedState(sim: SimContext, scene: SceneDef): 'ready' | 'wait' | 'past
 /** Une scène de la file s'oublie, son heure passée: la même annonce que pour une scène abandonnée. */
 function tellMissed(sim: SimContext, scene: string): void {
   sim.emit({ type: 'scene_ended', scene, completed: false, missed: 'away' });
+}
+
+/** Le lieu d'une scène qu'aucun déclencheur ne rejouerait (lancée par une étape), si ce n'est pas ici. */
+function homeOf(sim: SimContext, scene: string): string | null {
+  const here = sim.world.common.place;
+  for (const [id, place] of Object.entries(sim.content.places))
+    if (id !== here && place.scenes[scene]?.trigger === null) return id;
+  return null;
+}
+
+/**
+ * On a changé de lieu, la file ne garde que les scènes d'ici. Une scène d'ailleurs lancée par une étape
+ * se range avec celles qui attendent (`paused`, jamais commencée: `since` nul) et reprend sa place dans la
+ * file au retour: l'étape qui l'attend n'est jamais bloquée, et elle ne prend la place de personne ici.
+ * Les autres s'en vont: leur déclencheur les rejouera.
+ */
+function settleQueue(sim: SimContext): void {
+  const story = storyOf(sim.world);
+  const { place } = sim.world.common;
+  const scenes = sim.content.places[place]?.scenes;
+  for (const id of story.queue.filter((queued) => scenes?.[queued] === undefined)) {
+    const home = homeOf(sim, id);
+    if (home !== null) {
+      if ((story.paused?.length ?? 0) >= SCENE_WAITING.max) continue;
+      story.paused = [...(story.paused ?? []), freshRun(id, home, 0, 0)];
+    }
+    story.queue = story.queue.filter((queued) => queued !== id);
+    sim.touch('common');
+  }
+  for (const run of [...(story.paused ?? [])]) {
+    if (run.place !== place || run.since !== 0 || story.queue.length >= QUEUE_MAX) continue;
+    forget(sim, story.paused?.indexOf(run) ?? -1);
+    story.queue.push(run.id);
+  }
 }
 
 /**
@@ -727,8 +771,8 @@ function makeRoom(sim: SimContext): boolean {
   const spare = story.queue.find((id) => {
     const def = scenes?.[id];
     return (
-      def === undefined ||
-      (atTrigger(sim, def, null) === false && queuedState(sim, def) !== 'ready')
+      // Une scène d'un autre lieu, que rien ne rejouerait, ne cède pas la sienne (`settleQueue`).
+      def !== undefined && atTrigger(sim, def, null) === false && queuedState(sim, def) !== 'ready'
     );
   });
   if (spare === undefined) return false;
@@ -762,14 +806,16 @@ function checkTriggers(sim: SimContext, hooks: StoryHooks): void {
 function takeFromQueue(sim: SimContext, hooks: StoryHooks): void {
   const story = storyOf(sim.world);
   const place = sim.content.places[sim.world.common.place];
+  settleQueue(sim);
   for (const id of [...story.queue]) {
     const def = place?.scenes[id];
-    const state = def === undefined ? 'past' : queuedState(sim, def);
+    if (def === undefined) continue;
+    const state = queuedState(sim, def);
     if (state === 'wait') continue;
     story.queue = story.queue.filter((queued) => queued !== id);
     sim.touch('common');
     if (state === 'missed') tellMissed(sim, id);
-    if (def === undefined || state === 'past' || state === 'missed') continue;
+    if (state === 'past' || state === 'missed') continue;
     // Déclenchée par le monde pendant un voyage: ses rôles vont à qui est déjà à sa place.
     if (takeStage(sim, def, def.trigger === null ? 0 : fittingRoleA(sim, def), hooks)) return;
   }
@@ -805,6 +851,7 @@ function dropMissed(sim: SimContext): void {
  */
 export function stepScenes(sim: SimContext, hooks: StoryHooks, checkNow: boolean): void {
   const story = sim.world.common.story;
+  if (story?.paused?.some((run) => run.since === 0) === true) settleQueue(sim);
   if (story !== undefined && story.queue.length > 0 && stageFree(sim)) takeFromQueue(sim, hooks);
   if (checkNow) {
     mendTrains(sim);

@@ -67,7 +67,7 @@ rsvg-convert plan-prototype.svg -o plan-prototype.png
 
 Coordonnées en mètres (x, y), coin nord-ouest. Les codes sont ceux de CV/03 et figurent sur le plan d'ensemble; les codes en D (ruines de décor), G7b, E8, L8 et L9 sont ajoutés par ce plan.
 
-### 4.1 Le Terminus (étage 0, y 180 à 224)
+### 4.1 Le Terminus (étage 0, y 183 à 224)
 
 | Élément | Où | Pourquoi |
 |---|---|---|
@@ -77,7 +77,7 @@ Coordonnées en mètres (x, y), coin nord-ouest. Les codes sont ceux de CV/03 et
 | Halle des voyageurs (T2) et consigne (T4) | x 30 à 50, y 206 à 218 | En ligne au bout ouest du quai: elle ne cache que la tête du quai (règle de la Halte, carnet du level designer). Porte au sud sur la cour (vue), porte sur le quai à l'est. La consigne est dans la halle, côté quai: coffre commun et armoire de dépannage à deux pas du train |
 | Bureau du chef de gare (T3) et maison (T10) | bureau x 22 à 30; maison x 8 à 22; jardin en friche à l'ouest | Le bureau est accolé à la halle, la maison au bureau (CV/03 l.44: « accolée au bureau »): le chef de gare logeait à côté de sa gare. Portes au sud sur la cour |
 | Cour et route de la vallée (T13) | y 218 à 224, de la Porte basse (x 0) à x 136 | La route de Pied-de-Combe longe la ligne, comme dans toute vallée; elle dessert la cour de la gare, puis tourne au nord au-delà du heurtoir pour monter |
-| Voie de garage, wagon (T7) et bout de quai (T8) | voie y 199 (x 34 à 92); wagon x 66 à 86; bout de quai x 62 à 94, y 188 à 196 | Le wagon est garé au nord de la voie principale, donc derrière le quai pour la caméra: il ne le cache jamais. Sa plateforme est au bout est, vue sur le quai (CV/03 l.59). On passe du quai au wagon en contournant le heurtoir (33 s depuis le milieu du quai), ou par la traversée planchéiée de la tête de quai |
+| Voie de garage, wagon (T7, à poser quand la règle des voies saura un wagon garé) et bout de quai (T8) | voie y 199 (x 34 à 92); wagon x 66 à 86; bout de quai x 62 à 94, y 188 à 196 | Le wagon est garé au nord de la voie principale, donc derrière le quai pour la caméra: il ne le cache jamais. Sa plateforme est au bout est, vue sur le quai (CV/03 l.59). On passe du quai au wagon en contournant le heurtoir (33 s depuis le milieu du quai), ou par la traversée planchéiée de la tête de quai |
 | Potager de la gare (T11) | 8 bacs le long du bout de quai, y 189,6 | Au pied du talus, contre le ruisseau qui longe le bout de quai (y 184): on arrose à deux pas. CV/03 dit « le long du quai » (l.45) et « au bout de quai » (l.42): le plan prend le bout de quai, le devant de porte du wagon |
 | Château d'eau et guérite (T9) | x 104 à 112, y 195 à 203 | Au bout de la voie, là où la locomotive s'arrête contre le heurtoir et fait son plein; il puise au ruisseau voisin. 18 m: sa zone cachée (nord-est) ne couvre que le ruisseau, rien de praticable. Son pied sud-ouest (la grève d'A3.1) est vu |
 | Plaque tournante (T5), remise aux machines (T6) | plaque centre (14, 192), 12 m; remise x 2 à 26, y 168 à 182 | À l'entrée de la gare, côté vallée, où l'on retourne la machine avant de repartir. La remise est adossée au talus, et la crémaillère en part vers le haut: l'ardoise arrivait directement au quai de chargement |
@@ -91,7 +91,7 @@ Coordonnées en mètres (x, y), coin nord-ouest. Les codes sont ceux de CV/03 et
 
 | Élément | Où | Pourquoi |
 |---|---|---|
-| Placette de la Fontaine (G1) | x 28 à 52, y 144 à 166; fontaine, tilleul, bancs, brasero bas | Le bas de la rue, au débouché de l'escalier A et de la rampe: le premier lieu du village qu'on atteint |
+| Placette de la Fontaine (G1) | x 28 à 52, y 144 à 166; puits (en attendant une fontaine de village, section 4.6), tilleul, bancs, brasero bas | Le bas de la rue, au débouché de l'escalier A et de la rampe: le premier lieu du village qu'on atteint |
 | Grand-Rue | axe y 153, 7 m, de x 52 (+8) à x 146 (+14,4): pente de 6,8 % | La route qui traverse le village, en pente douce le long de la courbe de niveau |
 | Côté amont (nord), portes au sud | G8a, G8b, auberge G2 (x 75 à 92), tabac G5, ruine D1, poste G3, dispensaire G4, fruitière G6 | Les commerces sont du côté amont, face à la caméra et au soleil. L'auberge ferme le tronçon bas, la poste le tronçon du milieu, l'escalier B le haut (08 section 6). La fruitière, au haut, garde sa cave d'affinage creusée dans la pente (fraîche toute l'année) et touche l'étage des Écailles (CV/03 l.177) |
 | Côté aval (sud) | fournil G7, D2, G8c, G8d, trouée, G8e, D3, G8f, G7b | Maisons basses qui descendent vers la gare. La trouée (x 94 à 104) est une maison tombée il y a longtemps: un banc y regarde la combe, le brasero du milieu y est posé |
@@ -138,6 +138,22 @@ Coordonnées en mètres (x, y), coin nord-ouest. Les codes sont ceux de CV/03 et
 | Ponton (B2), cabane de pêche (B5) | ponton x 98 à 100, 12 m dans le lac; cabane sur la moraine | On passe la moraine par 14 marches |
 | Route des Bains, départ du sentier (B6) | route au pied de la moraine, y 66; B6 en (146, 62) | La route arrive par l'est (lacet) et longe le lac jusqu'à la source; le sentier du col part de l'angle est |
 | Veilleuse (C1), clocheton (C2), replat (C3), voie de brume (C4) | C1 en (122, 10) sur un ressaut (15 marches); C2 x 104 à 109; C3 x 66 à 96; C4 en (150, 8) | La Veilleuse au point de passage du col; le clocheton à côté (la cloche guidait aussi les muletiers); le replat regarde l'ouest, la vallée et la ligne |
+
+### 4.6 Ce que le relief a changé au prototype (2026-12-29, ADR 0028)
+
+Règle: un talus fait 35 degrés au plus (sinon la caméra au plus près ne voit plus son pied); plus raide, c'est un mur, et il se déclare. Les bandes d'origine ne tenaient pas partout: voici chaque écart et sa raison. Données: `donnees-src/lieux/combe-veilleuse/plan/dehors/etages.json`.
+
+| Écart | Avant | Maintenant | Pourquoi |
+|---|---|---|---|
+| Pied du talus du Terminus | y 180 | y 183 (182 devant la remise T6) | 3 m de plus au talus: il descend jusqu'au ruisseau et au pied de l'escalier A, sans bande perdue entre les deux |
+| Bord sud de la Grand-Rue | y 168 | y 166 à la placette, 165 jusqu'à x 129, 163 au-delà | au nu des maisons d'aval et au haut de l'escalier; à l'est, le mur recule là où il est le plus haut pour ne pas cacher qui monte la rampe |
+| Bord ouest de la Grand-Rue | x 24 | x 28 | le bord de la placette: rien n'était posé dans ces 4 m, le flanc de la combe commence là |
+| Mur de la Grand-Rue | aucun | y 165 à 166, 4,7 m au plus haut | la rampe passe trop près sous la rue pour un talus; le mur porte les maisons d'aval, et la trouée devient un belvédère |
+| Muret aval de la rampe | aucun | de x 72 à 138, 1,9 m au plus haut | la rampe serre le ruisseau |
+| Fontaine de la placette | fontaine | puits | le seul modèle de fontaine est une fontaine de ville, réservée à Hautefonte; la placette garde son nom, la fontaine de village reste à faire |
+| Wagon (T7) | posé | dessiné, pas encore posé en jeu | la règle des voies refuse un bâtiment sur une voie: à poser quand elle saura un wagon garé |
+
+**À revoir par le level designer, hors prototype**: les Écailles (+19 à +26 m) dominent la Grand-Rue (+8 à +14,4 m) de 5 à 16 m sur une bande de talus de 6 m seulement (y 132 à 138). À 35 degrés, 6 m de large n'en montent que 4: ce serait une falaise presque partout. Rien n'est tranché ici.
 
 ## 5. Circulation et pentes
 
@@ -241,7 +257,7 @@ Zone: x 0 à 160, y 128 à 224 (5 x 3 tuiles). Contenu demandé: la halte à l'a
 | V2 | 4 à 9 s: descente au marchepied, le Contrôleur | 14 m | 10,3 m | marchepied |
 | V3 | 9 à 15 s: l'autorail repart au-delà du heurtoir | 28 m | 20,6 m | samovar, heurtoir, voie de brume au sol |
 | V4a | 15 à 17 s: la brume se lève, départ du travelling | 28 m | 20,6 m | autorail à quai, wagon, bout de quai, potager |
-| V4b | 17 à 20 s: arrivée du travelling, haut de l'escalier A | 28 m | 20,6 m | haut de l'escalier A, façade ouest du fournil G7, placette (fontaine) |
+| V4b | 17 à 20 s: arrivée du travelling, haut de l'escalier A | 28 m | 20,6 m | haut de l'escalier A, façade ouest du fournil G7, placette (puits) |
 | V5 | 20 à 30 s: main rendue, vers le samovar | 18 m | 13,2 m | samovar |
 <!-- genere:vues:fin -->
 
@@ -266,7 +282,7 @@ Contrôle du script: un rayon part de chaque point, à 1,2 m au-dessus de son so
 | porte de la halle sur le quai | caché par: T2 (halle des voyageurs (et consigne T4)) |
 | porte du bureau T3 | vu |
 | pied de l'escalier A | vu |
-| placette, fontaine | vu |
+| placette, puits | vu |
 | porte de l'auberge G2 | vu |
 | porte de la poste G3 | vu |
 | porte du dispensaire G4 | vu |
@@ -309,8 +325,8 @@ Trois points cachés, acceptés: la tête du quai et la porte de la halle sur le
 | Les Bains | 5984 m² | 150 m² | 3 % |
 | Les Tilleuls | 4368 m² | 638 m² | 15 % |
 | Les Écailles | 4160 m² | 717 m² | 17 % |
-| La Grand-Rue | 4080 m² | 1096 m² | 27 % |
-| Le Terminus | 7040 m² | 982 m² | 14 % |
+| La Grand-Rue | 3696 m² | 1096 m² | 30 % |
+| Le Terminus | 6720 m² | 982 m² | 15 % |
 <!-- genere:vides:fin -->
 
 **Des vues bouchées.** Trois creux de brume (hachures pâles du plan): le fond du Terminus la nuit (« la brume s'y accumule », CV/03 l.31), le lac, le col. Le cadre de jeu (18 x 13 m) ne montre jamais plus d'un étage: de la placette on ne voit pas le quai, du quai on ne voit pas la placette; la brume linéaire ferme le reste. La vue ne s'ouvre qu'aux belvédères (trouée de la Grand-Rue, guérite du château d'eau, belvédère des Tilleuls, replat du col), en scène ou en photo.

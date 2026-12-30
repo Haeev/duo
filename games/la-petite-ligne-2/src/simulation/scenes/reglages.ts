@@ -51,12 +51,14 @@ export const SCENE_STAGING: SceneStaging = {
 export interface SceneWaitingSettings {
   /**
    * Une attente où personne n'est présent depuis ce délai (s) est tenue pour délaissée: elle peut
-   * céder la place à une autre scène, et rend leur liberté aux habitants qu'elle retenait.
+   * céder la place à une autre scène, rend leur liberté aux habitants qu'elle retenait, et
+   * s'abandonne si son heure est passée. Il ne juge que l'absence: présents, voir `untriedSeconds`.
    */
   readonly idleSeconds: number;
   /**
    * Sans que personne essaie le geste demandé depuis ce délai (s), l'heure et les besoins repartent,
-   * même si les joueurs sont là (décision du client, question 70, 29 décembre 2026).
+   * même si les joueurs sont là (décision du client, question 70, 29 décembre 2026). Une scène très en
+   * retard ne s'abandonne pas avant, devant des joueurs présents: l'heure serait encore arrêtée.
    */
   readonly untriedSeconds: number;
   /**
@@ -67,7 +69,7 @@ export interface SceneWaitingSettings {
   /** Le secteur d'une scène va au moins jusque-là (m): le devant de la maison pour la barrière. */
   readonly nearbyRadius: number;
   /**
-   * De même pour un joueur sur place, sans geste depuis `idleSeconds`: au-delà, il ferait nuit en
+   * De même pour un joueur sur place, sans geste depuis `untriedSeconds`: au-delà, il ferait nuit en
    * plein jour. Tant qu'ils essaient, la scène reste. Borne aussi une scène rangée qui n'attend que
    * la fin d'une autre.
    */

@@ -17,6 +17,7 @@ import { postureOf, standUp } from '../briques/postures';
 import { isAboard, rideOf } from '../tramway/places';
 import { freePlayer } from './deblocage';
 import { bodyCollides, keepOffBars, moveBody, type Blockers } from './grille';
+import { mayRunAt, stairFactor } from './marches';
 import { currentBlockers } from './obstacles';
 import { CORE_TUNING } from './reglages-noyau';
 import type { SimContext } from './systemes';
@@ -24,13 +25,30 @@ import type { SimContext } from './systemes';
 /** Modificateurs des besoins relus à chaque pas, sans allocation. */
 const scratch = neutralModifiers();
 
-/** Facteur de vitesse que les besoins donnent à ce joueur (bien reposé, affamé, épuisé). */
+/**
+ * Facteur de vitesse de ce joueur: ses besoins (bien reposé, affamé, épuisé), et les marches sous
+ * `body` (chez l'invité, le corps prédit, en avance sur celui de l'hôte).
+ */
 export function speedFactorOf(
   content: SimContext['content'],
   world: ReadonlyWorld,
   player: PlayerIndex,
+  body: Pick<Body, 'x' | 'y'> = world.players[player].body,
 ): number {
-  return modifiersOf(content, world, player, scratch).speed;
+  const needs = modifiersOf(content, world, player, scratch).speed;
+  const map = content.places[world.common.place]?.map;
+  return map === undefined ? needs : needs * stairFactor(map, body.x, body.y);
+}
+
+/** Ce joueur peut-il courir là: assez de souffle, et pas dans des marches. */
+export function canRunAt(
+  content: SimContext['content'],
+  world: ReadonlyWorld,
+  player: PlayerIndex,
+  body: Pick<Body, 'x' | 'y'> = world.players[player].body,
+): boolean {
+  const map = content.places[world.common.place]?.map;
+  return canRun(world, player) && (map === undefined || mayRunAt(map, body.x, body.y));
 }
 
 /** Pas passés à pousser sans avancer, pris dans un obstacle. Hors de l'état: ni transmis ni sauvegardé. */
@@ -160,8 +178,8 @@ export function movePlayers(sim: SimContext): void {
       continue;
     }
     const factor = speedFactorOf(content, world, index);
-    // Essoufflé, la touche de course ne fait que marcher (`besoins/endurance.ts`).
-    const run = input.run && canRun(world, index);
+    // Essoufflé (`besoins/endurance.ts`) ou dans des marches, la touche de course ne fait que marcher.
+    const run = input.run && canRunAt(content, world, index);
     walkStep(b, player.body, input.moveX, input.moveY, run, movement, sim.dt, factor);
     const pushing = wants && player.body.speed < movement.walkSpeed * factor * 0.05;
     if (pushing && bodyCollides(b, player.body.x, player.body.y, movement.radius)) {

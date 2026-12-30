@@ -66,6 +66,25 @@ export class HistorySync {
       this.deps.send({ k: 'h-entries', entries: [entry] });
   }
 
+  /** Des séances de ce jeu viennent de redevenir lisibles: l'autre réclame celles qu'il n'a pas. */
+  offer(gameId: string): void {
+    const peerId = this.peerId;
+    if (peerId === null) return;
+    this.later(peerId, async () => {
+      await this.deps.ready();
+      await this.sayRefs(gameId, peerId);
+    });
+  }
+
+  private async sayRefs(game: string, peerId: string): Promise<void> {
+    const refs = (await this.own(game, peerId)).map((entry) => ({
+      id: entry.matchId,
+      h: historyFingerprint(entry),
+    }));
+    for (const part of chunks(refs, REFS_PER_MESSAGE))
+      this.deps.send({ k: 'h-refs', game, refs: part });
+  }
+
   receive(message: HistoryMessage): void {
     const peerId = this.peerId;
     if (peerId === null) return;
@@ -100,14 +119,7 @@ export class HistorySync {
     switch (message.k) {
       case 'h-list':
         await this.deps.ready();
-        for (const game of this.deps.games()) {
-          const refs = (await this.own(game, peerId)).map((entry) => ({
-            id: entry.matchId,
-            h: historyFingerprint(entry),
-          }));
-          for (const part of chunks(refs, REFS_PER_MESSAGE))
-            this.deps.send({ k: 'h-refs', game, refs: part });
-        }
+        for (const game of this.deps.games()) await this.sayRefs(game, peerId);
         return;
       case 'h-refs': {
         if (!this.deps.games().includes(message.game)) return;
