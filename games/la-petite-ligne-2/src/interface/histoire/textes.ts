@@ -76,7 +76,7 @@ export const HISTOIRE_TEXTS = {
       call: 'L’heure est passée : appelle {nom}, la scène l’attend',
       wait: 'L’heure est passée : {nom} doit finir maintenant',
     },
-    /** `{retour}`: « rendez-vous l'an prochain, le 13 de l'hiver, à 10 h » (`quetes/retour.ts`). */
+    /** `{retour}`: « rendez-vous l'an prochain, le 13 de l'hiver (jour 111), à 10 h » (`quetes/retour.ts`). */
     again: {
       same: ', sinon {retour}.',
       /** L'ouverture d'une fête emporte tout le reste. */

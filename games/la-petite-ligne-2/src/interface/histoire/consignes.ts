@@ -77,9 +77,9 @@ interface RowNodes {
 /** Lit ce que la scène demande (`sceneCardModel`), `null`: pas d'attente en cours. */
 export type ReadCard = (world: ReadonlyWorld, me: PlayerIndex) => SceneCardModel | null;
 
-/** Ce qui ne se coupe pas en bout de ligne: un titre de scène, une date, une heure. */
+/** Ce qui ne se coupe pas en bout de ligne: un titre de scène, une date, le numéro du jour, une heure. */
 const UNBROKEN =
-  /(«\s[^»]{1,40}\s»|l’an prochain|le\s\d+(?:er)? (?:du |de l’)\p{L}+|à\s\d+\sh(?:\s\d+)?)/u;
+  /(«\s[^»]{1,40}\s»|l’an prochain|le\s\d+ (?:du |de l’)\p{L}+|\(jour\s\d+\)|à\s\d+\sh(?:\s\d+)?)/u;
 
 function unbroken(text: string): (string | HTMLElement)[] {
   return text

@@ -83,7 +83,7 @@ describe('la fête perdue ou pas encore ouverte (VM02, VM03)', () => {
     expect([sim.world.common.day, sim.world.minutes]).toEqual([VIGIL + 1, 360]);
     read(1000);
     expect(read(1000 + HISTOIRE_SETTINGS.feastWaitMs)).toMatch(
-      /Veillée du premier train.*Ni vote, ni clôture.*l’an prochain, le 13 de l’hiver/,
+      /Veillée du premier train.*Ni vote, ni clôture.*l’an prochain, le 13 de l’hiver \(jour 111\)/,
     );
     read(60_000);
     expect(read(61_000), 'une fois').toBe('');
@@ -238,6 +238,7 @@ describe('l’avis à l’écran (VN03, VN06)', () => {
       '« La lanterne et la cloche »',
       'l’an prochain',
       'le 13 de l’hiver',
+      '(jour 111)',
       'à 10 h',
     ]);
     overlay.dispose();

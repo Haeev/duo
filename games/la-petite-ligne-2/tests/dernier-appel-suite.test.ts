@@ -216,7 +216,7 @@ describe('chacun lit ce qu’il peut faire (AM03, AN01, AN02, AN05, AN06)', () =
     sim.world.minutes = (sim.world.minutes + 1440) % 1440;
     for (const me of PLAYERS)
       expect(note(sim, me)).toMatch(
-        /finissez maintenant.*rendez-vous l’an prochain, le\s13 de l’hiver, à\s10\sh/,
+        /finissez maintenant.*rendez-vous l’an prochain, le\s13 de l’hiver \(jour\s111\), à\s10\sh/,
       );
   });
 });
@@ -231,7 +231,7 @@ describe('l’avis d’une scène rangée (AM02, AN03, AN04, BF04)', () => {
       const text = cardsFor(() => sim.world, me).read(0) ?? '';
       page.body.replaceChildren();
       expect(text).toMatch(
-        /La lanterne et la cloche.*heure est passée.*Finissez.*Les leviers.*rendez-vous l’an prochain, le\s13 de l’hiver, à\s10\sh/,
+        /La lanterne et la cloche.*heure est passée.*Finissez.*Les leviers.*rendez-vous l’an prochain, le\s13 de l’hiver \(jour\s111\), à\s10\sh/,
       );
       expect(text).not.toMatch(/[Rr]ev(iens|enez)|encore un peu/);
     }

@@ -1,6 +1,6 @@
 /**
  * Quand une scène manquée revient. Une seule formule, « rendez-vous l'an prochain, le 13 de
- * l'hiver, à 10 h », lue partout où on le dit: le dernier appel, l'annonce d'arrêt et le
+ * l'hiver (jour 111), à 10 h », lue partout où on le dit: le dernier appel, l'annonce d'arrêt et le
  * carnet. La date vient toujours du calendrier, jamais d'un texte.
  */
 import type { Content } from '../../donnees/charger';
@@ -14,9 +14,10 @@ import { evaluateAll } from '../regles/conditions';
 export interface SceneReturn {
   /** Son prochain jour, `null`: elle peut se jouer n'importe quel jour. */
   readonly date: {
-    /** Jour de la saison, celui que l'horloge affiche. */
+    /** Jour de la saison, et numéro du jour, celui que l'horloge affiche. */
     readonly day: number;
     readonly season: Season;
+    readonly count: number;
     /** Après la fin de l'année en cours. */
     readonly nextYear: boolean;
   } | null;
@@ -106,7 +107,7 @@ export function returnOf(
     if (!quiet(next) && (events.length === 0 || events.some((e) => occursOn(content, e, next)))) {
       const at = calendarOf(content, next);
       const nextYear = Math.ceil(next / year) > Math.ceil(day / year);
-      const date = { day: at.dayOfSeason, season: at.season, nextYear };
+      const date = { day: at.dayOfSeason, season: at.season, count: next, nextYear };
       return { date, minute, opens };
     }
   return null;
@@ -134,17 +135,17 @@ export function dateText(content: Content, day: number): string {
 }
 
 function seasonDay(day: number, season: Season): string {
-  return `le\u00a0${day === 1 ? '1er' : String(day)} ${SEASON_OF[season]}`;
+  return `le\u00a0${String(day)} ${SEASON_OF[season]}`;
 }
 
 /**
- * « rendez-vous l'an prochain, le 13 de l'hiver, à 10 h », « rendez-vous à 5 h 12 »: la date telle que
- * l'horloge l'affiche (question 76).
+ * « rendez-vous l'an prochain, le 13 de l'hiver (jour 111), à 10 h », « rendez-vous à 5 h 12 ». Le
+ * numéro du jour est le seul repère que l'horloge affiche.
  */
 export function returnText({ date, minute }: SceneReturn): string {
   const on =
     date === null
       ? ''
-      : `${date.nextYear ? ' l’an prochain,' : ''} ${seasonDay(date.day, date.season)},`;
+      : `${date.nextYear ? ' l’an prochain,' : ''} ${seasonDay(date.day, date.season)} (jour\u00a0${String(date.count)}),`;
   return `rendez-vous${on} à\u00a0${hourText(minute)}`;
 }
