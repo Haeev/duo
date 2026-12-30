@@ -52,6 +52,7 @@ import {
   STATION_SHIFT,
 } from '../lieu/reglages-immeubles';
 import { RELIEF_SETTINGS } from '../lieu/reglages-relief';
+import { TILE_SETTINGS } from '../lieu/reglages-tuiles';
 import {
   fireBeat,
   hex,
@@ -1778,6 +1779,7 @@ void main() {
     float foam = 0.0;
     float flatGround = step(4.5, kind) * step(kind, 5.5);
     float water = step(5.5, kind) * step(kind, 6.5);
+    vec3 waterTint = vColor;
     // Fond des joints d'un dallage: relevé à l'ombre (les hachures courtes s'y lisent encore).
     float joint = step(6.5, kind) * step(kind, 7.5);
     if (flatGround > 0.5) {
@@ -1839,6 +1841,15 @@ void main() {
         base *= mix(${RUTS.shade.toFixed(2)}, mix(1.09, 1.0, step(${(RUTS.width * 1.7).toFixed(3)}, rut)), step(${RUTS.width.toFixed(3)}, rut));
         layer = ${String(LAYER.dirt)}.0;
         fine = 0.0;
+        border = 0.0;
+      }
+      // Une rivière sort de la carte: son eau s'y prolonge, au lieu de la terre de son lit.
+      if (uGroundRect.z > 0.0 && wet > 0.5 && max(past.x, past.y) > 0.5) {
+        flatGround = 0.0;
+        water = 1.0;
+        waterTint = vec3(${hex(TILE_SETTINGS.water.color)
+          .map((c) => c.toFixed(4))
+          .join(', ')});
         border = 0.0;
       }
       // Berge: à moins de 80 cm environ de l'eau, l'herbe laisse voir la terre (bord tremblé, l'ourlet
@@ -1996,7 +2007,7 @@ void main() {
           min(waterCell(gs + vec2(r2, -r2) * 0.707), waterCell(gs - vec2(r2, -r2) * 0.707)));
       }
       shallow = max(shallow, shore);
-      base = vColor * tone * mix(1.0, ${INK_SETTINGS.water.shallow.toFixed(2)}, shallow);
+      base = waterTint * tone * mix(1.0, ${INK_SETTINGS.water.shallow.toFixed(2)}, shallow);
       vec3 rim = vec3(${hex(INK_SETTINGS.water.rim)
         .map((c) => c.toFixed(4))
         .join(', ')});
