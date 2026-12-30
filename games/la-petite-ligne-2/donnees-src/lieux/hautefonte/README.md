@@ -21,7 +21,7 @@ Une scène, deux fichiers, une seule jouée par partie: `scenes/onze-portes.json
 
 ## « En attendant la demie »: l'attente du guichet
 
-`scenes/en-attendant-la-demie.json`: assis tous les deux au café de la Lampisterie, en semaine, de 7 h à 8 h 15, tant que le guichet n'est pas fait. Deux mots se cherchent en même temps: chacun a sa grille et la définition du mot de l'autre, qui restent à l'écran. Les trois mots proposés entrent dans les cases, seule la définition de l'autre tranche. Aucune étape ne l'attend. L'invitation est l'objectif du guichet (`objectives`), qui redevient le sien à 8 h 30.
+`scenes/en-attendant-la-demie.json`: assis tous les deux au café de la Lampisterie, en semaine, de 7 h à 8 h 30, tant que le guichet n'est pas fait. Deux mots se cherchent en même temps: chacun a sa grille et la définition du mot de l'autre, qui restent à l'écran. Les trois mots proposés entrent dans les cases, seule la définition de l'autre tranche. Aucune étape ne l'attend. L'invitation est l'objectif du guichet (`objectives`), qui redevient le sien à 8 h 30.
 
 ## La caisse 512/D: une suite à part, pour l'instant
 
