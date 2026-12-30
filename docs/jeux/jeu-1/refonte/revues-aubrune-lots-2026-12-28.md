@@ -15599,3 +15599,12 @@ Restes vus sur les planches, pour la reprise: la chaise de l'aiguilleur est seul
 - Annoncé: série complète verte chez l'équipe (5 689), -16,2 LUFS, crête -2,2 dBTP. Rien n'a été écouté: à tester chez le client (son.md, points 18 à 20). À relire avant publication: les textes neufs de `sons-sources.json`.
 
 **Rejoué par la maître sur les deux lots fusionnés ensemble:** fabrication du jeu (code 0), puis 19 fichiers d'essais (poids du paquet, décors, gare et voirie, décors de lieu, pose embarquée, ambiances, audio, musique, fichiers sonores, rumeur, vérificateur des décors, récoltables, catalogue, gabarits, pente de Combe, démarrage): 207 sur 207, aucun cas sauté. tsc 0, contrôle du dépôt à 0. Deux cas existants entre 6 et 8 s (`gare-et-voirie` 7,5 s, `musique-descente` 6,3 s).
+
+## Lot J: les passants d'Hautefonte marchent pendant une scène (JH02), entré (17 h 26)
+
+- **6e37619c08f5: entré.** Huit fichiers: `src/rendu/foule/avance.ts` (neuf), `couche.ts`, `moteur.ts`, `src/simulation/foule/index.ts` et son README, un essai neuf, une planche. Fusion à blanc sans conflit sur une tête qui avait avancé de neuf lots.
+- **Essai existant:** aucun fichier d'essai modifié; l'outil partagé `tests/aides-passants.ts` gagne un paramètre facultatif (`ahead`, l'heure des passants pendant la scène; `null` garde l'ancien comportement) et deux variables renommées. Les essais qui s'en servent sans ce paramètre jugent la même chose qu'avant.
+- **Rejoué par la maître:** les 25 fichiers d'essais qui touchent la foule ou cet outil, 317 sur 317 en 205 s, aucun cas sauté; sept cas entre 6 et 8 s sous cette charge (le plus long 7,7 s), aucun au-dessus. tsc 0, contrôle du dépôt et tirets à 0.
+- **Planche regardée** (lampisterie, de nuit, avant et après): avant, deux instants identiques, les passants figés; après, ils ont avancé. Rien ne traverse le fiacre ni les réverbères sur ces vues.
+- **Annoncé, non rejoué:** suite 5 693 sur 5 693 sur son sha; démarrage 2 631 790 octets (avant les lots du poids).
+- **Pour la reprise:** le client du café figé en plein pas pendant une scène (une dizaine de lignes, attend un accord: non donné, rien ne commence); limite connue: une machine qui recharge juste après une scène peut montrer d'autres passants quelques minutes (écrite au README, mesurée par un essai). À tester chez le client: une scène en pleine rue sur les deux écrans, F9 près du tunnel sous la neige, le premier matin d'hiver.
