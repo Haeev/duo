@@ -33,16 +33,21 @@ export const SAVE_TEXTS = {
     'Le jeu n’a pas réussi à préparer la sauvegarde. Ce qui est joué depuis la dernière sauvegarde n’est pas gardé : revenez au salon et relancez la partie.',
   /** Bientôt trop lourde pour s'écrire. La mémoire de la partie, elle, ne s'allège pas en jouant. */
   heavy:
-    'La sauvegarde de cette partie devient très lourde. Bientôt, elle ne pourra plus s’écrire : videz des rangements et ramassez ce qui traîne au sol pour gagner un peu de temps, et parlez-en au studio.',
+    'La sauvegarde de cette partie devient très lourde. Bientôt, elle ne pourra plus s’écrire : vendez ou utilisez ce qui dort dans vos rangements et au sol pour gagner un peu de temps, et parlez-en au studio.',
   /** Échec d'écriture, dit par le jeu quand Duo ne sait pas le dire lui-même. */
   failed:
     'La sauvegarde n’a pas pu être écrite sur cet ordinateur. La partie continue, mais vérifie la place libre sur le disque.',
   /** La même, lue par l'invité: rien à vérifier sur son ordinateur. */
   failedAtHost:
     'La sauvegarde n’a pas pu être écrite chez l’hôte ({nom}). La partie continue, mais la place libre est à vérifier sur son disque.',
-  /** Le service en cours n'était plus lisible: lui seul est perdu. `{where}`: « à la brasserie » et son espace, ou rien. */
+  /**
+   * Le service en cours ne peut plus reprendre: lui seul est perdu. `{where}`: « à la brasserie » et
+   * son espace, ou rien; `{kept}`: `keptTips` ou `keptRest`.
+   */
   lostService:
-    'Le service en cours{where} n’a pas pu être repris : reprenez vos tabliers pour en commencer un autre. Le reste de la partie est intact.',
+    'Le service en cours{where} n’a pas pu être repris. Reprenez vos tabliers, ou revenez demain s’il est trop tard. {kept}',
+  keptTips: 'Vos pourboires sont gardés, comme le reste de la partie.',
+  keptRest: 'Le reste de la partie est intact.',
   /** Même joueur, ordinateur remplacé ou dossier de Duo refait. */
   newComputer:
     '{name} joue depuis un nouvel ordinateur. Le personnage est à recréer, le reste est repris.',
