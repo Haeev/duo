@@ -13,7 +13,7 @@ Mesuré par `peser_ferme.py` sur la tête `72d95e9e8`: chaque tranche est posée
 | **Sons** | 1 887 436 | 12 279, et 12 fichiers sur 150 | **+44 100** | **+71 600** | +0 de plus | reste le lait dans le seau (11 500). Meuglement et ronron sortent; la cloche fêlée du jeu sert à la cour et, à quatre vitesses, aux vaches |
 | Sauvegarde, lieux livrés | 524 288 | 75 783 | +2 603 | +14 132 | +14 201 | tient |
 | Sauvegarde avec Hautefonte | 524 288 aux essais, 1 048 576 dans `duo-game.json` | déjà dépassé de 5 683 aux essais | +5 605 | +18 775 | +20 049 | à trancher avec Hautefonte, pas ici |
-| Progression: qui a mis la main (garde d'essai) | 2 560 | 38 | +0 | +0 | **+69, dépasse de 31** | la progression entière tient (31 891 sur 32 768). Relever la garde, ou deux étapes au lieu de quatre: ta décision, avant la tranche 3 |
+| Progression: qui a mis la main (garde d'essai) | 2 560 | 38 | +0 | +0 | **+69, dépasse de 31** | la progression entière tient (31 891 sur 32 768). La garde ne bouge pas (décidé): la quête maigrira à la construction, détail dans `plan.md` |
 | Réseau, état du lieu | 32 768 par morceau | 148 692 en 15 morceaux | +2 424, 16 morceaux | +14 273, 17 morceaux | +14 321, 17 morceaux | tient: envoyé par morceaux |
 | Réseau, message commun | 1 024, dont 15 % gardés libres | 818 | 818 | 818 | 818 | inchangé; « rentrées » est un fait, pas un champ du message |
 | Meubles à briques (limite de 400) | 400 | 306 | 337 | 392 | 394 | tient, de peu; ta décision (ne compter que les meubles à état) n'est pas codée |
