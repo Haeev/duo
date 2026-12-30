@@ -201,6 +201,7 @@ pourquoi = "banc de quai de gare (2 m): trois flasques de fonte, larges planches
 
 [[modeles]]
 id = "market-barrow"
+fichier = "commun-voie"  # l'étal de l'épicerie, sur la place d'Aubrune
 sorte = "charrette-quatre-saisons"
 graine = 3149
 cases = [2, 1]
@@ -233,6 +234,7 @@ pourquoi = "enseigne « CONSIGNE » sur deux pieds, lettres crème sur vert"
 
 [[modeles]]
 id = "buffer-stop"
+fichier = "commun-voie"  # au bout de la voie morte d'Aubrune aussi: hors du fichier lu à l'arrivée en ville
 sorte = "butoir"
 graine = 3169
 cases = [2, 1]
@@ -257,6 +259,7 @@ pourquoi = "deux cales de roue moutarde à poignée, reliées par une chaîne"
 
 [[modeles]]
 id = "sleeper-stack"
+fichier = "commun-voie"  # Aubrune en empile aussi
 sorte = "pile-traverses"
 graine = 3191
 cases = [3, 2]

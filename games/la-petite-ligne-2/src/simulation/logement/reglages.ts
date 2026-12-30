@@ -1,3 +1,5 @@
+// Le jeu livré n'en garde que les champs de `POSE_RULES` (`outils/notes-de-production.ts`): en lire
+// un de plus demande de l'y ajouter (`tests/pose-embarquee.test.ts` le dit).
 import reglesPose from '../../../donnees-src/pose/regles.json';
 
 /**

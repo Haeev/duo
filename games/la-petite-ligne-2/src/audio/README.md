@@ -9,7 +9,7 @@ Un son du monde naît d'un événement de l'hôte ou de l'état, jamais d'une en
 | `donnees/sons.json`                                                                                 | un son par entrée: fichiers (variantes), catégorie, volume (dB), variation de hauteur et de niveau, priorité, voix simultanées, délai minimal          |
 | `donnees/evenements.json`                                                                           | `rules`: événement de la simulation vers son (premier gabarit qui convient), `cues`: signaux de l'interface vers son, `aim`: son de la cible visée     |
 | `donnees/voix.json`                                                                                 | `timbres` (fichier et note enregistrée), `voices` (une voix: timbre, hauteur de base, gamme, étendue, débit, longueur des voyelles), ponctuation       |
-| `donnees/ambiances.json`                                                                            | couches de jour, de nuit et de voyage, heures de l'aube et du soir, durée du fondu                                                                     |
+| `donnees/ambiances.json`                                                                            | couches de jour, de nuit et de voyage, celles de chaque lieu et ses silences, heures                                                                   |
 | `donnees/reglages.json`                                                                             | écoute placée (distances, panoramique, autre joueur), pas (foulée, surfaces), plafond de voix, volumes par défaut                                      |
 | `schemas.ts`, `table.ts`                                                                            | schémas Valibot et contrôle croisé (un son nommé qui n'existe pas, un timbre trop loin de sa note, un fichier absent: l'erreur nomme fichier et champ) |
 | `regles.ts`, `babil.ts`, `pas.ts`, `tenus.ts`, `ambiance.ts`, `espace.ts`, `reglages.ts`, `pool.ts` | logique pure, testée dans Node                                                                                                                         |
@@ -28,7 +28,7 @@ La **musique** (airs par heure, météo et lieu, silences, jingles) a son propre
 - **Pas**: image par image, un pas toutes les `strideMeters` parcourues par chaque personnage, par `StepTracker`; la surface vient de `surfaceAt(x, y)` (option de `createGameAudio`), sinon `steps.default`.
 - **Cible visée**: `view.aim(local)` change de cible, le son `aim` part tout de suite.
 - **Babil**: `engine.onBabble` à brancher sur `onBabble` de l'interface; la voix vient du champ `voice` de la fiche de l'habitant, qui nomme une entrée de `voix.json`.
-- **Ambiances**: jour et nuit fondus selon `world.minutes`, couche de trajet pendant la phase `travel`.
+- **Ambiances**: les couches de jour et de nuit du lieu (`places`), fondues selon `world.minutes`, couche de trajet pendant la phase `travel`.
 - **Interface sans événement** (ouvrir le carnet, choisir, fermer un rangement, poser): `engine.cue('carnet-ouvre')`, sons de `cues`.
 - **Réglages du joueur**: `engine.setSettings({ master, effects, interface, babble, ambience, muted })`, enregistrés dans le stockage donné (`storage`: `machineStorage(duo.storage, ...)`, gardé par Duo d'une partie à l'autre; `null` dans les pages d'essai: rien n'est gardé). `master` (curseur « Volume » du carnet) et `muted` valent aussi pour la musique, qui les suit seule (`general.ts`, un volume par sortie audio). Le volume de la plateforme s'applique par-dessus (bus du SDK: effets, interface).
 
@@ -43,6 +43,13 @@ La **musique** (airs par heure, météo et lieu, silences, jingles) a son propre
 7. Joints de rail: `joints` dans `reglages.json` (`everyMeters`, décalage des essieux `axles`, `minSpeed`, `event`): le moteur compte le chemin de chaque véhicule de voie sorti et se donne l'événement nommé (`vehicle`, `axle`), joué par une règle ordinaire de `rules`.
 8. Un son qui part après l'événement (l'impact d'une boule de quilles, une course qui dure): `delay` en secondes sur la règle. Un événement dont une marque est dans une liste (`special`): condition `{ "has": "jump" }` dans `where`. Exemple: les règles `skittles_rolled`, écrites par `assets-src/son/quilles_donnees.py`.
 9. `pnpm test`: le test des tables dit ce qui cloche. Aucune ligne de moteur.
+
+## Recette: donner son ambiance à un lieu
+
+1. Copie l'entrée de `donnees/ambiance.gabarit.jsonc` dans `places` de `donnees/ambiances.json`, sans les commentaires ni les virgules finales, sous l'identifiant du lieu. Un lieu absent est muet, il n'emprunte rien à Aubrune: `tests/ambiance-par-lieu.test.ts` refuse un lieu du jeu oublié.
+2. `layers`: ses couches, par leur nom. Une couche neuve s'ajoute à `layers` de la table (`file`, `when`: `day` ou `night`, `volumeDb`), son fichier dans `assets/commun/son/ambiances/`. Loin d'Aubrune, elle ne doit pas se charger au lancement: écris aussi son fichier dans `sons.json` avec son `system` (exemple: `rue-rumeur`, le fond d'Hautefonte). Il arrive alors avec la ville et repart avec elle (`arrivees.ts`).
+3. `silences` (facultatif): l'ambiance se retire pendant une scène, pour les deux joueurs à la fois. L'hôte l'annonce un peu d'avance (`simulation/ambiance/silence.ts`, champ `hush` du lieu); fondu `hushFadeSeconds`. Elle seule se tait: la musique a ses propres silences (`musique/README.md`).
+4. `npx vitest run tests/ambiance-par-lieu.test.ts`. Aucune ligne de moteur.
 
 ## Recette: ajouter une voix de personnage
 

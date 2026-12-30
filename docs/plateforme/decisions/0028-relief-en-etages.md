@@ -158,7 +158,7 @@ Tout reste à y = 0. Les étages sont séparés par des bandes de talus peintes 
 
 ### Route en biais (ajout du 2026-12-30)
 
-Une route en biais suivait les marches des cases. Décision: son bord et le mur qui la borde se dessinent sur un fil tendu, à 45 cm au plus des cases; les pavés restent droits, taillés au bord. La marche reste sur les cases, sauf contre ce mur: la carte y porte des traits (`stops`), que l'hôte et la prédiction de l'invité lisent de la même façon. Les autres murs ne bougent pas, et un lieu sans étage n'en lit rien. Reste visible: des redans au pied du mur, une chaîne de cases qui ne se touchent que par les coins.
+Une route en biais suivait les marches des cases. Décision: son bord et le mur qui la borde se dessinent sur un fil tendu, à 45 cm au plus des cases; les pavés restent droits, taillés au bord. La marche reste sur les cases, sauf contre ce mur: la carte y porte des traits (`stops`), que l'hôte et la prédiction de l'invité lisent de la même façon. Les autres murs ne bougent pas, et un lieu sans étage n'en lit rien. Ce mur se dessine d'un seul tenant le long du fil, non case par case.
 
 ## Lots de mise en oeuvre
 

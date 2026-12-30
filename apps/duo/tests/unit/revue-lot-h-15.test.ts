@@ -29,7 +29,7 @@ const held = new Map<string, number>();
 vi.mock('node:fs/promises', async (original) => {
   const real = await original<typeof fs>();
   const busy = (file: unknown): boolean =>
-    typeof file === 'string' && (held.get(path.basename(file)) ?? 0) > Date.now();
+    typeof file === 'string' && (held.get(file) ?? held.get(path.basename(file)) ?? 0) > Date.now();
   return {
     ...real,
     readFile: (...args: Parameters<typeof real.readFile>) =>
@@ -64,7 +64,7 @@ describe('SA03: fichiers de Duo tenus au lancement', () => {
     await Promise.all(
       FILES.map(async (name) => {
         const { dir, id } = await used();
-        held.set(name, Date.now() + 2000);
+        held.set(path.join(dir, name), Date.now() + 2000);
         expect(await new MachineStore(dir).load(), name).toMatchObject({
           machineId: id,
           profile: { pseudo: 'Camille' },

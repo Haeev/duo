@@ -65,6 +65,9 @@ describe('décors livrés', () => {
       // Arrivé le 2026-12-29: les repères de fouille communs aux deux lieux (point à fouiller et
       // creux déjà fouillé), sortis d'`aubrune-recoltes.glb`, chaîne `assets-src/decors/reperes-communs/`.
       'commun-reperes.glb',
+      // Arrivé le 2026-12-30 (FJ01): le heurtoir et les traverses, sortis de `ville-mobilier.glb`
+      // parce qu'Aubrune les pose aussi; même chaîne, champ `fichier` du modèle.
+      'commun-voie.glb',
       // Arrivé le 2026-12-29: treuils et lanterne du chantier de l'ouest, boîte à livres, chaîne
       // `assets-src/decors/chantier-ville/`.
       'ville-chantier.glb',

@@ -98,6 +98,12 @@ export class ReturnLog {
     return known === undefined || known.back ? null : known.version;
   }
 
+  /** Revenue après s'être abîmée, et pas encore relue saine à un autre lancement. */
+  onTrial(id: string, version: string): boolean {
+    const known = this.games.get(id);
+    return known?.back === true && known.version === version;
+  }
+
   /** Abîmée trop de fois, que le joueur l'ait déjà redemandée ou non. */
   tired(id: string): string | null {
     const known = this.games.get(id);

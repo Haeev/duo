@@ -5,11 +5,11 @@
  */
 import * as v from 'valibot';
 import famillesJson from '../../../donnees-src/pose/familles.json';
-import { FamillesSchema, resoudrePose, type PoseResolue } from '../../donnees/pose-regles';
+import { FamillesDuJeuSchema, resoudrePose, type PoseResolue } from '../../donnees/pose-regles';
 import type { PropDef } from '../../donnees/schemas/meuble';
 
 /** Les familles, validées au chargement (une donnée fausse se voit tout de suite, pas en pleine pose). */
-export const POSE_FAMILIES = v.parse(FamillesSchema, famillesJson);
+export const POSE_FAMILIES = v.parse(FamillesDuJeuSchema, famillesJson);
 
 const rules = new WeakMap<PropDef, PoseResolue>();
 

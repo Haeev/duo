@@ -53,6 +53,8 @@ export interface GameSummary {
   readonly parkedVersion?: string;
   /** Le joueur l'a redemandée, et elle n'est pas encore revenue. */
   readonly returnAsked?: true;
+  /** Duo la remet en ce moment depuis une archive d'ici. */
+  readonly returning?: true;
   /** Pourquoi elle ne se répare pas, avec `waiting`. */
   readonly newerView?: BrokenGameView;
   /** Elle est seulement retenue par un autre programme. */

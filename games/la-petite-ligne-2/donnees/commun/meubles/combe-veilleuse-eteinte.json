@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "combe-veilleuse-eteinte",
+  "name": "Veilleuse éteinte",
+  "model": "lampion-pole",
+  "pourquoi": "Une veilleuse de la Grand-Rue que personne n'a allumée: un poteau nu, sa lampe rentrée. En attendant le modèle du réverbère éteint (ambiance.md, section 9), qui n'aura qu'à prendre cette place.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": false,
+  "placeable": false,
+  "series": "combe",
+  "bricks": [
+    {
+      "brick": "harvest",
+      "resource": "combe-allumer-veilleuse"
+    }
+  ],
+  "placement": {
+    "family": "exterieur"
+  }
+}

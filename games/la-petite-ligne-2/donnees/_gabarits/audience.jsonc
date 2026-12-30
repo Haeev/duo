@@ -1,0 +1,127 @@
+// GABARIT: une manche de conseil à deux postes (PROTOTYPE, 2026-12-30). Un joueur au pupitre entend
+// les cornets et choisit une phrase; l'autre, dans la salle, lit les feuilles et apporte une chose.
+// Source: docs/jeux/jeu-1/refonte/hautefonte/13-fiche-prototype-conseil.md (elle fait foi).
+// Pas encore de `pnpm nouveau audience`: ni lieu ni quête ne s'en sert. Schéma et contrôles:
+// src/simulation/audience/fiche.ts. Essai: voir le README de ce même dossier.
+// TEXTES DE TRAVAIL. Viennent de la fiche: questions, cornets, notes, phrases, choses, répliques d'erreur. Ajoutés pour
+// l'essai, à écrire par l'histoire: les secondes formulations, les répliques de paire juste et les sièges au repos.
+{
+  "schema": 1,
+  // À quoi sert la manche dans l'histoire.
+  "pourquoi": "Manche 1 du prototype: quatre questions, un échange de postes, une minute libre, un vote.",
+  // Les sept sièges, de gauche à droite. `idleHorn` et `idleNote`: ce qu'on y entend et ce qu'on y
+  // lit quand il n'attend rien; de quoi patienter, jamais une réponse. `wants`: les questions qui
+  // font sa voix (toutes); [] : il vote pour; null : il vote contre quoi qu'il arrive.
+  "seats": [
+    { "id": "quesnel", "name": "Me Quesnel", "idleHorn": "(il compte des pages)", "idleNote": "Des traits bien droits, rien d'autre.", "wants": ["un"] },
+    { "id": "melinand", "name": "Mme Mélinand", "idleHorn": "(elle fredonne un indicatif)", "idleNote": "Un plan de rails, très propre.", "wants": ["deux"] },
+    { "id": "fernande", "name": "Mme Lormeau", "idleHorn": "(une eau qui coule, au loin)", "idleNote": "Elle a plié sa feuille en quatre.", "wants": ["quatre"] },
+    { "id": "valcourt", "name": "M. Valcourt", "idleHorn": "(un soupir, puis un autre)", "idleNote": "Il a écrit « lundi », et l'a rayé.", "wants": ["six", "quatre"] },
+    { "id": "vaucelle", "name": "M. Vaucelle", "idleHorn": "(une machine à calculer)", "idleNote": "Une addition. Elle est juste.", "wants": null },
+    { "id": "hortense", "name": "Mme Galtier", "idleHorn": "(un éventail)", "idleNote": "Une robe, vue de dos.", "wants": [] },
+    { "id": "eleonore", "name": "Mme de Saint-Vallier", "idleHorn": "(une respiration lente)", "idleNote": "La page est blanche.", "wants": [] },
+  ],
+  // L'ouverture apprend les postes: trois tours de cornet, le dernier chez ce siège.
+  "opening": { "last": "eleonore", "heard": "Allô ?" },
+  // La question qui se rattrape à part pendant la minute libre (deux autres au plus).
+  "always": "six",
+  // Variante « paire »: ce que dit un siège quand la réponse ne va pas, sans dire quelle moitié.
+  "mismatch": "Ces deux-là ne vont pas ensemble.",
+  // Quatre questions, dans l'ordre. L'échange des postes vient après la deuxième.
+  "questions": [
+    {
+      "id": "un",
+      "seat": "quesnel",
+      // Tout haut: les deux l'entendent. Pose un sujet; ne désigne ni la phrase ni l'apport.
+      "loud": "« Non votée. » C'est l'auteur qui l'écrit. Cela ne me suffit pas.",
+      // Au cornet, pour le pupitre: quoi APPORTER, par sa forme. Puis redit autrement après 40 s.
+      "horn": [
+        "Un imprimé. Rien d'écrit à la main : j'en ai vu de trop belles.",
+        "De l'encre d'imprimerie, rien d'autre.",
+      ],
+      // Sur sa feuille, pour la salle: quoi RÉPONDRE, par un aspect. Puis redit autrement.
+      "note": ["« la séance : ouverte à quelle heure ? »", "Une pendule, et sept chaises qu'on tire."],
+      // Le juste d'abord; le jeu les mélange. Trois phrases vraies, polies, de même longueur.
+      "lines": ["La séance a ouvert à 20 h 30.", "La séance a été levée à 22 h 15.", "L'ordre est arrivé à 23 h 40."],
+      // Le juste d'abord. `read`: ce qu'on lit dessus une fois en main.
+      "things": [
+        { "name": "l'Indicateur de 1987", "read": "Horaire imprimé : « Ligne N, 5 h 12. Hautefonte. S'il est à l'heure. »" },
+        { "name": "les procès-verbaux de 1987", "read": "À la plume, de la main du secrétaire." },
+        { "name": "le registre de la halte d'Aubrune", "read": "À la main : « 5 h 12, passé », chaque nuit." },
+      ],
+      // "table": des papiers; "bench": des gens, sur le banc de la galerie.
+      "from": "table",
+      // Paire juste; l'apport manque; la phrase manque. L'erreur nomme ce qu'il attendait, jamais la
+      // réponse. Si les deux manquent, le jeu dit les deux, l'apport d'abord.
+      "replies": {
+        "both": "20 h 30. Et votre horaire court toujours. Bien.",
+        "noThing": "C'est intéressant. C'est écrit à la main. Je vous avais demandé un imprimé.",
+        "noLine": "C'est exact, et je le note. Moi, je cherche à quelle heure ils se sont assis.",
+      },
+    },
+    {
+      "id": "deux",
+      "seat": "melinand",
+      "loud": "Votre photo, c'est peut-être la Marée.",
+      "horn": [
+        "Un papier percé par un contrôleur. Un trou, cela ne se recopie pas.",
+        "Je veux passer le doigt sur le trou.",
+      ],
+      "note": ["Des wagons dessinés, sans couleur : « quelle teinte ? »", "Elle a sorti trois crayons, et n'en choisit aucun."],
+      "lines": ["Il est crème.", "On compte neuf fenêtres.", "Il passe à 5 h 12."],
+      "things": [
+        { "name": "vos deux cartes de ligne", "read": "Vos deux noms, un trou chacune." },
+        { "name": "l'agrandissement en couleurs de Lucie", "read": "La même photo, en grand et en couleurs, signée au dos." },
+        { "name": "l'Indicateur de 1987", "read": "Horaire imprimé : « Ligne N, 5 h 12. Hautefonte. S'il est à l'heure. »" },
+      ],
+      "from": "table",
+      "replies": {
+        "both": "La Marée n'est pas crème. Je retire.",
+        "noThing": "Je veux bien le croire. Mais aucun contrôleur ne l'a percé.",
+        "noLine": "C'est juste. Mais mes wagons sont toujours sans couleur.",
+      },
+    },
+    {
+      "id": "quatre",
+      "seat": "fernande",
+      "loud": "Lundi, je fais comment ?",
+      "horn": ["Fais-moi venir celui qui a écrit « néant ».", "Un seul mot, il a mis. Qu'il vienne me le lire."],
+      "note": ["Son torchon : « g. 4 », barré quarante fois, puis « plus jamais le 4 ».", "Le « 4 » est rayé si fort que la feuille a cédé."],
+      "lines": ["Au guichet des badges, à huit heures.", "Guichet 4, à huit heures.", "Guichet 4, à midi."],
+      "things": [
+        { "name": "Vaucelle", "read": "Il a signé le bilan : « Retraites : néant »." },
+        { "name": "Prudence", "read": "Elle tient un guichet." },
+        { "name": "Valcourt", "read": "Il préside." },
+      ],
+      "from": "bench",
+      "replies": {
+        "both": "Bon. À lundi, alors.",
+        "noThing": "Toi, je n'ai rien contre toi. C'est pas toi qui as écrit le mot.",
+        "noLine": "Le quatre ? J'y suis allée quarante fois.",
+      },
+    },
+    {
+      "id": "six",
+      "seat": "vaucelle",
+      "loud": "Vendons, et versons cette caisse en plus. Qu'est-ce qui m'en empêche ?",
+      "horn": ["Les articles, je les connais. Apportez-moi des noms.", "Des gens, pas des règles. La liste."],
+      "note": ["Chez Mélinand : « et si elle reste ouverte ? »", "Elle a souligné « ouverte » deux fois."],
+      "lines": [
+        "Ouverte, la ligne a le droit de payer.",
+        "Fermée, la ligne doit tout rendre.",
+        "Sa fermeture n'a jamais été votée.",
+      ],
+      "things": [
+        { "name": "le rôle des pensions", "read": "312 noms." },
+        { "name": "la convention de 1951", "read": "Articles 1 à 6." },
+        { "name": "le bilan de la Compagnie", "read": "Une page de chiffres." },
+      ],
+      "from": "table",
+      "replies": {
+        "both": "Trois cent douze. Je ne les avais pas comptés ainsi.",
+        "noThing": "Je l'ai lu. Il n'y a personne, là-dedans.",
+        "noLine": "Ça, c'est si elle ferme. Et si elle ne ferme pas ? Je gèle au moment du vote ; vous avez jusque-là.",
+      },
+    },
+  ],
+}

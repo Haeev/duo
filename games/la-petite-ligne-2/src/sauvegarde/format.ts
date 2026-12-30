@@ -11,6 +11,7 @@ import * as v from 'valibot';
 import { PLACED_MAX } from '../etat/lieu';
 import { CentsSchema } from '../donnees/schemas/communs';
 import { unpackFacts } from './faits';
+import { moveInterruptedScene } from './scenes-0-24';
 import { ServiceStateSchema } from '../etat/service';
 import { DATA_SCHEMA, WorldSchema, type WorldState } from '../etat/monde';
 
@@ -50,17 +51,18 @@ function revealBothLooks(data: unknown): unknown {
 }
 
 /**
- * Version 2 vers 3: champs facultatifs seulement (qui a mis la main aux étapes ouvertes). Rien à
- * changer ici; la version monte pour qu'un jeu plus ancien dise « plus récente » et non « abîmée ».
- * La part déjà faite se crédite à la reprise, qui connaît les étapes (`knowsHands`).
+ * Version 2 vers 3: une scène interrompue retrouve son temps, treize ayant changé de longueur
+ * (`scenes-0-24.ts`); sinon, champs facultatifs seulement (qui a mis la main aux étapes ouvertes). La
+ * version monte aussi pour qu'un jeu plus ancien dise « plus récente » et non « abîmée ». La part déjà
+ * faite se crédite à la reprise, qui connaît les étapes (`knowsHands`).
  */
-function onlyNewFields(data: unknown): unknown {
+function moveScenes(data: unknown): unknown {
   if (!isRecord(data)) throw new Error('état illisible');
-  return { ...data, schema: 3 };
+  return { ...moveInterruptedScene(data), schema: 3 };
 }
 
 /** `MIGRATIONS[n]`: de la version `n` à `n + 1`. */
-export const MIGRATIONS: MigrationTable = { 1: revealBothLooks, 2: onlyNewFields };
+export const MIGRATIONS: MigrationTable = { 1: revealBothLooks, 2: moveScenes };
 
 /**
  * Ce meuble en porte-t-il d'autres (une lampe sur une table) ? Il faut le contenu du jeu pour le

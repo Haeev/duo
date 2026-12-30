@@ -14,7 +14,13 @@ import { send } from '../bridge';
 import { durationRange, t, when } from '../textes';
 import { Icon, Logo, PlayerName, PlayerSymbol, Sky } from '../ui/components';
 import { FullscreenSetting } from '../ui/fullscreen-setting';
-import { markScreenChange, useEscape, useFocusKeeper, useInitialFocus } from '../ui/keyboard';
+import {
+  markScreenChange,
+  useEscape,
+  useFocusKeeper,
+  useFocusReturn,
+  useInitialFocus,
+} from '../ui/keyboard';
 import { AppUpdateBanner } from '../ui/app-update-banner';
 import { BrokenGameCard, explain } from '../ui/broken-game';
 import { UpdateBanner, gateFor, gateReason, majTextes } from '../ui/update-banner';
@@ -287,7 +293,16 @@ function NewerParked({
   const { update } = game;
   // Échec: le bandeau du jeu dit pourquoi, avec son « Réessayer ».
   if (game.parkedVersion === undefined || update?.kind === 'failed') return null;
-  const coming = update !== null && update.kind !== 'done';
+  // Annoncée, et le catalogue ne se lit plus: personne ne travaille. Une autre version n'est pas elle.
+  const placing =
+    update?.version === game.parkedVersion &&
+    (update.kind === 'downloading' ||
+      update.kind === 'installing' ||
+      (update.kind === 'available' && check.kind !== 'unreachable'));
+  const coming =
+    placing ||
+    game.returning === true ||
+    (game.returnAsked === true && update === null && check.kind === 'checking');
   const id = `recente-en-attente-${game.id}`;
   return (
     <>
@@ -478,6 +493,7 @@ export function InvitationBanner({
 }): JSX.Element | null {
   const reason = joinReason(invitation.game, check);
   const key = invitationKey(invitation);
+  useFocusReturn(dismissedInvitation.value !== key);
   const join = useInitialFocus<HTMLButtonElement>(key);
   const banner = useRef<HTMLDivElement>(null);
   useFocusKeeper(
@@ -556,6 +572,7 @@ function BlockedInvitationBanner({
   invitation: BlockedInvitationView;
 }): JSX.Element | null {
   const key = `bloquee:${invitation.from.pseudo}:${invitation.gameId}`;
+  useFocusReturn(dismissedInvitation.value !== key);
   const see = useInitialFocus<HTMLButtonElement>(key);
   const dismiss = (): void => {
     dismissedInvitation.value = key;

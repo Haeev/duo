@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "id": "avis-du-bourg",
+  "name": "Avis du bourg",
+  "model": "chalk-board",
+  "pourquoi": "Sur la place, au bord de la Grand-Route: les avis de tous les jours, à la craie, que le passant lit en traversant.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": null,
+  "bricks": [
+    {
+      "brick": "read",
+      "verb": "Lire l'avis",
+      "title": "Avis d'Aubrune",
+      "rotation": "week",
+      "texts": [
+        "L'eau de la pompe est à tous. Les bêtes boivent à l'auge, pas au seau.",
+        "Le linge se rince à la rivière, pas à la pompe.",
+        "Prière de ne pas attacher les bêtes aux tilleuls: l'écorce s'en souvient.",
+        "Trouvé près du banc: un gant gauche. Le demander à l'épicerie."
+      ]
+    }
+  ],
+  "placement": {
+    "family": "avis"
+  }
+}

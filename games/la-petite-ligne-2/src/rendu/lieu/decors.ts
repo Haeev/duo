@@ -237,8 +237,11 @@ export class DecorModels implements ModelSource {
     also: Promise<void> = Promise.resolve(),
     /** Fichiers que `ready` n'attend pas: ils se demandent (`need`). */
     late: ReadonlySet<string> = new Set(),
+    /** Ceux des lieux à lots, qui viennent chacun avec son lieu: `ready` ne les attend pas non plus. */
+    ofPlaces: ReadonlySet<string> = new Set(),
   ) {
-    this.ready = this.need(decorFiles(manifest).filter((file) => !late.has(file))).then(() => also);
+    const first = decorFiles(manifest).filter((file) => !late.has(file) && !ofPlaces.has(file));
+    this.ready = this.need(first).then(() => also);
   }
 
   private readonly asked = new Map<string, Promise<void>>();
@@ -345,8 +348,12 @@ export class DecorModels implements ModelSource {
 
 let shared: DecorModels | null = null;
 
-/** La source du jeu, créée au premier appel et partagée par tous les lieux. */
-export function gameDecorModels(): DecorModels {
+/**
+ * La source du jeu, créée au premier appel et partagée par tous les lieux. `ofPlaces`: les décors des
+ * lieux à lots (ADR 0029), que le jeu demande avec chacun (`need`). Les outils n'en donnent pas:
+ * chez eux, `ready` attend tout. Seul le premier appel compte.
+ */
+export function gameDecorModels(ofPlaces: ReadonlySet<string> = new Set()): DecorModels {
   // Le jeu attend `ready` avant d'entrer dans le premier lieu: les bâtiments livrés des lieux
   // (rendu encré) se chargent dans la même attente, sinon ils resteraient en volumes provisoires.
   shared ??= new DecorModels(
@@ -354,6 +361,7 @@ export function gameDecorModels(): DecorModels {
     loadFromAssets,
     gamePlaceBuildings().ready,
     LATE_DECORS,
+    ofPlaces,
   );
   return shared;
 }

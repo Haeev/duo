@@ -8,6 +8,7 @@
  "taille": {"largeur": 160, "hauteur": 224},
  "vitesses": {"marche": 1.5, "course": 3.2},
  "annexe": 16,
+ "lampes_de_porte": {"allumees": false, "pourquoi": "personne n’habite ces maisons: la nuit, Combe est noire par défaut"},
  "annotations": {
   "repere": {"note": "le repère du plan papier (docs/jeux/jeu-1/refonte/combe-veilleuse/plan, dessiner_plan.py): mêmes x et y, pour que les étages du haut se posent sans rien décaler"}
  },

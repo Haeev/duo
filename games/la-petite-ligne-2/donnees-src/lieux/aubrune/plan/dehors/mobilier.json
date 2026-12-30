@@ -488,6 +488,7 @@
   {"id": "roche-aux-fossiles", "type": "gros-rocher", "x": 266, "y": 50, "rotation": 0, "pourquoi": "la roche dont tombent les fossiles, à deux pas du point de fouille, au nord du sentier des Crêtes", "acte": 3},
   {"id": "coupe-chevalet", "type": "chevalet-de-sciage", "x": 163.5, "y": 56.5, "rotation": 1, "pourquoi": "le chevalet de Basile au milieu de sa coupe: on y débite ce qu'on abat autour", "acte": 3},
   {"id": "abreuvoir-du-haut", "type": "abreuvoir-de-pierre", "x": 272.5, "y": 23.5, "rotation": 0, "pourquoi": "l'auge des prés du Haut, au bord du sentier: les bêtes montaient ici l'été", "acte": 3},
+  {"id": "abreuvoir-de-la-place", "type": "abreuvoir-de-pierre", "x": 206, "y": 113.5, "rotation": 0, "pourquoi": "l'auge des bêtes, à 1 m à l'ouest de la pompe et à 2 m de l'allée: le bac de la pompe sert aux seaux des habitants, et les bêtes qui passent sur la Grand-Route boivent ici, à l'écart de l'eau qu'on emporte", "acte": 1},
   {"id": "fond-essieu", "type": "essieu-perdu", "x": 334.5, "y": 97.5, "rotation": 0, "pourquoi": "un essieu laissé dans la friche, à 7 m de la voie: personne n'est revenu le chercher", "acte": 3},
   {"id": "depot-traverses", "type": "traverses-empilees", "x": 309.5, "y": 90, "rotation": 0, "pourquoi": "le long de la voie, à 6,5 m de l'axe: la dernière réparation, posée où le train de travaux l'a laissée", "acte": 3},
   {"id": "fond-rocher", "type": "gros-rocher", "x": 367, "y": 70, "rotation": 0, "pourquoi": "un gros bloc de la friche, au dehors de la courbe, à 10 m de la voie, hors de la terre de la tranchée: les poseurs l'ont roulé là pour passer", "acte": 3},
@@ -504,6 +505,8 @@
   {"id": "friche-branches", "type": "branches", "x": 362.5, "y": 94.5, "rotation": 0, "pourquoi": "le bois mort que le coteau laisse tomber dans l'herbe du sud", "acte": 3},
   {"id": "ouest-branches", "type": "branches", "x": 323.5, "y": 66.5, "rotation": 0, "pourquoi": "le bois mort tombé du premier arbre de la lisière, à son pied", "acte": 3},
   {"id": "jardin-planche", "type": "planche-de-jardin", "x": 326.5, "y": 82, "rotation": 0, "pourquoi": "la planche du cantonnier: la terre bêchée se voit encore entre ses bordures", "acte": 3},
+  {"id": "etal-de-la-place", "type": "etal-de-l-epicerie", "x": 201, "y": 113.5, "rotation": 0, "pourquoi": "la charrette de légumes d'Odette, au bord ouest de l'allée du milieu et au nord de celle de l'épicerie, sans déborder sur aucune, au large du feuillage du tilleul: sortie quand le café a rouvert; face au sud, vers la place, hors des marmites de la fête de la soupe", "acte": 1, "quand": "cafe-ouvert"},
+  {"id": "avis-de-la-place", "type": "avis-du-bourg", "x": 206, "y": 110.5, "rotation": 0, "pourquoi": "les avis du bourg, au bord nord de la place contre la Grand-Route, à 2 m à l'est de l'allée: on les lit en traversant, face au sud; hors du houppier des tilleuls, qui les cachait, et de l'ardoise de la fête de la soupe", "acte": 1},
   {"id": "portillon-muret-e", "type": "coeur-de-muret", "x": 144.5, "y": 124.5, "rotation": 0, "pourquoi": "la pierre du muret est du portillon de la berge: ouvert, seule la baie du milieu se passe", "acte": 3}
  ]
 }

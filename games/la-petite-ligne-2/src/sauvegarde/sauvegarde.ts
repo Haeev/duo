@@ -80,7 +80,7 @@ type SavedWorld = Omit<WorldState, 'progress'> & {
 
 /**
  * L'état moins ce qui ne tient qu'à la séance: qui est au noir en ce moment (`voyage/noir.ts`) et les
- * silences et le thème annoncés, en heure de session (`ambiance/`); et moins les meubles de la carte sans état,
+ * silences (musique, ambiance) et le thème annoncés, en heure de session (`ambiance/`); et moins les meubles de la carte sans état,
  * que la reprise refait (`withoutBareProps`). La mémoire des faits s'écrit compacte (`faits.ts`). Seuls les objets allégés sont recopiés.
  */
 function lighter(world: WorldState, content: Content | undefined): WorldState | SavedWorld {
@@ -91,6 +91,7 @@ function lighter(world: WorldState, content: Content | undefined): WorldState | 
     const place = { ...state, objects: withoutBareProps(state.objects, id, content) };
     delete place.calm;
     delete place.theme;
+    delete place.hush;
     places[id] = place;
   }
   if (content === undefined) return { ...world, common, places };
@@ -176,6 +177,7 @@ export function restoreWorld(
   for (const place of Object.values(world.places)) {
     delete place.calm;
     delete place.theme;
+    delete place.hush;
   }
   const match = matchMembers(world, members);
   if (match.kind === 'other-duo') return refusal('other-duo', 'sauvegarde d’un autre duo');

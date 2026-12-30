@@ -3,9 +3,17 @@
   "dusk": [19, 21],
   "fadeSeconds": 3,
   "aboard": { "train-de-nuit": { "stopped": ["l-arret"], "outside": "jour" } },
+  "places": {
+    "aubrune": { "layers": ["jour", "nuit"] },
+    "hautefonte": { "layers": ["ville-jour", "ville-nuit"] },
+    "essai-gare": { "layers": ["jour", "nuit"] },
+    "essai-halte": { "layers": ["jour", "nuit"] }
+  },
   "layers": {
     "jour": { "file": "ambiances/jour.ogg", "when": "day", "volumeDb": -22 },
     "nuit": { "file": "ambiances/nuit.ogg", "when": "night", "volumeDb": -22 },
+    "ville-jour": { "file": "effets/rue-rumeur.ogg", "when": "day", "volumeDb": -22 },
+    "ville-nuit": { "file": "effets/rue-rumeur.ogg", "when": "night", "volumeDb": -28 },
     "trajet": { "file": "ambiances/trajet.ogg", "when": "travel", "volumeDb": -16 }
   }
 }

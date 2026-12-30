@@ -33,6 +33,7 @@ import type { InkKit } from '../encre/index';
 import { inkUnit } from '../encre/conversion';
 import { KIND, LAYER } from '../encre/couches';
 import { modelLamp, type PlaceLights } from '../encre/lumieres';
+import { withDoorLamps } from './lampes-de-porte';
 import { SHADOW_ONLY } from '../encre/ombres';
 import {
   INK_INNER,
@@ -437,6 +438,11 @@ export class TiledPlace {
             ),
           );
     const buildings = buildingsByTile(map, settings, life.houses);
+    for (const [tile, list] of buildings)
+      buildings.set(
+        tile,
+        list.map((shape) => withDoorLamps(shape, map)),
+      );
     // Sol en relief: une plateforme (le quai, et le quai de ville déclaré, monté à sa hauteur par
     // le relief) est faite de dalles et de bordures, plus d'une boîte.
     if (this.relief !== null)

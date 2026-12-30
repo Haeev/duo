@@ -25,6 +25,7 @@ import {
   IdDeLot as Id,
   lireJson as readJson,
   meublesParSerie,
+  modelesCites,
   reservesDuPaquet,
   sourcesHorsPlan,
 } from './lieu/citations.ts';
@@ -36,6 +37,7 @@ export const STUDIO_MODULE = `\0${PREFIX}entiers`;
 const PORTRAITS = '/assets/commun/interface/portraits';
 const PROPS = '/donnees/commun/meubles';
 const RESOURCES = '/donnees/commun/ressources';
+const DECORS = '/assets/commun/decors';
 const drawing = (id: string): string => `${PORTRAITS}/${id}.svg`;
 
 /** `lot.json` d'un lieu: ce qui, hors de son dossier, ne sert qu'à lui. */
@@ -47,6 +49,8 @@ const LotSchema = v.strictObject({
   portraits: v.array(Id),
   /** Ressources à récolter (`commun/ressources/<id>.json`) qui ne se trouvent que là. */
   ressources: v.exactOptional(v.array(Id)),
+  /** Fichiers de modèles (`assets/commun/decors/<nom>.glb`) dont aucun autre lieu ne se sert. */
+  decors: v.exactOptional(v.array(v.pipe(v.string(), v.regex(/^[a-z0-9]+(-[a-z0-9]+)*\.glb$/)))),
   pourquoi: v.string(),
 });
 
@@ -57,6 +61,8 @@ export interface PlaceLot {
   /** Ressources à récolter du lot, par identifiant: en jeu, une faute nomme le lot qui les réserve. */
   readonly ressources: readonly string[];
   readonly portraits: readonly string[];
+  /** Fichiers GLB lus à l'arrivée, avec les fiches. */
+  readonly decors: readonly string[];
 }
 
 /**
@@ -66,7 +72,8 @@ export interface PlaceLot {
  */
 function checkReserved(root: string, lots: readonly PlaceLot[], tell: Tell): void {
   const reserved = reservesDuPaquet(root);
-  if (reserved.meuble.size === 0 && reserved.ressource.size === 0) return;
+  const models = modelsOf(root, lots);
+  if (reserved.meuble.size === 0 && reserved.ressource.size === 0 && models.size === 0) return;
   /** Les ressources réservées que donne chaque meuble réservé. */
   const given = new Map(
     [...reserved.meuble.keys()].map((prop) => {
@@ -92,7 +99,16 @@ function checkReserved(root: string, lots: readonly PlaceLot[], tell: Tell): voi
       file.startsWith(`/donnees/lieux/${lot.place}/`) ||
       file.startsWith(`/donnees-src/lieux/${lot.place}/`) ||
       lot.props.includes(file);
-    const citations = citationsDe(readJson(path.join(root, file)), reserved);
+    const json = readJson(path.join(root, file));
+    for (const { modele, lieu, chemin } of modelesCites(json, models)) {
+      const lot = lots.find(({ place }) => place === lieu);
+      if (lot === undefined || ours(lot)) continue;
+      tell(
+        `donnees-src/lieux/${lieu}/lot.json: modèle « ${modele} » lu à l'arrivée à ${lieu} seulement, mais cité par ${file.slice(1)}, en « ${chemin} ». À faire: citer un autre modèle, ou ranger celui-ci dans un fichier commun à plusieurs lieux (assets-src/decors/README.md)`,
+        file,
+      );
+    }
+    const citations = citationsDe(json, reserved);
     if (citations.length === 0) continue;
     for (const lot of lots) {
       if (ours(lot)) continue;
@@ -118,6 +134,21 @@ function checkReserved(root: string, lots: readonly PlaceLot[], tell: Tell): voi
       }
     }
   }
+}
+
+/** Les modèles des fichiers que réservent les lots, et leur lieu. */
+function modelsOf(root: string, lots: readonly PlaceLot[]): ReadonlyMap<string, string> {
+  const owner = new Map(lots.flatMap(({ place, decors }) => decors.map((file) => [file, place])));
+  if (owner.size === 0) return new Map();
+  const { models } = readJson(path.join(root, DECORS, 'decors.json')) as {
+    models: Readonly<Record<string, { file: string }>>;
+  };
+  return new Map(
+    Object.entries(models).flatMap(([id, { file }]): [string, string][] => {
+      const place = owner.get(file);
+      return place === undefined ? [] : [[id, place]];
+    }),
+  );
 }
 
 /** Reçoit une fiche mal réservée: la faute et le chemin de la fiche. */
@@ -163,17 +194,21 @@ function lotsOf(root: string, tell: Tell): PlaceLot[] {
       throw new Error(
         `${file}: ${read.issues.map((issue) => `« ${v.getDotPath(issue) ?? 'la fiche'} »: ${issue.message}`).join('; ')}`,
       );
-    const { series, portraits, ressources = [] } = read.output;
+    const { series, portraits, ressources = [], decors = [] } = read.output;
     const claims = [
       ...series.map((id) => `série « ${id} »`),
       ...portraits.map((id) => `portrait « ${id} »`),
       ...ressources.map((id) => `ressource « ${id} »`),
+      ...decors.map((nom) => `décor « ${nom} »`),
     ];
     const fault = fauteDeReclame(card, claims, series, owners, seriesOf);
     if (fault !== null) throw new Error(fault);
     for (const id of portraits)
       if (!existsSync(path.join(root, drawing(id))))
         throw new Error(`${file}: portrait « ${id} » sans dessin (${drawing(id).slice(1)})`);
+    for (const nom of decors)
+      if (!existsSync(path.join(root, DECORS, nom)))
+        throw new Error(`${file}: décor « ${nom} » absent de ${DECORS.slice(1)}`);
     const sheets = ressources.map((id) => `${RESOURCES}/${id}.json`);
     for (const [i, sheet] of sheets.entries())
       if (!existsSync(path.join(root, sheet)))
@@ -186,6 +221,7 @@ function lotsOf(root: string, tell: Tell): PlaceLot[] {
       ],
       ressources,
       portraits,
+      decors,
     });
   }
   checkReserved(root, lots, tell);
@@ -276,10 +312,10 @@ function moduleCode(name: string, lots: readonly PlaceLot[]): string | null {
       ...lots.flatMap((lot) => lot.portraits.map((id) => `!${drawing(id)}`)),
     ]);
   if (name === 'lieux') {
-    const entries = lots.map(({ place, ressources }) => {
+    const entries = lots.map(({ place, ressources, decors }) => {
       const load = (kind: string): string =>
         `() => import(${JSON.stringify(`${PREFIX}${kind}-${place}`)}).then((m) => m.default)`;
-      return `${JSON.stringify(place)}: { files: ${load('fiches')}, portraits: ${load('portraits')}, reserved: ${JSON.stringify(ressources)} }`;
+      return `${JSON.stringify(place)}: { files: ${load('fiches')}, portraits: ${load('portraits')}, reserved: ${JSON.stringify(ressources)}, decors: ${JSON.stringify(decors)} }`;
     });
     return `export default { ${entries.join(', ')} };\n`;
   }

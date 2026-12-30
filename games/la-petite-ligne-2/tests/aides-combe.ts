@@ -17,9 +17,12 @@ export interface Combe {
   readonly made: Fabrication;
 }
 
+let making: Promise<Fabrication> | null = null;
+
 /** Le lieu fabriqué; `extra`: fichiers d'essai de plus (un habitant), par chemin de `donnees/`. */
 export async function buildCombe(extra: Record<string, unknown> = {}): Promise<Combe> {
-  const made = await fabriquer(lirePlan(dossierPlan(COMBE)), chargerContexte(COMBE));
+  // Une fabrication par fichier d'essais: elle ne dépend que du plan. Le contenu, lui, est neuf.
+  const made = await (making ??= fabriquer(lirePlan(dossierPlan(COMBE)), chargerContexte(COMBE)));
   const files: Record<string, unknown> = { ...gameDataFiles() };
   for (const [file, text] of made.fichiers)
     files[`lieux/${COMBE}/${file}`] = JSON.parse(text) as unknown;

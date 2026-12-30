@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "combe-malle-du-depart",
+  "name": "Malle du départ",
+  "model": "travel-trunk",
+  "pourquoi": "Tombée de la placette un jour de départ, jamais remontée: il n'y reste qu'une bobine de fil.",
+  "size": {
+    "w": 1,
+    "h": 1
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "combe",
+  "bricks": [
+    {
+      "brick": "harvest",
+      "resource": "combe-malle-du-depart"
+    }
+  ],
+  "placement": {
+    "family": "exterieur"
+  }
+}
