@@ -281,6 +281,7 @@ const controls = createControls({
   // Au noir, on ne marche ni n'agit à l'aveugle.
   veiled: () => renderer?.blind() ?? false,
   lit: () => renderer?.lit() ?? true,
+  onLost: () => ui?.blink(),
 });
 // Un appui donné au noir ne survit ni à une pause, ni au départ du clavier (autre fenêtre, carnet).
 duo.on('pause', controls.forget);
