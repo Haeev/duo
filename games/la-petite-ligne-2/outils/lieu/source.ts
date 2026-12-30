@@ -337,7 +337,7 @@ const RuesSchema = v.strictObject({
 });
 
 /** Les règles des trottoirs et passages piétons; un paquet sans ce fichier n'en a pas. */
-function chargerRues(paquet: string): ReglesRues | undefined {
+export function chargerRues(paquet: string): ReglesRues | undefined {
   const nom = 'donnees-src/pose/rues.json';
   const file = path.join(paquet, nom);
   if (!existsSync(file)) return undefined;

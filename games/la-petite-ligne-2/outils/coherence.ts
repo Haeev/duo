@@ -29,7 +29,9 @@
  *
  * Les mêmes cibles contrôlent les portes des bâtiments (`lieu/coherence-portes.ts`, réglage
  * `portes_dehors` de `regles.json`). Règle `porte-batiment` (alerte tant que les lieux ont des cas):
- * un objet au sol sur la case d'arrivée d'une porte ou devant elle. Même fichier d'exceptions.
+ * un objet au sol sur la case d'arrivée d'une porte ou devant elle. Avec elles, en alerte aussi
+ * (`lieu/coherence-abords.ts`, réglage `abords_dehors`): `vitrine`, `debouche` (d'un passage
+ * piéton), `axe-de-chemin` (là où il entre sur une place). Même fichier d'exceptions.
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -46,9 +48,17 @@ import {
 } from './lieu/releve-coherence.ts';
 import { assisesDe, calculerEtages, direEtages } from './lieu/etages.ts';
 import { ErreurPlan, ExceptionSchema } from './lieu/schema.ts';
+import { controlerAbords, REGLES_ABORDS, type Vitrage } from './lieu/coherence-abords.ts';
 import { controlerPortes, REGLE_PORTE } from './lieu/coherence-portes.ts';
 import { chargerDonneesPose } from './lieu/source-pose.ts';
-import { chargerContexte, chargerVoies, dossierPlan, lirePlan, PAQUET } from './lieu/source.ts';
+import {
+  chargerContexte,
+  chargerRues,
+  chargerVoies,
+  dossierPlan,
+  lirePlan,
+  PAQUET,
+} from './lieu/source.ts';
 import { direMesure, mesurerVoiesHautes, type MesureHaute } from './lieu/voies-hautes.ts';
 
 const USAGE =
@@ -331,7 +341,7 @@ function gene(
 }
 
 /** Une taille au sol (m). */
-interface Taille {
+export interface Taille {
   readonly w: number;
   readonly h: number;
   /** Hauteur du modèle, quand on la connaît. */
@@ -594,9 +604,77 @@ export async function arbresDuLieu(
   // Une exception d'une autre zone n'est pas « inutile »: on ne garde que celles d'ici.
   const dehors = new Set(arbres.filter((o) => !ici(o)).map((o) => o.id));
   const exceptions = lireExceptions(lieu).filter(
-    (e) => e.regle !== REGLE_PORTE && !dehors.has(e.sujet),
+    (e) => !REGLES_DEGAGEES.includes(e.regle) && !dehors.has(e.sujet),
   );
   return { ...accepter(trouves, exceptions), arbres: arbres.filter(ici).length };
+}
+
+/** Les règles qui gardent libres les portes et les abords, au dehors. */
+const REGLES_DEGAGEES: readonly string[] = [REGLE_PORTE, ...REGLES_ABORDS];
+
+const Vitre = v.object({
+  x: v.number(),
+  z: v.number(),
+  nx: v.number(),
+  nz: v.number(),
+  largeur: v.number(),
+  appui: v.number(),
+  /** Baie d'un foyer (la forge): on y passe, ce n'est pas une vitre. */
+  foyer: v.optional(v.literal(true)),
+});
+const VitragesSchema = v.object({
+  batiments: v.record(
+    v.string(),
+    v.object({ fenetres: v.array(Vitre), lueurs: v.optional(v.array(Vitre)) }),
+  ),
+});
+
+/** Les ouvertures vitrées du rez-de-chaussée, au manifeste des bâtiments livrés du lieu. */
+export function vitragesDuLieu(
+  lieu: string,
+  carte: CarteArbres,
+  paquet: string = PAQUET,
+): Vitrage[] {
+  const file = path.join(paquet, 'assets', 'lieux', lieu, 'batiments', 'batiments.json');
+  if (!existsSync(file)) return [];
+  const { batiments } = v.parse(VitragesSchema, JSON.parse(readFileSync(file, 'utf8')));
+  return Object.entries(batiments).flatMap(([batiment, { fenetres, lueurs }]) => {
+    const rect = carte.buildings?.[batiment]?.rect;
+    if (rect === undefined) return [];
+    const [cx, cy] = [rect.x + rect.w / 2, rect.y + rect.h / 2];
+    return [...fenetres, ...(lueurs ?? [])]
+      .filter((o) => o.foyer !== true)
+      .map(({ x, z, nx, nz, largeur, appui }) => ({
+        batiment,
+        x: cx + x,
+        y: cy + z,
+        nx,
+        ny: nz,
+        largeur,
+        appui,
+      }));
+  });
+}
+
+/** Portes et abords d'une carte fabriquée, avant les exceptions du lieu. */
+export function controlerDegagements(
+  carte: CarteArbres,
+  fiches: ReadonlyMap<string, FicheArbre>,
+  lieu: string,
+  paquet: string = PAQUET,
+): DiagnosticArbre[] {
+  const donnees = chargerDonneesPose(paquet);
+  const passage = chargerRues(paquet)?.passage;
+  return [
+    ...controlerPortes(carte, donnees, largeursDesPortes(lieu, paquet)),
+    ...controlerAbords(carte, {
+      donnees,
+      fiches,
+      tailles: lireTailles(paquet),
+      vitrages: vitragesDuLieu(lieu, carte, paquet),
+      ...(passage === undefined ? {} : { passage }),
+    }),
+  ];
 }
 
 /** Les largeurs de porte que les fiches de bâtiment du lieu donnent (portail, porte charretière). */
@@ -613,19 +691,19 @@ export function largeursDesPortes(lieu: string, paquet: string = PAQUET): Map<st
   );
 }
 
-/** Ce qui gêne les portes des bâtiments d'un lieu (ou d'une de ses zones): `coherence-portes.ts`. */
+/** Ce qui gêne les portes des bâtiments et les autres abords d'un lieu (ou d'une de ses zones). */
 export async function portesDuLieu(
   lieu: string,
   zone: string | null = null,
   lue?: Awaited<ReturnType<typeof carteDuLieu>>,
 ): Promise<ReleveArbres> {
-  const { plan, carte } = lue ?? (await carteDuLieu(lieu));
+  const { plan, carte, fiches } = lue ?? (await carteDuLieu(lieu));
   const poly = zone === null ? undefined : plan.zones.zones[zone]?.poly;
   const ici = (o: { x: number; y: number }): boolean =>
     poly === undefined || dansPolygone(poly, o.x, o.y);
-  const trouves = controlerPortes(carte, chargerDonneesPose(), largeursDesPortes(lieu)).filter(ici);
+  const trouves = controlerDegagements(carte, fiches, lieu).filter(ici);
   const exceptions = lireExceptions(lieu).filter(
-    (e) => e.regle === REGLE_PORTE && ici({ x: e.place[0], y: e.place[1] }),
+    (e) => REGLES_DEGAGEES.includes(e.regle) && ici({ x: e.place[0], y: e.place[1] }),
   );
   return accepter(trouves, exceptions);
 }
@@ -740,7 +818,7 @@ async function main(args: readonly string[]): Promise<number> {
   if (relief.length > 0 && !json)
     dire(['\nrelief en étages:', ...relief.map((ligne) => `  ${ligne}`)].join('\n'));
   if (arbres !== null && !json) dire(texteArbres(arbres));
-  if (portes !== null && !json) dire(texteArbres(portes, 'portes des bâtiments'));
+  if (portes !== null && !json) dire(texteArbres(portes, 'portes et abords'));
   if (args.includes('--releve')) {
     if (cible !== undefined)
       throw new ErreurPlan(['--releve porte sur le lieu entier: retire la cible']);
