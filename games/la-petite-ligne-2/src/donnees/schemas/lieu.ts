@@ -421,6 +421,8 @@ export const BuildingSchema = v.strictObject({
   door: v.nullable(PointSchema),
   /** Identifiant de l'intérieur prévu (`interieurs/<id>.json`, livré plus tard), `null` sans intérieur. */
   interior: v.nullable(IdSchema),
+  /** Lampe de porte de sa maison provisoire: l'emporte sur `doorLamps` du lieu. */
+  doorLamp: v.exactOptional(v.boolean()),
   /**
    * Immeuble de ville (gabarit du plan, base `immeuble`) ou repère (`tour`, `kiosque`, `quai`);
    * absent: volume provisoire d'une maison.
@@ -522,6 +524,8 @@ export const MapSchema = v.strictObject({
    */
   outdoor: v.optional(RectSchema),
   terrain: v.optional(TerrainSchema),
+  /** Lampes de porte des maisons provisoires; absent: allumées (`rendu/lieu/lampes-de-porte.ts`). */
+  doorLamps: v.exactOptional(v.boolean()),
   /** Relief en étages (ADR 0028): affichage seul, la simulation reste en plan. Absent: lieu plat. */
   altitude: v.exactOptional(AltitudeSchema),
   floor: v.optional(FloorSchema),
