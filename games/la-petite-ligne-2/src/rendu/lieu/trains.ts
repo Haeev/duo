@@ -95,18 +95,18 @@ export function buildVehicleBody(
     width: TRAIN_LOOK.standInWidth,
     height: TRAIN_LOOK.standInHeight,
   },
-): { object: Object3D; delivered: boolean } {
+): { object: Object3D; delivered: boolean; triangles: number } {
   const model = models?.instantiate(vehicle.model, key) ?? null;
-  if (model !== null)
-    return {
-      object: materials.ink === null ? model : inkifyModel(model, materials.ink),
-      delivered: true,
-    };
+  if (model !== null) {
+    const object = materials.ink === null ? model : inkifyModel(model, materials.ink);
+    return { object, delivered: true, triangles: trianglesIn(object) };
+  }
   const length = vehicle.front + vehicle.back;
   const geometry = tracker.track(new BoxGeometry(standIn.width, standIn.height, length));
   geometry.translate(0, standIn.height / 2, (vehicle.front - vehicle.back) / 2);
   if (materials.ink !== null) inkTag(geometry, { layer: LAYER.plain });
-  return { object: new Mesh(geometry, materials.standIn), delivered: false };
+  const object = new Mesh(geometry, materials.standIn);
+  return { object, delivered: false, triangles: trianglesIn(object) };
 }
 
 /** Triangles de tout ce que porte cet objet. */
@@ -207,7 +207,7 @@ export class TrainLayer {
   private build(key: string, vehicle: { model: string; front: number; back: number }): void {
     const sheet = this.manifest.models[vehicle.model];
     // Sans modèle livré: une caisse provisoire aux mesures de la rame, jamais un trou.
-    const { object, delivered } = buildVehicleBody(
+    const { object, delivered, triangles } = buildVehicleBody(
       this.models,
       this.materials,
       this.tracker,
@@ -251,7 +251,7 @@ export class TrainLayer {
       fadable: new Fadable(object, this.glowColor),
       occluding: false,
       height,
-      triangles: trianglesIn(object),
+      triangles,
       light,
       lamp,
       min: { x: 0, y: 0, z: 0 },
