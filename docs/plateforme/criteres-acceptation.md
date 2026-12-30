@@ -94,7 +94,7 @@ Le cahier v0.2 laisse ces points ouverts, ou les tranche autrement que l'archite
 | H-18 | Machine réinstallée ou remplacée | À la première connexion, après confirmation des deux joueurs, l'autre machine lui recopie toutes les données du duo, et la nouvelle machine prend la place de l'ancienne dans le duo. Non prévu par l'architecture, où une machine réinstallée formerait un nouveau duo. | F07 | 059 |
 | H-19 | Date et durée dans l'historique | Date et heure de début, en heure locale; durée de jeu hors pauses et hors attentes de reconnexion. | F08 | 060 |
 | H-20 | Jeux sans fin de partie | Le jeu déclare s'il a des parties (avec un résultat) ou des sessions (sans résultat). Une session est inscrite quand on la quitte, avec la progression atteinte; la bibliothèque affiche alors la durée typique d'une session. | F04, F08, F09 | 065 |
-| H-21 | Modèle de score | Chaque jeu se range dans l'un des deux modes du manifeste, même s'il est asymétrique ou en coopétition: affrontement (un vainqueur ou une égalité) ou coopération (nombre de parties; une séance compte dès 5 minutes, question 66 du suivi, décision du client du 29 décembre 2026). La progression se dit au salon, hors du score: proposé par le studio, question 77 au suivi, en attente de la réponse du client. | F04, F09 | 029, 068 |
+| H-21 | Modèle de score | Chaque jeu se range dans l'un des deux modes du manifeste, même s'il est asymétrique ou en coopétition: affrontement (un vainqueur ou une égalité) ou coopération (nombre de parties; une séance compte dès 5 minutes, question 66 du suivi, décision du client du 29 décembre 2026). La progression se dit au salon, hors du score: proposé par le studio, question 77 du suivi, décision du client du 30 décembre 2026. | F04, F09 | 029, 068 |
 | H-22 | Volumes | De 0 à 100 % par pas de 5 % (Origine et Fin: 0 et 100 %); gain effectif d'une catégorie = volume général × volume de la catégorie. | F10 | 069 |
 | H-23 | Plein écran | Aussi par raccourci: F11 sous Windows, Ctrl+Cmd+F sous macOS (UX 0.5). | F10 | 071 |
 | H-24 | Taille de l'interface | 100, 125 ou 150 %, appliquée au lanceur et aux surcouches de la plateforme; les jeux reçoivent la valeur par le SDK. | F10 | 072 |
@@ -638,7 +638,7 @@ Chaque message attendu par un critère a un identifiant. Son texte exact est cel
 **CA-PF-068. Progression commune en coopération**
 - Étant donné un jeu de coopération qui déclare sa progression à chaque sauvegarde (par exemple « Niveau 4 sur 10 »),
 - quand on ouvre le salon de ce jeu,
-- alors la progression de la partie proposée s'affiche à côté d'elle, identique sur les deux machines; elle ne figure pas dans le score cumulé, car ce n'est pas un total (ADR 0030, point 6; proposé par le studio, question 77 au suivi, en attente de la réponse du client).
+- alors la progression de la partie proposée s'affiche à côté d'elle, identique sur les deux machines; elle ne figure pas dans le score cumulé, car ce n'est pas un total (ADR 0030, point 6; proposé par le studio, question 77 du suivi, décision du client du 30 décembre 2026).
 - Vérification: E. Jalon: alpha. Hypothèse: H-21.
 
 ### F10 Réglages

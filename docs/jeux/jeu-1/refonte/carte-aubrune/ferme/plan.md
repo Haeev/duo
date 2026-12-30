@@ -1,4 +1,4 @@
-# La ferme d'Aubrune remplie (version 8.1)
+# La ferme d'Aubrune remplie (version 8.2)
 
 ## En dix lignes
 
@@ -66,15 +66,15 @@ Les jours se comptent depuis que la ferme est habitée, au onzième jour de la p
 - **Les modèles** tiennent, dès que le poids par lieu est entré: 1 560 488 octets libres dans les décors d'Aubrune, les trois tranches en prennent 178 913. Sans lui, il n'en reste que 150 116.
 - **Deux moments vraiment à deux,** décidés et comptés: la vache agitée à la tranche 1, le cadre de miel à la tranche 2 (`gameplay.md`, « Chacun son rôle »).
 - **La brique « soigner »,** la gourmandise, la cloche qui sonne et la rentrée sont à coder. Les essais ont joué les gestes avec les briques d'aujourd'hui.
-- **La sauvegarde** attend la version compacte du réseau: sans elle, la tranche 2 fait échouer un essai de prévision. Avec elle, il reste 132 335 octets, ville meublée au plafond et ferme entière.
-- **Le joueur poussé de côté** par une vache en marche: mon choix, à confirmer.
+- **La sauvegarde** attend la version compacte du réseau: sans elle, la tranche 2 fait échouer un essai de prévision. Avec elle, il reste 132 323 octets, ville meublée au plafond et ferme entière.
+- **Le joueur poussé de côté** par une vache en marche: accepté, à quatre conditions, écrites plus bas (« Une vache en marche et un joueur »).
 
 ## Les trois tranches
 
 | | Ce qu'elle apporte | Éléments | Données | Sans rien à voir ni à faire | Vrai vide, printemps | Le code neuf |
 |---|---|---|---|---|---|---|
-| **1. Le lait** | pré des laitières, étable, cour, quai; Duchesse, Réglisse, Biscotte, Lune, et la vieille Comtesse; nourrir, traire à deux, deux recettes, trois soins, la vache agitée, le petit panier | 59 | 73 660 octets | 50,2 % | 86,3 % | robes, lait crémeux, gourmandises, soigner, chacun son rôle, compte des soins, du pré à l'étable |
-| **2. Le rucher et les champs** | rucher, oseraie, chemin des Champs, carré prêté, pré bas, orée; le goûter au miel, le cadre de miel à deux, six soins, cinq paniers de plus | +75 | +68 653 | 10,6 % | 77,0 % | cordes, abeilles, champ d'une seule culture |
+| **1. Le lait** | pré des laitières, étable, cour, quai; Duchesse, Réglisse, Biscotte, Lune, et la vieille Comtesse; nourrir, traire à deux, deux recettes, trois soins, la vache agitée, le petit panier | 59 | 78 027 octets | 50,2 % | 86,3 % | robes, lait crémeux, gourmandises, soigner, chacun son rôle, compte des soins, du pré à l'étable |
+| **2. Le rucher et les champs** | rucher, oseraie, chemin des Champs, carré prêté, pré bas, orée; le goûter au miel, le cadre de miel à deux, six soins, cinq paniers de plus | +75 | +69 373 | 10,6 % | 77,0 % | cordes, abeilles, champ d'une seule culture |
 | **3. Le soir** | la rentrée à l'ardoise, la cloche, « La brume » | +2 | +10 133 | 10,6 % | 76,2 % | la rentrée, la brique « sonner » |
 
 **Les trois sont nécessaires**: voir plus haut. Chacune se livre seule: le contrôle refuse un objet dont la fiche, la récolte ou le modèle arriverait plus tard. La petite version des plans passés est abandonnée.
@@ -96,30 +96,81 @@ Les jours se comptent depuis que la ferme est habitée, au onzième jour de la p
 
 **Le fumier** est au bout de la vieille route, en (188 ; 197,5): la brouette y va tout droit, à 17,7 m de la pompe, qui n'est pas sous son vent. Que le vent vienne de l'ouest est une supposition: le jeu ne le dit pas. Le contrôle refuse moins de 15 m, ou un point d'eau sous le vent à moins de 30 m. **Le bout de la route** n'a plus de clôture isolée, et les deux piquets à relier sont contre la vraie clôture du pré.
 
+## Une vache en marche et un joueur
+
+1. **Le joueur est poussé doucement de côté, et seulement vers une case où l'on marche:** jamais dans l'eau, un mur, une clôture, ni par-dessus une marche de relief.
+2. **S'il n'y a aucune case libre, c'est la vache qui attend.** Personne n'est traversé. Celles de derrière attendent aussi, à 3,5 m. La barrière reste ouverte tant qu'une bête attend, et chaque stalle s'ouvre à l'arrivée de sa vache, pas à l'heure.
+3. **Même résultat, au bit près, chez l'hôte et chez l'invité:** une seule fonction pure, lue par la simulation et par la prédiction. Le retard d'une vache qui attend est tenu par l'hôte: huit octets, envoyés seulement quand il change; rien dans la sauvegarde.
+4. **Un essai court le garde** (`tests/ferme-marche.test.ts`): joueur au milieu du chemin, contre la clôture, au bord de l'eau, coincé sans case libre; puis hôte et invité comparés.
+
+## Portes et passages: ce qu'il y a autour
+
+`portes_ferme.py` cherche **tout** ce qui tombe dans les 2 m devant chaque porte, sur sa largeur: les meubles déjà dans le jeu, ceux du plan, solides ou non, les bêtes, les postes des habitants, à toute heure et en toute saison. Le contrôle refuse le plan s'il trouve quelque chose.
+
+| Bâtiment | Sa porte | À moins de 2 m devant |
+|---|---|---|
+| **le logis** | porte au sud, sur la cour | rien |
+| **la grange** | porte charretière de 3,5 m, à l'est, sur la cour | rien |
+| **le pigeonnier** | porte basse au sud | rien |
+| **l'étable** | ouverte au sud, entre deux poteaux: les vaches entrent là | rien |
+| **l'étable** | ouverte à l'est | rien |
+| **l'étable** | ouverte à l'ouest | rien |
+| **la cabane du rucher** | porte au sud, vers les ruches | rien |
+| portillon de la rive | on y passe à pied, des deux côtés | rien |
+| portillon nord | on y passe à pied, des deux côtés | rien |
+| portillon sud | on y passe à pied, des deux côtés | rien |
+| la barrière du pré | on y passe à pied, et les vaches aussi | rien |
+
+| Ce que la consigne nomme | Distance à la porte ou au passage le plus proche |
+|---|---|
+| l'auge du passage (`auge-du-passage`) | 3,0 m (la barrière du pré) |
+| l'auge du pré bas (`auge-du-sud`) | 30,2 m (cabane) |
+| le tas de fumier (`tas-de-fumier`) | 16,5 m (étable, au sud) |
+| le quai aux bidons (`quai-aux-bidons`) | 13,2 m (portillon-de-la-rive) |
+| la bête au repos la plus proche, au pré (`grelot-grand`) | 5,0 m (portillon-sud) |
+
+- **Corrigé à la 8.2:** les deux lanternes de l'étable étaient dehors, devant l'entrée. Elles sont maintenant sous le toit, au pied des deux poteaux qui y étaient déjà: aucune entrée n'est rétrécie.
+- **À l'étable,** les bêtes et leurs auges sont à l'intérieur, tête au mur nord; les trois côtés ouverts restent libres.
+- **Le seul endroit serré est voulu:** 1,5 m entre le vantail ouvert et son pan de clôture, trois quarts d'heure matin et soir. À la tranche 3, celui qui tient la barrière s'y met.
+
 ## La table des heures
 
 Une seule table (`horaires`). Le contrôle refuse une heure qui n'y est pas.
 
 | De | À | Quoi |
 |---|---|---|
-| 7 h | 8 h | Paulin assis au flanc de Duchesse |
+| 7 h | 7 h 45 | Paulin assis au flanc de Duchesse |
 | 7 h | 20 h | Margot derrière son étal |
 | 7 h | 14 h | Léon debout au pied de sa meule |
+| 7 h 45 | 9 h | Paulin ouvre la barrière et regarde sortir ses vaches |
 | 8 h | 9 h | barrière ouverte: elles quittent leur stalle à 8 h, elles sont au pré avant 8 h 35 |
-| 8 h | 17 h 30 | Paulin aux champs |
 | 8 h 35 | 18 h | les laitières au pré: on les nourrit |
+| 9 h | 17 h 15 | Paulin aux champs |
 | 15 h | 16 h 30 | tranche 3, un jour de brume: « Un soir de brume » peut commencer |
 | 15 h | 22 h | tranche 3, ce soir-là, Paulin au bout des rubans, puis à la cloche |
 | 15 h 30 | 17 h 45 | tranche 3: la rentrée à deux, barrière tenue par un joueur |
 | 17 h | 19 h | Léon revient voir rentrer les vaches, au pied de sa meule |
-| 17 h 30 | 18 h 30 | Paulin ouvre la barrière et regarde passer ses vaches |
+| 17 h 15 | 18 h 30 | Paulin ouvre la barrière et regarde passer ses vaches |
 | 17 h 45 | 18 h 30 | barrière ouverte: elles se mettent en marche à 18 h, elles boivent à l'auge, elles arrivent à leur stalle à partir de 18 h 29 |
 | 18 h 29 | 8 h | les laitières à l'étable: on trait chacune dès qu'elle est à sa stalle |
 | 18 h 30 | 20 h | Paulin assis au flanc de Duchesse |
 
 **À la tranche 3:** une file réussie met les vaches à l'étable et ouvre la traite tout de suite. À 17 h 45, la file reste ouverte à qui l'a commencée; à 18 h, les bêtes rentrent seules, sans perte. Si un joueur se déconnecte, la barrière retombe et la file attend. Les soirs de fête, elles rentrent seules.
 
-**Ce que l'écran montre:** Léon est debout au pied de sa meule, Paulin est assis au flanc de Duchesse, mains immobiles, puis debout dans le labour. Deux répliques en jeu sont à réécrire à la pose: `leon-quotidien` (« je saute dans le foin ») et `paulin-quotidien` (« je suis aux champs », faux de 7 h à 8 h).
+**Ce que l'écran montre:** Léon est debout au pied de sa meule; Paulin est assis au flanc de Duchesse, mains immobiles, puis debout à la barrière, puis au labour. **Le matin, il est à la barrière à 7 h 55 et elle s'ouvre à 8 h;** le soir, il quitte le labour à 17 h 15 pour y être à 17 h 40. Le contrôle refuse une barrière qui s'ouvre ou se ferme sans lui.
+
+### Ce qu'ils disent, à l'heure de leur poste
+
+Les répliques de tous les jours suivent les nouveaux horaires; elles sont écrites dans `fiches.json` (`leon-quotidien`, `paulin-quotidien`) et entrent **à la même étape que les horaires,** la quatrième. Les répliques qui ne changent pas ne sont pas dans ce tableau.
+
+| Qui | Quand | Ce qu'il dit |
+|---|---|---|
+| Léon | 7 h à 14 h | « Le matin, je saute dans ma meule. C'est du travail: il faut la tasser. Enfin, c'est ce que je dis à papa. Là, je souffle. » |
+| Léon | 17 h à 19 h | « Le soir, je compte les vaches qui rentrent. Quatre. Enfin, trois et demie: Biscotte était derrière le poteau. » |
+| Paulin | 7 h à 7 h 45, 18 h 30 à 20 h | « Je m'assois à côté de Duchesse. On ne se dit rien. C'est une bonne conversation. » |
+| Paulin | 7 h 45 à 9 h, 17 h 15 à 18 h 30 | « Matin et soir, elles passent là. Je compte. Quatre. Hier aussi, quatre. ... C'est bien, quatre. » |
+
+« Le matin, je suis aux champs » se dit désormais de 9 h à 13 h seulement.
 
 ## Les vides, mesurés sans complaisance
 
@@ -133,20 +184,20 @@ Un écran de 14 m sur 10 m, à chaque case où l'on marche, comme l'essai QC01. 
 | Hiver, **le vrai vide** | 98,9 % | 87,5 % | 80,0 % | 79,3 % |
 | Printemps, si les gestes posés trois fois ou plus comptent | 97,7 % | 82,6 % | 54,4 % | 53,6 % |
 | Été, si les gestes posés trois fois ou plus comptent | 97,7 % | 82,6 % | 54,4 % | 53,6 % |
-| Automne, si les gestes posés trois fois ou plus comptent | 98,9 % | 82,3 % | 54,2 % | 53,4 % |
-| Hiver, si les gestes posés trois fois ou plus comptent | 98,9 % | 83,7 % | 54,9 % | 54,2 % |
+| Automne, si les gestes posés trois fois ou plus comptent | 98,9 % | 82,3 % | 54,2 % | 53,5 % |
+| Hiver, si les gestes posés trois fois ou plus comptent | 98,9 % | 83,8 % | 55,0 % | 54,2 % |
 | Printemps, si tout compte, fourrage, sièges et lecture compris | 96,1 % | 76,4 % | 43,5 % | 42,7 % |
 | Été, si tout compte, fourrage, sièges et lecture compris | 96,1 % | 76,4 % | 43,5 % | 42,7 % |
 | Automne, si tout compte, fourrage, sièges et lecture compris | 97,0 % | 76,3 % | 44,0 % | 43,2 % |
-| Hiver, si tout compte, fourrage, sièges et lecture compris | 97,0 % | 77,3 % | 45,9 % | 45,1 % |
+| Hiver, si tout compte, fourrage, sièges et lecture compris | 97,0 % | 77,3 % | 46,0 % | 45,1 % |
 | Printemps, le vrai vide, moins les zones d'insectes | 91,6 % | 81,2 % | 65,4 % | 64,6 % |
 | Été, le vrai vide, moins les zones d'insectes | 91,6 % | 81,2 % | 65,4 % | 64,6 % |
-| Automne, le vrai vide, moins les zones d'insectes | 92,7 % | 80,9 % | 66,5 % | 65,7 % |
+| Automne, le vrai vide, moins les zones d'insectes | 92,7 % | 80,9 % | 66,4 % | 65,7 % |
 | Hiver, le vrai vide, moins les zones d'insectes | 92,7 % | 82,4 % | 71,3 % | 70,5 % |
 | Printemps, le vrai vide à 21 h | 97,7 % | 86,3 % | 76,9 % | 76,2 % |
 | Hiver, le vrai vide à 21 h | 98,9 % | 87,5 % | 80,0 % | 79,2 % |
 | Printemps, plus grand vide sans rien à voir ni à faire | 8 217 m² | 5 803 m² | 258 m² | 258 m² |
-| Printemps, le vrai vide dans la partie ouest (les lieux de la tranche 1) | 97,3 % | 70,7 % | 72,9 % | 71,1 % |
+| Printemps, le vrai vide dans la partie ouest (les lieux de la tranche 1) | 97,3 % | 70,7 % | 72,9 % | 71,0 % |
 
 Un « geste varié » se paie en modèles: à trois exemplaires, il ne compte plus. C'est pourquoi l'ajout de la tranche 2 retire du compte l'ornière et l'auge de la tranche 1. La cible de 45 % n'a pas bougé; elle n'est pas tenue.
 
@@ -159,7 +210,7 @@ Comptés avec le vrai vide: on y voit donc des choses, mais on n'y fait que des 
 | Surface | Autour de | Au chemin le plus proche | Décision |
 |---|---|---|---|
 | 7 857 m² | (266 ; 173), tout l'est | 0,0 m (chemin des Champs) | rempli à la tranche 2: à la tranche 1, le labour et les prés de l'est restent ceux d'aujourd'hui |
-| 2 134 m² | (152 ; 180), le pré des laitières | 0,0 m (tour de la ferme) | gardé: on y va chaque jour nourrir cinq bêtes, Comtesse tout au sud, mais les nourrir est un seul et même geste, donc le pré compte vide |
+| 2 130 m² | (152 ; 180), le pré des laitières | 0,0 m (tour de la ferme) | gardé: on y va chaque jour nourrir cinq bêtes, Comtesse tout au sud, mais les nourrir est un seul et même geste, donc le pré compte vide |
 | 303 m² | (189 ; 174), autour de l'étable | 0,0 m (tour de la ferme) | gardé: l'étable est vide le jour, et les vaches y passent; le soir, on y trait |
 | 165 m² | (165 ; 146), la rive, à la clôture | 2,3 m (tour de la ferme) | gardé: un bout de rive entre le portillon et le gué, l'eau y suffit |
 
@@ -168,7 +219,7 @@ Comptés avec le vrai vide: on y voit donc des choses, mais on n'y fait que des 
 | Surface | Autour de | Au chemin le plus proche | Décision |
 |---|---|---|---|
 | 5 885 m² | (272 ; 177), le labour, le rucher et le pré bas | 0,0 m (chemin des Champs) | rempli en partie: rubans, poireaux, nichoirs, saules s'y voient. Au fond, Pâquerette et Grisette, à leur piquet de part et d'autre d'une auge: on y va pour les nourrir, à travers l'herbe. Tout cela, ce sont des gestes répétés, donc pas comptés |
-| 2 036 m² | (150 ; 171), le pré des laitières, vu des trois tranches | 0,0 m (tour de la ferme) | gardé: on y va chaque jour nourrir cinq bêtes; c'est un geste qui se répète, donc pas compté |
+| 2 032 m² | (150 ; 171), le pré des laitières, vu des trois tranches | 0,0 m (tour de la ferme) | gardé: on y va chaque jour nourrir cinq bêtes; c'est un geste qui se répète, donc pas compté |
 | 461 m² | (209 ; 161), la cour | 0,0 m (chemin des Champs) | gardé: Margot y tient son étal et les deux portes y donnent; on y parle, on n'y ramasse rien |
 | 432 m² | (173 ; 192), au sud du chemin des vaches | 0,0 m (tour de la ferme) | gardé: le chemin le longe, et ce qu'on y voit, matin et soir, ce sont les vaches qui marchent; de l'autre côté, de l'herbe |
 | 207 m² | (191 ; 178), autour de l'étable, vu des trois tranches | 0,0 m (tour de la ferme) | gardé: l'étable est vide le jour, et les vaches y passent; le soir, on y trait |
@@ -194,6 +245,20 @@ Comptés avec le vrai vide: on y voit donc des choses, mais on n'y fait que des 
 | chemin des Champs, de (264 ; 158) à (302 ; 156) | 100,0 % | 74,6 % | 74,6 % |
 | chemin des Champs, de (302 ; 156) à (316 ; 151) | 100,0 % | 35,4 % | 35,4 % |
 
+## Ce que la 8.2 change
+
+| Constat | Correction |
+|---|---|
+| LA01. Le panier, à égalité | la règle est écrite, avec son cas chiffré (`gameplay.md`), et `panier_ferme.py` vérifie qu'elle ne dépend pas de l'ordre du code |
+| LA03. Deux cadeaux vendus en boutique | **« Tabouret de Paulin » et « Pots de Duchesse »:** deux objets à eux, introuvables en boutique, avec leur nom et une inscription à lire. Mêmes modèles, aucun triangle de plus |
+| LA04. Des répliques fausses à l'étape 4 | `leon-quotidien` et `paulin-quotidien` sont écrits et entrent avec les horaires |
+| LA05. L'étape « le tour de la ferme » | son critère vérifie maintenant chaque chose posée |
+| LA06. Le veau seul la nuit | placé entre Biscotte et Comtesse, à deux pas de l'une et de l'autre: Comtesse, qui dort dehors, le garde. Margot le dit |
+| LA07. La barrière sans personne le matin | Paulin y est de 7 h 45 à 9 h, puis il va au labour |
+| Consigne du client: ce qu'il y a devant les portes | un relevé par bâtiment et par passage, un contrôle, et les deux lanternes de l'étable déplacées |
+| Vache et joueur | poussé de côté, à quatre conditions |
+| Prix neufs | valeurs à rejouer par le lot B, pas des valeurs tenues (`couts.md`) |
+
 ## Ce que la 8.1 change
 
 | Demande | Version 8 | Version 8.1 |
@@ -201,7 +266,7 @@ Comptés avec le vrai vide: on y voit donc des choses, mais on n'y fait que des 
 | JB01, JB02. « Chacun son rôle » | proposé, non compté | **décidé:** la vache agitée et le cadre de miel sont dans les fiches, les coûts, l'économie et les étapes |
 | Sens et taille de la vache | 3 x 1, tête à l'ouest à la rotation 0, 2,5 m | **1 x 3, tête au sud à 0,** comme une façade; 2,80 m avec la tête à 1,40. Rotations décalées d'un quart de tour, aucune bête déplacée; stalles, auges et piquets revérifiés |
 | Allure et rentrée | 1,5 m par seconde | **1,2 m par seconde,** foulée de 1,45 m: première à sa stalle après 28,4 minutes de jeu, dernière après 32,6; traite à 18 h 29, au pré à 8 h 35. La file de la tranche 3: 38,6 s à la barrière, 92,2 s jusqu'aux stalles |
-| Coût de la marche | 4 200 octets | 5 320, avec le branchement et la place de chaque bête donnée par la simulation; tête et queue à part |
+| Coût de la marche | 4 200 octets | 5 320 (5 620 à la 8.2), avec le branchement et la place de chaque bête donnée par la simulation; tête et queue à part |
 | Veau, robes | une vache réduite | un vrai veau; la robe est un champ de la fiche (`coat`), un seul modèle |
 | Prix neufs, à cause du temps en plus | crémeux 2,40 €, miel 3,00, caillé 4,50, crème 4,30, goûter 4,90 | 3,00 €, 3,80 €, 5,70 €, 5,50 €, 6,00 €. Le geste à deux et la marche plus lente coûtent 21 s à chacun |
 | Démarrage | la tranche 3 dépassait | la ferme arrive avec le lieu, jamais au démarrage |
@@ -229,7 +294,7 @@ Comptés avec le vrai vide: on y voit donc des choses, mais on n'y fait que des 
 
 ## Contrôles
 
-- `controler_ferme.py`: 0 faute sur les trois tranches. `eprouver_ferme.py`: 72 erreurs refusées sur 72. `ardoise.py`: 2 304 soirs, une solution et une seule. `economie_ferme.py`: cibles tenues.
+- `controler_ferme.py`: 0 faute sur les trois tranches. `eprouver_ferme.py`: 77 erreurs refusées sur 77. `ardoise.py`: 2 304 soirs, une solution et une seule. `economie_ferme.py`: cibles tenues.
 - **Sur une copie du jeu, trois tranches posées:** les gestes, les huit paniers et les étapes tardives ont été joués aux versions 6 et 7; depuis, seuls des prix, des tailles et des modèles y ont changé. La brume raccourcie, elle, a été rejouée jusqu'au bout à la 8.1: jour clair, brume suivante, Paulin trouvé avant que l'autre soit à la cloche, retour à deux.
 - **Vérifié sur le clone:** les onze étapes, posées l'une après l'autre avec les fiches `essai`, se fabriquent sans erreur, et 111 essais du jeu passent à chacune (données, accès, commerces, cuisine, friche, dialogues). Les fiches `contenu` ne se chargent pas encore: leurs champs attendent le lot C.
 - `marche_ferme.py`: les quatre vaches à leur stalle à temps, la barrière ouverte tout du long.
@@ -250,8 +315,8 @@ Comptés avec le vrai vide: on y voit donc des choses, mais on n'y fait que des 
 | Réglisse, noire, une raie blanche sur le dos, au pré (`reglisse-au-pre`) | 152,5 ; 150,5 | tête à l'est | 0,8 x 2,8 m, 1,4 m | 8 h 35 à 18 h | le mufle à l'auge de la pompe | 1 |
 | Lune, toute blanche, au pré (`lune-au-pre`) | 138,5 ; 172,5 | tête à l'ouest | 0,8 x 2,8 m, 1,4 m | 8 h 35 à 18 h | contre les arbres de l'ouest, à l'abri du vent | 1 |
 | Biscotte, toute rousse, au pré (`biscotte-au-pre`) | 147,5 ; 180,5 | tête au sud | 0,8 x 2,8 m, 1,4 m | 8 h 35 à 18 h | au sud du pré, à 19 m de la barrière | 1 |
-| Grelot, grand maintenant (`grelot-grand`) | 153,5 ; 184,5 | tête à l'est | 0,8 x 2,8 m, 1,4 m | vers le 80e jour | grand, il ne tète plus: à quelques pas de sa mère | 1 |
-| le veau de Biscotte (`veau`) | 151 ; 182,5 | tête à l'ouest | 0,5 x 1,5 m, 0,8 m | dès un printemps, une fois né | contre Biscotte, sa mère | 1 |
+| Grelot, grand maintenant (`grelot-grand`) | 153,5 ; 184,5 | tête à l'est | 0,8 x 2,8 m, 1,4 m | vers le 80e jour | grand, il ne tète plus; la nuit, il dort près de Comtesse | 1 |
+| le veau de Biscotte (`veau`) | 149,5 ; 184 | tête à l'ouest | 0,5 x 1,5 m, 0,8 m | dès un printemps, une fois né | à deux pas de Biscotte, sa mère, le jour, et de Comtesse, qui le garde la nuit | 1 |
 | Comtesse, la vieille vache grise (`comtesse`) | 150,5 ; 187,5 | tête à l'est | 0,8 x 2,8 m, 1,4 m | jour et nuit | sans lait, elle dort dehors: la barrière se ferme aussi la nuit | 1 |
 | pompe à eau (`pompe-du-pre`) | 154,5 ; 150,5 | sud | 0,8 x 1,0 m, 1,2 m | toujours | l'eau de la nappe, à 8 m de la rivière | 1 |
 | meule, on y prend du foin (`foin-du-pre`) | 138 ; 186 | sud | 1,9 x 1,8 m, 1,3 m | toujours | le foin de Comtesse et des laitières, toute l'année | 1 |
@@ -285,8 +350,8 @@ Comptés avec le vrai vide: on y voit donc des choses, mais on n'y fait que des 
 | abreuvoir de pierre (`auge-de-l-etable-1`) | 186,5 ; 172,5 | sud | 1,0 x 0,8 m, 1,2 m | toujours | l'eau entre Duchesse et Réglisse | 1 |
 | abreuvoir de pierre (`auge-de-l-etable-2`) | 190,5 ; 172,5 | sud | 1,0 x 0,8 m, 1,2 m | toujours | l'eau entre Biscotte et Lune | 1 |
 | tabouret de ferme (`tabouret-de-traite`) | 186,5 ; 174,5 | ouest | 0,3 x 0,4 m, 0,5 m | toujours | au flanc de Duchesse, sous le toit: Paulin s'y assied | 1 |
-| lanterne de quai (`lanterne-de-l-etable-1`) | 186,5 ; 178,5 | sud | 0,5 x 1,0 m, 3,0 m | toujours | contre un poteau: elle éclaire les deux vaches de son allée | 1 |
-| lanterne de quai (`lanterne-de-l-etable-2`) | 190,5 ; 178,5 | sud | 0,5 x 1,0 m, 3,0 m | toujours | contre un poteau: elle éclaire les deux vaches de son allée | 1 |
+| lanterne de quai (`lanterne-de-l-etable-1`) | 186,5 ; 177,5 | sud | 0,5 x 1,0 m, 3,0 m | toujours | au pied d'un poteau du toit, dans son ombre: elle éclaire les deux vaches de son allée et ne rétrécit aucune entrée | 1 |
+| lanterne de quai (`lanterne-de-l-etable-2`) | 190,5 ; 177,5 | sud | 0,5 x 1,0 m, 3,0 m | toujours | au pied d'un poteau du toit, dans son ombre: elle éclaire les deux vaches de son allée et ne rétrécit aucune entrée | 1 |
 | tas de fumier (`tas-de-fumier`) | 188 ; 197,5 | sud | 1,9 x 1,9 m, 0,9 m | toujours | au bout de la vieille route, où la brouette va tout droit: à 17 m de la pompe, qui n'est pas sous son vent | 1 |
 | meule de Léon, où l'on s'assoit (`meule-de-leon`) | 168 ; 163 | sud | 1,9 x 1,8 m, 1,3 m | toujours | contre le chemin: celle de Léon | 1 |
 | tas de bois de la grange (`bois-de-la-grange`) | 187,5 ; 160,5 | nord | 0,8 x 0,5 m, 0,8 m | toujours | contre le mur nord de la grange, au sec | 1 |
@@ -385,4 +450,4 @@ Comptés avec le vrai vide: on y voit donc des choses, mais on n'y fait que des 
 
 ## Refaire
 
-`controler_ferme.py`, `eprouver_ferme.py`, `ardoise.py`, `marche_ferme.py --json`, `mesurer_ferme.py --json`, `peser_ferme.py --json`, `economie_ferme.py --json`, puis `dessiner_ferme.py`, tous avec `python3 -I`.
+`controler_ferme.py`, `eprouver_ferme.py`, `ardoise.py`, `panier_ferme.py`, `portes_ferme.py --json`, `marche_ferme.py --json`, `mesurer_ferme.py --json`, `peser_ferme.py --json`, `economie_ferme.py --json`, puis `dessiner_ferme.py`, tous avec `python3 -I`.

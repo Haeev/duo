@@ -189,7 +189,7 @@ Chaque pièce restaurée compte pour le confort (bonus de sommeil) et retient le
 
 Jours pour payer chaque étape, la moitié du revenu net allant au coffre commun (hypothèse du cahier), planches comprises:
 
-**Depuis le 29 décembre 2026** (question 71 du client, `cahier-des-charges.md` 4.6, D56): les jours qui font foi comptent la cueillette, troisième pièce au jour 19 et étage au jour 32 pour le duo médian (`economie-aubrune-cueillette.md`). Les jours ci-dessous sont ceux du calcul sans cueillette.
+**Depuis le 29 décembre 2026** (question 71 du client, `cahier-des-charges.md` 4.6, D56): les jours qui font foi comptent la cueillette, troisième pièce au jour 19 et étage au jour 32 pour le duo médian (`economie-aubrune-cueillette.md`). **Correction du 30 décembre 2026** (question 78): le calcul qui ne compte chaque chose qu'à partir du moment où l'on peut l'atteindre donne la troisième pièce au jour 20 pour le duo médian; c'est lui que le cahier prend (étage inchangé, jour 32). Les jours ci-dessous sont ceux du calcul sans cueillette.
 
 | Étape | Prix | Planches achetées | Duo tranquille | Duo médian | Duo appliqué | Cahier (médian) |
 |---|---|---|---|---|---|---|
@@ -410,7 +410,7 @@ Lecture: les deux pièces à vivre (salle, chambre) coûtent trois jours de bour
 
 Modèle du script: la moitié des bourses va aux meubles (le reste: outils, sacs, vêtements, graines); une pièce se meuble dès qu'elle est restaurée, meuble par meuble, et un article encore verrouillé attend sans bloquer les autres; une fois l'étage payé, le coffre commun aide. Hypothèses (`DEBLOCAGES` du script): retour du train au jour 8, repas de l'acte 3 au jour 11, second train au jour 16; ordre des pièces: cuisine, salle d'eau, chambre, troisième pièce, étage. Chaque case: jour où la pièce est restaurée, puis jour où elle est meublée.
 
-**Depuis le 29 décembre 2026** (question 71 du client, `cahier-des-charges.md` 4.6, D56): les jours qui font foi comptent la cueillette, troisième pièce au jour 19 et étage au jour 32 pour le duo médian (`economie-aubrune-cueillette.md`). Les jours ci-dessous sont ceux du calcul sans cueillette.
+**Depuis le 29 décembre 2026** (question 71 du client, `cahier-des-charges.md` 4.6, D56): les jours qui font foi comptent la cueillette, troisième pièce au jour 19 et étage au jour 32 pour le duo médian (`economie-aubrune-cueillette.md`). **Correction du 30 décembre 2026** (question 78): le calcul qui ne compte chaque chose qu'à partir du moment où l'on peut l'atteindre donne la troisième pièce au jour 20 pour le duo médian; c'est lui que le cahier prend (étage inchangé, jour 32). Les jours ci-dessous sont ceux du calcul sans cueillette.
 
 | Pièce | Duo tranquille | Duo médian | Duo appliqué |
 |---|---|---|---|
@@ -434,7 +434,7 @@ Aujourd'hui tout le rayon de Basile reste en vente; les grandes pièces revienne
 
 Proposition, à poser une fois ces deux points réglés (champ `unlock` des lignes de Basile):
 
-**Depuis le 29 décembre 2026** (question 71 du client, `cahier-des-charges.md` 4.6, D56): les jours qui font foi comptent la cueillette, troisième pièce au jour 19 et étage au jour 32 pour le duo médian (`economie-aubrune-cueillette.md`). Les jours ci-dessous sont ceux du calcul sans cueillette.
+**Depuis le 29 décembre 2026** (question 71 du client, `cahier-des-charges.md` 4.6, D56): les jours qui font foi comptent la cueillette, troisième pièce au jour 19 et étage au jour 32 pour le duo médian (`economie-aubrune-cueillette.md`). **Correction du 30 décembre 2026** (question 78): le calcul qui ne compte chaque chose qu'à partir du moment où l'on peut l'atteindre donne la troisième pièce au jour 20 pour le duo médian; c'est lui que le cahier prend (étage inchangé, jour 32). Les jours ci-dessous sont ceux du calcul sans cueillette.
 
 | Quand | Pièces | Raison |
 |---|---|---|
