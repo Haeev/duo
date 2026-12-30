@@ -16,13 +16,13 @@
 | Identifiant | Qui | Place | Tourné vers | Heures | Geste | Pourquoi |
 | --- | --- | --- | --- | --- | --- | --- |
 | `nuit-porteur-2` | second porteur | debout, (130,7; 332,5) | feu (129,5; 332,5) | 19 h à 23 h 30 | se chauffe les mains | ils attendent les derniers voyageurs; la dernière banlieue arrive vers 23 h |
-| `matin-livreur-1`, `matin-livreur-2` | deux livreurs, leur charrette à côté | debout, (126,4; 429), (127,5; 427,9) | feu (127,5; 429) | 6 h à 9 h, pas le dimanche | parle, se chauffe | ils attendent que les boutiques ouvrent; à 9 h ils roulent, et le feu s'éteint |
-| `nuit-cocher-1`, `nuit-cocher-2` | deux cochers | debout, (199,5; 339,7), (198,3; 338,5) | feu (199,5; 338,5) | 21 h à 3 h | parle, se chauffe | leurs voitures sont à côté; après 23 h il n'y a plus de tram |
+| `matin-livreur-1`, `matin-livreur-2` | deux livreurs, leur charrette à côté | debout, (126,7; 434,5), (126,4; 433,4) | feu (125,5; 434,5) | 6 h à 9 h, pas le dimanche | parle, se chauffe | ils attendent que les boutiques ouvrent; à 9 h ils roulent, et le feu s'éteint |
+| `nuit-cocher-1`, `nuit-cocher-2` | deux cochers | debout, (199,5; 341,1), (198,3; 339,9) | feu (199,5; 339,9) | 21 h à 3 h | parle, se chauffe | leurs voitures sont à côté; après 23 h il n'y a plus de tram |
 | `nuit-gardien-chantier` | gardien de Belair | debout, (198,3; 434) | feu (199,5; 434) | 19 h à 5 h | se chauffe les mains | Belair craint pour ses planches |
-| `nuit-veilleur-siege` | veilleur du siège | debout, (37,7; 320,5) | la porte du siège (40; 320), feu à côté | 19 h à 5 h | debout, sa lanterne à la main | dix étages de dossiers, un seul homme; du feu il ne voit pas le quai 9 bis, caché par le siège |
-| `nuit-rempailleur` | rempailleur | debout, (52,3; 401,5) | feu (53,5; 401,5) | 20 h à 22 h 30 | jette ses chutes au feu | il finit sa journée; ses deux chaises sont à vendre, il ne s'y assoit pas |
+| `nuit-veilleur-siege` | veilleur du siège | debout, (36,9; 320,5) | la porte du siège (40; 320), feu à côté | 19 h à 5 h | debout, sa lanterne à la main | dix étages de dossiers, un seul homme; du feu il ne voit pas le quai 9 bis, caché par le siège |
+| `nuit-rempailleur` | rempailleur | debout, (52,7; 403,8) | feu (51,5; 403,8) | 20 h à 22 h 30 | jette ses chutes au feu | il finit sa journée; ses deux chaises sont à vendre, il ne s'y assoit pas |
 | `nuit-voisin-1`, `nuit-voisin-2` | deux voisins de la cour | assis, chaises `ville-chaise-cour-loge-n2` (69,5; 391,5) et `ville-chaise-cour-loge-s2` (69,5; 393,5) | l'un vers l'autre, la table entre eux, le feu à côté | 20 h à 23 h | parle | la soirée de la cour |
-| `nuit-balayeur` | balayeur | debout, (99,7; 426,5) | feu (98,5; 426,5) | 23 h à 5 h | appuyé sur son balai | sa pause, sur le trottoir, à côté du passage |
+| `nuit-balayeur` | balayeur | debout, (102,7; 424,5) | feu (101,5; 424,5) | 23 h à 5 h | appuyé sur son balai | sa pause, sur le trottoir, à côté du passage |
 | `nuit-chef-manoeuvre` | chef de manœuvre | debout, (163,2; 304) | feu (162; 304) | 21 h à 5 h | sa lanterne aux pieds | les wagons se trient la nuit |
 | `nuit-chasseur` | chasseur de la Brasserie, en livrée | debout, (168,3; 353,5) | feu (169,5; 353,5), la chaussée devant lui | 19 h à 23 h 30 | lève le bras vers les fiacres | il appelle les voitures pour ceux qui sortent de table |
 | `nuit-receveur` | receveur des tramways | debout, (197,5; 362,7) | feu (197,5; 361,5) | 20 h à 23 h 30 | se chauffe les mains, regarde sa montre | les rames s'espacent: il dit aux derniers voyageurs combien il reste à attendre |

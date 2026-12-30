@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "exceptions": [
+    {
+      "regle": "porte-batiment",
+      "sujet": "ville-tablette-kiosque",
+      "place": [
+        136,
+        370.5
+      ],
+      "faute": "(guichet-d-accueil) sur le seuil de « kiosque », à 0,5 m de sa porte (136; 370)",
+      "raison": "le guichet de Nanou se sert par cette ouverture: sa tablette est collée dessous, et Nanou se tient au bout"
+    },
+    {
+      "regle": "vitrine",
+      "sujet": "ville-palissade-sud-42",
+      "place": [
+        43,
+        448.5
+      ],
+      "faute": "(palissade-de-chantier) devant une ouverture vitrée de « suite-g-terminus-1-e-s » (42; 449,5), dont l'appui est à 0,42 m",
+      "raison": "la palissade ferme la rue d’un mur à l’autre: la vitrine est celle d’un immeuble de la ville à venir, derrière, où personne ne va"
+    },
+    {
+      "regle": "vitrine",
+      "sujet": "ville-palissade-sud-52",
+      "place": [
+        53,
+        448.5
+      ],
+      "faute": "(palissade-aux-affiches) devant une ouverture vitrée de « suite-g-terminus-2-o-s » (54; 450), dont l'appui est à 0,42 m",
+      "raison": "la palissade ferme la rue d’un mur à l’autre: la vitrine est celle d’un immeuble de la ville à venir, derrière, où personne ne va"
+    },
+    {
+      "regle": "vitrine",
+      "sujet": "ville-palissade-sud-114",
+      "place": [
+        115,
+        448.5
+      ],
+      "faute": "(palissade-de-chantier) devant une ouverture vitrée de « suite-g-terminus-2-e-s » (114; 450), dont l'appui est à 0,42 m",
+      "raison": "la palissade ferme la rue d’un mur à l’autre: la vitrine est celle d’un immeuble de la ville à venir, derrière, où personne ne va"
+    },
+    {
+      "regle": "vitrine",
+      "sujet": "ville-palissade-sud-126",
+      "place": [
+        127,
+        448.5
+      ],
+      "faute": "(palissade-de-chantier) devant une ouverture vitrée de « suite-cite-o-s » (128; 449,5), dont l'appui est à 0,42 m",
+      "raison": "la palissade ferme la rue d’un mur à l’autre: la vitrine est celle d’un immeuble de la ville à venir, derrière, où personne ne va"
+    },
+    {
+      "regle": "vitrine",
+      "sujet": "ville-palissade-sud-188",
+      "place": [
+        189,
+        448.5
+      ],
+      "faute": "(palissade-de-chantier) devant une ouverture vitrée de « suite-g-terminus-3-e-s » (188; 450), dont l'appui est à 0,42 m",
+      "raison": "la palissade ferme la rue d’un mur à l’autre: la vitrine est celle d’un immeuble de la ville à venir, derrière, où personne ne va"
+    },
+    {
+      "regle": "vitrine",
+      "sujet": "ville-palissade-sud-208",
+      "place": [
+        209,
+        448.5
+      ],
+      "faute": "(palissade-de-chantier) devant une ouverture vitrée de « suite-g-terminus-4-o-s » (210; 449,65), dont l'appui est à 0,42 m",
+      "raison": "la palissade ferme la rue d’un mur à l’autre: la vitrine est celle d’un immeuble de la ville à venir, derrière, où personne ne va"
+    },
+    {
+      "regle": "vitrine",
+      "sujet": "ville-palissade-est-425",
+      "place": [
+        224.5,
+        426
+      ],
+      "faute": "(palissade-de-chantier) devant une ouverture vitrée de « suite-g-terminus-4-n-e » (225,63; 427), dont l'appui est à 0,42 m",
+      "raison": "la palissade ferme la rue d’un mur à l’autre: la vitrine est celle d’un immeuble de la ville à venir, derrière, où personne ne va"
+    },
+    {
+      "regle": "vitrine",
+      "sujet": "ville-arche-porche",
+      "place": [
+        121,
+        329.5
+      ],
+      "faute": "(arche-du-porche) devant une ouverture vitrée de « gare-aile-ouest » (117; 328,25), dont l'appui est à 0,55 m",
+      "raison": "c’est de l’architecture: l’arc passe au-dessus du porche, au nu de la façade; on marche dessous"
+    },
+    {
+      "regle": "vitrine",
+      "sujet": "ville-arche-pile-o",
+      "place": [
+        117,
+        329.5
+      ],
+      "faute": "(pile-de-l-arche) devant une ouverture vitrée de « gare-aile-ouest » (117; 328,25), dont l'appui est à 0,55 m",
+      "raison": "c’est de l’architecture: la pile porte l’arc du porche, engagée dans le mur de l’aile; la baie qu’elle touche est sur le retour du porche"
+    },
+    {
+      "regle": "vitrine",
+      "sujet": "ville-arche-pile-e",
+      "place": [
+        125,
+        329.5
+      ],
+      "faute": "(pile-de-l-arche) devant une ouverture vitrée de « gare-aile-est » (125; 328,25), dont l'appui est à 0,55 m",
+      "raison": "c’est de l’architecture: la pile porte l’arc du porche, engagée dans le mur de l’aile; la baie qu’elle touche est sur le retour du porche"
+    },
+    {
+      "regle": "vitrine",
+      "sujet": "ville-palissade-est-316",
+      "place": [
+        224.5,
+        317
+      ],
+      "faute": "(palissade-de-chantier) devant une ouverture vitrée de « suite-maison-tramways-e » (226,06; 318), dont l'appui est à 0,42 m",
+      "raison": "la palissade ferme la rue d’un mur à l’autre: la vitrine est celle d’un immeuble de la ville à venir, derrière, où personne ne va"
+    },
+    {
+      "regle": "vitrine",
+      "sujet": "ville-palissade-est-358",
+      "place": [
+        224.5,
+        359
+      ],
+      "faute": "(palissade-de-chantier) devant une ouverture vitrée de « suite-maison-tramways-e » (226,06; 358), dont l'appui est à 0,42 m",
+      "raison": "la palissade ferme la rue d’un mur à l’autre: la vitrine est celle d’un immeuble de la ville à venir, derrière, où personne ne va"
+    }
+  ]
+}
