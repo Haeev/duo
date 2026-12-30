@@ -85,7 +85,7 @@ export function BrokenGameCard({
   const safe = `${testId}-sauvegardes`;
   const waiting = game.state === 'mending';
   return (
-    <div class="vignette-cadre" data-abime={game.id}>
+    <div class="vignette-cadre" data-carte={game.id}>
       <div
         class="vignette vignette-abimee"
         role="group"

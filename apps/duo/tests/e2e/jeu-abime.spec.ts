@@ -332,6 +332,14 @@ for (const [scenario, leave] of [
     await page.close();
   });
 
+test('salon hors ligne, mise à jour en attente déjà acceptée: le bouton répond, et dit pourquoi (LC05)', async () => {
+  const page = await open('salon-versions-attente-hors-ligne');
+  const button = page.getByTestId('salon-maj-maintenant');
+  await expect(button).toHaveAttribute('aria-disabled', 'false');
+  await expect(button).toHaveAccessibleDescription(/il faut Internet\. Sinon, installe-le/);
+  await page.close();
+});
+
 test('au clavier, la mise à jour demandée au salon aboutit: le focus va à « C’est parti » (GF06)', async () => {
   const page = await open('salon-versions-aboutit');
   const button = page.getByTestId('salon-maj-maintenant');
@@ -442,6 +450,18 @@ for (const [scenario, text] of [
     await fits(page, scenario);
     await page.close();
   });
+
+test('fichier plus ancien, l’autre joueur a déjà la version d’ici: rien à chercher (LC10)', async () => {
+  const page = await open('fichier-plus-ancien-deja');
+  const text = page.getByTestId('ancienne-ensemble');
+  await expect(text).toContainText(/Sacha a la version 1\.0\.0, comme toi en ce moment/);
+  await expect(text).toContainText(/1\.0\.5, vous ne pourriez plus jouer ensemble/);
+  await expect(text).not.toContainText(/Cherche/);
+  await page.waitForTimeout(350);
+  await expect(page.getByTestId('ancienne-laisser')).toBeFocused();
+  await fits(page, 'fichier-plus-ancien-deja');
+  await page.close();
+});
 
 test('versions différentes: « Laisser comme ça » a le focus et la mise en avant', async () => {
   const other = await open('fichier-plus-ancien-autre');

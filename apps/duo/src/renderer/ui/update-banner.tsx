@@ -183,7 +183,10 @@ export function UpdateNow({
   const { update } = game;
   const working =
     check.kind === 'checking' ||
-    (update !== null && update.kind !== 'failed' && update.kind !== 'done');
+    update?.kind === 'downloading' ||
+    update?.kind === 'installing' ||
+    // Annoncée, et le catalogue ne se lit plus: personne ne travaille, le geste et la raison comptent.
+    (update?.kind === 'available' && check.kind !== 'unreachable');
   const text = working ? null : nowReason(game, gap, check, host);
   const reason = `maj-maintenant-${game.id}-raison`;
   return (

@@ -265,7 +265,9 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
             ? texts.versionInconnue(notice.version)
             : notice.peer.version === notice.version
               ? texts.memeVersion(notice.peer.name, notice.version)
-              : texts.autreVersion(notice.peer.name, notice.peer.version, notice.version)}
+              : notice.peer.version === notice.playing
+                ? texts.dejaEnsemble(notice.peer.name, notice.peer.version, notice.version)
+                : texts.autreVersion(notice.peer.name, notice.peer.version, notice.version)}
         </p>
         <p class="texte-second">
           {texts.suite} {t.abime.sauvegardes}
