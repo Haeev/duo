@@ -7,7 +7,14 @@
  * Moteur: `simulation/fabrication/`.
  */
 import * as v from 'valibot';
-import { CountSchema, FileVersionSchema, IdSchema, IntSchema, LabelSchema } from './communs';
+import {
+  CountSchema,
+  FileVersionSchema,
+  IdSchema,
+  IntSchema,
+  ItemIdSchema,
+  LabelSchema,
+} from './communs';
 
 /** Postes: établi, forge (l'artisan), métier à tisser, meule. */
 export const CRAFT_STATIONS = ['workbench', 'forge', 'loom', 'grindstone'] as const;
@@ -20,7 +27,7 @@ export type CraftService = (typeof CRAFT_SERVICES)[number];
 /** Comment on connaît le plan: dès le début, d'un habitant, acheté, trouvé en fouille, quête. */
 export const PLAN_SOURCES = ['start', 'villager', 'shop', 'dig', 'quest'] as const;
 
-const Portion = v.strictObject({ item: IdSchema, count: v.pipe(CountSchema, v.minValue(1)) });
+const Portion = v.strictObject({ item: ItemIdSchema, count: v.pipe(CountSchema, v.minValue(1)) });
 const Color = v.pipe(v.string(), v.regex(/^#[0-9a-f]{6}$/));
 
 export const PlanMakesSchema = v.variant('kind', [
@@ -28,7 +35,7 @@ export const PlanMakesSchema = v.variant('kind', [
   v.strictObject({
     kind: v.literal('furniture'),
     variants: v.pipe(
-      v.array(v.strictObject({ color: Color, item: IdSchema })),
+      v.array(v.strictObject({ color: Color, item: ItemIdSchema })),
       v.minLength(1),
       v.maxLength(6),
     ),
@@ -36,11 +43,11 @@ export const PlanMakesSchema = v.variant('kind', [
   /** Un objet ou un outil, en `count` exemplaires. */
   v.strictObject({
     kind: v.literal('item'),
-    item: IdSchema,
+    item: ItemIdSchema,
     count: v.pipe(CountSchema, v.minValue(1)),
   }),
   /** L'amélioration de cet outil (prix et outil obtenu: `tool.work.upgrade` de l'outil). */
-  v.strictObject({ kind: v.literal('upgrade'), from: IdSchema }),
+  v.strictObject({ kind: v.literal('upgrade'), from: ItemIdSchema }),
 ]);
 export type PlanMakes = v.InferOutput<typeof PlanMakesSchema>;
 
@@ -58,7 +65,7 @@ export const PlanSchema = v.strictObject({
   /** Connu dès le début, ou à apprendre (effet `remember` sur `fabrication.plan.<id>`, papier). */
   source: v.picklist(PLAN_SOURCES),
   /** Objet « plan papier » qui l'apprend quand on ouvre un atelier en l'ayant sur soi. */
-  paper: v.exactOptional(IdSchema),
+  paper: v.exactOptional(ItemIdSchema),
   /** Série de meubles assortis (R57), comme `series` des meubles. */
   series: v.nullable(IdSchema),
   /** Amélioration seulement: l'artisan la rend le lendemain (sinon tout de suite). */

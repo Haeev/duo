@@ -18,6 +18,7 @@ import { PairingDialog } from './screens/pairing-dialog';
 import { Salon } from './screens/salon';
 import { lossText, playedDuration, t, when } from './textes';
 import { Dialog, Icon, IconSprite, PlayerCard, Sky, Toasts } from './ui/components';
+import { explain } from './ui/broken-game';
 import { installKeyboardGuards, useEscape, useInitialFocus } from './ui/keyboard';
 
 installKeyboardGuards();
@@ -240,6 +241,30 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
       </Dialog>
     );
   }
+  if (notice.kind === 'older-package') {
+    const texts = t.arretJeu.ancienne;
+    return (
+      <Dialog
+        title={texts.titre}
+        action={{
+          label: texts.remettre(notice.version),
+          testId: 'ancienne-remettre',
+          onClick: () => {
+            void send('library:install-older', null);
+          },
+        }}
+        back={{ label: texts.laisser, testId: 'ancienne-laisser', onClick: dismiss }}
+      >
+        <p data-testid="ancienne-texte">
+          {texts.texte(notice.gameName, notice.broken, notice.version)}
+        </p>
+        <p class="texte-second">
+          {texts.suite} {t.abime.sauvegardes}
+        </p>
+      </Dialog>
+    );
+  }
+  const broken = state.brokenGames?.find(({ name }) => name === notice.gameName);
   return (
     <Dialog
       title={
@@ -256,13 +281,21 @@ function NoticeDialog({ notice, state }: { notice: NoticeView; state: AppState }
         <>
           <p>{t.arretJeu.texte(notice.gameName)}</p>
           <SaveFate view={notice} prefix="arret-jeu" peerName={peerName ?? ''} />
+          {notice.salonClosed === true && (
+            <p data-testid="arret-jeu-abime">
+              {t.arretJeu.abimeFerme(notice.gameName)} {broken !== undefined && explain(broken)}
+            </p>
+          )}
           <StudioDetail text={notice.detail} />
         </>
       ) : notice.kind === 'versions-differ' ? (
         <p data-testid="versions-differentes">{t.arretJeu.versions}</p>
       ) : notice.kind === 'game-broken' ? (
         <p data-testid="jeu-trouve-abime">
-          {t.arretJeu.abime(notice.gameName)} {t.abime.sauvegardes}
+          {broken === undefined
+            ? t.arretJeu.abime(notice.gameName)
+            : `${t.arretJeu.abimeFerme(notice.gameName)} ${explain(broken)}`}{' '}
+          {t.abime.sauvegardes}
         </p>
       ) : (
         <>

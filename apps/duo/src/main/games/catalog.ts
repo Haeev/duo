@@ -52,6 +52,8 @@ export interface Catalog {
   readonly problems: readonly CatalogProblem[];
   /** Jeux présents dont un fichier est tenu par un autre programme, à relire; `*`: on ne sait lesquels. */
   readonly held: readonly string[];
+  /** Parmi eux, ceux dont la version installée est plus récente que celle qui se lit, fournie avec Duo. */
+  readonly heldNewer?: readonly string[];
   /** Jeux installés dont les fichiers se lisent, et ne valent rien: à réinstaller. */
   readonly broken?: readonly string[];
   /** Leurs noms, quand ils se lisent encore. */
@@ -264,6 +266,12 @@ async function readEntry(
   };
 }
 
+/** Version la plus haute que ce dossier connaît: ses fichiers, son archive, ou son pointeur. */
+async function newestThere(gameDir: string): Promise<string | null> {
+  const pointer = await readCurrentPointer(gameDir, 0).catch(() => null);
+  return highest(await presentVersion(gameDir), pointer?.version ?? null);
+}
+
 function highest(a: string | null, b: string | null): string | null {
   if (a === null || b === null) return a ?? b;
   return compareVersions(a, b) >= 0 ? a : b;
@@ -317,20 +325,22 @@ export async function scanGames(
       }
     }
   }
+  const installedDir = roots.find((root) => root.source === 'installed')?.dir ?? '';
+  const heldNewer: string[] = [];
+  for (const folder of new Set(held)) {
+    const served = games.get(folder);
+    if (served?.source !== 'bundled') continue;
+    const there = await newestThere(path.join(installedDir, folder));
+    if (there !== null && compareVersions(served.manifest.version, there) < 0)
+      heldNewer.push(folder);
+  }
   const missing: string[] = [];
   for (const folder of broken) {
     // Une autre source sert ce jeu, aussi récent: rien ne manque aux joueurs.
     const served = games.get(folder);
-    const dir = roots.find((root) => root.source === 'installed')?.dir ?? '';
-    const gameDir = path.join(dir, folder);
     // Le pointeur compte aussi: son dossier a pu disparaître en entier.
     const present =
-      served === undefined
-        ? null
-        : highest(
-            await presentVersion(gameDir),
-            (await readCurrentPointer(gameDir, 0).catch(() => null))?.version ?? null,
-          );
+      served === undefined ? null : await newestThere(path.join(installedDir, folder));
     if (
       served === undefined ||
       (present !== null && compareVersions(served.manifest.version, present) < 0)
@@ -341,6 +351,7 @@ export async function scanGames(
     games: [...games.values()],
     problems,
     held,
+    ...(heldNewer.length > 0 ? { heldNewer } : {}),
     ...(missing.length > 0 ? { broken: missing, names } : {}),
   };
 }

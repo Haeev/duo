@@ -73,6 +73,5 @@ export const MUSIC_TEXTS = {
   tuneAfter: 'Un petit accord chez Armand, et ça repartira.',
 } as const;
 
-export function fillText(text: string, values: Readonly<Record<string, string | number>>): string {
-  return text.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));
-}
+/** La règle commune: « de » et « que » s'élident devant un prénom. */
+export { fill as fillText } from '../../elision';

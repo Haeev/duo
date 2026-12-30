@@ -285,3 +285,39 @@ test('à 960 points, en grande taille, rien ne sort de l’écran', async ({ bro
   }
   expect(out).toEqual([]);
 });
+
+test('« Onze portes » à deux: l’un compte le couloir, l’autre lit le plan, chacun répond', async ({
+  browser,
+}) => {
+  test.setTimeout(300_000);
+  const duo = await open(browser, 'cinquieme');
+  const { host, guest } = duo;
+  try {
+    const start = (await host.world())?.players[0]?.body;
+    if (start === undefined) throw new Error('joueur');
+    const landing = { x: start.x - 8, y: start.y };
+    await duo.teleport(0, landing.x, landing.y);
+    await duo.teleport(1, landing.x + 0.9, landing.y);
+    const card = (side: Side): Promise<string> => uiText(side, '.scene-card');
+    const asked = async (side: Side): Promise<boolean> => /Combien|numéro/.test(await card(side));
+    for (const side of [host, guest]) await pressUntil(side, 'Space', () => asked(side));
+    // Les rôles se tirent: on lit sur l'écran qui compte.
+    const counts = (await card(host)).includes('Combien') ? 0 : 1;
+    const [walker, reader] = counts === 0 ? [host, guest] : [guest, host];
+    expect(await card(reader)).toContain('Quel est son dernier numéro');
+    await shot(reader, 'cinquieme-plan');
+    await duo.teleport(counts, landing.x + 28, landing.y);
+    const says = (side: Side, wanted: string) => async (): Promise<boolean> =>
+      (await card(side)).includes(wanted);
+    await pressUntil(walker, 'Digit1', says(walker, 'Il en manque une'));
+    await shot(walker, 'cinquieme-compte');
+    expect(await card(reader)).toContain('un doigt recompte');
+    await walker.press('Digit2');
+    const bubble = async (side: Side): Promise<string> => uiText(side, '.lpl-ui');
+    await pressUntil(reader, 'Digit2', async () => (await bubble(reader)).includes('Onze portes'));
+    await shot(reader, 'cinquieme-conclusion');
+    expect(duo.errors).toEqual([]);
+  } finally {
+    await duo.close();
+  }
+});

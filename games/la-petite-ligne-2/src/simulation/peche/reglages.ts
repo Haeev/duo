@@ -80,6 +80,11 @@ export const FISHING = {
     missKeep: 0.5,
     /** Au-delà, elle casse la ligne et repart (s depuis la touche). */
     maxSeconds: 75,
+    /**
+     * Pris sur ce temps, l'absence d'un des deux (clavier quitté, s, cumulées) excuse la prise ratée:
+     * l'appât est rendu. Assez long pour qu'un aller-retour au dernier moment ne le rende pas.
+     */
+    awaySeconds: 10,
     /** Épuisette d'un couloir à l'autre (gauche, milieu, droite), chez le joueur (s). */
     laneSeconds: 0.25,
     /**

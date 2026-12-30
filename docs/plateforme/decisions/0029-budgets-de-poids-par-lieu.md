@@ -79,7 +79,7 @@ Démarrage après le changement, lieu fermé: `fichiers` 1 760 181 octets (79 81
 
 - `content.props`, `resources`, `places`, `awaited`, `time` et `book` sont remplacés quand un lieu arrive: le code les relit sur `content` et n'en garde pas de copie; une table qu'on en tire se garde sous la table d'origine (`WeakMap`, exemple: `allShops`).
 - Un lieu à lots ne cite que le démarrage et lui-même: chacun se charge seul. Aubrune et le socle commun ne citent d'un lieu à lots que son nom, ses points et ses objets de photo.
-- Un meuble d'une série réservée à un lieu ne se cite pas ailleurs, une ressource réservée non plus. Une seule lecture le dit (`outils/lieu/citations.ts`), pour le contrôle d'un lieu (`pnpm lieu <lieu> --verifier`, Atelier), la fabrication (`readLots`) et les essais: le refus nomme le fichier, la clé, le meuble ou la ressource, le lieu, et dit quoi faire. En jeu, la faute arrête le démarrage si elle est dans un lieu sans lot ou dans le socle, mais seulement le voyage si elle est dans un autre lieu à lots: `tests/lots-lieux.test.ts` la refuse avant, partout. Un personnage qui se montre dans deux lieux garde son portrait au démarrage (Anatole).
+- Un meuble d'une série réservée à un lieu ne se cite pas ailleurs, une ressource réservée non plus. Une seule lecture le dit (`outils/lieu/citations.ts`), pour le contrôle d'un lieu (`pnpm lieu <lieu> --verifier`, Atelier), la fabrication (`readLots`) et les essais: le refus nomme le fichier, la clé, le meuble ou la ressource, le lieu, et dit quoi faire. Un champ qui nomme un objet de sac n'en cite pas: les schémas le disent (`ItemIdSchema`), et `tests/champs-nommes.test.ts` tient la règle à jour. En jeu, la faute arrête le démarrage si elle est dans un lieu sans lot ou dans le socle, mais seulement le voyage si elle est dans un autre lieu à lots: `tests/lots-lieux.test.ts` la refuse avant, partout. Un personnage qui se montre dans deux lieux garde son portrait au démarrage (Anatole).
 - L'avancement de l'histoire (`storyProgress`) compte les suites des lieux présents: celle d'un lieu à lots n'y entre qu'à l'arrivée, si elle a une `saga` (Hautefonte n'en a pas aujourd'hui).
 - L'Atelier et les pages de démonstration lisent tout d'un coup (`src/donnees/fichiers-outils.ts`).
 - Le code propre à Hautefonte reste dans `index`: environ 110 000 octets (foule 54 000, service 28 000, rue 27 000, immeubles 3 000). Les façades, les devantures et l'écran du service sont déjà des lots à part. En sortir le reste demande d'enregistrer après coup les systèmes de simulation, les briques et les contrôles de données, aujourd'hui importés d'office: gain de 4 % au plus, sur le code qui fait autorité chez l'hôte. Non fait.
@@ -144,6 +144,10 @@ Décision du client, questions 64 et 69 du suivi, 29 décembre 2026. Ces deux va
 
 Décors: 5 Mo pour la ville entière, trois quartiers de plus compris. Fiches: c'est le poids qui coûte au chargement, pas le nombre; le poids ne change pas. Le budget des données garde sa mesure et son plafond de 3,2 Mo (question 67), comme tous les autres, dont le total du paquet (56 Mo).
 
+## Amendement du 2026-12-30: le garde-fou pèse les fichiers écrits
+
+Le refus de la fabrication pesait les lots avant que Vite les complète (adresses des lots tardifs): environ 3 200 octets de moins que ce que lit la machine du joueur, au démarrage. Il pèse maintenant les fichiers écrits (`outils/budget-code.ts`), et chaque fabrication imprime « démarrage: N octets écrits en M lots, marge X ». Aucun plafond ne change: la règle est plus sévère. Le refus tombe après l'écriture: `dist/` existe alors, mais la commande sort en erreur; le `dist/` d'une fabrication en erreur ne se publie jamais. Les relevés d'avant cette date, dont le relevé d'origine du démarrage (2 676 346), sont pris avant complétion.
+
 ## Amendement du 2026-12-30: le carnet à la demande
 
 Le carnet, ses onglets et l'écran de rangement rejoignent le lot des écrans d'activité: treize écrans et non plus douze. Mêmes règles d'attente et d'échec.
@@ -153,5 +157,5 @@ Le carnet, ses onglets et l'écran de rangement rejoignent le lot des écrans d'
 
 | Relevé du 2026-12-30 (octets écrits, Hautefonte fermée) | Avant | Après |
 |---|---|---|
-| démarrage | 2 676 889 | 2 604 141 |
-| lot des écrans | 162 376 (relevé du 2026-12-29) | 239 552 |
+| démarrage | 2 670 574 | 2 597 850 |
+| lot des écrans | 162 376 (relevé du 2026-12-29) | 241 068 |

@@ -11,6 +11,7 @@ import {
   FileVersionSchema,
   FiniteSchema,
   IdSchema,
+  PropIdSchema,
   IntSchema,
   LabelSchema,
   TextSchema,
@@ -152,7 +153,7 @@ export const CafeGameSchema = v.strictObject({
     slopeFactor: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(1)),
     traceMeters: v.pipe(FiniteSchema, v.minValue(0)),
   }),
-  reward: v.strictObject({ firstHouseRecord: v.nullable(IdSchema) }),
+  reward: v.strictObject({ firstHouseRecord: v.nullable(PropIdSchema) }),
   /** Répliques: `jeux/repliques/<id>.json` du même lieu. */
   lines: IdSchema,
   /** Modèle de la planche (rendu), facultatif. */

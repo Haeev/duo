@@ -38,6 +38,8 @@ export const FISHING_INTENTS = [
     strike: v.pipe(FiniteSchema, v.minValue(0), v.maxValue(120)),
     log: v.pipe(v.string(), v.maxLength(FISHING.logMax)),
   }),
+  /** Pêche à deux: le clavier de ce joueur est parti (autre fenêtre, carnet de séance), ou revenu. */
+  v.strictObject({ type: v.literal('fish_away'), away: v.boolean() }),
   /** Ranger la ligne. */
   v.strictObject({ type: v.literal('fish_cancel') }),
 ] as const;
