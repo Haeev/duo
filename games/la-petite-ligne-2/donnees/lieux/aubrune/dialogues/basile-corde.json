@@ -17,6 +17,19 @@
       "kind": "line",
       "speaker": "basile",
       "text": "Pas de mesures, coupe au hasard. Toit de travers. Pluie dans le lit.",
+      "next": "bout"
+    },
+    "bout": {
+      "kind": "effects",
+      "effects": [
+        {
+          "type": "remember",
+          "key": "aubrune.veille.bout",
+          "value": true,
+          "by": "actor",
+          "of": "actor"
+        }
+      ],
       "next": "fin"
     },
     "fin": {

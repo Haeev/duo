@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { PlayerIndex } from '../src/donnees/schemas/communs';
 import { startTalk, talkView } from '../src/simulation/dialogues/conversation';
 import type { Sim } from '../src/simulation/noyau/pas';
+import { glanceTarget } from '../src/simulation/quetes/lecture';
 import { activeSteps } from '../src/simulation/quetes/moteur';
 import { countItem } from '../src/simulation/sac/inventaire';
 import { act, contextOf, wait } from './aides-l3';
@@ -66,6 +67,31 @@ describe('la corde de Basile', () => {
     const sim = afternoon('corde');
     expect(talk(sim, 0, 'basile')).toEqual(['n1', 'n2', 'fin'].map((n) => `basile-corde#${n}`));
     expect(activeOf(sim)).toEqual(['longueur']);
+  });
+
+  it('chacun son bout: le carnet et le repère envoient les deux joueurs à deux coins', () => {
+    const sim = afternoon('corde');
+    talk(sim, 1, 'basile');
+    for (const [step, far] of [
+      ['longueur', 'maison-coin-so'],
+      ['pignon', 'maison-coin-ne'],
+    ] as const) {
+      expect(activeOf(sim)).toEqual([step]);
+      for (const p of [0, 1] as const) {
+        const story = sim.world.common.story;
+        if (story !== undefined) story.tracked[p] = Q;
+        moveTo(sim, p, 'pl');
+        const point = content.places.aubrune?.map.points[p === 1 ? 'jd' : far];
+        expect(glanceTarget(sim.world, content, p)?.target).toMatchObject({
+          x: point?.x,
+          y: point?.y,
+        });
+      }
+      moveTo(sim, 0, far);
+      moveTo(sim, 1, 'jd');
+      wait(sim, 0.5);
+    }
+    expect(activeOf(sim)).toEqual(['mesures']);
   });
 
   it('un seul joueur ne tend pas la corde: il en faut un à chaque coin', () => {

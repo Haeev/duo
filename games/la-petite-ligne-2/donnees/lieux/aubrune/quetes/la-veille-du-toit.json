@@ -31,9 +31,16 @@
         },
         {
           "id": "longueur",
-          "objective": "La corde a deux bouts: l'un au coin de la maison près de la porte, côté jardin, l'autre au bout du même mur.",
+          "objective": "Tends la corde le long du mur du jardin, jusqu'au coin loin de la porte. Ta moitié tient l'autre bout.",
+          "objectives": [
+            {
+              "when": [{ "type": "remembered", "key": "aubrune.veille.bout", "of": "actor" }],
+              "text": "Tiens ton bout au coin de la maison près de la porte, côté jardin. Ta moitié tend la corde le long du mur.",
+              "target": { "point": "jd" }
+            }
+          ],
           "doneText": "Le mur du jardin fait onze nœuds.",
-          "target": { "point": "jd" },
+          "target": { "point": "maison-coin-so" },
           "after": ["corde"],
           "done": [
             { "type": "reach", "point": "jd", "radius": 1.5, "who": "one" },
@@ -45,7 +52,14 @@
         },
         {
           "id": "pignon",
-          "objective": "Au pignon maintenant: l'un reste au coin du jardin, l'autre tend la corde jusqu'au coin de la Grand-Route.",
+          "objective": "Au pignon maintenant: tends la corde jusqu'au coin de la Grand-Route. Ta moitié tient l'autre bout, au jardin.",
+          "objectives": [
+            {
+              "when": [{ "type": "remembered", "key": "aubrune.veille.bout", "of": "actor" }],
+              "text": "Garde le coin du jardin. Ta moitié tend la corde le long du pignon, jusqu'à la Grand-Route.",
+              "target": { "point": "jd" }
+            }
+          ],
           "doneText": "Le pignon fait huit nœuds.",
           "target": { "point": "maison-coin-ne" },
           "after": ["longueur"],
