@@ -61,7 +61,7 @@ describe('la touche C avant le code du carnet', () => {
     expect(m.ui.capturing()).toBe(false);
   });
 
-  it.each(['KeyC', 'Backspace', 'Escape'])('%s y renonce: rien ne s’ouvre après', async (code) => {
+  it.each(['Backspace', 'Escape'])('%s y renonce: rien ne s’ouvre après', async (code) => {
     const { held, m } = start();
     m.key('KeyC');
     // Double appui: la garde d'ouverture vaut déjà.
@@ -72,6 +72,27 @@ describe('la touche C avant le code du carnet', () => {
     expect(m.ui.capturing()).toBe(false);
     await held.arrive();
     m.frames(20);
+    expect(m.shows('.carnet-layer')).toBe(false);
+  });
+
+  it('insister sur C n’y renonce pas, et ne referme pas le carnet qui paraît (JM01)', async () => {
+    const { held, m } = start();
+    m.key('KeyC');
+    for (let i = 0; i < 4; i++) {
+      m.frames(GUARD);
+      expect(m.key('KeyC')).toBe(true);
+      expect(m.ui.capturing()).toBe(true);
+    }
+    await held.arrive();
+    // À l'image où il paraît, avant et après: le joueur insistait encore.
+    m.frames();
+    expect(m.shows('.carnet-layer')).toBe(true);
+    m.key('KeyC');
+    m.frames();
+    expect(m.shows('.carnet-layer')).toBe(true);
+    // Vu, il se referme de la même touche.
+    m.frames(GUARD);
+    m.key('KeyC');
     expect(m.shows('.carnet-layer')).toBe(false);
   });
 
@@ -208,7 +229,7 @@ describe('ce que l’interface tient sans le carnet', () => {
     frames(2);
     press('KeyC');
     frames(GUARD);
-    press('KeyC');
+    press('Backspace');
     frames(2);
     press('KeyC');
     frames(5);

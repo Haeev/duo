@@ -8,9 +8,19 @@ export const TEXTS = {
   clock: {
     /** Pour un lecteur d'écran, quand l'argent change. */
     purse: '{gain}. Bourse\u00a0: {montant}',
+    /** En haut de l'écran: « 13 de l'hiver » (décision du client, question 76). */
+    date: '{jour} {saison}',
+    firstDay: '1er',
+    seasons: {
+      spring: 'du printemps',
+      summer: 'de l’été',
+      autumn: 'de l’automne',
+      winter: 'de l’hiver',
+    },
+    /** Au carnet seulement: le numéro du jour, depuis le début de la partie. */
     day: 'Jour {n}',
     sleep: 'Tu peux dormir',
-    label: 'Jour {n}, {heure}. Bourse : {montant}.',
+    label: '{date}, {heure}. Bourse : {montant}.',
     weather: {
       clear: 'Beau temps',
       overcast: 'Ciel couvert',
