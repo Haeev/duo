@@ -2,6 +2,8 @@
 // touche, l'erreur, la scène manquée; et la réplique coupée par le carnet se redit au retour.
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { ScreensLot } from '../src/interface/histoire/charge';
+import { sideWord } from '../src/interface/cote';
+import { otherDirection } from '../src/interface/modeles';
 import { createSceneCards } from '../src/interface/histoire/consignes';
 import * as screens from '../src/interface/histoire/ecrans';
 import { sceneScreenModel, type SceneCardModel } from '../src/interface/histoire/modele';
@@ -184,6 +186,53 @@ it('un geste à tenir dit sa touche', () => {
     expect(zone('consigne-dite')).toBe('Pas en même temps : on reprend.');
   }
   cards.dispose();
+});
+
+it('le côté d’un point suit la caméra, dans le cadre ou non, comme au coup d’œil (CH03)', () => {
+  const sim = quietAubrune(content, 700);
+  const { body } = sim.world.players[0];
+  const target = { x: body.x + 12, y: body.y, radius: 1, distance: 12 };
+  const gesture = { type: 'stand', progress: 0, down: false, seconds: 1, options: [], target };
+  const model = {
+    scene: 's',
+    beat: 0,
+    roleName: null,
+    together: null,
+    hasGesture: true,
+    ensemble: false,
+    allDone: false,
+    note: null,
+    rows: [{ who: 'me', player: 0, name: 'Ada', text: 'Va.', done: false, state: 'idle', gesture }],
+  } as unknown as SceneCardModel;
+  // Le vrai moteur rend toujours le même objet, réécrit à chaque appel.
+  const shared = { x: 0, y: 0 };
+  const inFrame = (x: number, y: number): { x: number; y: number } =>
+    Object.assign(shared, { x: x * 10, y: y * 10 });
+  for (const [degrees, side] of [
+    [0, 'à droite'],
+    [45, 'en haut à droite'],
+    [180, 'à gauche'],
+  ] as const)
+    for (const projectToScreen of [inFrame, () => null]) {
+      const yaw = (degrees * Math.PI) / 180;
+      const cards = createSceneCards(
+        {
+          root: page.body as unknown as HTMLElement,
+          content,
+          keyLabel,
+          keyTarget: window,
+          projectToScreen,
+          cameraYaw: () => yaw,
+          busy: () => false,
+        },
+        () => model,
+      );
+      cards.frame(sim.world, 0, 0);
+      const { angle } = otherDirection(body, target, yaw);
+      expect(sideWord(angle)).toBe(side);
+      expect(zone('consigne-dite'), String(degrees)).toContain(`Le point est ${side}, à 12 m.`);
+      cards.dispose();
+    }
 });
 
 it('un point à rejoindre dit son côté et sa distance, puis qu’on y est, puis « Fait » (DK02, DK06)', () => {

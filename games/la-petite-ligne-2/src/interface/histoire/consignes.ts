@@ -41,6 +41,8 @@ export interface SceneOverlayOptions {
   readonly keyLabel: (code: string) => string;
   readonly keyTarget: Pick<Window, 'addEventListener' | 'removeEventListener'>;
   readonly projectToScreen?: ProjectToScreen;
+  /** Lacet de la caméra (rad), pour dire de quel côté est un point. */
+  readonly cameraYaw?: () => number;
   /** Un écran qui prend le clavier est ouvert (dialogue, carnet): la touche ne compte plus pour la scène. */
   readonly busy: () => boolean;
 }
@@ -345,14 +347,13 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     }
     if (way.key !== key || way.text === '') {
       const { body } = latest.world.players[latest.me];
-      const [from, to] = [
-        projectToScreen?.(body.x, body.y, 0) ?? null,
-        projectToScreen?.(target.x, target.y, 0) ?? null,
-      ];
-      const angle =
-        from !== null && to !== null
-          ? Math.atan2(to.x - from.x, from.y - to.y)
-          : Math.atan2(target.x - body.x, body.y - target.y);
+      // Le calcul du coup d'œil (`otherDirection`): la caméra tourne, le côté tourne avec elle.
+      const yaw = options.cameraYaw?.() ?? 0;
+      const [dx, dy] = [target.x - body.x, target.y - body.y];
+      const angle = Math.atan2(
+        dx * Math.cos(yaw) + dy * Math.sin(yaw),
+        dx * Math.sin(yaw) - dy * Math.cos(yaw),
+      );
       way = {
         key,
         text: fill(T.way, { cote: sideWord(angle), n: Math.max(1, Math.round(target.distance)) }),
