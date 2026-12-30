@@ -86,6 +86,14 @@ def geste(type_):
     return b.get('seconds', 0) * b.get('work', 1)
 
 
+def en_plus(i, type_):
+    """Ce qu'un geste à deux ajoute au geste simple qu'il remplace: une seule vache agitée par soir, une ruche par banc."""
+    duo = FICHES['meubles/%s.json' % type_]['bricks'][0].get('duo') if 'meubles/%s.json' % type_ in FICHES else None
+    if not duo or (duo == 'vache-agitee' and i != 'duchesse-a-l-etable'):
+        return 0
+    return FICHES['gestes-a-deux/%s.json' % duo]['seconds'] - geste(type_)
+
+
 def chrono(tournee, vitesse, retour=True):
     """Secondes de chaque joueur: marche, gestes."""
     els, out = {e['id']: e for e in MF.FERME['elements']}, []
@@ -97,7 +105,7 @@ def chrono(tournee, vitesse, retour=True):
             w, h, _ = MF.emprise(e)
             d, ici = pas(ici, (e['x'], e['y'], max(w, h) / 2 + 1.0), 1200 if soir else 1050)
             metres += d
-            gestes += VISER + geste(e['type'])
+            gestes += VISER + geste(e['type']) + en_plus(i, e['type'])
         d = pas(ici, (*MAISON, 1.5), 1200)[0] if retour else 0
         out.append({'metres': round(metres + d), 'marche': round((metres + d) / vitesse, 1), 'gestes': round(gestes, 1)})
     return out
@@ -204,7 +212,8 @@ if __name__ == '__main__':
     couper = lambda q, n: [c['marche'] + c['gestes'] for c in chrono([x[:k] for x, k in zip(q, n)], vitesse, retour=False)]
     joueurs = TOURNEES[1][1]
     nourri = couper(joueurs, (3, 5))  # la dernière bête nourrie
-    au_flanc = couper(joueurs, (8, 8))
+    traire = VISER + geste('duchesse-a-traire') + en_plus('duchesse-a-l-etable', 'duchesse-a-traire')  # la première vache: on l'attend, puis on la trait
+    au_flanc = [q - traire for q in couper(joueurs, (8, 8))]
     apres = [a - n for a, n in zip(au_flanc, nourri)]
     walk = (h['etable']['de'] - h['pre']['a']) / seconde
     creux = [max(0.0, walk - a) for a in apres]
