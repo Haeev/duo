@@ -48,9 +48,11 @@ function bound(schema: Node, type: string): number | undefined {
 
 /** La valeur la plus lourde que ce schéma accepte, avec les noms du contenu. */
 function heaviest(schema: unknown, names: Names, path = ''): unknown {
-  if (schema === IdSchema) return names.id(path);
   if (schema === StackSchema) return names.stack;
   if (!isNode(schema)) throw new Error(`schéma illisible: ${path}`);
+  // `IdSchema`, ou l'un de ceux qui le prolongent pour dire ce qu'ils nomment (objet, meuble).
+  if (schema === IdSchema || steps(schema).some((step) => step === IdSchema))
+    return names.id(path);
   const inner = (sub: unknown, at: string): unknown => heaviest(sub, names, at);
   const list = (value: unknown): unknown[] => {
     if (!Array.isArray(value)) throw new Error(`liste attendue: ${path}`);
