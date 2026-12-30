@@ -45,7 +45,7 @@ Les trois phrases sont **vraies, polies, de même longueur**; une seule répond 
 
 | Moment | Pupitre | Salle |
 |---|---|---|
-| **Ouverture** (90 s): elle apprend les postes | tourner la molette des sept cornets et dire lequel souffle | aller souffler dans un cornet choisi, et vérifier. Trois fois; le troisième est celui d'Éléonore, que cela réveille |
+| **Ouverture** (90 s): elle apprend les postes | tourner la molette des sept cornets et dire lequel souffle | aller souffler dans un cornet choisi, et vérifier. Trois fois; le troisième est celui d'Éléonore: « Allô ? » si le duo lui a lu la page 211 avant, un ronflement sinon |
 | **Échange des postes** (20 s) | se croiser; Prudence tend les papiers à celui qui part en salle | idem |
 | **Question 8 avec Ninon** | la phrase | Ninon, au dernier rang, tend sa propre fiche de paie: aller la prendre **dans sa main**. Elle se lève ensuite d'elle-même et parle |
 | **Minute libre** (après la 8) | parler à l'oreille d'un siège | apporter. Le siège qui attend se voit: il a gardé son papier ouvert devant lui. La 6 se rejoue toujours, à part; deux autres au plus |
