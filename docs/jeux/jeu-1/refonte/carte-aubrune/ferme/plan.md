@@ -47,7 +47,7 @@ La ferme ne rend jamais la maison plus vite: le duo médian paie toujours la tro
 Proposition du 30 décembre 2026. **Rien n'est posé dans le jeu.** Réponse du client (question 65): « Garder l'étendue et la remplir: vaches au pré et miel au rucher ». Aucune haie ni aucun talus n'avance. Cette version applique les décisions du manager sur la version 4 et attend sa relecture. La place dans les données (question 73) dépend du client.
 
 - **La pleine:** 138 éléments, dont 137 à l'étape 1. **La petite:** 14 éléments en 3 073 octets; la ferme y reste vide pour l'essentiel.
-- **Les écrans sans rien à faire,** sans fourrage, sièges ni gestes répétés: 42,4 % au printemps, 43,3 % en hiver, contre 95,5 % aujourd'hui.
+- **Les écrans sans rien à faire,** sans fourrage, sièges ni gestes répétés: 42,5 % au printemps, 43,5 % en hiver, contre 95,5 % aujourd'hui.
 - **La pleine demande du code neuf** (`couts.md`). Sans lui, on ne la livre pas.
 
 Le dessin: `plan.png`, un midi d'été, tracé depuis `ferme.json`, seule source des positions.
@@ -66,6 +66,8 @@ Le dessin: `plan.png`, un midi d'été, tracé depuis `ferme.json`, seule source
 10. **Le rucher.** Des noisetiers en coupe-vent à l'ouest, l'eau des abeilles à remplir. Rien de haut sur 7 m devant les ruches.
 11. **Le pré bas.** Deux paires de bêtes à leur piquet, une auge à remplir loin de la pompe, une mare au creux.
 12. **L'orée du sud.** Regardée avec l'Atelier: il n'y a pas de haie, mais une rangée d'arbres, puis le bord de la carte. Même chose à l'ouest et à l'est. Les ronces et les noisetiers sont contre ces arbres, au soleil; les feuilles mortes, dessous.
+
+**Quatre zones d'insectes** (`zones_insectes`), sans aucun meuble: libellules à l'oseraie, bourdons et papillons au rucher, coccinelles au labour, sauterelles à l'orée. **Un repère de chemin sur la rive** (`chemins`), qui ne peint rien au sol: sans lui, le jeu rattache les plumes du héron à l'autre berge.
 
 **Le fumier** est en face de l'étable, de l'autre côté du chemin: Paulin le pousse droit devant lui. Il est au sud de la cour et à 11 m de la pompe. Le vent d'ouest l'emporte vers les champs. Le jeu ne dit pas d'où vient le vent: c'est une supposition, la même que pour le coupe-vent des ruches.
 
@@ -101,30 +103,38 @@ Une seule table, dans `ferme.json` (`horaires`). Le contrôle refuse une heure q
 
 | | Aujourd'hui, midi | Petite, midi | Pleine, midi | Pleine, 21 h |
 |---|---|---|---|---|
-| Printemps: **sans fourrage, sièges ni gestes répétés**, celle que l'on vise | 95,5 % | 89,9 % | 42,4 % | 43,9 % |
-| Été: **sans fourrage, sièges ni gestes répétés**, celle que l'on vise | 95,5 % | 89,9 % | 42,4 % | 43,9 % |
-| Automne: **sans fourrage, sièges ni gestes répétés**, celle que l'on vise | 96,6 % | 91,0 % | 42,8 % | 44,4 % |
-| Hiver: **sans fourrage, sièges ni gestes répétés**, celle que l'on vise | 96,6 % | 91,0 % | 43,3 % | 44,8 % |
-| Printemps: sans fourrage ni sièges | 95,5 % | 89,9 % | 40,4 % | 42,0 % |
-| Été: sans fourrage ni sièges | 95,5 % | 89,9 % | 40,4 % | 42,0 % |
-| Automne: sans fourrage ni sièges | 96,6 % | 91,0 % | 40,9 % | 42,4 % |
-| Hiver: sans fourrage ni sièges | 96,6 % | 91,0 % | 41,2 % | 42,7 % |
+| Printemps: **sans fourrage, sièges ni gestes répétés**, celle que l'on vise | 95,5 % | 89,9 % | 42,5 % | 44,1 % |
+| Été: **sans fourrage, sièges ni gestes répétés**, celle que l'on vise | 95,5 % | 89,9 % | 42,5 % | 44,1 % |
+| Automne: **sans fourrage, sièges ni gestes répétés**, celle que l'on vise | 96,6 % | 91,0 % | 43,0 % | 44,6 % |
+| Hiver: **sans fourrage, sièges ni gestes répétés**, celle que l'on vise | 96,6 % | 91,0 % | 43,5 % | 45,0 % |
+| Printemps: la même, avec les zones d'insectes déjà en jeu | 89,3 % | 85,6 % | 39,9 % | 44,1 % |
+| Été: la même, avec les zones d'insectes déjà en jeu | 89,3 % | 85,6 % | 39,9 % | 41,3 % |
+| Automne: la même, avec les zones d'insectes déjà en jeu | 90,4 % | 86,8 % | 40,4 % | 44,6 % |
+| Hiver: la même, avec les zones d'insectes déjà en jeu | 90,4 % | 86,8 % | 40,8 % | 45,0 % |
+| Printemps: la même, avec aussi les quatre zones du plan | 89,3 % | 85,6 % | 37,4 % | 42,9 % |
+| Été: la même, avec aussi les quatre zones du plan | 89,3 % | 85,6 % | 37,4 % | 39,2 % |
+| Automne: la même, avec aussi les quatre zones du plan | 90,4 % | 86,8 % | 37,9 % | 44,6 % |
+| Hiver: la même, avec aussi les quatre zones du plan | 90,4 % | 86,8 % | 38,7 % | 45,0 % |
+| Printemps: sans fourrage ni sièges | 95,5 % | 89,9 % | 40,6 % | 42,1 % |
+| Été: sans fourrage ni sièges | 95,5 % | 89,9 % | 40,6 % | 42,1 % |
+| Automne: sans fourrage ni sièges | 96,6 % | 91,0 % | 41,1 % | 42,6 % |
+| Hiver: sans fourrage ni sièges | 96,6 % | 91,0 % | 41,4 % | 42,9 % |
 | Printemps: tout compté, touffes cueillies exclues | 93,8 % | 82,2 % | 32,2 % | 34,5 % |
 | Été: tout compté, touffes cueillies exclues | 93,8 % | 82,2 % | 32,2 % | 34,5 % |
-| Automne: tout compté, touffes cueillies exclues | 94,8 % | 83,1 % | 32,6 % | 34,8 % |
-| Hiver: tout compté, touffes cueillies exclues | 94,8 % | 83,1 % | 32,9 % | 35,1 % |
-| Printemps: la plus dure: ce qui se lit ou se regarde est retiré aussi | 95,5 % | 89,9 % | 43,7 % | 45,3 % |
-| Été: la plus dure: ce qui se lit ou se regarde est retiré aussi | 95,5 % | 89,9 % | 43,7 % | 45,3 % |
-| Automne: la plus dure: ce qui se lit ou se regarde est retiré aussi | 96,6 % | 91,0 % | 44,2 % | 45,7 % |
-| Hiver: la plus dure: ce qui se lit ou se regarde est retiré aussi | 96,6 % | 91,0 % | 44,7 % | 46,2 % |
+| Automne: tout compté, touffes cueillies exclues | 94,8 % | 83,1 % | 32,6 % | 34,9 % |
+| Hiver: tout compté, touffes cueillies exclues | 94,8 % | 83,1 % | 32,9 % | 35,2 % |
+| Printemps: la plus dure: ce qui se lit ou se regarde est retiré aussi | 95,5 % | 89,9 % | 43,9 % | 45,4 % |
+| Été: la plus dure: ce qui se lit ou se regarde est retiré aussi | 95,5 % | 89,9 % | 43,9 % | 45,4 % |
+| Automne: la plus dure: ce qui se lit ou se regarde est retiré aussi | 96,6 % | 91,0 % | 44,4 % | 45,9 % |
+| Hiver: la plus dure: ce qui se lit ou se regarde est retiré aussi | 96,6 % | 91,0 % | 44,9 % | 46,4 % |
 | Printemps: plus grand vide, compte de la première ligne | 11 795 m² | 11 067 m² | 1 811 m² | 1 918 m² |
 | Été: plus grand vide, compte de la première ligne | 11 795 m² | 11 067 m² | 1 811 m² | 1 918 m² |
 | Automne: plus grand vide, compte de la première ligne | 11 938 m² | 11 210 m² | 1 811 m² | 1 918 m² |
 | Hiver: plus grand vide, compte de la première ligne | 11 938 m² | 11 210 m² | 1 879 m² | 1 918 m² |
-| Printemps: plus grand vide, compte le plus dur | 11 795 m² | 11 067 m² | 2 420 m² | 1 918 m² |
-| Été: plus grand vide, compte le plus dur | 11 795 m² | 11 067 m² | 2 420 m² | 1 918 m² |
-| Automne: plus grand vide, compte le plus dur | 11 938 m² | 11 210 m² | 2 420 m² | 2 129 m² |
-| Hiver: plus grand vide, compte le plus dur | 11 938 m² | 11 210 m² | 2 488 m² | 2 129 m² |
+| Printemps: plus grand vide, compte le plus dur | 11 795 m² | 11 067 m² | 2 552 m² | 1 918 m² |
+| Été: plus grand vide, compte le plus dur | 11 795 m² | 11 067 m² | 2 552 m² | 1 918 m² |
+| Automne: plus grand vide, compte le plus dur | 11 938 m² | 11 210 m² | 2 552 m² | 2 129 m² |
+| Hiver: plus grand vide, compte le plus dur | 11 938 m² | 11 210 m² | 2 620 m² | 2 129 m² |
 | Printemps: plus grand vide « rien à voir ni à faire » | 8 217 m² | 6 733 m² | 159 m² | 331 m² |
 | Été: plus grand vide « rien à voir ni à faire » | 8 217 m² | 6 733 m² | 159 m² | 331 m² |
 | Automne: plus grand vide « rien à voir ni à faire » | 8 217 m² | 6 733 m² | 159 m² | 331 m² |
@@ -133,19 +143,20 @@ Une seule table, dans `ferme.json` (`horaires`). Le contrôle refuse une heure q
 | Pleine, tout compté | Printemps | Été | Automne | Hiver |
 |---|---|---|---|---|
 | Nord-ouest, midi | 35,4 % | 35,4 % | 35,4 % | 35,4 % |
-| Nord-est, midi | 24,2 % | 24,2 % | 25,5 % | 25,5 % |
+| Nord-est, midi | 24,3 % | 24,3 % | 25,6 % | 25,6 % |
 | Sud-ouest, midi | 36,1 % | 36,1 % | 36,1 % | 36,1 % |
 | Sud-est, midi | 34,8 % | 34,8 % | 34,8 % | 35,7 % |
 | Nord-ouest, 21 h | 42,7 % | 42,7 % | 42,7 % | 42,7 % |
-| Nord-est, 21 h | 24,2 % | 24,2 % | 25,5 % | 25,5 % |
+| Nord-est, 21 h | 24,3 % | 24,3 % | 25,6 % | 25,6 % |
 | Sud-ouest, 21 h | 40,3 % | 40,3 % | 40,3 % | 40,3 % |
 | Sud-est, 21 h | 34,8 % | 34,8 % | 34,8 % | 35,7 % |
 
 **Lecture.**
-- **La cible de 45 % est tenue** à midi en toute saison, printemps et hiver compris. Le soir aussi. La mesure la plus dure passe de 62,0 % en version 4 à 43,7 % au printemps.
-- **Sa limite, à savoir:** neuf gestes sont posés exactement trois fois (ornières, choux, poireaux, nichoirs, feuilles, pissenlits, bois mort, ronces, saules). Si l'on retirait aussi ceux-là, on serait à 66,9 % au printemps et 69,3 % en hiver. Ce sont des gestes différents, mais il y en a trois de chaque.
+- **La cible de 45 % est tenue** à midi en toute saison, printemps et hiver compris. Le soir aussi. La mesure la plus dure passe de 62,0 % en version 4 à 43,9 % au printemps.
+- **Sa limite, à savoir:** neuf gestes sont posés exactement trois fois (ornières, choux, poireaux, nichoirs, feuilles, pissenlits, bois mort, ronces, saules). Si l'on retirait aussi ceux-là, on serait à 67,1 % au printemps et 69,5 % en hiver. Ce sont des gestes différents, mais il y en a trois de chaque.
 - Le plus grand vide, vers (175 ; 174), est le pré aux foins, entre le chemin et la grange. **Gardé:** on y passe avec les vaches, matin et soir. Le même chiffre est sur le dessin et sous la vignette.
-- **Les insectes et la pêche n'y sont pas comptés.** Deux zones d'insectes couvrent déjà le pré aux foins et le pré bas. Quatre de plus (oseraie, rucher, labour, orée) ne coûteraient aucun meuble à brique: proposées, non posées.
+- **Les insectes se comptent à part.** Au printemps à midi: 42,5 % sans eux, 39,9 % avec les deux zones que la ferme a déjà (pré aux foins, pré bas), 37,4 % avec les quatre du plan. Seul le cœur de chaque zone compte. **À prendre avec prudence:** deux insectes au plus par zone, il faut le filet, et l'hiver une seule espèce vole, au milieu du jour. Le soir, hors été, ils n'apportent presque rien. La cible est tenue sans eux.
+- La pêche n'est pas comptée.
 
 ## Les constats de la relecture
 
@@ -160,7 +171,8 @@ Une seule table, dans `ferme.json` (`horaires`). Le contrôle refuse une heure q
 | 7. Le monde | **Corrigé ainsi:** pierres à leur ressource (`after: bare`), orée regardée à l'Atelier, mangeoire, fumier, une lanterne par allée |
 | 8. `leon-goujon` | **Corrigé ainsi:** gardée; `leon-herbe` retirée des fiches et de la pesée |
 | 9. La mesure | **Corrigé ainsi:** ligne « sans gestes répétés », quai compté pour son bol, cloche classée en lecture, un seul chiffre partout. Limite dite plus haut |
-| 10. La limite de 400 | **Corrigé ainsi:** nichoirs et piquets ne répètent plus un texte, la herse est sortie; compte dans `poids.json`, donné par le chargeur du jeu. Aubrune reste à 397 |
+| 10. La limite de 400 | **Corrigé ainsi:** nichoirs et piquets ne répètent plus un texte, la herse est sortie; compte dans `poids.json`, donné par le chargeur du jeu. Aubrune: 397 à briques, 260 à état |
+| Complément: insectes, trouvailles, rive | **Corrigé ainsi:** quatre zones d'insectes, mare aux coquilles, bois mort, plumes du héron au bord de l'eau, repère de chemin sur la rive; insectes mesurés à part |
 | 11. Le contrôle | **Corrigé ainsi:** sept règles de plus, chacune éprouvée; elles sont miennes, je les durcis |
 
 ## Contrôles
@@ -279,7 +291,7 @@ Une seule table, dans `ferme.json` (`horaires`). Le contrôle refuse une heure q
 | ronces (`ronces-de-la-rive`) | 242,5 ; 149,5 | sud | 1,3 x 1,2 m, 0,8 m | toujours | sur le talus, entre le chemin et l'eau | pleine |
 | branches mortes (`bois-mort-de-la-rive`) | 284,5 ; 150,5 | sud | 0,9 x 0,9 m, 0,3 m | toujours | sous l'arbre de la rive | pleine |
 | branches mortes (`bois-mort-du-pre`) | 147,5 ; 153,5 | sud | 0,9 x 0,9 m, 0,3 m | toujours | sous les deux arbres du pré | pleine |
-| plumes au bord de l'eau (`plumes-du-guet`) | 226,5 ; 146,5 | sud | 0,9 x 0,8 m, 0,3 m | toujours | sur la rive, là où le héron guette | pleine |
+| plumes au bord de l'eau (`plumes-du-guet`) | 226,5 ; 142,5 | sud | 0,9 x 0,8 m, 0,3 m | toujours | au bord de l'eau, là où le héron guette | pleine |
 | plumes au bord de l'eau (`plumes-du-heron`) | 310,5 ; 150,5 | sud | 0,9 x 0,8 m, 0,3 m | toujours | au bord de l'eau, là où il se tient | pleine |
 | laisse de crue (`laisse-de-la-rive`) | 297,5 ; 146,5 | sud | 0,9 x 0,8 m, 0,3 m | toujours | ce que la crue laisse au creux de la berge | pleine |
 | banc de trois ruches (`ruches-1`) | 273,5 ; 174,5 | entrées au sud-est | 2,6 x 0,6 m, 1,1 m | toujours | entrées au sud-est, à 15 m du chemin | petite et pleine |
@@ -328,4 +340,4 @@ Une seule table, dans `ferme.json` (`horaires`). Le contrôle refuse une heure q
 - Aucun modèle neuf n'existe: rien de la ferme n'a été vu dans le jeu, ni de jour ni de nuit. L'essai `postes-habitants` attend le fichier des modèles.
 - Lait crémeux, robes, réactions, cloche audible: du code, dont seules les données sont écrites.
 - Les arbres semés sont relevés à un mètre près.
-- Le jeu n'a pas de repère de chemin dans le pré ni sur la rive: à ajouter à la pose.
+- Le jeu n'a pas de repère de chemin dans le pré des laitières: à ajouter si un essai d'accès le réclame.

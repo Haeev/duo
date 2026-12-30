@@ -4,16 +4,16 @@
 
 Pesé à l'octet par `peser_ferme.py`: la vraie chaîne du jeu refabrique Aubrune sur une copie. Marge avant la ferme, mesurée sur la tête `cbdd6526`: **10 643 octets**.
 
-| | Éléments | Octets ajoutés | Reste sous les 3,2 Mo | Meubles à briques d'Aubrune |
-|---|---|---|---|---|
-| **Petite** (14 touffes d'herbe retirées) | 14 | **3 073** | 7 570 | 320 |
-| Petite, herbes gardées | 14 | 9 515 | 1 128 | 320 |
-| **Pleine, étape 1** | 137 | **141 825** | dépasse de 131 181 | **397 sur 400** |
-| Pleine, étapes 1 et 2 | 138 | 143 317 | dépasse de 132 673 | 398 sur 400 |
+| | Éléments | Octets ajoutés | Reste sous les 3,2 Mo | Aubrune: à briques | À état |
+|---|---|---|---|---|---|
+| **Petite** (14 touffes d'herbe retirées) | 14 | **3 073** | 7 570 | 320 | 185 |
+| Petite, herbes gardées | 14 | 9 515 | 1 128 | 320 | 185 |
+| **Pleine, étape 1** | 137 | **142 859** | dépasse de 132 215 | 397 | **260 sur 400** |
+| Pleine, étapes 1 et 2 | 138 | 144 351 | dépasse de 133 707 | 398 | 260 sur 400 |
 
-La pleine a grossi de 30 000 octets depuis la version 4: une vingtaine de gestes neufs, deux recettes, une douzaine de répliques. **Elle ne tient que si Aubrune est allégée comme Hautefonte** (ADR 0029). Gain mesuré avec la pleine: environ 714 000 octets. La question 73 est chez le client.
+La pleine a grossi de 30 000 octets depuis la version 4: une vingtaine de gestes neufs, deux recettes, une douzaine de répliques, quatre zones d'insectes. **Elle ne tient que si Aubrune est allégée comme Hautefonte** (ADR 0029). Gain mesuré avec la pleine: environ 714 000 octets. La question 73 est chez le client.
 
-**La limite de 400** (`PLACE_BRICK_OBJECTS_MAX`) n'est ni relevée ni contournée. La ferme en ajoute 91, un de plus à l'étape 2. Le compte par type est dans `poids.json`; ceux posés plusieurs fois: 8 banc-de-ferme, 4 trefle, 3 meule-a-foin, 3 ronces-de-la-ferme, 3 noisetier, 3 ruban-defait, 3 rang-de-poireaux, 3 orniere, 3 rang-de-choux, 3 branches, 3 pissenlits, 3 nichoir-des-champs, 3 feuilles-mortes, 3 saule-tetard, 2 pompe, 2 cloture-a-relier, 2 rang-a-biner, 2 plumes-de-heron, 2 banc-de-ruches. **Il ne resterait que trois places à Aubrune.** Si un autre lot en a besoin, sortent les premiers, sans rien perdre des vides: les 3 noisetiers (décor hors automne), le tas de pierres, 4 trèfles.
+**La limite de 400** (`PLACE_BRICK_OBJECTS_MAX`) garde sa valeur. **Décision du manager:** elle ne comptera que les meubles à état, ceux dont le jeu retient quelque chose (un stock, un siège pris, une récolte faite). Aubrune en a 173 aujourd'hui, 260 avec la ferme: large. Ce n'est pas encore codé; d'ici là, c'est le compte à briques qui vaut, et la ferme y tient tout juste. Elle en ajoute 91, un de plus à l'étape 2. Le compte par type est dans `poids.json`; ceux posés plusieurs fois: 8 banc-de-ferme, 4 trefle, 3 meule-a-foin, 3 ronces-de-la-ferme, 3 noisetier, 3 ruban-defait, 3 rang-de-poireaux, 3 orniere, 3 rang-de-choux, 3 branches, 3 pissenlits, 3 nichoir-des-champs, 3 feuilles-mortes, 3 saule-tetard, 2 pompe, 2 cloture-a-relier, 2 rang-a-biner, 2 plumes-de-heron, 2 banc-de-ruches.
 
 ## Le code à écrire
 
@@ -224,7 +224,7 @@ Vignettes du sac à dessiner: lait, lait crémeux, miel, herbe, foin, osier, noi
 | `commun/ressources/traite-cremeuse.json` | 658 |
 | `commun/ressources/traite.json` | 643 |
 | `commun/ressources/trefle.json` | 682 |
-| carte.json (objets) | 31 038 |
+| carte.json (objets) | 31 182 |
 | `lieux/aubrune/commerces/cafe-de-la-halte.json` | 359 |
 | `lieux/aubrune/commerces/cour-des-delmas.json` | 57 |
 | `lieux/aubrune/dialogues/leon-cadeau-genisses.json` | 866 |
@@ -250,6 +250,7 @@ Vignettes du sac à dessiner: lait, lait crémeux, miel, herbe, foin, osier, noi
 | `lieux/aubrune/dialogues/paulin-panier-automne.json` | 2 296 |
 | `lieux/aubrune/dialogues/paulin-recette-duchesse.json` | 750 |
 | horaires (Léon, Margot, Martial, Paulin) | 1 118 |
-| plan.json (objets) | 41 106 |
+| `lieux/aubrune/nature.json` | 685 |
+| plan.json (objets) | 41 311 |
 | `lieux/aubrune/quetes/un-soir-de-brume.json` | 3 592 |
-| **Total** | **141 825** |
+| **Total** | **142 859** |

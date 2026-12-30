@@ -160,6 +160,21 @@ def appliquer(jeu, version, echanges=True, etape=1):
         d['buys'] += q['lignes'] + q.get(version, [])
         ecrire(q['fichier'], d, jeu)
         subprocess.run(['node_modules/.bin/prettier', '--write', '--log-level', 'silent', q['fichier']], cwd=jeu, check=True)
+    if version == 'pleine':
+        c = os.path.join(jeu, PLAN, 'chemins.json')
+        with open(c, encoding='utf-8') as f:
+            t = f.read()
+        q = FERME['chemins']
+        for ancre, lignes in ((' "noeuds": {\n', ['  "%s": %s,\n' % (k, json.dumps(v, ensure_ascii=False)) for k, v in q['noeuds'].items()]), (' "aretes": [\n', ['  %s,\n' % json.dumps(a, ensure_ascii=False) for a in q['aretes']])):
+            assert t.count(ancre) == 1
+            t = t.replace(ancre, ancre + ''.join(lignes))
+        with open(c, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(t)
+        n = 'donnees/lieux/aubrune/nature.json'
+        d = lire(jeu, n)
+        d['zones'] += [{k: z[k] for k in ('id', 'terrain', 'area', 'max')} for z in FERME['zones_insectes']]
+        ecrire(n, d, jeu)
+        subprocess.run(['node_modules/.bin/prettier', '--write', '--log-level', 'silent', n], cwd=jeu, check=True)
     r = subprocess.run(['node', 'outils/lieu.ts', 'aubrune'], cwd=jeu, capture_output=True, text=True)
     return [l for l in (r.stdout + r.stderr).split('\n') if 'fichiers fabriqués' in l or 'erreur' in l.lower() or 'refus' in l.lower() or 'inconnu' in l]
 
@@ -176,18 +191,34 @@ def compte(version, etape):
     return {'total': sum(par.values()), 'par_type': dict(sorted(par.items(), key=lambda x: -x[1]))}
 
 
+ESSAI = """import { writeFileSync } from 'node:fs';
+import { it } from 'vitest';
+import { initialBrickStates } from '../src/etat/briques';
+import { PLACE_BRICK_OBJECTS_MAX } from '../src/donnees/schemas/lieu';
+import { aubruneContent } from './aides-suites-aubrune';
+it('compte', () => {
+  const content = aubruneContent();
+  const par: Record<string, number> = {};
+  const briques = (content.places.aubrune?.map.objects ?? []).map((o) => ({ type: o.type, bricks: content.props[o.type]?.bricks ?? [] })).filter((o) => o.bricks.length > 0);
+  const etat = briques.filter((o) => Object.keys(initialBrickStates(o.bricks)).length > 0);
+  for (const o of etat) par[o.type] = (par[o.type] ?? 0) + 1;
+  writeFileSync('compte.json', JSON.stringify({ a_briques: briques.length, a_etat: etat.length, limite: PLACE_BRICK_OBJECTS_MAX, par }));
+});
+"""
+
+
 def meubles_a_briques(jeu):
-    """Compté par le chargeur du jeu lui-même: on baisse sa limite, et il dit le nombre qu'il refuse."""
-    p = os.path.join(jeu, 'src', 'donnees', 'schemas', 'lieu.ts')
-    with open(p, encoding='utf-8') as f:
-        t = f.read()
-    limite = int(re.search(r'PLACE_BRICK_OBJECTS_MAX = (\d+)', t).group(1))
-    with open(p, 'w', encoding='utf-8') as f:
-        f.write(t.replace('PLACE_BRICK_OBJECTS_MAX = %d' % limite, 'PLACE_BRICK_OBJECTS_MAX = 0'))
-    r = subprocess.run(['node_modules/.bin/vitest', 'run', 'tests/donnees.test.ts'], cwd=jeu, capture_output=True, text=True)
-    with open(p, 'w', encoding='utf-8') as f:
-        f.write(t)
-    return {'aubrune': int(re.search(r'aubrune: (\d+) meubles à briques', r.stdout + r.stderr).group(1)), 'limite': limite}
+    """Compté par le jeu lui-même: les meubles à briques, et ceux « à état » (`initialBrickStates` leur en donne un)."""
+    with open(os.path.join(jeu, 'tests', 'compte-ferme.test.ts'), 'w', encoding='utf-8') as f:
+        f.write(ESSAI)
+    r = subprocess.run(['node_modules/.bin/vitest', 'run', 'tests/compte-ferme.test.ts'], cwd=jeu, capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(r.stdout + r.stderr)
+    d = lire(jeu, 'compte.json')
+    os.remove(os.path.join(jeu, 'compte.json'))
+    os.remove(os.path.join(jeu, 'tests', 'compte-ferme.test.ts'))
+    del d['par']
+    return d
 
 
 def famille(p):

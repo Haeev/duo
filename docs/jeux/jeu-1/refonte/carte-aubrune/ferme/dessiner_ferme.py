@@ -207,6 +207,9 @@ def principal(vide):
         if q['id'] in v['depuis']:
             n = v['longueur'] * math.sqrt(0.5)
             o.append('<path d="M%g,%g l%g,%g" stroke="#F2B632" stroke-opacity="0.35" stroke-width="%g"/>' % (q['x'], q['y'], n, n, 2 * v['demi_largeur']))
+    for z in FERME['zones_insectes']:
+        a = z['area']
+        o.append('<rect x="%g" y="%g" width="%g" height="%g" rx="1" fill="#FFFFFF" fill-opacity="0.13" stroke="#FFFDF5" stroke-width="0.18" stroke-dasharray="0.25 0.45"/>' % (a['x'], a['y'], a['w'], a['h']) + t(a['x'] + a['w'] / 2, a['y'] + a['h'] + 1, 'insectes', 0.85, '#5B4A1E'))
     tous = [e for e in FERME['elements'] if 'pleine' in e['versions']]
     for e in sorted(tous, key=lambda e: e['type'] not in fonds):
         pale = e.get('quand') in (NUIT, 'veau-ne') or e.get('etape', 1) > 1

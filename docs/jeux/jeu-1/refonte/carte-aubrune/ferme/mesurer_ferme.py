@@ -16,6 +16,8 @@ Deux mesures, à chaque case où l'on marche dans la zone de la ferme (tous verr
 2. « Rien à voir ni à faire »: la méthode de `../ajouts-2026-12-28/mesurer_vides.py`. Le cadre par défaut du
    jeu (18 m sur 13,2 m) ne contient ni objet, ni bâtiment, ni repère, ni eau; plus grande surface d'un
    seul tenant. Les arbres semés ne comptent pas.
+Les insectes se comptent à part: la mesure visée, puis la même avec les zones d'insectes du jeu, puis avec celles du plan.
+Seul le cœur d'une zone compte (la moitié au centre), si une espèce peut s'y poser à cette heure et en cette saison.
 """
 import importlib.util
 import json
@@ -36,7 +38,7 @@ def dossier(*c):
     return {f[:-5]: MV.lire(d, f) for f in os.listdir(d) if f.endswith('.json')}
 
 
-FERME, FICHES, RESSOURCES = MV.lire(ICI, 'ferme.json'), dossier('meubles'), dossier('ressources')
+FERME, FICHES, RESSOURCES, INSECTES = MV.lire(ICI, 'ferme.json'), dossier('meubles'), dossier('ressources'), dossier('insectes')
 SAISONS = ('spring', 'summer', 'autumn', 'winter')
 NOMS = {'spring': 'printemps', 'summer': 'été', 'autumn': 'automne', 'winter': 'hiver'}
 MIDI, SOIR = 720, 1260
@@ -188,6 +190,22 @@ def a_voir(version, saison, minute):
     return np.array(pts, float)
 
 
+def zones_insectes(saison, minute, neuves):
+    """Le cœur des zones où une espèce d'Aubrune peut se poser maintenant: celles du jeu, puis celles du plan."""
+    ici = [z for z in MV.lire(MV.JEU, 'donnees', 'lieux', 'aubrune', 'nature.json')['zones'] if z['terrain'] != 'reverberes']
+    pts = []
+    for z in ici + (FERME['zones_insectes'] if neuves else []):
+        for i in INSECTES.values():
+            r = i['rarity']
+            a, b = r['hours']['from'], r['hours']['to']
+            heure = a == b or (a <= minute < b if a < b else minute >= a or minute < b)
+            if 'aubrune' in i['places'] and z['terrain'] in i['terrains'] and heure and saison in (r['seasons'] or SAISONS):
+                q = z['area']
+                pts += [(x, y) for x in np.arange(q['x'] + q['w'] / 4, q['x'] + 3 * q['w'] / 4 + 0.1) for y in np.arange(q['y'] + q['h'] / 4, q['y'] + 3 * q['h'] / 4 + 0.1)]
+                break
+    return np.array(pts or [(-99, -99)], float)
+
+
 def part(vide, cases):
     return round(100 * float((vide & cases).sum()) / float(cases.sum()), 1)
 
@@ -203,13 +221,16 @@ def mesurer(version, minute=MIDI):
         muet = [k for k, f in FERME['fiches_neuves'].items() if s in f.get('lecture', [])]
         prise = cadre(cases, buts(version, s, minute, FOURRAGE + PETITS + muet + repetes(), False), 14, 10.28)
         varie = cadre(cases, buts(version, s, minute, FOURRAGE + repetes(), False), 14, 10.28)
+        points = buts(version, s, minute, FOURRAGE + repetes(), False)
+        volent = [cadre(cases, np.vstack([points, zones_insectes(s, minute, neuves)]), 14, 10.28) for neuves in (False, version == 'pleine')]
         voir = cadre(cases, a_voir(version, s, minute), MV.LARGE, MV.PROFOND)
         cartes[s] = varie
         faire, vu = MV.morceaux(vide) or [(0, 0, 0)], MV.morceaux(voir) or [(0, 0, 0)]
         out[s] = {'praticable': int(cases.sum()),
                   'rien_a_faire': dict({q: part(vide, m) for q, m in quarts(cases).items()}, toute=part(vide, cases),
                                        sans_petits_gestes=part(seche, cases), sans_sieges=part(debout, cases),
-                                       sans_fourrage_ni_sieges=part(nu, cases), sans_gestes_repetes=part(varie, cases), sans_lecture_non_plus=part(prise, cases), plus_grand_vide=list(faire[0]),
+                                       sans_fourrage_ni_sieges=part(nu, cases), sans_gestes_repetes=part(varie, cases),
+                                       avec_insectes_du_jeu=part(volent[0], cases), avec_insectes_du_plan=part(volent[1], cases), sans_lecture_non_plus=part(prise, cases), plus_grand_vide=list(faire[0]),
                                        plus_grand_vide_sans_fourrage_ni_sieges=list((MV.morceaux(nu) or [(0, 0, 0)])[0]),
                                        plus_grand_vide_sans_gestes_repetes=list((MV.morceaux(varie) or [(0, 0, 0)])[0]),
                                        plus_grand_vide_sans_lecture=list((MV.morceaux(prise) or [(0, 0, 0)])[0])),

@@ -15,7 +15,8 @@
    "plan.json (objets)": 78
   },
   "meubles_a_briques": {
-   "aubrune": 320,
+   "a_briques": 320,
+   "a_etat": 185,
    "limite": 400,
    "ferme": {
     "total": 14,
@@ -29,8 +30,8 @@
   },
   "reste_sous_le_plafond": 7570,
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1275 ms (valider 51, composer 48, carte brute 166, assembler 155, mettre en forme 744)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 95 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1350 ms (valider 54, composer 51, carte brute 173, assembler 163, mettre en forme 769)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 109 ms (détail: pnpm coherence aubrune)"
   ]
  },
  "petite, sans échange": {
@@ -49,7 +50,8 @@
    "plan.json (objets)": 3943
   },
   "meubles_a_briques": {
-   "aubrune": 320,
+   "a_briques": 320,
+   "a_etat": 185,
    "limite": 400,
    "ferme": {
     "total": 14,
@@ -63,13 +65,13 @@
   },
   "reste_sous_le_plafond": 1128,
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1346 ms (valider 51, composer 49, carte brute 171, assembler 156, mettre en forme 801)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 111 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1433 ms (valider 55, composer 51, carte brute 174, assembler 159, mettre en forme 872)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 116 ms (détail: pnpm coherence aubrune)"
   ]
  },
  "pleine": {
   "elements": 137,
-  "total": 141825,
+  "total": 142859,
   "detail": {
    "manifeste des modèles": 3817,
    "donnees/commun/meubles/auge-a-remplir.json": 323,
@@ -164,7 +166,7 @@
    "donnees/commun/ressources/traite-cremeuse.json": 658,
    "donnees/commun/ressources/traite.json": 643,
    "donnees/commun/ressources/trefle.json": 682,
-   "carte.json (objets)": 31038,
+   "carte.json (objets)": 31182,
    "donnees/lieux/aubrune/commerces/cafe-de-la-halte.json": 359,
    "donnees/lieux/aubrune/commerces/cour-des-delmas.json": 57,
    "donnees/lieux/aubrune/dialogues/leon-cadeau-genisses.json": 866,
@@ -190,11 +192,13 @@
    "donnees/lieux/aubrune/dialogues/paulin-panier-automne.json": 2296,
    "donnees/lieux/aubrune/dialogues/paulin-recette-duchesse.json": 750,
    "horaires (Léon, Margot, Martial, Paulin)": 1118,
-   "plan.json (objets)": 41106,
+   "donnees/lieux/aubrune/nature.json": 685,
+   "plan.json (objets)": 41311,
    "donnees/lieux/aubrune/quetes/un-soir-de-brume.json": 3592
   },
   "meubles_a_briques": {
-   "aubrune": 397,
+   "a_briques": 397,
+   "a_etat": 260,
    "limite": 400,
    "ferme": {
     "total": 91,
@@ -254,15 +258,15 @@
     }
    }
   },
-  "reste_sous_le_plafond": -131181,
+  "reste_sous_le_plafond": -132215,
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1350 ms (valider 61, composer 50, carte brute 169, assembler 158, mettre en forme 788)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 104 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1428 ms (valider 61, composer 62, carte brute 173, assembler 160, mettre en forme 842)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 115 ms (détail: pnpm coherence aubrune)"
   ]
  },
  "pleine, toutes les étapes": {
   "elements": 138,
-  "total": 143317,
+  "total": 144351,
   "detail": {
    "manifeste des modèles": 3817,
    "donnees/commun/meubles/ardoise-du-troupeau.json": 490,
@@ -358,7 +362,7 @@
    "donnees/commun/ressources/traite-cremeuse.json": 658,
    "donnees/commun/ressources/traite.json": 643,
    "donnees/commun/ressources/trefle.json": 682,
-   "carte.json (objets)": 31272,
+   "carte.json (objets)": 31416,
    "donnees/lieux/aubrune/commerces/cafe-de-la-halte.json": 359,
    "donnees/lieux/aubrune/commerces/cour-des-delmas.json": 57,
    "donnees/lieux/aubrune/dialogues/leon-cadeau-genisses.json": 866,
@@ -385,11 +389,13 @@
    "donnees/lieux/aubrune/dialogues/paulin-recette-duchesse.json": 750,
    "donnees/lieux/aubrune/dialogues/paulin-souvenir-ardoise.json": 463,
    "horaires (Léon, Margot, Martial, Paulin)": 1118,
-   "plan.json (objets)": 41411,
+   "donnees/lieux/aubrune/nature.json": 685,
+   "plan.json (objets)": 41616,
    "donnees/lieux/aubrune/quetes/un-soir-de-brume.json": 3592
   },
   "meubles_a_briques": {
-   "aubrune": 398,
+   "a_briques": 398,
+   "a_etat": 260,
    "limite": 400,
    "ferme": {
     "total": 92,
@@ -450,10 +456,10 @@
     }
    }
   },
-  "reste_sous_le_plafond": -132673,
+  "reste_sous_le_plafond": -133707,
   "fabrication": [
-   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1389 ms (valider 62, composer 50, carte brute 172, assembler 160, mettre en forme 823)",
-   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 112 ms (détail: pnpm coherence aubrune)"
+   "aubrune: 24 fichiers fabriqués, 2 réécrits, 0 erreur(s), en 1390 ms (valider 65, composer 51, carte brute 175, assembler 162, mettre en forme 805)",
+   "cohérence des intérieurs de aubrune: 0 erreur(s), 6 alerte(s), 23 exception(s) acceptée(s), en 117 ms (détail: pnpm coherence aubrune)"
   ]
  }
 }

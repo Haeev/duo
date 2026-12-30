@@ -74,6 +74,17 @@
   {"id": "paulin-brume", "de": 900, "a": 1320, "quoi": "ce soir-là, Paulin au bout des rubans, puis à la cloche"},
   {"id": "martial", "de": 810, "a": 990, "quoi": "Martial assis face à la croix"}
 ],
+"zones_insectes": [
+  {"id": "oseraie", "terrain": "berge", "area": {"x": 251, "y": 141, "w": 14, "h": 3}, "max": 2, "pourquoi": "l'eau et les saules: libellules et gerris"},
+  {"id": "rucher", "terrain": "pre", "area": {"x": 276, "y": 183, "w": 14, "h": 8}, "max": 2, "pourquoi": "l'herbe en fleurs devant les ruches, plus bas que le vol: bourdons et papillons"},
+  {"id": "labour", "terrain": "potager", "area": {"x": 224, "y": 177, "w": 14, "h": 8}, "max": 2, "pourquoi": "les choux et les poireaux: coccinelles et piérides"},
+  {"id": "oree-du-sud", "terrain": "lisiere", "area": {"x": 196, "y": 186, "w": 14, "h": 10}, "max": 2, "pourquoi": "l'herbe contre les arbres: sauterelles, papillons, vers luisants"}
+],
+"chemins": {
+  "noeuds": {"rv1": {"x": 230, "y": 146, "zone": "F"}},
+  "aretes": [{"a": "fe1", "b": "rv1", "classe": "sentier", "nom": "herbe de la rive", "verrou": null, "peint": false}],
+  "pourquoi": "un repère sur la rive de la ferme: sans lui, le jeu rattache ce qui est au bord de l'eau à l'autre berge. Rien n'est peint au sol"
+},
 "appuis": [
   {"nom": "grange", "x": 184, "y": 162, "w": 8, "h": 10}
 ],
@@ -227,7 +238,7 @@
   {"id": "ronces-de-la-rive", "type": "ronces-de-la-ferme", "x": 242.5, "y": 149.5, "rotation": 0, "versions": ["pleine"], "lieu": "rive", "pourquoi": "sur le talus, entre le chemin et l'eau"},
   {"id": "bois-mort-de-la-rive", "type": "branches", "x": 284.5, "y": 150.5, "rotation": 0, "versions": ["pleine"], "lieu": "rive", "pourquoi": "sous l'arbre de la rive"},
   {"id": "bois-mort-du-pre", "type": "branches", "x": 147.5, "y": 153.5, "rotation": 0, "versions": ["pleine"], "lieu": "pre", "pourquoi": "sous les deux arbres du pré"},
-  {"id": "plumes-du-guet", "type": "plumes-de-heron", "x": 226.5, "y": 146.5, "rotation": 0, "versions": ["pleine"], "lieu": "rive", "pourquoi": "sur la rive, là où le héron guette"},
+  {"id": "plumes-du-guet", "type": "plumes-de-heron", "x": 226.5, "y": 142.5, "rotation": 0, "versions": ["pleine"], "lieu": "rive", "pourquoi": "au bord de l'eau, là où le héron guette"},
   {"id": "plumes-du-heron", "type": "plumes-de-heron", "x": 310.5, "y": 150.5, "rotation": 0, "versions": ["pleine"], "lieu": "rive", "pourquoi": "au bord de l'eau, là où il se tient"},
   {"id": "laisse-de-la-rive", "type": "laisse-de-crue", "x": 297.5, "y": 146.5, "rotation": 0, "versions": ["pleine"], "lieu": "rive", "pourquoi": "ce que la crue laisse au creux de la berge"},
   {"id": "ruches-1", "type": "banc-de-ruches", "x": 273.5, "y": 174.5, "rotation": 1, "versions": ["petite", "pleine"], "lieu": "rucher", "pourquoi": "entrées au sud-est, à 15 m du chemin"},
