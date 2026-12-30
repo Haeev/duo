@@ -20,17 +20,21 @@ import { TILE_SETTINGS } from '../src/rendu/lieu/reglages-tuiles.ts';
 
 const PAQUET = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 /** Les heures de la mesure (cahier 12-densite, 1.4), un mardi. */
-const HEURES = [420, 495, 735, 900, 1080, 1155, 1245, 1320] as const;
-const MARDI = 9;
+const HEURES = [420, 495, 735, 900, 1080, 1155, 1245, 1320, 1350] as const;
+const HEURES_DU_DIMANCHE = [600, 900, 1155] as const;
+const [MARDI, DIMANCHE] = [9, 14];
 /** Clients: plusieurs parties, et l'on garde celle qui en assied le moins. */
 const GRAINES = [7, 101, 202] as const;
 const SECONDES_PAR_HEURE = 125;
 /** Recul du trottoir devant la façade où l'on compte la vitrine (m). */
 const RECUL = 0.7;
 
+type Clients = Readonly<Record<string, readonly { x: number; y: number }[]>>;
+
 export interface Vivant {
   readonly vitrines: readonly { id: string; genre: string; x: number; y: number }[];
-  readonly clients: Readonly<Record<string, readonly { x: number; y: number }[]>>;
+  readonly clients: Clients;
+  readonly dimanche: Clients;
 }
 
 const arrondi = (m: number): number => Math.round(m * 10) / 10;
@@ -77,6 +81,7 @@ export async function releverVivant(): Promise<Vivant> {
   );
   const partout = { minX: -1e4, minY: -1e4, maxX: 1e4, maxY: 1e4 };
   const clients: Record<string, { x: number; y: number }[]> = {};
+  const dimanche: typeof clients = {};
   for (const graine of GRAINES) {
     const foule = prepareCrowd(place, graine, SECONDES_PAR_HEURE);
     if (foule === null) throw new Error('lieu sans foule');
@@ -86,17 +91,20 @@ export async function releverVivant(): Promise<Vivant> {
       undefined,
       place.crowd?.terraces,
     );
-    for (const heure of HEURES) {
+    for (const [jour, heure, ou] of [
+      ...HEURES.map((h) => [MARDI, h, clients] as const),
+      ...HEURES_DU_DIMANCHE.map((h) => [DIMANCHE, h, dimanche] as const),
+    ]) {
       const vus: CrowdWalker[] = [];
-      const n = terraceGuests(terrasses, MARDI * 1440 + heure, partout, vus);
+      const n = terraceGuests(terrasses, jour * 1440 + heure, partout, vus);
       const assis = vus
         .slice(0, n)
         .filter((w) => (w.sitting ?? 0) > 0.5)
         .map((w) => ({ x: arrondi(w.x), y: arrondi(w.y) }))
         .sort((a, b) => a.x - b.x || a.y - b.y);
-      const avant = clients[String(heure)];
-      if (avant === undefined || assis.length < avant.length) clients[String(heure)] = assis;
+      const avant = ou[String(heure)];
+      if (avant === undefined || assis.length < avant.length) ou[String(heure)] = assis;
     }
   }
-  return { vitrines, clients };
+  return { vitrines, clients, dimanche };
 }

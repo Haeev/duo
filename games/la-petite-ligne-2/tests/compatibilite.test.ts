@@ -1,6 +1,6 @@
 // Compatibilité des deux jeux et messages refusés (ADR 0006, MA2 de la revue du 2026-11-11).
 import { startLocalDuo, type LocalDuo } from '@duo/sdk-dev';
-import type { Net } from '@duo/sdk';
+import type { Net, SaveSnapshot } from '@duo/sdk';
 import * as v from 'valibot';
 import { describe, expect, it } from 'vitest';
 import manifest from '../duo-game.json';
@@ -151,6 +151,36 @@ describe('vérification à la jonction', () => {
       expect(hostAlerts.map((alert) => alert.text)).toEqual([
         COMPAT_TEXTS.peerOlder.replaceAll('{nom}', 'Sacha'),
       ]);
+      host.dispose();
+      guest.dispose();
+    } finally {
+      duo.dispose();
+    }
+  });
+
+  it('l’hôte arrêté n’enregistre plus rien, même à la demande de Duo (GT05)', async () => {
+    const duo = await pair();
+    try {
+      const game = duo.hostGame;
+      if (game.role !== 'host') throw new Error('hôte attendu');
+      const provided: (() => SaveSnapshot | null)[] = [];
+      const saves = Object.create(game.saves, {
+        provide: { value: (provider: () => SaveSnapshot | null) => provided.push(provider) },
+      }) as typeof game.saves;
+      const hostGame = Object.create(game, { saves: { value: saves } }) as typeof game;
+      const host = createSession({ duo: hostGame, content });
+      const guest = createSession({
+        duo: duo.guestGame,
+        content,
+        hello: { ...HELLO, version: '0.1.0' },
+      });
+      // Avant l'arrêt, il enregistre.
+      expect(provided[0]?.()).not.toBeNull();
+      for (let i = 0; i < 60 && !host.blocked(); i++) await play([host, guest], 1);
+      expect(host.blocked()).toBe(true);
+      // Toutes les 300 s, à la pause et à la sortie: c'est Duo qui demande.
+      expect(provided[0]?.()).toBeNull();
+      expect(await host.saveNow()).toBe('refused');
       host.dispose();
       guest.dispose();
     } finally {

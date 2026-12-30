@@ -21,6 +21,9 @@ Durci en version 4:
 - un grand vide sans décision écrite, ou une décision qui ne tombe plus dans aucun vide;
 - (version 5) une chose que l'on n'atteint pas à pied, un objet dans l'ouverture ou devant une stalle, un portillon hors
   de l'axe, un identifiant en double, un meuble solide dont la récolte disparaît;
+- (version 8) des laitières qui arrivent après l'ouverture de la traite, ou passent la barrière fermée (`marche_ferme.py`);
+  une décision qui cite un objet hors de son vide, ou dit « rien n'y mène » au bord d'un chemin; la ferme sans Delmas à
+  l'heure de la tournée;
 - (version 7) un poste d'habitant sur un chemin ou contre un soin; une raison d'être fausse (ombre, piquet sans clôture, pan
   isolé); un fumier près d'un point d'eau ou au vent de lui; plus de 1,6 m libre au bout du vantail ouvert; un trajet hors
   du chemin; un indice de l'ardoise qu'une bête porte déjà;
@@ -35,6 +38,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.dont_write_bytecode = True
+import marche_ferme  # noqa: E402
 import mesurer_ferme as MF  # noqa: E402
 
 if len(sys.argv) > 1:
@@ -130,6 +134,9 @@ def pre_ferme(version, els):
     libres = [e for e in els if e['type'] in BETES and not e.get('piquet') and dedans[math.floor(e['y']), math.floor(e['x'])]]
     for s in MF.SAISONS:
         passages = [m for m in QUARTS for e in libres if MF.present(e, s, m) != MF.present(e, s, (m - 15) % 1440)]
+        table = {h['id']: h for h in F['horaires']}
+        for d, a in ((table['pre']['a'], table['pre']['a'] + marche_ferme.marche(F)['derniere_a_la_barriere_min']), (table['etable']['a'], table['pre']['de'])):
+            passages += [m for m in QUARTS if d <= m <= a]  # elles marchent, Paulin ou le duo avec elles
         for m in QUARTS:
             f, o = MF.present(ferme, s, m), MF.present(ouverte, s, m)
             pres = min((min(abs(m - q), 1440 - abs(m - q)) for q in passages), default=9999)
@@ -147,9 +154,9 @@ def pre_ferme(version, els):
 
 
 def mufle(e):
-    """Le bout du nez: une bête a la tête à l'ouest à la rotation 0."""
-    l = 1.25 if MF.modele(e['type'])[0][0] == 3 else 0.95
-    dx, dy = ((-1, 0), (0, 1), (1, 0), (0, -1))[e['rotation']]
+    """Le bout du nez: une bête regarde le sud à la rotation 0, comme une façade."""
+    l = 1.32 if MF.modele(e['type'])[0][1] == 3 else 1.0
+    dx, dy = ((0, 1), (1, 0), (0, -1), (-1, 0))[e['rotation']]
     return e['x'] + dx * l, e['y'] + dy * l
 
 
@@ -174,7 +181,7 @@ def betes(version, els):
             if sous:
                 minute = next(m for m in QUARTS if MF.present(e, 'winter', m))
                 sol, b = MF.libre(version, 'winter', minute), rect(e)
-                if e['rotation'] % 2:
+                if e['rotation'] % 2 == 0:
                     flancs = [[(math.floor(x), y) for y in range(round(b[1]), round(b[3]))] for x in (b[0] - 0.5, b[2] + 0.5)]
                 else:
                     flancs = [[(x, math.floor(y)) for x in range(round(b[0]), round(b[2]))] for y in (b[1] - 0.5, b[3] + 0.5)]
@@ -285,7 +292,7 @@ def heures(version):
         faute(version, 'une heure hors de la table')
     fiches = MF.MV.lire(MF.ICI, 'fiches.json')
     for qui, lignes in fiches['horaires'].items():
-        for s in lignes.get('brume', []) + lignes['par']:
+        for s in lignes.get('brume', []) + lignes['par'] + [x for x in lignes.get('soir', {}).get('par', []) if x['at'].get('point') != 'pl']:
             if not any((h['de'], h['a']) == (s['from'], s['to']) and h['id'].startswith(qui) for h in F['horaires']):
                 faute(version, "%s: %d h %02d n'est pas dans la table" % (qui, s['from'] // 60, s['from'] % 60))
 
@@ -295,12 +302,42 @@ def vides(version):
     for g in r:
         if g['m2'] >= 100 and not g['decision']:
             faute(version, 'un vide de %d m² autour de (%d ; %d), sans décision écrite' % (g['m2'], *g['centre']))
+    for g in r:
+        d = next((d for d in F['vides'] if d['nom'] == g['nom']), {})
+        par = {e['id']: e for e in MF.elements(version)}
+        for i in d.get('cite', []):
+            e, b = par.get(i), g['boite']
+            if e is None or not (b[0] <= e['x'] <= b[2] and b[1] <= e['y'] <= b[3]):
+                faute(version, 'la décision « %s » cite %s, qui n\'est pas dans ce vide' % (g['nom'], i))
+        if d and g['au_chemin'] < 1.5 and any(m in d['decision'] for m in ('aucun chemin', "rien n'y mène")):
+            faute(version, 'la décision « %s » dit que rien n\'y mène, à %.1f m d\'un chemin' % (g['nom'], g['au_chemin']))
     for d in F['vides']:
         if version in d['tranches'] and d['nom'] not in [g['nom'] for g in r]:
             faute(version, 'la décision « %s » ne tombe dans aucun des cinq plus grands vides' % d['nom'])
 
 
 SOLEIL = ((390, 80, 14), (540, 115, 36), (780, 180, 58), (1020, 245, 32), (1170, 280, 12))  # src/rendu/reglages.ts: minute, azimut, hauteur
+
+
+def tournee(version):
+    """La marche tient dans l'horaire, et les Delmas sont là quand le duo y est."""
+    m, h = marche_ferme.marche(F), {x['id']: x for x in F['horaires']}
+    depart = h['pre']['a']
+    premiere = min(b['stalle'] for b in m['betes']) * 60 / 125
+    if depart + premiere > h['etable']['de'] or depart + m['minutes_de_jeu'] > h['etable']['de'] + 5:
+        faute(version, "les vaches ne sont pas à leur stalle quand la traite s'ouvre")
+    p = h['passage-du-soir']
+    if p['de'] > depart or p['a'] < depart + m['derniere_a_la_barriere_min']:
+        faute(version, 'la barrière est fermée quand les vaches y arrivent')
+    if h['etable']['a'] + m['matin_secondes'] * 60 / 125 > h['pre']['de']:
+        faute(version, 'le matin, elles ne sont pas encore au pré quand on les y nourrit')
+    fiches = MF.MV.lire(MF.ICI, 'fiches.json')
+    points = {q['id']: q for q in fiches['points']}
+    for qui, l in fiches['horaires'].items():
+        lignes = l['par'] + l.get('soir', {}).get('par', [])
+        la = [x for x in lignes if x['from'] <= depart < x['to'] and ('seat' in x['at'] or x['at']['point'] in points)]
+        if not any('seat' in x['at'] or points[x['at']['point']]['x'] < MF.EST for x in la):
+            faute(version, "%s n'est pas sur le chemin du duo à l'heure de la tournée" % qui)
 
 
 def soleil(version, els):
@@ -554,6 +591,7 @@ for v in (1, 2, 3):
     passages(v, LISTE)
     vides(v)
     soleil(v, LISTE)
+    tournee(v)
     chemins_et_soins(v, LISTE)
     a_pied(v, LISTE)
     recoltes(v, LISTE)

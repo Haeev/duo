@@ -32,24 +32,34 @@ export const REGLAGES = {
     relais: 2,
     /** Un passant gêne la file s'il en traverse l'axe à moins de tant de mètres. */
     portee: 1.3,
+    /**
+     * Un joueur arrêté jusqu'à tant de mètres après la sortie compte aussi: elle attend dehors, au
+     * lieu de s'arrêter la queue dans le carrefour.
+     */
+    aval: 4,
   },
   /** Le temps d'arrêt se règle sur la voiture de devant, entre ces parts du temps prévu. */
   arret: { court: 0.5, long: 2, ecart: 0.6 },
   /**
    * Un seul compte par voiture, tous joueurs confondus. `repart`: elle sonne, attend `annonce`, puis
-   * avance: `approche` tant que le joueur est loin, `pas` quand elle le touche. Le compte s'efface
-   * quand elle a roulé `oubli` mètres sans personne devant, ou à un arrêt. Déjà sur un passage, elle
-   * n'attend que `surPassage`: la foule est au bord. Le temps déjà passé à
-   * l'arrêt, quelle qu'en soit la cause, compte; le joueur garde `preavis` et un coup de sonnette.
+   * avance: à son allure tant que le joueur est à plus de `loin` mètres, à `approche` ensuite, à `pas`
+   * quand elle le touche (cinq fois moins vite qu'un joueur qui court: on glisse, on n'est pas
+   * renversé). Le compte s'efface quand elle a roulé `oubli` mètres sans personne devant, ou à un
+   * arrêt; jamais au milieu d'un bloc qu'elle a pris en poussant. Déjà sur un passage, elle n'attend
+   * que `surPassage`: la foule est au bord. Le temps passé à l'arrêt, quelle qu'en soit la cause,
+   * compte, même quand le joueur s'écarte un instant; il garde `preavis` et un coup de sonnette, sauf
+   * devant une voiture qui attend depuis plus de `tour` secondes. Passé `tour`, elle garde aussi son
+   * tour au carrefour.
    */
   patience: {
     parle: 5,
-    repart: 12,
+    repart: 10,
     surPassage: 8,
     annonce: 0.5,
     approche: 1.5,
+    loin: 4,
     preavis: 4,
-    pas: 0.4,
+    pas: 0.6,
     pousse: 0.5,
     oubli: 4,
     tour: 20,

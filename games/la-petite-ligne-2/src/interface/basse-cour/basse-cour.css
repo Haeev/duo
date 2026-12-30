@@ -2,6 +2,8 @@
 .lpl-ui .lpl-coop {
   position: absolute;
   inset: 0;
+  /* `cqw`, `cqh`: la place vraie en grande taille d'interface, que `vw` ignore. */
+  container-type: size;
   z-index: 40;
   overflow: hidden;
   pointer-events: auto;
@@ -12,8 +14,8 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: max(100vw, 177.86vh);
-  height: max(56.22vw, 100vh);
+  width: max(100cqw, 177.86cqh);
+  height: max(56.22cqw, 100cqh);
   transform: translate(-50%, -50%);
   animation: lpl-coop-in var(--d-scene, 600ms) var(--ease, ease-out) both;
 }
