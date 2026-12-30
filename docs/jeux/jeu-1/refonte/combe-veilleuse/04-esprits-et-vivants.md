@@ -7,7 +7,7 @@ Quinze esprits, neuf vivants qui reviennent, Émile, plus le Contrôleur et douz
 ## 0. Règles communes aux esprits
 
 - **Âge**: l'âge où ils se montrent (la forme qu'ils portent). « Au terminus depuis »: l'année où ils y sont arrivés (jamais « mort », toujours « arrivé »). Tous sont arrivés **après la fermeture du 14 octobre 1987** (un esprit qui part en voyage avant cette date prend le 5 h 12).
-- **Chronologie du bruit** (référence pour 03, 05 et 07). Le 14 octobre 1987, la ligne ferme; Aglaé arrive la nuit même, seule: le bruit commence par une dame qui réclame du thé sur le quai. Les autres arrivent un à un (tableau de la section 1): Oscar en 1990; Titouan, Mélie et Clothilde en janvier 1991, Théophile à l'hiver 1991, Gilberte à la fin de 1991; Barthélemy en 1993, Amédée en 1995, Zénaïde en 1996, Aurèle en 1999, Joseph en 2001, Célestin et Léontine en 2003, Gaétan en 2006. **Les plaintes de bruit s'étalent de 1987 à 2004 et grossissent à chaque arrivée** (« une de plus à chaque arrivée »): 31 plaintes en tout, une par famille partie, la dernière en 2004. Gilberte, encore vivante, signe en septembre 1991 le rapport de salubrité (« le village inhabitable la nuit »), qui compte les neuf plaintes reçues depuis 1987. Aucune phrase ne met en 1987 un village bruyant ni une vague de plaintes: en 1987, il n'y a qu'une voix et les premiers départs. « Trente ans » n'appartient qu'à Aglaé et aux phrases collectives (« trente ans de retard », le 5 h 12); chaque autre esprit compte depuis son arrivée.
+- **Chronologie du bruit** (référence pour 03, 05 et 07). Le 14 octobre 1987, la ligne ferme; Aglaé arrive la nuit même, seule: le bruit commence par une dame qui réclame du thé sur le quai. Les autres arrivent un à un (tableau de la section 1): Oscar en 1990; Titouan, Mélie et Clothilde en novembre 1990, Théophile à l'hiver 1991, Gilberte à la fin de 1991; Barthélemy en 1993, Amédée en 1995, Zénaïde en 1996, Aurèle en 1999, Joseph en 2001, Célestin et Léontine en 2003, Gaétan en 2006. **Les plaintes de bruit s'étalent de 1987 à 2004 et grossissent à chaque arrivée** (« une de plus à chaque arrivée »): 31 plaintes en tout, une par famille partie, la dernière en 2004. Gilberte, encore vivante, signe en septembre 1991 le rapport de salubrité (« le village inhabitable la nuit »), qui compte les neuf plaintes reçues depuis 1987. Aucune phrase ne met en 1987 un village bruyant ni une vague de plaintes: en 1987, il n'y a qu'une voix et les premiers départs. « Trente ans » n'appartient qu'à Aglaé et aux phrases collectives (« trente ans de retard », le 5 h 12); chaque autre esprit compte depuis son arrivée.
 - **Pourquoi ils sont là.** Selon la vieille coutume de la ligne, « ceux qui partent » se rendent au terminus pour le 5 h 12. Depuis 1987, l'autorail ne s'arrête plus: ils attendent. Certains viennent de Combe, d'autres de villages de la ligne.
 - **Apparence**: aplats plats vert d'eau pâle, contour d'encre `#10181A`, une pièce signature visible, une expression lisible (onomatopée au-dessus de la tête). Ils ne projettent aucune ombre; leurs pas ne font pas de bruit; leurs voix sont un babil d'instrument.
 - **Voix**: classe de babil d'Aubrune (low, bouncy, grumpy, soft, medium, shy, bright, high) plus un instrument propre.
@@ -32,9 +32,9 @@ Quinze esprits, neuf vivants qui reviennent, Émile, plus le Contrôleur et douz
 | 7 | Barthélemy Gouin | 60 | 1993 | veilleur de nuit | Grand-Rue | allumer encore | carillon, soft |
 | 8 | Gilberte Maury | 69 | 1991 | docteure | Grand-Rue et Bains | l'ordonnance qui endort | verrillon, medium |
 | 9 | Gaétan Roche | 55 | 2006 | contremaître d'ardoisière | Écailles | la dernière fente | contrebasse, low |
-| 10 | Titouan | 9 | 1991 | élève | Écailles | un cache-cache sans « trouvé » | ocarina, high |
-| 11 | Mélie | 7 | 1991 | élève | Écailles | idem | kazoo, high |
-| 12 | Clothilde Rey | 77 | 1991 | institutrice | Tilleuls | la dictée et l'appel | harmonium, medium |
+| 10 | Titouan | 9 | 1990 | élève | Écailles | un cache-cache sans « trouvé » | ocarina, high |
+| 11 | Mélie | 7 | 1990 | élève | Écailles | idem | kazoo, high |
+| 12 | Clothilde Rey | 77 | 1990 | institutrice | Tilleuls | la dictée et l'appel | harmonium, medium |
 | 13 | Amédée Clairet | 70 | 1995 | chef de la Lyre de Combe | Tilleuls | le dernier bal | cornet à pistons, bouncy |
 | 14 | Joseph Barral | 82 | 2001 | valseur, accordéoniste | Tilleuls | le dernier pas | accordéon, bouncy |
 | 15 | Léontine Barral | 79 | 2003 | couturière | Tilleuls | idem | violon, bright |
@@ -228,7 +228,7 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
   2. « Je sais où est tout le monde. Je triche pas: je sais, c'est tout. »
   3. « Si on est trouvés, on doit partir. Alors je me cache bien. »
 - **Où et quand**: kiosque L1 de 20 h 30 à 22 h; cachettes des quatre quartiers de 22 h à 5 h (jouer 02, mécanique 3).
-- **Ce qui le retient** (avec Mélie): le cache-cache d'un après-midi de janvier 1991: le chercheur n'a jamais dit « trouvé » (il est parti avant). Ils attendent toujours.
+- **Ce qui le retient** (avec Mélie): le cache-cache d'un après-midi de novembre 1990: le chercheur n'a jamais dit « trouvé » (il est parti avant). Ils attendent toujours.
 - **Ce qui l'apaise**: **être trouvé pour de bon** par le chercheur (Roland, qui a 38 ans), qui dit enfin « trouvé! » en leur tendant la main; apprendre qu'**être trouvé n'est pas partir**.
 - **Choix**: ils veulent **rester** quelque temps (Paul, un camarade vivant, arrive); ils montent plus tard, ensemble, au 5 h 12 qu'ils choisissent.
 - **Secrets**: *2 cœurs*: « Si on est trouvés, on doit partir. Alors je triche. » *4 cœurs*: « Mélie, elle veut partir. Elle entend le train. Je lui dis qu'on joue encore. »
@@ -239,7 +239,7 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
 
 ### 2.11 Mélie
 
-- **Âge**: 7 ans. **Au terminus depuis**: 1991. **Ce qu'elle était**: la plus petite de la classe, sœur de Titouan.
+- **Âge**: 7 ans. **Au terminus depuis**: 1990. **Ce qu'elle était**: la plus petite de la classe, sœur de Titouan.
 - **Caractère**: curieuse, sérieuse, pose des « pourquoi » à chaque phrase, **compte avec des sauts** (« 1, 2, 3, 17, 18, 20 »), voit à travers les mensonges des adultes.
 - **Voix**: kazoo (high). Un petit zézaiement musical.
 - **Répliques types**:
@@ -256,7 +256,7 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
 
 ### 2.12 Clothilde Rey, institutrice
 
-- **Âge**: 77 ans. **Au terminus depuis**: 1991, avec ses deux derniers élèves. **Ce qu'elle était**: institutrice de la classe unique de Combe de 1966 à 1991.
+- **Âge**: 77 ans. **Au terminus depuis**: 1990, avec ses deux derniers élèves. **Ce qu'elle était**: institutrice de la classe unique de Combe de 1966 à 1990.
 - **Caractère**: stricte, exacte, aime les phrases bien construites, **corrige tout le monde**, y compris le texte du jeu (« On ne dit pas "on y va", on dit "nous partons". Point. »). Sous la règle, très tendre.
 - **Voix**: harmonium (medium). Accords tenus, très « maîtresse d'école ».
 - **Répliques types**:
@@ -264,7 +264,7 @@ Résultat: avant le premier départ, chaque quartier est à 2 ou moins, et tout 
   2. « Vous avez dit "je pense que": on pense toujours que. Dites simplement ce que vous pensez. »
   3. « Présent. Absent. Présent. Il me manque quelqu'un. Il me manque toujours quelqu'un. »
 - **Où et quand**: école L5 de 20 h 30 à 1 h (leçon aux enfants); jardin des tilleuls de 1 h à 5 h.
-- **Ce qui la retient**: la dictée du 8 janvier 1991, **interrompue**; l'appel de classe qui n'a pas de bouclage; elle se sent responsable de ses deux élèves.
+- **Ce qui la retient**: la dictée du 27 novembre 1990, **interrompue**; l'appel de classe qui n'a pas de bouclage; elle se sent responsable de ses deux élèves.
 - **Ce qui l'apaise**: finir la dictée (la phrase inachevée: « Demain, le train... » complétée avec les enfants) et **remettre sa craie** à une nouvelle institutrice (Margaux, vivante).
 - **Secrets**: *2 cœurs*: « Je me trompe exprès dans mes dictées. Pour que les enfants aient raison contre la maîtresse. Il n'y a pas de meilleur apprentissage. » *4 cœurs*: « Je n'ai pas eu d'enfants. Mon registre d'appel est ma seule généalogie. »
 - **Liens**: Titouan et Mélie, Gilberte (dominos), Hugo (ancien élève), Margaux (petite-nièce).
@@ -343,7 +343,7 @@ Le reste: ils vivent à **Pied-de-Combe** (hameau à 5 km). Ils ne perçoivent n
 |---|---|---|---|---|---|---|---|
 | V1 | Jacqueline Mercier | 63 | couturière retraitée | fille de Théophile | `combe.sifflet.bureau` (la fumée du bureau T3) | `la-lecture`, Veillée n° 7 | buffet et thé, halle T2 (Terminus) |
 | V2 | Perrine Calvet | 36 | cuisinière en brasserie | petite-fille de Zénaïde | `combe.recette.fondue` (la fumée de l'auberge) | `la-recette-de-perrine`, Veillée n° 3; `l-assiette-vide` | auberge G2 (Grand-Rue) |
-| V3 | Roland Gouin | 38 | électricien, chasseur de lumières | fils de Barthélemy; **le chercheur de 1991** | `combe.cachecache.classe` (la dictée finie) | `le-chercheur`; `la-grande-cachette`, Veillée n° 8 | allumeur, poste G3 (Grand-Rue) |
+| V3 | Roland Gouin | 38 | électricien, chasseur de lumières | fils de Barthélemy; **le chercheur de 1990** | `combe.cachecache.classe` (la dictée finie) | `le-chercheur`; `la-grande-cachette`, Veillée n° 8 | allumeur, poste G3 (Grand-Rue) |
 | V4 | Hugo Roche | 44 | ardoisier, ferronnier | fils de Gaétan | `combe.fente.forge` (le son de la forge) | `bien-fendu`, Veillée n° 4 | carreau E1, forge E4 (Écailles) |
 | V5 | Félicie Clairet | 52 | professeure de musique | fille d'Amédée | `combe.bal.partitions` (la musique du kiosque); étape d'accueil `felicie` (nouvelle, 06) | `le-bal`; `la-baguette-baissee`, Veillée n° 5 | salle des Tilleuls L2 (Tilleuls) |
 | V6 | Fabrice Barral | 55 | brocanteur | fils de Joseph et Léontine | `combe.bal.salon` (la lumière chez ses parents) | `la-baguette-baissee`, Veillée n° 6 | brocante L6 (Tilleuls) |
@@ -373,12 +373,12 @@ Le reste: ils vivent à **Pied-de-Combe** (hameau à 5 km). Ils ne perçoivent n
 - **Secret**: elle a écrit **une recette de fondue** pour sa grand-mère, qu'elle n'a jamais osé lui envoyer; elle contient le même croûton que celle de Zénaïde.
 - **Aubrune**: Odette et Colette (grande soupe: elles viendront à la Grande Veillée).
 
-### 3.3 V3 Roland Gouin, 38 ans (fils de Barthélemy, le chercheur de 1991)
+### 3.3 V3 Roland Gouin, 38 ans (fils de Barthélemy, le chercheur de 1990)
 
-- **Ce qu'il était**: électricien; enfant, c'est lui qui **comptait** pendant le cache-cache de janvier 1991 et qui n'a jamais dit « trouvé » (sa famille est partie le lendemain).
+- **Ce qu'il était**: électricien; enfant, c'est lui qui **comptait** pendant le cache-cache de novembre 1990 et qui n'a jamais dit « trouvé » (sa famille est partie le lendemain).
 - **Caractère**: rêveur, un peu penaud, rit quand il est gêné, aime les ampoules. Parle bas.
 - **Voix**: voix douce. **Babil**: ukulélé (soft).
-- **Répliques**: « Je comptais jusqu'à vingt. J'étais à dix-neuf. Depuis vingt-six ans. » « Mon père allumait les veilleuses. Je les éteignais en passant. Je suis désolé. » « Je me souviens d'un rire derrière une porte. »
+- **Répliques**: « Je comptais jusqu'à vingt. J'étais à dix-neuf. Depuis vingt-sept ans. » « Mon père allumait les veilleuses. Je les éteignais en passant. Je suis désolé. » « Je me souviens d'un rire derrière une porte. »
 - **Revient**: la lumière des veilleuses.
 - **Secret**: il a gardé une bille de verre, celle de Titouan, qui lui est restée dans la poche.
 - **Aubrune**: aucun.
