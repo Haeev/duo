@@ -176,7 +176,7 @@ describe('après, ce qui est perdu (EL02, EL06, EM01)', () => {
     run(20_000);
     expect(seen).toHaveLength(1);
     expect(seen[0]).toMatch(said);
-    expect(seen[0]).toContain('rendez-vous l’an prochain, le 13 de l’hiver (jour 111), à 10 h');
+    expect(seen[0]).toContain('rendez-vous l’an prochain, le 13 de l’hiver, à 10 h');
   });
 
   it('la clôture passe à 22 h sans eux: son avis, une fois', () => {
