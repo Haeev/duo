@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "combe-poulailler-fouille",
+  "name": "Poulailler fouillé",
+  "model": "poulailler",
+  "pourquoi": "Le poulailler vide une fois fouillé: aucune brique, il n'y a plus rien à y faire. Le poulailler d'Aubrune ouvrirait l'écran de la basse-cour.",
+  "size": {
+    "w": 3,
+    "h": 2
+  },
+  "solid": true,
+  "placeable": false,
+  "series": "combe",
+  "bricks": [],
+  "placement": {
+    "family": "exterieur"
+  }
+}

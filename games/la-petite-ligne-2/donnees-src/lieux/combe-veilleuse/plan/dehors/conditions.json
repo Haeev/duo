@@ -28,6 +28,10 @@
   "veilleuse-22-eteinte": {"pourquoi": "la nuit, Combe est noire: cette veilleuse attend qu'on l'allume", "when": [{"type": "not", "condition": {"type": "harvested", "objects": ["veilleuse-22"]}}]},
   "veilleuse-22-allumee": {"pourquoi": "allumée d'un geste, elle brûle jusqu'à l'aube; l'activité des veilleuses reprendra cette condition", "when": [{"type": "harvested", "objects": ["veilleuse-22"]}]},
   "veilleuse-24-eteinte": {"pourquoi": "la nuit, Combe est noire: cette veilleuse attend qu'on l'allume", "when": [{"type": "not", "condition": {"type": "harvested", "objects": ["veilleuse-24"]}}]},
-  "veilleuse-24-allumee": {"pourquoi": "allumée d'un geste, elle brûle jusqu'à l'aube; l'activité des veilleuses reprendra cette condition", "when": [{"type": "harvested", "objects": ["veilleuse-24"]}]}
+  "veilleuse-24-allumee": {"pourquoi": "allumée d'un geste, elle brûle jusqu'à l'aube; l'activité des veilleuses reprendra cette condition", "when": [{"type": "harvested", "objects": ["veilleuse-24"]}]},
+  "esca-malle-pleine": {"pourquoi": "la malle tombée: tant que personne ne l'a fouillé", "when": [{"type": "not", "condition": {"type": "harvested", "objects": ["esca-malle"]}}]},
+  "esca-malle-fouillee": {"pourquoi": "la malle tombée, déjà fouillé: le même objet reste en place, vide, pour toujours", "when": [{"type": "harvested", "objects": ["esca-malle"]}]},
+  "sentier-poulailler-pleine": {"pourquoi": "le poulailler vide: tant que personne ne l'a fouillé", "when": [{"type": "not", "condition": {"type": "harvested", "objects": ["sentier-poulailler"]}}]},
+  "sentier-poulailler-fouillee": {"pourquoi": "le poulailler vide, déjà fouillé: le même objet reste en place, vide, pour toujours", "when": [{"type": "harvested", "objects": ["sentier-poulailler"]}]}
  }
 }

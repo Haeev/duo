@@ -55,6 +55,7 @@
   {"id": "trouee-buches", "type": "tas-de-bois", "x": 98.5, "y": 164.5, "rotation": 0, "pourquoi": "les bûches du brasero, au pied du mur, à portée de qui s'asseyait: il en restait quand la rue s'est vidée", "acte": 1},
   {"id": "cabine-bois", "type": "tas-de-bois", "x": 39.5, "y": 196.5, "rotation": 0, "pourquoi": "le bois du poêle de la cabine, à deux pas des rails d'où on le déchargeait", "acte": 1},
   {"id": "quai-malle", "type": "malle-de-voyage", "x": 57.5, "y": 210.5, "rotation": 2, "pourquoi": "une malle de curiste jamais réclamée: Émile la laisse où le dernier train l'a posée", "acte": 1},
+  {"id": "esca-malle-vide", "type": "malle-de-voyage", "x": 34.5, "y": 183.5, "rotation": 0, "pourquoi": "la même malle, une fois fouillée: elle reste là, vide", "acte": 1, "quand": "esca-malle-fouillee"},
   {"id": "quai-caisse", "type": "caisse", "x": 61.5, "y": 210.5, "rotation": 2, "pourquoi": "une caisse d'expédition étiquetée pour un train qui n'est pas venu, au pied de la descente", "acte": 1},
   {"id": "potager-caisse", "type": "caisse", "x": 78.5, "y": 188.5, "rotation": 0, "pourquoi": "la caisse des légumes de la gare", "acte": 1},
   {"id": "cour-caisse", "type": "caisse", "x": 23.5, "y": 218.5, "rotation": 0, "pourquoi": "les papiers du bureau, mis en caisse et laissés à la porte", "acte": 1},
@@ -456,8 +457,9 @@
   {"id": "veilleuse-20", "type": "combe-veilleuse-eteinte", "x": 132.5, "y": 149.5, "rotation": 0, "pourquoi": "veilleuse sur poteau au bord amont de la rue: du côté aval, le toit des maisons la cacherait; à l'angle est du dispensaire, avant le pied de l'escalier: loin de sa porte et de son banc", "acte": 1, "quand": "veilleuse-20-eteinte"},
   {"id": "veilleuse-22", "type": "combe-veilleuse-eteinte", "x": 137.5, "y": 149.5, "rotation": 0, "pourquoi": "veilleuse sur poteau au bord amont de la rue: du côté aval, le toit des maisons la cacherait; au pignon de la fruitière, à 2 m du pas de huit mètres pour laisser libre le bas de l'escalier B à venir", "acte": 1, "quand": "veilleuse-22-eteinte"},
   {"id": "veilleuse-24", "type": "combe-veilleuse-eteinte", "x": 146.5, "y": 149.5, "rotation": 0, "pourquoi": "veilleuse sur poteau au bord amont de la rue: du côté aval, le toit des maisons la cacherait; passé l'angle de la fruitière: ni devant la vitrine ni devant l'enseigne", "acte": 1, "quand": "veilleuse-24-eteinte"},
-  {"id": "sentier-poulailler", "type": "combe-poulailler-vide", "x": 54.5, "y": 186, "rotation": 0, "pourquoi": "face au sentier, d'où l'on apportait le grain; vide depuis que les gens sont partis avec leurs bêtes", "acte": 1},
-  {"id": "esca-malle", "type": "combe-malle-du-depart", "x": 34.5, "y": 183.5, "rotation": 0, "pourquoi": "au pied du talus, sous la placette: elle a dévalé un jour de départ, et personne n'est redescendu la chercher", "acte": 1},
+  {"id": "sentier-poulailler", "type": "combe-poulailler-vide", "x": 54.5, "y": 186, "rotation": 0, "pourquoi": "face au sentier, d'où l'on apportait le grain; vide depuis que les gens sont partis avec leurs bêtes", "acte": 1, "quand": "sentier-poulailler-pleine"},
+  {"id": "esca-malle", "type": "combe-malle-du-depart", "x": 34.5, "y": 183.5, "rotation": 0, "pourquoi": "au pied du talus, sous la placette: elle a dévalé un jour de départ, et personne n'est redescendu la chercher", "acte": 1, "quand": "esca-malle-pleine"},
+  {"id": "sentier-poulailler-fouille", "type": "combe-poulailler-fouille", "x": 54.5, "y": 186, "rotation": 0, "pourquoi": "le même poulailler, une fois fouillé: il n'y a plus rien", "acte": 1, "quand": "sentier-poulailler-fouillee"},
   {"id": "banc-de-la-trouee", "type": "banc", "x": 101.5, "y": 163.5, "rotation": 0, "pourquoi": "il regarde la combe par la trouée d'une maison tombée il y a longtemps", "acte": 1}
  ]
 }
