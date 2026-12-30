@@ -344,7 +344,29 @@ describe('un avis qui échoue n’arrête jamais les sauvegardes (JC01, JC04)', 
     trigger.dispose();
   });
 
-  it('le bandeau de l’hôte casse: l’invité apprend quand même la nouvelle', () => {
+  it('le bandeau de l’hôte casse: l’échec d’écriture se dit quand même à l’invité', async () => {
+    const store = createMemoryStore();
+    store.write = () => Promise.reject(new Error('disque plein'));
+    const duo = await startLocalDuo<GameAction>({ manifest, seed: 5, store });
+    try {
+      const host = createSession({ duo: facingOldDuo(hostOf(duo)), content });
+      const guest = createSession({ duo: duo.guestGame, content });
+      host.onAlert(boom);
+      const heard: string[] = [];
+      guest.onAlert((alert) => heard.push(alert.text));
+      await duo.start();
+      await host.saveNow();
+      await vi.waitFor(() => {
+        expect(heard).toEqual([expect.stringContaining('chez l’hôte')]);
+      });
+      host.dispose();
+      guest.dispose();
+    } finally {
+      duo.dispose();
+    }
+  });
+
+  it('le bandeau de l’hôte casse: les autres avis passent aussi', () => {
     const link = createVirtualLink({ latencyMs: 0, jitterMs: 0, lossPercent: 0 }, 1, () => 0);
     const read: string[] = [];
     createSaveNotice(link.guest, (message) => read.push(message.kind));
