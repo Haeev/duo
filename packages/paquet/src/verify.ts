@@ -6,7 +6,7 @@
 // utilisable que si le résultat est `ok` (l'appelant supprime sinon).
 import { createHash } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
-import { mkdir, stat } from 'node:fs/promises';
+import { mkdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { Transform, Writable, type Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -54,6 +54,10 @@ export interface VerifyOptions {
   readonly checkManifest?: (raw: unknown) => ManifestCheck;
   /** Dossier (vide ou absent) où écrire les fichiers pendant leur contrôle. */
   readonly extractTo?: string;
+  /** Patience devant chaque fichier tenu par un autre programme; aucune par défaut. */
+  readonly patienceMs?: number;
+  /** Au-delà, sans un octet de plus, le disque est dit muet (`ESTALL`); jamais par défaut. */
+  readonly stallMs?: number;
 }
 
 export type VerifyResult =
@@ -86,19 +90,21 @@ class PackageError extends Error {
   }
 }
 
-/** Code d'une erreur du système; `undefined` pour un zip mal formé, ou une archive qui n'existe pas. */
-function systemCode(error: unknown): string | undefined {
+/**
+ * Code d'une erreur du système; `undefined` pour un zip mal formé, ou une archive qui n'existe pas.
+ * `UNKNOWN`: ce que Node rend sous Windows pour une erreur qu'il ne sait pas traduire.
+ */
+function systemCode(error: unknown, absent = false): string | undefined {
   if (typeof error !== 'object' || error === null || !('code' in error)) return undefined;
   const { code } = error;
-  return typeof code === 'string' && /^E(?!RR_)[A-Z0-9]+$/.test(code) && code !== 'ENOENT'
-    ? code
-    : undefined;
+  if (typeof code !== 'string' || (code === 'ENOENT' && !absent)) return undefined;
+  return code === 'UNKNOWN' || /^E(?!RR_)[A-Z0-9]+$/.test(code) ? code : undefined;
 }
 
 /** Une erreur du système n'accuse pas le paquet. */
-function failReading(error: unknown, prefix = ''): never {
+function failReading(error: unknown, prefix = '', absent = false): never {
   const detail = `${prefix}${error instanceof Error ? error.message : String(error)}`;
-  const code = systemCode(error);
+  const code = systemCode(error, absent);
   throw new PackageError(code === undefined ? 'unreadable' : 'io', detail, code);
 }
 
@@ -127,10 +133,11 @@ function parseJson(bytes: Buffer, name: string, problem: PackageProblem): unknow
   }
 }
 
-function hashing(onDigest: (digest: string) => void): Transform {
+function hashing(onDigest: (digest: string) => void, onBytes: () => void): Transform {
   const hash = createHash('sha256');
   return new Transform({
     transform(chunk: Buffer, _encoding, callback) {
+      onBytes();
       hash.update(chunk);
       callback(null, chunk);
     },
@@ -139,6 +146,64 @@ function hashing(onDigest: (digest: string) => void): Transform {
       callback();
     },
   });
+}
+
+/** Attendre n'y changerait rien. */
+const LASTING = new Set([
+  'ENOSPC',
+  'EDQUOT',
+  'EROFS',
+  'ENOENT',
+  'EEXIST',
+  'ENAMETOOLONG',
+  'ESTALL',
+]);
+const RETRY_STEP_MS = 50;
+
+/** Recommence `operation` tant qu'un autre programme tient le fichier, `patienceMs` au plus. */
+async function patiently<T>(operation: () => Promise<T>, patienceMs: number): Promise<T> {
+  const deadline = performance.now() + patienceMs;
+  for (;;) {
+    try {
+      return await operation();
+    } catch (error) {
+      const code = systemCode(error, true);
+      if (code === undefined || LASTING.has(code) || performance.now() >= deadline) throw error;
+      await new Promise((resolve) => setTimeout(resolve, RETRY_STEP_MS));
+    }
+  }
+}
+
+/** Échoue si rien n'avance pendant `stallMs`: une lecture muette ne rend jamais ni octet ni erreur. */
+class Stall {
+  private readonly stallMs: number | undefined;
+  private last = performance.now();
+  constructor(stallMs: number | undefined) {
+    this.stallMs = stallMs;
+  }
+
+  beat(): void {
+    this.last = performance.now();
+  }
+
+  guard<T>(work: Promise<T>): Promise<T> {
+    const { stallMs } = this;
+    if (stallMs === undefined) return work;
+    this.beat();
+    return new Promise((resolve, reject) => {
+      const timer = setInterval(
+        () => {
+          if (performance.now() - this.last < stallMs) return;
+          clearInterval(timer);
+          reject(Object.assign(new Error('le disque ne répond pas'), { code: 'ESTALL' }));
+        },
+        Math.max(10, stallMs / 10),
+      );
+      work.then(resolve, reject).finally(() => {
+        clearInterval(timer);
+      });
+    });
+  }
 }
 
 async function consume(stream: Readable, hasher: Transform, target: string | null): Promise<void> {
@@ -281,10 +346,12 @@ export async function readPackageList(
 
 export async function verifyPackage(file: string, options: VerifyOptions): Promise<VerifyResult> {
   let zip: yauzl.ZipFile | null = null;
+  const patienceMs = options.patienceMs ?? 0;
+  const stall = new Stall(options.stallMs);
   try {
     let size: number;
     try {
-      size = (await stat(file)).size;
+      size = (await patiently(() => stall.guard(stat(file)), patienceMs)).size;
     } catch (error) {
       return failReading(error);
     }
@@ -292,11 +359,11 @@ export async function verifyPackage(file: string, options: VerifyOptions): Promi
     if (size > MAX_PACKAGE_BYTES + MAX_METADATA_BYTES)
       fail('too-large', `archive de ${size} octets`);
     try {
-      zip = await yauzl.openPromise(file, ZIP_OPTIONS);
+      zip = await patiently(() => stall.guard(yauzl.openPromise(file, ZIP_OPTIONS)), patienceMs);
     } catch (error) {
       return failReading(error);
     }
-    const entries = await collectEntries(zip);
+    const entries = await stall.guard(collectEntries(zip));
     const listEntry = entries.get(FILE_LIST_NAME);
     const signatureEntry = entries.get(SIGNATURE_NAME);
     if (listEntry === undefined || signatureEntry === undefined) {
@@ -341,15 +408,31 @@ export async function verifyPackage(file: string, options: VerifyOptions): Promi
       const entry = entries.get(record.path);
       if (entry === undefined) fail('missing-entry', record.path);
       let digest = '';
-      const stream = await zip.openReadStreamPromise(entry);
       const target = extractTo === null ? null : path.join(extractTo, ...record.path.split('/'));
+      const archive = zip;
+      const readOnce = async (): Promise<void> => {
+        const stream = await archive.openReadStreamPromise(entry);
+        const hasher = hashing(
+          (value) => {
+            digest = value;
+          },
+          () => {
+            stall.beat();
+          },
+        );
+        try {
+          await consume(stream, hasher, target);
+        } catch (error) {
+          // Le début du fichier n'empêchera pas de le reprendre.
+          if (target !== null) await rm(target, { force: true }).catch(() => undefined);
+          throw error;
+        }
+      };
       try {
-        const hasher = hashing((value) => {
-          digest = value;
-        });
-        await consume(stream, hasher, target);
+        await patiently(() => stall.guard(readOnce()), patienceMs);
       } catch (error) {
-        failReading(error, `${record.path}: `);
+        // Absent en pleine extraction: le dossier de passage a disparu, pas le contenu du paquet.
+        failReading(error, `${record.path}: `, target !== null);
       }
       if (digest !== record.sha256) fail('hash-mismatch', record.path);
       totalBytes += record.size;
