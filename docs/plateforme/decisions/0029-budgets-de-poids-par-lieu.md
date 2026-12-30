@@ -143,3 +143,7 @@ Décision du client, questions 64 et 69 du suivi, 29 décembre 2026. Ces deux va
 | fiches hautefonte | 540 566 octets, 277 fichiers | 850 000 octets, 160 fichiers | 850 000 octets, 320 fichiers |
 
 Décors: 5 Mo pour la ville entière, trois quartiers de plus compris. Fiches: c'est le poids qui coûte au chargement, pas le nombre; le poids ne change pas. Le budget des données garde sa mesure et son plafond de 3,2 Mo (question 67), comme tous les autres, dont le total du paquet (56 Mo).
+
+## Amendement du 2026-12-30: le garde-fou pèse les fichiers écrits
+
+Le refus de la fabrication pesait les lots avant que Vite les complète (adresses des lots tardifs): environ 3 200 octets de moins que ce que lit la machine du joueur, au démarrage. Il pèse maintenant les fichiers écrits (`outils/budget-code.ts`), et chaque fabrication imprime « démarrage: N octets écrits en M lots, marge X ». Aucun plafond ne change: la règle est plus sévère. Les relevés d'avant cette date, dont le relevé d'origine du démarrage (2 676 346), sont pris avant complétion.

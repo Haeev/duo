@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig } from 'vite';
+import { codeBudget } from './outils/budget-code.ts';
 import { placeLots } from './outils/lots-lieux.ts';
 import { withoutProductionNotes } from './outils/notes-de-production.ts';
 
@@ -54,75 +55,11 @@ const OTHER_CHUNK_BUDGET = 256 * 1024;
 /**
  * Budget du démarrage: le lot principal et tout ce qu'il importe d'office. Découper un lot en
  * morceaux toujours chargés ne l'allège pas (ADR 0029). Provisoire, valeur à valider par le client.
+ * Relevé d'origine: 2 676 346 en 8 lots (2026-12-28), pris AVANT que Vite complète les lots (environ
+ * 3 200 octets de moins que les fichiers écrits). Depuis le 2026-12-30, le refus et le relevé imprimé
+ * lisent les fichiers écrits: plus sévère, à plafond égal (décision de la maître).
  */
-const STARTUP_BUDGET = 2_700_000; // relevé: 2 676 346 en 8 lots (2026-12-28)
-
-/** Un son, une image ou un modèle recopié en texte: un tiers plus lourd, et lu dès le démarrage. */
-const EMBEDDED_MEDIA = /data:([\w/.+-]+);base64,[A-Za-z0-9+/=]{64}/;
-
-interface Chunk {
-  readonly fileName: string;
-  readonly code: string;
-  readonly isEntry: boolean;
-  readonly imports: readonly string[];
-}
-
-/** Le lot principal et tout ce qu'il importe d'office, de proche en proche. */
-function startupChunks(chunks: readonly Chunk[]): Set<Chunk> {
-  const byFile = new Map(chunks.map((chunk) => [chunk.fileName, chunk]));
-  const startup = new Set(chunks.filter((chunk) => chunk.isEntry));
-  for (const chunk of startup)
-    for (const file of chunk.imports) {
-      const imported = byFile.get(file);
-      if (imported !== undefined) startup.add(imported);
-    }
-  return startup;
-}
-
-const weightOf = (chunks: Iterable<Chunk>): number =>
-  [...chunks].reduce((sum, chunk) => sum + Buffer.byteLength(chunk.code), 0);
-
-function codeBudget(): Plugin {
-  return {
-    name: 'lpl-budget-code',
-    apply: 'build',
-    generateBundle(_options, bundle) {
-      const chunks = Object.values(bundle).filter((output) => output.type === 'chunk');
-      for (const output of Object.values(bundle)) {
-        const text = output.type === 'chunk' ? output.code : output.source;
-        if (output.type === 'asset' && !output.fileName.endsWith('.css')) continue;
-        const media = EMBEDDED_MEDIA.exec(typeof text === 'string' ? text : text.toString());
-        if (media !== null)
-          this.error(`« ${output.fileName} »: média ${media[1] ?? ''} recopié en base64.`);
-      }
-      for (const output of chunks) {
-        const size = Buffer.byteLength(output.code);
-        const budget = CODE_BUDGET[output.name] ?? OTHER_CHUNK_BUDGET;
-        if (size > budget)
-          this.error(
-            `Lot « ${output.name} »: ${String(size)} octets, budget ${String(budget)} (vite.config.ts).`,
-          );
-      }
-      const startup = startupChunks(chunks);
-      const total = weightOf(startup);
-      if (total > STARTUP_BUDGET)
-        this.error(
-          `Démarrage: ${String(total)} octets en ${String(startup.size)} lots, budget ${String(STARTUP_BUDGET)} (vite.config.ts).`,
-        );
-    },
-    // Relevé à chaque fabrication, sur les fichiers écrits: Vite complète les lots après le contrôle
-    // ci-dessus (adresses des lots tardifs), qui en compte donc environ 3 000 octets de moins.
-    writeBundle(_options, bundle) {
-      const startup = startupChunks(
-        Object.values(bundle).filter((output) => output.type === 'chunk'),
-      );
-      const total = weightOf(startup);
-      this.info(
-        `démarrage: ${String(total)} octets écrits en ${String(startup.size)} lots, marge ${String(STARTUP_BUDGET - total)} sur ${String(STARTUP_BUDGET)}`,
-      );
-    },
-  };
-}
+const STARTUP_BUDGET = 2_700_000;
 
 // base './': le jeu est servi depuis un sous-dossier (duo-game:// dans Duo, /jeu/ dans le faux hôte).
 export default defineConfig({
@@ -136,7 +73,11 @@ export default defineConfig({
       ]),
     ),
   },
-  plugins: [placeLots(), withoutProductionNotes(), codeBudget()],
+  plugins: [
+    placeLots(),
+    withoutProductionNotes(),
+    codeBudget({ chunks: CODE_BUDGET, other: OTHER_CHUNK_BUDGET, startup: STARTUP_BUDGET }),
+  ],
   server: { port: 5173 },
   // Aucun petit fichier recopié dans le code (seuil par défaut de Vite: 4 Ko): tous sont servis.
   build: { target: 'es2024', assetsInlineLimit: 0 },

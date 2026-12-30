@@ -3,7 +3,7 @@
 // 2026-11-11, avec la place du contenu d'Aubrune encore attendu (tenues, modèles repris,
 // vignettes); les dépasser demande une décision (compresser, charger à la demande, ou relever
 // le budget en le disant). Le code fabriqué a son propre
-// garde-fou dans `vite.config.ts` (`codeBudget`). Les sons, les décors, les fiches et les
+// garde-fou dans `outils/budget-code.ts` (plafonds: `vite.config.ts`). Les sons, les décors, les fiches et les
 // portraits se comptent par lieu (ADR 0029).
 import { readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
