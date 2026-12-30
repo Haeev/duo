@@ -170,8 +170,9 @@ def batir(gabarits: dict, cultures: dict[str, dict]):
             if entree.get("elaguer"):
                 elaguer(m["atelier"])
             # `pose` d'une entrée: écarts de pose propres (taille lue à la caméra de jeu), à la
-            # place de ceux de la famille, pour le modèle et ses variantes (pas ses états).
-            if "pose" in entree and "etat" not in m:
+            # place de ceux de la famille, pour le modèle et ses variantes. Des états, `bare` seul les
+            # reçoit: un meuble peut le montrer pour lui-même (les ronces à arracher, sans mûres).
+            if "pose" in entree and m.get("etat") in (None, "bare"):
                 m["jitter"] = {"yaw": bool(entree["pose"].get("cap", True)), "scale": list(entree["pose"]["echelle"])}
             m["famille"] = famille
             m["budget"] = entree.get("budget", gabarits["budgets"][m.pop("famille_budget", famille)])

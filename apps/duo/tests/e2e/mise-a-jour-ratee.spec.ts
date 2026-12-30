@@ -200,10 +200,10 @@ test('il se retélécharge après cet accord: la progression se voit, le jeu se 
   await page.close();
 });
 
-test('connexion trop lente: dite, et la reprise annoncée', async () => {
+test('connexion trop lente: dite, et un nouvel essai annoncé', async () => {
   const page = await library('maj-lente');
   await expect(page.getByTestId('maj-jeu-temoin')).toContainText(
-    /connexion à Internet est trop lente.*Duo le reprendra où il en est/,
+    /connexion à Internet est trop lente.*Duo réessaiera/,
   );
   await page.close();
 });
@@ -212,6 +212,8 @@ test('la récente n’a pas pu revenir: la carte ne dit pas qu’elle revient', 
   const page = await library('recente-abimee-manquee');
   const line = page.getByTestId('recente-abimee-jeu-temoin');
   await expect(line).toContainText(/Duo n.a pas pu la remettre en place/);
+  await expect(line).toContainText(/Choisis «\sJouer quand même\s» pour jouer à la version 1\.0\.0/);
+  await expect(page.getByTestId('maj-jeu-temoin-jouer')).toBeVisible();
   await expect(line).not.toContainText(/la remet en place/);
   await shoot(page, 'recente-abimee-manquee');
   await page.close();

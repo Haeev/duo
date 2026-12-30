@@ -10,9 +10,18 @@
       "equals": "ouvert"
     },
     {
-      "type": "days_since",
-      "key": "aubrune.soupe.truite",
-      "atLeast": 2
+      "type": "any",
+      "conditions": [
+        {
+          "type": "days_since",
+          "key": "aubrune.soupe.truite",
+          "atLeast": 2
+        },
+        {
+          "type": "season_is",
+          "seasons": ["winter"]
+        }
+      ]
     },
     {
       "type": "not",
@@ -31,8 +40,23 @@
     }
   ],
   "once": null,
-  "start": "n1",
+  "start": "saison",
   "nodes": {
+    "saison": {
+      "kind": "branch",
+      "cases": [
+        {
+          "when": [
+            {
+              "type": "season_is",
+              "seasons": ["winter"]
+            }
+          ],
+          "next": "n1-hiver"
+        }
+      ],
+      "otherwise": "n1"
+    },
     "n1": {
       "kind": "line",
       "speaker": "achille",
@@ -58,7 +82,7 @@
         },
         {
           "id": "plus-tard",
-          "text": "Je guette encore le ciel gris.",
+          "text": "Garde-la-moi, j'essaie encore.",
           "when": [],
           "effects": [],
           "next": "plus-tard-1"
@@ -74,7 +98,7 @@
     "plus-tard-1": {
       "kind": "line",
       "speaker": "achille",
-      "text": "Bonne idée, le ciel. Je la garde au frais. Elle, au moins, ne s'impatiente pas.",
+      "text": "Mmh. Je la garde au frais. Elle, au moins, ne s'impatiente pas.",
       "next": null
     },
     "don": {
@@ -93,6 +117,13 @@
         }
       ],
       "next": "merci"
+    },
+    "n1-hiver": {
+      "kind": "line",
+      "speaker": "achille",
+      "text": "Mmh. Colette veut une truite, et l'hiver elles dorment au fond. J'en ai une dans la glace, prise avant les grands froids. Une seule.",
+      "emote": "idea",
+      "next": "choix"
     }
   }
 }

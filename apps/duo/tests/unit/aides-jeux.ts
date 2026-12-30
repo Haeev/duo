@@ -83,6 +83,7 @@ export async function makeLibrary(options: {
   readonly onEvent?: (event: string) => void;
   readonly retryDelaysMs?: readonly number[];
   readonly downloadStallMs?: number;
+  readonly awaitingMs?: number;
   /** Dossier déjà rempli par un lancement précédent. */
   readonly gamesDir?: string;
 }): Promise<Shelf> {
@@ -121,6 +122,7 @@ export async function makeLibrary(options: {
       catalogueUrl: 'https://exemple.invalid/catalogue.json',
       allowUrl: () => true,
       retryDelaysMs: options.retryDelaysMs ?? [],
+      ...(options.awaitingMs === undefined ? {} : { awaitingMs: options.awaitingMs }),
       ...(options.downloadStallMs === undefined
         ? {}
         : { downloadStallMs: options.downloadStallMs }),
