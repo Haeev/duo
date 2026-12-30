@@ -491,6 +491,16 @@ export const ReperesSchema = v.strictObject({
 
 // ---- dehors/nature.json
 
+/** Un arbre singulier du dehors. */
+export const ArbreSchema = v.strictObject({
+  id: Id,
+  type: Id,
+  x: Num,
+  y: Num,
+  pourquoi: Pourquoi,
+});
+export type Arbre = v.InferOutput<typeof ArbreSchema>;
+
 export const NatureSchema = v.strictObject({
   schema: Version,
   vegetation: v.array(
@@ -505,7 +515,7 @@ export const NatureSchema = v.strictObject({
     }),
   ),
   /** Arbres singuliers (repères, arbres à abattre): un meuble du jeu chacun. */
-  arbres: v.array(v.strictObject({ id: Id, type: Id, x: Num, y: Num, pourquoi: Pourquoi })),
+  arbres: v.array(ArbreSchema),
   ressources: v.array(
     v.strictObject({
       id: Id,

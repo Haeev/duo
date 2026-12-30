@@ -115,6 +115,9 @@ export type ServiceWork = v.InferOutput<typeof WorkSchema>;
 /** L'assiette oubliée d'un service passé: cachée, au passe-plat sous sa cloche, en main, mangée. */
 export const BELL_STATES = ['hidden', 'pass', 'carried', 'eaten'] as const;
 
+/** Plats à l'ardoise, le plat imposé compris: au-delà, l'état ne se lirait plus. */
+export const MENU_MAX = 5;
+
 const Pair = <T extends v.GenericSchema>(schema: T): v.TupleSchema<[T, T], undefined> =>
   v.tuple([schema, schema]);
 
@@ -131,6 +134,10 @@ export const ServiceStateSchema = v.strictObject({
   /** Pas de l'ouverture et de la fermeture prévue, moitié du service comprise entre les deux. */
   start: TickSchema,
   end: TickSchema,
+  /** Suspendu depuis ce pas: l'image d'un joueur est au noir (`voyage/noir.ts`). */
+  heldAt: v.exactOptional(TickSchema),
+  /** Pas suspendus en tout: la fermeture est d'autant plus tard que l'heure du créneau. */
+  held: v.exactOptional(TickSchema),
   /** Le patron a crié la mi-service. */
   halfTold: v.boolean(),
   /** Le patron a crié la dernière demi-minute, et ce qu'on y a rangé. */
@@ -139,7 +146,7 @@ export const ServiceStateSchema = v.strictObject({
   /** Le toast du patron est porté (créneaux `toast`). */
   toasted: v.boolean(),
   /** L'ardoise du jour (recettes). */
-  menu: v.pipe(v.array(IdSchema), v.maxLength(5)),
+  menu: v.pipe(v.array(IdSchema), v.maxLength(MENU_MAX)),
   /** Celui de ses plats que le patron impose. */
   imposed: v.nullable(IdSchema),
   tables: v.pipe(
@@ -195,7 +202,7 @@ export const ServiceStateSchema = v.strictObject({
   }),
   /** Le client qui écrit sur le service a été servi, et tout était parfait ou non. */
   review: v.nullable(v.strictObject({ type: IdSchema, good: v.boolean() })),
-  /** Facteur de patience de l'aide partagée (le plus haut réglage des deux), figé à l'ouverture. */
+  /** Facteur de patience de l'aide partagée (le plus haut réglage des deux), pour les attentes à venir. */
   patience: v.pipe(FiniteSchema, v.minValue(1), v.maxValue(2)),
 });
 export type ServiceState = v.InferOutput<typeof ServiceStateSchema>;

@@ -16,7 +16,7 @@ import { buildAubrune } from './tuiles-aubrune';
 const AUBRUNE = 'aubrune';
 
 /**
- * L'emprise déclarée des coteaux (`slope` du repère, `LANDMARK_LOOKS`): sa crête (m) au point (x, y),
+ * L'emprise déclarée des coteaux (`slope` du repère, `LANDMARK_LOOKS`): leur crête (m) au point (x, y),
  * 0 hors de sa portée, derrière lui, ou sur une nature de sol qu'il ne soulève pas.
  */
 function hillTest(map: MapDef): (x: number, y: number) => number {
@@ -33,13 +33,15 @@ function hillTest(map: MapDef): (x: number, y: number) => number {
       ...hills
         .filter(({ mark, slope }) => {
           const [dx, dy] = [x - mark.x, y - mark.y];
-          return (
-            Math.hypot(dx, dy) < slope.reach &&
-            dx * slope.toward[0] + dy * slope.toward[1] > -slope.behind &&
-            slope.over.includes(nature(x, y))
-          );
+          return Math.hypot(dx, dy) < slope.reach && slope.over.includes(nature(x, y));
         })
-        .map(({ slope }) => slope.height),
+        .map(({ mark, slope }) => {
+          // La crête baisse en s'éloignant de l'ouvrage, et s'éteint derrière lui.
+          const [dx, dy] = [x - mark.x, y - mark.y];
+          const front = dx * slope.toward[0] + dy * slope.toward[1];
+          const side = Math.min(1, Math.max(0, 1 + front / slope.behind));
+          return slope.height * (1 - Math.hypot(dx, dy) / slope.reach) * side;
+        }),
     );
 }
 

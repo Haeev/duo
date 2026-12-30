@@ -21,14 +21,38 @@ function pieces(node: unknown, found: string[] = []): string[] {
   return found;
 }
 
-/** Les jetons du programme, sans ses commentaires. Une directive tient sur sa ligne: sa fin compte. */
+/**
+ * Les jetons du programme, sans ses commentaires, lus lettre à lettre: une autre façon que celle de
+ * l'outil, qui ne partagerait pas ses fautes. Une directive tient sur sa ligne: sa fin compte.
+ */
 function tokens(text: string): string[] {
   const out: string[] = [];
-  for (const line of text.split('\n')) {
-    const code = line.replace(/\/\/.*$/, '').trim();
-    out.push(...(code.match(/[A-Za-z_]\w*|[\d.]+\w*|\S/g) ?? []));
-    if (code.startsWith('#')) out.push('<fin de directive>');
+  let word = '';
+  let directive = false;
+  const close = (): void => {
+    if (word !== '') out.push(word);
+    word = '';
+  };
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i] ?? '';
+    const pair = c + (text[i + 1] ?? '');
+    if (pair === '//' || pair === '/*') {
+      close();
+      const end = text.indexOf(pair === '//' ? '\n' : '*/', i + 2);
+      if (end < 0) break;
+      i = pair === '//' ? end - 1 : end + 1;
+    } else if (/\w|\./.test(c)) word += c;
+    else {
+      close();
+      if (c === '#') directive = true;
+      if (c === '\n' && directive) {
+        out.push('<fin de directive>');
+        directive = false;
+      }
+      if (/\S/.test(c)) out.push(c);
+    }
   }
+  close();
   return out;
 }
 
@@ -76,5 +100,20 @@ describe('commentaires des programmes de la carte graphique', () => {
     );
     expect(stripShaderNotes('const u = `https://exemple\n${x}`; // void main')).toBeNull();
     expect(stripShaderNotes('const a = `void main() {}`; // dehors')).toBeNull();
+  });
+
+  it.each([
+    ['deux barres dans un bloc', 'float a = 1.0; /* un // deux */ float b = 2.0;\n'],
+    [
+      'un bloc sur plusieurs lignes',
+      '#define N 3\n/* un\n // deux\n trois */\nfloat a = float(N);\n',
+    ],
+    ['un bloc entre deux mots', 'float/* sans espace */a = 1.0; // fin /* rien\nfloat b = 2.0;\n'],
+  ])('lisent %s sans rien casser', (_, body) => {
+    const light = stripShaderNotes(`const s = \`void main() {}\n${body}\`; // note`) ?? '';
+    const [text = ''] = pieces(program(light));
+    expect(text).not.toMatch(/deux|trois|sans espace|rien/);
+    expect(tokens(text)).toEqual(tokens(`void main() {}\n${body}`));
+    expect(tokens(text).slice(-5)).toEqual(tokens(body).slice(-5));
   });
 });

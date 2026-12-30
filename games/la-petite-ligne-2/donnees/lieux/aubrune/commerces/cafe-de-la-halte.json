@@ -4,59 +4,30 @@
   "name": "Café de la Halte",
   "keeper": "colette",
   "icon": "bol",
-  "hours": {
-    "from": 420,
-    "to": 1320
-  },
-  "when": [
-    {
-      "type": "remembered",
-      "key": "aubrune.acte2.train"
-    }
-  ],
+  "hours": { "from": 420, "to": 1320 },
+  "when": [{ "type": "remembered", "key": "aubrune.acte2.train" }],
   "sells": [
     {
       "item": "soupe-de-legumes",
       "price": 300,
       "dailyStock": 4,
-      "unlock": {
-        "type": "remembered",
-        "key": "aubrune.acte2.train"
-      }
+      "unlock": { "type": "remembered", "key": "aubrune.acte2.train" }
     },
     {
       "item": "omelette",
       "price": 350,
       "dailyStock": 3,
-      "unlock": {
-        "type": "remembered",
-        "key": "aubrune.acte2.train"
-      }
+      "unlock": { "type": "remembered", "key": "aubrune.acte2.train" }
     },
-    {
-      "item": "journal",
-      "price": 400,
-      "dailyStock": 1,
-      "payment": "purse-or-chest"
-    },
-    {
-      "item": "pile-de-livres",
-      "price": 600,
-      "dailyStock": 1,
-      "payment": "purse-or-chest"
-    }
+    { "item": "journal", "price": 400, "dailyStock": 1, "payment": "purse-or-chest" },
+    { "item": "pile-de-livres", "price": 600, "dailyStock": 1, "payment": "purse-or-chest" }
   ],
   "rotating": {
     "name": "Le présentoir du comptoir",
     "pourquoi": "Colette garnit le bout de son comptoir de ce que lui laissent les gens du bourg: les fleurs du printemps, les confitures de l'été, une lampe quand les soirées s'allongent, un cadre pour une photo.",
     "count": 1,
     "lines": [
-      {
-        "item": "bouquet",
-        "price": 450,
-        "dailyStock": 2,
-        "seasons": ["spring", "summer"]
-      },
+      { "item": "bouquet", "price": 450, "dailyStock": 2, "seasons": ["spring", "summer"] },
       {
         "item": "bocaux-de-confiture",
         "price": 550,
@@ -69,163 +40,75 @@
         "dailyStock": 1,
         "seasons": ["autumn", "winter"]
       },
-      {
-        "item": "cadre-ovale",
-        "price": 900,
-        "dailyStock": 1
-      }
+      { "item": "cadre-ovale", "price": 900, "dailyStock": 1 }
     ]
   },
   "buys": [
-    {
-      "item": "oeuf",
-      "price": 70
-    },
-    {
-      "item": "oeuf-roux",
-      "price": 110
-    },
-    {
-      "item": "radis",
-      "price": 70
-    },
-    {
-      "item": "radis-croquant",
-      "price": 200
-    },
-    {
-      "item": "tomate",
-      "price": 80
-    },
-    {
-      "item": "carotte",
-      "price": 110
-    },
-    {
-      "item": "poireau",
-      "price": 120
-    },
-    {
-      "item": "pomme-de-terre",
-      "price": 90
-    },
-    {
-      "item": "pomme",
-      "price": 60
-    },
-    {
-      "item": "mures",
-      "price": 40
-    },
-    {
-      "item": "coquelicot",
-      "price": 50
-    },
-    {
-      "item": "goujon",
-      "price": 290
-    },
-    {
-      "item": "ablette",
-      "price": 240
-    },
-    {
-      "item": "perche",
-      "price": 480
-    },
-    {
-      "item": "tanche",
-      "price": 600
-    },
-    {
-      "item": "truite",
-      "price": 720
-    },
-    {
-      "item": "brochet",
-      "price": 1200
-    },
-    {
-      "item": "gardon",
-      "price": 260
-    },
-    {
-      "item": "vairon",
-      "price": 200
-    },
-    {
-      "item": "loche",
-      "price": 220
-    },
-    {
-      "item": "rotengle",
-      "price": 280
-    },
-    {
-      "item": "chevesne",
-      "price": 440
-    },
-    {
-      "item": "breme",
-      "price": 420
-    },
-    {
-      "item": "barbeau",
-      "price": 520
-    },
-    {
-      "item": "carpe",
-      "price": 960
-    },
-    {
-      "item": "anguille",
-      "price": 840
-    },
-    {
-      "item": "ombre",
-      "price": 880
-    },
-    {
-      "item": "oeuf-au-plat",
-      "price": 120
-    },
-    {
-      "item": "omelette",
-      "price": 280
-    },
-    {
-      "item": "soupe-de-legumes",
-      "price": 200
-    },
-    {
-      "item": "pommes-sautees",
-      "price": 200
-    },
-    {
-      "item": "coquille-de-riviere",
-      "price": 60
-    },
-    {
-      "item": "bois-flotte",
-      "price": 50
-    },
-    {
-      "item": "tesson-de-faience",
-      "price": 100
-    },
-    {
-      "item": "girolle",
-      "price": 160
-    }
+    { "item": "oeuf", "price": 70 },
+    { "item": "oeuf-roux", "price": 110 },
+    { "item": "radis", "price": 70 },
+    { "item": "radis-croquant", "price": 200 },
+    { "item": "tomate", "price": 80 },
+    { "item": "carotte", "price": 110 },
+    { "item": "poireau", "price": 120 },
+    { "item": "pomme-de-terre", "price": 90 },
+    { "item": "pomme", "price": 60 },
+    { "item": "mures", "price": 40 },
+    { "item": "coquelicot", "price": 50 },
+    { "item": "goujon", "price": 290 },
+    { "item": "ablette", "price": 240 },
+    { "item": "perche", "price": 480 },
+    { "item": "tanche", "price": 600 },
+    { "item": "truite", "price": 720 },
+    { "item": "brochet", "price": 1200 },
+    { "item": "gardon", "price": 260 },
+    { "item": "vairon", "price": 200 },
+    { "item": "loche", "price": 220 },
+    { "item": "rotengle", "price": 280 },
+    { "item": "chevesne", "price": 440 },
+    { "item": "breme", "price": 420 },
+    { "item": "barbeau", "price": 520 },
+    { "item": "carpe", "price": 960 },
+    { "item": "anguille", "price": 840 },
+    { "item": "ombre", "price": 880 },
+    { "item": "oeuf-au-plat", "price": 120 },
+    { "item": "omelette", "price": 280 },
+    { "item": "soupe-de-legumes", "price": 200 },
+    { "item": "pommes-sautees", "price": 200 },
+    { "item": "coquille-de-riviere", "price": 60 },
+    { "item": "bois-flotte", "price": 50 },
+    { "item": "tesson-de-faience", "price": 100 },
+    { "item": "girolle", "price": 160 }
   ],
   "dailyBuyCap": 8500,
   "dailyNeeds": ["goujon", "ablette", "perche", "truite", "radis", "tomate", "oeuf"],
-  "friendship": [
-    {
-      "hearts": 3,
-      "factor": 1.1
+  "needRules": {
+    "goujon": {
+      "says": "Aujourd'hui, je cherche du goujon, je le paie mieux. La friture n'attend pas."
+    },
+    "ablette": {
+      "says": "Aujourd'hui, je cherche de l'ablette, je la paie mieux. Bien frite, elle disparaît."
+    },
+    "perche": {
+      "says": "Aujourd'hui, je cherche de la perche, je la paie mieux. La poêle est déjà chaude."
+    },
+    "truite": {
+      "seasons": ["spring", "summer", "autumn"],
+      "says": "Aujourd'hui, je cherche une truite, je la paie mieux. Au beurre, sans rien."
+    },
+    "radis": {
+      "seasons": ["spring", "autumn"],
+      "says": "Aujourd'hui, je cherche des radis, je les paie mieux. Du sel, du pain, et on se tait."
+    },
+    "tomate": {
+      "seasons": ["spring", "summer"],
+      "says": "Aujourd'hui, je cherche des tomates, je les paie mieux. Bien rouges."
+    },
+    "oeuf": {
+      "says": "Aujourd'hui, je cherche des œufs, je les paie mieux. L'omelette part toute seule."
     }
-  ],
+  },
+  "friendship": [{ "hearts": 3, "factor": 1.1 }],
   "refusal": "Ça, je ne peux pas le servir. Garde-le pour quelqu'un dont c'est le métier.",
   "lines": {
     "bought": "Servi ! Ici on ne rend pas les assiettes pleines, c'est la règle de la maison.",
@@ -233,8 +116,5 @@
     "noMoney": "Il te manque de quoi payer, et je ne fais pas crédit. Reviens les mains pleines: je rachète.",
     "closed": "Le café est fermé: c'est la fête. Aujourd'hui je ne sers personne, je m'assois avec tout le monde. Le comptoir rouvre après."
   },
-  "talk": {
-    "open": "Je regarde ta carte.",
-    "leave": "Je passais dire bonjour."
-  }
+  "talk": { "open": "Je regarde ta carte.", "leave": "Je passais dire bonjour." }
 }

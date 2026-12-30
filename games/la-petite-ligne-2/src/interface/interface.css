@@ -369,7 +369,9 @@
   display: flex;
   align-items: baseline;
   gap: 0.75rem;
-  white-space: nowrap;
+  /* Une seconde ligne quand une touche est retenue, jamais de retour ailleurs. */
+  white-space: pre;
+  text-align: center;
   padding: 0.5rem 0.875rem;
   background: var(--paper-raised);
   border: 0.125rem solid var(--ink);

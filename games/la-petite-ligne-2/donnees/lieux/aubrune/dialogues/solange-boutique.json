@@ -105,7 +105,7 @@
     "refus": {
       "kind": "line",
       "speaker": "solange",
-      "text": "Un euro, et tes poches sonnent creux. Au théâtre, on appelle ça un four. Reviens après la recette.",
+      "text": "Il te manque {manque}. Au théâtre, on appelle ça un four. Reviens après la recette.",
       "next": null
     }
   }

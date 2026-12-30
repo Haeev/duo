@@ -250,6 +250,7 @@ export interface SaveSnapshot {
   /**
    * Facultatif: reçoit les octets de `data` une fois sérialisé, à chaque écriture, même refusée
    * (`too-large`). Pour voir venir `maxBytes` sans sérialiser deux fois. Ne part pas vers Duo.
+   * S'il lève une erreur, elle est journalisée et l'écriture continue.
    */
   readonly weighed?: (bytes: number) => void;
 }

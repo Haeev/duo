@@ -131,7 +131,8 @@ export const SERVICE_EVENTS = [
   }),
   /**
    * Fin: pourboires comptés et partagés (`shares`). `finished`: mené jusqu'à la fermeture; sinon
-   * un joueur est sorti, ce qui est gagné reste gagné. `record`: meilleurs pourboires du duo.
+   * un joueur est sorti, ce qui est gagné reste gagné. `expected` sous `needed`: pris
+   * trop tard, c'était un entraînement.
    */
   v.strictObject({
     type: v.literal('service_ended'),
@@ -145,7 +146,10 @@ export const SERVICE_EVENTS = [
     /** `bonus`: toutes les primes. Dont le rangement de la dernière demi-minute, et la prime à quatre mains. */
     tidy: CentsSchema,
     hands: CentsSchema,
+    /** La prime du niveau réussi. */
+    prime: CentsSchema,
     shares: v.tuple([CentsSchema, CentsSchema]),
+    /** Meilleurs pourboires du duo à ce niveau. */
     record: v.boolean(),
     stars: Stars,
     /** Le niveau qui s'ouvre au prochain service, `null`: rien de nouveau. */
@@ -164,5 +168,9 @@ export const SERVICE_EVENTS = [
     /** Interrompu: qui a quitté la salle, et peut-on reprendre un tablier aujourd'hui ? */
     leaver: v.nullable(PlayerIndexSchema),
     again: v.boolean(),
+    /** Heure du prochain service tenu aujourd'hui (minutes), `null`: pas avant demain. */
+    later: v.nullable(v.pipe(IntSchema, v.minValue(0), v.maxValue(1440))),
+    /** Deux ratés de suite, et l'aide n'est pas au plus haut: la carte rappelle qu'elle existe. */
+    nudge: v.boolean(),
   }),
 ] as const;

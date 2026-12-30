@@ -43,6 +43,7 @@ function dark(
   sim: Sim,
   player: PlayerIndex,
   read: () => Promise<{ darkText: typeof darkText }>,
+  rideFailed = true,
 ): { veil: Veil; view: GameView; readonly after: (seconds: number) => Promise<string> } {
   const veil = createVeil(document.body, read);
   const sign = document.body.lastElementChild?.firstElementChild as HTMLElement;
@@ -52,11 +53,11 @@ function dark(
     view,
     async after(seconds: number): Promise<string> {
       for (let t = 0; t < seconds; t += 0.5) {
-        veil.frame(true, 0.5, view);
+        veil.frame(true, 0.5, view, { rideFailed });
         await Promise.resolve();
         await Promise.resolve();
       }
-      veil.frame(true, 0, view);
+      veil.frame(true, 0, view, { rideFailed });
       expect(document.body.querySelector('.voile-dit')?.textContent).toBe(sign.textContent);
       return sign.textContent.replaceAll('\u00a0', ' ');
     },
@@ -77,6 +78,13 @@ it('à bord, au bout de huit secondes: le tram ne s’affiche pas, le voyage con
   // L'image revenue, le mot s'en va et le compte repart de zéro.
   veil.frame(false, 0.1, view);
   expect(await after(2)).toBe(PREPARING);
+});
+
+it('à bord, une reprise lente n’est pas une panne: vingt secondes de noir, et rien de faux (GC02)', async () => {
+  const read = vi.fn(() => Promise.resolve({ darkText }));
+  const { after } = dark(aboard(), 0, read, false);
+  for (const seconds of [2, 7, 11]) expect(await after(seconds)).toBe(PREPARING);
+  expect(read).not.toHaveBeenCalled();
 });
 
 it('à pied, un long noir reste celui d’un décor qui se prépare', async () => {

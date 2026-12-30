@@ -283,6 +283,13 @@ function cuisineOffer(
 
 /** Ce que ce joueur ferait devant ce meuble du service, `null`: rien. */
 export function offerAt(look: Look, player: PlayerIndex, object: string): Offer | null {
+  const offer = openOffer(look, player, object);
+  // L'image de l'autre est encore au noir: le service l'attend.
+  const held = serviceOf(look)?.state.heldAt !== undefined;
+  return offer !== null && held ? { ...offer, refusal: 'service-held' } : offer;
+}
+
+function openOffer(look: Look, player: PlayerIndex, object: string): Offer | null {
   const found = serviceOf(look);
   if (found?.state.phase !== 'open') return null;
   const { state, def } = found;
