@@ -116,6 +116,29 @@ describe('chacun sait où est l’autre', () => {
       expect(notices.filter((n) => /est (parti|resté)/.test(n))).toEqual([]);
   });
 
+  it('l’autre dans la rame suivante: « dans une autre rame », jamais « pas à bord »', () => {
+    const sim = inTown(content, h(10, 5));
+    const seats = screens(sim);
+    atDoor(sim, 0);
+    wait(sim, 0.1);
+    play(seats, sim, act(sim, 0, { type: 'act' }));
+    run(seats, sim, h(10, 14));
+    expect(strips()[0]).toContain('Zoé n’est pas à bord. Tu descends à 10 h 52');
+    // Celle de 10 h 24, dès qu'elle est à quai.
+    atDoor(sim, 1);
+    const rides = (): readonly unknown[] =>
+      (sim.world.places[HAUTEFONTE]?.tramway?.rides ?? []).map((ride) => ride?.departure);
+    while (rides()[1] === undefined && sim.world.minutes < h(10, 24))
+      play(seats, sim, act(sim, 1, { type: 'act' }));
+    expect(rides()).toEqual([h(10, 12), h(10, 24)]);
+    run(seats, sim, h(10, 26));
+    expect(strips()).toHaveLength(2);
+    for (const [i, nom] of ['Zoé', 'Ada'].entries()) {
+      expect(strips()[i]).toContain(`${nom} est dans une autre rame`);
+      expect(strips()[i]).not.toContain('pas à bord');
+    }
+  });
+
   it('l’un arrive au terminus, l’autre y monte: la même rame, pas « une autre »', () => {
     const sim = inTown(content, h(9, 20));
     const seats = screens(sim);

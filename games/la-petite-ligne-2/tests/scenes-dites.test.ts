@@ -158,7 +158,7 @@ it('la réplique de l’autre: qui lit, et que la scène l’attend', () => {
   const other = heard.find(([wait]) => wait !== '');
   const name = sim.world.players.map((p) => p.name).find((n) => other?.[0]?.includes(n));
   expect(other).toEqual([
-    `${name ?? '?'} lit sa réplique. La scène reprend dès que ${name ?? '?'} a lu.`,
+    `${name ?? '?'} lit sa réplique. La scène reprend dès qu’${name ?? '?'} a lu.`,
     '',
   ]);
   expect(page.body.querySelector('.scene-other')?.getAttribute('role')).toBeNull();
