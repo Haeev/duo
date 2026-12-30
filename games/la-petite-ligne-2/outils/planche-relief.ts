@@ -51,6 +51,17 @@ const VUES: Readonly<Record<string, ReliefShot>> = {
   'jeu-rampe': jeu(96, 176),
   'jeu-quai': jeu(73, 209),
   // Critère 7 de l'ADR 0028: l'ombre à +14 m, à 8 h, 12 h 15 et 18 h.
+  // Les murs et le talus, de près.
+  'pres-escalier-pied': jeu(42, 182, { width: 7 }),
+  'pres-escalier-palier': jeu(42, 176, { yawDeg: 315, width: 7 }),
+  'pres-escalier-haut': jeu(42, 166.5, { yawDeg: 315, width: 7 }),
+  'pres-mur-placette': libre(30, 170, { yawDeg: 45, width: 16 }),
+  'pres-mur-grand-rue': libre(80, 170, { yawDeg: 0, width: 16 }),
+  'pres-mur-grand-rue-est': libre(130, 168, { yawDeg: 0, width: 16 }),
+  'pres-mur-rampe': libre(100, 183, { yawDeg: 0, width: 16 }),
+  'pres-marche-auberge': jeu(92.5, 152, { yawDeg: 0, width: 9 }),
+  'pres-marche-fournil': jeu(64.5, 155, { yawDeg: 180, width: 9 }),
+  'pres-ruisseau': libre(72, 178, { yawDeg: 0, width: 16 }),
   'ombre-8h': jeu(135, 153, { minute: 480 }),
   'ombre-12h15': jeu(135, 153),
   'ombre-18h': jeu(135, 153, { minute: 1080 }),

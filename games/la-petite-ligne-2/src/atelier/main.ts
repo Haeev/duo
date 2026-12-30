@@ -548,6 +548,7 @@ function drawLayers(scene: Scene, pose: ViewOverride, kind: ViewKind, target: Po
     overlay.width,
     overlay.height,
     groundAt,
+    place.map.altitude === undefined ? 0 : groundAt(pose.x, pose.y),
   );
   const reachBox = ATELIER.diagnostic.reachWithoutGround;
   const frame = groundFrame(proj) ?? {
