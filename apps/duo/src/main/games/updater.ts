@@ -70,6 +70,8 @@ export interface UpdaterDeps {
   readonly allowUrl: (url: string) => boolean;
   /** Jeu présent mais dont un fichier est tenu: le retélécharger ne servirait à rien. */
   readonly isHeld?: (id: string) => boolean;
+  /** Cette version s'est abîmée trop de fois: elle attend que le joueur la redemande. */
+  readonly isParked?: (id: string, version: string) => boolean;
   /** Jeu abîmé: la même version le répare. */
   readonly isBroken?: (id: string) => boolean;
   /** L'installateur a trouvé ce jeu déjà là: la bibliothèque ne le montrait peut-être pas. */
@@ -128,7 +130,8 @@ class NotPlaced extends Error {
 
   constructor(error: unknown) {
     super(describe(error));
-    this.failure = writeFailureOf(error);
+    // Reçu à l'instant, et déjà plus là: un autre programme l'a retiré.
+    this.failure = isAbsent(error) ? 'locked' : writeFailureOf(error);
   }
 }
 
@@ -162,6 +165,8 @@ export class GameUpdater {
   private lastCheckAt: number | null = null;
   /** Paquets qui ont déjà servi à réparer leur jeu, ou n'ont pas pu: pas deux fois sans qu'on le demande. */
   private readonly useless = new Set<string>();
+  /** Parmi eux, ceux dont le jeu s'est relu sain. */
+  private readonly proven = new Set<string>();
   /** Dernier catalogue lu. */
   private catalogue: readonly CatalogueEntry[] | null = null;
   private reached = false;
@@ -241,6 +246,12 @@ export class GameUpdater {
           version: entry.version,
           usable: bridgeCovers(entry.manifeste.sdk),
         };
+  }
+
+  /** Une plus ancienne la remplace: si son paquet avait bien réparé le jeu, il peut resservir. */
+  owes(id: string, version: string): void {
+    const known = `${id}@${version}`;
+    if (this.proven.delete(known)) this.useless.delete(known);
   }
 
   /** La dernière recherche finie a lu le catalogue. */
@@ -390,7 +401,8 @@ export class GameUpdater {
       };
       this.reached = false;
       for (const [id, status] of this.statuses) {
-        if (status.kind === 'available') this.statuses.delete(id);
+        // Un accord donné vaut jusqu'à l'installation, catalogue lu ou non.
+        if (status.kind === 'available' && !isAccepted(status)) this.statuses.delete(id);
       }
       this.emit();
       return { kind: 'failed', step: 'catalogue', detail: describe(error) };
@@ -405,6 +417,7 @@ export class GameUpdater {
       const newer = (order > 0 || mends) && !this.useless.has(`${entry.id}@${entry.version}`);
       // Version que cette application ne sait pas faire tourner: indisponible (M-13), pas téléchargée.
       if (this.deps.isHeld?.(entry.id) === true) return false;
+      if (order > 0 && this.deps.isParked?.(entry.id, entry.version) === true) return false;
       return newer && bridgeCovers(entry.manifeste.sdk) && this.deps.allowUrl(entry.url);
     });
     if (this.isStopped()) return { kind: 'deferred' };
@@ -491,7 +504,7 @@ export class GameUpdater {
       }
       // Fichier tenu ou disque plein un instant: le paquet, bon, resservira au prochain essai.
       const passing = !outcome.ok && outcome.reason === 'io';
-      if (!passing) await rm(archive, { force: true }).catch(() => undefined);
+      if (!passing) await this.discard(archive);
       // Un antivirus peut reprendre le même fichier après chaque pose: une fois suffit.
       // Refusé une fois, le même contenu le sera toujours, jeu abîmé ou non.
       const refused =
@@ -505,6 +518,8 @@ export class GameUpdater {
           previous: outcome.previous,
         });
         await this.deps.onInstalled(outcome);
+        if (this.deps.isBroken?.(entry.id) !== true && this.deps.isHeld?.(entry.id) !== true)
+          this.proven.add(`${entry.id}@${entry.version}`);
         if (this.deps.isBroken?.(entry.id) === true)
           this.setStatus(entry.id, {
             kind: 'failed',
@@ -570,10 +585,13 @@ export class GameUpdater {
       (): string[] => [],
     );
     for (const name of names) {
-      if (keep.has(name.replace(/\.part$/, ''))) continue;
-      const rest = path.join(dir, name);
-      await patiently(`ménage ${rest}`, () => rm(rest, { force: true }), 0).catch(() => undefined);
+      if (!keep.has(name.replace(/\.part$/, ''))) await this.discard(path.join(dir, name));
     }
+  }
+
+  /** Tenu, ou disque muet, il s'effacera une autre fois: rien n'attend après lui. */
+  private async discard(file: string): Promise<void> {
+    await patiently(`ménage ${file}`, () => rm(file, { force: true }), 0).catch(() => undefined);
   }
 
   /** Taille du fichier; `null` s'il n'est pas là. */
@@ -630,7 +648,7 @@ export class GameUpdater {
   /** Le contenu vient d'être jugé bon: une panne d'ici là n'accuse ni lui, ni Internet. */
   private async place(partial: string, target: string): Promise<string> {
     try {
-      await withRetries(() => rename(partial, target), HELD_PATIENCE_MS);
+      await patiently(`pose ${target}`, () => rename(partial, target), HELD_PATIENCE_MS);
       return target;
     } catch (error) {
       throw new NotPlaced(error);
@@ -687,6 +705,9 @@ export class GameUpdater {
         signal: controller.signal,
         ...(kept === 0 ? {} : { headers: { Range: `bytes=${kept}-` } }),
       });
+      // Panne passagère du serveur: ce qui est déjà reçu resservira.
+      if (response.status >= 500 || response.status === 429 || response.status === 408)
+        throw new Error(`HTTP ${response.status}`);
       if (!response.ok || response.body === null) throw new WrongContent(`HTTP ${response.status}`);
       const resumed =
         kept > 0 &&
@@ -756,9 +777,7 @@ export class GameUpdater {
       const cut =
         controller.signal.aborted ||
         (failureOf(error) === 'download' && !(error instanceof WrongContent));
-      // Tenu, il s'effacera une autre fois: ce qui compte est la cause de l'échec.
-      if (!cut || entry.sha256 === undefined)
-        await rm(partial, { force: true }).catch(() => undefined);
+      if (!cut || entry.sha256 === undefined) await this.discard(partial);
       const { reason } = controller.signal as { reason: unknown };
       if (reason === stall || writeFailureOf(reason) === 'stuck') throw reason;
       if (controller.signal.aborted) throw new Busy('téléchargement interrompu');

@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "id": "d1",
+  "nom": "maison effondrée",
+  "detail": "la plus étroite de la rue: le pan sur rue et le faîtage sont tombés dans le grenier, la porte bée sur le noir; ruine de décor, elle le restera",
+  "emprise": {
+    "largeur": 5,
+    "profondeur": 8
+  },
+  "budget": 4800,
+  "niveaux": 2,
+  "finition": "crepi",
+  "couleurs": {
+    "murs": "enduit_terne",
+    "toit": "ardoise",
+    "volets": "brun_passe",
+    "porte": "brun_passe"
+  },
+  "toit": {
+    "forme": "deux-pans",
+    "pente": 34,
+    "faitage": "est-ouest"
+  },
+  "porte": {
+    "facade": "sud",
+    "position": 0.5,
+    "modele": "beante"
+  },
+  "facades": {
+    "sud": {
+      "rdc": [
+        "porte"
+      ],
+      "etage": [
+        "fenetre-pendue"
+      ],
+      "pignon": []
+    },
+    "est": {
+      "rdc": [
+        "fenetre-close"
+      ]
+    },
+    "nord": {
+      "rdc": [
+        "fenetre-nue"
+      ]
+    },
+    "ouest": {
+      "rdc": [
+        "fenetre-etoile"
+      ],
+      "etage": [
+        "fenetre-nue",
+        "fenetre-etoile"
+      ]
+    }
+  },
+  "abandon": {
+    "trous": [
+      {
+        "pan": "sud",
+        "u": 0.15,
+        "bas": 1.2,
+        "large": 3.2,
+        "haut": 4.0,
+        "faite": true
+      }
+    ],
+    "manque": 0.13,
+    "glisse": 0.16,
+    "creux": 0.22
+  }
+}

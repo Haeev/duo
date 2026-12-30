@@ -136,6 +136,26 @@ Tout reste à y = 0. Les étages sont séparés par des bandes de talus peintes 
 9. **PC de référence (F9, par le client à la version du soir)**: vue du pied de l'escalier vers la placette et vue de la placette vers le quai, 18 et 28 m, jour et nuit, 30 s chacune: temps de scène et de contour au plus 5 % au-dessus de la vue du quai d'Aubrune à la même largeur, appels au plus +4 par tuile à talus, 30 images par seconde au moins.
 10. **Regard**: planches de l'Atelier (dessus, quatre angles, jeu, de jour et de nuit) jugées par le directeur artistique, puis montrées au client: « on sent qu'on monte ».
 
+**État au 2026-12-30** (preuves: essais cités et planches de `outils/planche-relief.ts`)
+
+| Critère | État | Preuve, ou ce qui manque |
+|---|---|---|
+| 1 Aubrune inchangée | prouvé ici, F9 à faire | carte octet pour octet et sol au ras du plan (`tests/rendu/aubrune-sans-etages.test.ts`); marche et maillages (`outils/comparer-sans-etages.sh`); quatre vues du vrai moteur (jour, nuit, large, dessus): 0 point d'écart, mêmes appels, mêmes triangles. Vues prises par la page d'essai, au temps compté: l'Atelier fait bouger vent et brume d'une prise à l'autre |
+| 2 Hauteurs | prouvé | `tests/etages.test.ts`, `tests/rendu/etages-geometrie.test.ts`, `tests/rendu/etages-branches.test.ts` |
+| 3 Montée | prouvé | `tests/combe-relief.test.ts` |
+| 4 Habitants | prouvé | `tests/combe-relief.test.ts` |
+| 5 Caméra | prouvé | `tests/rendu/etages-branches.test.ts`, à 6, 18 et 28 m de large |
+| 6 Rien de caché | prouvé pour la tête, pas tout à fait pour le buste | `tests/etages.test.ts`: aucune case où la tête est cachée, trois au plus où le buste l'est (rampe, 8 m de large, lacet 180). Le terrain dessiné ne dépasse pas celui qui est compté, une maison d'aval s'efface (`tests/rendu/etages-branches.test.ts`) |
+| 7 Ombre | vu | planches à x 135 de la Grand-Rue, 8 h, 12 h 15 et 18 h |
+| 8 Réseau | grille égale prouvée | aucun code réseau touché; octets par canal non mesurés |
+| 9 PC de référence | à faire | liste ci-dessous; Combe est fermée dans le jeu livré, le client ne peut pas encore y aller |
+| 10 Regard | planches prêtes | directeur artistique, puis client |
+
+**Mesures F9 à demander au client** (30 s par vue; relever image, scène, contour, appels, triangles, programmes)
+
+1. Dès que ce code est livré, à Aubrune: quai et place, 18 m de large, jour et nuit, sur la version d'avant et celle d'après. Attendu: les mêmes appels, triangles et programmes.
+2. Quand Combe s'ouvrira, ou dans une version d'essai: du pied de l'escalier A (42; 185) vers la placette; de la placette (40; 160) vers le quai, vue tournée de 180 degrés. 18 et 28 m, jour et nuit. Attendu: scène et contour au plus 5 % au-dessus du quai d'Aubrune à la même largeur, 30 images par seconde au moins, appels au plus +4 par tuile à talus.
+
 ## Lots de mise en oeuvre
 
 Taille en jours de travail. Rang: senior (Opus), junior (Sonnet). P: dans le prototype.

@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "g8a",
+  "nom": "maison de Zénaïde",
+  "detail": "fermée, pas en ruine: tous ses volets sont clos sauf un, entrouvert, à l'étage",
+  "emprise": {
+    "largeur": 8,
+    "profondeur": 10
+  },
+  "budget": 4800,
+  "niveaux": 2,
+  "finition": "crepi",
+  "couleurs": {
+    "murs": "enduit_terne",
+    "toit": "ardoise",
+    "volets": "vert_passe",
+    "porte": "vert_passe"
+  },
+  "toit": {
+    "forme": "deux-pans",
+    "pente": 36,
+    "faitage": "nord-sud"
+  },
+  "porte": {
+    "facade": "sud",
+    "position": 0.5,
+    "modele": "pleine"
+  },
+  "facades": {
+    "sud": {
+      "rdc": [
+        "fenetre-close",
+        "porte",
+        "fenetre-close"
+      ],
+      "etage": [
+        "fenetre-close",
+        "fenetre-guingois"
+      ]
+    },
+    "est": {
+      "rdc": [
+        "fenetre-close"
+      ]
+    },
+    "nord": {
+      "rdc": [
+        "fenetre-close"
+      ]
+    },
+    "ouest": {
+      "rdc": [
+        "fenetre-close",
+        "fenetre-close"
+      ],
+      "etage": [
+        "fenetre-close",
+        "fenetre-pendue",
+        "fenetre-close"
+      ]
+    }
+  },
+  "options": [
+    {
+      "piece": "cheminee",
+      "forme": "souche",
+      "position": 0.2
+    }
+  ],
+  "abandon": {
+    "manque": 0.025,
+    "glisse": 0.07,
+    "creux": 0.08
+  }
+}

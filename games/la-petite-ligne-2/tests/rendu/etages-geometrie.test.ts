@@ -3,11 +3,11 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import * as v from 'valibot';
-import { type BufferGeometry, Vector3 } from 'three';
+import { type BufferGeometry, Color, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { calculerEtages, EtagesSchema } from '../../outils/lieu/etages';
 import { dossierPlan } from '../../outils/lieu/source';
-import { AltitudeField } from '../../src/donnees/schemas/altitude';
+import { AltitudeField } from '../../src/donnees/schemas/altitude-champ';
 import { FOCUS_RISE, FocusRise } from '../../src/rendu/hauteur-visee';
 import {
   liftGround,
@@ -71,7 +71,9 @@ describe('sol levé', () => {
     const [flat, lifted] = [plate(), liftGround(plate(), zero)];
     for (const name of ['position', 'normal'])
       expect(lifted.getAttribute(name).array).toEqual(flat.getAttribute(name).array);
-    expect(storeyGeometry(zero, { x0: 0, y0: 0, x1: 160, y1: 224 })).toBeNull();
+    expect(
+      storeyGeometry(new GeometryBuilder(), new Color(), zero, { x0: 0, y0: 0, x1: 160, y1: 224 }),
+    ).toBeNull();
     const door = { x: 83, y: 149 };
     const shape = buildingShape('auberge', { rect: { x: 75, y: 139, w: 17, h: 10 }, door });
     expect(raiseBuilding(shape, door, zero)).toBe(shape);
@@ -82,7 +84,7 @@ describe('escalier A en volume', () => {
   const stair = relief.altitude.stairs?.[0];
   if (stair === undefined) throw new Error('escalier absent');
   const builder = new GeometryBuilder();
-  stairGeometry(builder, { ...stair, rails: false }, field);
+  stairGeometry(builder, new Color(), { ...stair, rails: false }, field);
   const geometry = builder.build();
   if (geometry === null) throw new Error('escalier vide');
   const faces = triangles(geometry);
@@ -120,7 +122,12 @@ describe('escalier A en volume', () => {
 
 describe('murs de soutènement', () => {
   it('leur couronnement affleure l’étage, leur pied passe sous le sol d’en bas', () => {
-    const geometry = storeyGeometry(field, { x0: 96, y0: 160, x1: 128, y1: 192 });
+    const geometry = storeyGeometry(new GeometryBuilder(), new Color(), field, {
+      x0: 96,
+      y0: 160,
+      x1: 128,
+      y1: 192,
+    });
     if (geometry === null) throw new Error('mur absent');
     const at = geometry.getAttribute('position');
     let checked = 0;
