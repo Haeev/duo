@@ -15630,7 +15630,7 @@ Demande du client (16 h 00): laisser chaque équipe finir, ne rien commencer, s'
 | 25 contrôles rapides (installation, types du dépôt, paquets, application Duo 903 sur 903 et face à une vraie 0.4.0 7 sur 7, tsc, eslint, les trois lieux, quêtes, fabrication ville montée et ville fermée, poids, démarrage, sons, décors, économie) | 25 sur 25 à 0, finis à 18 h 12, arbre propre | la maître |
 | Démarrage | 2 629 263 octets en 48 lots, reste 70 737 sur 2 700 000 | la maître |
 | Données | 3 351 886 octets, plafond 3 670 016, marge 318 130 | la maître |
-| Cohérence | Aubrune et Combe: 0 erreur, 0 alerte dehors. Hautefonte: 0 erreur, des alertes déjà connues (dont un réverbère devant une vitrine, une des trois poses questionnées) | la maître |
+| Cohérence | Aubrune et Combe: 0 erreur, 0 alerte dehors. Hautefonte: 0 erreur, 114 alertes de portes et abords (ville fermée dans le jeu livré; dont un réverbère devant une vitrine, une des trois poses questionnées): à traiter avant toute ouverture de la ville | la maître |
 
 **Non rejoué sur l'ensemble:** les essais au navigateur (scènes à deux, avis de scène, ville, décors de lieu). Chaque équipe les a joués sur son propre sha, aucun sur c6f0944ec5f3. **Jamais vérifié:** les vraies machines, les sons à l'oreille, une vraie partie de la 0.24.0 rouverte, l'histoire jouée par deux humains.
 
