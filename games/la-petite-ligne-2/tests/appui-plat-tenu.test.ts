@@ -19,7 +19,7 @@ import { act, contextOf } from './aides-l3';
 import { put } from './aides-noyau';
 import { createVirtualLink, memoryLog } from './aides-reseau';
 import { ACT_3, aubruneAt, aubruneContent } from './aides-suites-aubrune';
-import { atDoor, inTown, tramContent } from './aides-tram';
+import { atDoor, inTown, sansFoule, tramContent } from './aides-tram';
 
 const content = aubruneContent();
 const DEUX = [
@@ -102,7 +102,7 @@ const raisons = (events: readonly GameEvent[]): string[] =>
 describe.each(DEUX)('KI01: la rame vient de partir, %s', (_nom, moi) => {
   let ville: Content;
   beforeAll(async () => {
-    ville = await tramContent();
+    ville = await tramContent(sansFoule);
   });
 
   it('l’appui donné juste après son départ dit « Trop tard », le plat reste', () => {
