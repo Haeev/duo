@@ -590,3 +590,37 @@ describe('la recette de l’îlot du README, sur les trois lieux', () => {
     180_000,
   );
 });
+
+describe('arbres et repères du plan', () => {
+  // Le château d'eau (4,9 m de côté) et la grue à eau (0,84 x 2,685 m), sur une prairie.
+  const avec = (kind: string, x: number, y = 10) =>
+    controlerArbres(
+      {
+        width: 20,
+        height: 20,
+        terrain: { legend: ['herbe'], runs: [0, 400] },
+        landmarks: { r: { x: 10, y: 10, kind } },
+        objects: [arbre(x, y)],
+      },
+      FICHES,
+    ).map((d) => d.regle);
+
+  it('planté dans un repère: erreur', () => {
+    expect(avec('chateau-d-eau', 10)).toEqual(['arbre']);
+    expect(avec('chateau-d-eau', 12)).toEqual(['arbre']);
+  });
+
+  it('le pied contre lui: alerte; plus loin: rien', () => {
+    expect(avec('chateau-d-eau', 12.7)).toEqual(['arbre-pied']);
+    expect(avec('chateau-d-eau', 13)).toEqual([]);
+  });
+
+  it('un repère étroit: erreur en son cœur, alerte sur ce que son cap peut couvrir', () => {
+    expect(avec('grue-a-eau', 10)).toEqual(['arbre']);
+    expect(avec('grue-a-eau', 11.2)).toEqual(['arbre-pied']);
+  });
+
+  it('un repère sans modèle (un arbre du plan) ne compte pas', () => {
+    expect(avec('arbre', 10)).toEqual([]);
+  });
+});
