@@ -7,7 +7,8 @@
  *   haut que son appui. Les ouvertures viennent du manifeste des bâtiments livrés, et celles des
  *   immeubles de ville du calcul du rendu (`travees.ts`). Devant une devanture de ville, le mobilier
  *   du commerce (`devanture.commerce`: des familles de pose) est à sa place tant qu'il n'atteint pas
- *   l'enseigne. Un lieu sans manifeste ni immeuble de ville n'est pas jugé (Combe-Veilleuse).
+ *   l'enseigne; la marchandise dont le plan dit le commerce (champ `commerce` de sa pose), devant ce
+ *   commerce-là seulement. Un lieu sans manifeste ni immeuble de ville n'est pas jugé (Combe-Veilleuse).
  * - `debouche`: au bout d'un passage piéton, la case où l'on arrive et la bande d'après
  *   (`portes.degagement`), sur toute la largeur des bandes blanches et `marge` de chaque côté.
  * - `axe-de-chemin`: la même longueur dans l'axe d'une arête du graphe, là où elle entre sur une
@@ -39,8 +40,9 @@ export interface Vitrage {
   readonly ny: number;
   readonly largeur: number;
   readonly appui: number;
-  /** Une devanture peinte: hauteur du pied de son enseigne (m). */
+  /** Une devanture peinte: hauteur du pied de son enseigne (m), genre de son commerce. */
   readonly enseigne?: number;
+  readonly genre?: string;
 }
 
 export interface CarteAbords extends CarteArbres {
@@ -56,6 +58,8 @@ export interface ContexteAbords {
   readonly tailles: ReadonlyMap<string, Taille>;
   readonly vitrages?: readonly Vitrage[];
   readonly passage?: ReglesRues['passage'];
+  /** Le commerce que le plan donne à un meuble (champ `commerce` de sa pose), par identifiant. */
+  readonly commerces?: ReadonlyMap<string, string>;
 }
 
 interface Zone {
@@ -64,8 +68,9 @@ interface Zone {
   readonly boite: Boite;
   /** Un objet qui ne dépasse pas cette hauteur ne gêne pas (m). */
   readonly bas: number;
-  /** Pied de l'enseigne d'une devanture (m). */
+  /** Pied de l'enseigne d'une devanture (m), et son commerce. */
   readonly enseigne?: number;
+  readonly genre?: string;
 }
 
 function fr(n: number): string {
@@ -156,6 +161,7 @@ function zones(carte: CarteAbords, ctx: ContexteAbords): Zone[] {
       boite: couloir(v.x, v.y, v.nx, v.ny, fenetres.profondeur, v.largeur / 2 - fenetres.marge),
       bas: v.appui,
       ...(v.enseigne === undefined ? {} : { enseigne: v.enseigne }),
+      ...(v.genre === undefined ? {} : { genre: v.genre }),
     });
   const sol = solDe(carte);
   const noeuds = carte.graph?.nodes ?? {};
@@ -222,25 +228,28 @@ export function controlerAbords(carte: CarteAbords, ctx: ContexteAbords): Diagno
     const prise = boite(o.x, o.y, taille.w, taille.h, rotation);
     const pose = ctx.donnees.fiches.get(o.type)?.placement?.family;
     const marchand = pose !== undefined && reglages.devanture.commerce.includes(pose);
-    const gene = (z: Zone): boolean =>
-      haut > z.bas &&
-      // Un commerce sort son étal, sa terrasse et son ardoise devant sa vitrine, sous l'enseigne.
-      !(marchand && z.enseigne !== undefined && haut <= z.enseigne) &&
-      chevauche(prise, z.boite);
-    const genees = aGarder.filter(gene);
-    // À cheval sur deux devantures, l'objet se dit une fois, devant celle qu'il masque le plus.
-    const devantures = genees
+    const commerce = ctx.commerces?.get(o.id);
+    const touchees = aGarder.filter((z) => haut > z.bas && chevauche(prise, z.boite));
+    // À cheval sur deux devantures, l'objet se juge une fois, devant celle qu'il masque le plus.
+    const devanture = touchees
       .filter((z) => z.enseigne !== undefined)
-      .sort((a, b) => aire(prise, b.boite) - aire(prise, a.boite));
-    return genees
-      .filter((z) => z.enseigne === undefined || z === devantures[0])
+      .sort((a, b) => aire(prise, b.boite) - aire(prise, a.boite))[0];
+    // Un commerce sort son étal, sa terrasse et son ardoise devant sa vitrine, sous l'enseigne. Si le
+    // plan dit de quel commerce est l'objet, sa famille ne l'excuse pas devant un autre.
+    const chezLui =
+      devanture?.enseigne !== undefined &&
+      haut <= devanture.enseigne &&
+      (commerce === undefined ? marchand : commerce === devanture.genre);
+    const ailleurs = commerce === undefined ? '' : `, loin de son commerce (« ${commerce} »)`;
+    return touchees
+      .filter((z) => z.enseigne === undefined || (z === devanture && !chezLui))
       .map((z) => ({
         regle: z.regle,
         id: o.id,
         x: o.x,
         y: o.y,
         gravite: reglages[z.regle].gravite,
-        raison: `(${o.type}${o.when === undefined ? '' : ', présent sous condition'}) ${z.dit}${z.enseigne !== undefined && haut > z.enseigne ? `, et coupe l’enseigne (à ${fr(z.enseigne)} m)` : ''}`,
+        raison: `(${o.type}${o.when === undefined ? '' : ', présent sous condition'}) ${z.dit}${z.enseigne !== undefined && haut > z.enseigne ? `, et coupe l’enseigne (à ${fr(z.enseigne)} m)` : ''}${z === devanture && commerce !== z.genre ? ailleurs : ''}`,
       }));
   });
   // Deux arêtes peuvent finir au même endroit: un cas ne se dit qu'une fois.

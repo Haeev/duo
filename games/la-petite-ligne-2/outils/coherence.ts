@@ -48,7 +48,7 @@ import {
   texteReleve,
 } from './lieu/releve-coherence.ts';
 import { assisesDe, calculerEtages, direEtages } from './lieu/etages.ts';
-import { ErreurPlan, ExceptionSchema } from './lieu/schema.ts';
+import { ErreurPlan, ExceptionSchema, type PlanSource } from './lieu/schema.ts';
 import { controlerAbords, REGLES_ABORDS, type Vitrage } from './lieu/coherence-abords.ts';
 import { devanturesDeLaCarte, type Devantures } from './lieu/travees.ts';
 import { vitrinesNonJugees, type NonJugees } from './lieu/vitrines-non-jugees.ts';
@@ -701,6 +701,7 @@ export async function facadesDuLieu(
         vitrages.push({
           ...{ ...place, nx: p.nx, ny: p.ny, largeur, appui: reglage.appui },
           enseigne: bandeau * p.rez,
+          genre,
         });
     }
   }
@@ -711,20 +712,25 @@ export async function facadesDuLieu(
 export async function controlerDegagements(
   carte: CarteArbres,
   fiches: ReadonlyMap<string, FicheArbre>,
-  lieu: string,
+  { lieu, mobilier }: Pick<PlanSource, 'lieu' | 'mobilier'>,
   paquet: string = PAQUET,
 ): Promise<DiagnosticArbre[]> {
   const donnees = chargerDonneesPose(paquet);
   const passage = chargerRues(paquet)?.passage;
   const facades = await facadesDuLieu(carte, donnees.regles.abords_dehors.devanture);
   return [
-    ...controlerPortes(carte, donnees, largeursDesPortes(lieu, paquet), facades.portes),
+    ...controlerPortes(carte, donnees, largeursDesPortes(lieu.id, paquet), facades.portes),
     ...controlerAbords(carte, {
       donnees,
       fiches,
       tailles: lireTailles(paquet),
-      vitrages: [...vitragesDuLieu(lieu, carte, paquet), ...facades.vitrages],
+      vitrages: [...vitragesDuLieu(lieu.id, carte, paquet), ...facades.vitrages],
       ...(passage === undefined ? {} : { passage }),
+      commerces: new Map(
+        mobilier.meubles.flatMap((m) =>
+          m.commerce === undefined ? [] : [[m.id, m.commerce] as const],
+        ),
+      ),
     }),
   ];
 }
@@ -753,7 +759,7 @@ export async function portesDuLieu(
   const poly = zone === null ? undefined : plan.zones.zones[zone]?.poly;
   const ici = (o: { x: number; y: number }): boolean =>
     poly === undefined || dansPolygone(poly, o.x, o.y);
-  const trouves = (await controlerDegagements(carte, fiches, lieu)).filter(ici);
+  const trouves = (await controlerDegagements(carte, fiches, plan)).filter(ici);
   const exceptions = lireExceptions(lieu).filter(
     (e) => REGLES_DEGAGEES.includes(e.regle) && ici({ x: e.place[0], y: e.place[1] }),
   );

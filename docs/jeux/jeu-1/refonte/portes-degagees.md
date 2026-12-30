@@ -79,7 +79,14 @@ L'outil lit la place des 857 devantures par le calcul même du rendu (`outils/li
 - **Enseigne coupée, défauts (10)**: neuf colonnes d'affiches, `ville-terminus-colonne-32-133`, `-80-133`, `-128-133`, `-160-133`, `ville-voyageurs-colonne-166-104`, `ville-aiguilleurs-colonne-53-86`, `-53-150`, `ville-compagnie-s-colonne-95-117`, `ville-colonne-bd-s` (sans image); et le réverbère `ville-suite-aig-reverbere`.
 - **Bancs adossés à une vitrine, défauts (15)**: `banc-aiguilleurs`, `banc-terminus-ouest`, `banc-terminus-est`, `banc-lampisterie-cite`, `terminus-est-banc`, `ville-tramways-banc`, et neuf bancs semés (`ville-horloge-`, `ville-voyageurs-`, `ville-terminus-`, `ville-aiguilleurs-`, `ville-lampisterie-banc-*`).
 - **À regarder**: `ville-lamp-horloge-cite` (2,95 m) et `ville-tramways-plan` (2,62 m) passent sous l'enseigne mais masquent la vitrine; deux pompes, une boîte aux lettres, trois braseros, deux objets de livraison.
-- **Voulus à déclarer**: neuf palissades (elles ferment la rue de travers), et la marchandise que sa famille ne dit pas marchande (pots et seaux du fleuriste, caisses, tonneau du bazar, boîte à livres, journaux).
+- **Voulus à déclarer**: neuf palissades (elles ferment la rue de travers), par une exception.
+- **Marchandise à marquer au plan (15)**: le champ `commerce` de la pose dit de quel commerce elle est; devant ce commerce elle ne sort plus, devant un autre elle reste une alerte. Essayé en mémoire: quatorze alertes de moins à Hautefonte une fois les champs écrits.
+  - `fleuriste`: `pots-du-fleuriste-384`, `-386`, `-388`, `fleuriste-lamp-1`, `fleuriste-lamp-2`
+  - `mercerie`: `caisse-tout-a-un-euro`, `mercerie-sud-bobines`
+  - `librairie`: `librairie-malle`, `cartons-librairie`
+  - `cafe`: `caisse-brasserie`, `caisses-suzon`
+  - `chapelier`: `caisse-chapelier`; `bazar`: `bazar-lampisterie`; `cremerie`: `bidons-cremier`
+  - `journaux`: `ville-terminus-journaux`, le seul qui reste une alerte: la vitrine derrière lui n'est pas celle d'un marchand de journaux. À déplacer, ou à regarder.
 - **Avis publics devant une vitrine, défauts (6)**: `affiche-palissade-aiguilleurs`, `affiche-palissade-terminus`, `ville-avis-palissade-compagnie`, `ville-tramways-tarifs`, `ville-tramways-avis`, `ville-dortoir-avis`. Ils ont leur famille de pose, `avis`, à part des ardoises de commerce (`panneau`).
 
 ### Combe-Veilleuse, relevé à l'œil
