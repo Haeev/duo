@@ -14523,3 +14523,12 @@ Contrôles rapides de l'ensemble (tête 67bd80bc), tous à 0 : installation, typ
 N'entre pas : le relief 883ea3d4, confirmé par son équipe mais en conflit avec la tâche 26 dans `outils/coherence.ts` ; renvoyé à son équipe, qui fusionne la nouvelle tête et reconfirme.
 
 Correction de la section précédente : le rouge de la suite 84 ne disait pas une étape lourde. D'après le lot du rendu, l'étape 262 de la tuile 42 est la découpe d'un bâtiment, gardée en mémoire après le premier passage : l'essai ne la voyait qu'une fois, à froid, compilation comprise, alors qu'il juge « le meilleur de six passages ». Mesurée à neuf dix fois : de 0,08 à 0,54 ms. L'essai sera corrigé pour refaire les bâtiments à chaque passage et échouer si une étape n'est pas vue six fois, limite inchangée ; accepté par la maître, non encore entré. Reste vrai en jeu : la toute première découpe se fait à froid (3,6 ms relevés une fois), à regarder sur le PC.
+
+## Suite complète de la fournée 85 (30 décembre, 8 h 15)
+
+Tête 8c131c54, suite lancée à 7 h 46, seule sur la machine, finie à 8 h 15 : 510 fichiers, 5 013 essais, 5 012 verts, 1 rouge, 1 772 s. Elle n'est pas verte.
+
+- Le rouge : `tests/coherence-arbres.test.ts`, « la recette de l'îlot du README, sur les trois lieux », cas « aubrune, parcelle cour » (ligne 573) : l'essai attend une alerte `arbre-pave` sur le tilleul de la place en (198,5 ; 111,5) avant d'appliquer la recette, et n'en trouve plus.
+- La cause, cette fois réelle et non de charge : deux lots entrés ensemble se croisent. La tâche 26 a écrit cet essai sur un vrai tilleul « sur du pavé » ; le lot K a donné sa terre à ce même tilleul. Chacun était vert seul, sur l'ancienne tête. Le jeu n'a aucun défaut : c'est l'exemple de l'essai qui a disparu. Le cas de Combe cassera de la même façon à l'entrée du relief.
+- Ce que la fusion à blanc ne voit pas : un conflit de sens sans conflit de texte. Retenu pour la suite : quand deux lots de la même fournée touchent la même règle (ici les arbres), leurs essais ciblés se rejouent ensemble avant la suite.
+- Renvoyé aux petites tâches (tâche 28) : l'essai plante lui-même un arbre factice sur une case pavée de chaque lieu, au lieu de dépendre d'un arbre réel que quelqu'un corrigera. Même force d'assertion.
