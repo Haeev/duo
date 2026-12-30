@@ -48,6 +48,7 @@ export interface Voiture {
   patience: number;
   pousse: boolean;
   seule: number;
+  /** À ce pas, un joueur occupé l'arrête, lui-même ou de proche en proche. */
   occupee: boolean;
   derniereSonnette: number;
   x: number;
@@ -462,13 +463,24 @@ export class Circulation {
     c.seule = 0;
   }
 
-  /** De proche en proche, un joueur occupé, resté sur la file, l'arrête: elle attend sans s'impatienter. */
-  private tenueParOccupe(c: Voiture, joueur: Joueur | null): boolean {
-    if (joueur !== null) return joueur.occupe === true;
+  /**
+   * De proche en proche, un joueur occupé, resté sur la file, l'arrête en ce moment. On part de celles
+   * qu'il arrête lui-même: deux voitures qui s'attendent ne se donnent pas raison l'une l'autre.
+   */
+  private tenuesParOccupe(): void {
+    for (let change = this.voitures.some((c) => c.occupee); change;) {
+      change = false;
+      for (const c of this.voitures) {
+        if (c.occupee || c.immobile === 0 || !this.parRicochet(c)) continue;
+        c.occupee = true;
+        change = true;
+      }
+    }
+  }
+
+  private parRicochet(c: Voiture): boolean {
     if (c.cause === 'voiture') return c.derriere?.occupee === true;
-    // Une fois touchée, elle le reste jusqu'à ce qu'elle reparte: son tour dans le bloc a passé.
-    if (c.occupee) return true;
-    if (c.cause !== 'bloc' || !this.voitures.some((o) => o.occupee)) return false;
+    if (c.cause !== 'bloc') return false;
     const bloc = this.prochain(c)?.bloc;
     if (bloc === undefined) return false;
     // Celle qui tient son bloc, celle qui en bouche la sortie, ou celle dont c'est le tour avant elle.
@@ -554,6 +566,7 @@ export class Circulation {
           c.repos = true;
           c.v = 0;
           c.immobile = 0;
+          c.occupee = false;
           this.calmer(c);
           this.poser(c);
           continue;
@@ -578,6 +591,7 @@ export class Circulation {
         if (c.arret >= 0) {
           c.v = 0;
           c.immobile = 0;
+          c.occupee = false;
           continue;
         }
       } else if (prochain !== undefined) {
@@ -614,8 +628,9 @@ export class Circulation {
           ? this.joueurSur(c, joueurs, demi, this.sortie(c, bloc.bloc)).joueur
           : null;
       const barre = dedans !== null && !c.pousse;
-      // Un joueur la barre: son tour passe, son rang lui reste.
-      c.barree = barre;
+      // Un joueur la barre: son tour passe, son rang lui reste. Qui a déjà longtemps attendu garde aussi
+      // son tour: un joueur qui va et vient dans le carrefour le lui ferait perdre à chaque passage.
+      c.barree = barre && (dedans.occupe === true || c.immobile < REGLAGES.patience.tour);
       if (barre) {
         jusqua(bloc?.d === undefined ? 0 : Math.max(0, bloc.d - 0.5), 'joueur');
         if (joueur === null || vu - demi > (bloc?.d ?? 0)) {
@@ -698,12 +713,13 @@ export class Circulation {
       c.cause = cause;
       c.derriere = c.cause === 'voiture' ? (qui[0] ?? null) : null;
       c.immobile = c.v < 0.05 ? c.immobile + dt : 0;
-      c.occupee = c.immobile > 0 && this.tenueParOccupe(c, joueur);
+      c.occupee = c.immobile > 0 && c.cause === 'joueur' && joueur?.occupe === true;
       this.poser(c);
       // Le corps repousse qui le touche, patience ou non: on glisse le long, jamais dedans.
       if (c.v > 0) for (const j of joueurs) this.ecarter(c, j);
       this.rendre(c);
     }
+    this.tenuesParOccupe();
   }
 
   /** Une voiture passe-t-elle devant sa place ? */

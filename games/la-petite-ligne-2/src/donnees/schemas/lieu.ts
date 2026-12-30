@@ -17,6 +17,7 @@ import {
   ROOF_STYLES,
   SHOP_ID,
   SHOP_LIST_MAX,
+  YARD_SIDES,
   SIGN_TEXT,
 } from './immeubles';
 import {
@@ -382,6 +383,10 @@ export const CityFormSchema = v.strictObject({
       v.minLength(1),
       v.maxLength(SHOP_LIST_MAX),
     ),
+  ),
+  /** Côtés sur cour: de grandes baies au lieu des boutiques. */
+  yard: v.exactOptional(
+    v.pipe(v.array(v.picklist(YARD_SIDES)), v.minLength(1), v.maxLength(YARD_SIDES.length)),
   ),
 });
 export type CityForm = v.InferOutput<typeof CityFormSchema>;
