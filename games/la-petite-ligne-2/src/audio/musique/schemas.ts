@@ -18,7 +18,8 @@ export const StemSchema = v.strictObject({
   file: FileSchema,
   /** Panoramique de -1 (gauche) à 1 (droite): les tiges sont mono, le panoramique les écarte un peu. */
   pan: v.pipe(FiniteSchema, v.minValue(-1), v.maxValue(1)),
-  volumeDb: Db,
+  /** Défaut: le niveau du fichier. */
+  volumeDb: v.exactOptional(Db, 0),
 });
 
 export const TrackSchema = v.strictObject({
@@ -79,7 +80,7 @@ export const RuleSchema = v.strictObject({
    * Rythme des silences. Pour une règle de zone, seul `steady` compte (jamais de silence ici):
    * les silences suivent sinon le rythme du lieu hors de toute zone, pour tomber ensemble.
    */
-  pacing: IdSchema,
+  pacing: v.exactOptional(IdSchema, 'steady'),
   /**
    * Vrai: la règle a son propre calendrier, qui s'ouvre avec elle sur une plage de jeu entière; en
    * prenant la main, elle coupe donc le silence en cours, et l'air entre en `entranceFadeSeconds`. Pour ce qui dure peu et doit s'entendre dès son début (veillée, fête).
@@ -123,7 +124,7 @@ export const JingleRuleSchema = v.strictObject({
   /** Champ de l'événement qui désigne le joueur acteur (absent de l'événement: les deux). */
   actor: v.exactOptional(v.picklist(['player', 'by']), 'player'),
   /** `own`: seul l'acteur l'entend; `both`: les deux, l'autre un peu plus bas. */
-  audience: v.picklist(['own', 'both']),
+  audience: v.exactOptional(v.picklist(['own', 'both']), 'both'),
 });
 export type JingleRule = v.InferOutput<typeof JingleRuleSchema>;
 

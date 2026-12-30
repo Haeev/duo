@@ -61,7 +61,7 @@
       },
       {
         "from": 540,
-        "to": 1140,
+        "to": 1230,
         "at": {
           "seat": "ville-tabouret-lampiste"
         },
@@ -70,7 +70,7 @@
         "shop": "lampisterie-quinquet"
       },
       {
-        "from": 1140,
+        "from": 1230,
         "to": 530,
         "at": {
           "indoors": "g-lampisterie-o-e"

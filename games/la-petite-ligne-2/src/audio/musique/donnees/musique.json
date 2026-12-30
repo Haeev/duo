@@ -53,85 +53,85 @@
     "bourg-aube": {
       "seconds": 64,
       "stems": {
-        "fond": { "file": "musique/bourg-aube-fond.ogg", "pan": -0.2, "volumeDb": 0 },
-        "air": { "file": "musique/bourg-aube-air.ogg", "pan": 0.2, "volumeDb": 0 }
+        "fond": { "file": "musique/bourg-aube-fond.ogg", "pan": -0.2 },
+        "air": { "file": "musique/bourg-aube-air.ogg", "pan": 0.2 }
       }
     },
     "bourg-matin": {
       "seconds": 80,
       "stems": {
-        "fond": { "file": "musique/bourg-matin-fond.ogg", "pan": -0.2, "volumeDb": 0 },
-        "air": { "file": "musique/bourg-matin-air.ogg", "pan": 0.2, "volumeDb": 0 }
+        "fond": { "file": "musique/bourg-matin-fond.ogg", "pan": -0.2 },
+        "air": { "file": "musique/bourg-matin-air.ogg", "pan": 0.2 }
       }
     },
     "bourg-apres-midi": {
       "seconds": 64,
       "stems": {
-        "fond": { "file": "musique/bourg-apres-midi-fond.ogg", "pan": -0.2, "volumeDb": 0 },
-        "air": { "file": "musique/bourg-apres-midi-air.ogg", "pan": 0.2, "volumeDb": 0 }
+        "fond": { "file": "musique/bourg-apres-midi-fond.ogg", "pan": -0.2 },
+        "air": { "file": "musique/bourg-apres-midi-air.ogg", "pan": 0.2 }
       }
     },
     "bourg-soir": {
       "seconds": 72,
       "stems": {
-        "fond": { "file": "musique/bourg-soir-fond.ogg", "pan": -0.2, "volumeDb": 0 },
-        "air": { "file": "musique/bourg-soir-air.ogg", "pan": 0.2, "volumeDb": 0 }
+        "fond": { "file": "musique/bourg-soir-fond.ogg", "pan": -0.2 },
+        "air": { "file": "musique/bourg-soir-air.ogg", "pan": 0.2 }
       }
     },
     "bourg-nuit": {
       "seconds": 64,
       "stems": {
-        "fond": { "file": "musique/bourg-nuit-fond.ogg", "pan": -0.15, "volumeDb": 0 },
-        "air": { "file": "musique/bourg-nuit-air.ogg", "pan": 0.15, "volumeDb": 0 }
+        "fond": { "file": "musique/bourg-nuit-fond.ogg", "pan": -0.15 },
+        "air": { "file": "musique/bourg-nuit-air.ogg", "pan": 0.15 }
       }
     },
     "bourg-pluie": {
       "seconds": 72,
       "stems": {
-        "fond": { "file": "musique/bourg-pluie-fond.ogg", "pan": -0.15, "volumeDb": 0 },
-        "air": { "file": "musique/bourg-pluie-air.ogg", "pan": 0.15, "volumeDb": 0 }
+        "fond": { "file": "musique/bourg-pluie-fond.ogg", "pan": -0.15 },
+        "air": { "file": "musique/bourg-pluie-air.ogg", "pan": 0.15 }
       }
     },
     "riviere": {
       "seconds": 70,
       "stems": {
-        "fond": { "file": "musique/riviere-fond.ogg", "pan": -0.25, "volumeDb": 0 },
-        "air": { "file": "musique/riviere-air.ogg", "pan": 0.25, "volumeDb": 0 }
+        "fond": { "file": "musique/riviere-fond.ogg", "pan": -0.25 },
+        "air": { "file": "musique/riviere-air.ogg", "pan": 0.25 }
       }
     },
     "train": {
       "seconds": 64,
       "stems": {
-        "fond": { "file": "musique/train-fond.ogg", "pan": -0.2, "volumeDb": 0 },
-        "air": { "file": "musique/train-air.ogg", "pan": 0.2, "volumeDb": 0 }
+        "fond": { "file": "musique/train-fond.ogg", "pan": -0.2 },
+        "air": { "file": "musique/train-air.ogg", "pan": 0.2 }
       }
     },
     "mystere": {
       "seconds": 60,
       "stems": {
-        "fond": { "file": "musique/mystere-fond.ogg", "pan": -0.1, "volumeDb": 0 },
-        "air": { "file": "musique/mystere-air.ogg", "pan": 0.1, "volumeDb": 0 }
+        "fond": { "file": "musique/mystere-fond.ogg", "pan": -0.1 },
+        "air": { "file": "musique/mystere-air.ogg", "pan": 0.1 }
       }
     },
     "fete": {
       "seconds": 80,
       "stems": {
-        "fond": { "file": "musique/fete-fond.ogg", "pan": -0.25, "volumeDb": 0 },
-        "air": { "file": "musique/fete-air.ogg", "pan": 0.25, "volumeDb": 0 }
+        "fond": { "file": "musique/fete-fond.ogg", "pan": -0.25 },
+        "air": { "file": "musique/fete-air.ogg", "pan": 0.25 }
       }
     },
     "air-marche-de-la-halte": {
       "seconds": 64,
       "stems": {
-        "fond": { "file": "musique/air-marche-de-la-halte-fond.ogg", "pan": -0.2, "volumeDb": 0 },
-        "air": { "file": "musique/air-marche-de-la-halte-air.ogg", "pan": 0.2, "volumeDb": 0 }
+        "fond": { "file": "musique/air-marche-de-la-halte-fond.ogg", "pan": -0.2 },
+        "air": { "file": "musique/air-marche-de-la-halte-air.ogg", "pan": 0.2 }
       }
     },
     "air-valse-de-la-minute": {
       "seconds": 64,
       "stems": {
-        "fond": { "file": "musique/air-valse-de-la-minute-fond.ogg", "pan": -0.2, "volumeDb": 0 },
-        "air": { "file": "musique/air-valse-de-la-minute-air.ogg", "pan": 0.2, "volumeDb": 0 }
+        "fond": { "file": "musique/air-valse-de-la-minute-fond.ogg", "pan": -0.2 },
+        "air": { "file": "musique/air-valse-de-la-minute-air.ogg", "pan": 0.2 }
       }
     },
     "air-carillon-des-deux-soeurs": {
@@ -139,17 +139,16 @@
       "stems": {
         "fond": {
           "file": "musique/air-carillon-des-deux-soeurs-fond.ogg",
-          "pan": -0.2,
-          "volumeDb": 0
+          "pan": -0.2
         },
-        "air": { "file": "musique/air-carillon-des-deux-soeurs-air.ogg", "pan": 0.2, "volumeDb": 0 }
+        "air": { "file": "musique/air-carillon-des-deux-soeurs-air.ogg", "pan": 0.2 }
       }
     },
     "air-chanson-des-marmites": {
       "seconds": 72,
       "stems": {
-        "fond": { "file": "musique/air-chanson-des-marmites-fond.ogg", "pan": -0.2, "volumeDb": 0 },
-        "air": { "file": "musique/air-chanson-des-marmites-air.ogg", "pan": 0.2, "volumeDb": 0 }
+        "fond": { "file": "musique/air-chanson-des-marmites-fond.ogg", "pan": -0.2 },
+        "air": { "file": "musique/air-chanson-des-marmites-air.ogg", "pan": 0.2 }
       }
     },
     "air-canon-de-la-repetition": {
@@ -157,31 +156,30 @@
       "stems": {
         "fond": {
           "file": "musique/air-canon-de-la-repetition-fond.ogg",
-          "pan": -0.2,
-          "volumeDb": 0
+          "pan": -0.2
         },
-        "air": { "file": "musique/air-canon-de-la-repetition-air.ogg", "pan": 0.2, "volumeDb": 0 }
+        "air": { "file": "musique/air-canon-de-la-repetition-air.ogg", "pan": 0.2 }
       }
     },
     "air-chant-de-la-coupe": {
       "seconds": 64,
       "stems": {
-        "fond": { "file": "musique/air-chant-de-la-coupe-fond.ogg", "pan": -0.2, "volumeDb": 0 },
-        "air": { "file": "musique/air-chant-de-la-coupe-air.ogg", "pan": 0.2, "volumeDb": 0 }
+        "fond": { "file": "musique/air-chant-de-la-coupe-fond.ogg", "pan": -0.2 },
+        "air": { "file": "musique/air-chant-de-la-coupe-air.ogg", "pan": 0.2 }
       }
     },
     "air-sifflet-du-samedi": {
       "seconds": 64,
       "stems": {
-        "fond": { "file": "musique/air-sifflet-du-samedi-fond.ogg", "pan": -0.2, "volumeDb": 0 },
-        "air": { "file": "musique/air-sifflet-du-samedi-air.ogg", "pan": 0.2, "volumeDb": 0 }
+        "fond": { "file": "musique/air-sifflet-du-samedi-fond.ogg", "pan": -0.2 },
+        "air": { "file": "musique/air-sifflet-du-samedi-air.ogg", "pan": 0.2 }
       }
     },
     "air-sonnerie-de-5h12": {
       "seconds": 64,
       "stems": {
-        "fond": { "file": "musique/air-sonnerie-de-5h12-fond.ogg", "pan": -0.15, "volumeDb": 0 },
-        "air": { "file": "musique/air-sonnerie-de-5h12-air.ogg", "pan": 0.15, "volumeDb": 0 }
+        "fond": { "file": "musique/air-sonnerie-de-5h12-fond.ogg", "pan": -0.15 },
+        "air": { "file": "musique/air-sonnerie-de-5h12-air.ogg", "pan": 0.15 }
       }
     }
   },
@@ -240,32 +238,27 @@
     {
       "id": "sonnerie-mystere",
       "when": { "scenes": ["la-sonnerie-de-5h12"], "fromBeat": 1, "afterSeconds": 7 },
-      "play": "mystere",
-      "pacing": "steady"
+      "play": "mystere"
     },
     {
       "id": "pose-longue-mystere",
       "when": { "scenes": ["la-pose-longue"], "fromBeat": 2, "afterSeconds": 7 },
-      "play": "mystere",
-      "pacing": "steady"
+      "play": "mystere"
     },
     {
       "id": "autorail-creme-mystere",
       "when": { "scenes": ["l-autorail-creme"], "fromBeat": 1, "afterSeconds": 8.5 },
-      "play": "mystere",
-      "pacing": "steady"
+      "play": "mystere"
     },
     {
       "id": "en-voiture-adieu",
       "when": { "scenes": ["en-voiture"], "fromBeat": 1, "afterSeconds": 8.5 },
-      "play": "air-sonnerie-de-5h12",
-      "pacing": "steady"
+      "play": "air-sonnerie-de-5h12"
     },
     {
       "id": "felee-nuit",
       "when": { "scenes": ["la-felee-sonne"], "afterSeconds": 5 },
-      "play": "bourg-nuit",
-      "pacing": "steady"
+      "play": "bourg-nuit"
     },
     {
       "id": "coups-a-nu",
@@ -279,40 +272,34 @@
         ]
       },
       "play": null,
-      "pacing": "steady",
       "clearSeconds": 0.3
     },
     {
       "id": "sonnerie-d-essai",
       "when": { "scenes": ["sonnerie"] },
-      "play": "mystere",
-      "pacing": "steady"
+      "play": "mystere"
     },
     {
       "id": "voyage",
       "when": { "phases": ["boarding", "travel"] },
-      "play": "train",
-      "pacing": "steady"
+      "play": "train"
     },
     {
       "id": "prologue-seul",
       "when": { "scenes": ["le-compartiment", "l-arret"] },
-      "play": null,
-      "pacing": "steady"
+      "play": null
     },
-    { "id": "prologue-arret", "when": { "past": ["l-arret"] }, "play": null, "pacing": "steady" },
+    { "id": "prologue-arret", "when": { "past": ["l-arret"] }, "play": null },
     {
       "id": "prologue",
       "when": { "places": ["train-de-nuit"] },
       "play": "train",
-      "pacing": "steady",
       "without": ["nuit-depouillee"]
     },
     {
       "id": "fin-de-chapitre",
       "when": { "places": ["aubrune"], "ending": true },
-      "play": "air-sonnerie-de-5h12",
-      "pacing": "steady"
+      "play": "air-sonnerie-de-5h12"
     },
     {
       "id": "fete-barrieres-jour",
@@ -415,8 +402,7 @@
     {
       "id": "apres-l-adieu",
       "when": { "bands": ["cinq-douze", "apres-douze"], "seen": ["en-voiture"] },
-      "play": "air-sonnerie-de-5h12",
-      "pacing": "steady"
+      "play": "air-sonnerie-de-5h12"
     },
     {
       "id": "apres-les-coups",
@@ -424,20 +410,17 @@
         "bands": ["cinq-douze"],
         "seen": ["la-sonnerie-de-5h12", "la-pose-longue", "l-autorail-creme"]
       },
-      "play": "mystere",
-      "pacing": "steady"
+      "play": "mystere"
     },
     {
       "id": "avant-cinq-heures-douze",
       "when": { "places": ["aubrune", "essai-gare", "essai-halte"], "bands": ["cinq-douze"] },
-      "play": null,
-      "pacing": "steady"
+      "play": null
     },
     {
       "id": "cinq-heures-douze",
       "when": { "places": ["aubrune", "essai-gare", "essai-halte"], "bands": ["apres-douze"] },
-      "play": "mystere",
-      "pacing": "steady"
+      "play": "mystere"
     },
     {
       "id": "riviere-la-nuit",
@@ -516,14 +499,13 @@
     {
       "on": "collection_found",
       "where": { "first": true },
-      "jingle": "prise-nouvelle",
-      "audience": "both"
+      "jingle": "prise-nouvelle"
     },
-    { "on": "quest_step_done", "jingle": "etape-quete", "actor": "by", "audience": "both" },
-    { "on": "quest_done", "jingle": "quete-terminee", "audience": "both" },
-    { "on": "day_started", "where": { "slept": true }, "jingle": "reveil", "audience": "both" },
+    { "on": "quest_step_done", "jingle": "etape-quete", "actor": "by" },
+    { "on": "quest_done", "jingle": "quete-terminee" },
+    { "on": "day_started", "where": { "slept": true }, "jingle": "reveil" },
     { "on": "meal_shared", "jingle": "repas-partage", "audience": "own" },
-    { "on": "collection_completed", "jingle": "collection-complete", "audience": "both" }
+    { "on": "collection_completed", "jingle": "collection-complete" }
   ],
   "arrivals": {
     "aubrune": "arrivee-aubrune",

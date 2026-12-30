@@ -1,28 +1,37 @@
 /**
- * Le mur de la sauvegarde (`saves.maxBytes` du manifeste) se voit venir: au-delà, Duo refuse
- * d'écrire (`too-large`), et tout ce qui suit la dernière sauvegarde réussie se perd en quittant.
+ * Le poids des sauvegardes se voit venir: le budget que le studio se fixe, puis le mur du manifeste
+ * (`saves.maxBytes`). Au-delà du mur, Duo refuse d'écrire (`too-large`), et tout ce qui suit la
+ * dernière sauvegarde réussie se perd en quittant. Le SDK dit les octets de chaque écriture.
  */
-import type { SaveSnapshot } from '@duo/sdk';
 
-/** Part du mur à partir de laquelle le journal de l'hôte prévient, comme pour la mémoire des faits. */
+/** Budget du studio, en octets: le pire du contenu tient dessous (`tests/tailles-reelles.test.ts`). */
+export const SAVE_BUDGET_BYTES = 524_288;
+/** Part d'une limite à partir de laquelle on prévient, comme pour la mémoire des faits. */
 const WARN_SHARE = 0.9;
 
-/**
- * Pèse chaque instantané qui passe et le rend tel quel; une ligne au journal, une fois par séance.
- * Le SDK ne dit pas le poids de ce qu'il écrit: la mesure sérialise donc une seconde fois. À réserver
- * aux écritures lancées hors du pas (`declencheur.ts`), pas à celles des 300 secondes.
- */
-export function createWeightWatch(
-  max: number | undefined,
-  warn: (message: string, details: unknown) => void,
-): (snapshot: SaveSnapshot) => SaveSnapshot {
-  let told = max === undefined;
-  return (snapshot) => {
-    if (told || max === undefined) return snapshot;
-    const bytes = new TextEncoder().encode(JSON.stringify(snapshot.data)).byteLength;
-    if (bytes < max * WARN_SHARE) return snapshot;
-    told = true;
-    warn('sauvegarde proche de sa taille maximale', { bytes, max });
-    return snapshot;
+export interface WeightWatchOptions {
+  /** Mur du manifeste; absent: seul le budget compte. */
+  readonly max: number | undefined;
+  readonly warn: (message: string, details: unknown) => void;
+  /** Les joueurs doivent le savoir: bientôt, plus rien ne s'écrira. */
+  readonly tell: () => void;
+  readonly budget?: number;
+}
+
+/** À appeler avec les octets de chaque écriture. Chaque avis se donne une fois par séance. */
+export function createWeightWatch(options: WeightWatchOptions): (bytes: number) => void {
+  const { max, warn, tell, budget = SAVE_BUDGET_BYTES } = options;
+  let studioTold = false;
+  let playersTold = false;
+  return (bytes) => {
+    if (!studioTold && bytes >= budget * WARN_SHARE) {
+      studioTold = true;
+      warn('sauvegarde proche du budget du studio', { bytes, budget, max });
+    }
+    if (!playersTold && max !== undefined && bytes >= max * WARN_SHARE) {
+      playersTold = true;
+      warn('sauvegarde proche de sa taille maximale', { bytes, max });
+      tell();
+    }
   };
 }

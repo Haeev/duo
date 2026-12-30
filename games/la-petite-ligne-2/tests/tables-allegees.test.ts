@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest';
 import eventsRaw from '../src/audio/donnees/evenements.json';
 import soundsRaw from '../src/audio/donnees/sons.json';
 import { playableTables } from '../src/audio/lancement';
+import musicRaw from '../src/audio/musique/donnees/musique.json';
+import { playableMusicTable } from '../src/audio/musique/lancement';
+import { loadMusicTable, parseMusicTable } from '../src/audio/musique/table';
 import { loadTables, parseTables, RAW_TABLES } from '../src/audio/table';
 import frozen from './figes/tables-sonores.json';
 
@@ -34,6 +37,19 @@ describe('tables sonores sans valeurs répétées', () => {
       expect(at, `${rule.on} ${JSON.stringify(rule.where)}`).toBeGreaterThanOrEqual(from);
       from = at + 1;
     }
+  });
+
+  it('la table de musique figée se lit comme avant, aux essais et en jeu', () => {
+    const { musique } = frozen as { readonly musique: Readonly<Record<string, unknown>> };
+    const filled = { ...parseMusicTable(musique) };
+    expect(loadMusicTable()).toEqual(filled);
+    const played = playableMusicTable(musicRaw, null, new Set());
+    expect(played.problems).toEqual([]);
+    expect(played.table).toEqual(filled);
+    // La copie figée écrit tout: aucune de ses tiges ni de ses règles ne doit rien aux défauts.
+    for (const rule of (musique.rules ?? []) as readonly object[])
+      expect(rule).toHaveProperty('pacing');
+    expect(JSON.stringify(musicRaw)).not.toMatch(/"pacing":"steady"|"volumeDb":0[,}]|"audience":"both"/);
   });
 
   it('aucune entrée ne recopie une valeur par défaut', () => {
