@@ -140,6 +140,11 @@ function worstCase(): ReturnType<typeof newSim> {
     1_798_000_145 + i * 300,
   ]);
   place.theme = 1_798_000_000;
+  // Et les cinq de l'ambiance, écrits pour une scène (`simulation/ambiance/silence.ts`).
+  place.hush = Array.from({ length: 5 }, (_, i) => [
+    1_798_000_000 + i * 300,
+    1_798_000_120 + i * 300,
+  ]);
   sim.world.common.story = worstStory();
   sim.world.common.outlook = {
     weather: 'overcast',
