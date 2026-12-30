@@ -10,8 +10,9 @@ import { decodeTerrain } from '../../src/donnees/carte';
 import type { MapDef } from '../../src/donnees/schemas/lieu';
 import { wallTest } from '../../src/donnees/seuils';
 import { LANDMARK_LOOKS } from '../../src/rendu/lieu/reglages-files';
-import { sceneFingerprint } from './aides-empreinte';
-import { buildAubrune } from './tuiles-aubrune';
+import { gameContent } from '../aides';
+import { meshCount } from './aides-empreinte';
+import { buildPlace } from './tuiles-aubrune';
 
 const AUBRUNE = 'aubrune';
 
@@ -61,10 +62,17 @@ describe('Aubrune sans étage', () => {
     expect(map.graph.edges.some((e) => e.kind === 'escalier')).toBe(false);
   });
 
-  it('ses tuiles se construisent toutes au ras du plan de la simulation', async () => {
-    const { place } = await buildAubrune();
-    expect(sceneFingerprint(place.root).meshes).toBeGreaterThan(100);
+  it('son sol reste au ras du plan de la simulation, et ses tuiles se construisent autour de la gare', async () => {
+    // Toutes les tuiles: `tests/longues/sans-etages.longue.ts` (8 s à elles seules).
+    const { place } = await buildPlace(gameContent(), AUBRUNE);
     const { map } = place;
+    const station = map.points.quai;
+    if (station === undefined) throw new Error('point « quai » absent');
+    // Celles qui se voient se bâtissent d’un bloc, les autres quelques millisecondes par image.
+    for (let i = 0; i < 2000 && (i === 0 || place.stats().pending > 0); i++)
+      place.update(0.016, station.x, station.y, 40, 0, [], { x: 0, y: 1, z: 0 });
+    expect(place.stats().pending).toBe(0);
+    expect(meshCount(place.root)).toBeGreaterThan(100);
     const isWall = wallTest(map);
     const onHill = hillTest(map);
     let highest = 0;

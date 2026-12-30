@@ -133,7 +133,7 @@ Précisions:
 1. Livrer le son dans le jeu (`assets/commun/son/`) et sa ligne dans `sons.json`, `evenements.json` ou `musique.json`, comme d'habitude.
 2. Lui donner un nom français dans `outils/sons-sources.json` (`noms`); un effet va dans la liste `sons` de sa famille (sinon il tombe dans « Autres effets »).
 3. Si un nouvel événement le déclenche, écrire sa phrase dans `evenements` (clé `événement condition=valeur`, ou l'événement seul).
-4. Lancer `node outils/tableau-de-bord/outils/publier-sons.mjs` (`--tout` pour tout réencoder). Il refuse s'il manque un nom ou une phrase, ou si l'ensemble dépasse 25 Mo.
+4. Lancer `node outils/tableau-de-bord/outils/publier-sons.mjs` (`--tout` pour tout réencoder, `--verifier` pour contrôler sans rien écrire, joué par `outils/tests/publier-sons.test.ts`). Il refuse s'il manque un nom ou une phrase, ou si l'ensemble dépasse 25 Mo.
 5. Lire le bilan (nombre, poids, sons pas encore branchés), puis publier `sons.js` et le dossier `sons/` avec la page.
 
 Rien n'est inventé: « où et quand » vient des règles du jeu; sans règle ni signal émis, l'index dit « pas encore branché ». « Nouveau » suit la date du premier commit du fichier (`nouveauDepuis`).

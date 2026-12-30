@@ -54,14 +54,40 @@ vi.mock('node:fs', async (original) => {
 
 /** Dossier de version qu'un antivirus abîme à chaque pose. */
 let spoil: string | null = null;
+/** Appel qui ne répond plus dans `.incoming`, le temps de l'essai; `asked` dit qu'il a eu lieu. */
+let silent: {
+  readonly call: 'mkdir' | 'stat' | 'rename' | 'readdir' | 'rm';
+  asked: boolean;
+} | null = null;
+const answer: (() => void)[] = [];
+const release = (): void => {
+  silent = null;
+  for (const go of answer.splice(0)) go();
+};
 vi.mock('node:fs/promises', async (original) => {
   const real = await original<typeof FsPromises>();
+  const quiet = <A extends [unknown, ...unknown[]], T>(
+    call: 'mkdir' | 'stat' | 'rename' | 'readdir' | 'rm',
+    act: (...args: A) => Promise<T>,
+  ) => {
+    return async (...args: A): Promise<T> => {
+      if (silent?.call === call && String(args[0]).includes('.incoming')) {
+        silent.asked = true;
+        await new Promise<void>((resolve) => answer.push(resolve));
+      }
+      return act(...args);
+    };
+  };
   return {
     ...real,
-    rename: async (from: string, to: string) => {
+    mkdir: quiet('mkdir', real.mkdir),
+    stat: quiet('stat', real.stat),
+    readdir: quiet('readdir', real.readdir as (dir: string) => Promise<string[]>),
+    rm: quiet('rm', real.rm),
+    rename: quiet('rename', async (from: string, to: string) => {
       await real.rename(from, to);
       if (to === spoil) await real.writeFile(path.join(to, 'jeu.js'), '');
-    },
+    }),
   };
 });
 
@@ -75,6 +101,8 @@ afterEach(async () => {
   mute = false;
   reread = 'sound';
   spoil = null;
+  release();
+  vi.useRealTimers();
   running?.library.stop();
   if (running !== null) await shutdown(running.net, running.a);
   running = null;
@@ -188,6 +216,48 @@ describe('relecture de ce qui était déjà reçu', () => {
     expect(performance.now() - from).toBeGreaterThan(400);
     expect(shown(a)?.version).toBe('1.1.0');
   });
+});
+
+describe('disque muet autour du téléchargement', () => {
+  for (const [name, call] of [
+    ['création du dossier', 'mkdir'],
+    ['lecture de la taille', 'stat'],
+    ['mise en place du paquet reçu', 'rename'],
+  ] as const)
+    it(`${name}: c’est le disque, et l’essai suivant aboutit`, async () => {
+      const { a, shelf } = await alone();
+      await shelf.library.importFile(packages.archive('1.0.0'));
+      const asked = { call, asked: false };
+      silent = asked;
+      // Seul le délai est simulé: le reste du disque est le vrai.
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      const search = shelf.library.updater?.check();
+      while (!asked.asked) await new Promise((resolve) => setImmediate(resolve));
+      vi.advanceTimersByTime(6000);
+      await search;
+      expect(shown(a)?.update).toMatchObject({ kind: 'failed', cause: 'install', why: 'stuck' });
+      vi.useRealTimers();
+      release();
+      await shelf.library.updater?.check();
+      expect(shown(a)?.version).toBe('1.1.0');
+    });
+
+  for (const [name, call] of [
+    ['liste du dossier', 'readdir'],
+    ['effacement d’un reste', 'rm'],
+  ] as const)
+    it(`ménage, ${name}: il se passe, et la mise à jour aboutit`, async () => {
+      const { a, shelf } = await alone();
+      await shelf.library.importFile(packages.archive('1.0.0'));
+      const incoming = path.join(path.dirname(shelf.dir), '.incoming');
+      await mkdir(incoming, { recursive: true });
+      await writeFile(path.join(incoming, 'autre-1.0.0.duogame'), 'reste');
+      const asked = { call, asked: false };
+      silent = asked;
+      await shelf.library.updater?.check();
+      expect(asked.asked).toBe(true);
+      expect(shown(a)?.version).toBe('1.1.0');
+    });
 });
 
 describe('une version plus ancienne remise à la place d’un jeu abîmé', () => {

@@ -223,8 +223,84 @@
     },
     {
       "on": "gesture_done",
+      "where": {
+        "clip": "sow"
+      },
+      "sound": "geste-cueillette-sol",
+      "placed": true
+    },
+    {
+      "on": "gesture_done",
+      "where": {
+        "clip": "water"
+      },
+      "sound": "geste-arroser",
+      "placed": true
+    },
+    {
+      "on": "gesture_done",
       "sound": "reussite",
       "placed": true
+    },
+    {
+      "on": "net_swung",
+      "sound": "geste-filet",
+      "placed": true,
+      "also": true
+    },
+    {
+      "on": "net_swung",
+      "where": {
+        "insect": { "notNull": true }
+      },
+      "sound": "ramasser",
+      "placed": true
+    },
+    {
+      "on": "craft_hit",
+      "sound": "atelier-coup",
+      "placed": true
+    },
+    {
+      "on": "crafted",
+      "sound": "reussite",
+      "placed": true
+    },
+    {
+      "on": "tool_sharpened",
+      "sound": "draisine-frein",
+      "placed": true
+    },
+    {
+      "on": "shelter_filled",
+      "sound": "abri-grain",
+      "placed": true
+    },
+    {
+      "on": "shelter_collected",
+      "sound": "ramasser",
+      "placed": true
+    },
+    {
+      "on": "animal_petted",
+      "sound": "abri-caresse",
+      "placed": true
+    },
+    {
+      "on": "furniture_stowed",
+      "sound": "meuble-ranger",
+      "placed": true
+    },
+    {
+      "on": "item_given",
+      "sound": "poser",
+      "actor": "from",
+      "placed": true
+    },
+    {
+      "on": "mail_taken",
+      "sound": "page",
+      "audience": "own"
     },
     {
       "on": "refused",

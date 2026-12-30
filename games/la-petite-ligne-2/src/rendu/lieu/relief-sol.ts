@@ -246,7 +246,7 @@ function bankRoots(builder: GeometryBuilder, relief: Relief, rect: Rect): void {
         const px = x + (s.dx * t - s.dy * bend) * length;
         const py = y + (s.dy * t + s.dx * bend) * length;
         const lift = k === 0 ? -0.02 : k === segments ? -0.05 : bank.rootLift * (1 - t * 0.4);
-        const h = Math.max(relief.heightAt(px, py), level - 0.06) + lift;
+        const h = Math.max(relief.fineAt(px, py), level - 0.06) + lift;
         nodes.push([px, h, py, bank.rootWidth * (1 - t * 0.55)]);
       }
       builder.piece(inkCode(made++, 0.6));
@@ -500,6 +500,8 @@ function* paving(builder: GeometryBuilder, relief: Relief, rect: Rect): Generato
       let end = cx + 1;
       while (
         end < rect.x1 &&
+        // Sur une pente, une bande d'un seul tenant passerait au travers du sol: case par case.
+        relief.base === null &&
         relief.profileAt(end, cy) === profile &&
         relief.lookAt(end, cy) === look
       )
@@ -650,5 +652,7 @@ export function* reliefGround(relief: Relief, rect: Rect): Generator<void, Buffe
   bankRoots(builder, relief, rect);
   yield* paving(builder, relief, rect);
   yield;
-  return yield* builder.steps();
+  const built = yield* builder.steps();
+  if (built !== null) relief.base?.lift(built);
+  return built;
 }

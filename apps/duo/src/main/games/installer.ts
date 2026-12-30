@@ -239,20 +239,25 @@ async function passingPlace(gameDir: string, name: string): Promise<string> {
 
 const ListedFile = v.object({ path: v.string(), sha256: Sha256Schema });
 
-/** Les fichiers installés sont-ils encore, octet pour octet, ceux du paquet ? */
+/** Fichiers installés comparés à ceux du paquet. `unknown`: l'un d'eux ne se laisse pas lire. */
+export type Content = 'same' | 'altered' | 'unknown';
+
 async function sameContent(
   dir: string,
   files: readonly { readonly path: string; readonly sha256: string }[],
-): Promise<boolean> {
+): Promise<Content> {
   try {
     for (const file of files) {
-      const hash = createHash('sha256');
-      await pipeline(createReadStream(path.join(dir, ...file.path.split('/'))), hash);
-      if (hash.digest('hex') !== file.sha256) return false;
+      const digest = await withRetries(async () => {
+        const hash = createHash('sha256');
+        await pipeline(createReadStream(path.join(dir, ...file.path.split('/'))), hash);
+        return hash.digest('hex');
+      }, HELD_PATIENCE_MS);
+      if (digest !== file.sha256) return 'altered';
     }
-    return true;
-  } catch {
-    return false;
+    return 'same';
+  } catch (error) {
+    return isAbsent(error) ? 'altered' : 'unknown';
   }
 }
 
@@ -354,7 +359,8 @@ export class GameInstaller {
     const damaged = async (): Promise<boolean> =>
       request.again === true &&
       installed === version &&
-      !(await watch(sameContent(path.join(this.deps.gamesDir, id, version), checked.files)));
+      (await watch(sameContent(path.join(this.deps.gamesDir, id, version), checked.files))) !==
+        'same';
     const accepted = order < 0 && broken && request.older === true;
     if (
       previous !== null &&
@@ -486,18 +492,18 @@ export class GameInstaller {
   }
 
   /** Les fichiers de la version installée sont-ils encore ceux du paquet ? Sans leur liste: on ne sait pas. */
-  async isIntact(id: string): Promise<boolean> {
+  async contentOf(id: string): Promise<Content> {
     const gameDir = path.join(this.deps.gamesDir, id);
     try {
       const pointer = await readCurrentPointer(gameDir);
-      if (pointer === null) return true;
+      if (pointer === null) return 'unknown';
       const dir = path.join(gameDir, pointer.version);
       const raw: unknown = JSON.parse(await readFile(path.join(dir, FILE_LIST_NAME), 'utf8'));
       const list = v.safeParse(v.looseObject({ files: v.array(ListedFile) }), raw);
-      return !list.success || (await watch(sameContent(dir, list.output.files)));
+      return list.success ? await watch(sameContent(dir, list.output.files)) : 'unknown';
     } catch {
       // Tenu ou déjà absent: la lecture ordinaire le dira.
-      return true;
+      return 'unknown';
     }
   }
 
@@ -529,8 +535,11 @@ export class GameInstaller {
     return outcome?.ok === true ? outcome : null;
   }
 
-  /** Comme `repair`, et dit pourquoi: `io` ou `busy`, une nouvelle tentative peut aboutir. */
-  async tryRepair(id: string): Promise<InstallOutcome | null> {
+  /**
+   * Comme `repair`, et dit pourquoi: `io` ou `busy`, une nouvelle tentative peut aboutir. `above`: seules
+   * comptent les archives plus récentes que cette version.
+   */
+  async tryRepair(id: string, above?: string): Promise<InstallOutcome | null> {
     const gameDir = path.join(this.deps.gamesDir, id);
     const names = await patiently(
       `dossier ${gameDir}`,
@@ -541,6 +550,7 @@ export class GameInstaller {
       .filter((name) => name.endsWith(PACKAGE_EXTENSION))
       .map((name) => name.slice(0, -PACKAGE_EXTENSION.length))
       .filter((version) => v.is(SemverSchema, version))
+      .filter((version) => above === undefined || compareVersions(version, above) > 0)
       .sort(compareVersions)
       .reverse();
     let last: InstallOutcome | null = null;
@@ -586,6 +596,11 @@ export class GameInstaller {
     const kept: string[] = [];
     for (const entry of await readdir(gameDir).catch((): string[] => [])) {
       if (keepNames.has(entry) || entry.startsWith(CURRENT_FILE)) continue;
+      // Une plus ancienne remplace un jeu abîmé: l'archive de la récente la ramènera, même sans Internet.
+      const archived = entry.endsWith(PACKAGE_EXTENSION)
+        ? entry.slice(0, -PACKAGE_EXTENSION.length)
+        : null;
+      if (v.is(SemverSchema, archived) && compareVersions(archived, keep) > 0) continue;
       const old = path.join(gameDir, entry);
       await patiently(
         `ménage ${old}`,
