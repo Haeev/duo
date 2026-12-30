@@ -9,7 +9,7 @@ import type { PlaceState } from '../etat/lieu';
 import { DATA_SCHEMA, type WorldState } from '../etat/monde';
 import type { Member } from '../simulation/noyau/monde';
 import { bearsOthers } from './support';
-import { readSave, type ReadFailure } from './format';
+import { readSave, type LostService, type ReadFailure } from './format';
 import { matchMembers, seatMembers, settleForResume } from './reprise';
 import { storyProgress } from './seance';
 import { fillText, SAVE_TEXTS } from './textes';
@@ -117,8 +117,8 @@ export type RestoreResult =
       readonly ok: true;
       readonly world: WorldState;
       readonly notice: ResumeNotice | null;
-      /** Lieux dont le service en cours était illisible (pour le journal). */
-      readonly lost: readonly string[];
+      /** Services en cours illisibles, retirés (pour le journal). */
+      readonly lost: readonly LostService[];
     }
   | { readonly ok: false; readonly reason: string; readonly notice: ResumeNotice };
 
@@ -144,6 +144,14 @@ export function savedPlaces(loaded: Pick<LoadedSave, 'dataSchema' | 'data'>): st
   if (!read.ok) return [];
   const { common, progress, places } = read.world;
   return [...progress.opened, ...Object.keys(places), common.place];
+}
+
+/** Ce que les joueurs lisent d'un service retiré, avec son lieu si sa fiche le dit. */
+function lostText(content: Content, lost: readonly LostService[]): string | null {
+  const [first] = lost;
+  if (first === undefined) return null;
+  const where = content.places[first.place]?.services[first.service ?? '']?.where;
+  return fillText(SAVE_TEXTS.lostService, { where: where === undefined ? '' : ` ${where}` });
 }
 
 /**
@@ -172,9 +180,7 @@ export function restoreWorld(
     return refusal('unknown-place', `lieu inconnu: ${place}`);
   const replaced = seatMembers(world, members, match);
   settleForResume(content, world);
-  const said = [replaced, read.lost.length > 0 ? SAVE_TEXTS.lostService : null].filter(
-    (text) => text !== null,
-  );
+  const said = [replaced, lostText(content, read.lost)].filter((text) => text !== null);
   return {
     ok: true,
     world,

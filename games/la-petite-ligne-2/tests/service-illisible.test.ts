@@ -8,12 +8,16 @@ import { DATA_SCHEMA } from '../src/etat/monde';
 import { restoreWorld } from '../src/sauvegarde/sauvegarde';
 import { SAVE_TEXTS } from '../src/sauvegarde/textes';
 import { createSession } from '../src/session';
+import { createPlaceState, createWorld } from '../src/simulation/noyau/monde';
 import { fingerprint } from '../src/simulation/noyau/pas';
 import { gameContent, MEMBERS } from './aides';
+import { HAUTEFONTE, openHautefonte } from './aides-hautefonte';
 import { livedWorld } from './aides-sauvegarde';
 
 const content = gameContent();
 const HALTE = 'essai-halte';
+/** Sans fiche, ou sans lieu dit par elle. */
+const SHORT = SAVE_TEXTS.lostService.replace('{where}', '');
 
 interface Raw {
   places: Record<string, Record<string, unknown>>;
@@ -37,16 +41,32 @@ describe('un service sauvé illisible', () => {
     const clean = reopen(saved());
     if (!back.ok || !clean.ok) throw new Error('refusée');
     expect(fingerprint(back.world)).toBe(fingerprint(clean.world));
-    expect(back.lost).toEqual([HALTE]);
-    expect(back.notice).toEqual({ kind: 'info', message: SAVE_TEXTS.lostService });
+    expect(back.lost).toEqual([{ place: HALTE, service: 'midi-pile' }]);
+    expect(back.notice).toEqual({ kind: 'info', message: SHORT });
     expect(clean.lost).toEqual([]);
     expect(clean.notice).toBeNull();
   });
 
+  it('dit où il se tenait, d’après sa fiche', async () => {
+    const city = await openHautefonte();
+    const world = createWorld(city, 7, MEMBERS);
+    const place = city.places[HAUTEFONTE];
+    if (place === undefined) throw new Error(HAUTEFONTE);
+    world.places[HAUTEFONTE] = createPlaceState(city, place);
+    const data = JSON.parse(JSON.stringify(world)) as Raw;
+    Object.assign(data.places[HAUTEFONTE] ?? {}, {
+      service: { id: 'midi-pile', champ: 'inconnu' },
+    });
+    const back = restoreWorld(city, { dataSchema: DATA_SCHEMA, data }, MEMBERS);
+    expect(back.notice?.message).toMatch(
+      /^Le service en cours à la brasserie n’a pas pu être repris : reprenez vos tabliers/,
+    );
+  }, 30_000);
+
   it('s’ajoute au mot sur l’invité différent, sans l’effacer', () => {
     const back = reopen(saved(broken), [MEMBERS[0], { id: 'membre-c', name: 'Cléo' }]);
     expect(back.notice?.message).toMatch(/^Cléo prend la place de Bob/);
-    expect(back.notice?.message).toContain(SAVE_TEXTS.lostService);
+    expect(back.notice?.message).toContain(SHORT);
   });
 
   it('n’excuse rien d’autre: un autre champ abîmé refuse toujours la partie', () => {

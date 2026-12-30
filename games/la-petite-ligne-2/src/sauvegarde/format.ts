@@ -116,12 +116,18 @@ function stowSurplus(data: unknown, bears: BearsOthers): unknown {
   return changed ? { ...data, places } : data;
 }
 
+/** Un service retiré: son lieu, et son identifiant s'il se lisait encore. */
+export interface LostService {
+  readonly place: string;
+  readonly service: string | null;
+}
+
 /**
  * Un service de restaurant ne dure que quelques minutes: écrit par une autre fabrication et refusé
  * par le schéma, il se perd seul, sans emporter toute la partie. Ne modifie pas `data`.
  */
-function withoutBrokenServices(data: unknown): { data: unknown; lost: string[] } {
-  const lost: string[] = [];
+function withoutBrokenServices(data: unknown): { data: unknown; lost: LostService[] } {
+  const lost: LostService[] = [];
   if (!isRecord(data) || !isRecord(data.places)) return { data, lost };
   const places: Record<string, unknown> = { ...data.places };
   for (const [id, place] of Object.entries(data.places)) {
@@ -130,7 +136,8 @@ function withoutBrokenServices(data: unknown): { data: unknown; lost: string[] }
     const rest = { ...place };
     delete rest.service;
     places[id] = rest;
-    lost.push(id);
+    const service = isRecord(place.service) ? place.service.id : null;
+    lost.push({ place: id, service: typeof service === 'string' ? service : null });
   }
   return lost.length === 0 ? { data, lost } : { data: { ...data, places }, lost };
 }
@@ -151,8 +158,8 @@ export type ReadResult =
       readonly ok: true;
       readonly world: WorldState;
       readonly from: number;
-      /** Lieux dont le service en cours était illisible, et n'est pas repris. */
-      readonly lost: readonly string[];
+      /** Services en cours illisibles, qui ne sont pas repris. */
+      readonly lost: readonly LostService[];
     }
   | { readonly ok: false; readonly kind: ReadFailure; readonly reason: string };
 

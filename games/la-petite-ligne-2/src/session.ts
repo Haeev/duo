@@ -2,7 +2,7 @@
  * Une séance de jeu sur cette machine: hôte (simulation, sauvegardes) ou invité (état reçu),
  * derrière la même `GameView`. Sans DOM: testable dans Node avec `startLocalDuo` du faux hôte.
  */
-import type { DuoContext, SaveStatus } from '@duo/sdk';
+import type { DuoContext, SaveSnapshot, SaveStatus } from '@duo/sdk';
 import type { GameAction } from './actions';
 import type { Content } from './donnees/charger';
 import type { PlaceLoader } from './donnees/lieux-a-la-demande';
@@ -185,7 +185,7 @@ export function createSession(options: SessionOptions): Session {
       if (restored.ok) {
         world = restored.world;
         if (restored.lost.length > 0)
-          duo.log.warn('sauvegarde: service illisible, retiré', { places: restored.lost });
+          duo.log.warn('sauvegarde: service illisible, retiré', { services: restored.lost });
       } else {
         // Jamais d'écriture par-dessus une sauvegarde qu'on n'a pas su lire: le salon de Duo
         // laisse choisir; un Duo plus ancien joue une partie neuve, dite et non enregistrée.
@@ -215,14 +215,21 @@ export function createSession(options: SessionOptions): Session {
         // Même quand Duo le dit ici: celui de l'invité est peut-être trop ancien pour l'entendre.
         saveNotice.tellFailure(duo.saves.guarded);
       };
-      duo.saves.provide(() => snapshotOf(hostSim.world, content));
-      duo.saves.onFailure(saveFailed);
-      const weigh = createWeightWatch(duo.manifest.saves?.maxBytes, (message, details) => {
-        duo.log.warn(message, details);
+      const weighed = createWeightWatch({
+        max: duo.manifest.saves?.maxBytes,
+        warn: (message, details) => {
+          duo.log.warn(message, details);
+        },
+        tell: () => {
+          saveNotice.announce('heavy');
+        },
       });
+      const snapshot = (): SaveSnapshot => ({ ...snapshotOf(hostSim.world, content), weighed });
+      duo.saves.provide(snapshot);
+      duo.saves.onFailure(saveFailed);
       saves = createSaveTrigger({
         target: duo.saves,
-        snapshot: () => weigh(snapshotOf(hostSim.world, content)),
+        snapshot,
         warn: (message, details) => {
           duo.log.warn(message, details);
         },
