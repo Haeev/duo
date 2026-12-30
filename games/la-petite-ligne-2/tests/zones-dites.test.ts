@@ -251,10 +251,8 @@ it('un autre habitant prend la parole: la voix dit son nom, pas « Toi » (DK05)
   );
   const zone = (name: string): string =>
     (root.querySelector(`.${name}`)?.textContent ?? '?').replaceAll('\u00a0', ' ');
-  const guest = content.places.aubrune?.dialogues
-    .flatMap((d) => Object.entries(d.nodes).map(([node, n]) => ({ d, node, n })))
-    .find(({ d, n }) => n.kind === 'line' && n.speaker !== 'player' && n.speaker !== d.villager);
-  if (guest?.n.kind !== 'line') throw new Error('aucune réplique d’un autre habitant');
+  // Une réplique factice: aucun dialogue livré ne fait plus parler un tiers (VN02).
+  const guest = { d: { villager: 'lucie' }, node: 'fin', n: { speaker: 'firmin' } };
   const nameOf = (id: string): string =>
     content.places.aubrune?.villagers.find((v) => v.id === id)?.name ?? '?';
   const view = (node: string, speaker: string, text: string, options: unknown[] = []): TalkView =>
@@ -292,6 +290,27 @@ it('un autre habitant prend la parole: la voix dit son nom, pas « Toi » (DK05)
   expect(face()).not.toBe(visitor);
   talk.sync(view('n2', 'player', 'Merci.'), 200);
   expect(zone('replique-dite')).toBe('Toi : Merci.');
+  // Le joueur n'a pas de portrait: l'écran montre celui à qui il parle.
+  expect(root.querySelector('.dlg__plate')?.textContent).toBe(nameOf(guest.d.villager));
+  // Deux habitants se répondent: chaque changement dit qui parle, une suite du même ne le redit pas.
+  const heard = [
+    [guest.d.villager, 'Tu viens ?'],
+    [guest.n.speaker, 'Plus tard.'],
+    [guest.n.speaker, 'Peut-être demain.'],
+    [guest.d.villager, 'Demain, alors.'],
+    [guest.n.speaker, 'Promis.'],
+  ].map(([who = '', text = ''], i) => {
+    talk.sync(view(`r${String(i)}`, who, text), 210 + i);
+    return zone('replique-dite');
+  });
+  const [here, there] = [nameOf(guest.d.villager), nameOf(guest.n.speaker)];
+  expect(heard).toEqual([
+    `${here} : Tu viens ?`,
+    `${there} : Plus tard.`,
+    'Peut-être demain.',
+    `${here} : Demain, alors.`,
+    `${there} : Promis.`,
+  ]);
   const option = { id: 'a', text: 'Oui.', fails: null, blocked: null };
   talk.sync(view('n3', guest.d.villager, 'Alors ?', [option]), 300, true);
   talk.frame(2000);

@@ -7,8 +7,8 @@ describe('simulateur de circulation, deux joueurs sur les files', () => {
     '%s: la route se libère toujours, sans toucher personne',
     async (joueurs) => {
       const r = await simuler({ jours: 1, heures: [8], de: 440, duree: 120, joueurs });
-      expect([r.contacts, r.boucles]).toEqual([0, 0]);
-      expect(r.depasse.duree).toBeLessThan(120);
+      expect([r.contacts, r.contactsJoueur, r.boucles, r.traverses]).toEqual([0, 0, 0, 0]);
+      expect(r.depasse.duree).toBeLessThan(60);
       expect(r.minuteSonnettes).toBeLessThanOrEqual(3);
     },
     300_000,

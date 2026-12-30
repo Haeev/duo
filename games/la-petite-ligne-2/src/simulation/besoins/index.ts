@@ -86,6 +86,7 @@ function stepPlayer(sim: SimContext, player: PlayerIndex, held: boolean): void {
   relieveDuringGesture(sim, player);
   for (const need of NEED_IDS) {
     if (need === 'sleep' && rest !== null) {
+      if (held) continue;
       state.needs.sleep = clampGauge(state.needs.sleep + (rest.perMinute / 60) * sim.dt);
       continue;
     }

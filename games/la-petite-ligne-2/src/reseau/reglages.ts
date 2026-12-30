@@ -58,6 +58,8 @@ export interface NetSettings {
      */
     readonly fullEveryTicks: number;
   };
+  /** Part des morceaux permis à une révision (`MAX_PARTS`) dès laquelle l'hôte le journalise. */
+  readonly partsWarnShare: number;
   /** Part du budget au-delà de laquelle l'hôte journalise un avertissement. */
   readonly warnShare: number;
 }
@@ -81,5 +83,6 @@ export const NET_SETTINGS: NetSettings = {
   },
   progress: { partBytes: 12_288, fullEveryTicks: 900 },
   place: { partBytes: 12_288, fullEveryTicks: 900 },
+  partsWarnShare: 0.9,
   warnShare: 0.75,
 };

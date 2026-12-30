@@ -3,6 +3,7 @@
 // qui suit la fête du matin à la clôture (QE04, QE05, QE06); qui bloque l'apprend (AO02, AP04); la
 // bonne année (QE01); le temps de revenir (AQ05); une ouverture jamais lancée (QE02).
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { agendaLines, createAgendaHud } from '../src/interface/annonce';
 import * as screens from '../src/interface/histoire/ecrans';
 import { missedText, pausedText } from '../src/interface/histoire/manquee';
 import { HISTOIRE_SETTINGS } from '../src/interface/histoire/reglages';
@@ -115,34 +116,55 @@ describe('un dernier appel se lit une fois (AO03, QE08)', () => {
 });
 
 describe('celui qui bloque la reprise l’apprend, même sa part faite (AO02, AP04)', () => {
-  it('à son poste des leviers, sa part du final déjà faite', () => {
-    const sim = shelved(450);
+  /** Le guet rangé derrière les leviers, bien après son heure: sa part se garde (pas de geste ensemble). */
+  function watch(): Sim {
+    const sim = quietAubrune(content, 1400, 3);
+    open(sim, 'aubrune.fantome.second-guet');
+    both(sim, 'guet-moulin');
+    wait(sim, 0.5);
+    playThrough(sim, 'la-main-dans-la-pate', { until: 2 });
+    const story = storyOf(sim.world);
+    const run = story.scene;
+    if (run === null) throw new Error('pas de scène');
+    // Ensemble à la cachette, l'attente s'est finie d'elle-même: on y revient, l'autre part reste à faire.
+    run.beat = 2;
+    both(sim, 'portail');
+    Object.assign(story, { paused: [run], scene: null });
+    queueScene(contextOf(sim), 'les-leviers', 0, HOOKS);
+    // Assez tard pour que l'appel coure aussi quand l'un d'eux est à son poste.
+    sim.world.minutes = 215;
+    return sim;
+  }
+
+  it('à son poste des leviers, sa part du guet déjà faite', () => {
+    const sim = watch();
     const signal = sceneNow(sim)?.roleA === 0 ? 1 : 0;
     const other = signal === 0 ? 1 : 0;
     const run = storyOf(sim.world).paused?.[0];
     if (run === undefined) throw new Error('rien de rangé');
     run.parts = run.roleA === signal ? [true, false] : [false, true];
     moveTo(sim, signal, 'pg0');
-    const said = (): string => plain(pausedText(content, sim.world, signal, 'l-autorail-creme'));
+    const said = (): string =>
+      plain(pausedText(content, sim.world, signal, 'la-main-dans-la-pate'));
     const name = sim.world.players[other].name;
     expect(said()).toContain(`Quitte « Les leviers » et appelle ${name}, la scène l’attend`);
-    // L'autre arrive à son poste du final: rien ne reprend tant qu'il reste là, puis tout reprend.
-    moveTo(sim, other, run.roleA === other ? 'pn-s' : 'quai');
+    // L'autre arrive à son poste du guet: rien ne reprend tant qu'il reste là, puis tout reprend.
+    moveTo(sim, other, run.roleA === other ? 'mc' : 'guet-moulin');
     wait(sim, 2);
     expect(sceneNow(sim)?.id).toBe('les-leviers');
     moveTo(sim, signal, 'portail');
     expect(said(), 'il ne bloque plus').toContain(`Appelle ${name}, la scène l’attend`);
     wait(sim, 2);
-    expect(sceneNow(sim)?.id).toBe('l-autorail-creme');
+    expect(sceneNow(sim)?.id).toBe('la-main-dans-la-pate');
   });
 
   it('la consigne de l’autre est citée, avec un seul point', () => {
-    const sim = shelved(450);
+    const sim = watch();
     const run = storyOf(sim.world).paused?.[0];
     if (run === undefined) throw new Error('rien de rangé');
     run.parts = run.roleA === 0 ? [true, false] : [false, true];
-    const text = plain(pausedText(content, sim.world, 0, 'l-autorail-creme'));
-    expect(text).toMatch(/l’attend : « Au bout du quai, lève la lanterne[^»]*\. » Sinon, /);
+    const text = plain(pausedText(content, sim.world, 0, 'la-main-dans-la-pate'));
+    expect(text).toMatch(/l’attend : « (?:Reste à la cachette|Colle-toi au mur)[^»]*\. » Sinon, /);
     expect(text).not.toMatch(/\. »\./);
   });
 });
@@ -297,6 +319,18 @@ describe('une scène qui n’attend que la fin d’une autre a le temps de reven
     expect(closed).toBeLessThan(SCENE_WAITING.onStageMinutes + 3);
   });
 
+  it('l’heure dite est celle où elle s’arrête: là une minute avant, plus une minute après', () => {
+    const sim = waiting();
+    const text = plain(pausedText(content, sim.world, 0, 'la-lanterne-et-la-cloche'));
+    expect(text).toContain('avant 0 h');
+    // Le dernier geste est loin, comme en jeu: deux heures s'écoulent en plus de quatre minutes.
+    expect(untilDropped(sim, SCENE_WAITING.untriedSeconds + 5)).toBeNull();
+    sim.world.minutes = 1439;
+    expect(untilDropped(sim, 1)).toBeNull();
+    sim.world.minutes = 1;
+    expect(untilDropped(sim, 1)).not.toBeNull();
+  });
+
   it('l’autre finie, elle reprend, et laisse une minute plus la marche', () => {
     const sim = waiting();
     expect(untilDropped(sim, 70)).toBeNull();
@@ -329,10 +363,12 @@ describe('une scène qui n’attend que la fin d’une autre a le temps de reven
     if (run === undefined) throw new Error('rien de rangé');
     const said = (): string => plain(pausedText(content, sim.world, 0, run.id));
     // Une fête: sa date prend la place, l'avis reste court.
-    expect(said()).toContain('Finissez vite « Les leviers ». Sinon, rendez-vous l’an prochain');
+    expect(said()).toContain(
+      'Finissez « Les leviers » avant 0 h. Sinon, rendez-vous l’an prochain',
+    );
     Object.assign(run, { id: 'la-veillee-du-quai', beat: 5 });
     expect(said()).toContain(
-      'Finissez vite « Les leviers », elle reprendra ensuite. Sinon, rendez-vous à 18 h 30.',
+      'Finissez « Les leviers » avant 0 h, elle reprendra ensuite. Sinon, rendez-vous à 18 h 30.',
     );
     expect(said()).not.toContain('aussitôt');
   });
@@ -396,6 +432,41 @@ describe('une ouverture jamais lancée se dit manquée (QE02)', () => {
     read(60_000);
     expect(read(61_000)).toBe('');
     overlay.dispose();
+  });
+
+  it('l’agenda, le coup d’œil et le bandeau n’y invitent plus, chez les deux (VM01)', () => {
+    const ID = 'veillee-du-premier-train';
+    const sim = eve();
+    sim.world.common.outlook = { weather: 'clear', events: [] };
+    const now = (): string[] =>
+      agendaLines(content, sim.world)
+        .filter((l) => l.id === ID)
+        .map((l) => l.when);
+    expect(now(), 'avant 19 h, il est encore temps').toEqual(['now']);
+    const huds = ([0, 1] as const).map((me) => {
+      const root = document.createElement('div');
+      page.body.append(root as unknown as (typeof page.body.children)[number]);
+      return { me, root, hud: createAgendaHud(root, content) };
+    });
+    let clock = 0;
+    const run = (ms: number): void => {
+      for (const end = clock + ms; clock < end; clock += 100)
+        for (const { hud, me } of huds) hud.frame(clock, sim.world, false, true, me);
+    };
+    const invites = (): boolean[] =>
+      huds.map(({ root }) =>
+        ['.annonce', '.annonce-dite', '.annonce-coup-d-oeil'].some((name) => {
+          const node = root.querySelector<HTMLElement>(name);
+          return node?.hidden === false && plain(node.textContent).includes('Veillée');
+        }),
+      );
+    run(1000);
+    expect(invites()).toEqual([true, true]);
+    sim.world.minutes = 1141;
+    expect(now()).toEqual([]);
+    run(1000);
+    expect(invites()).toEqual([false, false]);
+    for (const { hud } of huds) hud.dispose();
   });
 
   it('l’hôte l’annonce aussi (elle attendait dans la file): pas deux fois la même chose', () => {

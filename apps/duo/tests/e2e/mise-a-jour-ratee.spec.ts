@@ -1,0 +1,93 @@
+// Jeu sain dont la mise à jour échoue: Internet n'est accusé que s'il manque. Et la version fournie avec
+// Duo, jouée parce que la plus récente est abîmée, le dit (FP04).
+import { existsSync } from 'node:fs';
+import { mkdir, readFile } from 'node:fs/promises';
+import { createServer, type Server } from 'node:http';
+import path from 'node:path';
+import { chromium, expect, test, type Browser, type Page } from '@playwright/test';
+import { APP_DIR, SCREENSHOTS } from './duo';
+
+const RENDERER = path.join(APP_DIR, 'out', 'renderer');
+const CLOUD_CHROMIUM = '/opt/pw-browsers/chromium';
+const TYPES: Record<string, string> = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.svg': 'image/svg+xml',
+};
+let server: Server;
+let browser: Browser;
+let origin = '';
+
+test.beforeAll(async () => {
+  await mkdir(SCREENSHOTS, { recursive: true });
+  server = createServer((request, response) => {
+    const { pathname } = new URL(request.url ?? '/', 'http://localhost');
+    const file = path.join(RENDERER, pathname === '/' ? 'index.html' : pathname);
+    readFile(file).then(
+      (body) => {
+        const type = TYPES[path.extname(file)] ?? 'application/octet-stream';
+        response.writeHead(200, { 'content-type': type });
+        response.end(body);
+      },
+      () => response.writeHead(404).end(),
+    );
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  if (typeof address === 'object' && address !== null)
+    origin = `http://127.0.0.1:${String(address.port)}`;
+  browser = await chromium.launch(
+    existsSync(chromium.executablePath()) ? {} : { executablePath: CLOUD_CHROMIUM },
+  );
+});
+test.afterAll(async () => {
+  await browser.close();
+  server.close();
+});
+
+async function library(scenario: string): Promise<Page> {
+  const page = await browser.newPage({
+    viewport: { width: 1536, height: 864 },
+    deviceScaleFactor: 2,
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`${origin}/?scenario=${scenario}`);
+  await page.evaluate(() => document.fonts.ready);
+  await page.getByTestId('onglet-bibliotheque').click();
+  return page;
+}
+const shoot = (page: Page, name: string): Promise<Buffer> =>
+  page.screenshot({ path: path.join(SCREENSHOTS, `${name}.png`) });
+
+for (const [scenario, text] of [
+  ['maj-hors-ligne', /Vérifie la connexion à Internet/],
+  ['maj-coupee', /n.a pas abouti\. Réessaie dans un moment/],
+  ['maj-disque-plein', /plus de place sur le disque/],
+  ['maj-tenue', /un autre programme retient ses fichiers/],
+  ['maj-refusee', /le fichier reçu n.est pas bon/],
+  ['maj-echec', /si cela recommence, redémarre l.ordinateur/],
+] as const)
+  test(`${scenario}: la vraie cause`, async () => {
+    const page = await library(scenario);
+    const banner = page.getByTestId('maj-jeu-temoin');
+    await expect(banner).toContainText(text);
+    await expect(banner.getByText(/Internet/)).toHaveCount(scenario === 'maj-hors-ligne' ? 1 : 0);
+    await expect(page.getByTestId('maj-jeu-temoin-jouer')).toBeVisible();
+    await shoot(page, scenario);
+    await page.close();
+  });
+
+for (const [scenario, text] of [
+  ['recente-abimee', /est abîmée sur cet ordinateur\s: Duo la répare/],
+  ['recente-abimee-attente', /Duo n.a pas encore pu la réparer/],
+] as const)
+  test(`${scenario}: l’ancienne se joue, et le dit`, async () => {
+    const page = await library(scenario);
+    const line = page.getByTestId('recente-abimee-jeu-temoin');
+    await expect(line).toContainText(text);
+    await expect(line).toContainText(/tu joues à la version 1\.0\.0\. Tes sauvegardes ne sont pas/);
+    await expect(page.getByTestId('jeu-jeu-temoin')).toBeEnabled();
+    await shoot(page, scenario);
+    await page.close();
+  });

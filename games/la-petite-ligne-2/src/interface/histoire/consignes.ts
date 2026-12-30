@@ -11,11 +11,13 @@ import type { PlayerIndex } from '../../donnees/schemas/communs';
 import type { SceneRun } from '../../donnees/schemas/scene';
 import type { DeepReadonly, ReadonlyWorld } from '../../etat/monde';
 import type { GameEvent } from '../../simulation/noyau/evenements';
-import { feastMissed } from '../../simulation/quetes/lecture';
+import { sceneSeenOn } from '../../simulation/quetes/faits';
+import { feastMissed, feastOpenToDuo } from '../../simulation/quetes/lecture';
 import { openingOf } from '../../simulation/quetes/retour';
 import { dayItClosed } from '../../simulation/scenes/attente';
 import { watchKeys } from '../clavier-perdu';
 import { el, setAttr, setText, toggle } from '../dom';
+import { sceneTitleUp } from '../haut-de-lecran';
 import type { ProjectToScreen } from '../hud';
 import { fill } from '../textes';
 import { closed, createSpokenZone } from '../zone-dite';
@@ -44,6 +46,8 @@ export interface SceneOverlayOptions {
   readonly keyLabel: (code: string) => string;
   readonly keyTarget: Pick<Window, 'addEventListener' | 'removeEventListener'>;
   readonly projectToScreen?: ProjectToScreen;
+  /** Lacet de la caméra (rad), pour dire de quel côté est un point. */
+  readonly cameraYaw?: () => number;
   /** Un écran qui prend le clavier est ouvert (dialogue, carnet): la touche ne compte plus pour la scène. */
   readonly busy: () => boolean;
 }
@@ -60,6 +64,17 @@ interface RowNodes {
 
 /** Lit ce que la scène demande (`sceneCardModel`), `null`: pas d'attente en cours. */
 export type ReadCard = (world: ReadonlyWorld, me: PlayerIndex) => SceneCardModel | null;
+
+/** Ce qui ne se coupe pas en bout de ligne: un titre de scène, une date, le numéro du jour, une heure. */
+const UNBROKEN =
+  /(«\s[^»]{1,40}\s»|l’an prochain|le\s\d+ (?:du |de l’)\p{L}+|\(jour\s\d+\)|à\s\d+\sh(?:\s\d+)?)/u;
+
+function unbroken(text: string): (string | HTMLElement)[] {
+  return text
+    .split(UNBROKEN)
+    .map((part, i) => (i % 2 === 1 ? el('span', { class: 'tenu', text: part }) : part))
+    .filter((part) => part !== '');
+}
 
 export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): SceneOverlay {
   const { root, keyLabel, keyTarget, projectToScreen, busy } = options;
@@ -134,13 +149,15 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
   };
   const doneBy = new Set<PlayerIndex>();
   let visible = false;
+  /** Un raté vient d'arriver: la zone reste vide une image, sinon le même texte ne s'entendrait pas. */
+  let hush = false;
   /** Le chemin dit au début de ce temps. */
   let way = { key: '', text: '' };
 
   function showNotice(now: number): void {
     const text = notices.frame(now);
     missed.hidden = text === null;
-    if (text !== null) setText(missed, text);
+    if (text !== null && missed.textContent !== text) missed.replaceChildren(...unbroken(text));
     missedSaid.say(text ?? '');
   }
 
@@ -148,8 +165,9 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     return latest?.world.common.story?.scene ?? null;
   }
 
-  /** Une réplique se joue: une annonce la couvrirait. */
+  /** Une réplique se joue, ou le titre de la scène s'affiche: une annonce les couvrirait. */
   function talking(): boolean {
+    if (sceneTitleUp(root)) return true;
     const run = playing();
     if (run === null) return false;
     return options.content.places[run.place]?.scenes[run.id]?.beats[run.beat]?.do === 'say';
@@ -198,15 +216,20 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     for (const event of content.time.events[place] ?? []) {
       const opening = openingOf(content, place, event);
       if (opening === null) continue;
-      if (!feastMissed(world, content, event, place)) hoped.events.add(event.id);
-      else if (before.day === day && before.events.has(event.id)) {
-        const key = feastKey(opening.id, day);
+      const slept = before.day === day - 1 && before.events.has(event.id);
+      const over = feastMissed(world, content, event, place);
+      if (!over && feastOpenToDuo(world, content, event, place)) hoped.events.add(event.id);
+      if (slept || (over && before.day === day && before.events.has(event.id))) {
+        const held = slept ? before.day : day;
+        const key = feastKey(opening.id, held);
+        // Vue avant de dormir: rien n'est perdu.
+        if (sceneSeenOn(world, place, opening.id) === held) continue;
         if (begun.has(key) || told.has(key) || notices.waits(key)) continue;
-        const text = neverText(content, place, opening.id, event, day);
+        const text = neverText(content, place, opening.id, event, held);
         const missed = (): boolean => {
           const at = latest?.world;
           return (
-            at !== undefined && (at.common.day !== day || feastMissed(at, content, event, place))
+            at !== undefined && (at.common.day !== held || feastMissed(at, content, event, place))
           );
         };
         const ready = now + HISTOIRE_SETTINGS.feastWaitMs;
@@ -356,7 +379,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     message.hidden = !showMessage;
     if (!showMessage && message.textContent !== '') message.textContent = '';
     // Sous le carnet ou une conversation, rien de neuf ne se dit: au retour.
-    if (busy()) return;
+    if (busy() || hush) return;
     cardSaid.say(
       ensemble
         ? T.togetherNow
@@ -404,7 +427,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
    * mètres qui défilent ne se redisent pas.
    */
   function wayText(m: SceneCardModel): string {
-    const target = m.rows.find((r) => r.who === 'me')?.gesture?.target ?? null;
+    const target = m.rows.find((r) => r.who === 'me')?.way ?? null;
     if (target === null || latest === null) return '';
     const key = `${m.scene}:${String(m.beat)}`;
     if (target.distance <= target.radius) {
@@ -413,14 +436,13 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
     }
     if (way.key !== key || way.text === '') {
       const { body } = latest.world.players[latest.me];
-      const [from, to] = [
-        projectToScreen?.(body.x, body.y, 0) ?? null,
-        projectToScreen?.(target.x, target.y, 0) ?? null,
-      ];
-      const angle =
-        from !== null && to !== null
-          ? Math.atan2(to.x - from.x, from.y - to.y)
-          : Math.atan2(target.x - body.x, body.y - target.y);
+      // Le calcul du coup d'œil (`otherDirection`): la caméra tourne, le côté tourne avec elle.
+      const yaw = options.cameraYaw?.() ?? 0;
+      const [dx, dy] = [target.x - body.x, target.y - body.y];
+      const angle = Math.atan2(
+        dx * Math.cos(yaw) + dy * Math.sin(yaw),
+        dx * Math.sin(yaw) - dy * Math.cos(yaw),
+      );
       way = {
         key,
         text: fill(T.way, { cote: sideWord(angle), n: Math.max(1, Math.round(target.distance)) }),
@@ -492,6 +514,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
           visible = false;
           layer.hidden = true;
           cardSaid.say('');
+          hush = false;
           frozen = null;
           signature = '';
           beatKey = '';
@@ -533,6 +556,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
       visible = true;
       layer.hidden = false;
       update(shown, now, model === null);
+      hush = false;
       placePin(shown, model === null);
     },
     onEvent(event, me, now, masked = false) {
@@ -601,6 +625,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
         note.dataset.flash = note.dataset.flash === 'a' ? 'b' : 'a';
         const mine = event.player === me;
         cardSaid.say('');
+        hush = true;
         message.textContent = fill(mine ? T.events.wrongMe : T.events.wrongOther, { nom: name });
         message.hidden = false;
         messageUntil = now + HISTOIRE_SETTINGS.gestureMessageMs;
@@ -608,6 +633,7 @@ export function createSceneCards(options: SceneOverlayOptions, read: ReadCard): 
         doneBy.delete(event.player);
         successUntil = 0;
         cardSaid.say('');
+        hush = true;
         const text =
           event.state === 'lost'
             ? T.events.lost

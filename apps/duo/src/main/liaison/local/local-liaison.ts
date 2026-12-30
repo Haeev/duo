@@ -187,6 +187,15 @@ export class LocalLiaison implements Liaison {
     this.link?.send({ t: 'profile', profile });
   }
 
+  /** Liaison provisoire: les versions ne s'annoncent pas. */
+  setGames(): void {
+    return;
+  }
+
+  selectVersion(version: string): void {
+    this.applyOwn({ type: 'select-version', version });
+  }
+
   /** Liaison provisoire: chaque machine garde son horloge (écart nul). */
   peerClockAheadMs(): number {
     return 0;

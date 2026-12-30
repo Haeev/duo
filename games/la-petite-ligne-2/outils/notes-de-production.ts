@@ -2,7 +2,8 @@
  * Les manifestes des modèles livrés et les cartes des lieux portent des notes pour le studio (pourquoi
  * un modèle existe ou un meuble est là, de quelle source il sort, son budget de triangles). Le jeu ne les lit pas: elles restent dans les
  * fichiers, où l'Atelier et les contrôles les lisent, et sont ôtées de la fabrication seulement
- * (ADR 0029). N'entre dans `NOTES` qu'un champ absent du schéma que lit le jeu;
+ * (ADR 0029). N'entre dans `NOTES` qu'un champ absent du schéma que lit le jeu, ou facultatif et que
+ * seul le studio lit (`triangles`: le jeu compte la géométrie);
  * `tests/notes-de-production.test.ts` vérifie qu'il voit le même manifeste avec et sans.
  */
 import * as v from 'valibot';
@@ -24,7 +25,7 @@ export const NOTES: readonly Notes[] = [
     // De `trianglesParMateriau`, seule la braise reste: le jeu y reconnaît les modèles qui éclairent.
     file: /\/assets\/commun\/decors\/decors\.json$/,
     table: 'models',
-    fields: ['pourquoi', 'source', 'budget'],
+    fields: ['pourquoi', 'source', 'budget', 'triangles'],
     embers: true,
   },
   {

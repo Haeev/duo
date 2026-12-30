@@ -414,6 +414,7 @@ export function createWorkshopScreen(
     const name = m.detail?.state === 'unknown' ? T.unknown : (m.detail?.name ?? '');
     const lines: SpokenLine[] = [
       ['mot', message?.text ?? ''],
+      ['avance', job === null ? '' : fill(T.progressSaid, { n: Math.round(job.progress * 100) })],
       ['poste', panel.getAttribute('aria-label') ?? ''],
       ['onglet', T.tabs[m.tab]],
       m.detail === null
