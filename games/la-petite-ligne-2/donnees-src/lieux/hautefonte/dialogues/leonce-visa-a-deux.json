@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "id": "leonce-visa-a-deux",
+  "villager": "leonce",
+  "priority": 61,
+  "when": [
+    {
+      "type": "remembered",
+      "key": "hautefonte.acte1.visa-brasserie",
+      "equals": "ouvert"
+    },
+    {
+      "type": "any",
+      "conditions": [
+        {
+          "type": "remembered",
+          "key": "hautefonte.acte1.leonce-variante",
+          "equals": "demande"
+        },
+        {
+          "type": "fact_at_least",
+          "key": "services.midi-pile.faits",
+          "value": 1
+        }
+      ]
+    }
+  ],
+  "once": null,
+  "start": "n1",
+  "nodes": {
+    "n1": {
+      "kind": "line",
+      "speaker": "leonce",
+      "text": "Un visa, deux badges: il me faut vous deux dans la salle. Va chercher ta moitié, je tiens le service au chaud.",
+      "emote": null,
+      "next": null
+    }
+  }
+}

@@ -22,6 +22,10 @@
   border-radius: 1rem;
   box-shadow: var(--shadow-3);
 }
+/* Le focus s'y pose à l'ouverture pour le lecteur d'écran: rien à souligner. */
+.lpl-ui .lpl-tram-card:focus {
+  outline: none;
+}
 .lpl-ui .lpl-tram-card header {
   display: flex;
   align-items: baseline;
