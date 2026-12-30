@@ -244,6 +244,14 @@ function arrive(sim: SimContext, place: string): void {
   sim.emit({ type: 'train_arrived', place });
 }
 
+/** Durée de la scène du trajet (s): la descente seule si le train est déjà à quai. Le rendu la lit aussi. */
+export function tripLength(
+  travel: Content['settings']['travel'],
+  arrival: TripArrival | undefined,
+): number {
+  return arrival?.berthed === true ? travel.berthedSeconds : travel.minSeconds;
+}
+
 /** Secondes écoulées dans la scène du trajet (0 hors du trajet). Pur: le rendu s'en sert aussi. */
 export function tripSeconds(look: Pick<Look, 'world'>): number {
   const { common, tick } = look.world;
@@ -340,8 +348,8 @@ export const travelSystem: GameSystem = {
     const elapsed = (world.tick - (travel.since ?? world.tick)) / SIM_HZ;
     if (common.phase === 'travel') {
       const ready = travel.loaded[0] && travel.loaded[1];
-      if (ready && (elapsed >= content.settings.travel.minSeconds || bothSkipped(travel)))
-        arrive(sim, travel.to);
+      const length = tripLength(content.settings.travel, travel.arrival);
+      if (ready && (elapsed >= length || bothSkipped(travel))) arrive(sim, travel.to);
       else if (
         !ready &&
         world.tick - (travel.since ?? world.tick) ===

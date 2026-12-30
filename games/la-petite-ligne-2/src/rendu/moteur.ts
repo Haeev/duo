@@ -29,7 +29,7 @@ import type { DeepReadonly, ReadonlyWorld } from '../etat/monde';
 import type { GameView } from '../session';
 import { SIM_HZ } from '../simulation/noyau/constantes';
 import { seasonOf } from '../simulation/outils/saison';
-import { tripSeconds } from '../simulation/voyage/index';
+import { tripLength, tripSeconds } from '../simulation/voyage/index';
 import {
   type CharacterLayer,
   type CharacterLayerFactory,
@@ -869,10 +869,13 @@ class Engine implements GameRenderer {
     const gap = wanted - this.tripClock;
     if (Math.abs(gap) > 0.3) this.tripClock = wanted;
     else this.tripClock += gap * 0.1;
+    const arrival = world.common.travel?.arrival;
     const frame = tripFrame(
       this.tripClock,
-      this.options.view.content.settings.travel.minSeconds,
+      tripLength(this.options.view.content.settings.travel, arrival),
       this.tripFrame,
+      TRIP_SETTINGS,
+      arrival?.berthed === true,
     );
     this.trip.apply(frame);
     for (const index of PLAYER_INDICES) {
