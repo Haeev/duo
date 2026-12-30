@@ -425,14 +425,19 @@ export function calculerEtages(
         ]);
       }
   }
+  // Du plus bas au plus haut: passé la hauteur trouvée, plus aucun ne peut l'abaisser.
+  sources.sort((a, b) => a[2] - b[2]);
+  const plats = Float64Array.from(sources.flat());
   const bords = source.versants.map((versant) => bordsDuVersant(versant, largeur, dehors));
   for (let y = 0; y <= Math.min(dehors, hauteur - 1); y++)
     for (let x = 0; x < largeur; x++) {
       if (tenu[at(x, y)] === 1) continue;
       let h = plafond(source, x, y, bords);
-      for (const [sx, sy, sh] of sources) {
-        const dx = x - sx;
-        const dy = y - sy;
+      for (let k = 0; k < plats.length; k += 3) {
+        const sh = plats[k + 2] ?? 0;
+        if (sh >= h) break;
+        const dx = x - (plats[k] ?? 0);
+        const dy = y - (plats[k + 1] ?? 0);
         h = Math.min(h, sh + talus.pente * Math.sqrt(dx * dx + dy * dy));
       }
       metres[at(x, y)] = h;

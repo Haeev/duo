@@ -44,7 +44,7 @@ Les branches sont un modèle brun sombre: éclaircir la nuit pour elles effacera
 - **Toits rouge brun et fontaine à toit de tuiles**: la fiche les éteint, elle ne peut pas en faire de l'ardoise. Il faut les modèles de Combe (`decors-abandon.md`).
 - **Portes**: le poteau de `veilleuse-8` (81,5; 149,5) est contre le seuil de l'auberge (porte en 83; 149) et mord dessus à l'écran. Le défaut est général: section 9.
 - **Placette vide**: entre la fontaine et le brasero, le cadre entier n'est que du pavé (règle « grandes mais jamais vides »).
-- **Le brasero n'est pas sur la placette**: `brasero-bas` (49,5; 160,5) est au bas de la rue, à 14 m de la fontaine.
+- **`brasero-bas` brûle au milieu d'un déménagement abandonné, et c'est voulu**: Émile y met une bûche chaque soir et Barthélemy en veille la braise (05, après A1.7; `plan/placette-proposition.md`). Il est à 14 m de la fontaine.
 - **Lampes de porte allumées sur des maisons vides**: volumes provisoires, section 2.
 - **Rai de lumière en pointe dans la Grand-Rue**: le soleil passe entre deux maisons. Fixe, il ne bouge pas de la journée, et la lune le garde la nuit.
 - **Aucune nappe de brume dans la Grand-Rue ni sur la placette**: le nuanceur compte sa hauteur depuis l'altitude zéro (`matiere.ts:869`) et la rue est à +8 m. Voir la section 7.
@@ -200,7 +200,7 @@ Ce que les données déclarent déjà: la condition de présence d'un meuble (`q
 | 12 lanternes du quai                                              | **allumées** la nuit                  | Émile les entretient depuis trente ans. Selon 03 (2.1), elles ne s'allument d'elles-mêmes qu'après le premier soir: exception d'une soirée, à écrire par la quête |
 | 12 veilleuses sur poteau (`veilleuse-2` à `veilleuse-24`, paires) | **éteintes**                          | A1.7: Barthélemy montre « la Grand-Rue sans lumière »; il ne peut plus tenir une flamme                                                                           |
 | 12 veilleuses en niche ou à une fenêtre (impaires)                | éteintes, **pas encore posées**       | la rue en compte 24 (02, mécanique 2); le plan en données n'a que les poteaux                                                                                     |
-| `brasero-bas`                                                     | **allumé**                            | l'allumoir y prend sa flamme dès l'acte 1. C'est Émile qui le nourrit (décidé)                                                 |
+| `brasero-bas`                                                     | **allumé**                            | l'allumoir y prend sa flamme dès l'acte 1. C'est Émile qui le nourrit (décidé)                                                                                    |
 | `brasero-milieu`, `brasero-haut`                                  | **éteints** (`brasero-eteint` existe) | personne ne monte jusque-là. Ils se rallument pour A2.6, où chaque tronçon a besoin du sien                                                                       |
 | Lampes de porte                                                   | **éteintes**                          | maisons vides; elles suivront l'état `endormi` une fois les modèles livrés (section 3)                                                                            |
 
@@ -269,3 +269,65 @@ Le défaut vu à l'auberge est général: six poteaux sur douze sont à 50 cm ou
 - **Essai rouge prévu**: un lieu factice à lots apporte sa fiche; avant son arrivée elle est absente du livre, après elle s'applique; une fiche du même nom qu'une fiche commune est refusée.
 - **Gain**: un peu moins de 4 Ko, moins le code ajouté (quelques centaines d'octets, estimé), et tout ce que pèseront les fiches réveillées (environ 2 Ko, estimé). Chaque lieu suivant ne coûterait plus rien au démarrage.
 - **Recommandation**: oui, **dans la même tranche que D5** (section 8), qui touche déjà ces fichiers et ajoute des fiches. Pas avant: il reste 80 388 octets, et l'équipe du relief a `src/rendu/encre` ouvert.
+
+## 12. Lampes de porte éteintes, et la nuit qui en résulte (2026-12-30)
+
+**Fait.** Les maisons provisoires n'allument plus leur lampe de porte: ni flaque, ni globe (il reste au mur, en verre terni). C'est une donnée du lieu, pas un cas « Combe ».
+
+| Où                           | Ce qui se déclare                                                                                        |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `plan/lieu.json`             | `lampes_de_porte`: `allumees` et `pourquoi`. Absent: allumées, comme à Aubrune et à Hautefonte           |
+| `plan/dehors/batiments.json` | `lampe_de_porte` d'un bâtiment: `allumee` et `pourquoi`. Elle l'emporte sur le lieu (une maison habitée) |
+
+Refusée sur un bâtiment à fiche: ses lumières suivent sa fiche. Rendu: `src/rendu/lieu/lampes-de-porte.ts`, appelé par `grand-lieu.ts`. Essai: `tests/rendu/lampes-de-porte.test.ts`.
+
+**Planche**: `lampes-de-porte.webp`, à 18 h 30 et 23 h, avec les veilleuses éteintes de l'équipe du contenu. Leur lot (44ce2f928) n'était pas encore fusionné le 2026-12-30: ses données ont été empruntées pour la photo. Sans lui, les veilleuses brûlent et la Grand-Rue reste à 26 à 23 h.
+
+| Clarté moyenne (L*) | 18 h 30 avant | 18 h 30 après | 23 h avant | 23 h après |
+| ------------------- | ------------- | ------------- | ---------- | ---------- |
+| Grand-Rue           | 26            | 23            | 23         | **13**     |
+| Placette            | 33            | 32            | 23         | 21         |
+
+**Les joueurs voient-ils où ils marchent ?**
+
+- Les **personnages**: oui, à l'arrêt comme en pleine foulée, grâce au liseré clair et aux couleurs du corps.
+- Les **murs, les portes et les gros meubles**: oui.
+- Le **sol de la Grand-Rue**: non. Branches et cailloux s'y perdent, et l'image tombe sous le plancher de 20 du cahier (CA-C05).
+- La **placette**: oui, le brasero et la lune suffisent.
+
+### Dette datée: CA-C05 en Grand-Rue
+
+- **Ouverte le 2026-12-30.** À 23 h, veilleuses éteintes, la clarté moyenne de la Grand-Rue est de 13, pour un plancher de 20. Acceptée par la maître tant que Combe n'est pas ouverte dans le jeu livré.
+- **Ce n'est pas une exception**: CA-C05 ne bouge pas.
+- **À solder avant l'ouverture du lieu**, par le falot (section 13) et par une décision sur la mesure elle-même.
+
+## 13. Le falot des gardes (décidé, non codé)
+
+**La raison.** Les deux joueurs sont gardes de la ligne: chacun porte un **falot**, une lanterne à main. Il éclaire court, la nuit seulement, et seulement dans un lieu qui le déclare. À ne pas confondre avec la **Veilleuse** d'Émile, objet unique de l'histoire, qui éclaire à 6 m.
+
+**La déclaration**, dans la fiche du lieu, facultative (noms à confirmer): rayon, force, couleur, et une liste de parts selon des conditions, pour qu'une scène puisse le baisser ou l'éteindre par un fait. Aucune scène n'est branchée. Absente: aucun falot, comme aujourd'hui à Aubrune et à Hautefonte.
+
+| Fichier | Changement |
+|---|---|
+| `src/donnees/schemas/lieu.ts` | le champ facultatif de la fiche du lieu |
+| `src/rendu/falots.ts` (neuf) | fonction pure: les deux lampes, d'après la fiche, les places affichées des joueurs et les faits |
+| `src/rendu/moteur.ts` | les ajouter aux lampes de l'image (près de `refreshLights`), et les faire suivre les joueurs à chaque image |
+| `src/rendu/personnages/couche.ts`, `outils-en-main.ts` | montrer le modèle, une fois livré: aujourd'hui, un seul objet tenu par personnage |
+| `donnees/_gabarits/lieu/lieu.jsonc`, `donnees/README.md` | gabarit commenté et recette |
+| `donnees-src/lieux/combe-veilleuse/lieu-du-jeu.json` | la déclaration de Combe |
+
+`grand-lieu.ts`, `terrain-rendu.ts` et le nuanceur ne sont pas touchés.
+
+**Le modèle: une tâche d'artiste.** Aucun modèle livré ne convient (`oil-lamp` est une lampe de table). Il faut une petite lanterne de cheminot, 25 à 30 cm, anse, verre en matériau `flamme`, 200 triangles environ, dans `en-main.glb`. **Port à la ceinture, et non au poing**: les gestes du jeu occupent les mains, et un personnage ne montre qu'un objet à la fois.
+
+**Coût, lu dans le code** (`matiere.ts:803`, `places-de-lampes.ts`):
+
+- lectures de texture par pixel: **0 de plus**. La boucle des lampes ne lit aucune texture à elle;
+- calcul par pixel: deux tours de boucle de plus au pire, sur les six déjà prévus;
+- emplacements: **2 sur 6**. Les falots sont toujours les plus proches du point visé: ils passent devant, et il en reste 4 au décor. À vérifier sur le quai, où les lanternes sont serrées;
+- côte à côte: le nuanceur garde **le plus fort** des deux tons, il ne les additionne pas. Pas de tache brûlée, à montrer sur planche;
+- à mesurer au F9 sur le PC.
+
+**CA-C05 restera en écart.** Deux flaques de 2 m couvrent environ un dixième du cadre de jeu: la moyenne de l'image monterait de quelques points, pas de sept (estimé, à mesurer). Et c'est voulu: le reste de la rue doit rester noir.
+
+**Proposition pour le cahier**: garder la moyenne de 20 pour un lieu habité; pour un lieu déclaré noir, mesurer plutôt **le sol dans un rayon de 1,5 m autour de chaque joueur, 20 de clarté moyenne au moins**, et un écart de 20 points entre le joueur et ce sol. C'est ce dont les joueurs ont besoin pour marcher.

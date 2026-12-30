@@ -1,5 +1,5 @@
 # Combe-Veilleuse: les dialogues
-
+###### L'histoire fait foi dans 14-passe-2-histoire.md (2 quater, 2026-12-30). Ce dossier raconte encore l'ancienne version du cache-cache: ne rien produire à partir de lui sans relire 14.
 Historique: 2026-12-05, game-designer: relecture d'originalité appliquée (12, C16 à C18: « Votre place » au lieu du billet, l'autorail vide et au sol qui disparaît au col, la voie de brume tracée par ses lanternes, la fenêtre rallumée à deux au carnet); en D-42, la dernière réplique d'Anatole passe avant le départ de l'autorail (il parlait « avant de remonter » après le départ); la docteure s'appelle désormais Gilberte et la fille d'Amédée Félicie (12 section 3).
 
 Les conversations écrites, réplique par réplique: toute la suite principale (D-01 à D-48) et les moments forts des huit suites (D-50 à D-90). Aucun fichier de données ici: c'est le texte à mettre en fiches. Le jeu **tutoie chaque joueur**; un personnage qui parle aux deux **dit « vous »** (sans participe accordé: les tournures évitent l'accord, voir cahier 1.5). Un personnage ne tutoie un joueur que dans une ligne balisée (V) ou (C), qui ne s'adresse qu'à lui.
@@ -863,7 +863,7 @@ ROLAND: Roland Gouin. Mon père veillait ici, sur les lumières. Je viens voir s
 ROLAND: J'étais à dix-neuf. Je n'ai jamais fini de compter.
 
 ### D-70 `la-grande-cachette` (L5, sous l'escalier, nuit) ⚑ Veillée n° 8
-ROLAND: Je comptais jusqu'à vingt. J'étais à dix-neuf. Depuis vingt-six ans.
+ROLAND: Je comptais jusqu'à vingt. J'étais à dix-neuf. Depuis vingt-sept ans.
 **Tour 1** (C lit: « Dites-lui qu'ils sont toujours ... et attendent qu'il dise "trouvé". »; mot caché: **cachés**; V voit: Titouan et Mélie se serrent l'un contre l'autre sous l'escalier)
 > « Les enfants sont encore cachés, tous les deux ensemble, et ils attendent votre "trouvé". »
 > « Les enfants sont encore fâchés, tous les deux ensemble, et ils attendent votre "trouvé". »
