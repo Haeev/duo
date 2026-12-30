@@ -5,7 +5,13 @@ import type { JSX } from 'preact';
 import { send } from '../bridge';
 import { de, fr, percent } from '../textes';
 import type { GameSummary } from '../../shared/state';
-import { launchGate, type LaunchGate, type UpdateCheckView } from '../../shared/updates';
+import {
+  launchGate,
+  type GameUpdateView,
+  type LaunchGate,
+  type UpdateCheckView,
+  type UpdateFailureReason,
+} from '../../shared/updates';
 
 export const majTextes = {
   progression: (game: string, version: string, value: number): string =>
@@ -14,13 +20,38 @@ export const majTextes = {
     fr`Mise à jour ${de(game)} vers ${version} : en attente`,
   installation: (game: string, version: string): string =>
     fr`Mise à jour ${de(game)} vers ${version} : installation`,
+  /** Jeu abîmé: la même version revient, ce n'est pas une mise à jour. */
+  remise: (game: string, value: number): string =>
+    fr`Téléchargement ${de(game)} : ${percent(value)}`,
+  remiseAttente: (game: string): string => fr`Téléchargement ${de(game)} : en attente`,
+  remiseInstallation: (game: string): string => fr`Installation ${de(game)}`,
   aJour: (game: string, version: string): string => fr`${game} est à jour (version ${version}).`,
   echec: (game: string, version: string): string =>
     fr`La mise à jour ${de(game)} vers ${version} n'a pas pu se faire. Vérifie la connexion à Internet, puis réessaie.`,
+  /** Internet répond: le téléchargement s'est coupé, ou le fichier n'est pas disponible. */
+  echecTelechargement: (game: string, version: string): string =>
+    fr`Le téléchargement de la mise à jour ${de(game)} vers ${version} n'a pas abouti. Réessaie dans un moment.`,
+  echecPourquoi: (game: string, version: string, why: UpdateFailureReason): string => {
+    const what = fr`La mise à jour ${de(game)} vers ${version} n'a pas pu se faire`;
+    switch (why) {
+      case 'disk-full':
+        return fr`${what} : il n'y a plus de place sur le disque. Libère un peu d'espace, puis réessaie.`;
+      case 'held':
+        return fr`${what} : un autre programme retient ses fichiers, souvent l'antivirus. Attends un instant, puis réessaie.`;
+      case 'refused':
+        return fr`${what} : le fichier reçu n'est pas bon. Réessaie plus tard.`;
+      case 'unsupported':
+        return fr`${what} : elle demande une version plus récente de Duo.`;
+      case 'other':
+        return fr`${what}. Réessaie ; si cela recommence, redémarre l'ordinateur.`;
+    }
+  },
   /** L'archive reçue ne correspond pas à l'empreinte du catalogue: rien n'a été installé. */
   echecIntegrite: (game: string, version: string, installed: string): string =>
     fr`Le fichier de la mise à jour ${de(game)} vers ${version} est arrivé abîmé : Duo ne l'a pas installé. Ta version ${installed} reste jouable ; tu peux réessayer le téléchargement.`,
   reessayer: 'Réessayer',
+  maintenant: 'Mettre à jour maintenant',
+  maintenantHorsLigne: fr`Cet ordinateur a besoin d'Internet pour mettre le jeu à jour, ou installe-le depuis un fichier.`,
   jouerQuandMeme: (version: string): string => fr`Jouer quand même (version ${version})`,
   raisonMaj: fr`Attends la fin de la mise à jour pour jouer.`,
   raisonEchec: fr`Réessaie la mise à jour, ou choisis de jouer quand même.`,
@@ -46,10 +77,93 @@ export function gateReason(gate: LaunchGate): string | null {
   }
 }
 
-export function UpdateBanner({
+/** Ce que fait Duo, en une ligne. */
+function progressLabel(
+  name: string,
+  update: Extract<GameUpdateView, { kind: 'available' | 'downloading' | 'installing' }>,
+  mends: boolean,
+): string {
+  switch (update.kind) {
+    case 'downloading':
+      return mends
+        ? majTextes.remise(name, update.progress)
+        : majTextes.progression(name, update.version, update.progress);
+    case 'installing':
+      return mends
+        ? majTextes.remiseInstallation(name)
+        : majTextes.installation(name, update.version);
+    case 'available':
+      return mends ? majTextes.remiseAttente(name) : majTextes.attente(name, update.version);
+  }
+}
+
+function failureText(
+  game: Pick<GameSummary, 'name' | 'version'>,
+  update: Extract<GameUpdateView, { kind: 'failed' }>,
+  check: UpdateCheckView | null,
+): string {
+  if (update.cause === 'integrity')
+    return majTextes.echecIntegrite(game.name, update.version, game.version);
+  if (update.cause === 'install')
+    return majTextes.echecPourquoi(game.name, update.version, update.why ?? 'other');
+  return check?.kind === 'unreachable'
+    ? majTextes.echec(game.name, update.version)
+    : majTextes.echecTelechargement(game.name, update.version);
+}
+
+/**
+ * Au salon, quand c'est à ce jeu de se mettre à jour: le geste reste là quoi qu'on ait répondu avant à un
+ * échec, sinon la phrase demande une chose que l'écran ne permet pas.
+ */
+export function UpdateNow({
   game,
+  check,
 }: {
   game: Pick<GameSummary, 'id' | 'name' | 'version' | 'update'>;
+  check: UpdateCheckView;
+}): JSX.Element {
+  const { update } = game;
+  const working =
+    check.kind === 'checking' ||
+    (update !== null && update.kind !== 'failed' && update.kind !== 'done');
+  // Un échec pas encore accepté est déjà dit par le bandeau.
+  const failed = update?.kind === 'failed' && update.playAnyway ? update : null;
+  const offline = check.kind === 'unreachable';
+  const reason = `maj-maintenant-${game.id}-raison`;
+  return (
+    <div class="bandeau-maj-actions" data-testid="salon-maj">
+      {(offline || failed !== null) && (
+        <p id={reason} class="petit" role="status" data-testid="salon-maj-raison">
+          {offline
+            ? majTextes.maintenantHorsLigne
+            : failed !== null && failureText(game, failed, check)}
+        </p>
+      )}
+      <button
+        type="button"
+        class="bouton bouton-secondaire"
+        data-testid="salon-maj-maintenant"
+        aria-disabled={working}
+        aria-describedby={offline || failed !== null ? reason : undefined}
+        onClick={() => {
+          if (!working) void send('update:retry', null);
+        }}
+      >
+        {majTextes.maintenant}
+      </button>
+    </div>
+  );
+}
+
+export function UpdateBanner({
+  game,
+  check = null,
+  mends = false,
+}: {
+  game: Pick<GameSummary, 'id' | 'name' | 'version' | 'update'>;
+  /** Dernière recherche: elle seule dit si Internet manque. */
+  check?: UpdateCheckView | null;
+  mends?: boolean;
 }): JSX.Element | null {
   const update = game.update;
   if (update === null) return null;
@@ -60,12 +174,7 @@ export function UpdateBanner({
     case 'installing': {
       const value =
         update.kind === 'downloading' ? update.progress : update.kind === 'installing' ? 1 : 0;
-      const label =
-        update.kind === 'downloading'
-          ? majTextes.progression(game.name, update.version, value)
-          : update.kind === 'installing'
-            ? majTextes.installation(game.name, update.version)
-            : majTextes.attente(game.name, update.version);
+      const label = progressLabel(game.name, update, mends);
       return (
         <div class="bandeau-maj" role="status" data-testid={testId} data-etat={update.kind}>
           <p class="petit">{label}</p>
@@ -99,11 +208,7 @@ export function UpdateBanner({
           data-testid={testId}
           data-etat="failed"
         >
-          <p class="petit">
-            {update.cause === 'integrity'
-              ? majTextes.echecIntegrite(game.name, update.version, game.version)
-              : majTextes.echec(game.name, update.version)}
-          </p>
+          <p class="petit">{failureText(game, update, check)}</p>
           <div class="bandeau-maj-actions">
             <button
               type="button"

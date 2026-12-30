@@ -43,6 +43,8 @@ Ce texte remplace la proposition de `architecture.md` 0.1, où l'invité recevai
 | Version d'Electron | l'application | identique sur les deux machines pour un jeu en lockstep seulement |
 | Version du catalogue et du manifeste (`schema`) | le catalogue, le paquet | un `schema` inconnu rend l'entrée indisponible (M-13), sans erreur |
 
+**Versions du jeu, depuis 0.5.0.** Chaque Duo annonce ses jeux et leurs versions (`games`, `games.update`, sans changer le protocole). La liste et le profil se redisent à chaque liaison établie, reprise comprise: ils ont pu changer pendant la comparaison du code. Celui dont le jeu est en retard a toujours « Mettre à jour maintenant » sous la phrase, même après « Jouer quand même ». Un écart se lit chez les deux, et retire les « C'est parti »; le lancement compare une dernière fois et refuse la partie, sans rien inscrire à l'historique. Un Duo 0.4.0 n'annonce rien: s'il héberge, l'invité à jour voit l'écart et refuse; s'il est invité, l'hôte ne peut pas le savoir, et seul le jeu, une fois lancé, compare.
+
 Le protocole n'est incrémenté que pour un changement incompatible. Une addition dans une version mineure de Duo (message ou champ nouveau) doit fonctionner face à un pair qui l'ignore: les champs inconnus sont retirés par les schémas `object()` de Valibot (vérifié dans ses `.d.ts`), les messages inconnus sont ignorés et journalisés. Si ce n'est pas possible, on incrémente le protocole.
 
 ### 2. Enveloppes figées pour toujours

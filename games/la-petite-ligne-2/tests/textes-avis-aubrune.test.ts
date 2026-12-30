@@ -20,7 +20,7 @@ const FOR_ONE = {
   'le-train-de-5h12/pompe': 'La toilette est faite. La pompe sert aux deux.',
   'le-train-de-5h12/outils': 'Basile prête hache et bêche à qui passe le voir.',
   'le-train-de-5h12/besaces': 'Une besace est donnée. La seconde est chez Solange.',
-  'la-minute-d-ecart/veille-du-train': 'Un bon somme et une toilette : le train peut venir.',
+  'la-minute-d-ecart/veille-du-train': 'Repos et toilette : à vous deux, le compte y est.',
   'la-minute-d-ecart/hache-forgee': 'Hache reforgée. Seconde : hache, pierres et bûches.',
   'faire-connaissance/honorine': "Honorine a donné une moitié d'histoire à chacun.",
   'la-guerre-de-la-soupe/legumes': 'Margot est prévenue : ses légumes iront à la soupe.',

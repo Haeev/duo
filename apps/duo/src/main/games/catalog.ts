@@ -164,7 +164,13 @@ async function archivedFiles(
   const archive = `${served}${PACKAGE_EXTENSION}`;
   const read = await patiently(
     `liste ${archive}`,
-    () => readPackageList(archive, trustedKeys),
+    async () => {
+      const list = await readPackageList(archive, trustedKeys);
+      // Tenue: une erreur, pour que l'attente recommence.
+      if (!list.ok && list.problem === 'io')
+        throw Object.assign(new Error(list.detail), { code: list.code });
+      return list;
+    },
     patience(),
   ).catch(() => null);
   return read?.ok === true && read.list.version === path.basename(served) ? read.list : null;

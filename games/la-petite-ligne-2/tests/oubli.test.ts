@@ -1,7 +1,7 @@
 // La mémoire des faits au-delà de son seuil (4 000): un fait d'histoire n'est jamais perdu. Ce qui ne
 // servait qu'un jour passé s'oublie d'abord; ce que le carnet relit ne s'oublie pas (fournée 76, CE03).
 import * as v from 'valibot';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Content } from '../src/donnees/charger';
 import { DATA_SCHEMA, type WorldState } from '../src/etat/monde';
 import { ProgressSchema } from '../src/etat/progression';
@@ -15,6 +15,7 @@ import { deliveryKey, sceneKey } from '../src/simulation/quetes/faits';
 import { storyReadKey } from '../src/simulation/quetes/index';
 import { toldStories } from '../src/simulation/quetes/recits';
 import { collectFacts } from '../src/simulation/quetes/valider';
+import { evaluateAll } from '../src/simulation/regles/conditions';
 import { recall, remember } from '../src/simulation/regles/memoire';
 import { RULES } from '../src/simulation/regles/reglages';
 import { MEMBERS, newSim } from './aides';
@@ -35,6 +36,16 @@ let story: string[];
 /** « Entendu » qu'aucun récit ne reprend, et ceux que le carnet relit. */
 let free: string[];
 let told: string[];
+/** « Entendu » qu'une condition des fiches lit un autre jour, relevé dans les fichiers eux-mêmes. */
+let read: string[];
+
+function citedIn(node: unknown, out: Set<string>): void {
+  if (typeof node !== 'object' || node === null) return;
+  if ('type' in node && 'key' in node && String(node.key).startsWith('entendu.'))
+    for (const p of BOTH)
+      out.add('of' in node ? `${String(node.key)}.j${String(p)}` : String(node.key));
+  for (const value of Object.values(node)) citedIn(value, out);
+}
 
 function lines(id: string) {
   return Object.values(content.places[id]?.quests ?? {});
@@ -53,7 +64,11 @@ function finish(world: WorldState): void {
 }
 
 beforeAll(async () => {
-  content = await openHautefonte();
+  const cited = new Set<string>();
+  content = await openHautefonte((files) => {
+    citedIn(files, cited);
+  });
+  read = [...cited];
   const facts = new Set(
     [...collectFacts(content).keys()].filter((key) => PLACES.includes(key.split('.')[0] ?? '')),
   );
@@ -83,7 +98,7 @@ beforeAll(async () => {
     ),
   );
   told = heard.filter((key) => kept.has(key.replace(/\.j[01]$/, '')));
-  free = heard.filter((key) => !told.includes(key));
+  free = heard.filter((key) => !told.includes(key) && !cited.has(key));
 }, 120_000);
 
 /** Une partie au jour 90 dont la mémoire porte ces faits, puis du remplissage jusqu'à `total`. */
@@ -101,10 +116,88 @@ function full(keys: readonly string[], total: number, day = TODAY - 1) {
 const facts = (world: WorldState): number => Object.keys(world.progress.memory).length;
 
 describe('mémoire des faits au-delà de son seuil', () => {
-  it('le carnet relit bien une partie des « entendu », et le reste ne sert que le jour même', () => {
+  it('le carnet et des conditions relisent une partie des « entendu », le reste ne sert que le jour', () => {
+    process.stdout.write(
+      `« entendu »: ${String(told.length)} au carnet, ${String(read.length)} lus par une condition, ${String(free.length)} libres\n`,
+    );
     expect(told.length).toBeGreaterThan(300);
-    expect(free.length).toBeGreaterThan(300);
-    expect(free).toContain('entendu.aubrune.colette-hygiene.j0');
+    expect(read.length).toBeGreaterThan(50);
+    expect(read).toContain('entendu.aubrune.colette-hygiene.j0');
+    expect(read).toContain('entendu.aubrune.jeanne-tradition-devise.j1');
+    expect(free.length).toBeGreaterThan(200);
+  });
+
+  it('aucune clé qu’une condition des fiches lit n’est jamais effacée', () => {
+    const sim = full([...read, ...free], RULES.memory.maxFacts);
+    const { memory } = sim.world.progress;
+    for (let i = 0; i < free.length + 50; i++)
+      remember(contextOf(sim), `aubrune.essai.neuf-${String(i)}`, true, 'duo');
+    expect(free.filter((key) => memory[key] !== undefined)).toEqual([]);
+    expect(read.filter((key) => memory[key] === undefined)).toEqual([]);
+  });
+
+  it('une fête dite il y a deux jours reste dite: Jeanne ne la redit pas, mémoire pleine', () => {
+    const sim = full(free, RULES.memory.maxFacts - 1);
+    const id = 'jeanne-tradition-devise';
+    sim.world.progress.memory[`entendu.aubrune.${id}.j0`] = { v: 1, by: 0, day: TODAY - 2 };
+    const again = content.places.aubrune?.dialogues
+      .find((d) => d.id === id)
+      ?.when.filter((c) => JSON.stringify(c).includes(`entendu.aubrune.${id}`));
+    expect(again).toHaveLength(1);
+    const mayRepeat = (): boolean =>
+      evaluateAll({ world: sim.world, content, actor: 0 }, again ?? []);
+    expect(mayRepeat()).toBe(false);
+    for (let i = 0; i < free.length + 50; i++)
+      remember(contextOf(sim), `aubrune.essai.neuf-${String(i)}`, true, 'duo');
+    expect(mayRepeat()).toBe(false);
+  });
+
+  it('plus rien à oublier: la mémoire n’est relue qu’une fois par jour de jeu (GB03)', () => {
+    const sim = full(free.slice(0, 3), RULES.memory.maxFacts);
+    const { memory } = sim.world.progress;
+    const entries = vi.spyOn(Object, 'entries');
+    const scans = (): number => entries.mock.calls.filter(([of]) => of === memory).length;
+    try {
+      for (let i = 0; i < 40; i++)
+        remember(contextOf(sim), `aubrune.essai.a${String(i)}`, 1, 'duo');
+      expect(scans()).toBe(1);
+      sim.world.common.day += 1;
+      for (let i = 0; i < 40; i++)
+        remember(contextOf(sim), `aubrune.essai.b${String(i)}`, 1, 'duo');
+      expect(scans()).toBe(2);
+    } finally {
+      entries.mockRestore();
+    }
+    expect(facts(sim.world)).toBe(RULES.memory.maxFacts + 80 - 3);
+  });
+
+  it('hôte et invité reliés: un oubli chez l’hôte, et les deux mémoires sont égales', () => {
+    const sim = full([...read, ...free], RULES.memory.maxFacts);
+    let now = 0;
+    const link = createVirtualLink({ latencyMs: 20, jitterMs: 5, lossPercent: 0 }, 7, () => now);
+    const host = createHost(sim, link.host, memoryLog(), 0);
+    const guest = createGuest(content, link.guest, MEMBERS[1].id, { now: () => now });
+    host.sendAll();
+    let seq = 0;
+    const run = (steps: number): void => {
+      for (let i = 0; i < steps; i++) {
+        now += 1000 / 30;
+        link.deliver(now);
+        host.step(idleInput(0));
+        guest.step(idleInput((seq += 1)));
+        link.deliver(now);
+      }
+    };
+    run(60);
+    const before = free.filter((key) => sim.world.progress.memory[key] !== undefined).length;
+    for (let i = 0; i < 12; i++)
+      remember(contextOf(sim), `aubrune.essai.relie-${String(i)}`, true, 'duo');
+    run(90);
+    const left = free.filter((key) => sim.world.progress.memory[key] !== undefined).length;
+    expect(before - left).toBeGreaterThanOrEqual(12);
+    expect(guest.world()?.progress.memory).toEqual(
+      JSON.parse(JSON.stringify(sim.world.progress.memory)),
+    );
   });
 
   it('pleine: l’« entendu » libre le plus vieux part, jamais celui d’un récit ni un fait du jour', () => {

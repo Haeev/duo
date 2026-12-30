@@ -14,6 +14,12 @@ export type UpdateCheckView =
  */
 export type UpdateFailureCause = 'download' | 'integrity' | 'install';
 
+/**
+ * Ce que Duo sait de plus. `held`: fichiers tenus par un autre programme. `refused`: paquet reçu, et
+ * mauvais. Absent: rien de plus que `cause`.
+ */
+export type UpdateFailureReason = 'disk-full' | 'held' | 'refused' | 'unsupported' | 'other';
+
 /** Mise à jour d'un jeu installé. */
 export type GameUpdateView =
   | { readonly kind: 'available'; readonly version: string }
@@ -24,6 +30,7 @@ export type GameUpdateView =
       readonly version: string;
       readonly playAnyway: boolean;
       readonly cause: UpdateFailureCause;
+      readonly why?: UpdateFailureReason;
     }
   | { readonly kind: 'done'; readonly version: string };
 

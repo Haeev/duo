@@ -6,11 +6,10 @@
  * table avant qu'elle ne parte.
  */
 import type { Content } from '../../donnees/charger';
-import { MAX_ROUNDS, readRepaired, repair, repairable, type Repair } from '../reparation';
+import { MAX_ROUNDS, repair, repairable, type Repair } from '../reparation';
 import { contentFaults } from './contenu';
 import type { MusicTable } from './schemas';
 import { readMusicTable } from './table';
-import { TimbreTableSchema, type TimbreTable } from './timbres';
 
 /** Valeurs sûres: une partie illisible de la table reprend la sienne; toutes ensemble, le silence. */
 const SAFE: MusicTable = {
@@ -106,41 +105,4 @@ export function playableMusicTable(
   }
   problems.add('table irréparable: aucune musique ne jouera');
   return { table: SAFE, problems: [...problems] };
-}
-
-const SAFE_TIMBRES: TimbreTable = {
-  fallback: 'simple',
-  countIn: { hz: 1320, accentHz: 1760, ms: 45, volumeDb: -14 },
-  timbres: {
-    simple: {
-      harmonics: [1, 0.5, 0.25],
-      attackMs: 30,
-      decayMs: 180,
-      sustain: 0.8,
-      releaseMs: 90,
-      lowpassHz: 4000,
-      volumeDb: -10,
-    },
-  },
-};
-
-/** Les timbres des instruments joués; il en reste toujours un, celui de repli. */
-export function playableTimbres(raw: unknown): {
-  readonly table: TimbreTable;
-  readonly problems: readonly string[];
-} {
-  const { table, problems } = readRepaired(TimbreTableSchema, 'timbres.json', raw, {
-    entries: { timbres: 2 },
-    safe: { ...SAFE_TIMBRES },
-  });
-  if (table.timbres[table.fallback] !== undefined) return { table, problems };
-  const text = `timbres.json: le timbre de repli « ${table.fallback} » n'existe pas`;
-  const [other] = Object.keys(table.timbres);
-  return {
-    table:
-      other === undefined
-        ? { ...table, fallback: SAFE_TIMBRES.fallback, timbres: SAFE_TIMBRES.timbres }
-        : { ...table, fallback: other },
-    problems: [...problems, text],
-  };
 }

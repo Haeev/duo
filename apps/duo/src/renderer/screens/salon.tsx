@@ -17,16 +17,14 @@ import {
   saveReason,
   launching,
 } from './save-block';
-import { UpdateBanner, gateFor, gateReason } from '../ui/update-banner';
+import { UpdateBanner, UpdateNow, gateFor, gateReason } from '../ui/update-banner';
 
 function versionGapText(gap: NonNullable<SalonView['versionGap']>, peer: string): string {
   switch (gap.kind) {
-    case 'host-stale':
-      return fr`Le jeu vient d'être mis à jour en version ${gap.selfVersion}. Ferme le salon et rouvre-le pour jouer ensemble.`;
     case 'self-older':
-      return fr`Tu as la version ${gap.selfVersion}, ${peer} a la version ${gap.hostVersion}. Mets ton jeu à jour pour jouer ensemble.`;
-    case 'host-older':
-      return fr`Tu as la version ${gap.selfVersion}, ${peer} a la version ${gap.hostVersion}. ${peer} doit mettre son jeu à jour pour jouer ensemble.`;
+      return fr`Tu as la version ${gap.selfVersion}, ${peer} a la version ${gap.peerVersion}. Mets ton jeu à jour pour jouer ensemble.`;
+    case 'peer-older':
+      return fr`Tu as la version ${gap.selfVersion}, ${peer} a la version ${gap.peerVersion}. ${peer} doit mettre son jeu à jour pour jouer ensemble.`;
   }
 }
 
@@ -263,12 +261,13 @@ export function Salon({
               <Icon name="warning" /> {t.salon.connexionPerdue(peerName)}
             </p>
           )}
-          <UpdateBanner game={salon.game} />
+          <UpdateBanner game={salon.game} check={state.updateCheck} />
           {gap !== null && (
             <p class="texte-erreur" data-testid="salon-versions">
               <Icon name="warning" /> {versionGapText(gap, peerName)}
             </p>
           )}
+          {gap?.kind === 'self-older' && <UpdateNow game={salon.game} check={state.updateCheck} />}
           <button
             type="button"
             class={`bouton bouton-grand ${salon.selfReady ? 'bouton-secondaire' : 'bouton-principal'}`}

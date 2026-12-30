@@ -72,6 +72,8 @@ export async function ears(
     readonly now?: () => number;
     readonly paused?: () => boolean;
     readonly lit?: () => boolean;
+    /** Le journal de la régie. */
+    readonly warn?: (message: string) => void;
     readonly table?: MusicTable;
   } = {},
 ): Promise<Ears> {
@@ -99,6 +101,7 @@ export async function ears(
     sessionNow: options.now ?? (() => (1_798_000_000 + audio.now()) * 1000),
     ...(options.paused === undefined ? {} : { paused: options.paused }),
     ...(options.lit === undefined ? {} : { lit: options.lit }),
+    ...(options.warn === undefined ? {} : { warn: options.warn }),
   });
   const engine = createAudioEngine({
     ...shared,

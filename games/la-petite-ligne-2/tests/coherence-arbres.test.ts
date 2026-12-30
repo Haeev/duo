@@ -11,6 +11,7 @@ import {
   accepter,
   arbresDuLieu,
   ARBRES,
+  carteDuLieu,
   controlerArbres,
   lireEssences,
   lireExceptions,
@@ -49,10 +50,14 @@ function carte(objects: CarteArbres['objects']): CarteArbres {
 const arbre = (x: number, y: number) => ({ id: 'a', type: 'chene', x, y, rotation: 0 });
 const controle = (...objects: CarteArbres['objects']) =>
   controlerArbres(carte(objects), FICHES).map((d) => [d.id, d.gravite]);
+const regles = (...objects: CarteArbres['objects']) =>
+  controlerArbres(carte(objects), FICHES).map((d) => d.regle);
 
 describe('arbres du dehors', () => {
   it('sur une terre: rien, même près de la chaussée', () => {
-    expect(controle(arbre(2.5, 1.9))).toEqual([]);
+    expect(controle(arbre(2.5, 1.5))).toEqual([]);
+    // DV03: sur une terre aussi, le pied ne mord pas la chaussée.
+    expect(controle(arbre(2.5, 1.9))).toEqual([['a', 'alerte']]);
   });
 
   it('sur une chaussée ou des rails: erreur', () => {
@@ -73,7 +78,7 @@ describe('arbres du dehors', () => {
     ['un mur', 5.7, 5, []],
     ['un meuble', 2.5, 6.5, [{ id: 'b', type: 'banc', x: 3.8, y: 6.5, rotation: 0 }]],
   ])('sur le pavé, le pied touche %s: alerte', (_quoi, x, y, autour) => {
-    expect(controle(arbre(x, y), ...autour)).toEqual([['a', 'alerte']]);
+    expect(regles(arbre(x, y), ...autour)).toEqual(['arbre-pied', 'arbre-pave']);
   });
 
   it('le pied a un côté réglé, d’au moins 0,8 m', () => {
@@ -105,8 +110,10 @@ describe('arbres dans l’eau, sur un ouvrage, dans un bâtiment', () => {
 
   it('le même côté de pied vaut pour les rails: alerte s’il mord sur la voie', () => {
     // Voie à y = 8,2: 0,75 m de demi-voie, plus 0,4 m de pied.
-    expect(controle(arbre(2.5, 7.1))).toEqual([['a', 'alerte']]);
-    expect(controle(arbre(2.5, 6.9))).toEqual([]);
+    expect(regles(arbre(2.5, 7.1))).toEqual(['arbre-pied', 'arbre-pave']);
+    expect(
+      controle(arbre(2.5, 6.9), { id: 'g', type: 'grille', x: 2.5, y: 6.9, rotation: 0 }),
+    ).toEqual([]);
   });
 });
 
@@ -188,5 +195,156 @@ describe('le saule de la berge, sur la vraie carte d’Aubrune', () => {
       controlerArbres({ ...vraie, objects: [arbre(x, y)] }, FICHES).map((d) => d.raison);
     expect(saule(228, 128.6)).toEqual(['tronc dans l’eau (eau)']);
     expect(saule(231.5, 128.4)).toEqual([]);
+  }, 60_000);
+});
+
+describe('constats de relecture sur la règle des arbres', () => {
+  const fiches = new Map<string, FicheArbre>([
+    ...FICHES,
+    ['gros', { model: 'great-oak-tree', size: { w: 2, h: 2 }, solid: true }],
+  ]);
+  const sol = (
+    nature: readonly string[],
+    rows: readonly number[],
+    objects: CarteArbres['objects'],
+  ) => ({
+    width: 6,
+    height: rows.length,
+    terrain: { legend: nature, runs: rows.flatMap((code) => [code, 6]) },
+    objects,
+  });
+
+  it('un quai se reconnaît à sa donnée (sans porte), même le coin peint en rue', () => {
+    const c: CarteArbres = {
+      ...sol(['rue', 'quai'], [0, 1, 1], [arbre(3.5, 2.5)]),
+      buildings: { q: { rect: { x: 0, y: 0, w: 6, h: 3 }, door: null } },
+    };
+    expect(controlerArbres(c, fiches).map((d) => d.raison)).not.toContainEqual(
+      expect.stringContaining('bâtiment'),
+    );
+  });
+
+  it('dans un mur de soutènement: erreur, même si la carte le peint en talus', () => {
+    const c = sol(['talus'], [0, 0, 0], [arbre(1.5, 1.5)]);
+    expect(controlerArbres(c, fiches)).toEqual([]);
+    expect(
+      controlerArbres({ ...c, soutenements: new Set([7]) }, fiches).map((d) => d.gravite),
+    ).toEqual(['erreur']);
+  });
+
+  it('un gros arbre se juge sur toute son emprise, même sur la terre', () => {
+    const gros = (y: number) =>
+      controlerArbres(
+        sol(['herbe', 'route'], [0, 0, 0, 1], [{ id: 'g', type: 'gros', x: 2.5, y, rotation: 0 }]),
+        fiches,
+      ).map((d) => d.regle);
+    expect(gros(2)).toEqual([]);
+    expect(gros(2.2)).toEqual(['arbre-pied']);
+  });
+
+  it('sur un pavé nu: alerte (tri-4); avec sa grille: rien', () => {
+    const nu = sol(['place'], [0, 0, 0], [arbre(2.5, 1.5)]);
+    expect(controlerArbres(nu, fiches).map((d) => [d.regle, d.gravite])).toEqual([
+      ['arbre-pave', 'alerte'],
+    ]);
+    const grille = { id: 'g', type: 'grille', x: 2.5, y: 1.5, rotation: 0 };
+    expect(controlerArbres({ ...nu, objects: [...nu.objects, grille] }, fiches)).toEqual([]);
+  });
+
+  it('une exception vaut pour une seule règle nommée', () => {
+    const erreur = controlerArbres(carte([arbre(2.5, 2.5)]), fiches);
+    const raison = 'voulu, pour l’essai';
+    const autre = accepter(erreur, [{ regle: 'arbre-pied', sujet: 'a', raison }]);
+    expect(autre.acceptes).toEqual([]);
+    expect(autre.diagnostics.map((d) => [d.regle, d.gravite])).toEqual([
+      ['arbre', 'erreur'],
+      ['arbre-pied', 'alerte'],
+    ]);
+  });
+});
+
+describe('arbres de la vraie carte d’Hautefonte', () => {
+  it('aucune erreur: le tilleul du parvis ne retourne pas sur la chaussée', async () => {
+    const { arbres, diagnostics } = await arbresDuLieu('hautefonte');
+    expect(arbres).toBeGreaterThan(10);
+    expect(diagnostics.filter((d) => d.gravite === 'erreur')).toEqual([]);
+  }, 120_000);
+});
+
+describe('seconde relecture de la règle des arbres', () => {
+  const sol = (nature: string, x = 1.5, y = 1.5) =>
+    controlerArbres(
+      { width: 3, height: 3, terrain: { legend: [nature], runs: [0, 9] }, objects: [arbre(x, y)] },
+      FICHES,
+    ).map((d) => d.regle);
+
+  it.each(['lisiere-cloture', 'lisiere-grille', 'lisiere-mur', 'escalier'])(
+    'tronc dans %s: erreur',
+    (nature) => {
+      expect(sol(nature)).toEqual(['arbre']);
+    },
+  );
+
+  it.each(['eau', 'gue', 'ouvrage', 'passerelle-nue', 'escalier'])(
+    'le pied qui mord sur %s: alerte',
+    (nature) => {
+      const c = {
+        width: 4,
+        height: 3,
+        terrain: { legend: ['herbe', nature], runs: [0, 2, 1, 2, 0, 2, 1, 2, 0, 2, 1, 2] },
+        objects: [arbre(1.8, 1.5)],
+      };
+      expect(controlerArbres(c, FICHES).map((d) => d.regle)).toEqual(['arbre-pied']);
+    },
+  );
+
+  it('pied gêné sur pavé nu: les deux règles, et l’exception de l’une laisse l’autre', () => {
+    const trouves = controlerArbres(carte([arbre(2.5, 4.2)]), FICHES);
+    const voulu = { regle: 'arbre-pied', sujet: 'a', raison: 'voulu, pour l’essai' };
+    expect(accepter(trouves, [voulu]).diagnostics.map((d) => d.regle)).toEqual(['arbre-pave']);
+  });
+
+  it('la grille ne vaut que si le pied entier tient dans sa fonte', () => {
+    const avec = (ecart: number) =>
+      regles(arbre(2.5, 6.5), { id: 'g', type: 'grille', x: 2.5 + ecart, y: 6.5, rotation: 0 });
+    expect(avec(0.4)).toEqual([]);
+    expect(avec(0.5)).toEqual(['arbre-pave']);
+  });
+
+  it('un quai passe avant le sol peint sous le tronc', () => {
+    const c: CarteArbres = {
+      width: 3,
+      height: 3,
+      terrain: { legend: ['route'], runs: [0, 9] },
+      buildings: { q: { rect: { x: 0, y: 0, w: 3, h: 3 }, door: null } },
+      objects: [arbre(1.5, 1.5)],
+    };
+    expect(controlerArbres(c, FICHES).map((d) => d.regle)).toEqual(['arbre-pave']);
+  });
+});
+
+describe('arbres de la vraie carte de Combe-Veilleuse', () => {
+  it('les murs de soutènement viennent des étages, et un tronc n’y passe pas', async () => {
+    const { carte: vraie } = await carteDuLieu('combe-veilleuse');
+    const cases = [...(vraie.soutenements ?? [])];
+    expect(cases.length).toBeGreaterThan(0);
+    const raisons = cases.flatMap((i) =>
+      controlerArbres(
+        { ...vraie, objects: [arbre((i % vraie.width) + 0.5, Math.floor(i / vraie.width) + 0.5)] },
+        FICHES,
+      ).map((d) => d.raison),
+    );
+    expect(raisons).toContain('tronc dans un mur de soutènement');
+    const { arbres, diagnostics } = await arbresDuLieu('combe-veilleuse');
+    expect(arbres).toBeGreaterThan(0);
+    expect(diagnostics.filter((d) => d.gravite === 'erreur')).toEqual([]);
+  }, 120_000);
+});
+
+describe('le quai B, sur la vraie carte d’Aubrune', () => {
+  it('un arbre sur le quai n’est pas « sur la chaussée »', async () => {
+    const { carte: vraie } = await carteDuLieu('aubrune');
+    const sur = controlerArbres({ ...vraie, objects: [arbre(190.5, 101.5)] }, FICHES);
+    expect(sur.map((d) => d.regle)).not.toContain('arbre');
   }, 60_000);
 });
