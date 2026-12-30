@@ -4,16 +4,8 @@
   "villager": "anatole",
   "priority": 45,
   "when": [
-    {
-      "type": "event_is",
-      "events": ["veillee-du-premier-train"],
-      "when": "begun"
-    },
-    {
-      "type": "time_is",
-      "from": 300,
-      "to": 360
-    }
+    { "type": "event_is", "events": ["veillee-du-premier-train"], "when": "begun" },
+    { "type": "time_is", "from": 300, "to": 360 }
   ],
   "once": null,
   "start": "tour",
@@ -22,23 +14,11 @@
       "kind": "branch",
       "cases": [
         {
-          "when": [
-            {
-              "type": "remembered",
-              "key": "aubrune.tour-fete.anatole",
-              "equals": 1
-            }
-          ],
+          "when": [{ "type": "remembered", "key": "aubrune.tour-fete.anatole", "equals": 1 }],
           "next": "e2"
         },
         {
-          "when": [
-            {
-              "type": "remembered",
-              "key": "aubrune.tour-fete.anatole",
-              "equals": 2
-            }
-          ],
+          "when": [{ "type": "remembered", "key": "aubrune.tour-fete.anatole", "equals": 2 }],
           "next": "e3"
         }
       ],
@@ -47,12 +27,7 @@
     "e1": {
       "kind": "effects",
       "effects": [
-        {
-          "type": "remember",
-          "key": "aubrune.tour-fete.anatole",
-          "value": 1,
-          "by": "duo"
-        }
+        { "type": "remember", "key": "aubrune.tour-fete.anatole", "value": 1, "by": "duo" }
       ],
       "next": "ouverture-l1"
     },
@@ -65,12 +40,7 @@
     "e2": {
       "kind": "effects",
       "effects": [
-        {
-          "type": "remember",
-          "key": "aubrune.tour-fete.anatole",
-          "value": 2,
-          "by": "duo"
-        }
+        { "type": "remember", "key": "aubrune.tour-fete.anatole", "value": 2, "by": "duo" }
       ],
       "next": "l2"
     },
@@ -83,12 +53,7 @@
     "e3": {
       "kind": "effects",
       "effects": [
-        {
-          "type": "remember",
-          "key": "aubrune.tour-fete.anatole",
-          "value": 0,
-          "by": "duo"
-        }
+        { "type": "remember", "key": "aubrune.tour-fete.anatole", "value": 0, "by": "duo" }
       ],
       "next": "l3"
     },
