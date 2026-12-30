@@ -2837,6 +2837,8 @@ def voies_hautes():
 
 
 REFUGES = [('refuge de la rue du Terminus', [(93, 419, 6, 2)]),
+           # Le triangle entre les allées du porche, des guichets et de la rue de l'Horloge: sa bordure tient le tilleul, la fontaine et les bancs hors du pavé des voitures.
+           ('îlot du parvis est', [(133, 340, 9, 5)]),
            ('refuge du carrefour de la Lampisterie', [(120, 419, 2, 2)]),     # 3 m de chaussée de chaque côté: une voiture tourne autour
            ("avancée du trottoir ouest, entre le fleuriste et le chapelier", [(117, 392, 1, 4)]),     # 5.8: elle tient le réverbère, entre deux places de quai; à 2 m, le tour A la frôlerait en tournant
            ('avancée du trottoir ouest, devant la lampisterie', [(117, 402, 2, 4)]),     # 5.8: on y attend sur un banc et on traverse à découvert
