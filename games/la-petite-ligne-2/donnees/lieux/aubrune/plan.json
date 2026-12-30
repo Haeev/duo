@@ -8183,116 +8183,6 @@
       "acte": 1
     },
     {
-      "id": "jardin-bord-s1",
-      "type": "bordure-de-carre",
-      "modele": "bed-border",
-      "x": 325.5,
-      "y": 83,
-      "rotation": 0,
-      "pourquoi": "bordure de la planche du cantonnier, bord sud, sur la limite de la terre",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "jardin-bord-n1",
-      "type": "bordure-de-carre",
-      "modele": "bed-border",
-      "x": 325.5,
-      "y": 81,
-      "rotation": 0,
-      "pourquoi": "bordure de la planche du cantonnier, bord nord",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "jardin-bord-s2",
-      "type": "bordure-de-carre",
-      "modele": "bed-border",
-      "x": 326.5,
-      "y": 83,
-      "rotation": 0,
-      "pourquoi": "bordure de la planche du cantonnier, bord sud, sur la limite de la terre",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "jardin-bord-n2",
-      "type": "bordure-de-carre",
-      "modele": "bed-border",
-      "x": 326.5,
-      "y": 81,
-      "rotation": 0,
-      "pourquoi": "bordure de la planche du cantonnier, bord nord",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "jardin-bord-s3",
-      "type": "bordure-de-carre",
-      "modele": "bed-border",
-      "x": 327.5,
-      "y": 83,
-      "rotation": 0,
-      "pourquoi": "bordure de la planche du cantonnier, bord sud, sur la limite de la terre",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "jardin-bord-n3",
-      "type": "bordure-de-carre",
-      "modele": "bed-border",
-      "x": 327.5,
-      "y": 81,
-      "rotation": 0,
-      "pourquoi": "bordure de la planche du cantonnier, bord nord",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "jardin-bord-o1",
-      "type": "bordure-de-carre",
-      "modele": "bed-border",
-      "x": 325,
-      "y": 81.5,
-      "rotation": 1,
-      "pourquoi": "bordure de la planche du cantonnier, bord ouest",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "jardin-bord-e1",
-      "type": "bordure-de-carre",
-      "modele": "bed-border",
-      "x": 328,
-      "y": 81.5,
-      "rotation": 1,
-      "pourquoi": "bordure de la planche du cantonnier, bord est",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "jardin-bord-o2",
-      "type": "bordure-de-carre",
-      "modele": "bed-border",
-      "x": 325,
-      "y": 82.5,
-      "rotation": 1,
-      "pourquoi": "bordure de la planche du cantonnier, bord ouest",
-      "regarde": null,
-      "acte": 3
-    },
-    {
-      "id": "jardin-bord-e2",
-      "type": "bordure-de-carre",
-      "modele": "bed-border",
-      "x": 328,
-      "y": 82.5,
-      "rotation": 1,
-      "pourquoi": "bordure de la planche du cantonnier, bord est",
-      "regarde": null,
-      "acte": 3
-    },
-    {
       "id": "remise-levier",
       "type": "levier-d-aiguille",
       "modele": "switch-lever",
@@ -9648,6 +9538,17 @@
       "acte": 3
     },
     {
+      "id": "jardin-planche",
+      "type": "planche-de-jardin",
+      "modele": "bordered-bed",
+      "x": 326.5,
+      "y": 82,
+      "rotation": 0,
+      "pourquoi": "la planche du cantonnier: la terre bêchée se voit encore entre ses bordures",
+      "regarde": null,
+      "acte": 3
+    },
+    {
       "id": "portillon-muret-e",
       "type": "coeur-de-muret",
       "modele": "wicket-mill-core",
@@ -9777,9 +9678,9 @@
     {
       "id": "saule-berge-1",
       "type": "chene",
-      "x": 228,
-      "y": 128.6,
-      "pourquoi": "saule de la berge (modèle saule à créer)"
+      "x": 231.5,
+      "y": 128.4,
+      "pourquoi": "saule de la berge, à trois pas de la bouche de la rigole: le tronc dans l'herbe, entre le chemin et l'eau, les branches au-dessus de l'Aubrune (modèle saule à créer)"
     },
     {
       "id": "saule-berge-2",

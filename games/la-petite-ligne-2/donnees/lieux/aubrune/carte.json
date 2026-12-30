@@ -3911,86 +3911,6 @@
       "pourquoi": "bordure du potager des joueurs: planche de 1 m bout à bout sur le bord est, côté pompe de la terre, pour dire où finit le carré bêchable (24 cases) et retenir la terre"
     },
     {
-      "id": "jardin-bord-s1",
-      "type": "bordure-de-carre",
-      "x": 325.5,
-      "y": 83,
-      "rotation": 0,
-      "pourquoi": "bordure de la planche du cantonnier, bord sud, sur la limite de la terre"
-    },
-    {
-      "id": "jardin-bord-n1",
-      "type": "bordure-de-carre",
-      "x": 325.5,
-      "y": 81,
-      "rotation": 0,
-      "pourquoi": "bordure de la planche du cantonnier, bord nord"
-    },
-    {
-      "id": "jardin-bord-s2",
-      "type": "bordure-de-carre",
-      "x": 326.5,
-      "y": 83,
-      "rotation": 0,
-      "pourquoi": "bordure de la planche du cantonnier, bord sud, sur la limite de la terre"
-    },
-    {
-      "id": "jardin-bord-n2",
-      "type": "bordure-de-carre",
-      "x": 326.5,
-      "y": 81,
-      "rotation": 0,
-      "pourquoi": "bordure de la planche du cantonnier, bord nord"
-    },
-    {
-      "id": "jardin-bord-s3",
-      "type": "bordure-de-carre",
-      "x": 327.5,
-      "y": 83,
-      "rotation": 0,
-      "pourquoi": "bordure de la planche du cantonnier, bord sud, sur la limite de la terre"
-    },
-    {
-      "id": "jardin-bord-n3",
-      "type": "bordure-de-carre",
-      "x": 327.5,
-      "y": 81,
-      "rotation": 0,
-      "pourquoi": "bordure de la planche du cantonnier, bord nord"
-    },
-    {
-      "id": "jardin-bord-o1",
-      "type": "bordure-de-carre",
-      "x": 325,
-      "y": 81.5,
-      "rotation": 1,
-      "pourquoi": "bordure de la planche du cantonnier, bord ouest"
-    },
-    {
-      "id": "jardin-bord-e1",
-      "type": "bordure-de-carre",
-      "x": 328,
-      "y": 81.5,
-      "rotation": 1,
-      "pourquoi": "bordure de la planche du cantonnier, bord est"
-    },
-    {
-      "id": "jardin-bord-o2",
-      "type": "bordure-de-carre",
-      "x": 325,
-      "y": 82.5,
-      "rotation": 1,
-      "pourquoi": "bordure de la planche du cantonnier, bord ouest"
-    },
-    {
-      "id": "jardin-bord-e2",
-      "type": "bordure-de-carre",
-      "x": 328,
-      "y": 82.5,
-      "rotation": 1,
-      "pourquoi": "bordure de la planche du cantonnier, bord est"
-    },
-    {
       "id": "remise-levier",
       "type": "levier-d-aiguille",
       "x": 202.5,
@@ -4984,6 +4904,14 @@
       "pourquoi": "le bois mort tombé du premier arbre de la lisière, à son pied"
     },
     {
+      "id": "jardin-planche",
+      "type": "planche-de-jardin",
+      "x": 326.5,
+      "y": 82,
+      "rotation": 0,
+      "pourquoi": "la planche du cantonnier: la terre bêchée se voit encore entre ses bordures"
+    },
+    {
       "id": "portillon-muret-e",
       "type": "coeur-de-muret",
       "x": 144.5,
@@ -5050,10 +4978,10 @@
     {
       "id": "saule-berge-1",
       "type": "chene",
-      "x": 228,
-      "y": 128.6,
+      "x": 231.5,
+      "y": 128.4,
       "rotation": 0,
-      "pourquoi": "saule de la berge (modèle saule à créer)"
+      "pourquoi": "saule de la berge, à trois pas de la bouche de la rigole: le tronc dans l'herbe, entre le chemin et l'eau, les branches au-dessus de l'Aubrune (modèle saule à créer)"
     },
     {
       "id": "saule-berge-2",
