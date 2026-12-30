@@ -102,7 +102,7 @@
       "dishes": 3,
       "minPatience": 40,
       "pace": {
-        "every": 16,
+        "every": 18,
         "atLeast": 12,
         "tail": 40,
         "wave": 2
