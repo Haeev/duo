@@ -47,7 +47,7 @@ La **musique** (airs par heure, météo et lieu, silences, jingles) a son propre
 ## Recette: donner son ambiance à un lieu
 
 1. Copie l'entrée de `donnees/ambiance.gabarit.jsonc` dans `places` de `donnees/ambiances.json`, sans les commentaires ni les virgules finales, sous l'identifiant du lieu. Un lieu absent est muet, il n'emprunte rien à Aubrune: `tests/ambiance-par-lieu.test.ts` refuse un lieu du jeu oublié.
-2. `layers`: ses couches, par leur nom. Une couche neuve s'ajoute à `layers` de la table (`file`, `when`: `day` ou `night`, `volumeDb`), son fichier dans `assets/commun/son/ambiances/`. Limite: toutes les couches de la table se chargent au lancement; celles d'un autre lieu qu'Aubrune devront attendre qu'on y aille, comme les sons tardifs (`arrivees.ts`).
+2. `layers`: ses couches, par leur nom. Une couche neuve s'ajoute à `layers` de la table (`file`, `when`: `day` ou `night`, `volumeDb`), son fichier dans `assets/commun/son/ambiances/`. Loin d'Aubrune, elle ne doit pas se charger au lancement: écris aussi son fichier dans `sons.json` avec son `system` (exemple: `rue-rumeur`, le fond d'Hautefonte). Il arrive alors avec la ville et repart avec elle (`arrivees.ts`).
 3. `silences` (facultatif): l'ambiance se retire pendant une scène, pour les deux joueurs à la fois. L'hôte l'annonce un peu d'avance (`simulation/ambiance/silence.ts`, champ `hush` du lieu); fondu `hushFadeSeconds`. Elle seule se tait: la musique a ses propres silences (`musique/README.md`).
 4. `npx vitest run tests/ambiance-par-lieu.test.ts`. Aucune ligne de moteur.
 

@@ -90,18 +90,20 @@ async function machine(
 }
 
 describe('ce que chaque lieu fait entendre', () => {
-  it.each(['aubrune', 'hautefonte', 'essai-gare', 'essai-halte'])(
+  it.each(['aubrune', 'essai-gare', 'essai-halte'])(
     '%s: à chaque minute, exactement les couches d’avant',
     (place) => {
       for (let minutes = 0; minutes < 1440; minutes++)
-        expect(layersHere(ambience, place, layerGains(ambience, minutes, false))).toEqual(
-          layerGains(ambience, minutes, false),
-        );
+        expect(layersHere(ambience, place, layerGains(ambience, minutes, false))).toEqual({
+          ...layerGains(ambience, minutes, false),
+          'ville-jour': 0,
+          'ville-nuit': 0,
+        });
     },
   );
 
   it('les couches, leurs niveaux et leurs heures n’ont pas bougé', () => {
-    expect(raw.layers).toEqual({
+    expect(raw.layers).toMatchObject({
       jour: { file: 'ambiances/jour.ogg', when: 'day', volumeDb: -22 },
       nuit: { file: 'ambiances/nuit.ogg', when: 'night', volumeDb: -22 },
       trajet: { file: 'ambiances/trajet.ogg', when: 'travel', volumeDb: -16 },
@@ -115,7 +117,7 @@ describe('ce que chaque lieu fait entendre', () => {
         Object.values(
           layersHere(ambience, 'combe-veilleuse', layerGains(ambience, minutes, false)),
         ),
-      ).toEqual([0, 0, 0]);
+      ).toEqual([0, 0, 0, 0, 0]);
     expect(layersHere(ambience, 'combe-veilleuse', layerGains(ambience, NOON, true)).trajet).toBe(
       1,
     );
