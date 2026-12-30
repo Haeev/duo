@@ -118,11 +118,13 @@ Détails qui comptent:
 | D5  | Ambiance réveillée par quartier        | oui sur le principe, après l'équipe du relief: section 8                    |
 | D6  | Fenêtres vert d'eau des esprits        | plus tard: la couleur des vitres est unique pour l'image (`matiere.ts:496`) |
 
+Suites données le même jour: le soleil repart d'un coup à l'acte 5 (section 6); Émile nourrit `brasero-bas`; les lanternes du quai sont éteintes le premier soir, exception portée par la quête (section 9).
+
 ## 6. À Combe, l'heure s'est arrêtée: les ombres ne tournent pas
 
 **L'intention.** Le soleil reste bas, au même endroit, du matin au soir. Émile a arrêté la pendule de la halle à 5 h 11 le jour de son arrivée: tant qu'elle dit 5 h 11, le 5 h 12 n'est pas en retard (05, A4.3). Tout le village est resté suspendu avec elle. La lumière change (aube, midi, nuit), l'horloge des joueurs avance, mais aucune ombre ne bouge. Personne ne l'explique avant l'acte 5; un habitant peut s'en étonner.
 
-**Le réveil: d'un coup, au matin qui suit le premier départ.** À l'acte 5, les joueurs retirent le cran de la pendule (A5.4), le train s'arrête et repart (A5.5, fait `combe.acte5.depart`). À l'aube suivante, les ombres s'allongent, tournent, raccourcissent à midi: l'heure est repartie.
+**Le réveil: d'un coup, au matin qui suit le premier départ (décidé).** À l'acte 5, les joueurs retirent le cran de la pendule (A5.4), le train s'arrête et repart (A5.5, fait `combe.acte5.depart`). À l'aube suivante, les ombres s'allongent, tournent, raccourcissent à midi: l'heure est repartie.
 
 |            | Quartier par quartier                                                        | D'un coup (**recommandé**)                                 |
 | ---------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -198,7 +200,7 @@ Ce que les données déclarent déjà: la condition de présence d'un meuble (`q
 | 12 lanternes du quai                                              | **allumées** la nuit                  | Émile les entretient depuis trente ans. Selon 03 (2.1), elles ne s'allument d'elles-mêmes qu'après le premier soir: exception d'une soirée, à écrire par la quête |
 | 12 veilleuses sur poteau (`veilleuse-2` à `veilleuse-24`, paires) | **éteintes**                          | A1.7: Barthélemy montre « la Grand-Rue sans lumière »; il ne peut plus tenir une flamme                                                                           |
 | 12 veilleuses en niche ou à une fenêtre (impaires)                | éteintes, **pas encore posées**       | la rue en compte 24 (02, mécanique 2); le plan en données n'a que les poteaux                                                                                     |
-| `brasero-bas`                                                     | **allumé**                            | l'allumoir y prend sa flamme dès l'acte 1. Proposition: c'est Émile qui le nourrit, à écrire par le game-designer                                                 |
+| `brasero-bas`                                                     | **allumé**                            | l'allumoir y prend sa flamme dès l'acte 1. C'est Émile qui le nourrit (décidé)                                                 |
 | `brasero-milieu`, `brasero-haut`                                  | **éteints** (`brasero-eteint` existe) | personne ne monte jusque-là. Ils se rallument pour A2.6, où chaque tronçon a besoin du sien                                                                       |
 | Lampes de porte                                                   | **éteintes**                          | maisons vides; elles suivront l'état `endormi` une fois les modèles livrés (section 3)                                                                            |
 
@@ -233,27 +235,30 @@ Le défaut vu à l'auberge est général: six poteaux sur douze sont à 50 cm ou
 - **Un oubli ne se voit pas à l'écran**: sans la fiche, le lieu prend le climat commun, vert et gai. Le relevé des lieux incomplets (`missingSheets`, `outils/lots-lieux.ts`) saurait le dire, mais il ne tourne que pour les lieux qui ont un `lot.json`; Combe n'en a pas.
 - **Recommandation**: une option `pnpm lieu <lieu> --monter`, écrite par l'équipe de l'outillage, qui copie les fiches selon la règle de `missingSheets`; et un `lot.json` pour Combe avant son ouverture, sinon toutes ses fiches pèsent sur le démarrage.
 
-### Lignes à changer (non faites)
+### Demande pour l'outillage (acceptée le 2026-12-30, à coder)
 
-Essayées sur des copies jetées ensuite: le climat est bien lu et la planche sort éteinte.
+1. **Commande**: `pnpm lieu <lieu> --monter` fabrique le lieu, puis copie ses fiches de `donnees-src/lieux/<lieu>/` vers `donnees/lieux/<lieu>/`, `climat.json` compris.
+2. **Quoi copier**: la règle existe, celle de `missingSheets` (`outils/lots-lieux.ts`: ni `plan/`, ni `lot.json`; `lieu-du-jeu.json` devient `lieu.json`). La partager, ne pas la recopier.
+3. **Foule**: `pnpm lieu` la fabrique déjà; la copie ne doit pas l'écraser.
+4. **Plan fautif**: rien n'est écrit, comme aujourd'hui. `--verifier` dit ce qui changerait.
+5. **Contrôle qui rougit**: un lieu **monté** (son dossier existe dans `donnees/lieux/`) dont une fiche source manque ou est périmée arrête la suite rapide, climat en tête.
+6. **Tous les lieux**, avec ou sans `lot.json`: Combe n'en a pas, et passe aujourd'hui entre les mailles.
+7. **Un lieu fermé reste vert**: une source sans dossier monté est l'état normal de Combe et de Hautefonte.
+8. **Le message** nomme le lieu, la fiche et la commande à lancer.
+9. **Essais rouges**: un lieu factice monté sans son climat; monté avec un climat périmé; puis `--monter`, et tout est vert.
+10. **À mettre à jour**: l'étape 4 du README de Hautefonte, qui décrit la copie à la main.
 
-`outils/planche-relief.ts`, avant la ligne 86 (`existsSync` y est déjà importé):
+### Les deux outils
+
+`tests/aides-combe.ts` est fait (2026-12-30). `outils/planche-relief.ts` attend que l'équipe du relief le libère; le changement a été essayé sur une copie jetée ensuite, et la planche sort éteinte.
+
+`outils/planche-relief.ts`, à faire, avant la ligne 86 (`existsSync` y est déjà importé):
 
 ```ts
 const climat = path.join(plan, '..', 'climat.json');
 if (existsSync(climat))
   files[`lieux/${LIEU}/climat.json`] = JSON.parse(readFileSync(climat, 'utf8')) as unknown;
 ```
-
-`tests/aides-combe.ts`, après la ligne 28 et avant `Object.assign(files, extra)`, pour qu'un essai puisse encore le remplacer:
-
-```ts
-files[`lieux/${COMBE}/climat.json`] = JSON.parse(
-  readFileSync(path.join(dossierPlan(COMBE), '..', 'climat.json'), 'utf8'),
-) as unknown;
-```
-
-Trois essais passent par cette aide: `tests/combe-relief.test.ts`, `tests/rendu/batiment-livre-etages.test.ts`, `tests/rendu/etages-branches.test.ts`. À relancer après le changement.
 
 ## 11. Charger les fiches avec le lieu, et non au démarrage
 
