@@ -3,8 +3,8 @@
 | Champ | Valeur |
 |---|---|
 | Statut | synthèse vivante; les décisions sont dans les ADR (`docs/plateforme/decisions/`), proposées le 2026-10-30 |
-| Version du document | 0.2 |
-| Dernière mise à jour | 2026-10-30 |
+| Version du document | 0.3 |
+| Dernière mise à jour | 2026-12-30 |
 | Rédacteur | architecte-technique |
 | Sources | `cahier-des-charges.md` 1.0 (validé le 2026-10-30), `ux/parcours.md` 0.1, `criteres-acceptation.md` 0.2, ADR 0001 à 0006, 0009 à 0013 et 0015 (0007 et 0008 en rédaction par dev-reseau) |
 
@@ -695,3 +695,4 @@ Parallélisme: après L1, les lots L2 et L3 avancent en parallèle (worktrees s�
 |---|---|---|---|
 | 2026-10-30 | 0.1 | Proposition initiale | architecte-technique |
 | 2026-10-30 | 0.2 | Accord avec le cahier 1.0 et renvoi aux ADR 0001 à 0015: version la plus récente d'un jeu copiée dans un sens ou dans l'autre (F13); duo à identifiant propre et rattachement d'une machine réinstallée; sauvegardes en révisions immuables, chaîne de révisions sans horloge, rattrapage silencieux; parties interrompues inscrites sans effet sur le score, marqueur de partie en cours; rapport de diagnostic (F14, ADR 0015); présence et liaison dès que les machines se voient (exigences pour dev-reseau); Preact retenu; prérequis de testabilité; budgets d'images par seconde alignés sur les critères; lot L15 | architecte-technique |
+| 2026-12-30 | 0.3 | Scores: une séance compte dès 5 minutes, quelle que soit sa fin (question 66 du suivi, décision du client du 29 décembre 2026; ADR 0030, point 6) | lot H, manager |
