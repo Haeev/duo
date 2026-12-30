@@ -39,14 +39,16 @@ export const REGLAGES = {
    * Un seul compte par voiture, tous joueurs confondus. `repart`: elle sonne, attend `annonce`, puis
    * avance: `approche` tant que le joueur est loin, `pas` quand elle le touche. Le compte s'efface
    * quand elle a roulé `oubli` mètres sans personne devant, ou à un arrêt. Déjà sur un passage, elle
-   * n'attend que `surPassage`: la foule est au bord.
+   * n'attend que `surPassage`: la foule est au bord. Celle qui attend une voiture qu'un joueur retient
+   * compte avec elle; le joueur garde `preavis` et un coup de sonnette.
    */
   patience: {
     parle: 5,
     repart: 20,
     surPassage: 8,
     annonce: 0.5,
-    approche: 1,
+    approche: 1.5,
+    preavis: 2,
     pas: 0.4,
     pousse: 0.5,
     oubli: 4,
