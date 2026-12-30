@@ -900,7 +900,6 @@ class Engine implements GameRenderer {
     pose.pitch = (c.pitchDeg * Math.PI) / 180;
     pose.width = frame.cameraWidth;
     this.characters.update({ dt, world: cast.world, place: cast.place, cameraYaw: pose.yaw });
-    this.rise = 0;
     this.poseCamera(pose);
     this.trip.fade(dt, frame.players, this.toCamera);
     // Le bourg se construit derrière, autour du quai où l'on descendra: rien ne fige à l'arrivée.
@@ -1052,7 +1051,6 @@ class Engine implements GameRenderer {
       hidden: [!frame.players[0].visible, !frame.players[1].visible],
       ground: () => floor,
     });
-    this.rise = 0;
     this.poseCamera(pose);
     this.ride.fade(dt, frame.players, this.toCamera);
     this.highlight.update(dt, null, this.resolveAim);
@@ -1564,10 +1562,12 @@ class Engine implements GameRenderer {
     }
   }
 
-  private poseCamera(pose: CameraPose, imposed: ViewOverride | null = null): void {
+  /** `rise`: altitude de base du point visé (m); une scène de voyage n'en a pas. */
+  private poseCamera(pose: CameraPose, imposed: ViewOverride | null = null, rise = 0): void {
+    this.rise = rise;
     const s = this.cameraSettings;
     const dir = towardCamera(pose);
-    const focusHeight = (imposed?.focusHeight ?? s.focusHeight) + this.rise;
+    const focusHeight = (imposed?.focusHeight ?? s.focusHeight) + rise;
     this.toCamera.x = dir.x;
     this.toCamera.y = dir.y;
     this.toCamera.z = dir.z;
@@ -1846,9 +1846,11 @@ class Engine implements GameRenderer {
     this.input.wheel = 0;
     const pose = imposed ?? this.decoView(dt, this.rig.pose());
     // Lieu en étages (ADR 0028): la vue monte avec le sol, jamais avec le relief fin.
-    this.rise =
-      this.tiled?.relief?.base?.focus(imposed === null ? dt : Infinity, pose.x, pose.y) ?? 0;
-    this.poseCamera(pose, imposed);
+    this.poseCamera(
+      pose,
+      imposed,
+      this.tiled?.relief?.base?.focus(imposed === null ? dt : Infinity, pose.x, pose.y),
+    );
     // Ce qui s'efface se juge depuis un joueur (`occlusionSubject`). Sans sujet, rien ne s'efface:
     // une vue de plan montre les toits et les arbres.
     const feet = occlusionSubject(

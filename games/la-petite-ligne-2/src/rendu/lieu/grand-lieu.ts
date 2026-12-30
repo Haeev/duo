@@ -921,26 +921,18 @@ export class TiledPlace {
           yaw: 0,
           color: s.landmark.towerColor,
         });
-        builder.gable({
-          cx: mark.x,
-          cz: mark.y,
-          w: side + 0.5,
-          d: side + 0.5,
-          base: foot + shaft,
-          ridge: mark.height - shaft,
-          alongX: true,
-          color: s.landmark.towerRoofColor,
-        });
-        builder.gable({
-          cx: mark.x,
-          cz: mark.y,
-          w: side + 0.5,
-          d: side + 0.5,
-          base: foot + shaft,
-          ridge: mark.height - shaft,
-          alongX: false,
-          color: s.landmark.towerRoofColor,
-        });
+        // Deux pans croisés: un toit en pointe.
+        for (const alongX of [true, false])
+          builder.gable({
+            cx: mark.x,
+            cz: mark.y,
+            w: side + 0.5,
+            d: side + 0.5,
+            base: foot + shaft,
+            ridge: mark.height - shaft,
+            alongX,
+            color: s.landmark.towerRoofColor,
+          });
       }
     }
     const geometry = builder.build();

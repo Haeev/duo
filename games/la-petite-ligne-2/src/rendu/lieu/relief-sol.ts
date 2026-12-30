@@ -653,5 +653,6 @@ export function* reliefGround(relief: Relief, rect: Rect): Generator<void, Buffe
   yield* paving(builder, relief, rect);
   yield;
   const built = yield* builder.steps();
-  return built === null ? null : (relief.base?.lift(built) ?? built);
+  if (built !== null) relief.base?.lift(built);
+  return built;
 }

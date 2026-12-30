@@ -3,18 +3,18 @@
  * se lève sur l'altitude de base; marches, garde-corps et murs de soutènement font un maillage de
  * plus par tuile qui en a. Un lieu sans étage n'appelle rien d'ici.
  */
-import { type BufferGeometry, Color } from 'three';
+import type { BufferGeometry, Color } from 'three';
 import {
   AltitudeField,
   stairMeasures,
   treadsOf,
   WALL_BATTER,
-} from '../../donnees/schemas/altitude';
+} from '../../donnees/schemas/altitude-champ';
 import type { StairDef } from '../../donnees/schemas/etages';
 import { FocusRise } from '../hauteur-visee';
 import { inkCode, LAYER } from '../encre/couches';
-import { GeometryBuilder } from './geometrie';
-import { useStoreys } from './porte-etages';
+import type { GeometryBuilder } from './geometrie';
+import type { StoreyMap, Storeys } from './porte-etages';
 import { STOREY_LOOK } from './reglages-etages';
 import type { BoxItem, BuildingShape, FacadeQuad } from './terrain-rendu';
 
@@ -56,8 +56,6 @@ export function liftGround(geometry: BufferGeometry, field: AltitudeField): Buff
   return geometry;
 }
 
-const color = new Color();
-
 /** Normale d'une face plane, d'après trois de ses points (sens trigonométrique vu de la face). */
 function faceNormal(a: Point3, b: Point3, c: Point3): Point3 {
   const [ux, uy, uz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
@@ -94,6 +92,7 @@ function frameOf(stair: StairDef): (along: number, aside: number, y: number) => 
 /** Barre droite de section carrée entre deux points de l'axe d'un côté (limon, main courante). */
 function bar(
   builder: GeometryBuilder,
+  color: Color,
   at: (along: number, aside: number, y: number) => Point3,
   [from, to]: readonly [number, number],
   [low, high]: readonly [number, number],
@@ -120,6 +119,7 @@ function bar(
 /** Marches, limons et garde-corps d'un escalier: une seule pièce, une marche par morceau. */
 export function stairGeometry(
   builder: GeometryBuilder,
+  color: Color,
   stair: StairDef,
   field: AltitudeField,
 ): void {
@@ -172,6 +172,7 @@ export function stairGeometry(
       );
       bar(
         builder,
+        color,
         at,
         [run.from, run.to],
         [run.low + lift, run.high + lift],
@@ -180,7 +181,7 @@ export function stairGeometry(
         run.low + lift - low + s.skirt,
       );
     }
-  if (stair.rails) railGeometry(builder, stair, at);
+  if (stair.rails) railGeometry(builder, color, stair, at);
   builder.part(null);
   builder.piece(0);
 }
@@ -211,6 +212,7 @@ function flightsOf(stair: StairDef): { from: number; to: number; low: number; hi
 
 function railGeometry(
   builder: GeometryBuilder,
+  color: Color,
   stair: StairDef,
   at: (along: number, aside: number, y: number) => Point3,
 ): void {
@@ -223,6 +225,7 @@ function railGeometry(
       builder.part(r.step);
       bar(
         builder,
+        color,
         at,
         [run.from, run.to],
         [run.low + r.height, run.high + r.height],
@@ -238,6 +241,7 @@ function railGeometry(
         builder.part(0.5);
         bar(
           builder,
+          color,
           at,
           [along - r.post / 2, along + r.post / 2],
           [foot + r.height - r.bar, foot + r.height - r.bar],
@@ -266,6 +270,7 @@ interface RingPoint {
  */
 function wallCell(
   builder: GeometryBuilder,
+  color: Color,
   field: AltitudeField,
   cx: number,
   cy: number,
@@ -368,15 +373,23 @@ function wallCell(
   });
 }
 
-/** Escaliers et murs des cases de `rect` (une tuile), `null` s'il n'y en a pas. */
-export function storeyGeometry(field: AltitudeField, rect: CellRect): BufferGeometry | null {
-  const builder = new GeometryBuilder();
+/**
+ * Escaliers et murs des cases de `rect` (une tuile), `null` s'il n'y en a pas. Le constructeur vide
+ * et la teinte de travail viennent de l'appelant: importer `geometrie.ts` ou Three.js ici les
+ * sortirait du lot principal.
+ */
+export function storeyGeometry(
+  builder: GeometryBuilder,
+  color: Color,
+  field: AltitudeField,
+  rect: CellRect,
+): BufferGeometry | null {
   const inside = (x: number, y: number): boolean =>
     x >= rect.x0 && x < rect.x1 && y >= rect.y0 && y < rect.y1;
   // Un escalier entier va dans la tuile de son milieu.
   for (const stair of field.def.stairs ?? [])
     if (inside((stair.from[0] + stair.to[0]) / 2, (stair.from[1] + stair.to[1]) / 2))
-      stairGeometry(builder, stair, field);
+      stairGeometry(builder, color, stair, field);
   (field.def.walls ?? []).forEach((wall, k) => {
     const cells = new Set<number>();
     for (const [x0, y, n] of wall.rows)
@@ -386,7 +399,9 @@ export function storeyGeometry(field: AltitudeField, rect: CellRect): BufferGeom
       const x = i % field.width;
       const y = (i - x) / field.width;
       if (inside(x, y))
-        wallCell(builder, field, x, y, wall.parapet, (nx, ny) => cells.has(ny * field.width + nx));
+        wallCell(builder, color, field, x, y, wall.parapet, (nx, ny) =>
+          cells.has(ny * field.width + nx),
+        );
     }
   });
   builder.piece(0);
@@ -446,16 +461,16 @@ export function raiseBuilding(
   };
 }
 
-// Le rendu prend ses étages dès que ce lot est lu (`porte-etages.ts`).
-useStoreys((map) => {
+/** Les étages d'une carte, pour le rendu (`porte-etages.ts` les demande une fois ce lot lu). */
+export function storeysFor(map: StoreyMap): Storeys {
   if (map.altitude === undefined) throw new Error('carte sans altitude');
   const field = new AltitudeField(map.altitude, map);
   const rise = new FocusRise();
   return {
     standAt: (x, y) => field.standAt(x, y),
-    lift: (geometry) => liftGround(geometry, field),
-    parts: (rect) => storeyGeometry(field, rect),
+    lift: (geometry) => void liftGround(geometry, field),
+    parts: (builder, tint, rect) => storeyGeometry(builder, tint, field, rect),
     raise: (shape) => raiseBuilding(shape, map.buildings?.[shape.id]?.door ?? null, field),
     focus: (dt, x, y) => rise.update(dt, field.standAt(x, y)),
   };
-});
+}
