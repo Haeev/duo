@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "id": "g7",
+  "nom": "fournil (ruine à relever)",
+  "detail": "ruine que le jeu relèvera: le toit a cédé près de la cheminée de four, qui est debout; c'est elle qu'on rallumera",
+  "emprise": {
+    "largeur": 10,
+    "profondeur": 6
+  },
+  "budget": 4200,
+  "niveaux": 1,
+  "finition": "pierre",
+  "couleurs": {
+    "murs": "pierre_moussue",
+    "toit": "ardoise_moussue",
+    "volets": "brun_passe",
+    "porte": "brun_passe"
+  },
+  "toit": {
+    "forme": "deux-pans",
+    "pente": 38,
+    "faitage": "est-ouest"
+  },
+  "porte": {
+    "facade": "ouest",
+    "position": 0.5,
+    "modele": "beante"
+  },
+  "facades": {
+    "ouest": {
+      "rdc": [
+        "porte"
+      ]
+    },
+    "sud": {
+      "rdc": [
+        "fenetre-etoile",
+        "fenetre-clouee",
+        "fenetre-nue"
+      ]
+    },
+    "est": {
+      "rdc": []
+    },
+    "nord": {
+      "rdc": [
+        "fenetre-close",
+        "fenetre-etoile"
+      ]
+    }
+  },
+  "options": [
+    {
+      "piece": "cheminee",
+      "forme": "four",
+      "facade": "est",
+      "position": 0.5
+    }
+  ],
+  "abandon": {
+    "trous": [
+      {
+        "pan": "sud",
+        "u": 1.6,
+        "bas": 0.95,
+        "large": 3.6,
+        "haut": 2.6,
+        "faite": true
+      }
+    ],
+    "manque": 0.1,
+    "glisse": 0.14,
+    "creux": 0.2
+  }
+}

@@ -405,8 +405,8 @@ async function start(shown: () => void): Promise<void> {
             systemVersion: process.getSystemVersion(),
           },
           journal,
-          onChange: (view) => {
-            platform.setAppUpdate(view);
+          onChange: (view, latest) => {
+            platform.setAppUpdate(view, latest);
           },
         });
   const openDownload = (): void => {
@@ -450,6 +450,7 @@ async function start(shown: () => void): Promise<void> {
     needsNewerDuo: (id) => library.needsNewerDuo(id),
     offeredVersion: (id) => library.offeredVersion(id),
     settlingVersion: (id) => library.settlingVersion(id),
+    parkedVersion: (id) => library.parkedVersion(id),
     gamesFolder: () => library.folder(),
     recheckGames: (id, deep) => {
       library.recheck(id, deep);
