@@ -1,0 +1,8 @@
+{
+ "schema": 1,
+ "zones": {
+  "terminus": {"nom": "Le Terminus", "acte": 1, "couleur": "#E2DCCD", "poly": [[0, 166], [160, 166], [160, 224], [0, 224]]},
+  "grand-rue": {"nom": "La Grand-Rue", "acte": 1, "couleur": "#DCD6C8", "poly": [[0, 112], [160, 112], [160, 166], [0, 166]]}
+ },
+ "bordures": {"habillages": {"haie": "haie vive, trop dense pour passer", "bord": "le bord de la carte: la combe continue, on ne passe pas", "hors": "la pente de la combe, trop raide: le talus arrête déjà"}, "defaut": "haie", "regle": {"terminus|bord": "bord", "grand-rue|bord": "bord", "grand-rue|hors": "hors"}, "exceptions": []}
+}

@@ -16,6 +16,12 @@
         "type": "remembered",
         "key": "hautefonte.acte1.leonce-variante",
         "equals": "demande"
+      },
+      {
+        "type": "reach",
+        "point": "salle-brasserie",
+        "who": "both",
+        "radius": 13
       }
     ],
     "repeat": "once"

@@ -11,7 +11,7 @@ export {
   distantTowerFrom,
   driftOf,
   planRide,
-  outdoorShare,
+  outdoors,
   rideMotion,
   seeded,
   viewWidth,

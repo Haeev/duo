@@ -361,8 +361,8 @@ describe('présence des joueurs pendant une attente', () => {
     sim.world.minutes = 120 + SCENE_WAITING.onStageMinutes + 5;
     for (let i = 0; i < 20; i++) stepHeld(sim, [0]);
     expect(sceneNow(sim)?.id).toBe('le-geant-pale');
-    // Le dernier geste compte encore une minute (AZ05), pas plus.
-    expect(untilMissed(sim, SCENE_WAITING.idleSeconds - 5)).toEqual([]);
+    // Le dernier geste compte encore 90 s (AZ05), pas plus.
+    expect(untilMissed(sim, SCENE_WAITING.untriedSeconds - 5)).toEqual([]);
     expect(untilMissed(sim, 10)).toEqual(['le-geant-pale']);
   });
 
@@ -370,7 +370,7 @@ describe('présence des joueurs pendant une attente', () => {
     const sim = vigil();
     moveTo(sim, 0, 'pn-s');
     moveTo(sim, 1, 'quai');
-    sim.world.minutes = 345 + SCENE_WAITING.onStageMinutes + 10;
+    sim.world.minutes = 345 + SCENE_WAITING.onStageMinutes + 11;
     // Un essai d'une seconde toutes les vingt secondes, chacun son tour.
     for (let round = 0; round < 6; round++) {
       for (let i = 0; i < 30; i++) stepHeld(sim, [round % 2 === 0 ? 0 : 1]);
@@ -392,7 +392,7 @@ describe('présence des joueurs pendant une attente', () => {
     );
   });
 
-  it('rouverte bien après l’heure, on a une minute pour refaire le geste (AZ05)', () => {
+  it('rouverte bien après l’heure, on a 90 s pour refaire le geste (AZ05)', () => {
     const sim = vigil();
     moveTo(sim, 0, 'pn-s');
     moveTo(sim, 1, 'quai');
@@ -402,7 +402,7 @@ describe('présence des joueurs pendant une attente', () => {
     // Ils essaient depuis plus d'une minute, un appui toutes les vingt secondes.
     for (let i = 0; i < 100 * 30; i++) stepHeld(sim, i % 600 < 30 ? [0] : []);
     const back = reopen(sim);
-    expect(untilMissed(back, SCENE_WAITING.idleSeconds - 5)).toEqual([]);
+    expect(untilMissed(back, SCENE_WAITING.untriedSeconds - 5)).toEqual([]);
     expect(untilMissed(back, 10)).toEqual(['l-autorail-creme']);
   });
 

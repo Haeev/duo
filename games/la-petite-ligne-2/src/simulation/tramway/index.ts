@@ -26,6 +26,7 @@ import { boardStop, fareOf, parseRameAim, rameAt, refuseRame } from './cible';
 import type { RameMoment } from './evenements';
 import {
   absoluteMinutes,
+  hurryLeft,
   networkOf,
   rideView,
   shelterPassage,
@@ -254,6 +255,8 @@ function setDown(sim: SimContext, player: PlayerIndex, ride: TramRide, stopId: s
 /** Touche d'action à bord: descendre si l'on est à un arrêt ouvert, sinon laisser filer l'heure. */
 function actAboard(sim: SimContext, player: PlayerIndex, ride: TramRide, view: RideView): void {
   if (view.phase === 'rolling') {
+    // En vue de l'arrêt, l'heure ne file plus: l'écran ne le propose pas, l'appui ne promet rien.
+    if (!ride.hurry && hurryLeft(sim, ride, view) <= 0) return;
     ride.hurry = !ride.hurry;
     // Un second appui parti avant d'avoir vu la réponse ne défait pas le premier.
     turnOf(sim.world).at[player] = sim.world.tick;
@@ -305,29 +308,7 @@ function hurryRoom(sim: SimContext, player: PlayerIndex): number | null {
   const ride = rideOf(state, player);
   if (ride !== null) {
     const view = rideView(sim, ride);
-    if (view === null || !ride.hurry) return null;
-    // Jusqu'au prochain arrêt, ouvert ou non: là, le vœu se redemande.
-    const { calls } = view.service;
-    const { rank } = view;
-    const network = networkOf(sim);
-    const quay = network?.stops[calls[rank]?.stop ?? '']?.platform?.quays.find(
-      (q) => q.line === ride.line,
-    );
-    const legs = calls.slice(0, rank + 1).reduce((sum, call) => sum + (call.leg?.minutes ?? 0), 0);
-    const start = absoluteMinutes(sim.content, ride.day, ride.departure);
-    const now = absoluteMinutes(sim.content, sim.world.common.day, sim.world.minutes);
-    // On garde l'entrée en gare: la rame arrive à l'écran, comme pour qui est à quai.
-    const seen =
-      quay === undefined
-        ? 0
-        : visibleAround(
-            view.line,
-            quay,
-            { arrive: 0, depart: 0, arriving: null, leaving: null, from: 'line', to: 'line' },
-            secondsPerMinute(sim.content),
-          ).before;
-    const dwell = rank === calls.length - 1 ? 0 : view.line.dwell;
-    return start + legs - dwell - seen - TRAMWAY.hurryStop - now;
+    return view === null || !ride.hurry ? null : hurryLeft(sim, ride, view);
   }
   for (const target in state?.objects) {
     const at = state.objects[target]?.wait?.[player];

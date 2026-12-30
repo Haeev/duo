@@ -253,7 +253,7 @@ function buyPiece(
     refuse(sim, player, 'not-enough-money', shop.id);
     return;
   }
-  // La pièce d'abord: une mémoire des faits pleine (borne `maxFacts`) la refuserait, sans débiter.
+  // La pièce d'abord: refusée, elle ne débite rien.
   if (!givePiece(sim, player, line.piece)) {
     refuse(sim, player, 'not-sold', shop.id);
     return;

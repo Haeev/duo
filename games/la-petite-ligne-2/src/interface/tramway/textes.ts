@@ -46,6 +46,11 @@ export const TRAM_TEXTS = {
     hurry: 'faire filer l’heure',
     unhurry: 'ne plus faire filer l’heure',
     hurrying: 'L’heure file',
+    /** Dits au lecteur d'écran: la touche et ce qu'elle fait, le vœu retombé, la descente (même d'office). */
+    keySaid: '{touche}: {action}',
+    slowed: 'L’heure a repris son allure',
+    landed: 'Tu es sur le quai, arrêt « {arret} »',
+    nextSaid: '{arret}, à {heure}',
     waitOther: 'On attend {nom}: sous l’abri du tram, ou à bord et d’accord avec toi',
     opening: 'Les portes s’ouvrent',
     closing: 'Les portes se ferment',
@@ -63,8 +68,9 @@ export const TRAM_TEXTS = {
     otherLeft: '{nom} est [[partie|parti]] en tram, de retour à {heure}',
     otherStayed: '{nom} est [[restée|resté]] à quai',
     /** Seul devant une scène que l'autre, à bord, ferait attendre. */
-    sceneKept:
-      'La suite se joue à deux: {nom} est en tram, de retour à {heure}. Attends ici, ou reviens à cette heure-là',
+    sceneKept: '« {titre} » attend que {nom} descende du tram, à {heure}',
+    /** Le lieu sera fermé à cette heure-là: pas d'heure, ce que dit sa porte. */
+    sceneKeptShut: '« {titre} » attend que {nom} descende du tram. {porte}',
     otherHurry: '{nom} aimerait que l’heure file',
     otherHurryAshore: '{nom} veut faire filer l’heure: va attendre sous l’abri du tram',
     sight: 'Vu par la vitre: {vus} sur {n}, noté au carnet (Carte, l’Indicateur)',

@@ -114,6 +114,8 @@ export const SettingsSchema = v.strictObject({
     alreadyDone: v.pipe(v.string(), v.minLength(1), v.maxLength(150)),
     /** Refus d'un échange à qui est trop sale, si l'habitant n'a pas sa propre remarque d'hygiène. */
     tooDirty: v.pipe(v.string(), v.minLength(1), v.maxLength(150)),
+    /** Suite de sa remarque d'hygiène quand elle refuse un échange: il reste quelque chose à faire. */
+    cleanFirst: v.pipe(v.string(), v.minLength(1), v.maxLength(150)),
   }),
 });
 export type Settings = v.InferOutput<typeof SettingsSchema>;

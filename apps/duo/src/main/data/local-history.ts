@@ -41,7 +41,7 @@ export const HistoryEntrySchema = v.object({
   /** Place de cette machine pendant la partie. */
   role: v.picklist(['host', 'guest']),
   endedAt: DateSchema,
-  /** Temps joué hors pauses (horloge de l'hôte). */
+  /** Temps joué hors pauses (horloge de l'ordinateur qui l'a mesuré). */
   durationMs: v.pipe(v.number(), v.finite(), v.minValue(0), v.maxValue(MAX_DURATION_MS)),
   reason: v.picklist(['stopped', 'disconnect-stop', 'crash', 'end', 'guest-gone']),
   outcome: v.nullable(v.picklist(['success', 'failure', 'draw', 'win-host', 'win-guest'])),
@@ -53,7 +53,7 @@ export const HistoryEntrySchema = v.object({
    */
   otherEnd: v.optional(DateSchema),
   /** Durée mesurée sans les veilles ni les coupures; absent: inscrite par Duo 0.4, qui les comptait. */
-  measured: v.optional(v.literal(true)),
+  measured: v.fallback(v.optional(v.literal(true)), undefined),
   /** Machines des deux joueurs; absent: séance inscrite par Duo 0.4. */
   members: v.optional(
     v.pipe(v.array(v.pipe(v.string(), v.minLength(1), v.maxLength(64))), v.maxLength(2)),
@@ -312,6 +312,7 @@ export class LocalHistory {
     return this.exclusive(async () => {
       const entries = await this.load(gameId);
       let changed = 0;
+      let failure: unknown = null;
       for (const entry of theirs) {
         const mine = entries.get(entry.matchId);
         if (mine === undefined && entries.size >= HISTORY_LIMITS.entries) continue;
@@ -320,9 +321,16 @@ export class LocalHistory {
             ? entry
             : { ...mergeEntries(mine.entry, entry, 'peer'), members: entry.members };
         if (mine !== undefined && sameEntry(mine.entry, merged)) continue;
-        await this.store(v.parse(HistoryEntrySchema, merged), mine ?? null);
-        changed += 1;
+        try {
+          await this.store(v.parse(HistoryEntrySchema, merged), mine ?? null);
+          changed += 1;
+        } catch (error) {
+          // Un fichier tenu n'arrête pas les autres; la connexion suivante redemandera celle-ci.
+          failure ??= error;
+        }
       }
+      if (changed === 0 && failure !== null)
+        throw failure instanceof Error ? failure : new Error('séance non écrite');
       return changed;
     });
   }
@@ -362,6 +370,8 @@ export class LocalHistory {
           const file = path.join(this.gameDir(gameId), name);
           try {
             const read = await readJsonSafe(file, EntryFileSchema);
+            // Listé à l'instant, et déjà plus là: un antivirus le déplace, la prochaine lecture dira.
+            if (read.status === 'missing') whole = false;
             return read.status === 'ok' ? { ...read.value, file } : null;
           } catch {
             // Fichier tenu par un autre programme: la prochaine lecture recommencera.
