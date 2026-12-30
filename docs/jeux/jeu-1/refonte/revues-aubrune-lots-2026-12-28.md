@@ -15327,3 +15327,24 @@ Relecture de la tranche du lot H (3dc685e79c51) par trois relecteurs tiers, chaq
 Les treize sont renvoyés au lot H (tranche 35), LD04 d'abord.
 
 Histoire d'Hautefonte, passe 2 bis (1d1b814b80d6): second contrôle par trois relecteurs, notes 7, 6,5 et 6,5; script des votes rejoué par la maître, sortie identique. Trente constats K01 à K30 et dix décisions dans `hautefonte/13-passe-2-bis-contradiction.md`. Une passe 2 ter est demandée.
+
+## Entrée de la fournée 98 (30 décembre, essais rejoués à 14 h 18)
+
+Six lots, « SHA CONFIRMÉ » par leur équipe, fusion à blanc sans conflit, aucun lien symbolique, aucun plafond touché.
+
+| Lot | Sha | Ce qui entre | Contrôle de la maître |
+|---|---|---|---|
+| J, outils | fb17a7622 | l'outil des planches et l'Atelier attendent les personnages et les outils tenus en main avant la première image | planche avant et après regardée: les mannequins et les silhouettes noires ont laissé place aux personnages habillés. Une attente du réseau retirée d'un outil de capture, remplacée par une attente explicite des personnages; aucun essai ne s'en nourrit |
+| Contenu de Combe | 3d8e35918399 | la placette meublée (62 éléments, 19 gestes), huit meubles à lire, deux essais neufs, le plan mis à jour | planches de la placette (midi et 23 h) et des portes de la rue regardées de près: chaque porte et son seuil sont dégagés, les réverbères sont à côté des portes et non devant, l'arbre de la placette a son carré de terre. Deux points renvoyés à l'équipe (voir plus bas). Portes et abords de Combe: 0 erreur, 0 alerte, 0 exception; vitrines toujours « non jugées » faute de manifeste |
+| H, Duo | a0e0e444f62d | GF01: un jeu retenu par un autre programme ne se dit plus « abîmé » | aucune ligne d'essai retirée; cinq phrases neuves relues et validées; essais de Duo rejoués par les contrôles rapides |
+| Histoire d'Hautefonte | 1d1b814b80d6 | passe 2 bis, proposition | second contrôle fait, passe 2 ter demandée |
+| Histoire de Combe | 982abef0edd6 | passe 2 bis, proposition | second contrôle en cours |
+| Histoire d'Aubrune | 7f7c98f6ab20 | passe 2 bis, proposition; rien n'entre dans le jeu sans l'accord du client | second contrôle en cours |
+
+Les trois documents d'histoire sont des propositions: ils entrent au dépôt pour que les équipes les lisent, pas dans le jeu.
+
+**Essais rejoués par la maître**: 3 fichiers, 18 essais sur 18, code 0. `pnpm lieu combe-veilleuse --verifier` rend le code 1 parce que les deux fichiers fabriqués de Combe ne sont pas versionnés (« créé »), comme pour Hautefonte: 0 erreur.
+
+Renvoyé à l'équipe du contenu de Combe, vu sur les planches: sur la placette, une tache rectangulaire pâle sur le pavé à gauche de la table (objet transparent ou reste de rendu, à expliquer); dans la rue, à un angle de maison, une ardoise et une chaise au pied d'un emmarchement gris (à vérifier: rien au débouché d'un passage). Les planches datent d'avant l'ambiance lugubre: à refaire.
+
+Trois écarts au plan de la placette, jugés: pas de charrette bâchée (accepté, les étals restent à Hautefonte); une piste de quilles en plus (acceptée: un village qui jouait, et un jeu arrêté net dit l'abandon mieux qu'un meuble); le baquet plein d'eau (accepté: l'eau de pluie de trente ans).
