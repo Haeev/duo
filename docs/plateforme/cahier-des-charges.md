@@ -5,7 +5,7 @@
 | Identifiant | `plateforme` |
 | Statut | validé par le client le 2026-10-30 |
 | Version du document | 1.1 |
-| Dernière mise à jour | 2026-12-29 |
+| Dernière mise à jour | 2026-12-30 |
 
 > Rédigé par le manager à partir des réponses du client, complété par l'équipe. Documents liés: parcours et écrans (`docs/plateforme/ux/parcours.md`, wireframes dans `design/maquettes/plateforme-wireframes/`), pistes d'identité visuelle (`docs/plateforme/identite-visuelle-pistes.md`), architecture proposée (`docs/plateforme/architecture.md`), critères d'acceptation (`docs/plateforme/criteres-acceptation.md`). Une fois validé par le client, ce document est le contrat de la plateforme: toute modification passe par le manager et s'inscrit dans l'historique (section 10).
 
@@ -47,7 +47,7 @@ Détaillés dans `docs/plateforme/ux/parcours.md` (20 écrans, textes exacts, to
 | F06 | Déconnexion | Pause des deux côtés en 3 secondes au plus (aucune pour une micro-coupure), attente sans limite de temps, reconnexion automatique puis reprise à deux, là où la partie en était tant que l'application de l'hôte reste ouverte; sinon, reprise au dernier point de sauvegarde (sauvegarde automatique régulière pour les jeux longs). |
 | F07 | Sauvegardes | Chaque jeu enregistre la progression du duo. Une sauvegarde appartient au duo, existe sur les deux machines et se reprend quelle que soit la machine qui héberge. Remplacer une sauvegarde demande confirmation; les trois versions précédentes restent en copies de secours, visibles dans la fiche du jeu. Supprimer une sauvegarde demande confirmation et garde une copie de secours. |
 | F08 | Historique | Chaque partie ou séance est enregistrée: jeu, date de début, durée hors pauses, résultat, scores. Les jeux sans fin de partie (comme une simulation de vie) inscrivent des séances. Les deux copies de l'historique se fusionnent: aucune partie n'est perdue. Une partie interrompue (plantage, abandon) est inscrite « interrompue », sans effet sur les victoires. Pour un jeu sans fin de partie, une séance compte dans le score cumulé dès qu'elle a duré 5 minutes, quelle que soit sa fin. |
-| F09 | Score cumulé | Victoires de chacun, par jeu et au total, pour les jeux en affrontement; progression commune pour les jeux en coopération. Calculé à partir de l'historique. |
+| F09 | Score cumulé | Victoires de chacun, par jeu et au total, pour les jeux en affrontement; progression commune pour les jeux en coopération, dite au salon à côté de la partie proposée; pour un jeu sans fin de partie, nombre de séances, temps de jeu ensemble et totaux du jeu. Calculé à partir de l'historique. |
 | F10 | Réglages | Volumes (général, musique, effets, interface); plein écran ou fenêtre (fenêtre agrandie au premier lancement, plein écran en une touche); taille de l'interface 100, 125 ou 150 %; « Réduire les animations » (suit d'abord le réglage du système); touches de chaque jeu, réaffectables. |
 | F11 | Installation | Installateurs macOS (puce Apple) et Windows. Guide d'installation hors application (alertes de sécurité de macOS et de Windows, pare-feu), livrable à part d'ingenieur-build et ux-ui-designer. |
 | F12 | Nouveaux jeux | Ajout et mise à jour d'un jeu sans réinstaller l'application: téléchargement automatique en arrière-plan, jamais pendant une partie; copie depuis l'autre ordinateur par le réseau local si l'un n'a pas Internet; installation depuis un fichier en recours. Internet sert seulement à récupérer les jeux, jamais à jouer. |
@@ -120,7 +120,7 @@ Le jeu témoin est un mini-jeu à deux, très simple, qui éprouve toute la cha�
 | Q2 | Ton de l'interface | tutoiement, vouvoiement | tutoiement | tutoiement | 2026-10-30 |
 | Q3 | Visibilité du dépôt GitHub | public, privé | public | public | 2026-10-30 |
 | Q4 | Configuration réelle des machines | relevé guidé. PC: mémoire, disque, carte graphique, version de Windows, état de Smart App Control, réseau Privé ou Public, compte administrateur ou non, nom du dossier utilisateur, définition et mise à l'échelle de l'écran. Mac: modèle et version de macOS | la relever avant le prototype | | |
-| Q5 | Parties interrompues (plantage, abandon) | ignorées, ou inscrites « interrompues » dans l'historique | inscrites « interrompues », sans effet sur le score cumulé | inscrites « interrompues » (F08); amendé: une séance d'au moins 5 minutes compte dans le score cumulé, quelle que soit sa fin | 2026-10-30 |
+| Q5 | Parties interrompues (plantage, abandon) | ignorées, ou inscrites « interrompues » dans l'historique | inscrites « interrompues », sans effet sur le score cumulé | inscrites « interrompues » (F08); amendé: une séance d'au moins 5 minutes compte dans le score cumulé, quelle que soit sa fin | 2026-10-30, amendé le 2026-12-29 (question 66 du suivi) |
 | Q6 | Rapport de diagnostic exportable en un clic (journaux, configuration, état réseau et graphique) | l'ajouter en F14, ou non | l'ajouter: seul moyen de comprendre un problème sur des machines que le studio ne voit pas | ajouté (F14) | 2026-10-30 |
 
 ## 10. Historique
@@ -134,3 +134,4 @@ Le jeu témoin est un mini-jeu à deux, très simple, qui éprouve toute la cha�
 | 2026-10-30 | 1.0 | Validation par le client: Q1 (piste B), Q5 (parties interrompues inscrites), Q6 (F14, rapport de diagnostic) | client |
 | 2026-10-30 | 1.0 | F01: symboles des joueurs dessinés en astres, dans l'identité B choisie par le client; la règle ne change pas | manager (proposition du directeur artistique) |
 | 2026-12-29 | 1.1 | F08 et Q5: séances interrompues comptées dès 5 minutes (question 66 du suivi, décision du client du 29 décembre 2026) | client |
+| 2026-12-30 | 1.1 | F09: formulation accordée à l'ADR 0030, point 6 (total des séances; la progression se dit au salon) | manager |
