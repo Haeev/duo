@@ -1,0 +1,15 @@
+// Ambiance d'un lieu: copie cette entrée dans "places" d'ambiances.json, sans les commentaires.
+// La clé est l'identifiant du lieu (celui de son lieu.json). Un lieu absent de "places" est muet.
+{
+  "mon-lieu": {
+    // Ses couches, nommées dans "layers" d'ambiances.json. Une couche "day" et une "night" se fondent
+    // selon l'heure. Liste vide: silence voulu. La couche du voyage n'est d'aucun lieu, ne l'écris pas.
+    "layers": ["jour", "nuit"],
+    // Facultatif: les silences d'une scène. L'ambiance se retire puis revient, chez les deux joueurs.
+    "silences": [
+      // "fromBeat": le temps de la scène qui le déclenche (0 par défaut). "afterSeconds": attente ensuite.
+      // "seconds": durée, en secondes entières. Le début tombe 0,5 à 1,5 s après: il s'annonce d'avance.
+      { "scene": "ma-scene", "fromBeat": 2, "afterSeconds": 1, "seconds": 4 },
+    ],
+  },
+}

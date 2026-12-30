@@ -84,7 +84,7 @@
       "id": "portes-boutique",
       "titre": "Effets: portes, boutique et argent",
       "sorte": "effets",
-      "sons": ["porte", "clochette-boutique", "pieces-vente", "pieces-achat", "monnaie"]
+      "sons": ["porte", "clochette-boutique", "pieces-vente", "pieces-achat"]
     },
     {
       "id": "histoire",
@@ -314,7 +314,6 @@
     "effet-clochette-boutique": "Clochette de la boutique",
     "effet-pieces-vente": "Encaisser des pièces",
     "effet-pieces-achat": "Payer",
-    "effet-monnaie": "Monnaie (ancien son)",
     "effet-cloche-marthe": "La grande cloche, trois coups",
     "effet-cloche-marthe-coup": "La grande cloche, un coup (les heures)",
     "effet-cloche-felee": "La Fêlée",

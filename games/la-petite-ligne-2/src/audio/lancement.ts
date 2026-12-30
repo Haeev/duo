@@ -31,6 +31,8 @@ const SAFE_AMBIENCE: AmbienceTable = {
   dusk: [19, 21],
   fadeSeconds: 3,
   aboard: {},
+  places: {},
+  hushFadeSeconds: 0.6,
 };
 const SAFE_TUNING: Tuning = {
   space: {
@@ -53,7 +55,7 @@ const REPAIRS = {
   sounds: { entries: { '*': 1 }, safe: {} },
   events: { entries: { rules: 2, cues: 2 }, safe: { ...SAFE_EVENTS } },
   voices: { entries: { timbres: 2, voices: 2, punctuation: 2 }, safe: { ...SAFE_VOICES } },
-  ambience: { entries: { layers: 2, aboard: 2 }, safe: { ...SAFE_AMBIENCE } },
+  ambience: { entries: { layers: 2, aboard: 2, places: 2 }, safe: { ...SAFE_AMBIENCE } },
   tuning: { entries: { held: 2 }, safe: { ...SAFE_TUNING } },
 } as const satisfies Record<keyof AudioTables, Repair>;
 
