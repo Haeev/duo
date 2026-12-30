@@ -9,6 +9,8 @@ import { LISTENING } from '../src/audio/musique/contexte';
 import type { EventRule } from '../src/audio/schemas';
 import { crossProblems, loadTables } from '../src/audio/table';
 import type { Content } from '../src/donnees/charger';
+import { placeSystem } from '../src/simulation/noyau/systeme-de-lieu';
+import { PLACE_SYSTEMS, registerPlaceSystem } from '../src/simulation/noyau/systemes-de-lieu';
 import { gameContent } from './aides';
 import { openHautefonte } from './aides-hautefonte';
 import { fakeAudio, fakeRandom } from './aides-regie';
@@ -90,6 +92,26 @@ describe('déclaration des sons tardifs', () => {
       'sons.json: rue-attendre.system: système inconnu « servise »',
     ]);
   });
+});
+
+describe('un système du son qui est aussi un système de lieu', () => {
+  it('« service » donné d’avance: c’est encore le lieu qui dit s’il sert', async () => {
+    // Les essais donnent les moteurs d'office; en jeu, celui du service peut rester là après la ville.
+    const undo = PLACE_SYSTEMS.has('service')
+      ? (): void => undefined
+      : registerPlaceSystem({
+          ...placeSystem('service', () => Promise.reject(new Error('jamais lu'))),
+          now: () => ({ system: undefined }),
+        });
+    try {
+      expect(PLACE_SYSTEMS.get('service')?.now()).not.toBeNull();
+      expect(systemHere('service', content)).toBe(false);
+      expect(systemHere('service', await openHautefonte())).toBe(true);
+      expect(lateSystems().filter((id) => id === 'service')).toHaveLength(1);
+    } finally {
+      undo();
+    }
+  }, 60_000);
 });
 
 describe('chargement', () => {

@@ -30,7 +30,9 @@ const IN_PLACES: ReadonlyMap<string, (content: Content, place: PlaceContent) => 
 ]);
 
 /** Les noms que `system` peut prendre. */
-export const lateSystems = (): readonly string[] => [...PLACE_SYSTEMS.keys(), ...IN_PLACES.keys()];
+export const lateSystems = (): readonly string[] => [
+  ...new Set([...PLACE_SYSTEMS.keys(), ...IN_PLACES.keys()]),
+];
 
 /** Ses sons servent-ils dans ce lieu-ci ? Un nom inconnu (faute déjà dite): partout, plutôt que muet. */
 export function systemAt(id: string, content: Content, place: string): boolean {
@@ -40,10 +42,13 @@ export function systemAt(id: string, content: Content, place: string): boolean {
   return here.def.systems?.includes(id) === true || IN_PLACES.get(id)?.(content, here) === true;
 }
 
-/** Ce système est-il là, où que l'on soit ? Sert tant que le lieu courant n'est pas connu. */
+/**
+ * Ce système est-il là, où que l'on soit ? Sert tant que le lieu courant n'est pas connu. L'usage d'un
+ * lieu passe avant le moteur: celui du service peut être chargé sans qu'aucun restaurant soit là.
+ */
 export function systemHere(id: string, content: Content): boolean {
-  const door = PLACE_SYSTEMS.get(id);
-  if (door !== undefined) return door.now() !== null;
   const used = IN_PLACES.get(id);
-  return used === undefined || Object.values(content.places).some((place) => used(content, place));
+  if (used !== undefined)
+    return Object.values(content.places).some((place) => used(content, place));
+  return PLACE_SYSTEMS.get(id)?.now() !== null;
 }
