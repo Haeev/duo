@@ -17,9 +17,10 @@
  *
  * Le lieu entier et une cible `dehors:<zone>` contrôlent aussi les arbres du dehors
  * (`controlerArbres`, réglages `ARBRES`), sur la carte fabriquée en mémoire, `--json` compris.
- * Règle `arbre` (erreur): tronc dans l'eau, sur un ouvrage, dans un bâtiment ou un mur de
- * soutènement, sur une chaussée ou des rails. Règle `arbre-pied` (alerte): son pied mord chaussée,
- * rails, mur ou meuble. Règle `arbre-pave` (alerte): pavé nu, sans grille d'arbre. Les essences sont les modèles de la famille
+ * Règle `arbre` (erreur): tronc dans l'eau, sur un ouvrage, des marches, dans une clôture, une
+ * grille ou un mur, dans un bâtiment ou un mur de soutènement, sur une chaussée ou des rails.
+ * Règle `arbre-pied` (alerte): son pied mord l'un d'eux ou un meuble. Règle `arbre-pave` (alerte):
+ * pavé sans grille d'arbre; elle se dit même quand le pied est gêné. Les essences sont les modèles de la famille
  * `arbre` du manifeste des décors. Une incohérence voulue s'accepte dans
  * `donnees-src/lieux/<lieu>/plan/dehors/exceptions.json`:
  * `{ "schema": 1, "exceptions": [{ "regle": "arbre", "sujet": "<id>", "raison": "..." }] }`;
@@ -61,7 +62,6 @@ export const ARBRES = {
     'chemin',
     'sentier',
     'lisiere',
-    'lisiere-cloture',
     'annexe',
     'labour',
     'pre',
@@ -82,7 +82,6 @@ export const ARBRES = {
     'talus',
   ] as readonly string[],
   chaussee: ['route', 'rue', 'voie'] as readonly string[],
-  murs: ['batiment', 'lisiere-mur', 'lisiere-grille'] as readonly string[],
   /** Natures où aucun tronc ne pousse, avec la chaussée. */
   interdits: {
     eau: 'dans l’eau',
@@ -91,6 +90,10 @@ export const ARBRES = {
     ouvrage: 'sur un ouvrage',
     'passerelle-nue': 'sur un ouvrage',
     batiment: 'dans un bâtiment',
+    'lisiere-cloture': 'dans une clôture',
+    'lisiere-grille': 'dans une grille',
+    'lisiere-mur': 'dans un mur',
+    escalier: 'sur des marches',
   } as Readonly<Record<string, string>>,
   /**
    * Le pied: un carré de ce côté (m), centré sur le tronc (donc la moitié de part et d'autre); un
@@ -155,10 +158,13 @@ function natures(carte: CarteArbres): (x: number, y: number) => string {
     cases.fill(runs[i] ?? 0, at, at + (runs[i + 1] ?? 0));
     at += runs[i + 1] ?? 0;
   }
-  return (x, y) =>
-    x < 0 || y < 0 || x >= carte.width || y >= carte.height
-      ? 'hors-jeu'
-      : (legend[cases[Math.floor(y) * carte.width + Math.floor(x)] ?? 0] ?? 'hors-jeu');
+  // Une plateforme passe avant le sol peint: un chemin ou une rue la recouvre dans le terrain.
+  const quais = Object.values(carte.buildings ?? {}).filter((b) => b.door === null);
+  return (x, y) => {
+    if (x < 0 || y < 0 || x >= carte.width || y >= carte.height) return 'hors-jeu';
+    if (quais.some((q) => croise({ x, y, w: 0, h: 0 }, q.rect))) return 'quai';
+    return legend[cases[Math.floor(y) * carte.width + Math.floor(x)] ?? 0] ?? 'hors-jeu';
+  };
 }
 
 function croise(a: Rect, b: Rect): boolean {
@@ -212,7 +218,8 @@ function gene(
     for (let i = Math.floor(pied.x); i < pied.x + pied.w - 1e-6; i++) {
       const sol = nature(i, j);
       if (ARBRES.chaussee.includes(sol)) touche.add(`la chaussée (${sol})`);
-      else if (ARBRES.murs.includes(sol)) touche.add(`un mur (${sol})`);
+      else if (ARBRES.interdits[sol] !== undefined)
+        touche.add(`ce qui ne porte pas un arbre (${sol})`);
       else if (soutenu(carte, i, j)) touche.add('un mur de soutènement');
     }
   const rail = surRails(carte, arbre.x, arbre.y, Math.max(w, h) / 2);
@@ -230,16 +237,39 @@ function gene(
   return [...touche];
 }
 
+/** Une taille au sol (m). */
+interface Taille {
+  readonly w: number;
+  readonly h: number;
+}
+
+function lireModeles(
+  paquet: string,
+): Readonly<
+  Record<string, { family: string; stateOf?: unknown; size?: { w: number; d: number } }>
+> {
+  const file = path.join(paquet, 'assets', 'commun', 'decors', 'decors.json');
+  return (JSON.parse(readFileSync(file, 'utf8')) as { models: ReturnType<typeof lireModeles> })
+    .models;
+}
+
 /** Les essences: les modèles de la famille `arbre` du manifeste des décors, hors leurs états. */
 export function lireEssences(paquet: string = PAQUET): ReadonlySet<string> {
-  const file = path.join(paquet, 'assets', 'commun', 'decors', 'decors.json');
-  const { models } = JSON.parse(readFileSync(file, 'utf8')) as {
-    models: Record<string, { family: string; stateOf?: unknown }>;
-  };
   return new Set(
-    Object.entries(models)
+    Object.entries(lireModeles(paquet))
       .filter(([, m]) => m.family === 'arbre' && m.stateOf === undefined)
       .map(([id]) => id),
+  );
+}
+
+/** La fonte de chaque grille d'arbre (m), lue au manifeste: la fiche du meuble compte des cases. */
+export function lireGrilles(paquet: string = PAQUET): ReadonlyMap<string, Taille> {
+  const models = lireModeles(paquet);
+  return new Map(
+    ARBRES.grilles.flatMap((id) => {
+      const size = models[id]?.size;
+      return size === undefined ? [] : [[id, { w: size.w, h: size.d }] as const];
+    }),
   );
 }
 
@@ -247,6 +277,7 @@ export function controlerArbres(
   carte: CarteArbres,
   fiches: ReadonlyMap<string, FicheArbre>,
   essences: ReadonlySet<string> = lireEssences(),
+  grilles: ReadonlyMap<string, Taille> = lireGrilles(),
 ): DiagnosticArbre[] {
   const nature = natures(carte);
   const batis = murs(carte);
@@ -279,25 +310,27 @@ export function controlerArbres(
           `${pave ? 'sur pavé' : 'sur terre'} (${sol}), son pied touche ${touche.join(', ')}`,
         );
       // Décision tri-4: un pavé nu doit devenir une erreur. Il reste en alerte tant que le plan n'a
-      // pas posé les grilles des arbres qui tombent.
-      else if (pave && !grillee(carte, fiches, x, y))
+      // pas posé les grilles des arbres qui tombent. Un pied gêné ne le fait pas taire.
+      if (pave && !grillee(carte, fiches, grilles, x, y))
         signaler('arbre-pave', 'alerte', `sur pavé (${sol}), sans grille ni îlot de terre`);
     }
   }
   return out;
 }
 
-/** Une grille d'arbre couvre ce tronc. */
+/** Le pied entier tient dans la fonte d'une grille d'arbre. */
 function grillee(
   carte: CarteArbres,
   fiches: ReadonlyMap<string, FicheArbre>,
+  grilles: ReadonlyMap<string, Taille>,
   x: number,
   y: number,
 ): boolean {
+  const tient = (ecart: number, fonte: number): boolean =>
+    Math.abs(ecart) <= (fonte - ARBRES.pied) / 2 + 1e-9;
   return carte.objects.some((o) => {
-    const fiche = fiches.get(o.type);
-    if (fiche === undefined || !ARBRES.grilles.includes(fiche.model)) return false;
-    return Math.abs(o.x - x) < fiche.size.w / 2 && Math.abs(o.y - y) < fiche.size.h / 2;
+    const fonte = grilles.get(fiches.get(o.type)?.model ?? '');
+    return fonte !== undefined && tient(o.x - x, fonte.w) && tient(o.y - y, fonte.h);
   });
 }
 
@@ -357,14 +390,12 @@ function dansPolygone(poly: readonly (readonly [number, number])[], x: number, y
   return dedans;
 }
 
-/**
- * Les arbres d'un lieu (ou d'une de ses zones), sur sa carte fabriquée en mémoire (rien n'est
- * écrit). `arbres`: le nombre d'arbres contrôlés.
- */
-export async function arbresDuLieu(
-  lieu: string,
-  zone: string | null = null,
-): Promise<ReleveArbres & { readonly arbres: number }> {
+/** La carte d'un lieu fabriquée en mémoire (rien n'est écrit), ses murs de soutènement compris. */
+export async function carteDuLieu(lieu: string): Promise<{
+  readonly plan: ReturnType<typeof lirePlan>;
+  readonly carte: CarteArbres;
+  readonly fiches: ReadonlyMap<string, FicheArbre>;
+}> {
   const plan = lirePlan(dossierPlan(lieu));
   const fab = await fabriquer(plan, chargerContexte(lieu));
   const carte = JSON.parse(fab.fichiers.get('carte.json') ?? '{}') as CarteArbres & {
@@ -381,7 +412,6 @@ export async function arbresDuLieu(
         return [fiche.id, fiche] as const;
       }),
   );
-  const essences = lireEssences();
   if (plan.etages !== undefined) {
     const { natures: relief } = calculerEtages(
       plan.etages,
@@ -392,6 +422,18 @@ export async function arbresDuLieu(
     );
     carte.soutenements = new Set(relief.flatMap((n, i) => (n === 'mur' ? [i] : [])));
   }
+  return { plan, carte, fiches };
+}
+
+/**
+ * Les arbres d'un lieu (ou d'une de ses zones). `arbres`: le nombre d'arbres contrôlés.
+ */
+export async function arbresDuLieu(
+  lieu: string,
+  zone: string | null = null,
+): Promise<ReleveArbres & { readonly arbres: number }> {
+  const { plan, carte, fiches } = await carteDuLieu(lieu);
+  const essences = lireEssences();
   const poly = zone === null ? undefined : plan.zones.zones[zone]?.poly;
   const ici = (o: { x: number; y: number }): boolean =>
     poly === undefined || dansPolygone(poly, o.x, o.y);

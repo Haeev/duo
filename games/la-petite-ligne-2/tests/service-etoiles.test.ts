@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { stripComments } from '../outils/nouveau';
-import type { Content } from '../src/donnees/charger';
+import { loadContent, type Content } from '../src/donnees/charger';
 import type { ClientTypeDef, ServiceDef } from '../src/donnees/schemas/service';
 import type { ServiceClient, ServiceState } from '../src/etat/service';
 import { withClients, clientLook } from '../src/rendu/service/clients';
@@ -29,7 +29,7 @@ import {
 import { offerAt } from '../src/simulation/service/offres';
 import { SERVICE } from '../src/simulation/service/reglages';
 import { tipFor } from '../src/simulation/service/moteur';
-import { HAUTEFONTE, openHautefonte, resumed } from './aides-hautefonte';
+import { HAUTEFONTE, hautefonteFiles, resumed } from './aides-hautefonte';
 import { act, contextOf, wait } from './aides-l3';
 import { createBench, FAST } from './aides-machine-lente';
 import { brasserieAt, SERVICE_ID, STARS_AT, takeAprons, type Stars } from './aides-midi';
@@ -41,10 +41,26 @@ const SATURDAY = 6;
 /** Dimanche 14 de la première saison: jour de fête à Hautefonte. */
 const FEAST = 14;
 
+/** Le lieu ne se fabrique qu'une fois pour tout le fichier; un essai en retouche une copie. */
+let files: Awaited<ReturnType<typeof hautefonteFiles>>;
 let content: Content;
 beforeAll(async () => {
-  content = await openHautefonte();
+  files = await hautefonteFiles();
+  content = loadContent(files);
 }, 30_000);
+
+/**
+ * Hautefonte dont il ne reste que les meubles autour de la brasserie: même carte, mêmes habitants,
+ * même salle. Pour un service entier, dont personne ne sort.
+ */
+function brasserieOnly(): Content {
+  const place = content.places[HAUTEFONTE];
+  const pass = place?.map.objects.find((o) => o.id === def().room.pass);
+  if (place === undefined || pass === undefined) throw new Error('brasserie absente');
+  const objects = place.map.objects.filter((o) => Math.hypot(o.x - pass.x, o.y - pass.y) < 30);
+  const map = { ...place.map, objects };
+  return { ...content, places: { ...content.places, [HAUTEFONTE]: { ...place, map } } };
+}
 
 type Of<T extends GameEvent['type']> = Extract<GameEvent, { type: T }>;
 const of = <T extends GameEvent['type']>(events: readonly GameEvent[], type: T): Of<T>[] =>
@@ -71,9 +87,9 @@ const table = (n: number): string => def().room.tables[n - 1]?.table ?? '';
 
 function opened(
   stars: Stars,
-  options: { minutes?: number; day?: number; seed?: number; salle?: 0 | 1 } = {},
+  options: { minutes?: number; day?: number; seed?: number; salle?: 0 | 1; from?: Content } = {},
 ): Sim {
-  const sim = brasserieAt(content, options.minutes ?? NOON, {
+  const sim = brasserieAt(options.from ?? content, options.minutes ?? NOON, {
     seed: options.seed ?? 7,
     wins: STARS_AT[stars],
     ...(options.day === undefined ? {} : { day: options.day }),
@@ -117,7 +133,7 @@ function order(sim: Sim, n: number): GameEvent[] {
 }
 
 describe('les étoiles', () => {
-  it('s’ouvrent au nombre de services réussis: 1, 2, 3, 4 puis 5, avec 8 à 24 clients', () => {
+  it('s’ouvrent au nombre de services réussis: 1, 2, 3, 4 puis 5, avec 8 à 21 clients', () => {
     const at = (wins: number): number[] => {
       const level = levelOf(brasserieAt(content, NOON, { wins }), def());
       return [level.stars, level.clients];
@@ -127,12 +143,12 @@ describe('les étoiles', () => {
       [1, 8],
       [2, 14],
       [2, 14],
-      [3, 20],
-      [3, 20],
-      [4, 24],
-      [4, 24],
-      [5, 24],
-      [5, 24],
+      [3, 16],
+      [3, 16],
+      [4, 20],
+      [4, 20],
+      [5, 21],
+      [5, 21],
     ]);
   });
 
@@ -195,7 +211,7 @@ describe('le service du soir et la soirée spéciale', () => {
     const state = stateOf(sim);
     expect(state.session).toBe('soir');
     expect((state.end - state.start) / SIM_HZ).toBeCloseTo(250, 0);
-    expect(state.clients).toHaveLength(24);
+    expect(state.clients).toHaveLength(20);
     // Les cheminots dînent après le dernier train.
     expect(state.clients.some((c) => c.type === 'cheminot')).toBe(true);
     expect(serviceView(sim, 0)?.name).toBe('Service du soir');
@@ -273,9 +289,19 @@ describe('les clients et leurs manies', () => {
     const ticketOf = (n: number): number =>
       state.tickets.find((t) => t.client === clients[n - 1]?.id)?.id ?? 0;
     const stove = def().room.cook[0] ?? '';
-    expect(offerAt(sim, 1, stove)?.ticket).toBe(ticketOf(2));
-    state.tickets = state.tickets.filter((t) => t.id !== ticketOf(2));
+    // Le pressé est marqué, mais c'est la cuisine qui décide: le plus ancien par défaut.
+    const marked = (): number[] => {
+      const view = serviceView(sim, 1);
+      if (view?.post !== 'cuisine') throw new Error('pas en cuisine');
+      return view.tickets.filter((t) => t.rushed).map((t) => t.number);
+    };
+    expect(marked()).toEqual([ticketOf(2)]);
     expect(offerAt(sim, 1, stove)?.ticket).toBe(ticketOf(1));
+    standAt(sim, 1, stove);
+    act(sim, 1, { type: 'service_pick', step: 1 });
+    expect(offerAt(sim, 1, stove)?.ticket).toBe(ticketOf(2));
+    act(sim, 1, { type: 'service_pick', step: 1 });
+    expect(offerAt(sim, 1, stove)?.ticket).toBe(ticketOf(3));
     const critic = clients[2];
     if (critic === undefined) throw new Error('personne');
     critic.since = sim.world.tick - 30 * SIM_HZ;
@@ -283,7 +309,31 @@ describe('les clients et leurs manies', () => {
     standAt(sim, 0, table(3));
     expect(offerAt(sim, 0, table(3))).toMatchObject({ act: 'rush' });
     expect(of(act(sim, 0, { type: 'act' }), 'service_rushed')[0]).toMatchObject({ to: 1 });
-    expect(offerAt(sim, 1, stove)?.ticket).toBe(ticketOf(3));
+    // La relance se voit en cuisine; elle ne fait rien passer devant.
+    expect(state.tickets.find((t) => t.id === ticketOf(3))?.rushed).toBe(true);
+    expect(marked()).toEqual([ticketOf(2), ticketOf(3)]);
+    state.pick[1] = null;
+    expect(offerAt(sim, 1, stove)?.ticket).toBe(ticketOf(1));
+  });
+
+  it('la cuisine peut cuire le deuxième ticket avant le premier, qui reste offert ensuite', () => {
+    const sim = opened(3);
+    const clients = seatOnly(sim, ['gourmand', 'presse'], 'soupe-de-legumes');
+    for (const n of [1, 2]) order(sim, n);
+    const state = stateOf(sim);
+    const [first, second] = clients.map((c) => state.tickets.find((t) => t.client === c.id));
+    if (first === undefined || second === undefined) throw new Error('tickets absents');
+    // Deux plats: à trois étoiles, deux tickets du même plat partiraient ensemble.
+    second.dish = 'tartine-grillee';
+    const [stove = '', other = ''] = def().room.cook;
+    standAt(sim, 1, stove);
+    act(sim, 1, { type: 'service_pick', step: 1 });
+    act(sim, 1, { type: 'act' });
+    expect([first.state, second.state]).toEqual(['todo', 'gesture']);
+    act(sim, 1, { type: 'service_gesture_cancel' });
+    second.state = 'cooking';
+    second.station = stove;
+    expect(offerAt(sim, 1, other)).toMatchObject({ act: 'start-dish', ticket: first.id });
   });
 
   it('deux tickets du même plat partent d’un seul geste, à partir de trois étoiles', () => {
@@ -480,7 +530,7 @@ describe('à deux machines', () => {
   }, 20_000);
 
   it('trois étoiles, l’invité mène: sauvé en plein coup de feu, repris au même point, fini à 14 h', () => {
-    const start = opened(3, { salle: 1, seed: 3 });
+    const start = opened(3, { salle: 1, seed: 3, from: brasserieOnly() });
     const first = playService(start, ATTENTIVE, (s) => {
       const state = serviceOf(s)?.state;
       return state !== undefined && state.tickets.length >= 2 && state.tally.served >= 6;
@@ -490,7 +540,7 @@ describe('à deux machines', () => {
     expect(stateOf(sim)).toEqual(before);
     const second = playService(sim, ATTENTIVE);
     const [end] = of(second.events, 'service_ended');
-    expect(end).toMatchObject({ finished: true, expected: 20, stars: 3 });
+    expect(end).toMatchObject({ finished: true, expected: 16, stars: 3 });
     expect(end?.served).toBeGreaterThanOrEqual(15);
     const served = of([...first.events, ...second.events], 'service_served');
     const bell = of([...first.events, ...second.events], 'service_bell');
@@ -499,7 +549,7 @@ describe('à deux machines', () => {
 });
 
 describe('le gabarit d’un type de client', () => {
-  it('avec ses champs facultatifs: il vient à ses étoiles, copie, et parle à la première bouchée', async () => {
+  it('avec ses champs facultatifs: il vient à ses étoiles, copie, et parle à la première bouchée', () => {
     const template = JSON.parse(
       stripComments(
         readFileSync(
@@ -508,12 +558,13 @@ describe('le gabarit d’un type de client', () => {
         ),
       ),
     ) as Record<string, unknown>;
-    const added = await openHautefonte((files) => {
-      files[`lieux/${HAUTEFONTE}/clients/exemple-client.json`] = {
+    const added = loadContent({
+      ...files,
+      [`lieux/${HAUTEFONTE}/clients/exemple-client.json`]: {
         ...template,
         served: 'Je note: chaud.',
         stars: { from: 3, to: 3 },
-      };
+      },
     });
     const has = (stars: Stars): boolean => {
       const sim = brasserieAt(added, NOON, { wins: STARS_AT[stars] });
@@ -523,13 +574,21 @@ describe('le gabarit d’un type de client', () => {
     expect([has(2), has(3), has(4)]).toEqual([false, true, false]);
   }, 20_000);
 
-  it('une manie mal remplie se dit au chargement', async () => {
-    const broken = (quirks: Record<string, unknown>): Promise<Content> =>
-      openHautefonte((files) => {
-        const file = `lieux/${HAUTEFONTE}/clients/gourmand.json`;
-        files[file] = { ...files[file], quirks };
+  it('une manie mal remplie se dit au chargement', () => {
+    const file = `lieux/${HAUTEFONTE}/clients/gourmand.json`;
+    // Les deux fautes d'un coup: le chargement les dit toutes, et ne se refait pas.
+    const load = (): Content =>
+      loadContent({
+        ...files,
+        [file]: { ...files[file], quirks: { copies: 'personne', whim: 5 } },
       });
-    await expect(broken({ copies: 'personne' })).rejects.toThrow('copie un type de client inconnu');
-    await expect(broken({ whim: 5 })).rejects.toThrow('sans le dire');
+    let said = '';
+    try {
+      load();
+    } catch (error) {
+      said = String(error);
+    }
+    expect(said).toContain('copie un type de client inconnu');
+    expect(said).toContain('sans le dire');
   }, 20_000);
 });

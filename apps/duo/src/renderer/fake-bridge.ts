@@ -337,10 +337,27 @@ function scenarioState(name: string | null): AppState {
       };
     case 'salon-versions-hote':
     case 'salon-versions-invite':
+    case 'salon-versions-hors-ligne':
+    case 'salon-versions-echec':
       return {
         ...BASE,
+        updateCheck: { kind: name === 'salon-versions-hors-ligne' ? 'unreachable' : 'ok' },
         salon: {
           ...SALON,
+          ...(name === 'salon-versions-echec'
+            ? {
+                game: {
+                  ...GAME,
+                  update: {
+                    kind: 'failed',
+                    version: '1.1.0',
+                    playAnyway: true,
+                    cause: 'install',
+                    why: 'disk-full',
+                  },
+                },
+              }
+            : {}),
           role: name === 'salon-versions-hote' ? 'host' : 'guest',
           selfReady: false,
           peerReady: false,

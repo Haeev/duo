@@ -21,6 +21,20 @@ export function tramContent(
   });
 }
 
+/**
+ * Scène d'exemple: « Onze portes » telle qu'un joueur seul la déclencherait, le temps de l'étape
+ * `escalier`. Le jeu n'a plus de scène à lieu pour un seul; le moteur et ses avis la permettent toujours.
+ */
+export function landingForOne(files: Record<string, Json>): void {
+  const file = files[`lieux/${HAUTEFONTE}/scenes/onze-portes.json`];
+  if (file === undefined) throw new Error('scène absente');
+  const when = [
+    { type: 'remembered', key: 'hautefonte.acte1.escalier', equals: 'ouvert' },
+    { type: 'reach', point: 'palier-cinquieme', who: 'one', radius: 2.5 },
+  ];
+  file.trigger = { at: null, when, repeat: 'once' };
+}
+
 /** Une partie en ville à `minutes`, la Ceinture ouverte (étape `kiosque` faite), scènes levées. */
 export function inTown(content: Content, minutes: number, open = true): Sim {
   const sim = newSim(content);

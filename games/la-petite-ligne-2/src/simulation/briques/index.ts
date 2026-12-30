@@ -14,7 +14,7 @@ import type { Intent } from '../noyau/entrees';
 import { startGesture } from '../noyau/gestes';
 import { findProp, footprintOf, harvestedAway, type PropInstance } from '../noyau/obstacles';
 import { takeDesk } from '../rapprochements/index';
-import { useService } from '../service/index';
+import { restaurant } from '../service/porte';
 import { refuseVehicle, useVehicle } from '../vehicules/cible';
 import { tram } from '../tramway/porte';
 import { isAboard } from '../tramway/places';
@@ -178,7 +178,7 @@ function begin(
   const dy = y - actor.body.y;
   if (Math.hypot(dx, dy) > 1e-6) actor.body.facing = Math.atan2(dy, dx);
   if (action === 'service') {
-    useService(sim, player, id);
+    restaurant.now()?.useService(sim, player, id);
     return;
   }
   if (action === 'tram') {

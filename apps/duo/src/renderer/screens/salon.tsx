@@ -17,7 +17,7 @@ import {
   saveReason,
   launching,
 } from './save-block';
-import { UpdateBanner, gateFor, gateReason } from '../ui/update-banner';
+import { UpdateBanner, UpdateNow, gateFor, gateReason } from '../ui/update-banner';
 
 function versionGapText(gap: NonNullable<SalonView['versionGap']>, peer: string): string {
   switch (gap.kind) {
@@ -267,6 +267,7 @@ export function Salon({
               <Icon name="warning" /> {versionGapText(gap, peerName)}
             </p>
           )}
+          {gap?.kind === 'self-older' && <UpdateNow game={salon.game} check={state.updateCheck} />}
           <button
             type="button"
             class={`bouton bouton-grand ${salon.selfReady ? 'bouton-secondaire' : 'bouton-principal'}`}

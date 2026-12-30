@@ -14,14 +14,23 @@ export const SERVICE = {
     served: 'servis',
     record: 'record',
     reward: 'don-',
-    /** Services réussis (`success`), tous créneaux: ce sont eux qui ouvrent les étoiles. */
+    /**
+     * Services réussis (`success`) à la plus haute étoile ouverte, tous créneaux: ce sont eux qui
+     * ouvrent la suivante.
+     */
     success: 'reussis',
+    /** Étoiles du dernier service joué, du dernier réussi, et services ratés de suite. */
+    played: 'jouee',
+    won: 'reussie',
+    failed: 'rates',
     /** Plat oublié au passe-plat, et le nombre de services joués alors. */
     bell: 'cloche',
     bellAt: 'cloche-au',
   },
   /** Part des clients du niveau à servir pour qu'un service soit réussi (pris tard, il ne l'est pas). */
   success: 0.75,
+  /** Après tant de services ratés de suite, le patron propose une étoile de moins. */
+  easeAfter: 2,
   /**
    * L'assiette oubliée au passe-plat à la fermeture: elle ressort tant de services plus tard, passé
    * cette part du service. Qui n'a rien commandé la mange.
@@ -98,9 +107,10 @@ export const SERVICE = {
   garnish: { start: 1, max: 5, helped: 3, batch: 2, step: { kind: 'chop', count: 6 } },
   /**
    * Ce que fait la salle entre deux tables, au passe-plat: une serviette pliée d'avance (`max` au
-   * plus) donne `patience` secondes au prochain client qui appelle.
+   * plus) donne `patience` secondes au prochain client qui attend son plat; tant qu'il en reste, une
+   * table se dresse en `set` s.
    */
-  napkin: { max: 14, patience: 3 },
+  napkin: { max: 14, patience: 5, set: 0.6 },
   dish: {
     /** Sur le feu après le geste; trop cuit au-delà de `over` (un cran de moins). */
     cook: 6,
@@ -117,6 +127,23 @@ export const SERVICE = {
   passCapacity: 4,
   /** Échange de postes: l'autre a ce délai pour passer sa casquette au crochet. */
   swapSeconds: 5,
+  /**
+   * L'échange: Léonce l'annonce à cette part du service (`SERVICE.half`, ou celle du niveau), le
+   * bandeau le propose `call` s puis se fait petit. Nouvelle équipe: ceux qui attendent regagnent
+   * `fresh` s; `hands` (centimes): la prime si chacun a servi et envoyé une assiette.
+   */
+  half: 0.5,
+  swap: { call: 10, fresh: 5, hands: 50 },
+  /**
+   * La dernière demi-minute: plus personne n'entre, on range. Chaque table remise en état et chaque
+   * assiette lavée rapporte `cents`, `max` fois au plus.
+   */
+  closing: { seconds: 30, cents: 5, max: 12 },
+  /**
+   * Le serveur de trop qui note, aux niveaux `help.spare`: seulement qui a perdu la moitié de sa patience d'appel, et pas plus
+   * d'une commande toutes les `gap` s. Un filet, pas un remplaçant.
+   */
+  notes: { gap: 12, mood: 0.5 },
   /** Hors de la salle plus longtemps, le service s'arrête là. */
   leaveSeconds: 12,
   tip: {
@@ -132,7 +159,12 @@ export const SERVICE = {
     /** Arrondi (centimes). */
     round: 5,
   },
-  /** Premier numéro de ticket: tiré entre ces bornes. */
-  firstTicket: { from: 4, to: 9 },
+  /** Ligne de fierté de la carte de fin: ce que pèse chaque compte pour choisir le plus beau. */
+  feats: { perfect: 3, smiles: 3, served: 2, dishes: 2, orders: 1.5, washed: 1 },
+  /**
+   * Numéros de ticket: un paquet mélangé entre ces bornes, sans ceux des tables. Le numéro n'apprend
+   * rien sur l'ordre des commandes: il faut écouter la cuisine.
+   */
+  tickets: { from: 6, to: 40 },
 } as const;
 export type ServiceSettings = typeof SERVICE;
