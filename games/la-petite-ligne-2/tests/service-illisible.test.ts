@@ -77,7 +77,10 @@ describe('un service sauvé illisible', () => {
       await duo.start();
       const host = createSession({ duo: duo.hostGame, content });
       expect(host.notice?.kind).toBe('info');
-      expect(duo.logs.filter((e) => e.message.includes('service illisible'))).toHaveLength(1);
+      // Le journal passe par le pont du faux hôte: il arrive un peu après.
+      const told = (): number =>
+        duo.logs.filter((e) => e.message.includes('service illisible')).length;
+      await expect.poll(told).toBe(1);
       host.dispose();
     } finally {
       duo.dispose();
