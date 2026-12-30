@@ -77,7 +77,7 @@
       "parts": [
         {
           "role": "a",
-          "hint": "Compte les portes en allant au bout du couloir. Combien ?",
+          "hint": "Compte les portes en allant au bout du couloir. Combien ?",
           "done": [
             {
               "type": "reach",
@@ -112,7 +112,7 @@
         },
         {
           "role": "b",
-          "hint": "Lis le plan, au mur du bureau 501. Quel est son dernier numéro ?",
+          "hint": "Lis le plan, au mur du bureau 501. Quel est son dernier numéro ?",
           "done": [
             {
               "type": "reach",
